@@ -42,7 +42,7 @@ module Sphericon
           @backing_store.set("dueAt", value)
         end
 
-        # The effectReason property
+        # Why a Set field or Notify step would be skipped.
         def effect_reason
           @backing_store.get("effectReason")
         end
@@ -190,7 +190,7 @@ module Sphericon
           {
             "branchOutcomes" => ->(n) { @backing_store.set("branchOutcomes", n.get_object_value(->(pn) { Sphericon::Generated::Models::PathPreviewStepBranchOutcomes.create_from_discriminator_value(pn) })) },
             "dueAt" => ->(n) { @backing_store.set("dueAt", n.get_date_time_value) },
-            "effectReason" => ->(n) { @backing_store.set("effectReason", n.get_string_value) },
+            "effectReason" => ->(n) { @backing_store.set("effectReason", n.get_enum_value(Sphericon::Generated::Models::StepSkipReason)) },
             "entryVerdict" => ->(n) { @backing_store.set("entryVerdict", n.get_string_value) },
             "field" => ->(n) { @backing_store.set("field", n.get_string_value) },
             "fieldValue" => ->(n) { @backing_store.set("fieldValue", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
@@ -215,7 +215,7 @@ module Sphericon
 
           writer.write_object_value("branchOutcomes", @backing_store.get("branchOutcomes"))
           writer.write_date_time_value("dueAt", @backing_store.get("dueAt"))
-          writer.write_string_value("effectReason", @backing_store.get("effectReason"))
+          writer.write_enum_value("effectReason", @backing_store.get("effectReason"))
           writer.write_string_value("entryVerdict", @backing_store.get("entryVerdict"))
           writer.write_string_value("field", @backing_store.get("field"))
           writer.write_object_value("fieldValue", @backing_store.get("fieldValue"))

@@ -78,7 +78,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	// test writes: run the startup migration against the saved senders to verify rollback safety.
 	check := connections.NewCompatibility(env.Unscoped, env.Cipher, integrations.SenderSettingsWriter())
 	adapter := vonage.New(nil, "")
-	activate := func(candidate providerexec.Provider) string {
+	activate := func(candidate providerexec.Provider) providerexecutor.Status {
 		t.Helper()
 		remote := providerexec.NewRegistry()
 		require.NoError(t, remote.Register(candidate))

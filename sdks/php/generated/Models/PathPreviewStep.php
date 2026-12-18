@@ -85,12 +85,12 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the effectReason property value. The effectReason property
-     * @return string|null
+     * Gets the effectReason property value. Why a Set field or Notify step would be skipped.
+     * @return StepSkipReason|null
     */
-    public function getEffectReason(): ?string {
+    public function getEffectReason(): ?StepSkipReason {
         $val = $this->getBackingStore()->get('effectReason');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof StepSkipReason) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'effectReason'");
@@ -129,7 +129,7 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'branchOutcomes' => fn(ParseNode $n) => $o->setBranchOutcomes($n->getObjectValue([PathPreviewStep_branchOutcomes::class, 'createFromDiscriminatorValue'])),
             'dueAt' => fn(ParseNode $n) => $o->setDueAt($n->getDateTimeValue()),
-            'effectReason' => fn(ParseNode $n) => $o->setEffectReason($n->getStringValue()),
+            'effectReason' => fn(ParseNode $n) => $o->setEffectReason($n->getEnumValue(StepSkipReason::class)),
             'entryVerdict' => fn(ParseNode $n) => $o->setEntryVerdict($n->getStringValue()),
             'field' => fn(ParseNode $n) => $o->setField($n->getStringValue()),
             'fieldValue' => fn(ParseNode $n) => $o->setFieldValue($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
@@ -294,7 +294,7 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('branchOutcomes', $this->getBranchOutcomes());
         $writer->writeDateTimeValue('dueAt', $this->getDueAt());
-        $writer->writeStringValue('effectReason', $this->getEffectReason());
+        $writer->writeEnumValue('effectReason', $this->getEffectReason());
         $writer->writeStringValue('entryVerdict', $this->getEntryVerdict());
         $writer->writeStringValue('field', $this->getField());
         $writer->writeObjectValue('fieldValue', $this->getFieldValue());
@@ -344,10 +344,10 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the effectReason property value. The effectReason property
-     * @param string|null $value Value to set for the effectReason property.
+     * Sets the effectReason property value. Why a Set field or Notify step would be skipped.
+     * @param StepSkipReason|null $value Value to set for the effectReason property.
     */
-    public function setEffectReason(?string $value): void {
+    public function setEffectReason(?StepSkipReason $value): void {
         $this->getBackingStore()->set('effectReason', $value);
     }
 

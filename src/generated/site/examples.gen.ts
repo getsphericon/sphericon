@@ -275,7 +275,6 @@ export function confirmationRequestResultExample() {
 export function connectionCheckExample() {
   return {
     access: 'available',
-    issue: '',
     permissions: [],
     features: []
   };

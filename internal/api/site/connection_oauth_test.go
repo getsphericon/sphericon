@@ -140,7 +140,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: row.ID}
 	report, err := owner.SiteConnectionsCheck(ctx, params)
 	require.NoError(t, err)
-	require.Equal(t, "available", report.Access)
+	require.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_customers", Availability: "available"})
 	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_orders", Availability: "unavailable"})
 
@@ -150,7 +150,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 		workers.Go(func() {
 			report, err := owner.SiteConnectionsCheck(ctx, params)
 			if assert.NoError(t, err) {
-				assert.Equal(t, "available", report.Access)
+				assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 			}
 		})
 	}
@@ -162,7 +162,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	require.EqualValues(t, 1, revocations.Load())
 	report, err = owner.SiteConnectionsCheck(ctx, params)
 	require.NoError(t, err)
-	assert.Equal(t, "invalidCredentials", report.Issue)
+	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	read, err := member.SiteConnectionsGet(ctx, readParams)

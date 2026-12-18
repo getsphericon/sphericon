@@ -23,6 +23,7 @@ import type {
   ConnectionResource,
   Permission,
   SiteIntegrationResource,
+  SiteProviderCatalogEntry,
   SiteTelegramConfig,
   SiteTwilioApiKeyConfig,
   SiteWorkspaceResource,
@@ -86,7 +87,10 @@ const botConnection = senderConnection(testId(46), 'telegram', 'News bot account
 const twilioConnection = senderConnection(testId(47), 'twilio', 'SMS account')
 
 // How the catalog describes the Provider of each Connection.
-const PROVIDER_SETUPS = [
+const PROVIDER_SETUPS: Pick<
+  SiteProviderCatalogEntry,
+  'providerId' | 'setup' | 'capabilities' | 'smsSendSchema'
+>[] = [
   { providerId: 'smtp', setup: 'smtp', capabilities: ['emailSend'], smsSendSchema: '' },
   { providerId: 'ses', setup: 'ses', capabilities: ['emailSend'], smsSendSchema: '' },
   { providerId: 'telegram', setup: 'telegram', capabilities: ['telegramBot'], smsSendSchema: '' },

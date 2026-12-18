@@ -113,7 +113,7 @@ module Sphericon
           @backing_store.set("providerId", value)
         end
 
-        # The setup property
+        # How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
         def setup
           @backing_store.get("setup")
         end
@@ -161,7 +161,7 @@ module Sphericon
         def get_field_deserializers
           {
             "accountSchema" => ->(n) { @backing_store.set("accountSchema", n.get_string_value) },
-            "capabilities" => ->(n) { @backing_store.set("capabilities", n.get_collection_of_primitive_values(String)) },
+            "capabilities" => ->(n) { @backing_store.set("capabilities", n.get_collection_of_enum_values(Sphericon::Generated::Models::ProviderCapability)) },
             "categories" => ->(n) { @backing_store.set("categories", n.get_collection_of_primitive_values(String)) },
             "description" => ->(n) { @backing_store.set("description", n.get_string_value) },
             "displayName" => ->(n) { @backing_store.set("displayName", n.get_string_value) },
@@ -170,7 +170,7 @@ module Sphericon
             "iconUrl" => ->(n) { @backing_store.set("iconUrl", n.get_string_value) },
             "maturity" => ->(n) { @backing_store.set("maturity", n.get_string_value) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
-            "setup" => ->(n) { @backing_store.set("setup", n.get_string_value) },
+            "setup" => ->(n) { @backing_store.set("setup", n.get_enum_value(Sphericon::Generated::Models::ProviderSetup)) },
             "setupInstructions" => ->(n) { @backing_store.set("setupInstructions", n.get_string_value) },
             "smsSendSchema" => ->(n) { @backing_store.set("smsSendSchema", n.get_string_value) }
           }
@@ -183,7 +183,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("accountSchema", @backing_store.get("accountSchema"))
-          writer.write_collection_of_primitive_values("capabilities", @backing_store.get("capabilities"))
+          writer.write_collection_of_enum_values("capabilities", @backing_store.get("capabilities"))
           writer.write_collection_of_primitive_values("categories", @backing_store.get("categories"))
           writer.write_string_value("description", @backing_store.get("description"))
           writer.write_string_value("displayName", @backing_store.get("displayName"))
@@ -192,7 +192,7 @@ module Sphericon
           writer.write_string_value("iconUrl", @backing_store.get("iconUrl"))
           writer.write_string_value("maturity", @backing_store.get("maturity"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))
-          writer.write_string_value("setup", @backing_store.get("setup"))
+          writer.write_enum_value("setup", @backing_store.get("setup"))
           writer.write_string_value("setupInstructions", @backing_store.get("setupInstructions"))
           writer.write_string_value("smsSendSchema", @backing_store.get("smsSendSchema"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

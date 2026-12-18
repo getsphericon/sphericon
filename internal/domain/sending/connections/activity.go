@@ -27,9 +27,9 @@ func (m *Module) recordSetupFailure(ctx context.Context, s *ent.Scoped, id int64
 	return m.recordConnectionSetupIssue(ctx, s, id, operation, checkIssue(issue))
 }
 
-func (m *Module) recordConnectionSetupIssue(ctx context.Context, s *ent.Scoped, id int64, operation, issue string) error {
+func (m *Module) recordConnectionSetupIssue(ctx context.Context, s *ent.Scoped, id int64, operation string, issue CheckIssue) error {
 	if issue == "" {
-		issue = "temporarilyUnavailable"
+		issue = IssueTemporarilyUnavailable
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionSetupFailed,

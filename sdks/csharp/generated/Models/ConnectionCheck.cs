@@ -14,22 +14,12 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ConnectionCheck : IAdditionalDataHolder, IBackedModel, IParsable
     {
-        /// <summary>The access property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Access
+        /// <summary>Whether an account check found the account, a permission or a feature available.</summary>
+        public global::Sphericon.Generated.Models.ConnectionCheckState? Access
         {
-            get { return BackingStore?.Get<string?>("access"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionCheckState?>("access"); }
             set { BackingStore?.Set("access", value); }
         }
-#nullable restore
-#else
-        public string Access
-        {
-            get { return BackingStore?.Get<string>("access"); }
-            set { BackingStore?.Set("access", value); }
-        }
-#endif
         /// <summary>The accountBalance property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -70,22 +60,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("features", value); }
         }
 #endif
-        /// <summary>The issue property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Issue
+        /// <summary>Absent when the check found nothing in the account&apos;s way.</summary>
+        public global::Sphericon.Generated.Models.ConnectionCheckIssue? Issue
         {
-            get { return BackingStore?.Get<string?>("issue"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionCheckIssue?>("issue"); }
             set { BackingStore?.Set("issue", value); }
         }
-#nullable restore
-#else
-        public string Issue
-        {
-            get { return BackingStore?.Get<string>("issue"); }
-            set { BackingStore?.Set("issue", value); }
-        }
-#endif
         /// <summary>The permissions property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -128,10 +108,10 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "access", n => { Access = n.GetStringValue(); } },
+                { "access", n => { Access = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectionCheckState>(); } },
                 { "accountBalance", n => { AccountBalance = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionAccountBalance>(global::Sphericon.Generated.Models.ConnectionAccountBalance.CreateFromDiscriminatorValue); } },
                 { "features", n => { Features = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionFeatureCheck>(global::Sphericon.Generated.Models.ConnectionFeatureCheck.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "issue", n => { Issue = n.GetStringValue(); } },
+                { "issue", n => { Issue = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectionCheckIssue>(); } },
                 { "permissions", n => { Permissions = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionPermissionCheck>(global::Sphericon.Generated.Models.ConnectionPermissionCheck.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -142,10 +122,10 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("access", Access);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectionCheckState>("access", Access);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionAccountBalance>("accountBalance", AccountBalance);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionFeatureCheck>("features", Features);
-            writer.WriteStringValue("issue", Issue);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectionCheckIssue>("issue", Issue);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionPermissionCheck>("permissions", Permissions);
             writer.WriteAdditionalData(AdditionalData);
         }

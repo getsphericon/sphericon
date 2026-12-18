@@ -45,16 +45,30 @@ model ContactCreatedWebhookData {
   email: string;
 }
 
+/** What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User */
+enum ErasureIdentifierKind {
+  email,
+  visitor_id,
+  contact_id,
+  user_id,
+}
+
+/** Who requested an Erasure */
+enum ErasureRequesterKind {
+  user,
+  api_token,
+}
+
 /** The data of `contact.erased` (ADR 0021): the person's keys, so the receiver erases its own copies */
 model ContactErasedWebhookData {
   /** The erased Contact's subject id, or its id when it had none */
   subjectId: string;
 
-  /** What the request named the person by: `email`, `visitor_id`, `contact_id` or `user_id` (the Instance erasing the Internal Contact of a deleted User) */
-  identifierKind: string;
+  /** What the request named the person by */
+  identifierKind: ErasureIdentifierKind;
 
-  /** Who requested the Erasure: `user` or `api_token` */
-  requesterKind: string;
+  /** Who requested the Erasure */
+  requesterKind: ErasureRequesterKind;
 
   /** The User or API token that requested it */
   requesterId: EntityId;

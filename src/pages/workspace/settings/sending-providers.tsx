@@ -18,6 +18,7 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ConnectionResource,
+  ProviderCapability,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
@@ -30,6 +31,17 @@ import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { EditConnectionForm } from './ConnectionForms.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+
+// Whether a capability sends messages, which makes the account's Provider a sending one.
+const SENDS: Record<ProviderCapability, boolean> = {
+  emailSend: true,
+  smsSend: true,
+  telegramBot: true,
+  eventSource: false,
+  commerceSync: false,
+  businessEvents: false,
+  deliveryCallbacks: false,
+}
 
 export function SendingProvidersPage() {
   const { workspaceId } = Route.useParams()
@@ -114,10 +126,7 @@ function SendingAccounts({ workspace }: { workspace: SiteWorkspaceResource }) {
         </>
       ),
       providerName: provider?.displayName ?? connection.providerId,
-      supportsSending:
-        provider?.capabilities.some((capability) =>
-          ['emailSend', 'smsSend', 'telegramBot'].includes(capability),
-        ) ?? false,
+      supportsSending: provider?.capabilities.some((capability) => SENDS[capability]) ?? false,
     }
   })
   return (

@@ -45,7 +45,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
 	assert.Equal(t, "Remote Vonage", catalog[0].DisplayName)
-	assert.Equal(t, "executorUnavailable", catalog[0].Setup)
+	assert.Equal(t, siteapi.ProviderSetupExecutorUnavailable, catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"apiKey"`)
 	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
 

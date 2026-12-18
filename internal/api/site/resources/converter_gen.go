@@ -1841,10 +1841,28 @@ func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.Re
 	siteapiConnectedTelegramConfig.Username = source.Username
 	return siteapiConnectedTelegramConfig
 }
+func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) site.ConnectionCheckIssue {
+	var siteapiConnectionCheckIssue site.ConnectionCheckIssue
+	switch source {
+	case connections.IssueInvalidCredentials:
+		siteapiConnectionCheckIssue = site.ConnectionCheckIssueInvalidCredentials
+	case connections.IssuePermissionDenied:
+		siteapiConnectionCheckIssue = site.ConnectionCheckIssuePermissionDenied
+	case connections.IssueSetupRequired:
+		siteapiConnectionCheckIssue = site.ConnectionCheckIssueSetupRequired
+	case connections.IssueTemporarilyUnavailable:
+		siteapiConnectionCheckIssue = site.ConnectionCheckIssueTemporarilyUnavailable
+	case connections.IssueUnsupported:
+		siteapiConnectionCheckIssue = site.ConnectionCheckIssueUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConnectionCheckIssue
+}
 func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *site.ConnectionCheck {
 	var siteapiConnectionCheck site.ConnectionCheck
-	siteapiConnectionCheck.Access = source.Access
-	siteapiConnectionCheck.Issue = source.Issue
+	siteapiConnectionCheck.Access = c.ConnectionCheckStateToResource(source.Access)
+	siteapiConnectionCheck.Issue = optCheckIssue(c, source.Issue)
 	if source.Permissions != nil {
 		siteapiConnectionCheck.Permissions = make([]site.ConnectionPermissionCheck, len(source.Permissions))
 		for i := 0; i < len(source.Permissions); i++ {
@@ -1854,11 +1872,25 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 	if source.Features != nil {
 		siteapiConnectionCheck.Features = make([]site.ConnectionFeatureCheck, len(source.Features))
 		for j := 0; j < len(source.Features); j++ {
-			siteapiConnectionCheck.Features[j] = c.connectionsFeatureCheckToSiteapiConnectionFeatureCheck(source.Features[j])
+			siteapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
 		}
 	}
 	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
 	return &siteapiConnectionCheck
+}
+func (c *ConverterImpl) ConnectionCheckStateToResource(source connections.CheckState) site.ConnectionCheckState {
+	var siteapiConnectionCheckState site.ConnectionCheckState
+	switch source {
+	case connections.CheckAvailable:
+		siteapiConnectionCheckState = site.ConnectionCheckStateAvailable
+	case connections.CheckUnavailable:
+		siteapiConnectionCheckState = site.ConnectionCheckStateUnavailable
+	case connections.CheckUnknown:
+		siteapiConnectionCheckState = site.ConnectionCheckStateUnknown
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConnectionCheckState
 }
 func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Dependencies) *site.ConnectionDependencies {
 	var siteapiConnectionDependencies site.ConnectionDependencies
@@ -1948,6 +1980,28 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.LastOrderConflictAt = optTimestamp(pTimeTime)
 	siteapiConnectionDetails.OauthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
 	return siteapiConnectionDetails
+}
+func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.FeatureCheck) site.ConnectionFeatureCheck {
+	var siteapiConnectionFeatureCheck site.ConnectionFeatureCheck
+	siteapiConnectionFeatureCheck.Capability = c.ProviderCapabilityToResource(source.Capability)
+	siteapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
+	siteapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
+	siteapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
+	return siteapiConnectionFeatureCheck
+}
+func (c *ConverterImpl) ConnectionHookStateToResource(source connections.HookState) site.ConnectionHookState {
+	var siteapiConnectionHookState site.ConnectionHookState
+	switch source {
+	case connections.HookConfigured:
+		siteapiConnectionHookState = site.ConnectionHookStateConfigured
+	case connections.HookSetupRequired:
+		siteapiConnectionHookState = site.ConnectionHookStateSetupRequired
+	case connections.HookVerified:
+		siteapiConnectionHookState = site.ConnectionHookStateVerified
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConnectionHookState
 }
 func (c *ConverterImpl) ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) site.ConnectionOAuthMetadata {
 	var siteapiConnectionOAuthMetadata site.ConnectionOAuthMetadata
@@ -2872,10 +2926,20 @@ func (c *ConverterImpl) DomainJoinToResource(source *ent.Workspace) *site.SiteDo
 	}
 	return pSiteapiSiteDomainJoinResource
 }
+func (c *ConverterImpl) DryRunErrorKindToResource(source automations.DryRunErrorKind) site.AutomationHttpErrorKind {
+	var siteapiAutomationHttpErrorKind site.AutomationHttpErrorKind
+	switch source {
+	case automations.DryRunInvalidBody:
+		siteapiAutomationHttpErrorKind = site.AutomationHttpErrorKindInvalidBody
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAutomationHttpErrorKind
+}
 func (c *ConverterImpl) DryRunHttpStepToResult(source automations.DryRunResult) site.DryRunHttpStepResult {
 	var siteapiDryRunHttpStepResult site.DryRunHttpStepResult
 	siteapiDryRunHttpStepResult.Body = optNonEmpty(source.Body)
-	siteapiDryRunHttpStepResult.ErrorKind = optDryRunErrorKind(source.ErrorKind)
+	siteapiDryRunHttpStepResult.ErrorKind = optDryRunErrorKind(c, source.ErrorKind)
 	siteapiDryRunHttpStepResult.Detail = optNonEmpty(source.Detail)
 	return siteapiDryRunHttpStepResult
 }
@@ -5192,7 +5256,7 @@ func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep
 	siteapiPathPreviewStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
 	siteapiPathPreviewStep.EntryVerdict = site.NewOptStringFromPtr(source.EntryVerdict)
 	siteapiPathPreviewStep.Field = site.NewOptStringFromPtr(source.Field)
-	siteapiPathPreviewStep.EffectReason = site.NewOptStringFromPtr(source.EffectReason)
+	siteapiPathPreviewStep.EffectReason = previewEffectReason(c, source.EffectReason)
 	siteapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
 		siteapiPathPreviewStep.RecipientIds = make([]site.EntityId, len(source.RecipientIDs))
@@ -5225,6 +5289,28 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 	}
 	return siteapiPreviewSendVerdict
 }
+func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capability) site.ProviderCapability {
+	var siteapiProviderCapability site.ProviderCapability
+	switch source {
+	case providercatalog.CapabilityBusinessEvents:
+		siteapiProviderCapability = site.ProviderCapabilityBusinessEvents
+	case providercatalog.CapabilityCommerceSync:
+		siteapiProviderCapability = site.ProviderCapabilityCommerceSync
+	case providercatalog.CapabilityDeliveryCallbacks:
+		siteapiProviderCapability = site.ProviderCapabilityDeliveryCallbacks
+	case providercatalog.CapabilityEmailSend:
+		siteapiProviderCapability = site.ProviderCapabilityEmailSend
+	case providercatalog.CapabilityEventSource:
+		siteapiProviderCapability = site.ProviderCapabilityEventSource
+	case providercatalog.CapabilitySMSSend:
+		siteapiProviderCapability = site.ProviderCapabilitySmsSend
+	case providercatalog.CapabilityTelegramBot:
+		siteapiProviderCapability = site.ProviderCapabilityTelegramBot
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderCapability
+}
 func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.Entry) site.SiteProviderCatalogEntry {
 	var siteapiSiteProviderCatalogEntry site.SiteProviderCatalogEntry
 	siteapiSiteProviderCatalogEntry.IconUrl = optNonZeroString(source.IconURL)
@@ -5242,12 +5328,12 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 		}
 	}
 	if source.Capabilities != nil {
-		siteapiSiteProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
+		siteapiSiteProviderCatalogEntry.Capabilities = make([]site.ProviderCapability, len(source.Capabilities))
 		for j := 0; j < len(source.Capabilities); j++ {
-			siteapiSiteProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
+			siteapiSiteProviderCatalogEntry.Capabilities[j] = c.ProviderCapabilityToResource(source.Capabilities[j])
 		}
 	}
-	siteapiSiteProviderCatalogEntry.Setup = source.Setup
+	siteapiSiteProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
@@ -5306,6 +5392,48 @@ func (c *ConverterImpl) ProviderLimitWarningToResource(source providerlimit.Warn
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiProviderLimitWarning
+}
+func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) site.ProviderSetup {
+	var siteapiProviderSetup site.ProviderSetup
+	switch source {
+	case providercatalog.SetupAuthorizationRequired:
+		siteapiProviderSetup = site.ProviderSetupAuthorizationRequired
+	case providercatalog.SetupEventSource:
+		siteapiProviderSetup = site.ProviderSetupEventSource
+	case providercatalog.SetupExecutorUnavailable:
+		siteapiProviderSetup = site.ProviderSetupExecutorUnavailable
+	case providercatalog.SetupExecutorUnconfigured:
+		siteapiProviderSetup = site.ProviderSetupExecutorUnconfigured
+	case providercatalog.SetupOAuth:
+		siteapiProviderSetup = site.ProviderSetupOAuth
+	case providercatalog.SetupOAuthNotConfigured:
+		siteapiProviderSetup = site.ProviderSetupOauthNotConfigured
+	case providercatalog.SetupRestricted:
+		siteapiProviderSetup = site.ProviderSetupRestricted
+	case providercatalog.SetupRetired:
+		siteapiProviderSetup = site.ProviderSetupRetired
+	case providercatalog.SetupSES:
+		siteapiProviderSetup = site.ProviderSetupSes
+	case providercatalog.SetupSMS:
+		siteapiProviderSetup = site.ProviderSetupSMS
+	case providercatalog.SetupSMTP:
+		siteapiProviderSetup = site.ProviderSetupSMTP
+	case providercatalog.SetupSettingsIncompatible:
+		siteapiProviderSetup = site.ProviderSetupSettingsIncompatible
+	case providercatalog.SetupTelegram:
+		siteapiProviderSetup = site.ProviderSetupTelegram
+	case providercatalog.SetupUnavailable:
+		siteapiProviderSetup = site.ProviderSetupUnavailable
+	case providercatalog.SetupUnsupportedProvider:
+		siteapiProviderSetup = site.ProviderSetupUnsupportedProvider
+	case providercatalog.SetupUpgradeRequired:
+		siteapiProviderSetup = site.ProviderSetupUpgradeRequired
+	case providercatalog.SetupVonage:
+		siteapiProviderSetup = site.ProviderSetupVonage
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSetup
 }
 func (c *ConverterImpl) PublicBrandToResource(source brandkits.Kit) site.SitePublicBrand {
 	var siteapiSitePublicBrand site.SitePublicBrand
@@ -6693,6 +6821,62 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) site.
 	siteapiTelegramStartLinkResource.URL = source.URL
 	siteapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return siteapiTelegramStartLinkResource
+}
+func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReason) site.StepSkipReason {
+	var siteapiStepSkipReason site.StepSkipReason
+	switch source {
+	case automationstep.SkipActiveEnrollment:
+		siteapiStepSkipReason = site.StepSkipReasonActiveEnrollment
+	case automationstep.SkipContactErased:
+		siteapiStepSkipReason = site.StepSkipReasonContactErased
+	case automationstep.SkipControlGroup:
+		siteapiStepSkipReason = site.StepSkipReasonControlGroup
+	case automationstep.SkipCooldown:
+		siteapiStepSkipReason = site.StepSkipReasonCooldown
+	case automationstep.SkipCycle:
+		siteapiStepSkipReason = site.StepSkipReasonCycle
+	case automationstep.SkipDateTrigger:
+		siteapiStepSkipReason = site.StepSkipReasonDateTrigger
+	case automationstep.SkipEnrollmentCeiling:
+		siteapiStepSkipReason = site.StepSkipReasonEnrollmentCeiling
+	case automationstep.SkipFrequencyCap:
+		siteapiStepSkipReason = site.StepSkipReasonFrequencyCap
+	case automationstep.SkipInactiveTarget:
+		siteapiStepSkipReason = site.StepSkipReasonInactiveTarget
+	case automationstep.SkipNoDestination:
+		siteapiStepSkipReason = site.StepSkipReasonNoDestination
+	case automationstep.SkipNoEnrollmentKey:
+		siteapiStepSkipReason = site.StepSkipReasonNoEnrollmentKey
+	case automationstep.SkipNoField:
+		siteapiStepSkipReason = site.StepSkipReasonNoField
+	case automationstep.SkipNoLocalTime:
+		siteapiStepSkipReason = site.StepSkipReasonNoLocalTime
+	case automationstep.SkipNoMembers:
+		siteapiStepSkipReason = site.StepSkipReasonNoMembers
+	case automationstep.SkipNoProperty:
+		siteapiStepSkipReason = site.StepSkipReasonNoProperty
+	case automationstep.SkipNoSystemSender:
+		siteapiStepSkipReason = site.StepSkipReasonNoSystemSender
+	case automationstep.SkipNotifyCap:
+		siteapiStepSkipReason = site.StepSkipReasonNotifyCap
+	case automationstep.SkipOnce:
+		siteapiStepSkipReason = site.StepSkipReasonOnce
+	case automationstep.SkipRenderFailed:
+		siteapiStepSkipReason = site.StepSkipReasonRenderFailed
+	case automationstep.SkipSuppressed:
+		siteapiStepSkipReason = site.StepSkipReasonSuppressed
+	case automationstep.SkipTypeMismatch:
+		siteapiStepSkipReason = site.StepSkipReasonTypeMismatch
+	case automationstep.SkipUnconfirmed:
+		siteapiStepSkipReason = site.StepSkipReasonUnconfirmed
+	case automationstep.SkipUnsubscribedEverything:
+		siteapiStepSkipReason = site.StepSkipReasonUnsubscribedEverything
+	case automationstep.SkipUnsubscribedSource:
+		siteapiStepSkipReason = site.StepSkipReasonUnsubscribedSource
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiStepSkipReason
 }
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) site.StoreOrderEventOutcome {
 	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
@@ -8138,18 +8322,10 @@ func (c *ConverterImpl) capturedheaderHeaderToSiteapiSiteCapturedMessageHeader(s
 	siteapiSiteCapturedMessageHeader.Value = source.Value
 	return siteapiSiteCapturedMessageHeader
 }
-func (c *ConverterImpl) connectionsFeatureCheckToSiteapiConnectionFeatureCheck(source connections.FeatureCheck) site.ConnectionFeatureCheck {
-	var siteapiConnectionFeatureCheck site.ConnectionFeatureCheck
-	siteapiConnectionFeatureCheck.Capability = source.Capability
-	siteapiConnectionFeatureCheck.Availability = source.Availability
-	siteapiConnectionFeatureCheck.Issue = source.Issue
-	siteapiConnectionFeatureCheck.HookState = source.HookState
-	return siteapiConnectionFeatureCheck
-}
 func (c *ConverterImpl) connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source connections.PermissionCheck) site.ConnectionPermissionCheck {
 	var siteapiConnectionPermissionCheck site.ConnectionPermissionCheck
 	siteapiConnectionPermissionCheck.Permission = source.Permission
-	siteapiConnectionPermissionCheck.Availability = source.Availability
+	siteapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return siteapiConnectionPermissionCheck
 }
 func (c *ConverterImpl) customerimportFieldToSiteapiCustomerImportField(source customerimport.Field) site.CustomerImportField {

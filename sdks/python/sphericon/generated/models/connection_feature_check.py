@@ -5,6 +5,12 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .connection_check_issue import ConnectionCheckIssue
+    from .connection_check_state import ConnectionCheckState
+    from .connection_hook_state import ConnectionHookState
+    from .provider_capability import ProviderCapability
+
 @dataclass
 class ConnectionFeatureCheck(AdditionalDataHolder, BackedModel, Parsable):
     # Stores model information.
@@ -12,14 +18,14 @@ class ConnectionFeatureCheck(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The availability property
-    availability: Optional[str] = None
-    # The capability property
-    capability: Optional[str] = None
-    # The hookState property
-    hook_state: Optional[str] = None
-    # The issue property
-    issue: Optional[str] = None
+    # Whether an account check found the account, a permission or a feature available.
+    availability: Optional[ConnectionCheckState] = None
+    # A capability an installed adapter offers.
+    capability: Optional[ProviderCapability] = None
+    # Present for delivery callbacks only.
+    hook_state: Optional[ConnectionHookState] = None
+    # Absent when the check found nothing in the feature's way.
+    issue: Optional[ConnectionCheckIssue] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConnectionFeatureCheck:
@@ -37,11 +43,21 @@ class ConnectionFeatureCheck(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .connection_check_issue import ConnectionCheckIssue
+        from .connection_check_state import ConnectionCheckState
+        from .connection_hook_state import ConnectionHookState
+        from .provider_capability import ProviderCapability
+
+        from .connection_check_issue import ConnectionCheckIssue
+        from .connection_check_state import ConnectionCheckState
+        from .connection_hook_state import ConnectionHookState
+        from .provider_capability import ProviderCapability
+
         fields: dict[str, Callable[[Any], None]] = {
-            "availability": lambda n : setattr(self, 'availability', n.get_str_value()),
-            "capability": lambda n : setattr(self, 'capability', n.get_str_value()),
-            "hookState": lambda n : setattr(self, 'hook_state', n.get_str_value()),
-            "issue": lambda n : setattr(self, 'issue', n.get_str_value()),
+            "availability": lambda n : setattr(self, 'availability', n.get_enum_value(ConnectionCheckState)),
+            "capability": lambda n : setattr(self, 'capability', n.get_enum_value(ProviderCapability)),
+            "hookState": lambda n : setattr(self, 'hook_state', n.get_enum_value(ConnectionHookState)),
+            "issue": lambda n : setattr(self, 'issue', n.get_enum_value(ConnectionCheckIssue)),
         }
         return fields
     
@@ -53,10 +69,10 @@ class ConnectionFeatureCheck(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("availability", self.availability)
-        writer.write_str_value("capability", self.capability)
-        writer.write_str_value("hookState", self.hook_state)
-        writer.write_str_value("issue", self.issue)
+        writer.write_enum_value("availability", self.availability)
+        writer.write_enum_value("capability", self.capability)
+        writer.write_enum_value("hookState", self.hook_state)
+        writer.write_enum_value("issue", self.issue)
         writer.write_additional_data_value(self.additional_data)
     
 

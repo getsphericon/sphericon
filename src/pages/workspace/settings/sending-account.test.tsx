@@ -19,6 +19,7 @@ import {
   handleSiteWorkspacesStateConsent,
 } from '../../../generated/site/msw.gen.ts'
 import type {
+  ConnectionCheck,
   ConnectionResource,
   Permission,
   SendingDomainResource,
@@ -82,9 +83,8 @@ function sender(id: number, name: string, from: string) {
   })
 }
 
-const available = {
+const available: ConnectionCheck = {
   access: 'available',
-  issue: '',
   permissions: [],
   features: [],
 }

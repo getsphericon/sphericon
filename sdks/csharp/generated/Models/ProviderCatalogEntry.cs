@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The capabilities property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<string>? Capabilities
+        public List<global::Sphericon.Generated.Models.ProviderCapability?>? Capabilities
         {
-            get { return BackingStore?.Get<List<string>?>("capabilities"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCapability?>?>("capabilities"); }
             set { BackingStore?.Set("capabilities", value); }
         }
 #nullable restore
 #else
-        public List<string> Capabilities
+        public List<global::Sphericon.Generated.Models.ProviderCapability?> Capabilities
         {
-            get { return BackingStore?.Get<List<string>>("capabilities"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCapability?>>("capabilities"); }
             set { BackingStore?.Set("capabilities", value); }
         }
 #endif
@@ -172,22 +172,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("providerId", value); }
         }
 #endif
-        /// <summary>The setup property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Setup
+        /// <summary>How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter&apos;s manifest or its executor holds it back.</summary>
+        public global::Sphericon.Generated.Models.ProviderSetup? Setup
         {
-            get { return BackingStore?.Get<string?>("setup"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderSetup?>("setup"); }
             set { BackingStore?.Set("setup", value); }
         }
-#nullable restore
-#else
-        public string Setup
-        {
-            get { return BackingStore?.Get<string>("setup"); }
-            set { BackingStore?.Set("setup", value); }
-        }
-#endif
         /// <summary>The setupInstructions property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -247,7 +237,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "accountSchema", n => { AccountSchema = n.GetStringValue(); } },
-                { "capabilities", n => { Capabilities = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "capabilities", n => { Capabilities = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCapability>()?.AsList(); } },
                 { "categories", n => { Categories = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
@@ -256,7 +246,7 @@ namespace Sphericon.Generated.Models
                 { "iconUrl", n => { IconUrl = n.GetStringValue(); } },
                 { "maturity", n => { Maturity = n.GetStringValue(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
-                { "setup", n => { Setup = n.GetStringValue(); } },
+                { "setup", n => { Setup = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderSetup>(); } },
                 { "setupInstructions", n => { SetupInstructions = n.GetStringValue(); } },
                 { "smsSendSchema", n => { SmsSendSchema = n.GetStringValue(); } },
             };
@@ -269,7 +259,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("accountSchema", AccountSchema);
-            writer.WriteCollectionOfPrimitiveValues<string>("capabilities", Capabilities);
+            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCapability>("capabilities", Capabilities);
             writer.WriteCollectionOfPrimitiveValues<string>("categories", Categories);
             writer.WriteStringValue("description", Description);
             writer.WriteStringValue("displayName", DisplayName);
@@ -278,7 +268,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("iconUrl", IconUrl);
             writer.WriteStringValue("maturity", Maturity);
             writer.WriteStringValue("providerId", ProviderId);
-            writer.WriteStringValue("setup", Setup);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderSetup>("setup", Setup);
             writer.WriteStringValue("setupInstructions", SetupInstructions);
             writer.WriteStringValue("smsSendSchema", SmsSendSchema);
             writer.WriteAdditionalData(AdditionalData);

@@ -28,11 +28,11 @@ func (e *ContactCreated) Project() events.Projection {
 // it, and any Contact reference or address, off the stored Event. The keys below it
 // are for the webhook receiver and stay off the stored Event too.
 type ContactErased struct {
-	WorkspaceID    int64  `json:"workspaceId"`
-	SubjectID      string `json:"subjectId"`
-	IdentifierKind string `json:"identifierKind"` // what the requester identified the person by
-	RequesterKind  string `json:"requesterKind"`  // user|api_token
-	RequesterID    int64  `json:"requesterId"`
+	WorkspaceID    int64          `json:"workspaceId"`
+	SubjectID      string         `json:"subjectId"`
+	IdentifierKind IdentifierKind `json:"identifierKind"`
+	RequesterKind  string         `json:"requesterKind"` // user|api_token
+	RequesterID    int64          `json:"requesterId"`
 
 	// The keys Erasure matched on (ADR 0261), for the webhook receiver: the erased
 	// Contact's id (the row is gone, so the id points at nothing), the anonymous devices
@@ -46,12 +46,23 @@ type ContactErased struct {
 	PhoneHash string                     `json:"phoneHash,omitempty"`
 }
 
+// IdentifierKind is what an Erasure request identified the person by.
+type IdentifierKind string
+
+const (
+	IdentifiedByEmail     IdentifierKind = "email"
+	IdentifiedByVisitorID IdentifierKind = "visitor_id"
+	// IdentifiedByUserID is the Instance erasing the Internal Contact of a deleted User.
+	IdentifiedByUserID    IdentifierKind = "user_id"
+	IdentifiedByContactID IdentifierKind = "contact_id"
+)
+
 func (*ContactErased) EventName() string  { return systemevent.ContactErased }
 func (*ContactErased) EventVersion() int  { return 1 }
 func (e *ContactErased) Workspace() int64 { return e.WorkspaceID }
 func (e *ContactErased) Project() events.Projection {
 	return events.Projection{Action: systemevent.ContactErased, Properties: map[string]any{
-		"identifierKind": e.IdentifierKind,
+		"identifierKind": string(e.IdentifierKind),
 		"requesterKind":  e.RequesterKind,
 		"requesterId":    e.RequesterID,
 	}}

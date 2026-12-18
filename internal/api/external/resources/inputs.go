@@ -1323,9 +1323,11 @@ func theAPIVouches(externalapi.UpsertContactInput) bool { return true }
 // PreviewAutomation translates the scoped Contact and the author's sample data.
 func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.PathPreviewInput {
 	return automations.PathPreviewInput{
-		ContactID:       EntityKey(req.ContactId),
-		Draft:           req.Version == externalapi.PathPreviewVersionDraft,
-		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v externalapi.PreviewWaitOutcome, _ string) automations.WaitOutcome { return c.PreviewWaitOutcome(v) }),
+		ContactID: EntityKey(req.ContactId),
+		Draft:     req.Version == externalapi.PathPreviewVersionDraft,
+		WaitOutcomes: lo.MapValues(req.WaitOutcomes.Or(nil), func(v externalapi.PreviewWaitOutcome, _ string) automations.WaitOutcome {
+			return c.PreviewWaitOutcome(v)
+		}),
 		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v externalapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}

@@ -213,7 +213,6 @@ test('offers to reauthorize the same store when the connection check reports a m
     handleSiteConnectionsCheck({
       body: {
         access: 'available',
-        issue: '',
         features: [],
         permissions: [
           { permission: 'read_customers', availability: 'available' },

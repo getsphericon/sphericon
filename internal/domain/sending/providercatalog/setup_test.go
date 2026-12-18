@@ -62,10 +62,10 @@ func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 			return entry
 		}
 		before := read()
-		require.Equal(t, "vonage", before.Setup)
+		require.Equal(t, providercatalog.SetupVonage, before.Setup)
 		remote.stalled = true
 		after := read()
-		require.Equal(t, providerexecutor.Unavailable, after.Setup)
+		require.Equal(t, providercatalog.SetupExecutorUnavailable, after.Setup)
 		require.Equal(t, before.AccountSchema, after.AccountSchema)
 	})
 }

@@ -5306,8 +5306,54 @@ func (s *ConnectionCheck) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.Access.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "access",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Issue.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "issue",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Permissions == nil {
 			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Permissions {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
@@ -5319,6 +5365,23 @@ func (s *ConnectionCheck) Validate() error {
 	if err := func() error {
 		if s.Features == nil {
 			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Features {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
@@ -5349,6 +5412,36 @@ func (s *ConnectionCheck) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s ConnectionCheckIssue) Validate() error {
+	switch s {
+	case "unsupported":
+		return nil
+	case "invalidCredentials":
+		return nil
+	case "permissionDenied":
+		return nil
+	case "setupRequired":
+		return nil
+	case "temporarilyUnavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ConnectionCheckState) Validate() error {
+	switch s {
+	case "available":
+		return nil
+	case "unavailable":
+		return nil
+	case "unknown":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *ConnectionDependencies) Validate() error {
@@ -5452,6 +5545,89 @@ func (s *ConnectionDetails) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *ConnectionFeatureCheck) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Capability.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "capability",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Availability.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "availability",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Issue.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "issue",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.HookState.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "hookState",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s ConnectionHookState) Validate() error {
+	switch s {
+	case "setupRequired":
+		return nil
+	case "configured":
+		return nil
+	case "verified":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *ConnectionOAuthMetadata) Validate() error {
@@ -5563,6 +5739,29 @@ func (s *ConnectionOptionsPage) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "options",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionPermissionCheck) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Availability.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "availability",
 			Error: err,
 		})
 	}
@@ -16770,6 +16969,24 @@ func (s *PathPreviewStep) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.EffectReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "effectReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		var failures []validate.FieldError
 		for i, elem := range s.RecipientIds {
 			if err := func() error {
@@ -17826,6 +18043,27 @@ func (s PropertyTestSum) Validate() error {
 	}
 }
 
+func (s ProviderCapability) Validate() error {
+	switch s {
+	case "eventSource":
+		return nil
+	case "commerceSync":
+		return nil
+	case "businessEvents":
+		return nil
+	case "smsSend":
+		return nil
+	case "deliveryCallbacks":
+		return nil
+	case "telegramBot":
+		return nil
+	case "emailSend":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s ProviderLimitSource) Validate() error {
 	switch s {
 	case "manual":
@@ -17940,6 +18178,47 @@ func (s ProviderLimitWarning) Validate() error {
 	case "providerProbation":
 		return nil
 	case "providerSandbox":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ProviderSetup) Validate() error {
+	switch s {
+	case "oauth":
+		return nil
+	case "oauthNotConfigured":
+		return nil
+	case "telegram":
+		return nil
+	case "smtp":
+		return nil
+	case "ses":
+		return nil
+	case "sms":
+		return nil
+	case "vonage":
+		return nil
+	case "eventSource":
+		return nil
+	case "unsupportedProvider":
+		return nil
+	case "unavailable":
+		return nil
+	case "upgradeRequired":
+		return nil
+	case "executorUnavailable":
+		return nil
+	case "executorUnconfigured":
+		return nil
+	case "restricted":
+		return nil
+	case "retired":
+		return nil
+	case "authorizationRequired":
+		return nil
+	case "settingsIncompatible":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -31772,10 +32051,38 @@ func (s *SiteProviderCatalogEntry) Validate() error {
 		if s.Capabilities == nil {
 			return errors.New("nil is invalid value")
 		}
+		var failures []validate.FieldError
+		for i, elem := range s.Capabilities {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "capabilities",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Setup.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "setup",
 			Error: err,
 		})
 	}
@@ -39844,6 +40151,61 @@ func (s StepPropertySourceSum) Validate() error {
 		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s StepSkipReason) Validate() error {
+	switch s {
+	case "suppressed":
+		return nil
+	case "unsubscribed_everything":
+		return nil
+	case "unsubscribed_source":
+		return nil
+	case "control_group":
+		return nil
+	case "unconfirmed":
+		return nil
+	case "no_destination":
+		return nil
+	case "contact_erased":
+		return nil
+	case "no_local_time":
+		return nil
+	case "frequency_cap":
+		return nil
+	case "no_enrollment_key":
+		return nil
+	case "cycle":
+		return nil
+	case "active_enrollment":
+		return nil
+	case "once":
+		return nil
+	case "cooldown":
+		return nil
+	case "enrollment_ceiling":
+		return nil
+	case "inactive_target":
+		return nil
+	case "date_trigger":
+		return nil
+	case "no_property":
+		return nil
+	case "type_mismatch":
+		return nil
+	case "no_field":
+		return nil
+	case "no_members":
+		return nil
+	case "no_system_sender":
+		return nil
+	case "notify_cap":
+		return nil
+	case "render_failed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
 	}
 }
 

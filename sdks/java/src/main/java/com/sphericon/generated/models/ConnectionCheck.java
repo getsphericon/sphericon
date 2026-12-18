@@ -38,11 +38,11 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
         return new ConnectionCheck();
     }
     /**
-     * Gets the access property value. The access property
-     * @return a {@link String}
+     * Gets the access property value. Whether an account check found the account, a permission or a feature available.
+     * @return a {@link ConnectionCheckState}
      */
     @jakarta.annotation.Nullable
-    public String getAccess() {
+    public ConnectionCheckState getAccess() {
         return this.backingStore.get("access");
     }
     /**
@@ -89,19 +89,19 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
-        deserializerMap.put("access", (n) -> { this.setAccess(n.getStringValue()); });
+        deserializerMap.put("access", (n) -> { this.setAccess(n.getEnumValue(ConnectionCheckState::forValue)); });
         deserializerMap.put("accountBalance", (n) -> { this.setAccountBalance(n.getObjectValue(ConnectionAccountBalance::createFromDiscriminatorValue)); });
         deserializerMap.put("features", (n) -> { this.setFeatures(n.getCollectionOfObjectValues(ConnectionFeatureCheck::createFromDiscriminatorValue)); });
-        deserializerMap.put("issue", (n) -> { this.setIssue(n.getStringValue()); });
+        deserializerMap.put("issue", (n) -> { this.setIssue(n.getEnumValue(ConnectionCheckIssue::forValue)); });
         deserializerMap.put("permissions", (n) -> { this.setPermissions(n.getCollectionOfObjectValues(ConnectionPermissionCheck::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the issue property value. The issue property
-     * @return a {@link String}
+     * Gets the issue property value. Absent when the check found nothing in the account&apos;s way.
+     * @return a {@link ConnectionCheckIssue}
      */
     @jakarta.annotation.Nullable
-    public String getIssue() {
+    public ConnectionCheckIssue getIssue() {
         return this.backingStore.get("issue");
     }
     /**
@@ -118,18 +118,18 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("access", this.getAccess());
+        writer.writeEnumValue("access", this.getAccess());
         writer.writeObjectValue("accountBalance", this.getAccountBalance());
         writer.writeCollectionOfObjectValues("features", this.getFeatures());
-        writer.writeStringValue("issue", this.getIssue());
+        writer.writeEnumValue("issue", this.getIssue());
         writer.writeCollectionOfObjectValues("permissions", this.getPermissions());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
-     * Sets the access property value. The access property
+     * Sets the access property value. Whether an account check found the account, a permission or a feature available.
      * @param value Value to set for the access property.
      */
-    public void setAccess(@jakarta.annotation.Nullable final String value) {
+    public void setAccess(@jakarta.annotation.Nullable final ConnectionCheckState value) {
         this.backingStore.set("access", value);
     }
     /**
@@ -162,10 +162,10 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("features", value);
     }
     /**
-     * Sets the issue property value. The issue property
+     * Sets the issue property value. Absent when the check found nothing in the account&apos;s way.
      * @param value Value to set for the issue property.
      */
-    public void setIssue(@jakarta.annotation.Nullable final String value) {
+    public void setIssue(@jakarta.annotation.Nullable final ConnectionCheckIssue value) {
         this.backingStore.set("issue", value);
     }
     /**

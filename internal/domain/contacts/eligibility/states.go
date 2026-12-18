@@ -194,7 +194,7 @@ func (m *Module) States(ctx context.Context, s *ent.Scoped, contacts []*ent.Cont
 	}
 	for _, r := range rows {
 		for ch, sr := range r.byChannel() {
-			out[r.ContactID][ch] = State(sr.State)
+			out[r.ContactID][ch] = sr.State
 		}
 	}
 	return out, nil
@@ -203,7 +203,7 @@ func (m *Module) States(ctx context.Context, s *ent.Scoped, contacts []*ent.Cont
 // stateRow is one Destination of a Contact with the State the layers select for it.
 type stateRow struct {
 	Destination string
-	State       string
+	State       State
 }
 
 // contactRow is a Contact's Destination and State on each Channel, as stateOf selects them: a nil
@@ -211,11 +211,11 @@ type stateRow struct {
 type contactRow struct {
 	ContactID     int64   `sql:"contact_id"`
 	Email         *string `sql:"email"`
-	EmailState    string  `sql:"email_state"`
+	EmailState    State   `sql:"email_state"`
 	Phone         *string `sql:"phone"`
-	SMSState      string  `sql:"sms_state"`
+	SMSState      State   `sql:"sms_state"`
 	Telegram      *string `sql:"telegram"`
-	TelegramState string  `sql:"telegram_state"`
+	TelegramState State   `sql:"telegram_state"`
 }
 
 // byChannel is the row's Destination and State on each Channel it has a Destination on.
@@ -223,7 +223,7 @@ func (r contactRow) byChannel() map[channels.Channel]stateRow {
 	out := map[channels.Channel]stateRow{}
 	for ch, d := range map[channels.Channel]struct {
 		dest  *string
-		state string
+		state State
 	}{
 		channels.Email:    {r.Email, r.EmailState},
 		channels.SMS:      {r.Phone, r.SMSState},
@@ -342,7 +342,7 @@ func keys(channel channels.Channel, destination string) []destKey {
 
 // state is the ChannelState of the Destination r, with its rows.
 func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
-	out := ChannelState{Destination: r.Destination, State: State(r.State)}
+	out := ChannelState{Destination: r.Destination, State: r.State}
 	ks := keys(channel, r.Destination)
 	// A stamp is kept by the number's hash on sms (consentstamps.Stored), whichever key its
 	// opt-out is kept by.

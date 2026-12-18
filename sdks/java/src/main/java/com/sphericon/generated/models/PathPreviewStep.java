@@ -77,11 +77,11 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("dueAt");
     }
     /**
-     * Gets the effectReason property value. The effectReason property
-     * @return a {@link String}
+     * Gets the effectReason property value. Why a Set field or Notify step would be skipped.
+     * @return a {@link StepSkipReason}
      */
     @jakarta.annotation.Nullable
-    public String getEffectReason() {
+    public StepSkipReason getEffectReason() {
         return this.backingStore.get("effectReason");
     }
     /**
@@ -109,7 +109,7 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(16);
         deserializerMap.put("branchOutcomes", (n) -> { this.setBranchOutcomes(n.getObjectValue(PathPreviewStepBranchOutcomes::createFromDiscriminatorValue)); });
         deserializerMap.put("dueAt", (n) -> { this.setDueAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("effectReason", (n) -> { this.setEffectReason(n.getStringValue()); });
+        deserializerMap.put("effectReason", (n) -> { this.setEffectReason(n.getEnumValue(StepSkipReason::forValue)); });
         deserializerMap.put("entryVerdict", (n) -> { this.setEntryVerdict(n.getStringValue()); });
         deserializerMap.put("field", (n) -> { this.setField(n.getStringValue()); });
         deserializerMap.put("fieldValue", (n) -> { this.setFieldValue(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
@@ -221,7 +221,7 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         Objects.requireNonNull(writer);
         writer.writeObjectValue("branchOutcomes", this.getBranchOutcomes());
         writer.writeOffsetDateTimeValue("dueAt", this.getDueAt());
-        writer.writeStringValue("effectReason", this.getEffectReason());
+        writer.writeEnumValue("effectReason", this.getEffectReason());
         writer.writeStringValue("entryVerdict", this.getEntryVerdict());
         writer.writeStringValue("field", this.getField());
         writer.writeObjectValue("fieldValue", this.getFieldValue());
@@ -267,10 +267,10 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("dueAt", value);
     }
     /**
-     * Sets the effectReason property value. The effectReason property
+     * Sets the effectReason property value. Why a Set field or Notify step would be skipped.
      * @param value Value to set for the effectReason property.
      */
-    public void setEffectReason(@jakarta.annotation.Nullable final String value) {
+    public void setEffectReason(@jakarta.annotation.Nullable final StepSkipReason value) {
         this.backingStore.set("effectReason", value);
     }
     /**

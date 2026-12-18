@@ -25339,11 +25339,13 @@ func (s *ConnectionCheck) Encode(e *jx.Encoder) {
 func (s *ConnectionCheck) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("access")
-		e.Str(s.Access)
+		s.Access.Encode(e)
 	}
 	{
-		e.FieldStart("issue")
-		e.Str(s.Issue)
+		if s.Issue.Set {
+			e.FieldStart("issue")
+			s.Issue.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("permissions")
@@ -25389,9 +25391,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 		case "access":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Access = string(v)
-				if err != nil {
+				if err := s.Access.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -25399,11 +25399,9 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"access\"")
 			}
 		case "issue":
-			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Issue = string(v)
-				if err != nil {
+				s.Issue.Reset()
+				if err := s.Issue.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -25466,7 +25464,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00001101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -25508,6 +25506,94 @@ func (s *ConnectionCheck) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionCheck) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionCheckIssue as json.
+func (s ConnectionCheckIssue) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionCheckIssue from json.
+func (s *ConnectionCheckIssue) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionCheckIssue to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionCheckIssue(v) {
+	case ConnectionCheckIssueUnsupported:
+		*s = ConnectionCheckIssueUnsupported
+	case ConnectionCheckIssueInvalidCredentials:
+		*s = ConnectionCheckIssueInvalidCredentials
+	case ConnectionCheckIssuePermissionDenied:
+		*s = ConnectionCheckIssuePermissionDenied
+	case ConnectionCheckIssueSetupRequired:
+		*s = ConnectionCheckIssueSetupRequired
+	case ConnectionCheckIssueTemporarilyUnavailable:
+		*s = ConnectionCheckIssueTemporarilyUnavailable
+	default:
+		*s = ConnectionCheckIssue(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionCheckIssue) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionCheckIssue) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionCheckState as json.
+func (s ConnectionCheckState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionCheckState from json.
+func (s *ConnectionCheckState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionCheckState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionCheckState(v) {
+	case ConnectionCheckStateAvailable:
+		*s = ConnectionCheckStateAvailable
+	case ConnectionCheckStateUnavailable:
+		*s = ConnectionCheckStateUnavailable
+	case ConnectionCheckStateUnknown:
+		*s = ConnectionCheckStateUnknown
+	default:
+		*s = ConnectionCheckState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionCheckState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionCheckState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -25646,19 +25732,23 @@ func (s *ConnectionFeatureCheck) Encode(e *jx.Encoder) {
 func (s *ConnectionFeatureCheck) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("capability")
-		e.Str(s.Capability)
+		s.Capability.Encode(e)
 	}
 	{
 		e.FieldStart("availability")
-		e.Str(s.Availability)
+		s.Availability.Encode(e)
 	}
 	{
-		e.FieldStart("issue")
-		e.Str(s.Issue)
+		if s.Issue.Set {
+			e.FieldStart("issue")
+			s.Issue.Encode(e)
+		}
 	}
 	{
-		e.FieldStart("hookState")
-		e.Str(s.HookState)
+		if s.HookState.Set {
+			e.FieldStart("hookState")
+			s.HookState.Encode(e)
+		}
 	}
 }
 
@@ -25681,9 +25771,7 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 		case "capability":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.Capability = string(v)
-				if err != nil {
+				if err := s.Capability.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -25693,9 +25781,7 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 		case "availability":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Availability = string(v)
-				if err != nil {
+				if err := s.Availability.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -25703,11 +25789,9 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"availability\"")
 			}
 		case "issue":
-			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.Issue = string(v)
-				if err != nil {
+				s.Issue.Reset()
+				if err := s.Issue.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -25715,11 +25799,9 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"issue\"")
 			}
 		case "hookState":
-			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.HookState = string(v)
-				if err != nil {
+				s.HookState.Reset()
+				if err := s.HookState.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -25736,7 +25818,7 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -25778,6 +25860,48 @@ func (s *ConnectionFeatureCheck) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionFeatureCheck) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionHookState as json.
+func (s ConnectionHookState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionHookState from json.
+func (s *ConnectionHookState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionHookState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionHookState(v) {
+	case ConnectionHookStateSetupRequired:
+		*s = ConnectionHookStateSetupRequired
+	case ConnectionHookStateConfigured:
+		*s = ConnectionHookStateConfigured
+	case ConnectionHookStateVerified:
+		*s = ConnectionHookStateVerified
+	default:
+		*s = ConnectionHookState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionHookState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionHookState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -26251,7 +26375,7 @@ func (s *ConnectionPermissionCheck) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("availability")
-		e.Str(s.Availability)
+		s.Availability.Encode(e)
 	}
 }
 
@@ -26284,9 +26408,7 @@ func (s *ConnectionPermissionCheck) Decode(d *jx.Decoder) error {
 		case "availability":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Availability = string(v)
-				if err != nil {
+				if err := s.Availability.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -65196,6 +65318,86 @@ func (s *OptConnectionAccountBalance) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ConnectionCheckIssue as json.
+func (o OptConnectionCheckIssue) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ConnectionCheckIssue from json.
+func (o *OptConnectionCheckIssue) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptConnectionCheckIssue to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptConnectionCheckIssue) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptConnectionCheckIssue) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptConnectionCheckIssue{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionHookState as json.
+func (o OptConnectionHookState) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ConnectionHookState from json.
+func (o *OptConnectionHookState) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptConnectionHookState to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptConnectionHookState) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptConnectionHookState) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptConnectionHookState{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ConnectionSettings as json.
 func (o OptConnectionSettings) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -68065,6 +68267,46 @@ func (s OptStepId) MarshalJSON() ([]byte, error) {
 func (s *OptStepId) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptStepId{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StepSkipReason as json.
+func (o OptStepSkipReason) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes StepSkipReason from json.
+func (o *OptStepSkipReason) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStepSkipReason to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStepSkipReason) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStepSkipReason) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStepSkipReason{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -75871,6 +76113,56 @@ func (s *PropertyTestSum) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderCapability as json.
+func (s ProviderCapability) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderCapability from json.
+func (s *ProviderCapability) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderCapability to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderCapability(v) {
+	case ProviderCapabilityEventSource:
+		*s = ProviderCapabilityEventSource
+	case ProviderCapabilityCommerceSync:
+		*s = ProviderCapabilityCommerceSync
+	case ProviderCapabilityBusinessEvents:
+		*s = ProviderCapabilityBusinessEvents
+	case ProviderCapabilitySmsSend:
+		*s = ProviderCapabilitySmsSend
+	case ProviderCapabilityDeliveryCallbacks:
+		*s = ProviderCapabilityDeliveryCallbacks
+	case ProviderCapabilityTelegramBot:
+		*s = ProviderCapabilityTelegramBot
+	case ProviderCapabilityEmailSend:
+		*s = ProviderCapabilityEmailSend
+	default:
+		*s = ProviderCapability(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderCapability) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderCapability) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *ProviderCatalogEntry) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -75930,13 +76222,13 @@ func (s *ProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		e.FieldStart("capabilities")
 		e.ArrStart()
 		for _, elem := range s.Capabilities {
-			e.Str(elem)
+			elem.Encode(e)
 		}
 		e.ArrEnd()
 	}
 	{
 		e.FieldStart("setup")
-		e.Str(s.Setup)
+		s.Setup.Encode(e)
 	}
 	{
 		e.FieldStart("accountSchema")
@@ -76086,12 +76378,10 @@ func (s *ProviderCatalogEntry) Decode(d *jx.Decoder) error {
 		case "capabilities":
 			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
-				s.Capabilities = make([]string, 0)
+				s.Capabilities = make([]ProviderCapability, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
+					var elem ProviderCapability
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
 					s.Capabilities = append(s.Capabilities, elem)
@@ -76106,9 +76396,7 @@ func (s *ProviderCatalogEntry) Decode(d *jx.Decoder) error {
 		case "setup":
 			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.Setup = string(v)
-				if err != nil {
+				if err := s.Setup.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -76646,6 +76934,76 @@ func (s ProviderLimitWarning) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProviderLimitWarning) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ProviderSetup as json.
+func (s ProviderSetup) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderSetup from json.
+func (s *ProviderSetup) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderSetup to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderSetup(v) {
+	case ProviderSetupOAuth:
+		*s = ProviderSetupOAuth
+	case ProviderSetupOauthNotConfigured:
+		*s = ProviderSetupOauthNotConfigured
+	case ProviderSetupTelegram:
+		*s = ProviderSetupTelegram
+	case ProviderSetupSMTP:
+		*s = ProviderSetupSMTP
+	case ProviderSetupSes:
+		*s = ProviderSetupSes
+	case ProviderSetupSMS:
+		*s = ProviderSetupSMS
+	case ProviderSetupVonage:
+		*s = ProviderSetupVonage
+	case ProviderSetupEventSource:
+		*s = ProviderSetupEventSource
+	case ProviderSetupUnsupportedProvider:
+		*s = ProviderSetupUnsupportedProvider
+	case ProviderSetupUnavailable:
+		*s = ProviderSetupUnavailable
+	case ProviderSetupUpgradeRequired:
+		*s = ProviderSetupUpgradeRequired
+	case ProviderSetupExecutorUnavailable:
+		*s = ProviderSetupExecutorUnavailable
+	case ProviderSetupExecutorUnconfigured:
+		*s = ProviderSetupExecutorUnconfigured
+	case ProviderSetupRestricted:
+		*s = ProviderSetupRestricted
+	case ProviderSetupRetired:
+		*s = ProviderSetupRetired
+	case ProviderSetupAuthorizationRequired:
+		*s = ProviderSetupAuthorizationRequired
+	case ProviderSetupSettingsIncompatible:
+		*s = ProviderSetupSettingsIncompatible
+	default:
+		*s = ProviderSetup(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderSetup) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderSetup) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -96923,6 +97281,90 @@ func (s StepPropertySourceSum) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *StepPropertySourceSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StepSkipReason as json.
+func (s StepSkipReason) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes StepSkipReason from json.
+func (s *StepSkipReason) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StepSkipReason to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch StepSkipReason(v) {
+	case StepSkipReasonSuppressed:
+		*s = StepSkipReasonSuppressed
+	case StepSkipReasonUnsubscribedEverything:
+		*s = StepSkipReasonUnsubscribedEverything
+	case StepSkipReasonUnsubscribedSource:
+		*s = StepSkipReasonUnsubscribedSource
+	case StepSkipReasonControlGroup:
+		*s = StepSkipReasonControlGroup
+	case StepSkipReasonUnconfirmed:
+		*s = StepSkipReasonUnconfirmed
+	case StepSkipReasonNoDestination:
+		*s = StepSkipReasonNoDestination
+	case StepSkipReasonContactErased:
+		*s = StepSkipReasonContactErased
+	case StepSkipReasonNoLocalTime:
+		*s = StepSkipReasonNoLocalTime
+	case StepSkipReasonFrequencyCap:
+		*s = StepSkipReasonFrequencyCap
+	case StepSkipReasonNoEnrollmentKey:
+		*s = StepSkipReasonNoEnrollmentKey
+	case StepSkipReasonCycle:
+		*s = StepSkipReasonCycle
+	case StepSkipReasonActiveEnrollment:
+		*s = StepSkipReasonActiveEnrollment
+	case StepSkipReasonOnce:
+		*s = StepSkipReasonOnce
+	case StepSkipReasonCooldown:
+		*s = StepSkipReasonCooldown
+	case StepSkipReasonEnrollmentCeiling:
+		*s = StepSkipReasonEnrollmentCeiling
+	case StepSkipReasonInactiveTarget:
+		*s = StepSkipReasonInactiveTarget
+	case StepSkipReasonDateTrigger:
+		*s = StepSkipReasonDateTrigger
+	case StepSkipReasonNoProperty:
+		*s = StepSkipReasonNoProperty
+	case StepSkipReasonTypeMismatch:
+		*s = StepSkipReasonTypeMismatch
+	case StepSkipReasonNoField:
+		*s = StepSkipReasonNoField
+	case StepSkipReasonNoMembers:
+		*s = StepSkipReasonNoMembers
+	case StepSkipReasonNoSystemSender:
+		*s = StepSkipReasonNoSystemSender
+	case StepSkipReasonNotifyCap:
+		*s = StepSkipReasonNotifyCap
+	case StepSkipReasonRenderFailed:
+		*s = StepSkipReasonRenderFailed
+	default:
+		*s = StepSkipReason(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s StepSkipReason) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StepSkipReason) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

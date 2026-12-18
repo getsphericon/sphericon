@@ -11,7 +11,7 @@ module Sphericon
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
-        # The access property
+        # Whether an account check found the account, a permission or a feature available.
         def access
           @backing_store.get("access")
         end
@@ -50,7 +50,7 @@ module Sphericon
           @backing_store.set("features", value)
         end
 
-        # The issue property
+        # Absent when the check found nothing in the account's way.
         def issue
           @backing_store.get("issue")
         end
@@ -88,10 +88,10 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "access" => ->(n) { @backing_store.set("access", n.get_string_value) },
+            "access" => ->(n) { @backing_store.set("access", n.get_enum_value(Sphericon::Generated::Models::ConnectionCheckState)) },
             "accountBalance" => ->(n) { @backing_store.set("accountBalance", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionAccountBalance.create_from_discriminator_value(pn) })) },
             "features" => ->(n) { @backing_store.set("features", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConnectionFeatureCheck.create_from_discriminator_value(pn) })) },
-            "issue" => ->(n) { @backing_store.set("issue", n.get_string_value) },
+            "issue" => ->(n) { @backing_store.set("issue", n.get_enum_value(Sphericon::Generated::Models::ConnectionCheckIssue)) },
             "permissions" => ->(n) { @backing_store.set("permissions", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConnectionPermissionCheck.create_from_discriminator_value(pn) })) }
           }
         end
@@ -102,10 +102,10 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("access", @backing_store.get("access"))
+          writer.write_enum_value("access", @backing_store.get("access"))
           writer.write_object_value("accountBalance", @backing_store.get("accountBalance"))
           writer.write_collection_of_object_values("features", @backing_store.get("features"))
-          writer.write_string_value("issue", @backing_store.get("issue"))
+          writer.write_enum_value("issue", @backing_store.get("issue"))
           writer.write_collection_of_object_values("permissions", @backing_store.get("permissions"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

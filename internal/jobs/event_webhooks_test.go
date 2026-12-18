@@ -119,7 +119,7 @@ func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testin
 func TestTheErasedContactsDeliveryCarriesItsSubject(t *testing.T) {
 	env := testhelper.Setup(t)
 	publishEvent(t, env, &contactevents.ContactErased{
-		WorkspaceID: fixtures.InitechID, SubjectID: "user-9", IdentifierKind: "contact_id", RequesterKind: "user", RequesterID: 4,
+		WorkspaceID: fixtures.InitechID, SubjectID: "user-9", IdentifierKind: contactevents.IdentifiedByContactID, RequesterKind: "user", RequesterID: 4,
 	})
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})

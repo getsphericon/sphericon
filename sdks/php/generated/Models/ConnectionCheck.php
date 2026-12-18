@@ -39,12 +39,12 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the access property value. The access property
-     * @return string|null
+     * Gets the access property value. Whether an account check found the account, a permission or a feature available.
+     * @return ConnectionCheckState|null
     */
-    public function getAccess(): ?string {
+    public function getAccess(): ?ConnectionCheckState {
         $val = $this->getBackingStore()->get('access');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConnectionCheckState) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'access'");
@@ -104,21 +104,21 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'access' => fn(ParseNode $n) => $o->setAccess($n->getStringValue()),
+            'access' => fn(ParseNode $n) => $o->setAccess($n->getEnumValue(ConnectionCheckState::class)),
             'accountBalance' => fn(ParseNode $n) => $o->setAccountBalance($n->getObjectValue([ConnectionAccountBalance::class, 'createFromDiscriminatorValue'])),
             'features' => fn(ParseNode $n) => $o->setFeatures($n->getCollectionOfObjectValues([ConnectionFeatureCheck::class, 'createFromDiscriminatorValue'])),
-            'issue' => fn(ParseNode $n) => $o->setIssue($n->getStringValue()),
+            'issue' => fn(ParseNode $n) => $o->setIssue($n->getEnumValue(ConnectionCheckIssue::class)),
             'permissions' => fn(ParseNode $n) => $o->setPermissions($n->getCollectionOfObjectValues([ConnectionPermissionCheck::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
-     * Gets the issue property value. The issue property
-     * @return string|null
+     * Gets the issue property value. Absent when the check found nothing in the account's way.
+     * @return ConnectionCheckIssue|null
     */
-    public function getIssue(): ?string {
+    public function getIssue(): ?ConnectionCheckIssue {
         $val = $this->getBackingStore()->get('issue');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConnectionCheckIssue) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'issue'");
@@ -143,19 +143,19 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('access', $this->getAccess());
+        $writer->writeEnumValue('access', $this->getAccess());
         $writer->writeObjectValue('accountBalance', $this->getAccountBalance());
         $writer->writeCollectionOfObjectValues('features', $this->getFeatures());
-        $writer->writeStringValue('issue', $this->getIssue());
+        $writer->writeEnumValue('issue', $this->getIssue());
         $writer->writeCollectionOfObjectValues('permissions', $this->getPermissions());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
     /**
-     * Sets the access property value. The access property
-     * @param string|null $value Value to set for the access property.
+     * Sets the access property value. Whether an account check found the account, a permission or a feature available.
+     * @param ConnectionCheckState|null $value Value to set for the access property.
     */
-    public function setAccess(?string $value): void {
+    public function setAccess(?ConnectionCheckState $value): void {
         $this->getBackingStore()->set('access', $value);
     }
 
@@ -192,10 +192,10 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the issue property value. The issue property
-     * @param string|null $value Value to set for the issue property.
+     * Sets the issue property value. Absent when the check found nothing in the account's way.
+     * @param ConnectionCheckIssue|null $value Value to set for the issue property.
     */
-    public function setIssue(?string $value): void {
+    public function setIssue(?ConnectionCheckIssue $value): void {
         $this->getBackingStore()->set('issue', $value);
     }
 

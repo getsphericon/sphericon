@@ -19,7 +19,10 @@ import {
   handleSiteIntegrationsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+import type {
+  ConnectionResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site/types.gen.ts'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
@@ -38,7 +41,7 @@ import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
 import { SendingProvidersPage } from './sending-providers.tsx'
 import { StoreSourcePage } from './store-source.tsx'
 
-const vonage = {
+const vonage: SiteProviderCatalogEntry = {
   providerId: 'vonage',
   displayName: 'Vonage',
   description: '',
@@ -388,7 +391,6 @@ test('shows account access separately from a feature that needs setup', async ()
     handleSiteConnectionsCheck({
       body: {
         access: 'available',
-        issue: '',
         permissions: [{ permission: 'accountBalanceRead', availability: 'available' }],
         features: [
           {

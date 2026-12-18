@@ -48,11 +48,11 @@ public class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel
         return value;
     }
     /**
-     * Gets the availability property value. The availability property
-     * @return a {@link String}
+     * Gets the availability property value. Whether an account check found the account, a permission or a feature available.
+     * @return a {@link ConnectionCheckState}
      */
     @jakarta.annotation.Nullable
-    public String getAvailability() {
+    public ConnectionCheckState getAvailability() {
         return this.backingStore.get("availability");
     }
     /**
@@ -64,11 +64,11 @@ public class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel
         return this.backingStore;
     }
     /**
-     * Gets the capability property value. The capability property
-     * @return a {@link String}
+     * Gets the capability property value. A capability an installed adapter offers.
+     * @return a {@link ProviderCapability}
      */
     @jakarta.annotation.Nullable
-    public String getCapability() {
+    public ProviderCapability getCapability() {
         return this.backingStore.get("capability");
     }
     /**
@@ -78,26 +78,26 @@ public class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
-        deserializerMap.put("availability", (n) -> { this.setAvailability(n.getStringValue()); });
-        deserializerMap.put("capability", (n) -> { this.setCapability(n.getStringValue()); });
-        deserializerMap.put("hookState", (n) -> { this.setHookState(n.getStringValue()); });
-        deserializerMap.put("issue", (n) -> { this.setIssue(n.getStringValue()); });
+        deserializerMap.put("availability", (n) -> { this.setAvailability(n.getEnumValue(ConnectionCheckState::forValue)); });
+        deserializerMap.put("capability", (n) -> { this.setCapability(n.getEnumValue(ProviderCapability::forValue)); });
+        deserializerMap.put("hookState", (n) -> { this.setHookState(n.getEnumValue(ConnectionHookState::forValue)); });
+        deserializerMap.put("issue", (n) -> { this.setIssue(n.getEnumValue(ConnectionCheckIssue::forValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the hookState property value. The hookState property
-     * @return a {@link String}
+     * Gets the hookState property value. Present for delivery callbacks only.
+     * @return a {@link ConnectionHookState}
      */
     @jakarta.annotation.Nullable
-    public String getHookState() {
+    public ConnectionHookState getHookState() {
         return this.backingStore.get("hookState");
     }
     /**
-     * Gets the issue property value. The issue property
-     * @return a {@link String}
+     * Gets the issue property value. Absent when the check found nothing in the feature&apos;s way.
+     * @return a {@link ConnectionCheckIssue}
      */
     @jakarta.annotation.Nullable
-    public String getIssue() {
+    public ConnectionCheckIssue getIssue() {
         return this.backingStore.get("issue");
     }
     /**
@@ -106,10 +106,10 @@ public class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("availability", this.getAvailability());
-        writer.writeStringValue("capability", this.getCapability());
-        writer.writeStringValue("hookState", this.getHookState());
-        writer.writeStringValue("issue", this.getIssue());
+        writer.writeEnumValue("availability", this.getAvailability());
+        writer.writeEnumValue("capability", this.getCapability());
+        writer.writeEnumValue("hookState", this.getHookState());
+        writer.writeEnumValue("issue", this.getIssue());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -120,10 +120,10 @@ public class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel
         this.backingStore.set("additionalData", value);
     }
     /**
-     * Sets the availability property value. The availability property
+     * Sets the availability property value. Whether an account check found the account, a permission or a feature available.
      * @param value Value to set for the availability property.
      */
-    public void setAvailability(@jakarta.annotation.Nullable final String value) {
+    public void setAvailability(@jakarta.annotation.Nullable final ConnectionCheckState value) {
         this.backingStore.set("availability", value);
     }
     /**
@@ -135,24 +135,24 @@ public class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel
         this.backingStore = value;
     }
     /**
-     * Sets the capability property value. The capability property
+     * Sets the capability property value. A capability an installed adapter offers.
      * @param value Value to set for the capability property.
      */
-    public void setCapability(@jakarta.annotation.Nullable final String value) {
+    public void setCapability(@jakarta.annotation.Nullable final ProviderCapability value) {
         this.backingStore.set("capability", value);
     }
     /**
-     * Sets the hookState property value. The hookState property
+     * Sets the hookState property value. Present for delivery callbacks only.
      * @param value Value to set for the hookState property.
      */
-    public void setHookState(@jakarta.annotation.Nullable final String value) {
+    public void setHookState(@jakarta.annotation.Nullable final ConnectionHookState value) {
         this.backingStore.set("hookState", value);
     }
     /**
-     * Sets the issue property value. The issue property
+     * Sets the issue property value. Absent when the check found nothing in the feature&apos;s way.
      * @param value Value to set for the issue property.
      */
-    public void setIssue(@jakarta.annotation.Nullable final String value) {
+    public void setIssue(@jakarta.annotation.Nullable final ConnectionCheckIssue value) {
         this.backingStore.set("issue", value);
     }
 }

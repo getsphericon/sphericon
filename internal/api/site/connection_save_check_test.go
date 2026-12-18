@@ -120,7 +120,7 @@ func TestSiteConnectionKeepsItsCredentialsWhenNewOnesAreRejected(t *testing.T) {
 	executor.verdict = nil
 	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: account})
 	require.NoError(t, err)
-	assert.Equal(t, "available", report.Access)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 }
 
 func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *testing.T) {

@@ -24246,13 +24246,14 @@
       },
       "ConnectionCheck": {
         "type": "object",
-        "required": ["access", "issue", "permissions", "features"],
+        "required": ["access", "permissions", "features"],
         "properties": {
           "access": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConnectionCheckState"
           },
           "issue": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConnectionCheckIssue",
+            "description": "Absent when the check found nothing in the account's way."
           },
           "permissions": {
             "type": "array",
@@ -24274,11 +24275,26 @@
         "examples": [
           {
             "access": "available",
-            "issue": "",
             "permissions": [],
             "features": []
           }
         ]
+      },
+      "ConnectionCheckIssue": {
+        "type": "string",
+        "enum": [
+          "unsupported",
+          "invalidCredentials",
+          "permissionDenied",
+          "setupRequired",
+          "temporarilyUnavailable"
+        ],
+        "description": "What an account check found standing in the account's way."
+      },
+      "ConnectionCheckState": {
+        "type": "string",
+        "enum": ["available", "unavailable", "unknown"],
+        "description": "Whether an account check found the account, a permission or a feature available."
       },
       "ConnectionDependencies": {
         "type": "object",
@@ -24310,21 +24326,28 @@
       },
       "ConnectionFeatureCheck": {
         "type": "object",
-        "required": ["capability", "availability", "issue", "hookState"],
+        "required": ["capability", "availability"],
         "properties": {
           "capability": {
-            "type": "string"
+            "$ref": "#/components/schemas/ProviderCapability"
           },
           "availability": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConnectionCheckState"
           },
           "issue": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConnectionCheckIssue",
+            "description": "Absent when the check found nothing in the feature's way."
           },
           "hookState": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConnectionHookState",
+            "description": "Present for delivery callbacks only."
           }
         }
+      },
+      "ConnectionHookState": {
+        "type": "string",
+        "enum": ["setupRequired", "configured", "verified"],
+        "description": "Whether the provider's delivery callbacks are set up to reach the app."
       },
       "ConnectionList": {
         "type": "object",
@@ -24440,7 +24463,7 @@
             "type": "string"
           },
           "availability": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConnectionCheckState"
           }
         }
       },
@@ -25135,12 +25158,12 @@
             "description": "The erased Contact's subject id, or its id when it had none"
           },
           "identifierKind": {
-            "type": "string",
-            "description": "What the request named the person by: `email`, `visitor_id`, `contact_id` or `user_id` (the Instance erasing the Internal Contact of a deleted User)"
+            "$ref": "#/components/schemas/ErasureIdentifierKind",
+            "description": "What the request named the person by"
           },
           "requesterKind": {
-            "type": "string",
-            "description": "Who requested the Erasure: `user` or `api_token`"
+            "$ref": "#/components/schemas/ErasureRequesterKind",
+            "description": "Who requested the Erasure"
           },
           "requesterId": {
             "$ref": "#/components/schemas/EntityId",
@@ -31696,6 +31719,16 @@
         },
         "description": "An anonymous device with the namespace its id is in"
       },
+      "ErasureIdentifierKind": {
+        "type": "string",
+        "enum": ["email", "visitor_id", "contact_id", "user_id"],
+        "description": "What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User"
+      },
+      "ErasureRequesterKind": {
+        "type": "string",
+        "enum": ["user", "api_token"],
+        "description": "Who requested an Erasure"
+      },
       "EventActionList": {
         "type": "object",
         "required": ["items", "nextCursor"],
@@ -35409,7 +35442,8 @@
             "type": "string"
           },
           "effectReason": {
-            "type": "string"
+            "$ref": "#/components/schemas/StepSkipReason",
+            "description": "Why a Set field or Notify step would be skipped."
           },
           "fieldValue": {
             "$ref": "#/components/schemas/JsonObject",
@@ -36213,6 +36247,19 @@
         },
         "description": "What a property test asks of the property's value, by `kind`. A key the Event lacks fails\nevery test; a text test fails on a value that is not text; set holds for a text value and notSet\nfor an explicit null."
       },
+      "ProviderCapability": {
+        "type": "string",
+        "enum": [
+          "eventSource",
+          "commerceSync",
+          "businessEvents",
+          "smsSend",
+          "deliveryCallbacks",
+          "telegramBot",
+          "emailSend"
+        ],
+        "description": "A capability an installed adapter offers."
+      },
       "ProviderCatalogEntry": {
         "type": "object",
         "required": [
@@ -36264,11 +36311,11 @@
           "capabilities": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ProviderCapability"
             }
           },
           "setup": {
-            "type": "string"
+            "$ref": "#/components/schemas/ProviderSetup"
           },
           "accountSchema": {
             "type": "string"
@@ -36370,6 +36417,29 @@
           "providerSandbox"
         ],
         "description": "A reason to look at an Integration's Provider limit"
+      },
+      "ProviderSetup": {
+        "type": "string",
+        "enum": [
+          "oauth",
+          "oauthNotConfigured",
+          "telegram",
+          "smtp",
+          "ses",
+          "sms",
+          "vonage",
+          "eventSource",
+          "unsupportedProvider",
+          "unavailable",
+          "upgradeRequired",
+          "executorUnavailable",
+          "executorUnconfigured",
+          "restricted",
+          "retired",
+          "authorizationRequired",
+          "settingsIncompatible"
+        ],
+        "description": "How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back."
       },
       "RateLimitHeaders": {
         "type": "object",
@@ -40893,6 +40963,36 @@
           }
         },
         "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one\nan earlier Wait for event arrived on, or the body an earlier HTTP step answered with"
+      },
+      "StepSkipReason": {
+        "type": "string",
+        "enum": [
+          "suppressed",
+          "unsubscribed_everything",
+          "unsubscribed_source",
+          "control_group",
+          "unconfirmed",
+          "no_destination",
+          "contact_erased",
+          "no_local_time",
+          "frequency_cap",
+          "no_enrollment_key",
+          "cycle",
+          "active_enrollment",
+          "once",
+          "cooldown",
+          "enrollment_ceiling",
+          "inactive_target",
+          "date_trigger",
+          "no_property",
+          "type_mismatch",
+          "no_field",
+          "no_members",
+          "no_system_sender",
+          "notify_cap",
+          "render_failed"
+        ],
+        "description": "Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's."
       },
       "StoreOrderEvent": {
         "type": "object",

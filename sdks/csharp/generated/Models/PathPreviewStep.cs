@@ -44,22 +44,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("dueAt"); }
             set { BackingStore?.Set("dueAt", value); }
         }
-        /// <summary>The effectReason property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? EffectReason
+        /// <summary>Why a Set field or Notify step would be skipped.</summary>
+        public global::Sphericon.Generated.Models.StepSkipReason? EffectReason
         {
-            get { return BackingStore?.Get<string?>("effectReason"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StepSkipReason?>("effectReason"); }
             set { BackingStore?.Set("effectReason", value); }
         }
-#nullable restore
-#else
-        public string EffectReason
-        {
-            get { return BackingStore?.Get<string>("effectReason"); }
-            set { BackingStore?.Set("effectReason", value); }
-        }
-#endif
         /// <summary>The entryVerdict property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -266,7 +256,7 @@ namespace Sphericon.Generated.Models
             {
                 { "branchOutcomes", n => { BranchOutcomes = n.GetObjectValue<global::Sphericon.Generated.Models.PathPreviewStep_branchOutcomes>(global::Sphericon.Generated.Models.PathPreviewStep_branchOutcomes.CreateFromDiscriminatorValue); } },
                 { "dueAt", n => { DueAt = n.GetDateTimeOffsetValue(); } },
-                { "effectReason", n => { EffectReason = n.GetStringValue(); } },
+                { "effectReason", n => { EffectReason = n.GetEnumValue<global::Sphericon.Generated.Models.StepSkipReason>(); } },
                 { "entryVerdict", n => { EntryVerdict = n.GetStringValue(); } },
                 { "field", n => { Field = n.GetStringValue(); } },
                 { "fieldValue", n => { FieldValue = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
@@ -291,7 +281,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.PathPreviewStep_branchOutcomes>("branchOutcomes", BranchOutcomes);
             writer.WriteDateTimeOffsetValue("dueAt", DueAt);
-            writer.WriteStringValue("effectReason", EffectReason);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.StepSkipReason>("effectReason", EffectReason);
             writer.WriteStringValue("entryVerdict", EntryVerdict);
             writer.WriteStringValue("field", Field);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("fieldValue", FieldValue);

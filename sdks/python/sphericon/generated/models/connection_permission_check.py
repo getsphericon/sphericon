@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .connection_check_state import ConnectionCheckState
+
 @dataclass
 class ConnectionPermissionCheck(AdditionalDataHolder, BackedModel, Parsable):
     # Stores model information.
@@ -12,8 +15,8 @@ class ConnectionPermissionCheck(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The availability property
-    availability: Optional[str] = None
+    # Whether an account check found the account, a permission or a feature available.
+    availability: Optional[ConnectionCheckState] = None
     # The permission property
     permission: Optional[str] = None
     
@@ -33,8 +36,12 @@ class ConnectionPermissionCheck(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .connection_check_state import ConnectionCheckState
+
+        from .connection_check_state import ConnectionCheckState
+
         fields: dict[str, Callable[[Any], None]] = {
-            "availability": lambda n : setattr(self, 'availability', n.get_str_value()),
+            "availability": lambda n : setattr(self, 'availability', n.get_enum_value(ConnectionCheckState)),
             "permission": lambda n : setattr(self, 'permission', n.get_str_value()),
         }
         return fields
@@ -47,7 +54,7 @@ class ConnectionPermissionCheck(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("availability", self.availability)
+        writer.write_enum_value("availability", self.availability)
         writer.write_str_value("permission", self.permission)
         writer.write_additional_data_value(self.additional_data)
     

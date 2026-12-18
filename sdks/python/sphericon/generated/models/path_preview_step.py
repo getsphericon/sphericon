@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .json_object import JsonObject
     from .path_preview_send import PathPreviewSend
     from .path_preview_step_branch_outcomes import PathPreviewStep_branchOutcomes
+    from .step_skip_reason import StepSkipReason
 
 @dataclass
 class PathPreviewStep(AdditionalDataHolder, BackedModel, Parsable):
@@ -26,8 +27,8 @@ class PathPreviewStep(AdditionalDataHolder, BackedModel, Parsable):
     branch_outcomes: Optional[PathPreviewStep_branchOutcomes] = None
     # The dueAt property
     due_at: Optional[datetime.datetime] = None
-    # The effectReason property
-    effect_reason: Optional[str] = None
+    # Why a Set field or Notify step would be skipped.
+    effect_reason: Optional[StepSkipReason] = None
     # The entryVerdict property
     entry_verdict: Optional[str] = None
     # The field property
@@ -74,15 +75,17 @@ class PathPreviewStep(AdditionalDataHolder, BackedModel, Parsable):
         from .json_object import JsonObject
         from .path_preview_send import PathPreviewSend
         from .path_preview_step_branch_outcomes import PathPreviewStep_branchOutcomes
+        from .step_skip_reason import StepSkipReason
 
         from .json_object import JsonObject
         from .path_preview_send import PathPreviewSend
         from .path_preview_step_branch_outcomes import PathPreviewStep_branchOutcomes
+        from .step_skip_reason import StepSkipReason
 
         fields: dict[str, Callable[[Any], None]] = {
             "branchOutcomes": lambda n : setattr(self, 'branch_outcomes', n.get_object_value(PathPreviewStep_branchOutcomes)),
             "dueAt": lambda n : setattr(self, 'due_at', n.get_datetime_value()),
-            "effectReason": lambda n : setattr(self, 'effect_reason', n.get_str_value()),
+            "effectReason": lambda n : setattr(self, 'effect_reason', n.get_enum_value(StepSkipReason)),
             "entryVerdict": lambda n : setattr(self, 'entry_verdict', n.get_str_value()),
             "field": lambda n : setattr(self, 'field', n.get_str_value()),
             "fieldValue": lambda n : setattr(self, 'field_value', n.get_object_value(JsonObject)),
@@ -109,7 +112,7 @@ class PathPreviewStep(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("branchOutcomes", self.branch_outcomes)
         writer.write_datetime_value("dueAt", self.due_at)
-        writer.write_str_value("effectReason", self.effect_reason)
+        writer.write_enum_value("effectReason", self.effect_reason)
         writer.write_str_value("entryVerdict", self.entry_verdict)
         writer.write_str_value("field", self.field)
         writer.write_object_value("fieldValue", self.field_value)

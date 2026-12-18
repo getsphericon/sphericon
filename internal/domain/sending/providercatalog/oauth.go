@@ -36,7 +36,7 @@ func (m *Module) OAuthSetup(ctx context.Context, provider string) (OAuthSettings
 		if observation.Status != "" {
 			return OAuthSettings{}, errCatalogUnavailable
 		}
-		if manifest.GetOauth() != nil && setupStatus(manifest) == "oauth" &&
+		if manifest.GetOauth() != nil && setupStatus(manifest) == SetupOAuth &&
 			app.ClientID != "" && app.ClientSecret != "" && app.RedirectURI != "" {
 			return OAuthSettings{Manifest: manifest, App: app}, nil
 		}

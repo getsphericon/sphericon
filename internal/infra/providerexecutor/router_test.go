@@ -56,7 +56,7 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	catalog, err = router.ListProviders(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
-	assert.Equal(t, "executorUnavailable", router.Availability("vonage"))
+	assert.Equal(t, providerexecutor.Unavailable, router.Availability("vonage"))
 	response, err = router.SendSMS(t.Context(), request)
 	require.NoError(t, err)
 	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
@@ -68,7 +68,7 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	catalog, err = router.Refresh(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
-	assert.Equal(t, "retired", router.Availability("vonage"))
+	assert.Equal(t, providerexecutor.Retired, router.Availability("vonage"))
 }
 
 func catalogNames(entries []*integrationv1.ProviderManifest) []string {
@@ -158,7 +158,7 @@ func TestRouterRefusesAnIncompatibleExecutorBeforeSending(t *testing.T) {
 	remote := &fixtureExecutor{manifest: manifest("Remote", 2, integrationv1.Maturity_MATURITY_STABLE)}
 	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"fixture": remote}, providerexecutor.Policy{
 		Routes: map[string]string{"vonage": "fixture"},
-		CheckCompatibility: func(_ context.Context, _ providerexec.Executor, _ *integrationv1.ProviderManifest, _ *integrationv1.ProviderManifest) string {
+		CheckCompatibility: func(_ context.Context, _ providerexec.Executor, _ *integrationv1.ProviderManifest, _ *integrationv1.ProviderManifest) providerexecutor.Status {
 			return providerexecutor.UpgradeRequired
 		},
 	})

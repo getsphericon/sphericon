@@ -23,7 +23,7 @@ func (e *ContactCreated) WebhookShape() any {
 
 type contactErasedData struct {
 	SubjectID      string                     `json:"subjectId"`
-	IdentifierKind string                     `json:"identifierKind"`
+	IdentifierKind IdentifierKind             `json:"identifierKind"`
 	RequesterKind  string                     `json:"requesterKind"`
 	RequesterID    string                     `json:"requesterId"`
 	ContactID      *string                    `json:"contactId"`

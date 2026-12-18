@@ -1,24 +1,31 @@
 import { Alert, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { ConnectionCheck } from '../../../generated/site/types.gen.ts'
+import type {
+  ConnectionCheck,
+  ConnectionCheckIssue,
+  ConnectionCheckState,
+  ConnectionHookState,
+  ProviderCapability,
+} from '../../../generated/site/types.gen.ts'
 
 export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
   const { t, i18n } = useTranslation()
-  const states: Record<string, string> = {
+  const states: Record<ConnectionCheckState, string> = {
     available: t(($) => $.settings.connectionCheck.available),
     unavailable: t(($) => $.settings.connectionCheck.unavailable),
     unknown: t(($) => $.settings.connectionCheck.unknown),
   }
-  const state = (value: string) => states[value] ?? states.unknown
-  const issues: Record<string, string> = {
+  const state = (value: ConnectionCheckState) => states[value]
+  const issues: Record<ConnectionCheckIssue, string> = {
     invalidCredentials: t(($) => $.settings.connectionCheck.invalidCredentials),
     permissionDenied: t(($) => $.settings.connectionCheck.permissionDenied),
     setupRequired: t(($) => $.settings.connectionCheck.setupRequired),
     temporarilyUnavailable: t(($) => $.settings.connections.checkError),
     unsupported: t(($) => $.settings.connectionCheck.unsupported),
   }
-  const capabilities: Record<string, string> = {
+  // An Event source is no feature an account check reports.
+  const capabilities: Partial<Record<ProviderCapability, string>> = {
     commerceSync: t(($) => $.settings.connectionOAuth.commerceSync),
     businessEvents: t(($) => $.settings.connectionOAuth.businessEvents),
     smsSend: t(($) => $.settings.providerCatalog.smsSend),
@@ -26,7 +33,7 @@ export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
     emailSend: t(($) => $.settings.providerCatalog.emailSend),
     deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
   }
-  const hooks: Record<string, string> = {
+  const hooks: Record<ConnectionHookState, string> = {
     configured: t(($) => $.settings.connectionCheck.hookConfigured),
     setupRequired: t(($) => $.settings.connectionCheck.hookSetupRequired),
     verified: t(($) => $.settings.connectionCheck.hookVerified),
@@ -44,7 +51,7 @@ export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
         <Text>{t(($) => $.settings.connectionCheck.access)}</Text>
         <Text fw={500}>{state(report.access)}</Text>
       </Group>
-      {issues[report.issue] && <Alert color="yellow">{issues[report.issue]}</Alert>}
+      {report.issue && <Alert color="yellow">{issues[report.issue]}</Alert>}
       {report.permissions.map((permission) => (
         <Group key={permission.permission} justify="space-between">
           <Text>
@@ -69,8 +76,8 @@ export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
                 <Text>{capabilities[feature.capability]}</Text>
                 <Text fw={500}>{state(feature.availability)}</Text>
               </Group>
-              {hooks[feature.hookState] && <Text size="sm">{hooks[feature.hookState]}</Text>}
-              {issues[feature.issue] && <Text size="sm">{issues[feature.issue]}</Text>}
+              {feature.hookState && <Text size="sm">{hooks[feature.hookState]}</Text>}
+              {feature.issue && <Text size="sm">{issues[feature.issue]}</Text>}
             </Stack>
           ),
       )}

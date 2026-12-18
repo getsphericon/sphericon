@@ -64,7 +64,7 @@ type PathPreviewStep struct {
 	FieldValue         map[string]any
 	RecipientIDs       []int64
 	Notification       *string
-	EffectReason       *string
+	EffectReason       *automationstep.SkipReason
 }
 
 // PathPreview walks the version using the same Branch, Split, and wait decisions as Step
@@ -262,7 +262,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		}
 		out.RecipientIDs, out.Notification = notify.RecipientIDs, notify.Text
 		if !notify.Queued() {
-			out.EffectReason = new(string(notify.StepReason()))
+			out.EffectReason = new(notify.StepReason())
 		}
 	case automationstep.End:
 	}
@@ -290,7 +290,7 @@ func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationste
 	}
 }
 
-func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationstep.SetField, walk *previewWalk) (fieldValue map[string]any, skip *string, err error) {
+func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationstep.SetField, walk *previewWalk) (fieldValue map[string]any, skip *automationstep.SkipReason, err error) {
 	props := walk.run.EventProperties
 	switch p.Value.Source {
 	case conditiontree.SourceHttp:
@@ -302,7 +302,7 @@ func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationst
 	write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: props}
 	value, err := m.people.PreviewFieldWrite(ctx, s, write)
 	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
-		return nil, new(string(reason)), nil
+		return nil, new(reason), nil
 	}
 	if err != nil {
 		return nil, nil, err

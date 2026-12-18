@@ -715,12 +715,34 @@ export const zConnectionAccountBalance = z.object({
   currency: z.string()
 });
 
-export const zConnectionFeatureCheck = z.object({
-  capability: z.string(),
-  availability: z.string(),
-  issue: z.string(),
-  hookState: z.string()
-});
+/**
+ * What an account check found standing in the account's way.
+ */
+export const zConnectionCheckIssue = z.enum([
+  'unsupported',
+  'invalidCredentials',
+  'permissionDenied',
+  'setupRequired',
+  'temporarilyUnavailable'
+]);
+
+/**
+ * Whether an account check found the account, a permission or a feature available.
+ */
+export const zConnectionCheckState = z.enum([
+  'available',
+  'unavailable',
+  'unknown'
+]);
+
+/**
+ * Whether the provider's delivery callbacks are set up to reach the app.
+ */
+export const zConnectionHookState = z.enum([
+  'setupRequired',
+  'configured',
+  'verified'
+]);
 
 /**
  * Read-only account authorization metadata recorded by the provider.
@@ -743,18 +765,7 @@ export const zConnectionOptionsPage = z.object({
 
 export const zConnectionPermissionCheck = z.object({
   permission: z.string(),
-  availability: z.string()
-});
-
-/**
- * Account checks are independent of stored activation state.
- */
-export const zConnectionCheck = z.object({
-  access: z.string(),
-  issue: z.string(),
-  permissions: z.array(zConnectionPermissionCheck),
-  features: z.array(zConnectionFeatureCheck),
-  accountBalance: zConnectionAccountBalance.exactOptional()
+  availability: zConnectionCheckState
 });
 
 /**
@@ -2957,22 +2968,34 @@ export const zProblemDebug = z.object({
 });
 
 /**
- * Installed Provider metadata independent of any connected account.
+ * A capability an installed adapter offers.
  */
-export const zProviderCatalogEntry = z.object({
-  iconUrl: z.string().exactOptional(),
-  setupInstructions: z.string().exactOptional(),
-  eventSourceAvailable: z.boolean().exactOptional(),
-  providerId: z.string(),
-  displayName: z.string(),
-  description: z.string(),
-  documentationUrl: z.string(),
-  maturity: z.string(),
-  categories: z.array(z.string()),
-  capabilities: z.array(z.string()),
-  setup: z.string(),
-  accountSchema: z.string(),
-  smsSendSchema: z.string()
+export const zProviderCapability = z.enum([
+  'eventSource',
+  'commerceSync',
+  'businessEvents',
+  'smsSend',
+  'deliveryCallbacks',
+  'telegramBot',
+  'emailSend'
+]);
+
+export const zConnectionFeatureCheck = z.object({
+  capability: zProviderCapability,
+  availability: zConnectionCheckState,
+  issue: zConnectionCheckIssue.exactOptional(),
+  hookState: zConnectionHookState.exactOptional()
+});
+
+/**
+ * Account checks are independent of stored activation state.
+ */
+export const zConnectionCheck = z.object({
+  access: zConnectionCheckState,
+  issue: zConnectionCheckIssue.exactOptional(),
+  permissions: z.array(zConnectionPermissionCheck),
+  features: z.array(zConnectionFeatureCheck),
+  accountBalance: zConnectionAccountBalance.exactOptional()
 });
 
 /**
@@ -3007,6 +3030,48 @@ export const zProviderLimitStatus = z.object({
   perDay: zProviderLimitValue,
   sentLast24h: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   warnings: z.array(zProviderLimitWarning)
+});
+
+/**
+ * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
+ */
+export const zProviderSetup = z.enum([
+  'oauth',
+  'oauthNotConfigured',
+  'telegram',
+  'smtp',
+  'ses',
+  'sms',
+  'vonage',
+  'eventSource',
+  'unsupportedProvider',
+  'unavailable',
+  'upgradeRequired',
+  'executorUnavailable',
+  'executorUnconfigured',
+  'restricted',
+  'retired',
+  'authorizationRequired',
+  'settingsIncompatible'
+]);
+
+/**
+ * Installed Provider metadata independent of any connected account.
+ */
+export const zProviderCatalogEntry = z.object({
+  iconUrl: z.string().exactOptional(),
+  setupInstructions: z.string().exactOptional(),
+  eventSourceAvailable: z.boolean().exactOptional(),
+  providerId: z.string(),
+  displayName: z.string(),
+  description: z.string(),
+  documentationUrl: z.string(),
+  maturity: z.string(),
+  categories: z.array(z.string()),
+  capabilities: z.array(zProviderCapability),
+  setup: zProviderSetup,
+  accountSchema: z.string(),
+  smsSendSchema: z.string()
 });
 
 /**
@@ -5222,8 +5287,8 @@ export const zSiteProviderCatalogEntry = z.object({
   documentationUrl: z.string(),
   maturity: z.string(),
   categories: z.array(z.string()),
-  capabilities: z.array(z.string()),
-  setup: z.string(),
+  capabilities: z.array(zProviderCapability),
+  setup: zProviderSetup,
   accountSchema: z.string(),
   smsSendSchema: z.string(),
   logoHash: z.string(),
@@ -7397,6 +7462,36 @@ export const zHttpStepInput = z.strictObject({
 });
 
 /**
+ * Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's.
+ */
+export const zStepSkipReason = z.enum([
+  'suppressed',
+  'unsubscribed_everything',
+  'unsubscribed_source',
+  'control_group',
+  'unconfirmed',
+  'no_destination',
+  'contact_erased',
+  'no_local_time',
+  'frequency_cap',
+  'no_enrollment_key',
+  'cycle',
+  'active_enrollment',
+  'once',
+  'cooldown',
+  'enrollment_ceiling',
+  'inactive_target',
+  'date_trigger',
+  'no_property',
+  'type_mismatch',
+  'no_field',
+  'no_members',
+  'no_system_sender',
+  'notify_cap',
+  'render_failed'
+]);
+
+/**
  * Outcome of one verified store order delivery.
  */
 export const zStoreOrderEventOutcome = z.enum([
@@ -8517,7 +8612,7 @@ export const zPathPreviewStep = z.object({
   targetAutomationId: zEntityId.exactOptional(),
   entryVerdict: z.string().exactOptional(),
   field: z.string().exactOptional(),
-  effectReason: z.string().exactOptional(),
+  effectReason: zStepSkipReason.exactOptional(),
   fieldValue: zJsonObject.exactOptional(),
   recipientIds: z.array(zEntityId).exactOptional(),
   notification: z.string().exactOptional()

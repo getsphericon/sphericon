@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (Answer, error) {
@@ -39,7 +40,7 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 	}
 	// Forward the headers the adapter can read and keep browser and proxy credentials local.
 	headers := setup.Headers
-	if len(headers) == 0 && setup.Provider == "vonage" {
+	if len(headers) == 0 && setup.Provider == string(providers.Vonage) {
 		headers = []string{"Authorization"}
 	}
 	for _, name := range append(slices.Clone(headers), "Content-Type") {

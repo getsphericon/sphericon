@@ -19,7 +19,7 @@ module Sphericon
           @backing_store.set("AdditionalData", value)
         end
 
-        # The availability property
+        # Whether an account check found the account, a permission or a feature available.
         def availability
           @backing_store.get("availability")
         end
@@ -60,7 +60,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "availability" => ->(n) { @backing_store.set("availability", n.get_string_value) },
+            "availability" => ->(n) { @backing_store.set("availability", n.get_enum_value(Sphericon::Generated::Models::ConnectionCheckState)) },
             "permission" => ->(n) { @backing_store.set("permission", n.get_string_value) }
           }
         end
@@ -71,7 +71,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("availability", @backing_store.get("availability"))
+          writer.write_enum_value("availability", @backing_store.get("availability"))
           writer.write_string_value("permission", @backing_store.get("permission"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

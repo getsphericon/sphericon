@@ -73,13 +73,13 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the capabilities property value. The capabilities property
-     * @return array<string>|null
+     * @return array<ProviderCapability>|null
     */
     public function getCapabilities(): ?array {
         $val = $this->getBackingStore()->get('capabilities');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
+            TypeUtils::validateCollectionValues($val, ProviderCapability::class);
+            /** @var array<ProviderCapability>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'capabilities'");
@@ -155,14 +155,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         $o = $this;
         return  [
             'accountSchema' => fn(ParseNode $n) => $o->setAccountSchema($n->getStringValue()),
-            'capabilities' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setCapabilities($val);
-            },
+            'capabilities' => fn(ParseNode $n) => $o->setCapabilities($n->getCollectionOfEnumValues(ProviderCapability::class)),
             'categories' => function (ParseNode $n) {
                 $val = $n->getCollectionOfPrimitiveValues();
                 if (is_array($val)) {
@@ -178,7 +171,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
             'iconUrl' => fn(ParseNode $n) => $o->setIconUrl($n->getStringValue()),
             'maturity' => fn(ParseNode $n) => $o->setMaturity($n->getStringValue()),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
-            'setup' => fn(ParseNode $n) => $o->setSetup($n->getStringValue()),
+            'setup' => fn(ParseNode $n) => $o->setSetup($n->getEnumValue(ProviderSetup::class)),
             'setupInstructions' => fn(ParseNode $n) => $o->setSetupInstructions($n->getStringValue()),
             'smsSendSchema' => fn(ParseNode $n) => $o->setSmsSendSchema($n->getStringValue()),
         ];
@@ -221,12 +214,12 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Gets the setup property value. The setup property
-     * @return string|null
+     * Gets the setup property value. How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
+     * @return ProviderSetup|null
     */
-    public function getSetup(): ?string {
+    public function getSetup(): ?ProviderSetup {
         $val = $this->getBackingStore()->get('setup');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ProviderSetup) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'setup'");
@@ -262,7 +255,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accountSchema', $this->getAccountSchema());
-        $writer->writeCollectionOfPrimitiveValues('capabilities', $this->getCapabilities());
+        $writer->writeCollectionOfEnumValues('capabilities', $this->getCapabilities());
         $writer->writeCollectionOfPrimitiveValues('categories', $this->getCategories());
         $writer->writeStringValue('description', $this->getDescription());
         $writer->writeStringValue('displayName', $this->getDisplayName());
@@ -271,7 +264,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         $writer->writeStringValue('iconUrl', $this->getIconUrl());
         $writer->writeStringValue('maturity', $this->getMaturity());
         $writer->writeStringValue('providerId', $this->getProviderId());
-        $writer->writeStringValue('setup', $this->getSetup());
+        $writer->writeEnumValue('setup', $this->getSetup());
         $writer->writeStringValue('setupInstructions', $this->getSetupInstructions());
         $writer->writeStringValue('smsSendSchema', $this->getSmsSendSchema());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -303,7 +296,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the capabilities property value. The capabilities property
-     * @param array<string>|null $value Value to set for the capabilities property.
+     * @param array<ProviderCapability>|null $value Value to set for the capabilities property.
     */
     public function setCapabilities(?array $value): void {
         $this->getBackingStore()->set('capabilities', $value);
@@ -374,10 +367,10 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Sets the setup property value. The setup property
-     * @param string|null $value Value to set for the setup property.
+     * Sets the setup property value. How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
+     * @param ProviderSetup|null $value Value to set for the setup property.
     */
-    public function setSetup(?string $value): void {
+    public function setSetup(?ProviderSetup $value): void {
         $this->getBackingStore()->set('setup', $value);
     }
 

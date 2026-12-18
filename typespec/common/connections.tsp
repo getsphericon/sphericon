@@ -130,11 +130,76 @@ model ConnectionDependencies {
   orderSubscription: boolean;
 }
 
+/** Whether an account check found the account, a permission or a feature available. */
+enum ConnectionCheckState {
+  available,
+  unavailable,
+  `unknown`,
+}
+
+/** What an account check found standing in the account's way. */
+enum ConnectionCheckIssue {
+  unsupported,
+  invalidCredentials,
+  permissionDenied,
+  setupRequired,
+  temporarilyUnavailable,
+}
+
+/** Whether the provider's delivery callbacks are set up to reach the app. */
+enum ConnectionHookState {
+  setupRequired,
+  configured,
+  verified,
+}
+
+/** A capability an installed adapter offers. */
+enum ProviderCapability {
+  eventSource,
+  commerceSync,
+  businessEvents,
+  smsSend,
+  deliveryCallbacks,
+  telegramBot,
+  emailSend,
+}
+
+/** How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back. */
+enum ProviderSetup {
+  oauth,
+  oauthNotConfigured,
+  telegram,
+  smtp,
+  ses,
+  sms,
+  vonage,
+  eventSource,
+  unsupportedProvider,
+
+  /** The adapter is deprecated. */
+  unavailable,
+
+  upgradeRequired,
+  executorUnavailable,
+  executorUnconfigured,
+  restricted,
+  retired,
+  authorizationRequired,
+  settingsIncompatible,
+}
+
 /** Account checks are independent of stored activation state. */
-@example(#{ access: "available", issue: "", permissions: #[], features: #[] })
+@example(#{
+  access: ConnectionCheckState.available,
+  permissions: #[],
+  features: #[],
+})
 model ConnectionCheck {
-  access: string;
-  issue: string;
+  access: ConnectionCheckState;
+
+  /** Absent when the check found nothing in the account's way. */
+  issue?: ConnectionCheckIssue;
+
   permissions: ConnectionPermissionCheck[];
   features: ConnectionFeatureCheck[];
   accountBalance?: ConnectionAccountBalance;
@@ -142,14 +207,18 @@ model ConnectionCheck {
 
 model ConnectionPermissionCheck {
   permission: string;
-  availability: string;
+  availability: ConnectionCheckState;
 }
 
 model ConnectionFeatureCheck {
-  capability: string;
-  availability: string;
-  issue: string;
-  hookState: string;
+  capability: ProviderCapability;
+  availability: ConnectionCheckState;
+
+  /** Absent when the check found nothing in the feature's way. */
+  issue?: ConnectionCheckIssue;
+
+  /** Present for delivery callbacks only. */
+  hookState?: ConnectionHookState;
 }
 
 model ConnectionAccountBalance {
@@ -174,8 +243,8 @@ model ProviderCatalogEntry {
   documentationUrl: string;
   maturity: string;
   categories: string[];
-  capabilities: string[];
-  setup: string;
+  capabilities: ProviderCapability[];
+  setup: ProviderSetup;
   accountSchema: string;
   smsSendSchema: string;
 }

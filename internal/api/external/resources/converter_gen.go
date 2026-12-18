@@ -1506,10 +1506,28 @@ func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.Re
 	externalapiConnectedTelegramConfig.Username = source.Username
 	return externalapiConnectedTelegramConfig
 }
+func (c *ConverterImpl) ConnectionCheckIssueToResource(source connections.CheckIssue) external.ConnectionCheckIssue {
+	var externalapiConnectionCheckIssue external.ConnectionCheckIssue
+	switch source {
+	case connections.IssueInvalidCredentials:
+		externalapiConnectionCheckIssue = external.ConnectionCheckIssueInvalidCredentials
+	case connections.IssuePermissionDenied:
+		externalapiConnectionCheckIssue = external.ConnectionCheckIssuePermissionDenied
+	case connections.IssueSetupRequired:
+		externalapiConnectionCheckIssue = external.ConnectionCheckIssueSetupRequired
+	case connections.IssueTemporarilyUnavailable:
+		externalapiConnectionCheckIssue = external.ConnectionCheckIssueTemporarilyUnavailable
+	case connections.IssueUnsupported:
+		externalapiConnectionCheckIssue = external.ConnectionCheckIssueUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConnectionCheckIssue
+}
 func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *external.ConnectionCheck {
 	var externalapiConnectionCheck external.ConnectionCheck
-	externalapiConnectionCheck.Access = source.Access
-	externalapiConnectionCheck.Issue = source.Issue
+	externalapiConnectionCheck.Access = c.ConnectionCheckStateToResource(source.Access)
+	externalapiConnectionCheck.Issue = optCheckIssue(c, source.Issue)
 	if source.Permissions != nil {
 		externalapiConnectionCheck.Permissions = make([]external.ConnectionPermissionCheck, len(source.Permissions))
 		for i := 0; i < len(source.Permissions); i++ {
@@ -1519,11 +1537,25 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 	if source.Features != nil {
 		externalapiConnectionCheck.Features = make([]external.ConnectionFeatureCheck, len(source.Features))
 		for j := 0; j < len(source.Features); j++ {
-			externalapiConnectionCheck.Features[j] = c.connectionsFeatureCheckToExternalapiConnectionFeatureCheck(source.Features[j])
+			externalapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
 		}
 	}
 	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
 	return &externalapiConnectionCheck
+}
+func (c *ConverterImpl) ConnectionCheckStateToResource(source connections.CheckState) external.ConnectionCheckState {
+	var externalapiConnectionCheckState external.ConnectionCheckState
+	switch source {
+	case connections.CheckAvailable:
+		externalapiConnectionCheckState = external.ConnectionCheckStateAvailable
+	case connections.CheckUnavailable:
+		externalapiConnectionCheckState = external.ConnectionCheckStateUnavailable
+	case connections.CheckUnknown:
+		externalapiConnectionCheckState = external.ConnectionCheckStateUnknown
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConnectionCheckState
 }
 func (c *ConverterImpl) ConnectionCreated(source external.ConnectionResource) external.ConnectionResourceHeaders {
 	var externalapiConnectionResourceHeaders external.ConnectionResourceHeaders
@@ -1539,6 +1571,28 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	}
 	externalapiConnectionDependencies.OrderSubscription = source.OrderSubscription
 	return &externalapiConnectionDependencies
+}
+func (c *ConverterImpl) ConnectionFeatureCheckToResource(source connections.FeatureCheck) external.ConnectionFeatureCheck {
+	var externalapiConnectionFeatureCheck external.ConnectionFeatureCheck
+	externalapiConnectionFeatureCheck.Capability = c.ProviderCapabilityToResource(source.Capability)
+	externalapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
+	externalapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
+	externalapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
+	return externalapiConnectionFeatureCheck
+}
+func (c *ConverterImpl) ConnectionHookStateToResource(source connections.HookState) external.ConnectionHookState {
+	var externalapiConnectionHookState external.ConnectionHookState
+	switch source {
+	case connections.HookConfigured:
+		externalapiConnectionHookState = external.ConnectionHookStateConfigured
+	case connections.HookSetupRequired:
+		externalapiConnectionHookState = external.ConnectionHookStateSetupRequired
+	case connections.HookVerified:
+		externalapiConnectionHookState = external.ConnectionHookStateVerified
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConnectionHookState
 }
 func (c *ConverterImpl) ConnectionList(source pagination.NewestPage[*ent.Connection]) external.ConnectionList {
 	var externalapiConnectionList external.ConnectionList
@@ -2037,10 +2091,20 @@ func (c *ConverterImpl) DnsRecordToResource(source sendingdomains.Record) extern
 	externalapiDnsRecord.Value = source.Value
 	return externalapiDnsRecord
 }
+func (c *ConverterImpl) DryRunErrorKindToResource(source automations.DryRunErrorKind) external.AutomationHttpErrorKind {
+	var externalapiAutomationHttpErrorKind external.AutomationHttpErrorKind
+	switch source {
+	case automations.DryRunInvalidBody:
+		externalapiAutomationHttpErrorKind = external.AutomationHttpErrorKindInvalidBody
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationHttpErrorKind
+}
 func (c *ConverterImpl) DryRunHttpStepToResult(source automations.DryRunResult) external.DryRunHttpStepResult {
 	var externalapiDryRunHttpStepResult external.DryRunHttpStepResult
 	externalapiDryRunHttpStepResult.Body = optNonEmpty(source.Body)
-	externalapiDryRunHttpStepResult.ErrorKind = optDryRunErrorKind(source.ErrorKind)
+	externalapiDryRunHttpStepResult.ErrorKind = optDryRunErrorKind(c, source.ErrorKind)
 	externalapiDryRunHttpStepResult.Detail = optNonEmpty(source.Detail)
 	return externalapiDryRunHttpStepResult
 }
@@ -3157,7 +3221,7 @@ func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep
 	externalapiPathPreviewStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
 	externalapiPathPreviewStep.EntryVerdict = external.NewOptStringFromPtr(source.EntryVerdict)
 	externalapiPathPreviewStep.Field = external.NewOptStringFromPtr(source.Field)
-	externalapiPathPreviewStep.EffectReason = external.NewOptStringFromPtr(source.EffectReason)
+	externalapiPathPreviewStep.EffectReason = previewEffectReason(c, source.EffectReason)
 	externalapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
 		externalapiPathPreviewStep.RecipientIds = make([]external.EntityId, len(source.RecipientIDs))
@@ -3190,6 +3254,28 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 	}
 	return externalapiPreviewSendVerdict
 }
+func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capability) external.ProviderCapability {
+	var externalapiProviderCapability external.ProviderCapability
+	switch source {
+	case providercatalog.CapabilityBusinessEvents:
+		externalapiProviderCapability = external.ProviderCapabilityBusinessEvents
+	case providercatalog.CapabilityCommerceSync:
+		externalapiProviderCapability = external.ProviderCapabilityCommerceSync
+	case providercatalog.CapabilityDeliveryCallbacks:
+		externalapiProviderCapability = external.ProviderCapabilityDeliveryCallbacks
+	case providercatalog.CapabilityEmailSend:
+		externalapiProviderCapability = external.ProviderCapabilityEmailSend
+	case providercatalog.CapabilityEventSource:
+		externalapiProviderCapability = external.ProviderCapabilityEventSource
+	case providercatalog.CapabilitySMSSend:
+		externalapiProviderCapability = external.ProviderCapabilitySmsSend
+	case providercatalog.CapabilityTelegramBot:
+		externalapiProviderCapability = external.ProviderCapabilityTelegramBot
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiProviderCapability
+}
 func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.Entry) external.ProviderCatalogEntry {
 	var externalapiProviderCatalogEntry external.ProviderCatalogEntry
 	externalapiProviderCatalogEntry.IconUrl = optNonEmpty(source.IconURL)
@@ -3207,12 +3293,12 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 		}
 	}
 	if source.Capabilities != nil {
-		externalapiProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
+		externalapiProviderCatalogEntry.Capabilities = make([]external.ProviderCapability, len(source.Capabilities))
 		for j := 0; j < len(source.Capabilities); j++ {
-			externalapiProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
+			externalapiProviderCatalogEntry.Capabilities[j] = c.ProviderCapabilityToResource(source.Capabilities[j])
 		}
 	}
-	externalapiProviderCatalogEntry.Setup = source.Setup
+	externalapiProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
 	externalapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	return externalapiProviderCatalogEntry
@@ -3269,6 +3355,48 @@ func (c *ConverterImpl) ProviderLimitWarningToResource(source providerlimit.Warn
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiProviderLimitWarning
+}
+func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) external.ProviderSetup {
+	var externalapiProviderSetup external.ProviderSetup
+	switch source {
+	case providercatalog.SetupAuthorizationRequired:
+		externalapiProviderSetup = external.ProviderSetupAuthorizationRequired
+	case providercatalog.SetupEventSource:
+		externalapiProviderSetup = external.ProviderSetupEventSource
+	case providercatalog.SetupExecutorUnavailable:
+		externalapiProviderSetup = external.ProviderSetupExecutorUnavailable
+	case providercatalog.SetupExecutorUnconfigured:
+		externalapiProviderSetup = external.ProviderSetupExecutorUnconfigured
+	case providercatalog.SetupOAuth:
+		externalapiProviderSetup = external.ProviderSetupOAuth
+	case providercatalog.SetupOAuthNotConfigured:
+		externalapiProviderSetup = external.ProviderSetupOauthNotConfigured
+	case providercatalog.SetupRestricted:
+		externalapiProviderSetup = external.ProviderSetupRestricted
+	case providercatalog.SetupRetired:
+		externalapiProviderSetup = external.ProviderSetupRetired
+	case providercatalog.SetupSES:
+		externalapiProviderSetup = external.ProviderSetupSes
+	case providercatalog.SetupSMS:
+		externalapiProviderSetup = external.ProviderSetupSMS
+	case providercatalog.SetupSMTP:
+		externalapiProviderSetup = external.ProviderSetupSMTP
+	case providercatalog.SetupSettingsIncompatible:
+		externalapiProviderSetup = external.ProviderSetupSettingsIncompatible
+	case providercatalog.SetupTelegram:
+		externalapiProviderSetup = external.ProviderSetupTelegram
+	case providercatalog.SetupUnavailable:
+		externalapiProviderSetup = external.ProviderSetupUnavailable
+	case providercatalog.SetupUnsupportedProvider:
+		externalapiProviderSetup = external.ProviderSetupUnsupportedProvider
+	case providercatalog.SetupUpgradeRequired:
+		externalapiProviderSetup = external.ProviderSetupUpgradeRequired
+	case providercatalog.SetupVonage:
+		externalapiProviderSetup = external.ProviderSetupVonage
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiProviderSetup
 }
 func (c *ConverterImpl) RateToTriple(source reputation.Rate) external.RateTriple {
 	var externalapiRateTriple external.RateTriple
@@ -4118,6 +4246,62 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) exter
 	externalapiTelegramStartLinkResource.URL = source.URL
 	externalapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return externalapiTelegramStartLinkResource
+}
+func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReason) external.StepSkipReason {
+	var externalapiStepSkipReason external.StepSkipReason
+	switch source {
+	case automationstep.SkipActiveEnrollment:
+		externalapiStepSkipReason = external.StepSkipReasonActiveEnrollment
+	case automationstep.SkipContactErased:
+		externalapiStepSkipReason = external.StepSkipReasonContactErased
+	case automationstep.SkipControlGroup:
+		externalapiStepSkipReason = external.StepSkipReasonControlGroup
+	case automationstep.SkipCooldown:
+		externalapiStepSkipReason = external.StepSkipReasonCooldown
+	case automationstep.SkipCycle:
+		externalapiStepSkipReason = external.StepSkipReasonCycle
+	case automationstep.SkipDateTrigger:
+		externalapiStepSkipReason = external.StepSkipReasonDateTrigger
+	case automationstep.SkipEnrollmentCeiling:
+		externalapiStepSkipReason = external.StepSkipReasonEnrollmentCeiling
+	case automationstep.SkipFrequencyCap:
+		externalapiStepSkipReason = external.StepSkipReasonFrequencyCap
+	case automationstep.SkipInactiveTarget:
+		externalapiStepSkipReason = external.StepSkipReasonInactiveTarget
+	case automationstep.SkipNoDestination:
+		externalapiStepSkipReason = external.StepSkipReasonNoDestination
+	case automationstep.SkipNoEnrollmentKey:
+		externalapiStepSkipReason = external.StepSkipReasonNoEnrollmentKey
+	case automationstep.SkipNoField:
+		externalapiStepSkipReason = external.StepSkipReasonNoField
+	case automationstep.SkipNoLocalTime:
+		externalapiStepSkipReason = external.StepSkipReasonNoLocalTime
+	case automationstep.SkipNoMembers:
+		externalapiStepSkipReason = external.StepSkipReasonNoMembers
+	case automationstep.SkipNoProperty:
+		externalapiStepSkipReason = external.StepSkipReasonNoProperty
+	case automationstep.SkipNoSystemSender:
+		externalapiStepSkipReason = external.StepSkipReasonNoSystemSender
+	case automationstep.SkipNotifyCap:
+		externalapiStepSkipReason = external.StepSkipReasonNotifyCap
+	case automationstep.SkipOnce:
+		externalapiStepSkipReason = external.StepSkipReasonOnce
+	case automationstep.SkipRenderFailed:
+		externalapiStepSkipReason = external.StepSkipReasonRenderFailed
+	case automationstep.SkipSuppressed:
+		externalapiStepSkipReason = external.StepSkipReasonSuppressed
+	case automationstep.SkipTypeMismatch:
+		externalapiStepSkipReason = external.StepSkipReasonTypeMismatch
+	case automationstep.SkipUnconfirmed:
+		externalapiStepSkipReason = external.StepSkipReasonUnconfirmed
+	case automationstep.SkipUnsubscribedEverything:
+		externalapiStepSkipReason = external.StepSkipReasonUnsubscribedEverything
+	case automationstep.SkipUnsubscribedSource:
+		externalapiStepSkipReason = external.StepSkipReasonUnsubscribedSource
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiStepSkipReason
 }
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) external.StoreOrderEventOutcome {
 	var externalapiStoreOrderEventOutcome external.StoreOrderEventOutcome
@@ -5077,18 +5261,10 @@ func (c *ConverterImpl) capturedheaderHeaderToExternalapiCapturedMessageHeader(s
 	externalapiCapturedMessageHeader.Value = source.Value
 	return externalapiCapturedMessageHeader
 }
-func (c *ConverterImpl) connectionsFeatureCheckToExternalapiConnectionFeatureCheck(source connections.FeatureCheck) external.ConnectionFeatureCheck {
-	var externalapiConnectionFeatureCheck external.ConnectionFeatureCheck
-	externalapiConnectionFeatureCheck.Capability = source.Capability
-	externalapiConnectionFeatureCheck.Availability = source.Availability
-	externalapiConnectionFeatureCheck.Issue = source.Issue
-	externalapiConnectionFeatureCheck.HookState = source.HookState
-	return externalapiConnectionFeatureCheck
-}
 func (c *ConverterImpl) connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source connections.PermissionCheck) external.ConnectionPermissionCheck {
 	var externalapiConnectionPermissionCheck external.ConnectionPermissionCheck
 	externalapiConnectionPermissionCheck.Permission = source.Permission
-	externalapiConnectionPermissionCheck.Availability = source.Availability
+	externalapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return externalapiConnectionPermissionCheck
 }
 func (c *ConverterImpl) customerimportFieldToExternalapiCustomerImportField(source customerimport.Field) external.CustomerImportField {

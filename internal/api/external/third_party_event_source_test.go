@@ -44,10 +44,10 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	})
 	require.True(t, found)
 	assert.Equal(t, "Example CDP", entry.DisplayName)
-	assert.Contains(t, entry.Capabilities, "eventSource")
+	assert.Contains(t, entry.Capabilities, siteapi.ProviderCapabilityEventSource)
 	assert.NotEmpty(t, entry.IconUrl.Value)
 	assert.NotEmpty(t, entry.SetupInstructions.Value)
-	assert.Equal(t, "eventSource", entry.Setup)
+	assert.Equal(t, siteapi.ProviderSetupEventSource, entry.Setup)
 
 	// test writes: issue, rotate and revoke Keys and assert permission, intake and reconnection.
 	params := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: workspace, Platform: platform}

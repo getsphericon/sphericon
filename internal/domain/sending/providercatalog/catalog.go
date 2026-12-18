@@ -21,8 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
-const upgradeRequired = providerexecutor.UpgradeRequired
-
 var (
 	errCatalogUnavailable = validation.Unavailable("provider catalog unavailable", i18n.ErrorsProviderCatalogUnavailable)
 	errEventSourceUnknown = validation.InvalidReference("unknown event source platform", i18n.ErrorsProviderSetupUnsupported)
@@ -67,8 +65,8 @@ type Entry struct {
 	EventSourceAvailable bool
 	Maturity             string
 	Categories           []string
-	Capabilities         []string
-	Setup                string
+	Capabilities         []Capability
+	Setup                SetupStatus
 	AccountSchema        string
 	SmsSendSchema        string
 	settings             Setup
@@ -102,15 +100,15 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		accountJSON := manifest.GetAccountSchemaJson()
 		smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
 		settings, status := ManifestSetup(manifest)
-		if status == "oauth" {
+		if status == SetupOAuth {
 			if app := m.oauthApps[id]; app.ClientID == "" || app.ClientSecret == "" {
-				status = "oauthNotConfigured"
+				status = SetupOAuthNotConfigured
 			}
 		} else if !UsesAccountSettings(status) {
 			accountJSON, smsJSON = "", ""
 		}
 		if observation.Status != "" {
-			status = observation.Status
+			status = routerStatus(observation.Status)
 		}
 		var hash string
 		if refresh {
@@ -189,7 +187,7 @@ func (m *Module) RequireEventSource(ctx context.Context, platform string) error 
 		if entry.ProviderID != platform {
 			continue
 		}
-		if !slices.Contains(entry.Capabilities, "eventSource") {
+		if !slices.Contains(entry.Capabilities, CapabilityEventSource) {
 			return errEventSourceUnknown
 		}
 		if entry.EventSourceAvailable {
@@ -208,28 +206,28 @@ func (m *Module) VonageSetup(ctx context.Context) (Setup, error) {
 }
 
 func (m *Module) SMSSetup(ctx context.Context, provider string) (Setup, error) {
-	return m.accountSetup(ctx, provider, "vonage", "sms")
+	return m.accountSetup(ctx, provider, SetupVonage, SetupSMS)
 }
 
 // UsesAccountSettings identifies setup flows whose credentials follow the manifest schema.
-func UsesAccountSettings(kind string) bool {
+func UsesAccountSettings(kind SetupStatus) bool {
 	return slices.Contains(accountKinds, kind)
 }
 
-var accountKinds = []string{string(providers.Vonage), "sms", string(providers.SES), string(providers.SMTP), string(providers.Telegram)}
+var accountKinds = []SetupStatus{SetupVonage, SetupSMS, SetupSES, SetupSMTP, SetupTelegram}
 
 func (m *Module) AccountSetup(ctx context.Context, provider string) (Setup, error) {
 	return m.accountSetup(ctx, provider, accountKinds...)
 }
 
-func (m *Module) accountSetup(ctx context.Context, provider string, supported ...string) (Setup, error) {
+func (m *Module) accountSetup(ctx context.Context, provider string, supported ...SetupStatus) (Setup, error) {
 	entries, err := m.entries(ctx, false)
 	if err != nil {
 		return Setup{}, err
 	}
 	for i := range entries {
 		entry := &entries[i]
-		if entry.ProviderID == provider && entry.Setup == providerexecutor.Unavailable {
+		if entry.ProviderID == provider && entry.Setup == SetupExecutorUnavailable {
 			return Setup{}, errCatalogUnavailable
 		}
 		if entry.ProviderID == provider && slices.Contains(supported, entry.Setup) {
@@ -254,18 +252,31 @@ var categoryNames = map[integrationv1.Category]string{
 	integrationv1.Category_CATEGORY_COMMERCE:  "commerce",
 }
 
-var capabilityNames = map[integrationv1.Capability]string{
-	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:      "eventSource",
-	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:     "commerceSync",
-	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:   "businessEvents",
-	integrationv1.Capability_CAPABILITY_SMS_SEND:          "smsSend",
-	integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK: "deliveryCallbacks",
-	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      "telegramBot",
-	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        "emailSend",
+// Capability is a capability of an installed adapter, as the catalog names it.
+type Capability string
+
+const (
+	CapabilityEventSource       Capability = "eventSource"
+	CapabilityCommerceSync      Capability = "commerceSync"
+	CapabilityBusinessEvents    Capability = "businessEvents"
+	CapabilitySMSSend           Capability = "smsSend"
+	CapabilityDeliveryCallbacks Capability = "deliveryCallbacks"
+	CapabilityTelegramBot       Capability = "telegramBot"
+	CapabilityEmailSend         Capability = "emailSend"
+)
+
+var capabilityNames = map[integrationv1.Capability]Capability{
+	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:      CapabilityEventSource,
+	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:     CapabilityCommerceSync,
+	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:   CapabilityBusinessEvents,
+	integrationv1.Capability_CAPABILITY_SMS_SEND:          CapabilitySMSSend,
+	integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK: CapabilityDeliveryCallbacks,
+	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
+	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
 }
 
-func knownNames[T comparable](values []T, names map[T]string) []string {
-	out := make([]string, 0, len(values))
+func knownNames[T comparable, N ~string](values []T, names map[T]N) []N {
+	out := make([]N, 0, len(values))
 	for _, value := range values {
 		if name := names[value]; name != "" && !slices.Contains(out, name) {
 			out = append(out, name)
@@ -275,7 +286,7 @@ func knownNames[T comparable](values []T, names map[T]string) []string {
 }
 
 // ManifestSetup interprets an offered manifest without activating its executor.
-func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, status string) {
+func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, status SetupStatus) {
 	settings = Setup{
 		ProviderID:        manifest.GetProviderId(),
 		Account:           parseSchema(manifest.GetAccountSchemaJson()),
@@ -284,29 +295,29 @@ func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, st
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 	}
 	status = setupStatus(manifest)
-	if ((status == "ses" || status == "smtp" || status == "telegram") && settings.Account == nil) ||
-		((status == "vonage" || status == "sms") && !settings.compatibleSMS()) ||
-		(status == "vonage" && !settings.compatibleVonage()) {
-		return settings, upgradeRequired
+	if ((status == SetupSES || status == SetupSMTP || status == SetupTelegram) && settings.Account == nil) ||
+		((status == SetupVonage || status == SetupSMS) && !settings.compatibleSMS()) ||
+		(status == SetupVonage && !settings.compatibleVonage()) {
+		return settings, SetupUpgradeRequired
 	}
 	return settings, status
 }
 
-func manifestStatus(manifest *integrationv1.ProviderManifest) string {
+func manifestStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	for _, capability := range manifest.GetRequiredCapabilities() {
 		if capabilityNames[capability] == "" || !slices.Contains(manifest.GetCapabilities(), capability) {
-			return upgradeRequired
+			return SetupUpgradeRequired
 		}
 	}
 	switch manifest.GetMaturity() {
 	case integrationv1.Maturity_MATURITY_DEPRECATED:
-		return "unavailable"
+		return SetupUnavailable
 	case integrationv1.Maturity_MATURITY_STABLE, integrationv1.Maturity_MATURITY_BETA,
 		integrationv1.Maturity_MATURITY_EXPERIMENTAL,
 		integrationv1.Maturity_MATURITY_UNSPECIFIED:
 		return ""
 	default:
-		return upgradeRequired
+		return SetupUpgradeRequired
 	}
 }
 
@@ -317,50 +328,50 @@ func supportsEventSource(manifest *integrationv1.ProviderManifest) bool {
 		visitornamespace.ValidPlatformID(manifest.GetProviderId())
 }
 
-func setupStatus(manifest *integrationv1.ProviderManifest) string {
+func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if status := manifestStatus(manifest); status != "" {
 		return status
 	}
 	if manifest.GetProviderId() == shopify.ID {
 		if manifest.GetSettingsVersion() == shopify.SettingsVersion && manifest.GetOauth() != nil {
-			return "oauth"
+			return SetupOAuth
 		}
-		return upgradeRequired
+		return SetupUpgradeRequired
 	}
 	if manifest.GetProviderId() == string(providers.Telegram) {
 		if manifest.GetSettingsVersion() != 1 ||
 			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_TELEGRAM_BOT) {
-			return upgradeRequired
+			return SetupUpgradeRequired
 		}
-		return "telegram"
+		return SetupTelegram
 	}
 	if id := manifest.GetProviderId(); id == smtp.ID || id == smtp.PostmarkID || id == smtp.MailgunID || id == string(providers.SES) {
 		if manifest.GetSettingsVersion() != 1 ||
 			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EMAIL_SEND) {
-			return upgradeRequired
+			return SetupUpgradeRequired
 		}
 		if id == string(providers.SES) {
-			return id
+			return SetupSES
 		}
-		return "smtp"
+		return SetupSMTP
 	}
 	if manifest.GetProviderId() != string(providers.Vonage) {
 		if manifest.GetSettingsVersion() != 0 && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && manifest.GetAccountSchemaJson() != "" {
-			return "sms"
+			return SetupSMS
 		}
 		if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
 			if supportsEventSource(manifest) {
-				return "eventSource"
+				return SetupEventSource
 			}
-			return upgradeRequired
+			return SetupUpgradeRequired
 		}
-		return "unsupportedProvider"
+		return SetupUnsupportedProvider
 	}
 	if manifest.GetSettingsVersion() == 0 ||
 		!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) {
-		return upgradeRequired
+		return SetupUpgradeRequired
 	}
-	return "vonage"
+	return SetupVonage
 }
 
 func documentationURL(raw string) string {

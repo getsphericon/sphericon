@@ -11086,20 +11086,21 @@ func (s *ConnectionAccountBalance) SetCurrency(val string) {
 // Account checks are independent of stored activation state.
 // Ref: #/components/schemas/ConnectionCheck
 type ConnectionCheck struct {
-	Access         string                      `json:"access"`
-	Issue          string                      `json:"issue"`
+	Access ConnectionCheckState `json:"access"`
+	// Absent when the check found nothing in the account's way.
+	Issue          OptConnectionCheckIssue     `json:"issue"`
 	Permissions    []ConnectionPermissionCheck `json:"permissions"`
 	Features       []ConnectionFeatureCheck    `json:"features"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`
 }
 
 // GetAccess returns the value of Access.
-func (s *ConnectionCheck) GetAccess() string {
+func (s *ConnectionCheck) GetAccess() ConnectionCheckState {
 	return s.Access
 }
 
 // GetIssue returns the value of Issue.
-func (s *ConnectionCheck) GetIssue() string {
+func (s *ConnectionCheck) GetIssue() OptConnectionCheckIssue {
 	return s.Issue
 }
 
@@ -11119,12 +11120,12 @@ func (s *ConnectionCheck) GetAccountBalance() OptConnectionAccountBalance {
 }
 
 // SetAccess sets the value of Access.
-func (s *ConnectionCheck) SetAccess(val string) {
+func (s *ConnectionCheck) SetAccess(val ConnectionCheckState) {
 	s.Access = val
 }
 
 // SetIssue sets the value of Issue.
-func (s *ConnectionCheck) SetIssue(val string) {
+func (s *ConnectionCheck) SetIssue(val OptConnectionCheckIssue) {
 	s.Issue = val
 }
 
@@ -11141,6 +11142,120 @@ func (s *ConnectionCheck) SetFeatures(val []ConnectionFeatureCheck) {
 // SetAccountBalance sets the value of AccountBalance.
 func (s *ConnectionCheck) SetAccountBalance(val OptConnectionAccountBalance) {
 	s.AccountBalance = val
+}
+
+// What an account check found standing in the account's way.
+// Ref: #/components/schemas/ConnectionCheckIssue
+type ConnectionCheckIssue string
+
+const (
+	ConnectionCheckIssueUnsupported            ConnectionCheckIssue = "unsupported"
+	ConnectionCheckIssueInvalidCredentials     ConnectionCheckIssue = "invalidCredentials"
+	ConnectionCheckIssuePermissionDenied       ConnectionCheckIssue = "permissionDenied"
+	ConnectionCheckIssueSetupRequired          ConnectionCheckIssue = "setupRequired"
+	ConnectionCheckIssueTemporarilyUnavailable ConnectionCheckIssue = "temporarilyUnavailable"
+)
+
+// AllValues returns all ConnectionCheckIssue values.
+func (ConnectionCheckIssue) AllValues() []ConnectionCheckIssue {
+	return []ConnectionCheckIssue{
+		ConnectionCheckIssueUnsupported,
+		ConnectionCheckIssueInvalidCredentials,
+		ConnectionCheckIssuePermissionDenied,
+		ConnectionCheckIssueSetupRequired,
+		ConnectionCheckIssueTemporarilyUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionCheckIssue) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionCheckIssueUnsupported:
+		return []byte(s), nil
+	case ConnectionCheckIssueInvalidCredentials:
+		return []byte(s), nil
+	case ConnectionCheckIssuePermissionDenied:
+		return []byte(s), nil
+	case ConnectionCheckIssueSetupRequired:
+		return []byte(s), nil
+	case ConnectionCheckIssueTemporarilyUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionCheckIssue) UnmarshalText(data []byte) error {
+	switch ConnectionCheckIssue(data) {
+	case ConnectionCheckIssueUnsupported:
+		*s = ConnectionCheckIssueUnsupported
+		return nil
+	case ConnectionCheckIssueInvalidCredentials:
+		*s = ConnectionCheckIssueInvalidCredentials
+		return nil
+	case ConnectionCheckIssuePermissionDenied:
+		*s = ConnectionCheckIssuePermissionDenied
+		return nil
+	case ConnectionCheckIssueSetupRequired:
+		*s = ConnectionCheckIssueSetupRequired
+		return nil
+	case ConnectionCheckIssueTemporarilyUnavailable:
+		*s = ConnectionCheckIssueTemporarilyUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether an account check found the account, a permission or a feature available.
+// Ref: #/components/schemas/ConnectionCheckState
+type ConnectionCheckState string
+
+const (
+	ConnectionCheckStateAvailable   ConnectionCheckState = "available"
+	ConnectionCheckStateUnavailable ConnectionCheckState = "unavailable"
+	ConnectionCheckStateUnknown     ConnectionCheckState = "unknown"
+)
+
+// AllValues returns all ConnectionCheckState values.
+func (ConnectionCheckState) AllValues() []ConnectionCheckState {
+	return []ConnectionCheckState{
+		ConnectionCheckStateAvailable,
+		ConnectionCheckStateUnavailable,
+		ConnectionCheckStateUnknown,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionCheckState) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionCheckStateAvailable:
+		return []byte(s), nil
+	case ConnectionCheckStateUnavailable:
+		return []byte(s), nil
+	case ConnectionCheckStateUnknown:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionCheckState) UnmarshalText(data []byte) error {
+	switch ConnectionCheckState(data) {
+	case ConnectionCheckStateAvailable:
+		*s = ConnectionCheckStateAvailable
+		return nil
+	case ConnectionCheckStateUnavailable:
+		*s = ConnectionCheckStateUnavailable
+		return nil
+	case ConnectionCheckStateUnknown:
+		*s = ConnectionCheckStateUnknown
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Dependencies that prevent removal of the Connection.
@@ -11319,50 +11434,102 @@ func (s *ConnectionDetails) SetOauthMetadata(val OptConnectionOAuthMetadata) {
 
 // Ref: #/components/schemas/ConnectionFeatureCheck
 type ConnectionFeatureCheck struct {
-	Capability   string `json:"capability"`
-	Availability string `json:"availability"`
-	Issue        string `json:"issue"`
-	HookState    string `json:"hookState"`
+	Capability   ProviderCapability   `json:"capability"`
+	Availability ConnectionCheckState `json:"availability"`
+	// Absent when the check found nothing in the feature's way.
+	Issue OptConnectionCheckIssue `json:"issue"`
+	// Present for delivery callbacks only.
+	HookState OptConnectionHookState `json:"hookState"`
 }
 
 // GetCapability returns the value of Capability.
-func (s *ConnectionFeatureCheck) GetCapability() string {
+func (s *ConnectionFeatureCheck) GetCapability() ProviderCapability {
 	return s.Capability
 }
 
 // GetAvailability returns the value of Availability.
-func (s *ConnectionFeatureCheck) GetAvailability() string {
+func (s *ConnectionFeatureCheck) GetAvailability() ConnectionCheckState {
 	return s.Availability
 }
 
 // GetIssue returns the value of Issue.
-func (s *ConnectionFeatureCheck) GetIssue() string {
+func (s *ConnectionFeatureCheck) GetIssue() OptConnectionCheckIssue {
 	return s.Issue
 }
 
 // GetHookState returns the value of HookState.
-func (s *ConnectionFeatureCheck) GetHookState() string {
+func (s *ConnectionFeatureCheck) GetHookState() OptConnectionHookState {
 	return s.HookState
 }
 
 // SetCapability sets the value of Capability.
-func (s *ConnectionFeatureCheck) SetCapability(val string) {
+func (s *ConnectionFeatureCheck) SetCapability(val ProviderCapability) {
 	s.Capability = val
 }
 
 // SetAvailability sets the value of Availability.
-func (s *ConnectionFeatureCheck) SetAvailability(val string) {
+func (s *ConnectionFeatureCheck) SetAvailability(val ConnectionCheckState) {
 	s.Availability = val
 }
 
 // SetIssue sets the value of Issue.
-func (s *ConnectionFeatureCheck) SetIssue(val string) {
+func (s *ConnectionFeatureCheck) SetIssue(val OptConnectionCheckIssue) {
 	s.Issue = val
 }
 
 // SetHookState sets the value of HookState.
-func (s *ConnectionFeatureCheck) SetHookState(val string) {
+func (s *ConnectionFeatureCheck) SetHookState(val OptConnectionHookState) {
 	s.HookState = val
+}
+
+// Whether the provider's delivery callbacks are set up to reach the app.
+// Ref: #/components/schemas/ConnectionHookState
+type ConnectionHookState string
+
+const (
+	ConnectionHookStateSetupRequired ConnectionHookState = "setupRequired"
+	ConnectionHookStateConfigured    ConnectionHookState = "configured"
+	ConnectionHookStateVerified      ConnectionHookState = "verified"
+)
+
+// AllValues returns all ConnectionHookState values.
+func (ConnectionHookState) AllValues() []ConnectionHookState {
+	return []ConnectionHookState{
+		ConnectionHookStateSetupRequired,
+		ConnectionHookStateConfigured,
+		ConnectionHookStateVerified,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionHookState) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionHookStateSetupRequired:
+		return []byte(s), nil
+	case ConnectionHookStateConfigured:
+		return []byte(s), nil
+	case ConnectionHookStateVerified:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionHookState) UnmarshalText(data []byte) error {
+	switch ConnectionHookState(data) {
+	case ConnectionHookStateSetupRequired:
+		*s = ConnectionHookStateSetupRequired
+		return nil
+	case ConnectionHookStateConfigured:
+		*s = ConnectionHookStateConfigured
+		return nil
+	case ConnectionHookStateVerified:
+		*s = ConnectionHookStateVerified
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Read-only account authorization metadata recorded by the provider.
@@ -11497,8 +11664,8 @@ func (s *ConnectionOptionsPage) SetNextPageToken(val string) {
 
 // Ref: #/components/schemas/ConnectionPermissionCheck
 type ConnectionPermissionCheck struct {
-	Permission   string `json:"permission"`
-	Availability string `json:"availability"`
+	Permission   string               `json:"permission"`
+	Availability ConnectionCheckState `json:"availability"`
 }
 
 // GetPermission returns the value of Permission.
@@ -11507,7 +11674,7 @@ func (s *ConnectionPermissionCheck) GetPermission() string {
 }
 
 // GetAvailability returns the value of Availability.
-func (s *ConnectionPermissionCheck) GetAvailability() string {
+func (s *ConnectionPermissionCheck) GetAvailability() ConnectionCheckState {
 	return s.Availability
 }
 
@@ -11517,7 +11684,7 @@ func (s *ConnectionPermissionCheck) SetPermission(val string) {
 }
 
 // SetAvailability sets the value of Availability.
-func (s *ConnectionPermissionCheck) SetAvailability(val string) {
+func (s *ConnectionPermissionCheck) SetAvailability(val ConnectionCheckState) {
 	s.Availability = val
 }
 
@@ -33274,6 +33441,136 @@ func (o OptConnectionAccountBalance) Ptr() *ConnectionAccountBalance {
 	return &v
 }
 
+// NewOptConnectionCheckIssue returns new OptConnectionCheckIssue with value set to v.
+func NewOptConnectionCheckIssue(v ConnectionCheckIssue) OptConnectionCheckIssue {
+	return OptConnectionCheckIssue{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConnectionCheckIssue is optional ConnectionCheckIssue.
+type OptConnectionCheckIssue struct {
+	Value ConnectionCheckIssue
+	Set   bool
+}
+
+// IsSet returns true if OptConnectionCheckIssue was set.
+func (o OptConnectionCheckIssue) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConnectionCheckIssue) Reset() {
+	var v ConnectionCheckIssue
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConnectionCheckIssue) SetTo(v ConnectionCheckIssue) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConnectionCheckIssue) Get() (v ConnectionCheckIssue, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConnectionCheckIssue) Or(d ConnectionCheckIssue) ConnectionCheckIssue {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptConnectionCheckIssueFromPtr returns new OptConnectionCheckIssue with value set to *v.
+//
+// A nil v is not set.
+func NewOptConnectionCheckIssueFromPtr(v *ConnectionCheckIssue) OptConnectionCheckIssue {
+	if v == nil {
+		return OptConnectionCheckIssue{}
+	}
+	return NewOptConnectionCheckIssue(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptConnectionCheckIssue) Ptr() *ConnectionCheckIssue {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptConnectionHookState returns new OptConnectionHookState with value set to v.
+func NewOptConnectionHookState(v ConnectionHookState) OptConnectionHookState {
+	return OptConnectionHookState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConnectionHookState is optional ConnectionHookState.
+type OptConnectionHookState struct {
+	Value ConnectionHookState
+	Set   bool
+}
+
+// IsSet returns true if OptConnectionHookState was set.
+func (o OptConnectionHookState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConnectionHookState) Reset() {
+	var v ConnectionHookState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConnectionHookState) SetTo(v ConnectionHookState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConnectionHookState) Get() (v ConnectionHookState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConnectionHookState) Or(d ConnectionHookState) ConnectionHookState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptConnectionHookStateFromPtr returns new OptConnectionHookState with value set to *v.
+//
+// A nil v is not set.
+func NewOptConnectionHookStateFromPtr(v *ConnectionHookState) OptConnectionHookState {
+	if v == nil {
+		return OptConnectionHookState{}
+	}
+	return NewOptConnectionHookState(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptConnectionHookState) Ptr() *ConnectionHookState {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptConnectionOAuthMetadata returns new OptConnectionOAuthMetadata with value set to v.
 func NewOptConnectionOAuthMetadata(v ConnectionOAuthMetadata) OptConnectionOAuthMetadata {
 	return OptConnectionOAuthMetadata{
@@ -40086,6 +40383,71 @@ func (o OptStepId) Ptr() *StepId {
 	return &v
 }
 
+// NewOptStepSkipReason returns new OptStepSkipReason with value set to v.
+func NewOptStepSkipReason(v StepSkipReason) OptStepSkipReason {
+	return OptStepSkipReason{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStepSkipReason is optional StepSkipReason.
+type OptStepSkipReason struct {
+	Value StepSkipReason
+	Set   bool
+}
+
+// IsSet returns true if OptStepSkipReason was set.
+func (o OptStepSkipReason) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStepSkipReason) Reset() {
+	var v StepSkipReason
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStepSkipReason) SetTo(v StepSkipReason) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStepSkipReason) Get() (v StepSkipReason, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStepSkipReason) Or(d StepSkipReason) StepSkipReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStepSkipReasonFromPtr returns new OptStepSkipReason with value set to *v.
+//
+// A nil v is not set.
+func NewOptStepSkipReasonFromPtr(v *StepSkipReason) OptStepSkipReason {
+	if v == nil {
+		return OptStepSkipReason{}
+	}
+	return NewOptStepSkipReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStepSkipReason) Ptr() *StepSkipReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptString returns new OptString with value set to v.
 func NewOptString(v string) OptString {
 	return OptString{
@@ -42351,10 +42713,11 @@ type PathPreviewStep struct {
 	TargetAutomationId OptEntityId                      `json:"targetAutomationId"`
 	EntryVerdict       OptString                        `json:"entryVerdict"`
 	Field              OptString                        `json:"field"`
-	EffectReason       OptString                        `json:"effectReason"`
-	FieldValue         OptJsonObject                    `json:"fieldValue"`
-	RecipientIds       []EntityId                       `json:"recipientIds"`
-	Notification       OptString                        `json:"notification"`
+	// Why a Set field or Notify step would be skipped.
+	EffectReason OptStepSkipReason `json:"effectReason"`
+	FieldValue   OptJsonObject     `json:"fieldValue"`
+	RecipientIds []EntityId        `json:"recipientIds"`
+	Notification OptString         `json:"notification"`
 }
 
 // GetStepId returns the value of StepId.
@@ -42418,7 +42781,7 @@ func (s *PathPreviewStep) GetField() OptString {
 }
 
 // GetEffectReason returns the value of EffectReason.
-func (s *PathPreviewStep) GetEffectReason() OptString {
+func (s *PathPreviewStep) GetEffectReason() OptStepSkipReason {
 	return s.EffectReason
 }
 
@@ -42498,7 +42861,7 @@ func (s *PathPreviewStep) SetField(val OptString) {
 }
 
 // SetEffectReason sets the value of EffectReason.
-func (s *PathPreviewStep) SetEffectReason(val OptString) {
+func (s *PathPreviewStep) SetEffectReason(val OptStepSkipReason) {
 	s.EffectReason = val
 }
 
@@ -45474,6 +45837,84 @@ func NewPresenceTestPropertyTestSum(v PresenceTest) PropertyTestSum {
 	return s
 }
 
+// A capability an installed adapter offers.
+// Ref: #/components/schemas/ProviderCapability
+type ProviderCapability string
+
+const (
+	ProviderCapabilityEventSource       ProviderCapability = "eventSource"
+	ProviderCapabilityCommerceSync      ProviderCapability = "commerceSync"
+	ProviderCapabilityBusinessEvents    ProviderCapability = "businessEvents"
+	ProviderCapabilitySmsSend           ProviderCapability = "smsSend"
+	ProviderCapabilityDeliveryCallbacks ProviderCapability = "deliveryCallbacks"
+	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
+	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
+)
+
+// AllValues returns all ProviderCapability values.
+func (ProviderCapability) AllValues() []ProviderCapability {
+	return []ProviderCapability{
+		ProviderCapabilityEventSource,
+		ProviderCapabilityCommerceSync,
+		ProviderCapabilityBusinessEvents,
+		ProviderCapabilitySmsSend,
+		ProviderCapabilityDeliveryCallbacks,
+		ProviderCapabilityTelegramBot,
+		ProviderCapabilityEmailSend,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderCapability) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderCapabilityEventSource:
+		return []byte(s), nil
+	case ProviderCapabilityCommerceSync:
+		return []byte(s), nil
+	case ProviderCapabilityBusinessEvents:
+		return []byte(s), nil
+	case ProviderCapabilitySmsSend:
+		return []byte(s), nil
+	case ProviderCapabilityDeliveryCallbacks:
+		return []byte(s), nil
+	case ProviderCapabilityTelegramBot:
+		return []byte(s), nil
+	case ProviderCapabilityEmailSend:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderCapability) UnmarshalText(data []byte) error {
+	switch ProviderCapability(data) {
+	case ProviderCapabilityEventSource:
+		*s = ProviderCapabilityEventSource
+		return nil
+	case ProviderCapabilityCommerceSync:
+		*s = ProviderCapabilityCommerceSync
+		return nil
+	case ProviderCapabilityBusinessEvents:
+		*s = ProviderCapabilityBusinessEvents
+		return nil
+	case ProviderCapabilitySmsSend:
+		*s = ProviderCapabilitySmsSend
+		return nil
+	case ProviderCapabilityDeliveryCallbacks:
+		*s = ProviderCapabilityDeliveryCallbacks
+		return nil
+	case ProviderCapabilityTelegramBot:
+		*s = ProviderCapabilityTelegramBot
+		return nil
+	case ProviderCapabilityEmailSend:
+		*s = ProviderCapabilityEmailSend
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Where an effective Provider limit comes from.
 // Ref: #/components/schemas/ProviderLimitSource
 type ProviderLimitSource string
@@ -45657,6 +46098,155 @@ func (s *ProviderLimitWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderLimitWarningProviderSandbox:
 		*s = ProviderLimitWarningProviderSandbox
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app
+// understands, or the reason the adapter's manifest or its executor holds it back.
+// Ref: #/components/schemas/ProviderSetup
+type ProviderSetup string
+
+const (
+	ProviderSetupOAuth                 ProviderSetup = "oauth"
+	ProviderSetupOauthNotConfigured    ProviderSetup = "oauthNotConfigured"
+	ProviderSetupTelegram              ProviderSetup = "telegram"
+	ProviderSetupSMTP                  ProviderSetup = "smtp"
+	ProviderSetupSes                   ProviderSetup = "ses"
+	ProviderSetupSMS                   ProviderSetup = "sms"
+	ProviderSetupVonage                ProviderSetup = "vonage"
+	ProviderSetupEventSource           ProviderSetup = "eventSource"
+	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
+	ProviderSetupUnavailable           ProviderSetup = "unavailable"
+	ProviderSetupUpgradeRequired       ProviderSetup = "upgradeRequired"
+	ProviderSetupExecutorUnavailable   ProviderSetup = "executorUnavailable"
+	ProviderSetupExecutorUnconfigured  ProviderSetup = "executorUnconfigured"
+	ProviderSetupRestricted            ProviderSetup = "restricted"
+	ProviderSetupRetired               ProviderSetup = "retired"
+	ProviderSetupAuthorizationRequired ProviderSetup = "authorizationRequired"
+	ProviderSetupSettingsIncompatible  ProviderSetup = "settingsIncompatible"
+)
+
+// AllValues returns all ProviderSetup values.
+func (ProviderSetup) AllValues() []ProviderSetup {
+	return []ProviderSetup{
+		ProviderSetupOAuth,
+		ProviderSetupOauthNotConfigured,
+		ProviderSetupTelegram,
+		ProviderSetupSMTP,
+		ProviderSetupSes,
+		ProviderSetupSMS,
+		ProviderSetupVonage,
+		ProviderSetupEventSource,
+		ProviderSetupUnsupportedProvider,
+		ProviderSetupUnavailable,
+		ProviderSetupUpgradeRequired,
+		ProviderSetupExecutorUnavailable,
+		ProviderSetupExecutorUnconfigured,
+		ProviderSetupRestricted,
+		ProviderSetupRetired,
+		ProviderSetupAuthorizationRequired,
+		ProviderSetupSettingsIncompatible,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderSetup) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderSetupOAuth:
+		return []byte(s), nil
+	case ProviderSetupOauthNotConfigured:
+		return []byte(s), nil
+	case ProviderSetupTelegram:
+		return []byte(s), nil
+	case ProviderSetupSMTP:
+		return []byte(s), nil
+	case ProviderSetupSes:
+		return []byte(s), nil
+	case ProviderSetupSMS:
+		return []byte(s), nil
+	case ProviderSetupVonage:
+		return []byte(s), nil
+	case ProviderSetupEventSource:
+		return []byte(s), nil
+	case ProviderSetupUnsupportedProvider:
+		return []byte(s), nil
+	case ProviderSetupUnavailable:
+		return []byte(s), nil
+	case ProviderSetupUpgradeRequired:
+		return []byte(s), nil
+	case ProviderSetupExecutorUnavailable:
+		return []byte(s), nil
+	case ProviderSetupExecutorUnconfigured:
+		return []byte(s), nil
+	case ProviderSetupRestricted:
+		return []byte(s), nil
+	case ProviderSetupRetired:
+		return []byte(s), nil
+	case ProviderSetupAuthorizationRequired:
+		return []byte(s), nil
+	case ProviderSetupSettingsIncompatible:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderSetup) UnmarshalText(data []byte) error {
+	switch ProviderSetup(data) {
+	case ProviderSetupOAuth:
+		*s = ProviderSetupOAuth
+		return nil
+	case ProviderSetupOauthNotConfigured:
+		*s = ProviderSetupOauthNotConfigured
+		return nil
+	case ProviderSetupTelegram:
+		*s = ProviderSetupTelegram
+		return nil
+	case ProviderSetupSMTP:
+		*s = ProviderSetupSMTP
+		return nil
+	case ProviderSetupSes:
+		*s = ProviderSetupSes
+		return nil
+	case ProviderSetupSMS:
+		*s = ProviderSetupSMS
+		return nil
+	case ProviderSetupVonage:
+		*s = ProviderSetupVonage
+		return nil
+	case ProviderSetupEventSource:
+		*s = ProviderSetupEventSource
+		return nil
+	case ProviderSetupUnsupportedProvider:
+		*s = ProviderSetupUnsupportedProvider
+		return nil
+	case ProviderSetupUnavailable:
+		*s = ProviderSetupUnavailable
+		return nil
+	case ProviderSetupUpgradeRequired:
+		*s = ProviderSetupUpgradeRequired
+		return nil
+	case ProviderSetupExecutorUnavailable:
+		*s = ProviderSetupExecutorUnavailable
+		return nil
+	case ProviderSetupExecutorUnconfigured:
+		*s = ProviderSetupExecutorUnconfigured
+		return nil
+	case ProviderSetupRestricted:
+		*s = ProviderSetupRestricted
+		return nil
+	case ProviderSetupRetired:
+		*s = ProviderSetupRetired
+		return nil
+	case ProviderSetupAuthorizationRequired:
+		*s = ProviderSetupAuthorizationRequired
+		return nil
+	case ProviderSetupSettingsIncompatible:
+		*s = ProviderSetupSettingsIncompatible
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -69593,17 +70183,17 @@ type SiteProviderCatalogEntry struct {
 	IconUrl           OptString `json:"iconUrl"`
 	SetupInstructions OptString `json:"setupInstructions"`
 	// The selected adapter is available and supports Event source intake.
-	EventSourceAvailable OptBool  `json:"eventSourceAvailable"`
-	ProviderId           string   `json:"providerId"`
-	DisplayName          string   `json:"displayName"`
-	Description          string   `json:"description"`
-	DocumentationUrl     string   `json:"documentationUrl"`
-	Maturity             string   `json:"maturity"`
-	Categories           []string `json:"categories"`
-	Capabilities         []string `json:"capabilities"`
-	Setup                string   `json:"setup"`
-	AccountSchema        string   `json:"accountSchema"`
-	SmsSendSchema        string   `json:"smsSendSchema"`
+	EventSourceAvailable OptBool              `json:"eventSourceAvailable"`
+	ProviderId           string               `json:"providerId"`
+	DisplayName          string               `json:"displayName"`
+	Description          string               `json:"description"`
+	DocumentationUrl     string               `json:"documentationUrl"`
+	Maturity             string               `json:"maturity"`
+	Categories           []string             `json:"categories"`
+	Capabilities         []ProviderCapability `json:"capabilities"`
+	Setup                ProviderSetup        `json:"setup"`
+	AccountSchema        string               `json:"accountSchema"`
+	SmsSendSchema        string               `json:"smsSendSchema"`
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash         string                  `json:"logoHash"`
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
@@ -69655,12 +70245,12 @@ func (s *SiteProviderCatalogEntry) GetCategories() []string {
 }
 
 // GetCapabilities returns the value of Capabilities.
-func (s *SiteProviderCatalogEntry) GetCapabilities() []string {
+func (s *SiteProviderCatalogEntry) GetCapabilities() []ProviderCapability {
 	return s.Capabilities
 }
 
 // GetSetup returns the value of Setup.
-func (s *SiteProviderCatalogEntry) GetSetup() string {
+func (s *SiteProviderCatalogEntry) GetSetup() ProviderSetup {
 	return s.Setup
 }
 
@@ -69730,12 +70320,12 @@ func (s *SiteProviderCatalogEntry) SetCategories(val []string) {
 }
 
 // SetCapabilities sets the value of Capabilities.
-func (s *SiteProviderCatalogEntry) SetCapabilities(val []string) {
+func (s *SiteProviderCatalogEntry) SetCapabilities(val []ProviderCapability) {
 	s.Capabilities = val
 }
 
 // SetSetup sets the value of Setup.
-func (s *SiteProviderCatalogEntry) SetSetup(val string) {
+func (s *SiteProviderCatalogEntry) SetSetup(val ProviderSetup) {
 	s.Setup = val
 }
 
@@ -87379,6 +87969,204 @@ func NewHttpSourceStepPropertySourceSum(v HttpSource) StepPropertySourceSum {
 	var s StepPropertySourceSum
 	s.SetHttpSource(v)
 	return s
+}
+
+// Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's,
+// a Set field step's and a Notify step's.
+// Ref: #/components/schemas/StepSkipReason
+type StepSkipReason string
+
+const (
+	StepSkipReasonSuppressed             StepSkipReason = "suppressed"
+	StepSkipReasonUnsubscribedEverything StepSkipReason = "unsubscribed_everything"
+	StepSkipReasonUnsubscribedSource     StepSkipReason = "unsubscribed_source"
+	StepSkipReasonControlGroup           StepSkipReason = "control_group"
+	StepSkipReasonUnconfirmed            StepSkipReason = "unconfirmed"
+	StepSkipReasonNoDestination          StepSkipReason = "no_destination"
+	StepSkipReasonContactErased          StepSkipReason = "contact_erased"
+	StepSkipReasonNoLocalTime            StepSkipReason = "no_local_time"
+	StepSkipReasonFrequencyCap           StepSkipReason = "frequency_cap"
+	StepSkipReasonNoEnrollmentKey        StepSkipReason = "no_enrollment_key"
+	StepSkipReasonCycle                  StepSkipReason = "cycle"
+	StepSkipReasonActiveEnrollment       StepSkipReason = "active_enrollment"
+	StepSkipReasonOnce                   StepSkipReason = "once"
+	StepSkipReasonCooldown               StepSkipReason = "cooldown"
+	StepSkipReasonEnrollmentCeiling      StepSkipReason = "enrollment_ceiling"
+	StepSkipReasonInactiveTarget         StepSkipReason = "inactive_target"
+	StepSkipReasonDateTrigger            StepSkipReason = "date_trigger"
+	StepSkipReasonNoProperty             StepSkipReason = "no_property"
+	StepSkipReasonTypeMismatch           StepSkipReason = "type_mismatch"
+	StepSkipReasonNoField                StepSkipReason = "no_field"
+	StepSkipReasonNoMembers              StepSkipReason = "no_members"
+	StepSkipReasonNoSystemSender         StepSkipReason = "no_system_sender"
+	StepSkipReasonNotifyCap              StepSkipReason = "notify_cap"
+	StepSkipReasonRenderFailed           StepSkipReason = "render_failed"
+)
+
+// AllValues returns all StepSkipReason values.
+func (StepSkipReason) AllValues() []StepSkipReason {
+	return []StepSkipReason{
+		StepSkipReasonSuppressed,
+		StepSkipReasonUnsubscribedEverything,
+		StepSkipReasonUnsubscribedSource,
+		StepSkipReasonControlGroup,
+		StepSkipReasonUnconfirmed,
+		StepSkipReasonNoDestination,
+		StepSkipReasonContactErased,
+		StepSkipReasonNoLocalTime,
+		StepSkipReasonFrequencyCap,
+		StepSkipReasonNoEnrollmentKey,
+		StepSkipReasonCycle,
+		StepSkipReasonActiveEnrollment,
+		StepSkipReasonOnce,
+		StepSkipReasonCooldown,
+		StepSkipReasonEnrollmentCeiling,
+		StepSkipReasonInactiveTarget,
+		StepSkipReasonDateTrigger,
+		StepSkipReasonNoProperty,
+		StepSkipReasonTypeMismatch,
+		StepSkipReasonNoField,
+		StepSkipReasonNoMembers,
+		StepSkipReasonNoSystemSender,
+		StepSkipReasonNotifyCap,
+		StepSkipReasonRenderFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StepSkipReason) MarshalText() ([]byte, error) {
+	switch s {
+	case StepSkipReasonSuppressed:
+		return []byte(s), nil
+	case StepSkipReasonUnsubscribedEverything:
+		return []byte(s), nil
+	case StepSkipReasonUnsubscribedSource:
+		return []byte(s), nil
+	case StepSkipReasonControlGroup:
+		return []byte(s), nil
+	case StepSkipReasonUnconfirmed:
+		return []byte(s), nil
+	case StepSkipReasonNoDestination:
+		return []byte(s), nil
+	case StepSkipReasonContactErased:
+		return []byte(s), nil
+	case StepSkipReasonNoLocalTime:
+		return []byte(s), nil
+	case StepSkipReasonFrequencyCap:
+		return []byte(s), nil
+	case StepSkipReasonNoEnrollmentKey:
+		return []byte(s), nil
+	case StepSkipReasonCycle:
+		return []byte(s), nil
+	case StepSkipReasonActiveEnrollment:
+		return []byte(s), nil
+	case StepSkipReasonOnce:
+		return []byte(s), nil
+	case StepSkipReasonCooldown:
+		return []byte(s), nil
+	case StepSkipReasonEnrollmentCeiling:
+		return []byte(s), nil
+	case StepSkipReasonInactiveTarget:
+		return []byte(s), nil
+	case StepSkipReasonDateTrigger:
+		return []byte(s), nil
+	case StepSkipReasonNoProperty:
+		return []byte(s), nil
+	case StepSkipReasonTypeMismatch:
+		return []byte(s), nil
+	case StepSkipReasonNoField:
+		return []byte(s), nil
+	case StepSkipReasonNoMembers:
+		return []byte(s), nil
+	case StepSkipReasonNoSystemSender:
+		return []byte(s), nil
+	case StepSkipReasonNotifyCap:
+		return []byte(s), nil
+	case StepSkipReasonRenderFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StepSkipReason) UnmarshalText(data []byte) error {
+	switch StepSkipReason(data) {
+	case StepSkipReasonSuppressed:
+		*s = StepSkipReasonSuppressed
+		return nil
+	case StepSkipReasonUnsubscribedEverything:
+		*s = StepSkipReasonUnsubscribedEverything
+		return nil
+	case StepSkipReasonUnsubscribedSource:
+		*s = StepSkipReasonUnsubscribedSource
+		return nil
+	case StepSkipReasonControlGroup:
+		*s = StepSkipReasonControlGroup
+		return nil
+	case StepSkipReasonUnconfirmed:
+		*s = StepSkipReasonUnconfirmed
+		return nil
+	case StepSkipReasonNoDestination:
+		*s = StepSkipReasonNoDestination
+		return nil
+	case StepSkipReasonContactErased:
+		*s = StepSkipReasonContactErased
+		return nil
+	case StepSkipReasonNoLocalTime:
+		*s = StepSkipReasonNoLocalTime
+		return nil
+	case StepSkipReasonFrequencyCap:
+		*s = StepSkipReasonFrequencyCap
+		return nil
+	case StepSkipReasonNoEnrollmentKey:
+		*s = StepSkipReasonNoEnrollmentKey
+		return nil
+	case StepSkipReasonCycle:
+		*s = StepSkipReasonCycle
+		return nil
+	case StepSkipReasonActiveEnrollment:
+		*s = StepSkipReasonActiveEnrollment
+		return nil
+	case StepSkipReasonOnce:
+		*s = StepSkipReasonOnce
+		return nil
+	case StepSkipReasonCooldown:
+		*s = StepSkipReasonCooldown
+		return nil
+	case StepSkipReasonEnrollmentCeiling:
+		*s = StepSkipReasonEnrollmentCeiling
+		return nil
+	case StepSkipReasonInactiveTarget:
+		*s = StepSkipReasonInactiveTarget
+		return nil
+	case StepSkipReasonDateTrigger:
+		*s = StepSkipReasonDateTrigger
+		return nil
+	case StepSkipReasonNoProperty:
+		*s = StepSkipReasonNoProperty
+		return nil
+	case StepSkipReasonTypeMismatch:
+		*s = StepSkipReasonTypeMismatch
+		return nil
+	case StepSkipReasonNoField:
+		*s = StepSkipReasonNoField
+		return nil
+	case StepSkipReasonNoMembers:
+		*s = StepSkipReasonNoMembers
+		return nil
+	case StepSkipReasonNoSystemSender:
+		*s = StepSkipReasonNoSystemSender
+		return nil
+	case StepSkipReasonNotifyCap:
+		*s = StepSkipReasonNotifyCap
+		return nil
+	case StepSkipReasonRenderFailed:
+		*s = StepSkipReasonRenderFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Safe processing details for a verified store order delivery.

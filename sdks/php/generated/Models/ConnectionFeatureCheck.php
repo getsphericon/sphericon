@@ -48,12 +48,12 @@ class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the availability property value. The availability property
-     * @return string|null
+     * Gets the availability property value. Whether an account check found the account, a permission or a feature available.
+     * @return ConnectionCheckState|null
     */
-    public function getAvailability(): ?string {
+    public function getAvailability(): ?ConnectionCheckState {
         $val = $this->getBackingStore()->get('availability');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConnectionCheckState) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'availability'");
@@ -68,12 +68,12 @@ class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the capability property value. The capability property
-     * @return string|null
+     * Gets the capability property value. A capability an installed adapter offers.
+     * @return ProviderCapability|null
     */
-    public function getCapability(): ?string {
+    public function getCapability(): ?ProviderCapability {
         $val = $this->getBackingStore()->get('capability');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ProviderCapability) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'capability'");
@@ -86,32 +86,32 @@ class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel, Parsa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'availability' => fn(ParseNode $n) => $o->setAvailability($n->getStringValue()),
-            'capability' => fn(ParseNode $n) => $o->setCapability($n->getStringValue()),
-            'hookState' => fn(ParseNode $n) => $o->setHookState($n->getStringValue()),
-            'issue' => fn(ParseNode $n) => $o->setIssue($n->getStringValue()),
+            'availability' => fn(ParseNode $n) => $o->setAvailability($n->getEnumValue(ConnectionCheckState::class)),
+            'capability' => fn(ParseNode $n) => $o->setCapability($n->getEnumValue(ProviderCapability::class)),
+            'hookState' => fn(ParseNode $n) => $o->setHookState($n->getEnumValue(ConnectionHookState::class)),
+            'issue' => fn(ParseNode $n) => $o->setIssue($n->getEnumValue(ConnectionCheckIssue::class)),
         ];
     }
 
     /**
-     * Gets the hookState property value. The hookState property
-     * @return string|null
+     * Gets the hookState property value. Present for delivery callbacks only.
+     * @return ConnectionHookState|null
     */
-    public function getHookState(): ?string {
+    public function getHookState(): ?ConnectionHookState {
         $val = $this->getBackingStore()->get('hookState');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConnectionHookState) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'hookState'");
     }
 
     /**
-     * Gets the issue property value. The issue property
-     * @return string|null
+     * Gets the issue property value. Absent when the check found nothing in the feature's way.
+     * @return ConnectionCheckIssue|null
     */
-    public function getIssue(): ?string {
+    public function getIssue(): ?ConnectionCheckIssue {
         $val = $this->getBackingStore()->get('issue');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConnectionCheckIssue) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'issue'");
@@ -122,10 +122,10 @@ class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel, Parsa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('availability', $this->getAvailability());
-        $writer->writeStringValue('capability', $this->getCapability());
-        $writer->writeStringValue('hookState', $this->getHookState());
-        $writer->writeStringValue('issue', $this->getIssue());
+        $writer->writeEnumValue('availability', $this->getAvailability());
+        $writer->writeEnumValue('capability', $this->getCapability());
+        $writer->writeEnumValue('hookState', $this->getHookState());
+        $writer->writeEnumValue('issue', $this->getIssue());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -138,10 +138,10 @@ class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the availability property value. The availability property
-     * @param string|null $value Value to set for the availability property.
+     * Sets the availability property value. Whether an account check found the account, a permission or a feature available.
+     * @param ConnectionCheckState|null $value Value to set for the availability property.
     */
-    public function setAvailability(?string $value): void {
+    public function setAvailability(?ConnectionCheckState $value): void {
         $this->getBackingStore()->set('availability', $value);
     }
 
@@ -154,26 +154,26 @@ class ConnectionFeatureCheck implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the capability property value. The capability property
-     * @param string|null $value Value to set for the capability property.
+     * Sets the capability property value. A capability an installed adapter offers.
+     * @param ProviderCapability|null $value Value to set for the capability property.
     */
-    public function setCapability(?string $value): void {
+    public function setCapability(?ProviderCapability $value): void {
         $this->getBackingStore()->set('capability', $value);
     }
 
     /**
-     * Sets the hookState property value. The hookState property
-     * @param string|null $value Value to set for the hookState property.
+     * Sets the hookState property value. Present for delivery callbacks only.
+     * @param ConnectionHookState|null $value Value to set for the hookState property.
     */
-    public function setHookState(?string $value): void {
+    public function setHookState(?ConnectionHookState $value): void {
         $this->getBackingStore()->set('hookState', $value);
     }
 
     /**
-     * Sets the issue property value. The issue property
-     * @param string|null $value Value to set for the issue property.
+     * Sets the issue property value. Absent when the check found nothing in the feature's way.
+     * @param ConnectionCheckIssue|null $value Value to set for the issue property.
     */
-    public function setIssue(?string $value): void {
+    public function setIssue(?ConnectionCheckIssue $value): void {
         $this->getBackingStore()->set('issue', $value);
     }
 

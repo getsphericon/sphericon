@@ -26,17 +26,23 @@ import (
 // EventSourceSettingsVersion is the Event source adapter settings version this app supports.
 const EventSourceSettingsVersion = 1
 
+// Embedded names the executor built into the app.
+const Embedded = "embedded"
+
+// Status is why the selected executor cannot run a Provider; the zero Status runs it.
+type Status string
+
 const (
-	Embedded = "embedded"
+	Unavailable           Status = "executorUnavailable"
+	Restricted            Status = "restricted"
+	Retired               Status = "retired"
+	Unrouted              Status = "executorUnconfigured"
+	UpgradeRequired       Status = "upgradeRequired"
+	AuthorizationRequired Status = "authorizationRequired"
+	SettingsIncompatible  Status = "settingsIncompatible"
+)
 
-	Unavailable           = "executorUnavailable"
-	Restricted            = "restricted"
-	Retired               = "retired"
-	Unrouted              = "executorUnconfigured"
-	UpgradeRequired       = "upgradeRequired"
-	AuthorizationRequired = "authorizationRequired"
-	SettingsIncompatible  = "settingsIncompatible"
-
+const (
 	refreshTimeout  = 3 * time.Second
 	refreshInterval = time.Minute
 )
@@ -55,18 +61,18 @@ type Policy struct {
 
 // CompatibilityCheck returns a catalog status when a selected candidate cannot be activated.
 // previous is the last accepted manifest, if known. The check may persist validated settings.
-type CompatibilityCheck func(ctx context.Context, executor providerexec.Executor, previous, candidate *integrationv1.ProviderManifest) string
+type CompatibilityCheck func(ctx context.Context, executor providerexec.Executor, previous, candidate *integrationv1.ProviderManifest) Status
 
 // Observation pairs a manifest with its current execution restriction, if any.
 type Observation struct {
 	Manifest *integrationv1.ProviderManifest
-	Status   string
+	Status   Status
 }
 
 type entry struct {
 	manifest *integrationv1.ProviderManifest
 	source   string
-	status   string
+	status   Status
 }
 
 type Router struct {
@@ -297,7 +303,7 @@ func manifests(snapshot map[string]entry) []*integrationv1.ProviderManifest {
 	return out
 }
 
-func (r *Router) Availability(id string) string {
+func (r *Router) Availability(id string) Status {
 	if snapshot := r.current.Load(); snapshot != nil {
 		if item, ok := (*snapshot)[id]; ok {
 			return item.status
@@ -307,12 +313,12 @@ func (r *Router) Availability(id string) string {
 }
 
 // ResolutionStatus reports why the selected executor cannot run a Provider, if known.
-func (r *Router) ResolutionStatus(ctx context.Context, providerID string) string {
+func (r *Router) ResolutionStatus(ctx context.Context, providerID string) Status {
 	_, status := r.resolve(ctx, providerID)
 	return status
 }
 
-func (r *Router) resolve(ctx context.Context, providerID string) (executor providerexec.Executor, status string) {
+func (r *Router) resolve(ctx context.Context, providerID string) (executor providerexec.Executor, status Status) {
 	item, known := r.snapshot(ctx)[providerID]
 	if !known {
 		// An explicitly routed remote Provider may be down on first discovery, before

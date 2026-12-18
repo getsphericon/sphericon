@@ -48,12 +48,12 @@ class ConnectionPermissionCheck implements AdditionalDataHolder, BackedModel, Pa
     }
 
     /**
-     * Gets the availability property value. The availability property
-     * @return string|null
+     * Gets the availability property value. Whether an account check found the account, a permission or a feature available.
+     * @return ConnectionCheckState|null
     */
-    public function getAvailability(): ?string {
+    public function getAvailability(): ?ConnectionCheckState {
         $val = $this->getBackingStore()->get('availability');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ConnectionCheckState) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'availability'");
@@ -74,7 +74,7 @@ class ConnectionPermissionCheck implements AdditionalDataHolder, BackedModel, Pa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'availability' => fn(ParseNode $n) => $o->setAvailability($n->getStringValue()),
+            'availability' => fn(ParseNode $n) => $o->setAvailability($n->getEnumValue(ConnectionCheckState::class)),
             'permission' => fn(ParseNode $n) => $o->setPermission($n->getStringValue()),
         ];
     }
@@ -96,7 +96,7 @@ class ConnectionPermissionCheck implements AdditionalDataHolder, BackedModel, Pa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('availability', $this->getAvailability());
+        $writer->writeEnumValue('availability', $this->getAvailability());
         $writer->writeStringValue('permission', $this->getPermission());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -110,10 +110,10 @@ class ConnectionPermissionCheck implements AdditionalDataHolder, BackedModel, Pa
     }
 
     /**
-     * Sets the availability property value. The availability property
-     * @param string|null $value Value to set for the availability property.
+     * Sets the availability property value. Whether an account check found the account, a permission or a feature available.
+     * @param ConnectionCheckState|null $value Value to set for the availability property.
     */
-    public function setAvailability(?string $value): void {
+    public function setAvailability(?ConnectionCheckState $value): void {
         $this->getBackingStore()->set('availability', $value);
     }
 

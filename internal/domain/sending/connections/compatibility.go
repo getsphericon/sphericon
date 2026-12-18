@@ -40,7 +40,7 @@ func NewCompatibility(client *ent.Unscoped, cipher *secrets.Cipher, save SaveSen
 
 // activate enables a manifest only after all of its stored configurations can be used.
 // Changes to account settings and dependent sending settings commit together.
-func (c *Compatibility) activate(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) string {
+func (c *Compatibility) activate(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) providerexecutor.Status {
 	ctx, cancel := context.WithTimeout(ctx, migrationTimeout)
 	defer cancel()
 	status := c.check(ctx, executor, previous, candidate)
@@ -51,9 +51,9 @@ func (c *Compatibility) activate(ctx context.Context, executor providerexec.Exec
 	return status
 }
 
-func (c *Compatibility) check(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) string {
+func (c *Compatibility) check(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) providerexecutor.Status {
 	setup, setupKind := providercatalog.ManifestSetup(candidate)
-	if setupKind == providerexecutor.UpgradeRequired || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 {
+	if setupKind == providercatalog.SetupUpgradeRequired || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 {
 		return providerexecutor.UpgradeRequired
 	}
 	tx, err := c.client.Tx(ctx)
@@ -90,11 +90,11 @@ type candidateSettings struct {
 	manifest *v1.ProviderManifest
 	previous *v1.ProviderManifest
 	setup    providercatalog.Setup
-	kind     string
+	kind     providercatalog.SetupStatus
 }
 
-func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) string {
-	if check.kind == "oauth" {
+func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) providerexecutor.Status {
+	if check.kind == providercatalog.SetupOAuth {
 		if narrow.Uint32(int64(row.SettingsVersion)) != check.setup.Version ||
 			(row.CustomerImportMode != connection.CustomerImportModeDisabled &&
 				!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC)) ||
@@ -117,7 +117,7 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	if status != "" {
 		return status
 	}
-	if check.setup.ValidateAccount(account) != nil || (check.kind == "ses" && !sharedses.ValidEndpoint(account["endpoint"])) {
+	if check.setup.ValidateAccount(account) != nil || (check.kind == providercatalog.SetupSES && !sharedses.ValidEndpoint(account["endpoint"])) {
 		return providerexecutor.AuthorizationRequired
 	}
 	if !sameSettingsIdentity(check.previous, check.setup.Account, from, values, account) {
@@ -131,12 +131,12 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 			}
 		case providers.SES, providers.SMTP:
 			// Email routes store their settings in fixed app-owned formats.
-			if string(use.Provider) != check.kind || from != check.setup.Version ||
+			if routeSetup(use.Provider) != check.kind || from != check.setup.Version ||
 				(use.Provider == providers.SMTP && use.InboundAdapter != nil && !check.setup.DeliveryCallbacks) {
 				return providerexecutor.SettingsIncompatible
 			}
 		case providers.Telegram:
-			if string(use.Provider) != check.kind || from != check.setup.Version {
+			if routeSetup(use.Provider) != check.kind || from != check.setup.Version {
 				return providerexecutor.SettingsIncompatible
 			}
 		case providers.Inbox, providers.Twilio:
@@ -154,6 +154,22 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 		Where(connection.SettingsVersionEQ(row.SettingsVersion), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
 		SetSettingsVersion(narrow.Int32(int64(check.setup.Version))).SetAuthorizationEncrypted(sealed).Exec(ctx); err != nil {
 		return providerexecutor.Unavailable
+	}
+	return ""
+}
+
+// routeSetup is the setup flow whose fixed-format settings an email or bot route of the provider
+// stores, empty for any other: an SMS route is checked against its use schema (checkSMSUse).
+func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
+	switch provider {
+	case providers.SES:
+		return providercatalog.SetupSES
+	case providers.SMTP:
+		return providercatalog.SetupSMTP
+	case providers.Telegram:
+		return providercatalog.SetupTelegram
+	case providers.Vonage, providers.Inbox, providers.Twilio:
+		return ""
 	}
 	return ""
 }
@@ -178,7 +194,7 @@ func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog
 	return true
 }
 
-func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, row *ent.Integration) string {
+func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, row *ent.Integration) providerexecutor.Status {
 	if check.setup.SMS == nil {
 		return providerexecutor.SettingsIncompatible
 	}
@@ -195,7 +211,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	}
 	options := check.setup.SMS.Properties["from"].Options
 	exclusive := options != nil && options.Exclusive
-	if check.setup.SMS.Validate(selected) != nil || (check.kind == "vonage" && !vonagesms.ValidFrom(selected["from"])) ||
+	if check.setup.SMS.Validate(selected) != nil || (check.kind == providercatalog.SetupVonage && !vonagesms.ValidFrom(selected["from"])) ||
 		exclusive != (config.ClaimProvider != "") || (exclusive && !maps.Equal(settings, selected)) {
 		return providerexecutor.SettingsIncompatible
 	}
@@ -215,7 +231,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	return ""
 }
 
-func (c candidateSettings) translate(ctx context.Context, from uint32, capability v1.Capability, settings map[string]string) (translated map[string]string, status string) {
+func (c candidateSettings) translate(ctx context.Context, from uint32, capability v1.Capability, settings map[string]string) (translated map[string]string, status providerexecutor.Status) {
 	if from == c.setup.Version {
 		return settings, ""
 	}

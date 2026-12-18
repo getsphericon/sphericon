@@ -2872,12 +2872,45 @@ export type ConnectionAccountBalance = {
  * Account checks are independent of stored activation state.
  */
 export type ConnectionCheck = {
-  access: string;
-  issue: string;
+  access: ConnectionCheckState;
+  /**
+   * Absent when the check found nothing in the account's way.
+   */
+  issue?: ConnectionCheckIssue;
   permissions: Array<ConnectionPermissionCheck>;
   features: Array<ConnectionFeatureCheck>;
   accountBalance?: ConnectionAccountBalance;
 };
+
+/**
+ * What an account check found standing in the account's way.
+ */
+export const ConnectionCheckIssue = {
+  UNSUPPORTED: 'unsupported',
+  INVALID_CREDENTIALS: 'invalidCredentials',
+  PERMISSION_DENIED: 'permissionDenied',
+  SETUP_REQUIRED: 'setupRequired',
+  TEMPORARILY_UNAVAILABLE: 'temporarilyUnavailable'
+} as const;
+
+/**
+ * What an account check found standing in the account's way.
+ */
+export type ConnectionCheckIssue = typeof ConnectionCheckIssue[keyof typeof ConnectionCheckIssue];
+
+/**
+ * Whether an account check found the account, a permission or a feature available.
+ */
+export const ConnectionCheckState = {
+  AVAILABLE: 'available',
+  UNAVAILABLE: 'unavailable',
+  UNKNOWN: 'unknown'
+} as const;
+
+/**
+ * Whether an account check found the account, a permission or a feature available.
+ */
+export type ConnectionCheckState = typeof ConnectionCheckState[keyof typeof ConnectionCheckState];
 
 /**
  * Dependencies that prevent removal of the Connection.
@@ -2936,11 +2969,31 @@ export type ConnectionDetails = {
 };
 
 export type ConnectionFeatureCheck = {
-  capability: string;
-  availability: string;
-  issue: string;
-  hookState: string;
+  capability: ProviderCapability;
+  availability: ConnectionCheckState;
+  /**
+   * Absent when the check found nothing in the feature's way.
+   */
+  issue?: ConnectionCheckIssue;
+  /**
+   * Present for delivery callbacks only.
+   */
+  hookState?: ConnectionHookState;
 };
+
+/**
+ * Whether the provider's delivery callbacks are set up to reach the app.
+ */
+export const ConnectionHookState = {
+  SETUP_REQUIRED: 'setupRequired',
+  CONFIGURED: 'configured',
+  VERIFIED: 'verified'
+} as const;
+
+/**
+ * Whether the provider's delivery callbacks are set up to reach the app.
+ */
+export type ConnectionHookState = typeof ConnectionHookState[keyof typeof ConnectionHookState];
 
 /**
  * Read-only account authorization metadata recorded by the provider.
@@ -2978,7 +3031,7 @@ export type ConnectionOptionsPage = {
 
 export type ConnectionPermissionCheck = {
   permission: string;
-  availability: string;
+  availability: ConnectionCheckState;
 };
 
 /**
@@ -8391,7 +8444,10 @@ export type PathPreviewStep = {
   targetAutomationId?: EntityId;
   entryVerdict?: string;
   field?: string;
-  effectReason?: string;
+  /**
+   * Why a Set field or Notify step would be skipped.
+   */
+  effectReason?: StepSkipReason;
   fieldValue?: JsonObject;
   recipientIds?: Array<EntityId>;
   notification?: string;
@@ -9000,6 +9056,24 @@ export type PropertyTestInput = ({
 } & PresenceTestInput);
 
 /**
+ * A capability an installed adapter offers.
+ */
+export const ProviderCapability = {
+  EVENT_SOURCE: 'eventSource',
+  COMMERCE_SYNC: 'commerceSync',
+  BUSINESS_EVENTS: 'businessEvents',
+  SMS_SEND: 'smsSend',
+  DELIVERY_CALLBACKS: 'deliveryCallbacks',
+  TELEGRAM_BOT: 'telegramBot',
+  EMAIL_SEND: 'emailSend'
+} as const;
+
+/**
+ * A capability an installed adapter offers.
+ */
+export type ProviderCapability = typeof ProviderCapability[keyof typeof ProviderCapability];
+
+/**
  * Installed Provider metadata independent of any connected account.
  */
 export type ProviderCatalogEntry = {
@@ -9015,8 +9089,8 @@ export type ProviderCatalogEntry = {
   documentationUrl: string;
   maturity: string;
   categories: Array<string>;
-  capabilities: Array<string>;
-  setup: string;
+  capabilities: Array<ProviderCapability>;
+  setup: ProviderSetup;
   accountSchema: string;
   smsSendSchema: string;
 };
@@ -9082,6 +9156,34 @@ export const ProviderLimitWarning = {
  * A reason to look at an Integration's Provider limit
  */
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
+
+/**
+ * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
+ */
+export const ProviderSetup = {
+  OAUTH: 'oauth',
+  OAUTH_NOT_CONFIGURED: 'oauthNotConfigured',
+  TELEGRAM: 'telegram',
+  SMTP: 'smtp',
+  SES: 'ses',
+  SMS: 'sms',
+  VONAGE: 'vonage',
+  EVENT_SOURCE: 'eventSource',
+  UNSUPPORTED_PROVIDER: 'unsupportedProvider',
+  UNAVAILABLE: 'unavailable',
+  UPGRADE_REQUIRED: 'upgradeRequired',
+  EXECUTOR_UNAVAILABLE: 'executorUnavailable',
+  EXECUTOR_UNCONFIGURED: 'executorUnconfigured',
+  RESTRICTED: 'restricted',
+  RETIRED: 'retired',
+  AUTHORIZATION_REQUIRED: 'authorizationRequired',
+  SETTINGS_INCOMPATIBLE: 'settingsIncompatible'
+} as const;
+
+/**
+ * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
+ */
+export type ProviderSetup = typeof ProviderSetup[keyof typeof ProviderSetup];
 
 /**
  * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
@@ -16420,8 +16522,8 @@ export type SiteProviderCatalogEntry = {
   documentationUrl: string;
   maturity: string;
   categories: Array<string>;
-  capabilities: Array<string>;
-  setup: string;
+  capabilities: Array<ProviderCapability>;
+  setup: ProviderSetup;
   accountSchema: string;
   smsSendSchema: string;
   /**
@@ -21943,6 +22045,41 @@ export type StepPropertySourceInput = ({
 } & AwaitedSourceInput) | ({
   kind: 'http';
 } & HttpSourceInput);
+
+/**
+ * Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's.
+ */
+export const StepSkipReason = {
+  SUPPRESSED: 'suppressed',
+  UNSUBSCRIBED_EVERYTHING: 'unsubscribed_everything',
+  UNSUBSCRIBED_SOURCE: 'unsubscribed_source',
+  CONTROL_GROUP: 'control_group',
+  UNCONFIRMED: 'unconfirmed',
+  NO_DESTINATION: 'no_destination',
+  CONTACT_ERASED: 'contact_erased',
+  NO_LOCAL_TIME: 'no_local_time',
+  FREQUENCY_CAP: 'frequency_cap',
+  NO_ENROLLMENT_KEY: 'no_enrollment_key',
+  CYCLE: 'cycle',
+  ACTIVE_ENROLLMENT: 'active_enrollment',
+  ONCE: 'once',
+  COOLDOWN: 'cooldown',
+  ENROLLMENT_CEILING: 'enrollment_ceiling',
+  INACTIVE_TARGET: 'inactive_target',
+  DATE_TRIGGER: 'date_trigger',
+  NO_PROPERTY: 'no_property',
+  TYPE_MISMATCH: 'type_mismatch',
+  NO_FIELD: 'no_field',
+  NO_MEMBERS: 'no_members',
+  NO_SYSTEM_SENDER: 'no_system_sender',
+  NOTIFY_CAP: 'notify_cap',
+  RENDER_FAILED: 'render_failed'
+} as const;
+
+/**
+ * Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's.
+ */
+export type StepSkipReason = typeof StepSkipReason[keyof typeof StepSkipReason];
 
 /**
  * Safe processing details for a verified store order delivery.

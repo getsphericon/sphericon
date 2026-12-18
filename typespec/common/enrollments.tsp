@@ -365,6 +365,52 @@ model PathPreviewSend {
   buttons?: PreviewMessageButton[];
 }
 
+/** Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's. */
+enum StepSkipReason {
+  suppressed,
+  unsubscribed_everything,
+  unsubscribed_source,
+  control_group,
+  unconfirmed,
+  no_destination,
+  contact_erased,
+  no_local_time,
+  frequency_cap,
+  no_enrollment_key,
+  cycle,
+  active_enrollment,
+  once,
+  cooldown,
+  enrollment_ceiling,
+
+  /** The target Automation is inactive, archived or never published. */
+  inactive_target,
+
+  /** The target's live version has a date Trigger, which only its occurrences enroll. */
+  date_trigger,
+
+  /** The copied source lacks the property. */
+  no_property,
+
+  /** The field's type does not read the value. */
+  type_mismatch,
+
+  /** The field is gone from the catalogue. */
+  no_field,
+
+  /** Every Member the step names has left the Workspace. */
+  no_members,
+
+  /** The Instance has no outbound mail. */
+  no_system_sender,
+
+  /** The Workspace's hourly cap of Notices was reached. */
+  notify_cap,
+
+  /** The text cannot be rendered with this Contact's data. */
+  render_failed,
+}
+
 /** One Step on the previewed path. */
 model PathPreviewStep {
   stepId: StepId;
@@ -379,7 +425,9 @@ model PathPreviewStep {
   targetAutomationId?: EntityId;
   entryVerdict?: string;
   field?: string;
-  effectReason?: string;
+
+  /** Why a Set field or Notify step would be skipped. */
+  effectReason?: StepSkipReason;
 
   @untrusted
   fieldValue?: JsonObject;

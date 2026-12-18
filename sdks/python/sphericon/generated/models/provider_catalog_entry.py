@@ -5,6 +5,10 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .provider_capability import ProviderCapability
+    from .provider_setup import ProviderSetup
+
 @dataclass
 class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -18,7 +22,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
     # The accountSchema property
     account_schema: Optional[str] = None
     # The capabilities property
-    capabilities: Optional[list[str]] = None
+    capabilities: Optional[list[ProviderCapability]] = None
     # The categories property
     categories: Optional[list[str]] = None
     # The description property
@@ -35,8 +39,8 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
     maturity: Optional[str] = None
     # The providerId property
     provider_id: Optional[str] = None
-    # The setup property
-    setup: Optional[str] = None
+    # How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
+    setup: Optional[ProviderSetup] = None
     # The setupInstructions property
     setup_instructions: Optional[str] = None
     # The smsSendSchema property
@@ -58,9 +62,15 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .provider_capability import ProviderCapability
+        from .provider_setup import ProviderSetup
+
+        from .provider_capability import ProviderCapability
+        from .provider_setup import ProviderSetup
+
         fields: dict[str, Callable[[Any], None]] = {
             "accountSchema": lambda n : setattr(self, 'account_schema', n.get_str_value()),
-            "capabilities": lambda n : setattr(self, 'capabilities', n.get_collection_of_primitive_values(str)),
+            "capabilities": lambda n : setattr(self, 'capabilities', n.get_collection_of_enum_values(ProviderCapability)),
             "categories": lambda n : setattr(self, 'categories', n.get_collection_of_primitive_values(str)),
             "description": lambda n : setattr(self, 'description', n.get_str_value()),
             "displayName": lambda n : setattr(self, 'display_name', n.get_str_value()),
@@ -69,7 +79,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
             "iconUrl": lambda n : setattr(self, 'icon_url', n.get_str_value()),
             "maturity": lambda n : setattr(self, 'maturity', n.get_str_value()),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
-            "setup": lambda n : setattr(self, 'setup', n.get_str_value()),
+            "setup": lambda n : setattr(self, 'setup', n.get_enum_value(ProviderSetup)),
             "setupInstructions": lambda n : setattr(self, 'setup_instructions', n.get_str_value()),
             "smsSendSchema": lambda n : setattr(self, 'sms_send_schema', n.get_str_value()),
         }
@@ -84,7 +94,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("accountSchema", self.account_schema)
-        writer.write_collection_of_primitive_values("capabilities", self.capabilities)
+        writer.write_collection_of_enum_values("capabilities", self.capabilities)
         writer.write_collection_of_primitive_values("categories", self.categories)
         writer.write_str_value("description", self.description)
         writer.write_str_value("displayName", self.display_name)
@@ -93,7 +103,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("iconUrl", self.icon_url)
         writer.write_str_value("maturity", self.maturity)
         writer.write_str_value("providerId", self.provider_id)
-        writer.write_str_value("setup", self.setup)
+        writer.write_enum_value("setup", self.setup)
         writer.write_str_value("setupInstructions", self.setup_instructions)
         writer.write_str_value("smsSendSchema", self.sms_send_schema)
         writer.write_additional_data_value(self.additional_data)

@@ -19,7 +19,7 @@ module Sphericon
           @backing_store.set("AdditionalData", value)
         end
 
-        # The availability property
+        # Whether an account check found the account, a permission or a feature available.
         def availability
           @backing_store.get("availability")
         end
@@ -31,7 +31,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The capability property
+        # A capability an installed adapter offers.
         def capability
           @backing_store.get("capability")
         end
@@ -40,7 +40,7 @@ module Sphericon
           @backing_store.set("capability", value)
         end
 
-        # The hookState property
+        # Present for delivery callbacks only.
         def hook_state
           @backing_store.get("hookState")
         end
@@ -49,7 +49,7 @@ module Sphericon
           @backing_store.set("hookState", value)
         end
 
-        # The issue property
+        # Absent when the check found nothing in the feature's way.
         def issue
           @backing_store.get("issue")
         end
@@ -78,10 +78,10 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "availability" => ->(n) { @backing_store.set("availability", n.get_string_value) },
-            "capability" => ->(n) { @backing_store.set("capability", n.get_string_value) },
-            "hookState" => ->(n) { @backing_store.set("hookState", n.get_string_value) },
-            "issue" => ->(n) { @backing_store.set("issue", n.get_string_value) }
+            "availability" => ->(n) { @backing_store.set("availability", n.get_enum_value(Sphericon::Generated::Models::ConnectionCheckState)) },
+            "capability" => ->(n) { @backing_store.set("capability", n.get_enum_value(Sphericon::Generated::Models::ProviderCapability)) },
+            "hookState" => ->(n) { @backing_store.set("hookState", n.get_enum_value(Sphericon::Generated::Models::ConnectionHookState)) },
+            "issue" => ->(n) { @backing_store.set("issue", n.get_enum_value(Sphericon::Generated::Models::ConnectionCheckIssue)) }
           }
         end
 
@@ -91,10 +91,10 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("availability", @backing_store.get("availability"))
-          writer.write_string_value("capability", @backing_store.get("capability"))
-          writer.write_string_value("hookState", @backing_store.get("hookState"))
-          writer.write_string_value("issue", @backing_store.get("issue"))
+          writer.write_enum_value("availability", @backing_store.get("availability"))
+          writer.write_enum_value("capability", @backing_store.get("capability"))
+          writer.write_enum_value("hookState", @backing_store.get("hookState"))
+          writer.write_enum_value("issue", @backing_store.get("issue"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

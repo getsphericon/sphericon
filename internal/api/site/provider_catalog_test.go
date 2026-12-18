@@ -45,11 +45,11 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	require.Equal(t, []string{"fixture-sms", "vonage"}, lo.Map(catalog, providerCatalogID))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
 		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
-		Maturity: "beta", Categories: []string{"messaging", "sms"}, Capabilities: []string{"smsSend"},
-		Setup: "unsupportedProvider",
+		Maturity: "beta", Categories: []string{"messaging", "sms"}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend},
+		Setup: siteapi.ProviderSetupUnsupportedProvider,
 	}, catalog[0])
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
-	assert.Equal(t, "upgradeRequired", catalog[1].Setup)
+	assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, catalog[1].Setup)
 	assert.Empty(t, catalog[1].LogoHash)
 
 	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
@@ -110,9 +110,9 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
-	assert.Equal(t, []string{"smsSend", "eventSource"}, catalog[0].Capabilities)
+	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend, siteapi.ProviderCapabilityEventSource}, catalog[0].Capabilities)
 	assert.True(t, catalog[0].EventSourceAvailable.Value)
-	assert.Equal(t, "vonage", catalog[0].Setup)
+	assert.Equal(t, siteapi.ProviderSetupVonage, catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
 	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
 

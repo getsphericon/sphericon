@@ -9,6 +9,8 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   IntegrationChannel,
+  ProviderCapability,
+  ProviderSetup,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 import {
@@ -62,7 +64,7 @@ export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> =
   connectedTelegram: 'telegram',
 }
 
-const senderSetups = new Map<string, { tile: ConnectTile; capability: string }>([
+const senderSetups = new Map<ProviderSetup, { tile: ConnectTile; capability: ProviderCapability }>([
   ['ses', { tile: 'connectedSes', capability: 'emailSend' }],
   ['smtp', { tile: 'connectedSmtp', capability: 'emailSend' }],
   ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
@@ -102,7 +104,7 @@ export function unsavedAccountConfig(tile: ConnectTile) {
   return z.object(omit(senderShapes[tile], ['connectionId']))
 }
 
-export function usesConnectionSettings(setup: string) {
+export function usesConnectionSettings(setup: ProviderSetup) {
   return senderSetups.has(setup)
 }
 

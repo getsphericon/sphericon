@@ -67,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -134,16 +135,16 @@ func (i Identifier) checked() (subject, error) {
 }
 
 // kind names the identifier for the contact.erased Event.
-func (i subject) kind() string {
+func (i subject) kind() contactevents.IdentifierKind {
 	switch {
 	case i.Email != "":
-		return "email"
+		return contactevents.IdentifiedByEmail
 	case i.VisitorID != "":
-		return "visitor_id"
+		return contactevents.IdentifiedByVisitorID
 	case i.UserID != 0:
-		return "user_id"
+		return contactevents.IdentifiedByUserID
 	}
-	return "contact_id"
+	return contactevents.IdentifiedByContactID
 }
 
 // Requester is who asked for the Erasure: a User (Site) or an API token (External, MCP).
@@ -184,7 +185,7 @@ type Target struct {
 	// subject_id names is the customer's own people, never this Contact.
 	Internal bool
 	// IdentifierKind is what the Identifier was.
-	IdentifierKind string
+	IdentifierKind contactevents.IdentifierKind
 	// Requester is who asked.
 	Requester Requester
 }

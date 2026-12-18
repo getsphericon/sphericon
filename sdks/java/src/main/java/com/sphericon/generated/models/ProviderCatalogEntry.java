@@ -68,10 +68,10 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
     }
     /**
      * Gets the capabilities property value. The capabilities property
-     * @return a {@link java.util.List<String>}
+     * @return a {@link java.util.List<ProviderCapability>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<String> getCapabilities() {
+    public java.util.List<ProviderCapability> getCapabilities() {
         return this.backingStore.get("capabilities");
     }
     /**
@@ -122,7 +122,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
         deserializerMap.put("accountSchema", (n) -> { this.setAccountSchema(n.getStringValue()); });
-        deserializerMap.put("capabilities", (n) -> { this.setCapabilities(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("capabilities", (n) -> { this.setCapabilities(n.getCollectionOfEnumValues(ProviderCapability::forValue)); });
         deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfPrimitiveValues(String.class)); });
         deserializerMap.put("description", (n) -> { this.setDescription(n.getStringValue()); });
         deserializerMap.put("displayName", (n) -> { this.setDisplayName(n.getStringValue()); });
@@ -131,7 +131,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         deserializerMap.put("iconUrl", (n) -> { this.setIconUrl(n.getStringValue()); });
         deserializerMap.put("maturity", (n) -> { this.setMaturity(n.getStringValue()); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
-        deserializerMap.put("setup", (n) -> { this.setSetup(n.getStringValue()); });
+        deserializerMap.put("setup", (n) -> { this.setSetup(n.getEnumValue(ProviderSetup::forValue)); });
         deserializerMap.put("setupInstructions", (n) -> { this.setSetupInstructions(n.getStringValue()); });
         deserializerMap.put("smsSendSchema", (n) -> { this.setSmsSendSchema(n.getStringValue()); });
         return deserializerMap;
@@ -161,11 +161,11 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("providerId");
     }
     /**
-     * Gets the setup property value. The setup property
-     * @return a {@link String}
+     * Gets the setup property value. How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter&apos;s manifest or its executor holds it back.
+     * @return a {@link ProviderSetup}
      */
     @jakarta.annotation.Nullable
-    public String getSetup() {
+    public ProviderSetup getSetup() {
         return this.backingStore.get("setup");
     }
     /**
@@ -191,7 +191,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeStringValue("accountSchema", this.getAccountSchema());
-        writer.writeCollectionOfPrimitiveValues("capabilities", this.getCapabilities());
+        writer.writeCollectionOfEnumValues("capabilities", this.getCapabilities());
         writer.writeCollectionOfPrimitiveValues("categories", this.getCategories());
         writer.writeStringValue("description", this.getDescription());
         writer.writeStringValue("displayName", this.getDisplayName());
@@ -200,7 +200,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         writer.writeStringValue("iconUrl", this.getIconUrl());
         writer.writeStringValue("maturity", this.getMaturity());
         writer.writeStringValue("providerId", this.getProviderId());
-        writer.writeStringValue("setup", this.getSetup());
+        writer.writeEnumValue("setup", this.getSetup());
         writer.writeStringValue("setupInstructions", this.getSetupInstructions());
         writer.writeStringValue("smsSendSchema", this.getSmsSendSchema());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -231,7 +231,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
      * Sets the capabilities property value. The capabilities property
      * @param value Value to set for the capabilities property.
      */
-    public void setCapabilities(@jakarta.annotation.Nullable final java.util.List<String> value) {
+    public void setCapabilities(@jakarta.annotation.Nullable final java.util.List<ProviderCapability> value) {
         this.backingStore.set("capabilities", value);
     }
     /**
@@ -291,10 +291,10 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         this.backingStore.set("providerId", value);
     }
     /**
-     * Sets the setup property value. The setup property
+     * Sets the setup property value. How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter&apos;s manifest or its executor holds it back.
      * @param value Value to set for the setup property.
      */
-    public void setSetup(@jakarta.annotation.Nullable final String value) {
+    public void setSetup(@jakarta.annotation.Nullable final ProviderSetup value) {
         this.backingStore.set("setup", value);
     }
     /**

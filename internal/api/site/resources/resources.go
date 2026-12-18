@@ -870,7 +870,21 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
+	// goverter:map Issue | optCheckIssue
 	ConnectionCheckReport(source connections.CheckReport) *siteapi.ConnectionCheck
+	// goverter:map Issue | optCheckIssue
+	// goverter:map HookState | optHookState
+	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
+	// goverter:enum:transform value
+	ConnectionCheckStateToResource(source connections.CheckState) siteapi.ConnectionCheckState
+	// goverter:enum:transform value
+	ConnectionCheckIssueToResource(source connections.CheckIssue) siteapi.ConnectionCheckIssue
+	// goverter:enum:transform value
+	ConnectionHookStateToResource(source connections.HookState) siteapi.ConnectionHookState
+	// goverter:enum:transform value
+	ProviderCapabilityToResource(source providercatalog.Capability) siteapi.ProviderCapability
+	// goverter:enum:transform value
+	ProviderSetupToResource(source providercatalog.SetupStatus) siteapi.ProviderSetup
 	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) siteapi.CustomerImportSettings
 	// goverter:enum:transform value
@@ -1237,7 +1251,10 @@ type Converter interface {
 	// goverter:map FieldValue | keptBody
 	// goverter:map BranchOutcomes | previewBranchOutcomes
 	// goverter:map Send | previewSend
+	// goverter:map EffectReason | previewEffectReason
 	PreviewStepToResource(source automations.PathPreviewStep) siteapi.PathPreviewStep
+	// goverter:enum:transform value
+	StepSkipReasonToResource(source automationstep.SkipReason) siteapi.StepSkipReason
 	// goverter:map ImageURL ImageUrl
 	PreviewSendToResource(source outboundmessages.PreviewSend) siteapi.PathPreviewSend
 	// goverter:enum:transform value
@@ -1675,6 +1692,8 @@ type Converter interface {
 	// goverter:map ErrorKind | optDryRunErrorKind
 	// goverter:map Detail | optNonEmpty
 	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHttpStepResult
+	// goverter:enum:transform value
+	DryRunErrorKindToResource(source automations.DryRunErrorKind) siteapi.AutomationHttpErrorKind
 	// A page of the Contacts a Segment matches right now.
 	// goverter:map Contacts Items
 	// goverter:map Next NextCursor | omitEmpty
@@ -3314,8 +3333,11 @@ func imageUploadAvailable(instance Instance) bool { return instance.ImageUpload 
 func optNonZeroString(v string) siteapi.OptString { return convert.OptNonZero[siteapi.OptString](v) }
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
-func optDryRunErrorKind(kind string) siteapi.OptAutomationHttpErrorKind {
-	return convert.OptNonZero[siteapi.OptAutomationHttpErrorKind](siteapi.AutomationHttpErrorKind(kind))
+func optDryRunErrorKind(c Converter, kind automations.DryRunErrorKind) siteapi.OptAutomationHttpErrorKind {
+	if kind == "" {
+		return siteapi.OptAutomationHttpErrorKind{}
+	}
+	return siteapi.NewOptAutomationHttpErrorKind(c.DryRunErrorKindToResource(kind))
 }
 
 // Standing is how a User stands with their password: whether one is set and whether the session
@@ -3496,6 +3518,26 @@ func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathP
 
 func timelineHTTPStatus(v *int32) siteapi.OptInt32 {
 	return siteapi.NewOptInt32FromPtr(v)
+}
+
+// optCheckIssue is the issue a check found, absent for none.
+func optCheckIssue(c Converter, issue connections.CheckIssue) siteapi.OptConnectionCheckIssue {
+	if issue == "" {
+		return siteapi.OptConnectionCheckIssue{}
+	}
+	return siteapi.NewOptConnectionCheckIssue(c.ConnectionCheckIssueToResource(issue))
+}
+
+// optHookState is the state of a feature's delivery callbacks, absent for a feature without them.
+func optHookState(c Converter, state connections.HookState) siteapi.OptConnectionHookState {
+	if state == "" {
+		return siteapi.OptConnectionHookState{}
+	}
+	return siteapi.NewOptConnectionHookState(c.ConnectionHookStateToResource(state))
+}
+
+func previewEffectReason(c Converter, reason *automationstep.SkipReason) siteapi.OptStepSkipReason {
+	return convert.OptVia[siteapi.OptStepSkipReason](reason, c.StepSkipReasonToResource)
 }
 
 func connectionAccountBalance(balance *connections.AccountBalance) siteapi.OptConnectionAccountBalance {

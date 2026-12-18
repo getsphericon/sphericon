@@ -476,7 +476,21 @@ type Converter interface {
 	// goverter:map LastOrderConflictAt | optTimestamp
 	ConnectionToResource(source *ent.Connection) externalapi.ConnectionResource
 	// goverter:map AccountBalance | connectionAccountBalance
+	// goverter:map Issue | optCheckIssue
 	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
+	// goverter:map Issue | optCheckIssue
+	// goverter:map HookState | optHookState
+	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
+	// goverter:enum:transform value
+	ConnectionCheckStateToResource(source connections.CheckState) externalapi.ConnectionCheckState
+	// goverter:enum:transform value
+	ConnectionCheckIssueToResource(source connections.CheckIssue) externalapi.ConnectionCheckIssue
+	// goverter:enum:transform value
+	ConnectionHookStateToResource(source connections.HookState) externalapi.ConnectionHookState
+	// goverter:enum:transform value
+	ProviderCapabilityToResource(source providercatalog.Capability) externalapi.ProviderCapability
+	// goverter:enum:transform value
+	ProviderSetupToResource(source providercatalog.SetupStatus) externalapi.ProviderSetup
 	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
 	// goverter:enum:transform value
@@ -555,6 +569,8 @@ type Converter interface {
 	// goverter:map ErrorKind | optDryRunErrorKind
 	// goverter:map Detail | optNonEmpty
 	DryRunHttpStepToResult(source automations.DryRunResult) externalapi.DryRunHttpStepResult
+	// goverter:enum:transform value
+	DryRunErrorKindToResource(source automations.DryRunErrorKind) externalapi.AutomationHttpErrorKind
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
@@ -1188,7 +1204,10 @@ type Converter interface {
 	// goverter:map FieldValue | keptBody
 	// goverter:map BranchOutcomes | previewBranchOutcomes
 	// goverter:map Send | previewSend
+	// goverter:map EffectReason | previewEffectReason
 	PreviewStepToResource(source automations.PathPreviewStep) externalapi.PathPreviewStep
+	// goverter:enum:transform value
+	StepSkipReasonToResource(source automationstep.SkipReason) externalapi.StepSkipReason
 	// goverter:map ImageURL ImageUrl
 	PreviewSendToResource(source outboundmessages.PreviewSend) externalapi.PathPreviewSend
 	// goverter:enum:transform value
@@ -2685,8 +2704,11 @@ func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) externalapi.OptW
 }
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
-func optDryRunErrorKind(kind string) externalapi.OptAutomationHttpErrorKind {
-	return convert.OptNonZero[externalapi.OptAutomationHttpErrorKind](externalapi.AutomationHttpErrorKind(kind))
+func optDryRunErrorKind(c Converter, kind automations.DryRunErrorKind) externalapi.OptAutomationHttpErrorKind {
+	if kind == "" {
+		return externalapi.OptAutomationHttpErrorKind{}
+	}
+	return externalapi.NewOptAutomationHttpErrorKind(c.DryRunErrorKindToResource(kind))
 }
 
 // eventResults is the answer per Event of a batch, in the order of the request.
@@ -2774,6 +2796,26 @@ func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptP
 
 func timelineHTTPStatus(v *int32) externalapi.OptInt32 {
 	return externalapi.NewOptInt32FromPtr(v)
+}
+
+// optCheckIssue is the issue a check found, absent for none.
+func optCheckIssue(c Converter, issue connections.CheckIssue) externalapi.OptConnectionCheckIssue {
+	if issue == "" {
+		return externalapi.OptConnectionCheckIssue{}
+	}
+	return externalapi.NewOptConnectionCheckIssue(c.ConnectionCheckIssueToResource(issue))
+}
+
+// optHookState is the state of a feature's delivery callbacks, absent for a feature without them.
+func optHookState(c Converter, state connections.HookState) externalapi.OptConnectionHookState {
+	if state == "" {
+		return externalapi.OptConnectionHookState{}
+	}
+	return externalapi.NewOptConnectionHookState(c.ConnectionHookStateToResource(state))
+}
+
+func previewEffectReason(c Converter, reason *automationstep.SkipReason) externalapi.OptStepSkipReason {
+	return convert.OptVia[externalapi.OptStepSkipReason](reason, c.StepSkipReasonToResource)
 }
 
 func connectionAccountBalance(balance *connections.AccountBalance) externalapi.OptConnectionAccountBalance {

@@ -19,22 +19,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
             set { BackingStore.Set("AdditionalData", value); }
         }
-        /// <summary>The availability property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Availability
+        /// <summary>Whether an account check found the account, a permission or a feature available.</summary>
+        public global::Sphericon.Generated.Models.ConnectionCheckState? Availability
         {
-            get { return BackingStore?.Get<string?>("availability"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionCheckState?>("availability"); }
             set { BackingStore?.Set("availability", value); }
         }
-#nullable restore
-#else
-        public string Availability
-        {
-            get { return BackingStore?.Get<string>("availability"); }
-            set { BackingStore?.Set("availability", value); }
-        }
-#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>The permission property</summary>
@@ -79,7 +69,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "availability", n => { Availability = n.GetStringValue(); } },
+                { "availability", n => { Availability = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectionCheckState>(); } },
                 { "permission", n => { Permission = n.GetStringValue(); } },
             };
         }
@@ -90,7 +80,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("availability", Availability);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectionCheckState>("availability", Availability);
             writer.WriteStringValue("permission", Permission);
             writer.WriteAdditionalData(AdditionalData);
         }

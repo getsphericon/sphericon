@@ -61,12 +61,14 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: created.ID})
 	require.NoError(t, err)
-	assert.Equal(t, "available", report.Access)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 	assert.Contains(t, report.Features, siteapi.ConnectionFeatureCheck{
-		Capability: "deliveryCallbacks", Availability: "unavailable", Issue: "setupRequired", HookState: "setupRequired",
+		Capability: siteapi.ProviderCapabilityDeliveryCallbacks, Availability: siteapi.ConnectionCheckStateUnavailable,
+		Issue:     siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueSetupRequired),
+		HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateSetupRequired),
 	})
 	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{
-		Permission: "accountBalanceRead", Availability: "available",
+		Permission: "accountBalanceRead", Availability: siteapi.ConnectionCheckStateAvailable,
 	})
 	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: acme, ID: sender.ID})
 	require.NoError(t, err)
@@ -146,7 +148,7 @@ func TestSiteConnectionAuditShowsSafeSetupFailureAndPause(t *testing.T) {
 
 	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ID: id})
 	require.NoError(t, err)
-	require.Equal(t, "invalidCredentials", report.Issue)
+	require.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
 
 	// test writes: pause is a configuration change the audit log records.
 	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
@@ -183,7 +185,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	require.NoError(t, err)
 	before, err := owner.SiteConnectionsCheck(ctx, check)
 	require.NoError(t, err)
-	assert.Equal(t, "invalidCredentials", before.Issue)
+	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), before.Issue)
 
 	// test writes: the credential update must preserve the Connection and the sender that depends on it.
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
@@ -231,7 +233,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 
 	after, err := owner.SiteConnectionsCheck(ctx, check)
 	require.NoError(t, err)
-	assert.Equal(t, "available", after.Access)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, after.Access)
 	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: sender.ID})
 	require.NoError(t, err)
 	assert.Equal(t, sender, reread)
