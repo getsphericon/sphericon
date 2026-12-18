@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -76,7 +77,8 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 }
 
 // Editing an Automation moves it to the top of the default order, the last change first, while the
-// creation order stays; a job's write to its Enrollments does not touch the row's update time.
+// creation order stays; a job's write (an Enrollment made through the Rule path) does not move any
+// row, as it is written to a table of its own and not to the Automation.
 func TestSiteAutomationsListOrdersByTheLastChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
@@ -94,9 +96,18 @@ func TestSiteAutomationsListOrdersByTheLastChange(t *testing.T) {
 		require.NoError(t, err)
 		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID })
 	}
-	require.Equal(t, draft, order(siteapi.SiteAutomationsSortUpdatedAt)[2], "the oldest change is last")
+	before := order(siteapi.SiteAutomationsSortUpdatedAt)
+	require.Equal(t, draft, before[2], "the oldest change is last")
 
-	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+	// test writes: EnrollOnRule is the job's write under test: it makes an Enrollment of Beta, the
+	// live Automation, for a Contact it has none for
+	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(ctx, env.DB.Scoped(fixtures.DuffID),
+		automations.EnrollOnRuleInput{AutomationID: fixtures.AutomationDuffActiveID, ContactID: fixtures.ContactDuffPlainGbID})
+	require.NoError(t, err)
+	require.True(t, made.Enrolled)
+	assert.Equal(t, before, order(siteapi.SiteAutomationsSortUpdatedAt), "an Enrollment does not move its Automation")
+
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name: siteapi.NewOptName("List probe alpha, edited"),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: draft})
 	require.NoError(t, err)
@@ -162,7 +173,7 @@ func TestSiteAutomationsListCountsTheEnrollmentsOfEachRow(t *testing.T) {
 
 	item, ok := testhelper.AttentionItemAbout(attentionOf(t, c, ws), siteapi.AttentionKindEnrollmentsFailed, fixtures.AutomationDuffActiveID)
 	require.True(t, ok)
-	assert.EqualValues(t, beta.Value.Failed, item.Count, "the failed count is the one Needs attention reports")
+	assert.Equal(t, beta.Value.Failed, item.Count, "the failed count is the one Needs attention reports")
 }
 
 // An active Automation whose send would be held shows its hold reason on the list (ADR 0209): the
@@ -214,4 +225,19 @@ func TestSiteAutomationsListFilteredByActiveKeepsAnAutomationThatCannotSend(t *t
 	require.NoError(t, err)
 
 	assert.Contains(t, lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID }), idStr(fixtures.AutomationMeridianStoppedID))
+}
+
+// An Automation never published has no live version to hold a send, so its row has no hold reason.
+func TestSiteAutomationsListGivesNoHoldReasonToAnAutomationNeverPublished(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
+
+	res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DuffID), Search: siteapi.NewOptString("LIST PROBE"),
+		State: []siteapi.SiteAutomationState{siteapi.SiteAutomationStateDraft},
+	})
+	require.NoError(t, err)
+
+	holds := lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityId, bool) { return a.ID, a.HoldReason.Null })
+	assert.Equal(t, map[siteapi.EntityId]bool{idStr(fixtures.AutomationDuffDraftID): true}, holds)
 }
