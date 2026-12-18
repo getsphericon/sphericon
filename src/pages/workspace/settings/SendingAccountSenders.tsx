@@ -1,5 +1,5 @@
 import { Alert, Button, EmptyState, Menu, Stack } from '@mantine/core'
-import { IconAdjustments, IconKey } from '@tabler/icons-react'
+import { IconAdjustments, IconKey, IconStar, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { CredentialsModal } from '../CredentialsModal.tsx'
 import { ProviderLimitModal } from '../ProviderLimitModal.tsx'
+import { useSenderActions } from '../useSenderActions.ts'
 import { accountSenders, hasDefaultSender } from './accountSenders.ts'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
@@ -37,6 +38,7 @@ export function SendingAccountSenders({
   const [unconfirmed, setUnconfirmed] = useState(false)
   const [credentials, setCredentials] = useState<SiteIntegrationResource>()
   const [limits, setLimits] = useState<SiteIntegrationResource | null>(null)
+  const { makeDefault, deleteIntegration } = useSenderActions(workspace.id)
   const tile = provider && sendingProviderTile(provider)
   const channelLabels: Record<IntegrationChannel, string> = {
     email: t(($) => $.settings.integrations.channels.email),
@@ -112,6 +114,14 @@ export function SendingAccountSenders({
             cell: ({ row: { original: record } }) =>
               canManage ? (
                 <RowActionsMenu>
+                  {!record.isDefault && (
+                    <Menu.Item
+                      leftSection={<IconStar size={16} />}
+                      onClick={() => makeDefault(record.id)}
+                    >
+                      {t(($) => $.settings.integrations.makeDefault)}
+                    </Menu.Item>
+                  )}
                   <Menu.Item
                     leftSection={<IconKey size={16} />}
                     onClick={() => setCredentials(record)}
@@ -124,6 +134,12 @@ export function SendingAccountSenders({
                   >
                     {t(($) => $.settings.integrations.providerLimit.edit)}
                   </Menu.Item>
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    onClick={() => deleteIntegration(record.id, record.name)}
+                  >
+                    {t(($) => $.actions.delete)}
+                  </Menu.Item>
                 </RowActionsMenu>
               ) : null,
           },
@@ -134,7 +150,7 @@ export function SendingAccountSenders({
           <CreateIntegrationForm
             workspaceId={workspace.id}
             tile={tile}
-            connectionId={connection.id}
+            connection={connection}
             hasActive={hasDefaultSender(all, tile)}
             onBack={() => setAdding(false)}
             onDone={() => {

@@ -148,6 +148,13 @@ test('groups senders and shows an unused sending account', async () => {
   const marketing = screen.getByRole('region', { name: 'Marketing relay' })
   const newsletter = marketing.getByRole('row', { name: /Newsletter/ })
   await expect.element(newsletter.getByText('news@example.com')).toBeVisible()
+  const senderLink = newsletter.getByRole('link', { name: 'Newsletter' })
+  await expect
+    .poll(() => linkTarget(senderLink.element()))
+    .toEqual({
+      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${account.id}`,
+      search: {},
+    })
   await expect.element(newsletter.getByText('Email')).toBeVisible()
   await expect.element(newsletter.getByText('Default')).toBeVisible()
   await expect
@@ -377,7 +384,7 @@ test('opened for one Channel, the picker shows that Channel alone', async () => 
   await expect.element(dialog.getByRole('link', { name: /^Test inbox/ })).not.toBeInTheDocument()
 })
 
-test('offers a route test for an Amazon SES sender without a custom endpoint', async () => {
+test('offers a test send only on the email account when a bot is ready too', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const connection = { ...account, name: 'Amazon SES account', providerId: 'ses' }
   const configured = emailIntegration(testId(1), 'Amazon SES sender', {
@@ -392,11 +399,18 @@ test('offers a route test for an Amazon SES sender without a custom endpoint', a
       compatible: false,
     },
   })
+  const bot = { ...account, id: testId(12), name: 'Study club', providerId: 'telegram' }
+  const telegram = emailIntegration(testId(7), 'News bot', {
+    channel: 'telegram',
+    provider: 'telegram',
+    config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'news_bot' },
+  })
+  const senders = [configured, telegram]
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [connection] }),
-    handleSiteIntegrationsList({ body: [configured] }),
-    handleSiteSetupChecklistGet({ body: checklist([configured], 'ready') }),
+    handleSiteConnectionsList({ body: [connection, bot] }),
+    handleSiteIntegrationsList({ body: senders }),
+    handleSiteSetupChecklistGet({ body: checklist(senders, 'ready') }),
     handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -412,4 +426,41 @@ test('offers a route test for an Amazon SES sender without a custom endpoint', a
     .toMatchObject({
       path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${connection.id}`,
     })
+  const botRow = screen.getByRole('row', { name: /News bot/ })
+  const botLink = botRow.getByRole('link', { name: 'News bot' })
+  await expect
+    .poll(() => linkTarget(botLink.element()))
+    .toMatchObject({
+      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${bot.id}`,
+    })
+  await expect.element(botRow.getByRole('link', { name: 'Test sender' })).not.toBeInTheDocument()
+})
+
+test('opens settings for a bot that has no account yet', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const bot = emailIntegration(testId(7), 'Study club', {
+    channel: 'telegram',
+    provider: 'telegram',
+    config: { kind: 'telegram', token: '', botId: 7, username: 'study_bot' },
+    inbound: { adapter: 'telegram' },
+    inboundAdapters: [],
+  })
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteIntegrationsGet({ body: bot }),
+    handleSiteIntegrationsList({ body: [bot] }),
+    handleSiteAuditList(() => problem(402)),
+    catalog,
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    withSearch(routeMount(Route, { workspaceId: workspace.id }), { sender: bot.id }),
+  )
+  await expect.element(screen.getByRole('heading', { name: bot.name })).toBeVisible()
+  await expect.element(screen.getByText('@study_bot')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'View webhook' })).toBeVisible()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Edit sender' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
 })

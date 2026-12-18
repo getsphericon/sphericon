@@ -6,7 +6,9 @@ import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsCheck,
   handleSiteConnectionsGet,
+  handleSiteConnectionsUpdate,
   handleSiteIntegrationsCreate,
+  handleSiteIntegrationsDelete,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
   handleSiteIntegrationsTestSend,
@@ -27,7 +29,7 @@ import type {
   SiteSetupSender,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
-import { inTurn } from '../../../test/answers.ts'
+import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -106,8 +108,8 @@ async function mount(
       params.id === record.id ? HttpResponse.json(record) : problem(404),
     ),
     handleSiteAuditList(() => problem(402)),
-    catalog,
     ...extra,
+    catalog,
     handleSiteSetupChecklistGet({ body: checklist() }),
     handleSiteSendingDomainsList({ body: page([]) }),
   )
@@ -159,6 +161,168 @@ test('shows the Provider, the working access and the senders of the account', as
   await expect.element(row.getByText('Default')).toBeVisible()
   await expect.element(senders.getByText('Elsewhere')).not.toBeInTheDocument()
   await expectAccessible()
+})
+
+const bot = { ...account, name: 'Study club', providerId: 'telegram' }
+const studyBot = emailIntegration(testId(7), 'Study club', {
+  channel: 'telegram',
+  provider: 'telegram',
+  config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'study_bot' },
+  inbound: { adapter: 'telegram' },
+  inboundAdapters: [],
+})
+
+test('replaces the token of the selected bot and checks its access again', async () => {
+  const tokenStates = new Map([
+    ['7:revoked', 'unavailable'],
+    ['7:replacement', 'available'],
+  ])
+  const access = new Map<string, string | undefined>([[bot.id, '7:revoked']])
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({
+        body: [
+          {
+            providerId: 'telegram',
+            displayName: 'Telegram',
+            description: '',
+            documentationUrl: '',
+            categories: ['chat'],
+            capabilities: ['telegramBot'],
+            setup: 'telegram',
+            accountSchema: JSON.stringify({
+              type: 'object',
+              required: ['token'],
+              properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
+            }),
+            smsSendSchema: '',
+            logoHash: '',
+          },
+        ],
+      }),
+      handleSiteConnectionsCheck(({ params }) =>
+        HttpResponse.json({
+          ...available,
+          access: answerOf(tokenStates, access.get(params.id)),
+        }),
+      ),
+      handleSiteIntegrationsList({ body: [studyBot] }),
+      handleSiteConnectionsUpdate(async ({ params, request }) => {
+        const { authorization } = await request.json()
+        access.set(params.id, authorization?.token)
+        return HttpResponse.json(bot)
+      }),
+    ],
+    { record: bot },
+  )
+  await expect.element(screen.getByText('@study_bot')).toBeVisible()
+  await expect.element(screen.getByText('Access refused')).toBeVisible()
+  await screen.getByRole('button', { name: 'Change token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await screen.getByRole('button', { name: 'Change token' }).click()
+  await expect.element(dialog.getByLabelText(/^Bot token/)).toHaveValue('')
+  await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await expect.element(screen.getByText('Access works')).toBeVisible()
+  await expectAccessible()
+})
+
+const telegramReport = (hookState: 'verified' | 'setupRequired'): ConnectionCheck => ({
+  ...available,
+  features: [{ capability: 'telegramBot', availability: 'available', hookState }],
+})
+
+test('checks the webhook independently of token access and updates it on retry', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck(
+        inTurn(
+          () => HttpResponse.json(telegramReport('setupRequired')),
+          () => HttpResponse.json(telegramReport('verified')),
+        ),
+      ),
+      handleSiteIntegrationsList({ body: [studyBot] }),
+    ],
+    { record: bot },
+  )
+  const webhook = screen.getByRole('region', { name: 'Webhook' })
+  await expect.element(screen.getByText('Access works')).toBeVisible()
+  await expect.element(webhook.getByText('Telegram is not using this webhook.')).toBeVisible()
+  await screen.getByRole('button', { name: 'Check again' }).click()
+  await expect.element(webhook.getByText('Verified by Telegram')).toBeVisible()
+})
+
+test('manages the selected bot as a single sender and opens its webhook', async () => {
+  let isDefault = false
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList(() => HttpResponse.json([{ ...studyBot, isDefault }])),
+      handleSiteIntegrationsGet({ body: studyBot }),
+      handleSiteIntegrationsUpdate(async ({ params, request }) => {
+        const update = await request.json()
+        isDefault = params.id === studyBot.id && update.isDefault === true
+        return HttpResponse.json({ ...studyBot, isDefault })
+      }),
+    ],
+    { record: bot },
+  )
+  await screen.getByRole('button', { name: 'Set as default' }).click()
+  await expect.element(screen.getByText('Default', { exact: true })).toBeVisible()
+  await screen.getByRole('button', { name: 'View webhook' }).click()
+  const webhook = screen.getByRole('dialog')
+  await expect.element(webhook.getByText(studyBot.hookUrl)).toBeVisible()
+  await expectAccessible()
+})
+
+function senderResponse(records: SiteIntegrationResource[], id: string) {
+  const record = records.find((item) => item.id === id)
+  return record ? HttpResponse.json(record) : problem(404)
+}
+
+test('promotes one sender and deletes the former default on a shared account', async () => {
+  const first = sender(1, 'First', 'first@example.com')
+  const second = sender(2, 'Second', 'second@example.com')
+  let records = [{ ...first, isDefault: true }, second]
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsGet(({ params }) => senderResponse(records, params.id)),
+      handleSiteIntegrationsList(() => HttpResponse.json(records)),
+      handleSiteIntegrationsUpdate(async ({ params, request }) => {
+        const update = await request.json()
+        records = records.map((item) => ({
+          ...item,
+          isDefault: item.id === params.id && update.isDefault === true,
+        }))
+        return senderResponse(records, params.id)
+      }),
+      handleSiteIntegrationsDelete(({ params }) => {
+        records = records.filter(({ id }) => id !== params.id)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    ],
+  )
+  const senders = screen.getByRole('region', { name: 'Senders' })
+  const row = senders.getByRole('row', { name: /Second/ })
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Set as default' }).click()
+  await expect.element(row.getByText('Default')).toBeVisible()
+  const former = senders.getByRole('row', { name: /First/ })
+  await former.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete' }).click()
+  const confirmation = screen.getByRole('dialog')
+  await confirmation.getByLabelText('Type First to confirm').fill('First')
+  await confirmation.getByRole('button', { name: 'Delete' }).click()
+  await expect.element(former).not.toBeInTheDocument()
+  await expect.element(row.getByText('Default')).toBeVisible()
 })
 
 test('says when access could not be confirmed and checks again on request', async () => {

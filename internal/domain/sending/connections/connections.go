@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -45,14 +46,15 @@ var (
 )
 
 type Module struct {
+	appURL  origin.Origin
 	cipher  *secrets.Cipher
 	catalog *providercatalog.Module
 	bus     *events.Bus
 	now     func() time.Time
 }
 
-func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time) *Module {
-	return &Module{cipher: cipher, catalog: catalog, bus: bus, now: now}
+func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time, appURL origin.Origin) *Module {
+	return &Module{appURL: appURL, cipher: cipher, catalog: catalog, bus: bus, now: now}
 }
 
 type CreateInput struct {
@@ -90,7 +92,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 // feature that still needs setup, let the save through: the account's page shows them.
 func (m *Module) refuseRejected(ctx context.Context, setup providercatalog.Setup, authorization map[string]string) error {
 	account := SMSAccount{Setup: setup, Authorization: authorization}
-	report := m.catalog.CheckSMS(ctx, setup, account.SendCredentials())
+	report := m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Credentials: account.SendCredentials()})
 	if report.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS {
 		return errAuthorizationRejected
 	}

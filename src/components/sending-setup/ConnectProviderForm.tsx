@@ -14,6 +14,7 @@ import {
   siteIntegrationsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  ConnectedTelegramConfig,
   ConnectionResource,
   CreateConnectionInput,
   SiteProviderCatalogEntry,
@@ -75,6 +76,7 @@ export function ConnectProviderForm({
   provider,
   tile,
   accountNames,
+  activeBots,
   hasActive,
   onBack,
   onSaved,
@@ -84,6 +86,7 @@ export function ConnectProviderForm({
   provider: SiteProviderCatalogEntry
   tile: ConnectTile
   accountNames: readonly string[]
+  activeBots: readonly ConnectedTelegramConfig[]
   hasActive: boolean
   onBack: (() => void) | undefined
   // Called with the saved account and where the person goes on: to the account, or, when the sender
@@ -98,6 +101,7 @@ export function ConnectProviderForm({
   const fields = Object.entries(schema?.properties ?? {})
   const smsFields =
     tile === 'connectedSms' ? readSetup(provider.smsSendSchema)?.properties : undefined
+  const bot = tile === 'connectedTelegram'
   const deferred = senderChosenAfterAccount(tile, smsFields?.from)
   const isMain = (name: string, field: SetupField) =>
     (schema?.required.includes(name) ?? false) && field.default === undefined
@@ -140,6 +144,21 @@ export function ConnectProviderForm({
                 code: 'custom',
                 path: ['authorization', name],
                 message: t(($) => $.settings.connections.invalidSetting),
+              })
+            }
+          }
+          // Tokens for the same bot share the numeric prefix, even after rotation. Catch a
+          // known duplicate before writing an unused account. The server still owns the claim.
+          if (bot) {
+            const id = value.authorization.token?.trim().split(':')[0]
+            const existing = activeBots.find(({ botId }) => String(botId) === id)
+            if (existing) {
+              ctx.addIssue({
+                code: 'custom',
+                path: ['authorization', 'token'],
+                message: t(($) => $.settings.sendingProviders.connect.alreadyConnected, {
+                  username: existing.username,
+                }),
               })
             }
           }
@@ -199,7 +218,7 @@ export function ConnectProviderForm({
         path: { workspaceId },
         body: {
           ...omit(value, ['name', 'authorization', SENDER_NAME]),
-          name: value[SENDER_NAME] ?? '',
+          name: bot ? value.name : (value[SENDER_NAME] ?? ''),
           config: withConnection(value.config, account.id),
         },
       })
@@ -241,7 +260,7 @@ export function ConnectProviderForm({
     smsFieldsFor: smsFields ? () => smsFields : undefined,
   }
   const advancedNames = [
-    'name',
+    ...(bot ? [] : ['name']),
     ...advanced.map(([name]) => `authorization.${name}`),
     ...(deferred
       ? []
@@ -260,18 +279,27 @@ export function ConnectProviderForm({
               {intro.description}
             </Text>
           )}
+          {bot && (
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField label={t(($) => $.settings.connections.name)} required />
+              )}
+            </form.AppField>
+          )}
           {main.map((field) => accountField(field))}
           {!deferred && <SenderFields {...senderProps} section="required" />}
           <AdvancedSettings form={form} fields={advancedNames}>
-            <form.AppField name="name">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.sendingProviders.connect.accountName)}
-                  description={t(($) => $.settings.sendingProviders.connect.accountNameHint)}
-                  required
-                />
-              )}
-            </form.AppField>
+            {!bot && (
+              <form.AppField name="name">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.sendingProviders.connect.accountName)}
+                    description={t(($) => $.settings.sendingProviders.connect.accountNameHint)}
+                    required
+                  />
+                )}
+              </form.AppField>
+            )}
             {advanced.map((field) => accountField(field))}
             {!deferred && <SenderFields {...senderProps} section="advanced" />}
           </AdvancedSettings>

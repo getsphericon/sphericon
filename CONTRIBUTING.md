@@ -136,9 +136,8 @@ TOTP Second factor, as does `sam@globex.test` / `password`: all three share the 
 `JBSWY3DPEHPK3PXP`, and Ana's unused Recovery codes are `ana01-brght` and `ana02-brght`, Milo's
 `milo1-brght` and `milo2-brght`. Maya signs in with the password alone.
 
-Brightpath's Mailpit Integration sends to `127.0.0.1:1025`, the primary checkout's SMTP port. A
-linked worktree's Mailpit SMTP port is offset (`SPHERICON_SMTP_PORT`) and a fixture cannot follow
-it, because fixtures also load in tests: change the Integration's port in its settings there.
+Brightpath's Mailpit Connection uses `127.0.0.1` and the checkout's SMTP port
+(`SPHERICON_SMTP_PORT`). Seeding picks up the linked worktree's port automatically.
 Brightpath's Tracking domain is `dns_verified` in the fixtures, not `serving`, so links in dev mail
 use the app URL.
 

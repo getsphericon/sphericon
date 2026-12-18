@@ -15,11 +15,15 @@ amends ADRs 0292 and 0298.
 - The modal chooses a Provider and nothing else. Its tabs are Email, SMS and Messengers. Messengers
   groups Channels (Telegram, later WhatsApp) and is not a Channel.
 - Choosing a Provider opens its page. With Connections to it already, the page first offers to add a
-  sender to one of them; another account is a second choice.
+  sender to one of them. Another account is a second choice. A Telegram bot owns one webhook
+  (ADR 0292), so its page offers a new bot and links to the bots already connected by username.
+  A saved bot account without a sender can still finish setup.
 - The account and its first sender are one form with one button. A sender picked from the Provider's own
   list appears once the account is checked.
 - A field that is optional or has a default is under Advanced settings, by that rule and not by a list
-  per Provider. The account's name is there too, filled in from the Provider's.
+  per Provider. The account's name is there too, filled in from the Provider's. For Telegram the
+  account and its only sender share one visible name at creation so people can distinguish bots
+  before saving. The bot's page separates renaming the account from replacing its token.
 - Every Connection has a page: its senders and what is left to do (Sending domain, delivery notices,
   business details), in any order. Continue setup always leads to it. No setup state is stored.
 - The page says whether marketing and Transactional email are ready, each on its line, and asks nothing

@@ -13,8 +13,10 @@ import (
 	"github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
 // CheckState is whether an account check found the account, a permission or a feature available.
@@ -103,7 +105,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, pro
 		if err != nil {
 			return CheckReport{}, err
 		}
-		report := m.catalog.CheckSMS(ctx, auth.Setup, auth.SendCredentials())
+		report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{Credentials: auth.SendCredentials()})
 		return checkReport(report, len(auth.CallbackCredentials()) != 0), nil
 	}
 	if err != nil {
@@ -113,7 +115,18 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, pro
 	if err != nil {
 		return CheckReport{}, err
 	}
-	return checkReport(m.catalog.CheckSMS(ctx, setup, settings), false), nil
+	var webhook string
+	if provider == telegram.ID {
+		// Only the enabled sender claims the bot's webhook. A new account has no sender yet.
+		row, err := senders(s, id).Where(integration.Enabled(true)).Select(integration.FieldIngestKey).Only(ctx)
+		if err != nil && !ent.IsNotFound(err) {
+			return CheckReport{}, err
+		}
+		if row != nil {
+			webhook = paths.HookEndpoint.Link(row.IngestKey).On(m.appURL)
+		}
+	}
+	return checkReport(m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Credentials: settings, ExpectedTelegramWebhookURL: webhook}), false), nil
 }
 
 func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigured bool) CheckReport {
@@ -128,14 +141,22 @@ func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigur
 	for _, feature := range report.GetFeatures() {
 		switch feature.GetCapability() {
 		case integrationv1.Capability_CAPABILITY_UNSPECIFIED,
+			integrationv1.Capability_CAPABILITY_WHATSAPP_SEND,
 			integrationv1.Capability_CAPABILITY_COMMERCE_SYNC,
 			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
 			integrationv1.Capability_CAPABILITY_EVENT_SOURCE:
 			continue
 		case integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:
-			result.Features = append(result.Features, FeatureCheck{
-				Capability: providercatalog.CapabilityTelegramBot, Availability: checkState(feature.GetAvailability()), Issue: checkIssue(feature.GetIssue()),
-			})
+			status := FeatureCheck{Capability: providercatalog.CapabilityTelegramBot, Availability: checkState(feature.GetAvailability()), Issue: checkIssue(feature.GetIssue())}
+			switch feature.GetHookState() {
+			case integrationv1.HookState_HOOK_STATE_VERIFIED:
+				status.HookState = HookVerified
+			case integrationv1.HookState_HOOK_STATE_SETUP_REQUIRED:
+				status.HookState = HookSetupRequired
+			default:
+				// Access alone says nothing about where Telegram delivers updates.
+			}
+			result.Features = append(result.Features, status)
 		case integrationv1.Capability_CAPABILITY_EMAIL_SEND:
 			result.Features = append(result.Features, FeatureCheck{
 				Capability: providercatalog.CapabilityEmailSend, Availability: checkState(feature.GetAvailability()), Issue: checkIssue(feature.GetIssue()),

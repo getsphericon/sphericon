@@ -26,7 +26,6 @@ import {
 } from '../../components/sending-setup/senderSetup.ts'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteIntegrationsDeleteMutation,
   siteIntegrationsListOptions,
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -38,7 +37,6 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
-import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
@@ -50,6 +48,7 @@ import { CredentialsModal } from './CredentialsModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
+import { useSenderActions } from './useSenderActions.ts'
 
 const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
   smtp: true,
@@ -60,7 +59,7 @@ const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
   connectedSms: true,
   inbox: false,
   telegram: true,
-  connectedTelegram: true,
+  connectedTelegram: false,
   twilioApiKey: false,
   twilioAuthToken: false,
 }
@@ -106,19 +105,22 @@ function IntegrationsList({
   const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const selected = records.find((record) => record.id === issuesId)
-  // A row opens the form of its credentials, which a manager reaches; the Test inbox has none, so its
-  // row opens its page, which anyone reads.
-  const credentials = (record: SiteIntegrationResource) => {
+  // A sender without a Connection has its own settings until it is attached to an account.
+  const senderLink = (record: SiteIntegrationResource) => {
+    if ('connectionId' in record.config) {
+      return linkOptions({
+        to: accountRoute.to,
+        params: { workspaceId, connectionId: record.config.connectionId },
+      })
+    }
     if (record.config.kind === 'inbox') {
       return linkOptions({ to: testInboxRoute.to, params: { workspaceId } })
     }
-    return canManage && HAS_CREDENTIALS[record.config.kind]
-      ? linkOptions({
-          to: sendingProvidersRoute.to,
-          params: { workspaceId },
-          search: { credentials: record.id },
-        })
-      : null
+    return linkOptions({
+      to: sendingProvidersRoute.to,
+      params: { workspaceId },
+      search: { sender: record.id },
+    })
   }
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {
@@ -183,14 +185,14 @@ function IntegrationsList({
               refreshQueryKey={listOptions.queryKey}
               data={rows}
               getRowId={(record) => record.id}
-              rowClick={{ link: credentials }}
+              rowClick={{ link: senderLink }}
               columns={[
                 {
                   accessorKey: 'name',
                   header: t(($) => $.settings.integrations.nameLabel),
                   cell: ({ row: { original: record } }) => (
                     <Stack gap={4} align="flex-start">
-                      <RowLink link={credentials(record)}>
+                      <RowLink link={senderLink(record)}>
                         <span>{record.name}</span>
                       </RowLink>
                       <ProviderIssueBadge
@@ -274,13 +276,16 @@ function IntegrationsList({
                   cell: ({ row: { original: record } }) =>
                     canManage || historyOffered ? (
                       <Group gap="xs" wrap="nowrap">
-                        {canManage && account && !account.connection.paused && (
-                          <ContinueSenderSetupButton
-                            workspaceId={workspaceId}
-                            connectionId={account.connection.id}
-                            sender={record}
-                          />
-                        )}
+                        {canManage &&
+                          account &&
+                          !account.connection.paused &&
+                          senderDomain(record) !== '' && (
+                            <ContinueSenderSetupButton
+                              workspaceId={workspaceId}
+                              connectionId={account.connection.id}
+                              sender={record}
+                            />
+                          )}
                         <RowActionsMenu>
                           {historyOffered ? (
                             <HistoryMenuItem
@@ -385,12 +390,8 @@ function ContinueSenderSetupButton({
   sender: SiteIntegrationResource
 }) {
   const { t } = useTranslation()
-  const domain = senderDomain(sender)
-  const { data } = useQuery({
-    ...senderSetupOptions(workspaceId),
-    enabled: domain !== '',
-  })
-  const readiness = data?.senders.find(({ id }) => id === sender.id)
+  const { data } = useSuspenseQuery(senderSetupOptions(workspaceId))
+  const readiness = data.senders.find(({ id }) => id === sender.id)
   if (!readiness || readiness.status === 'unavailable') {
     return null
   }
@@ -450,22 +451,7 @@ export function IntegrationsSection({
   const [editing, setEditing] = useState<SiteIntegrationResource | null>(null)
   const inbound = (integrationsQuery.data ?? []).find((r) => r.id === inboundId) ?? null
 
-  // A deleted provider is never restored: the person types its name to confirm.
-  const deleteIntegration = useDeleteResource({
-    mutation: siteIntegrationsDeleteMutation(),
-    workspaceId,
-    successMessage: t(($) => $.settings.integrations.deleted),
-    errorTitle: t(($) => $.settings.integrations.deleteError),
-    consequence: t(($) => $.settings.integrations.deleteConsequence),
-  })
-
-  // Promoting a provider clears the channel's current default on the server; the QueryClient then
-  // reads the list again.
-  const defaultMutation = useResourceMutation({
-    mutation: siteIntegrationsUpdateMutation(),
-    successMessage: t(($) => $.settings.integrations.defaultChanged),
-    errorTitle: t(($) => $.settings.integrations.defaultError),
-  })
+  const { makeDefault, deleteIntegration } = useSenderActions(workspaceId)
 
   const senderMutation = useResourceMutation({
     mutation: siteIntegrationsUpdateMutation(),
@@ -483,12 +469,7 @@ export function IntegrationsSection({
           sendingAccounts={sendingAccounts}
           senderId={senderId}
           canManage={canManageIntegrations}
-          onMakeDefault={(record) =>
-            defaultMutation.mutate({
-              path: { workspaceId, id: record.id },
-              body: { isDefault: true },
-            })
-          }
+          onMakeDefault={(record) => makeDefault(record.id)}
           onToggleSender={(record) =>
             senderMutation.mutate({
               path: { workspaceId, id: record.id },

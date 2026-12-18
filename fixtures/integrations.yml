@@ -241,7 +241,8 @@
   name: 'Amazon SES · eu-west-1'
   channel: email
   provider: smtp
-  config_encrypted: '{{ encrypt "{\"host\":\"email-smtp.eu-west-1.amazonaws.com\",\"port\":587,\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
+  connection_id: 20001
+  config_encrypted: '{{ encrypt "{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
   enabled: true
   is_default: false
   max_per_second: 14
@@ -255,7 +256,8 @@
   name: 'Postmark · transactional'
   channel: email
   provider: smtp
-  config_encrypted: '{{ encrypt "{\"host\":\"smtp.postmarkapp.com\",\"port\":587,\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
+  connection_id: 20002
+  config_encrypted: '{{ encrypt "{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
   enabled: true
   is_default: false
   max_per_second: 10
@@ -272,7 +274,8 @@
   name: 'Mailpit (dev SMTP)'
   channel: email
   provider: smtp
-  config_encrypted: '{{ encrypt "{\"host\":\"127.0.0.1\",\"port\":1025,\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
+  connection_id: 20003
+  config_encrypted: '{{ encrypt "{\"from\":\"hello@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -636,10 +639,10 @@
   ingest_key: omik_test_brightpath_22001
   name: Workshop reminders
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000022001\",\"secret\":\"fixturebrightpathtwilioauthtoken\",\"from\":\"+13125550100\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturebrightpathtwilioauthtoken\"}}" }}'
+  # Connection-backed SMS routes use the same storage provider (see IntegrationJcSmsKey).
+  provider: vonage
+  connection_id: 22001
+  config_encrypted: '{{ encrypt "{\"from\":\"+13125550100\",\"dependencies\":{\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -651,7 +654,8 @@
   name: Study club bot
   channel: telegram
   provider: telegram
-  config_encrypted: '{{ encrypt "{\"token\":\"22002:AAfixturetokenbrightpathbot00000000\",\"bot_id\":22002,\"username\":\"brightpath_study_fixture_bot\"}" }}'
+  connection_id: 22002
+  config_encrypted: '{{ encrypt "{\"bot_id\":22002,\"username\":\"brightpath_study_fixture_bot\"}" }}'
   inbound_adapter: telegram
   inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-brightpath-webhook-secret\"}}" }}'
   enabled: true

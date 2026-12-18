@@ -22,13 +22,18 @@ export function ConnectionForm({
   accountSchema,
   record,
   onDone,
+  onCancel,
+  credentialsOnly = false,
 }: {
   workspaceId: string
   accountSchema: string | undefined
   record: ConnectionResource
   onDone: (connection: ConnectionResource) => void
+  onCancel?: () => void
+  credentialsOnly?: boolean
 }) {
   const { i18n, t } = useTranslation()
+  const bot = record.providerId === 'telegram'
   const schema = readSetup(accountSchema)
   const language = i18n.resolvedLanguage ?? i18n.language
   const fields = Object.entries(schema?.properties ?? {})
@@ -57,6 +62,7 @@ export function ConnectionForm({
   const update = useResourceMutation({
     mutation: siteConnectionsUpdateMutation(),
     errorTitle: t(($) => $.settings.connections.updateError),
+    successMessage: t(($) => $.settings.connections.saved),
     form,
     onDone,
   })
@@ -77,17 +83,19 @@ export function ConnectionForm({
           <ProviderHeader workspaceId={workspaceId} providerId={record.providerId} />
           <Stack>
             <ConnectionIntro schema={schema} language={language} />
-            <form.AppField name="name">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.connections.name)}
-                  required
-                  data-autofocus
-                />
-              )}
-            </form.AppField>
-            {fields.length > 0 && (
-              <Text size="sm" c="dimmed">
+            {!credentialsOnly && (
+              <form.AppField name="name">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.connections.name)}
+                    required
+                    data-autofocus
+                  />
+                )}
+              </form.AppField>
+            )}
+            {!bot && fields.length > 0 && (
+              <Text variant="description" size="sm" c="dimmed">
                 {t(($) => $.settings.connections.rotationHelp)}
               </Text>
             )}
@@ -96,7 +104,10 @@ export function ConnectionForm({
               const props = {
                 label: text.title ?? name,
                 description: definition.writeOnly
-                  ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
+                  ? [
+                      bot ? t(($) => $.settings.connections.rotateBot) : text.description,
+                      t(($) => $.settings.integrations.fields.secretKeep),
+                    ]
                       .filter(Boolean)
                       .join(' ')
                   : text.description,
@@ -109,6 +120,11 @@ export function ConnectionForm({
             })}
           </Stack>
           <Group justify="end">
+            {onCancel && (
+              <Button variant="default" onClick={onCancel}>
+                {t(($) => $.actions.cancel)}
+              </Button>
+            )}
             <Button type="submit" loading={pending}>
               {t(($) => $.settings.connections.save)}
             </Button>

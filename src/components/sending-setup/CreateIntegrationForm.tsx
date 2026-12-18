@@ -7,7 +7,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
@@ -26,7 +26,7 @@ export function CreateIntegrationForm({
   workspaceId,
   tile,
   hasActive,
-  connectionId,
+  connection,
   onBack,
   onDone,
   onUnconfirmedSave,
@@ -34,15 +34,19 @@ export function CreateIntegrationForm({
   workspaceId: string
   tile: ConnectTile
   hasActive: boolean
-  connectionId: string
+  connection: ConnectionResource
   onBack: () => void
   onUnconfirmedSave: () => void
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
   const senderSetup = useSmsSenderSetup(workspaceId, tile === 'connectedSms')
+  const defaultValues = blankSender(tile, connection.id)
+  if (tile === 'connectedTelegram') {
+    defaultValues.name = connection.name
+  }
   const form = useAppForm({
-    defaultValues: blankSender(tile, connectionId),
+    defaultValues,
     validators: {
       onDynamic: zSiteCreateIntegrationInput.superRefine((value, ctx) =>
         senderSetup.refine(value.config, ctx),

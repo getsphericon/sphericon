@@ -28,6 +28,7 @@ import { SendingAccountAccess } from './SendingAccountAccess.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSenders } from './SendingAccountSenders.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { SingleSenderSettings } from './SingleSenderSettings.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
 import type { AccountAccess } from './useAccountAccess.ts'
 
@@ -101,6 +102,7 @@ function SendingAccount() {
           workspaceId={workspaceId}
           connection={connection}
           canManage={can(workspace, 'integrations:manage')}
+          accessOnPage
           menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
           onDelete={() => void navigate({ to: listRoute.to, params: path })}
         />
@@ -128,28 +130,64 @@ function AccountSections({
 }: Omit<SendingAccountSectionProps, 'canManage'> & { senders: SiteIntegrationResource[] }) {
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
-  const access = useAccountAccess(connection, workspace.id, canManage)
   const section = { workspace, connection, provider, canManage }
+  const bots = senders.flatMap((sender) =>
+    sender.config.kind === 'connectedTelegram'
+      ? [{ sender, username: sender.config.username }]
+      : [],
+  )
+  const active = bots.find(({ sender }) => sender.enabled)?.sender
+  const access = useAccountAccess({
+    connection,
+    workspaceId: workspace.id,
+    canCheck: canManage,
+    bot: active,
+  })
+  const hookState = access.report?.features.find(
+    ({ capability }) => capability === 'telegramBot',
+  )?.hookState
   const refused = senders.some((record) => record.authorizationRefused)
   return (
     <Stack gap="lg">
       <StatusLine
         status={<AccountStatus access={access} paused={connection.paused} refused={refused} />}
       >
-        <Text size="sm">
-          {t(($) => $.settings.sendingProviders.account.usedBy, { count: senders.length })}
-        </Text>
+        {bots.length > 0 ? (
+          bots.map(({ sender, username }) => (
+            <Text key={sender.id} size="sm">
+              {`@${username}`}
+            </Text>
+          ))
+        ) : (
+          <Text size="sm">
+            {t(($) => $.settings.sendingProviders.account.usedBy, { count: senders.length })}
+          </Text>
+        )}
         {connection.managed && <Text size="sm">{t(($) => $.settings.connections.managed)}</Text>}
       </StatusLine>
       {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
-      <SendingAccountAccess access={access} canManage={canManage} refused={refused} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.integrations.loadError)}
-      >
-        <SenderSetupSections workspace={workspace} senders={senders} />
-      </QueryBoundary>
-      <SendingAccountSenders {...section} />
+      <SendingAccountAccess {...section} access={access} refused={refused} />
+      {bots.length > 0 ? (
+        bots.map(({ sender }) => (
+          <SingleSenderSettings
+            hookState={sender.enabled && !access.checking ? hookState : undefined}
+            key={sender.id}
+            workspaceId={workspace.id}
+            sender={sender}
+            canManage={canManage}
+          />
+        ))
+      ) : (
+        <>
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.settings.integrations.loadError)}
+          >
+            <SenderSetupSections workspace={workspace} senders={senders} />
+          </QueryBoundary>
+          <SendingAccountSenders {...section} />
+        </>
+      )}
     </Stack>
   )
 }

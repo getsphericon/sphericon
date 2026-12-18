@@ -414,14 +414,20 @@ func documentationURL(raw string) string {
 	return doc.String()
 }
 
-// CheckSMS inspects the selected implementation for this account.
-func (m *Module) CheckSMS(ctx context.Context, setup Setup, credentials map[string]string) *integrationv1.CheckConnectionResponse {
+type CheckAccountInput struct {
+	Credentials                map[string]string
+	ExpectedTelegramWebhookURL string
+}
+
+// CheckAccount inspects the selected implementation for this account.
+func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccountInput) *integrationv1.CheckConnectionResponse {
 	checker, ok := m.executor.(providerexec.ConnectionChecker)
 	if !ok {
 		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}
 	}
 	report, err := checker.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: setup.ProviderID, SettingsVersion: setup.Version, Credentials: credentials,
+		ProviderId: setup.ProviderID, SettingsVersion: setup.Version, Credentials: input.Credentials,
+		ExpectedTelegramWebhookUrl: input.ExpectedTelegramWebhookURL,
 	})
 	if err != nil || report == nil {
 		report = &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}

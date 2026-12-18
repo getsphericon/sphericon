@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
-import { ButtonLink } from '../../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
 import { ConnectProviderForm } from '../../../components/sending-setup/ConnectProviderForm.tsx'
 import { CreateIntegrationForm } from '../../../components/sending-setup/CreateIntegrationForm.tsx'
 import {
@@ -24,10 +24,11 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
 import { useNotify } from '../../../hooks/useNotify.ts'
+import { Route as providersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { hasDefaultSender } from './accountSenders.ts'
+import { accountSenders, hasDefaultSender } from './accountSenders.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The page of a Provider before its account is saved (ADR 0299): it connects the account and its
@@ -62,7 +63,11 @@ function ConnectSendingProvider() {
   return (
     <SettingsFrame
       workspaceId={workspaceId}
-      title={provider.displayName}
+      title={
+        tile === 'connectedTelegram'
+          ? t(($) => $.settings.connections.addTelegram)
+          : provider.displayName
+      }
       kind={kind}
       logo={<SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
     >
@@ -132,14 +137,16 @@ function ProviderSetup({
     )
   }
 
-  if (account) {
+  const bot = tile === 'connectedTelegram'
+  // A saved bot with no sender can still finish setup after a partial save.
+  if (account && (!bot || accountSenders(senders, account.id).length === 0)) {
     return (
       <Stack>
         <Text>{t(($) => $.settings.sendingProviders.addSenderTo, { name: account.name })}</Text>
         <CreateIntegrationForm
           workspaceId={workspaceId}
           tile={tile}
-          connectionId={account.id}
+          connection={account}
           hasActive={hasDefaultSender(senders, tile)}
           onBack={() => toAccount(account.id)}
           onDone={() => toAccount(account.id)}
@@ -158,7 +165,7 @@ function ProviderSetup({
     )
   }
 
-  if (accounts.length > 0 && !newAccount) {
+  if (!bot && accounts.length > 0 && !newAccount) {
     return (
       <Stack align="start">
         <Text>{t(($) => $.settings.sendingProviders.chooseAccount)}</Text>
@@ -180,18 +187,49 @@ function ProviderSetup({
     )
   }
 
+  const bots = bot
+    ? senders.flatMap(({ id, config, enabled }) =>
+        'botId' in config ? [{ id, config, enabled }] : [],
+      )
+    : []
   return (
-    <ConnectProviderForm
-      workspaceId={workspaceId}
-      provider={provider}
-      tile={tile}
-      accountNames={connections.map(({ name }) => name)}
-      hasActive={hasDefaultSender(senders, tile)}
-      onBack={accounts.length > 0 ? () => setNewAccount(false) : undefined}
-      onSaved={(saved, next) =>
-        next === 'sender' ? void navigate({ search: { account: saved.id } }) : toAccount(saved.id)
-      }
-      onUnconfirmedSave={() => setUnconfirmed(true)}
-    />
+    <Stack>
+      {bots.length > 0 && (
+        <Group gap="xs">
+          <Text size="sm">{t(($) => $.settings.sendingProviders.connect.bots)}</Text>
+          {bots.map(({ id, config }) =>
+            'connectionId' in config ? (
+              <AnchorLink
+                key={id}
+                to={accountRoute.to}
+                params={{ workspaceId, connectionId: config.connectionId }}
+              >{`@${config.username}`}</AnchorLink>
+            ) : (
+              <AnchorLink
+                key={id}
+                to={providersRoute.to}
+                params={{ workspaceId }}
+                search={{ sender: id }}
+              >{`@${config.username}`}</AnchorLink>
+            ),
+          )}
+        </Group>
+      )}
+      <ConnectProviderForm
+        workspaceId={workspaceId}
+        provider={provider}
+        tile={tile}
+        activeBots={bots.flatMap(({ config, enabled }) =>
+          enabled && 'connectionId' in config ? [config] : [],
+        )}
+        accountNames={connections.map(({ name }) => name)}
+        hasActive={hasDefaultSender(senders, tile)}
+        onBack={!bot && accounts.length > 0 ? () => setNewAccount(false) : undefined}
+        onSaved={(saved, next) =>
+          next === 'sender' ? void navigate({ search: { account: saved.id } }) : toAccount(saved.id)
+        }
+        onUnconfirmedSave={() => setUnconfirmed(true)}
+      />
+    </Stack>
   )
 }

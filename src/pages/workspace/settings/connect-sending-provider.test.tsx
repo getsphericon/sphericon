@@ -15,6 +15,7 @@ import {
 import type {
   ConnectionResource,
   Permission,
+  SiteCreateIntegrationInput,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
@@ -445,7 +446,11 @@ const telegram: SiteProviderCatalogEntry = {
   categories: ['chat'],
   capabilities: ['telegramBot'],
   setup: 'telegram',
-  accountSchema: '',
+  accountSchema: JSON.stringify({
+    type: 'object',
+    required: ['token'],
+    properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
+  }),
 }
 const twilio: SiteProviderCatalogEntry = {
   ...vonage,
@@ -630,6 +635,76 @@ test('adds a sender with a Provider limit', async () => {
   await expect.poll(() => bodies).toMatchObject([{ maxPerSecond: 5, maxPerDay: 1000 }])
 })
 
+function telegramConnectionId(config: SiteCreateIntegrationInput['config']) {
+  if (config.kind !== 'connectedTelegram') {
+    throw new Error('Expected a Telegram sender')
+  }
+  return config.connectionId
+}
+
+test('connects a second Telegram bot with its own name and token, leaving the default alone', async () => {
+  const first = accountOf(telegram)
+  const second = { ...first, id: testId(51), name: 'Study club' }
+  const bot = emailIntegration(testId(7), 'News', {
+    channel: 'telegram',
+    provider: 'telegram',
+    isDefault: true,
+    config: { kind: 'connectedTelegram', connectionId: first.id, botId: 7, username: 'news_bot' },
+  })
+  const accounts = [first]
+  const senders = [bot]
+  const botNames = new Map([['123:fixture', 'study_bot']])
+  const authorized = new Map<string, string>()
+  const { screen, router } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({ body: [telegram] }),
+      handleSiteConnectionsList(() => HttpResponse.json(accounts)),
+      handleSiteIntegrationsList(() => HttpResponse.json(senders)),
+      handleSiteConnectionsCreate(async ({ request }) => {
+        const { name, authorization } = await request.json()
+        const saved = { ...second, name }
+        accounts.push(saved)
+        authorized.set(saved.id, answerOf(botNames, authorization.token))
+        return HttpResponse.json(saved, { status: 201 })
+      }),
+      handleSiteIntegrationsCreate(async ({ request }) => {
+        const { config, name = '', isDefault = false } = await request.json()
+        const accountId = telegramConnectionId(config)
+        const username = answerOf(authorized, accountId)
+        const saved = emailIntegration(testId(8), name, {
+          channel: 'telegram',
+          provider: 'telegram',
+          isDefault,
+          config: { kind: 'connectedTelegram', botId: 123, username, connectionId: accountId },
+        })
+        senders.push(saved)
+        return HttpResponse.json(saved, { status: 201 })
+      }),
+    ],
+    { providerId: 'telegram' },
+  )
+  await expect.element(screen.getByRole('link', { name: '@news_bot' })).toBeVisible()
+  await screen.getByRole('textbox', { name: 'Name' }).fill('Study club')
+  await screen.getByLabelText(/^Bot token/).fill('7:rotated')
+  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
+  await expect.element(screen.getByText(/@news_bot is already connected/)).toBeVisible()
+  await screen.getByLabelText(/^Bot token/).fill('123:fixture')
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/${workspaceId}/settings/sending-providers/accounts/${second.id}`)
+  expect(senders).toMatchObject([
+    { name: 'News', isDefault: true, config: { connectionId: first.id, username: 'news_bot' } },
+    {
+      name: 'Study club',
+      isDefault: false,
+      config: { connectionId: second.id, username: 'study_bot' },
+    },
+  ])
+})
+
 test('a Telegram bot warns that connecting replaces its webhook', async () => {
   const bodies: unknown[] = []
   const { screen, account } = await addSenderTo(telegram, [recordSenders(bodies)])
@@ -643,7 +718,7 @@ test('a Telegram bot warns that connecting replaces its webhook', async () => {
     .poll(() => bodies)
     .toEqual([
       {
-        name: '',
+        name: 'Example account',
         isDefault: false,
         maxPerSecond: null,
         maxPerDay: null,

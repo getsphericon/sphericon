@@ -27,7 +27,7 @@ type IntegrationValues = z.input<typeof zSiteUpdateIntegrationInput>
 
 // The two limits over the Integration as read. Its credentials are not part of the update, so they
 // stay as stored; a blank input clears that value, which an SES-compatible service refuses.
-function ProviderLimitForm({
+export function ProviderLimitForm({
   workspaceId,
   id,
   onClose,

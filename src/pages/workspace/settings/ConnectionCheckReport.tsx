@@ -9,7 +9,13 @@ import type {
   ProviderCapability,
 } from '../../../generated/site/types.gen.ts'
 
-export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
+export function ConnectionCheckReport({
+  report,
+  separateWebhook = false,
+}: {
+  report: ConnectionCheck
+  separateWebhook?: boolean
+}) {
   const { t, i18n } = useTranslation()
   const states: Record<ConnectionCheckState, string> = {
     available: t(($) => $.settings.connectionCheck.available),
@@ -77,7 +83,9 @@ export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
                 <Text>{capabilities[feature.capability]}</Text>
                 <Text fw={500}>{state(feature.availability)}</Text>
               </Group>
-              {feature.hookState && <Text size="sm">{hooks[feature.hookState]}</Text>}
+              {feature.hookState && !(separateWebhook && feature.capability === 'telegramBot') && (
+                <Text size="sm">{hooks[feature.hookState]}</Text>
+              )}
               {feature.issue && <Text size="sm">{issues[feature.issue]}</Text>}
             </Stack>
           ),
