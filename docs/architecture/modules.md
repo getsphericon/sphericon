@@ -4,12 +4,19 @@
 
 ## Libraries
 
-[ADR 0304](../adr/0304-libraries-live-beside-the-application-in-one-module.md) places
-`libs/liquid`, `libs/calendar` and `libs/email-editor` below the application. Each has its own
-easement component. Only Email Editor imports another library, Liquid. Run
-`mise run test -- ./libs/...` for the Go interfaces. The browser uses the private workspace
-packages `@sphericon/liquid` and `@sphericon/email-editor`. The editor and renderer share
-address examples and the scanners share a corpus of tags.
+[ADR 0304](../adr/0304-libraries-live-beside-the-application-in-one-module.md) places libraries
+below the application. Each has its own easement component. Run `mise run test -- ./libs/...`
+for the Go interfaces. The browser imports private workspace packages.
+
+- `libs/calendar` owns local dates and sending windows.
+- `libs/liquid` and `@sphericon/liquid` recognize tags in templates.
+- `libs/email-editor` and `@sphericon/email-editor` share document rules and use Liquid for tags.
+- `libs/message-links` and `@sphericon/message-links` find and rewrite plain HTTP(S) links.
+  They use Liquid to scan past tags in URLs. Telegram selects the text nodes and anchor addresses
+  that can contain links. The application supplies tracked destinations.
+- `libs/sms` and `@sphericon/sms` measure encoded text, check caller-supplied limits and use
+  Message Links to count each shortened URL at its configured length. Go and TypeScript read
+  the same test examples for URLs, character counts and segment boundaries.
 
 ## Package boundaries
 
@@ -61,7 +68,7 @@ name or error code does not rebuild it. A vocabulary type refuses with its own e
 ours but the kernel, the vocabulary and libraries, such as `tokenscope`, `jobkind`, `jobrun` and the helpers that
 know no domain module (`i18n`, `validation`, `pagination`, `patch`, `secrets`, `credentials`,
 `ratio`, `editorlength`, and the renderers `emailrender` and
-`smsrender`). Every component may import both, and easement fails their import of any other package
+`telegramrender`). Every component may import both, and easement fails their import of any other package
 of ours, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component
 `infra`, ADR 0102) sits above it: the bus (`events`), the database connection and

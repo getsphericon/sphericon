@@ -1,5 +1,5 @@
 {
-  "about": "The SMS counter's cases, read by both counters (internal/kernel/smsrender and src/utils/smsParts.ts). A text is its pieces, each a string repeated a number of times. The expected figures are worked out by hand: GSM-7 is 160 characters in one part or 153 per part, UCS-2 70 or 67; one character outside GSM-7 makes the whole text UCS-2; a GSM-7 extension character counts as two, and UCS-2 counts UTF-16 code units. The limit is the longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2, counted as the counter counts them), and each limit case says whether its text fits it.",
+  "about": "Both counters read the same cases. A text is a list of pieces and repeat counts. Units are GSM-7 septets or UTF-16 code units. The supplied limits apply to units, independently of segment count.",
   "cases": [
     {
       "name": "empty",
@@ -260,8 +260,8 @@
     }
   ],
   "limit": {
-    "gsm7": 1600,
-    "ucs2": 700
+    "GSM-7": 1600,
+    "UCS-2": 700
   },
   "limitCases": [
     {

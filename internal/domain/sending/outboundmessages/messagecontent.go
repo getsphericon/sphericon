@@ -8,8 +8,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/libs/liquid"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
 // The rules and the hosts of a Message content (ADR 0078, ADR 0132) are the content's own, the same
@@ -95,7 +96,8 @@ func (c SMSContent) Check(linkLength int) error {
 	if c.NoLinkTracking {
 		linkLength = 0
 	}
-	return part(fieldname.Text, errors.Join(smsrender.Check(c.Text), smsrender.CheckLength(c.Text, twilio.MaxLength, linkLength)))
+	_, err := liquid.Render(c.Text, map[string]any{})
+	return part(fieldname.Text, errors.Join(err, sms.CheckLength(c.Text, twilio.MaxLength, linkLength)))
 }
 
 // CheckWritten refuses a blank SMS text: it has nothing to send.

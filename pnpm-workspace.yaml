@@ -1,6 +1,8 @@
 packages:
   - 'packages/*'
   - 'libs/liquid'
+  - 'libs/message-links'
+  - 'libs/sms'
   - 'libs/email-editor/editor'
   - 'demo/*'
 # Install platform-native binaries (oxlint, oxfmt, tsgo, esbuild…) for every target: the

@@ -87,6 +87,8 @@ test(
     await dialog.getByRole('button', { name: 'Publish', exact: true }).click()
     await expect.element(page.getByText('The form changed. Review it again.')).toBeVisible()
     await expect.element(page.getByText('Live version 1')).toBeVisible()
+    await expect.element(dialog).not.toBeInTheDocument()
+    await expect.element(review).toBeEnabled()
     review.element().focus()
     await userEvent.keyboard('{Enter}')
     await expect.element(dialog.getByText('Saved revision 3')).toBeVisible()

@@ -1,4 +1,5 @@
 import { Group, Stack, Text } from '@mantine/core'
+import { measureSms, tooLongForSms } from '@sphericon/sms'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
@@ -10,7 +11,6 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import { MESSAGE_WIDTH } from '../../utils/messageWidth.ts'
-import { measureSms, tooLongForSms } from '../../utils/smsParts.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
 import { SmsPreview } from './SmsPreview.tsx'
@@ -46,7 +46,8 @@ export const SmsContentEditor = withFieldGroup({
     const linkLength = workspace?.shortLinkLength ?? 0
     const input = useRef<HTMLTextAreaElement>(null)
     const size = measureSms(text, linkTracking ? linkLength : 0)
-    const tooLong = workspace ? tooLongForSms(size, workspace.smsMaxLength) : false
+    const limits = workspace?.smsMaxLength
+    const tooLong = limits && tooLongForSms(size, { 'GSM-7': limits.gsm7, 'UCS-2': limits.ucs2 })
 
     return (
       // As narrow as a message is drawn (MESSAGE_WIDTH), however wide the page around it.

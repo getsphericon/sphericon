@@ -80,6 +80,12 @@ importers:
       '@sphericon/liquid':
         specifier: workspace:*
         version: link:libs/liquid
+      '@sphericon/message-links':
+        specifier: workspace:*
+        version: link:libs/message-links
+      '@sphericon/sms':
+        specifier: workspace:*
+        version: link:libs/sms
       '@tabler/icons-react':
         specifier: ^3.59.0
         version: 3.59.0(react@19.3.1)
@@ -376,6 +382,18 @@ importers:
         version: 19.3.4
 
   libs/liquid: {}
+
+  libs/message-links:
+    dependencies:
+      '@sphericon/liquid':
+        specifier: workspace:*
+        version: link:../liquid
+
+  libs/sms:
+    dependencies:
+      '@sphericon/message-links':
+        specifier: workspace:*
+        version: link:../message-links
 
   packages/analytics:
     dependencies:

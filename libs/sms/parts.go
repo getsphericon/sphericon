@@ -1,10 +1,14 @@
-package smsrender
+// Package sms measures SMS text and checks length limits in the selected encoding.
+package sms
 
 import (
 	"fmt"
+	"strings"
 	"unicode/utf16"
 
-	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/libs/message-links"
 )
 
 // Encoding is the alphabet a text goes out in, which sets how many characters a part holds.
@@ -21,7 +25,7 @@ const (
 
 // Size is a text as an SMS counts it: its encoding, its characters in that encoding (a GSM-7
 // extension character is two, a UCS-2 character beyond the BMP is two UTF-16 code units) and the
-// parts it is sent in. src/utils/smsParts.ts counts the same way, and both agree on
+// parts it is sent in. sms.ts counts the same way, and both agree on
 // testdata/parts.json.
 type Size struct {
 	Encoding   Encoding
@@ -48,8 +52,7 @@ var gsm7Width = func() map[rune]int {
 	return widths
 }()
 
-// Measure counts text as written: merge tags count as their own characters, since what they
-// render to is the Contact's.
+// Measure counts text as written, including any unrendered template tags.
 func Measure(text string) Size {
 	septets, gsm := 0, true
 	for _, r := range text {
@@ -63,7 +66,7 @@ func Measure(text string) Size {
 	if gsm {
 		return Size{Encoding: GSM7, Characters: septets, Parts: parts(text, septets, GSM7)}
 	}
-	units := editorlength.Of(text)
+	units := lo.SumBy([]rune(text), utf16.RuneLen)
 	return Size{Encoding: UCS2, Characters: units, Parts: parts(text, units, UCS2)}
 }
 
@@ -128,4 +131,16 @@ func CheckLength(text string, limit Limit, linkLength int) error {
 		return &TooLongError{Size: size, Limit: limit.Of(size.Encoding)}
 	}
 	return nil
+}
+
+// MeasureLinked counts text as it goes out when every link becomes a short link of linkLength
+// characters (all of them GSM-7); a linkLength of 0 is a text whose links are not tracked, counted
+// as written.
+func MeasureLinked(text string, linkLength int) Size {
+	if linkLength <= 0 {
+		return Measure(text)
+	}
+	short := strings.Repeat("x", linkLength)
+	// The replacement never fails.
+	return Measure(lo.Must(messagelinks.Rewrite(text, func(string) (string, error) { return short, nil })))
 }

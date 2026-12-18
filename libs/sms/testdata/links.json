@@ -1,10 +1,9 @@
 {
-  "about": "The links of an SMS text and how the counter counts them once each is a short tracked link (ADR 0083), read by both counters (internal/kernel/smsrender and src/utils/smsParts.ts). A text is its pieces, each a string repeated a number of times; links are the spans found as links, in order; linkLength is the length of the short link each one becomes, 0 for a text whose links are not tracked. The figures are worked out by hand.",
+  "about": "Each case measures text with every HTTP(S) link replaced by linkLength GSM-7 units. Zero leaves links as written.",
   "cases": [
     {
       "name": "a link counts as its short link",
       "text": [["Shop https://shop.example/a/very/long/path?x=1&y=2 now", 1]],
-      "links": ["https://shop.example/a/very/long/path?x=1&y=2"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 39,
@@ -13,7 +12,6 @@
     {
       "name": "every link counts as a short link",
       "text": [["A https://a.example/one B http://b.example/two", 1]],
-      "links": ["https://a.example/one", "http://b.example/two"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 65,
@@ -22,7 +20,6 @@
     {
       "name": "punctuation after a link stays text",
       "text": [["See https://shop.example/sale. Or (https://shop.example/x)!", 1]],
-      "links": ["https://shop.example/sale", "https://shop.example/x"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 72,
@@ -31,7 +28,6 @@
     {
       "name": "a parenthesis that opens inside a link closes inside it",
       "text": [["Read https://wiki.example/Foo_(bar) now", 1]],
-      "links": ["https://wiki.example/Foo_(bar)"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 39,
@@ -40,7 +36,6 @@
     {
       "name": "a merge tag inside a link belongs to the link",
       "text": [["Hi https://shop.example/?id={{ contact.id }}&s=sms ok", 1]],
-      "links": ["https://shop.example/?id={{ contact.id }}&s=sms"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 36,
@@ -49,7 +44,6 @@
     {
       "name": "a link outside GSM-7 leaves the text GSM-7 once short",
       "text": [["Go https://shop.example/путь", 1]],
-      "links": ["https://shop.example/путь"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 33,
@@ -58,7 +52,6 @@
     {
       "name": "what only starts like a link, or has no scheme, is no link",
       "text": [["Visit https:// or shop.example today", 1]],
-      "links": [],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 36,
@@ -67,7 +60,6 @@
     {
       "name": "a scheme followed by nothing but punctuation is no link, and counts as written",
       "text": [["Go to https://... now", 1]],
-      "links": [],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 21,
@@ -76,7 +68,6 @@
     {
       "name": "an untracked link counts as written",
       "text": [["Shop https://shop.example/x", 1]],
-      "links": ["https://shop.example/x"],
       "linkLength": 0,
       "encoding": "GSM-7",
       "characters": 27,
@@ -88,9 +79,6 @@
         ["a", 120],
         [" https://shop.example/", 1],
         ["p", 80]
-      ],
-      "links": [
-        "https://shop.example/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
       ],
       "linkLength": 30,
       "encoding": "GSM-7",
@@ -104,9 +92,6 @@
         [" https://shop.example/", 1],
         ["p", 80]
       ],
-      "links": [
-        "https://shop.example/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
-      ],
       "linkLength": 0,
       "encoding": "GSM-7",
       "characters": 222,
@@ -115,7 +100,6 @@
     {
       "name": "a closing brace in a quoted string of a tag stays in the link",
       "text": [["Go https://shop.example/{{ a | default: '}}' }}/x now", 1]],
-      "links": ["https://shop.example/{{ a | default: '}}' }}/x"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 37,
@@ -124,7 +108,6 @@
     {
       "name": "a tag over several lines stays in the link",
       "text": [["See https://shop.example/{{ a |\n default: 1 }}/x ok", 1]],
-      "links": ["https://shop.example/{{ a |\n default: 1 }}/x"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 37,
@@ -133,7 +116,6 @@
     {
       "name": "an angle bracket inside a tag stays in the link",
       "text": [["Go https://shop.example/{% if a > b %}x{% endif %}", 1]],
-      "links": ["https://shop.example/{% if a > b %}x{% endif %}"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 33,
@@ -142,7 +124,6 @@
     {
       "name": "a tag never closed ends the link at its brace",
       "text": [["Go https://shop.example/{{ a", 1]],
-      "links": ["https://shop.example/"],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 39,

@@ -16,10 +16,10 @@ import (
 
 	"golang.org/x/net/idna"
 
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/libs/message-links"
 )
 
 // Use is what reaches a host: a link a recipient follows, an image their client loads, or an HTTP
@@ -83,17 +83,11 @@ func Of(m Message) []Ref {
 	case channels.Email:
 		return email(m.HTML)
 	case channels.SMS:
-		return sms(m.Text)
+		return read(messagelinks.Links(m.Text), Link)
 	case channels.Telegram:
 		return telegramRefs(m)
 	}
 	return nil
-}
-
-// sms is the extraction of an SMS: the links the SMS renderer finds in its text, which a phone
-// links and the Outbound send tracks.
-func sms(text string) []Ref {
-	return read(smsrender.Links(text), Link)
 }
 
 // telegramRefs is the extraction of a Telegram message: the links of its text and its buttons, and its
