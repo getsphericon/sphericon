@@ -1138,6 +1138,7 @@ export default interface Resources {
         "subjectEmpty": "What the inbox shows",
         "to": "To"
       },
+      "clickRateLabel": "Click rate",
       "contentHold": {
         "description": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left.",
         "since": "Held since {{date}}",
@@ -1159,6 +1160,7 @@ export default interface Resources {
         "telegram": "New Telegram broadcast"
       },
       "editTitle": "Edit broadcast",
+      "edited": "Edited <when />",
       "fromDomainLabel": "Sending domain",
       "fromDomainUnverified": "Verify {{domain}} to send from this address.",
       "fromEmailLabel": "From address",
@@ -1195,6 +1197,7 @@ export default interface Resources {
         "summary": "Sent {{processed, number}} of {{total, number}}"
       },
       "recipientsLabel": "Recipients",
+      "recipientsProgress": "{{sent, number}} of {{total, number}}",
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
         "countError": "Could not count the recipients",
@@ -1275,7 +1278,8 @@ export default interface Resources {
       "testSendFromSystem": "Sent from {{from}}. Until a sending domain is verified this is the platform's own address, not the one your contacts will see.",
       "testSendOpen": "Send test…",
       "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
-      "testSendPhoneLabel": "Send a test text to"
+      "testSendPhoneLabel": "Send a test text to",
+      "whenLabel": "When"
     },
     "capturedMessages": {
       "actions": "Message actions",
@@ -2861,7 +2865,6 @@ export default interface Resources {
         "empty": "Nothing sent yet",
         "emptyDescription": "Start with a broadcast, or an automation that sends when a contact does something.",
         "loadError": "Failed to load what is going out",
-        "progress": "{{sent, number}} of {{total, number}}",
         "recipients": "Recipients",
         "status": "Status",
         "title": "Sends",

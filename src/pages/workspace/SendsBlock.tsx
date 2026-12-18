@@ -6,12 +6,16 @@ import { useTranslation } from 'react-i18next'
 
 import { BroadcastHoldBadge } from '../../components/BroadcastHoldBadge.tsx'
 import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
+import {
+  BroadcastClickRate,
+  BroadcastRecipients,
+  BroadcastWhen,
+} from '../../components/BroadcastSummaryCells.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -20,22 +24,11 @@ import {
   siteBroadcastsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange, SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
-import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { scheduleStart, shownSchedule } from '../../utils/broadcastSchedule.ts'
 
 const LIMIT = 5
-
-// when is the moment a row is about: when it went out, or when it is due to go.
-const when = (b: SiteBroadcastSummary) => {
-  if (b.sendState === 'sent') {
-    return b.sentAt
-  }
-  return b.schedule ? scheduleStart(b.schedule) : null
-}
 
 // SendsTable is what is going out and what went out last, as one table: the Broadcasts sending or
 // scheduled, soonest first, then the last ones sent with their click rate, which every Channel
@@ -50,8 +43,6 @@ const when = (b: SiteBroadcastSummary) => {
 // already refreshes on its own when it goes stale. The full list, with its Refresh, is a link away.
 function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAnalyticsRange }) {
   const { t } = useTranslation()
-  const { formatNumber, formatPercent } = useFormat()
-  const { scheduleText } = useScheduleText()
   const broadcastReport = (record: SiteBroadcastSummary) =>
     linkOptions({
       to: broadcastRoutes[record.channel].report,
@@ -73,19 +64,6 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
   const automations = overview.data.automations
   const records = [...upcoming.data.items, ...sent.data.items]
   const empty = records.length === 0 && automations.total === 0
-
-  // recipients is how many a Broadcast is for; while it sends, how far it is; before its audience
-  // is counted, nothing. The audience is counted when the send is planned, which comes after the
-  // move to sending and waits out a hold, so a sending Broadcast has no recipients until then.
-  const recipients = (b: SiteBroadcastSummary) => {
-    if (b.sendState === 'sending' && b.stats.recipientsTotal > 0) {
-      return t(($) => $.overview.sends.progress, {
-        sent: b.stats.sentCount,
-        total: b.stats.recipientsTotal,
-      })
-    }
-    return b.sendState === 'sent' ? formatNumber(b.stats.recipientsTotal) : '-'
-  }
 
   return (
     <Stack gap="sm">
@@ -128,28 +106,19 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
             {
               id: 'when',
               header: t(($) => $.overview.sends.when),
-              cell: ({ row: { original: b } }) => {
-                // A local time is the Recipient's own: it reads as such, not as the instant it starts.
-                const schedule = shownSchedule(b.sendState, b.schedule)
-                if (schedule?.kind === 'localTime') {
-                  return scheduleText(schedule)
-                }
-                const at = when(b)
-                return at ? <RelativeTime value={at} /> : '-'
-              },
+              cell: ({ row: { original: b } }) => <BroadcastWhen broadcast={b} />,
             },
             {
               id: 'recipients',
               header: t(($) => $.overview.sends.recipients),
               meta: { align: 'end' },
-              cell: ({ row: { original: b } }) => recipients(b),
+              cell: ({ row: { original: b } }) => <BroadcastRecipients broadcast={b} />,
             },
             {
               id: 'clickRate',
               header: t(($) => $.overview.sends.clickRate),
               meta: { align: 'end' },
-              cell: ({ row: { original: b } }) =>
-                b.sendState === 'sent' ? formatPercent(b.stats.clickRate) : '-',
+              cell: ({ row: { original: b } }) => <BroadcastClickRate broadcast={b} />,
             },
           ]}
         />

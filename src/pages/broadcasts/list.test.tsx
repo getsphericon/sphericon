@@ -8,39 +8,41 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, testId } from '../../test/payloads.ts'
+import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { formatDate, formatDateTime, formatLocalTime } from '../../utils/datetime.ts'
+import { formatDate, formatLocalTime, formatRelative } from '../../utils/datetime.ts'
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: '101' })
 const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts?page=1&pageSize=10'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
-const STATS = {
-  recipientsTotal: 120,
-}
+// The audience is counted when the send is planned: a draft and a held send have no count yet.
+const UNCOUNTED = { recipientsTotal: 0, sentCount: 0, clickRate: 0 }
+const STATS = { recipientsTotal: 120, sentCount: 120, clickRate: 0.12 }
 const DRAFT = {
+  ...TIMESTAMPS,
   id: testId(1),
   name: 'Spring launch',
   channel: 'email',
   sendState: 'draft',
-  stats: STATS,
+  stats: UNCOUNTED,
 }
 const HELD = {
+  ...TIMESTAMPS,
   id: testId(2),
   name: 'Autumn digest',
   channel: 'email',
   sendState: 'sending',
   holdReason: 'unverified_domain',
-  stats: STATS,
+  stats: UNCOUNTED,
 }
 
-test('lists broadcasts with status, hold badge and recipients', async () => {
+test('lists broadcasts with status and hold badge', async () => {
   worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, HELD]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
@@ -53,12 +55,75 @@ test('lists broadcasts with status, hold badge and recipients', async () => {
   await expect.element(draft.getByText('Draft')).toBeInTheDocument()
   await expect.element(held.getByText('Sending', { exact: true })).toBeInTheDocument()
   await expect.element(held.getByText('On hold')).toBeInTheDocument()
-  await expect.element(draft.getByText('120')).toBeInTheDocument()
-  await expect.element(held.getByText('120')).toBeInTheDocument()
+})
+
+// A row says when it is about by its state: a draft when it was last edited, a sent one when it
+// went out, a failed one when it failed. Recipients are a count once the audience is counted, and
+// progress while it sends; the click rate is a sent one's.
+test('each row shows when, recipients and click rate by its state', async () => {
+  const editedAt = '2026-03-01T10:00:00Z'
+  const sentAt = '2026-03-02T10:00:00Z'
+  const failedAt = '2026-03-03T10:00:00Z'
+  worker.use(
+    handleSiteBroadcastsList(() =>
+      HttpResponse.json(
+        page([
+          { ...DRAFT, updatedAt: editedAt },
+          {
+            ...DRAFT,
+            id: testId(2),
+            name: 'Winter recap',
+            sendState: 'sent',
+            sentAt,
+            stats: STATS,
+          },
+          {
+            ...DRAFT,
+            id: testId(3),
+            name: 'Flash sale',
+            sendState: 'sending',
+            stats: { ...STATS, sentCount: 30 },
+          },
+          { ...DRAFT, id: testId(4), name: 'Outage', sendState: 'failed', failedAt },
+        ]),
+      ),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+
+  const rows = screen.getByRole('row')
+  // The header row, then the Broadcasts.
+  await expect
+    .poll(() => rows.elements().map((tr) => tr.querySelector('td')?.textContent.trim() ?? null))
+    .toEqual([null, 'Spring launch', 'Winter recap', 'Flash sale', 'Outage'])
+  // The name, Channel, status, when, recipients and click rate of a row; the actions are left out.
+  const cells = (index: number) =>
+    [...(rows.elements()[index]?.querySelectorAll('td') ?? [])]
+      .slice(0, 6)
+      .map((td) => td.textContent.trim())
+  expect(cells(1)).toEqual([
+    'Spring launch',
+    'Email',
+    'Draft',
+    `Edited ${formatRelative(editedAt, 'en')}`,
+    '-',
+    '-',
+  ])
+  expect(cells(2)).toEqual([
+    'Winter recap',
+    'Email',
+    'Sent',
+    formatRelative(sentAt, 'en'),
+    '120',
+    '12%',
+  ])
+  expect(cells(3)).toEqual(['Flash sale', 'Email', 'Sending', '-', '30 of 120', '-'])
+  expect(cells(4)).toEqual(['Outage', 'Email', 'Failed', formatRelative(failedAt, 'en'), '-', '-'])
 })
 
 // A scheduled Broadcast's row says when it goes: a local time as the Recipient's own, a moment as
-// the instant (ADR 0157).
+// how soon it comes, the instant on hover (ADR 0157).
 test("shows a scheduled local time as the recipient's local time and a moment as the moment", async () => {
   const local = {
     id: testId(3),
@@ -108,7 +173,7 @@ test("shows a scheduled local time as the recipient's local time and a moment as
     .element(
       screen
         .getByRole('row', { name: /Moment launch/ })
-        .getByText(formatDateTime('2030-05-06T07:08:00Z', 'en')),
+        .getByText(formatRelative('2030-05-06T07:08:00Z', 'en')),
     )
     .toBeInTheDocument()
 })

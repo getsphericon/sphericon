@@ -7,6 +7,11 @@ import { useTranslation } from 'react-i18next'
 
 import { BroadcastHoldBadge } from '../../components/BroadcastHoldBadge.tsx'
 import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
+import {
+  BroadcastClickRate,
+  BroadcastRecipients,
+  BroadcastWhen,
+} from '../../components/BroadcastSummaryCells.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -19,18 +24,15 @@ import {
 import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastSendState } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { shownSchedule } from '../../utils/broadcastSchedule.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
 export function BroadcastsListPage() {
   const { t } = useTranslation()
-  const { scheduleText } = useScheduleText()
   const { workspaceId } = broadcastsRoute.useParams()
   const broadcastReport = (record: SiteBroadcastSummary) =>
     linkOptions({
@@ -114,31 +116,34 @@ export function BroadcastsListPage() {
             accessorKey: 'sendState',
             header: t(($) => $.broadcasts.statusLabel),
             filterFn: selectFilterFn,
-            cell: ({ row: { original: record } }) => {
-              const schedule = shownSchedule(record.sendState, record.schedule)
-              return (
-                <Group gap="xs">
-                  <BroadcastSendStateBadge sendState={record.sendState} />
-                  {record.holdReason && <BroadcastHoldBadge />}
-                  {schedule && (
-                    <Text size="sm" c="dimmed">
-                      {scheduleText(schedule)}
-                    </Text>
-                  )}
-                  {record.sendState === 'cancelled' && (
-                    <Text size="sm" c="dimmed">
-                      {t(($) => $.broadcasts.cancel.unsent, { count: record.stats.cancelledCount })}
-                    </Text>
-                  )}
-                </Group>
-              )
-            },
+            cell: ({ row: { original: record } }) => (
+              <Group gap="xs">
+                <BroadcastSendStateBadge sendState={record.sendState} />
+                {record.holdReason && <BroadcastHoldBadge />}
+                {record.sendState === 'cancelled' && (
+                  <Text size="sm" c="dimmed">
+                    {t(($) => $.broadcasts.cancel.unsent, { count: record.stats.cancelledCount })}
+                  </Text>
+                )}
+              </Group>
+            ),
+          },
+          {
+            id: 'when',
+            header: t(($) => $.broadcasts.whenLabel),
+            cell: ({ row: { original: record } }) => <BroadcastWhen broadcast={record} />,
           },
           {
             id: 'recipients',
             header: t(($) => $.broadcasts.recipientsLabel),
             meta: { align: 'end' },
-            cell: ({ row: { original: record } }) => record.stats.recipientsTotal,
+            cell: ({ row: { original: record } }) => <BroadcastRecipients broadcast={record} />,
+          },
+          {
+            id: 'clickRate',
+            header: t(($) => $.broadcasts.clickRateLabel),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => <BroadcastClickRate broadcast={record} />,
           },
           {
             // Filters by, not shown: the grid's toggle chip lists the archived broadcasts instead of
