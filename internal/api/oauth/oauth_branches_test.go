@@ -122,7 +122,7 @@ func TestStorageFailureIsAServerError(t *testing.T) {
 	mux := http.NewServeMux()
 	closed := testhelper.ClosedClient(t)
 	clients := oauthclients.New(closed, oauthclients.NewFetcher(webhook.Allowlist{}), nil, time.Now)
-	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), nil, clients, "", time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
+	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), nil, clients, nil, "", time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
 	do := func(req *http.Request) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)

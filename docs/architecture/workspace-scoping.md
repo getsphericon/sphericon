@@ -94,7 +94,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    in `internal/api/auth/auth.go`, read with `auth.TokenScoped(ctx)`. A User's own token (an API
    token with a `membership_id`, ADR 0061: an Agent connection, which names its `oauth_client_id`, or a
    Personal token, which names none; `internal/domain/identity/apitokens/kinds.go` tells them apart) is looked up
-   with its Membership: the scope acts as its User, the Two-factor requirement applies
+   with its Membership by `apitokens.Module.Authenticate`, which refuses a revoked, expired or
+   mismatched token: the scope acts as its User, the Two-factor requirement applies
    (`admission.Module.AdmitMembership`, as on /site: 403 `second_factor_required`), and the Role bounds its scopes on every request (`memberships.MayGrant`,
    the bound the OAuth consent and the minting of a Personal token apply too); the Workspace's API
    token meets neither;

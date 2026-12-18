@@ -885,7 +885,7 @@ var identityPackage = do.Package(
 	// code or a refresh token for, and the Instance's first token, minted by its bootstrap token.
 	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
 		return apitokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*oauthclients.Module](i),
-			do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*admission.Module](i), do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Idempotency-Keys of the external API (ADR 0222).
 	do.Lazy(func(i do.Injector) (*idempotencykeys.Module, error) {
@@ -1492,7 +1492,7 @@ var surfacesPackage = do.Package(
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
 	// both meet the same Two-factor requirement and the same clock.
 	do.Lazy(func(i do.Injector) (*apiauth.ExternalSecurityHandler, error) {
-		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*admission.Module](i), do.MustInvoke[apiexternal.Deps](i)), nil
+		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[apiexternal.Deps](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*externalAPI, error) {
 		h, err := server.NewExternalAPI(do.MustInvoke[apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))

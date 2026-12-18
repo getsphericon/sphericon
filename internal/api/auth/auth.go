@@ -12,19 +12,15 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
-	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
@@ -101,32 +97,24 @@ func TokenScoped(ctx context.Context) *ent.Scoped {
 
 // ExternalSecurityHandler implements externalapi.SecurityHandler (Bearer token auth).
 type ExternalSecurityHandler struct {
-	ent   *ent.Unscoped
-	bus   *events.Bus
-	admit *admission.Module
-	now   func() time.Time
+	ent    *ent.Unscoped
+	bus    *events.Bus
+	tokens *apitokens.Module
 }
 
 // ExternalSecurityDeps is what the Bearer-token handler is built from.
 type ExternalSecurityDeps struct {
-	// Ent looks the token up.
+	// Ent builds the scope of the token's Workspace (ADR 0017).
 	Ent *ent.Unscoped
 	// Bus opens the transactions of audited writes made under the token (ADR 0022).
 	Bus *events.Bus
-	// Admission admits an Agent connection's User as it admits their own session (AdmitMembership).
-	Admission *admission.Module
-	// Clock is the Instance clock a token's expiry and an Agent connection's Two-factor requirement are
-	// checked against. Required.
-	Clock func() time.Time
+	// Tokens accepts the token and names who acts with it (apitokens.Module.Authenticate).
+	Tokens *apitokens.Module
 }
 
 // NewExternalSecurityHandler builds the Bearer-token handler.
 func NewExternalSecurityHandler(d ExternalSecurityDeps) *ExternalSecurityHandler {
-	now := d.Clock
-	if now == nil {
-		panic("auth: ExternalSecurityDeps.Clock is required: the handler reads the Instance clock")
-	}
-	return &ExternalSecurityHandler{ent: d.Ent, bus: d.Bus, admit: d.Admission, now: now}
+	return &ExternalSecurityHandler{ent: d.Ent, bus: d.Bus, tokens: d.Tokens}
 }
 
 var _ externalapi.SecurityHandler = (*ExternalSecurityHandler)(nil)
@@ -257,58 +245,24 @@ func guardedAuth[T any](ctx context.Context, authenticate func() (T, error), cha
 }
 
 func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
-	parsed := credentials.APIToken.Parse(t.Token)
-	if parsed == nil {
-		return ctx, ErrUnauthorized
-	}
-
-	token, err := h.ent.ApiToken.Query().
-		Where(apitoken.Prefix(parsed.Prefix), apitoken.HasWorkspaceWith(workspaces.Live())).
-		WithMembership(func(q *ent.MembershipQuery) { q.WithUser().WithWorkspace() }).
-		WithOauthClient().
-		First(ctx)
-	if ent.IsNotFound(err) {
+	got, err := h.tokens.Authenticate(ctx, t.Token)
+	if errors.Is(err, apitokens.ErrInvalidToken) {
 		return ctx, ErrUnauthorized
 	}
 	if err != nil {
-		// Real DB error (timeout, pool exhaustion, ...) must surface as 500,
-		// not masquerade as a 401 for an otherwise-valid token.
+		// A real DB error (timeout, pool exhaustion, ...) or a refused admission surfaces as it is,
+		// not as a 401 for an otherwise-valid token.
 		return ctx, err
 	}
-	if token.RevokedAt != nil {
-		return ctx, ErrUnauthorized
-	}
-	if token.ExpiresAt != nil && token.ExpiresAt.Before(h.now()) {
-		return ctx, ErrUnauthorized
-	}
-	if !credentials.VerifySecret(parsed.Secret, token.SecretHash) {
-		return ctx, ErrUnauthorized
-	}
-
-	tok := events.ActorToken{ID: token.ID, Name: token.Name}
-	actor := events.APITokenActor(tok)
-	m := token.Edges.Membership
-	if m != nil {
-		// An Agent connection and a Personal token act as their User, with themselves as the credential
-		// (ADR 0061, ADR 0132). Each is admitted as the User's own session is, and a token carries
-		// no Second factor step. The Workspace's API token is no User's and is not admitted.
-		if err := h.admit.AdmitMembership(ctx, m, h.now()); err != nil {
-			return ctx, err
-		}
-		actor = events.PersonalTokenActor(m.UserID, m.Edges.User.Name, tok)
-		if c := token.Edges.OauthClient; c != nil {
-			actor = events.AgentConnectionActor(m.UserID, m.Edges.User.Name, tok, events.AgentConnectionClient{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
-		}
-	}
-
+	token := got.Token
 	auth := &TokenAuth{
 		TokenID:         token.ID,
 		WorkspaceID:     token.WorkspaceID,
 		Scopes:          token.Scopes,
 		APIVersion:      token.APIVersion,
-		Membership:      m,
+		Membership:      token.Edges.Membership,
 		AgentConnection: token.OauthClientID != nil,
-		Scoped:          h.bus.Act(h.ent.Scoped(token.WorkspaceID), actor),
+		Scoped:          h.bus.Act(h.ent.Scoped(token.WorkspaceID), got.Actor),
 	}
 	if SendLocked(auth) {
 		// What an Agent connection without mcp:send writes starts nothing that sends (ADR 0132): the
