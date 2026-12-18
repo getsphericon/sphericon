@@ -70,7 +70,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	atBoundary := segmentEnrollments(t, actor, draft.ID)
 	require.Empty(t, atBoundary, "the inclusive lower bound still counts the purchase")
 
-	firstOutsideWindow := boundary.Add(time.Microsecond)
+	firstOutsideWindow := boundary.Add(time.Second) // The API reports observations to the second.
 	tick(firstOutsideWindow)
 	// A second execution and an unrelated change cannot replay an entry or revive the
 	// imported or stitched buyer's crossing.

@@ -40,10 +40,13 @@ func enrolledForTheExit(t *testing.T, e *realEnv) (int64, testhelper.Writer) {
 	t.Helper()
 	ctx := t.Context()
 	runID := int64(fixtures.AutomationRunFenceTagWithExitAliceID)
+	left := testhelper.PublishedAutomationOccurrence(ctx, t, e.env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: fixtures.ContactAliceID,
+		Event:     automations.Event{Action: "job_tag_exit_left", OccurredAt: time.Now()},
+	})
 	return runID, testhelper.Writer{Name: "exit", Run: func() error {
-		left := automations.Event{Action: "job_tag_exit_left", OccurredAt: time.Now()}
 		// test writes: the exit Event is one of the two writers the deadlock test races against the tag step: both lock the Contact before the Enrollment
-		return e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: left})
+		return e.enrollments().OnEvent(ctx, e.scoped, left)
 	}}
 }
 

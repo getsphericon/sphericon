@@ -34,8 +34,12 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 			on := func(action string, sendLocked bool) {
 				t.Helper()
 				ev := automations.Event{Action: action, OccurredAt: time.Now(), SendLocked: sendLocked}
-				// test writes: the Event with or without the send lock is the input under test: the exit it causes must carry the mark and enroll no one in an Automation triggered by it
-				require.NoError(t, steps.OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: ev}))
+				occurrence := testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.AcmeID, automations.OnEventInput{
+					ContactID: fixtures.ContactBobID, Event: ev,
+				})
+				// test writes: the exit must carry the send lock into the next Automation.
+				err := steps.OnEvent(ctx, acme, occurrence)
+				require.NoError(t, err)
 			}
 
 			// Bob's Enrollment in the probe is active in the fixtures.

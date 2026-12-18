@@ -95,7 +95,7 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheTelegramSkipForAContactWithNoB
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	telegramStepID := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, telegramStepID, *skipped.AutomationStepID)
-	sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
+	sent := env.QueuedMatching(t, systemevent.MessageSent, map[string]any{"channel": channels.Telegram})
 	assert.Empty(t, sent)
 }
 

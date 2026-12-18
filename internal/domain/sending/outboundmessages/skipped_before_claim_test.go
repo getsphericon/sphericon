@@ -57,26 +57,26 @@ type answer struct {
 func sendAgainAround(env *testhelper.TestEnv, m *outboundmessages.Module, s *ent.Scoped, req outboundmessages.Request, afterIt bool) <-chan answer {
 	second := make(chan answer, 1)
 	done := false
-	sendAgain := func(ctx context.Context) {
+	sendAgain := func(ctx context.Context, tx *ent.Client) {
 		done = true
+		// The decision and its outcome now share a transaction. Reading through the
+		// outer client here would wait for the very insert this hook is holding.
 		// test writes: the second Send is the writer raced against the first: the callers assert the answers
-		res, err := m.Send(ctx, s, req)
+		res, err := m.Send(ctx, tx.Scoped(s.WorkspaceID()), req)
 		second <- answer{res, err}
 	}
-	env.Unscoped.OutboundMessage.Use(func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, mu ent.Mutation) (ent.Value, error) {
-			if done || !mu.Op().Is(ent.OpCreate) {
-				return next.Mutate(ctx, mu)
-			}
-			if !afterIt {
-				sendAgain(ctx)
-			}
-			v, err := next.Mutate(ctx, mu)
-			if afterIt && err == nil {
-				sendAgain(ctx)
-			}
-			return v, err
-		})
+	onOutboundMutation(env, func(ctx context.Context, mu *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
+		if done || !mu.Op().Is(ent.OpCreate) {
+			return next.Mutate(ctx, mu)
+		}
+		if !afterIt {
+			sendAgain(ctx, mu.Client())
+		}
+		v, err := next.Mutate(ctx, mu)
+		if afterIt && err == nil {
+			sendAgain(ctx, mu.Client())
+		}
+		return v, err
 	})
 	return second
 }

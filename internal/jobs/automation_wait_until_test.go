@@ -152,10 +152,10 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	clock.Set(time.Date(2027, time.January, 16, 10, 0, 0, 0, newYork))
 
 	// test writes: the exit Event during the wait is the operation under test: it ends the Enrollment on the Wait until.
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.JlWaitUntilID, automations.OnEventInput{
 		ContactID: fixtures.ContactJlWaitUntilLiamID,
 		Event:     automations.Event{Action: "job_wait_until_left", OccurredAt: clock.Now()},
-	})
+	}))
 	require.NoError(t, err)
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)

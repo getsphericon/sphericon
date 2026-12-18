@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -53,16 +54,19 @@ func queuedNaming(t *testing.T, env *testhelper.TestEnv, destination string) []s
 	return append(named, reachBacks...)
 }
 
-// loggedDestinationsIn is loggedDestinations of another Workspace, as its Owner reads them.
-func loggedDestinationsIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ownerEmail, action string) []string {
+// loggedDestinationsIn reads the clicks of one Channel as the Workspace Owner.
+func loggedDestinationsIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ownerEmail string, channel siteapi.ChannelStateChannel) []string {
 	t.Helper()
 	lena := env.SiteActor(t, ownerEmail)
 	res, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), Action: siteapi.NewOptString(action),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), Action: siteapi.NewOptString(systemevent.MessageClicked),
 		IncludeMachine: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
-	return lo.Map(res.Items, func(e siteapi.SiteEventResource, _ int) string {
+	clicks := lo.Filter(res.Items, func(e siteapi.SiteEventResource, _ int) bool {
+		return e.Channel.Set && e.Channel.Value == channel
+	})
+	return lo.Map(clicks, func(e siteapi.SiteEventResource, _ int) string {
 		raw, named := e.Properties.Or(nil)["destination"]
 		if !named {
 			return ""
@@ -73,11 +77,11 @@ func loggedDestinationsIn(t *testing.T, env *testhelper.TestEnv, workspaceID int
 	})
 }
 
-// clickPhones is the phone of each of Lacuna's message.clicked Events: a column no surface shows, read
+// clickPhones is the phone of each SMS click: a column no surface shows, read
 // from the table as an Erasure test reads what it erased.
 func clickPhones(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*string {
 	t.Helper()
-	clicks, err := env.DB.Scoped(workspaceID).Event().Query().Where(event.Action(systemevent.MessageClicked)).All(t.Context())
+	clicks, err := env.DB.Scoped(workspaceID).Event().Query().Where(event.Action(systemevent.MessageClicked), events.OnChannel(channels.SMS)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(clicks, func(e *ent.Event, _ int) *string { return e.Phone })
 }
@@ -87,14 +91,14 @@ func clickPhones(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*st
 func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	number := fixtures.ContactLumenBeaPhone
-	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
+	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, siteapi.ChannelStateChannelSMS)
 	require.Equal(t, []string{number}, logged, "the click names the number")
 	phones := clickPhones(t, env, fixtures.LumenID)
 	require.Equal(t, []*string{&number}, phones, "the click's phone is the number")
 
 	eraseIn(t, env, fixtures.LumenID, fixtures.ContactLumenBeaID)
 
-	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
+	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, siteapi.ChannelStateChannelSMS)
 	assert.Equal(t, []string{""}, logged, "the click keeps no number")
 	phones = clickPhones(t, env, fixtures.LumenID)
 	assert.Equal(t, []*string{nil}, phones, "nor a phone")
@@ -104,12 +108,12 @@ func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 // click stays, a count with no user id.
 func TestAnErasureLeavesNoTelegramClickThatNamesTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
+	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, siteapi.ChannelStateChannelTelegram)
 	require.ElementsMatch(t, []string{tiaChat, benChat, fayChat}, logged, "each click names the user its message went to")
 
 	eraseIn(t, env, fixtures.LumenID, fixtures.ContactLumenTiaID)
 
-	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
+	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, siteapi.ChannelStateChannelTelegram)
 	assert.ElementsMatch(t, []string{"", benChat, fayChat}, logged, "Tia's click keeps no user id, the others' clicks keep theirs")
 }
 

@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -51,16 +50,6 @@ func (q *holdingQueue) InsertTx(ctx context.Context, tx *sql.Tx, args river.JobA
 	return q.JobQueue.InsertTx(ctx, tx, args, opts)
 }
 
-// stored publishes the Event, which writes its row before any consumer queues the Event's job.
-func stored(t *testing.T, e *realEnv, ev events.DomainEvent) {
-	t.Helper()
-	bus := e.bus(t)
-	err := bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), ev)
-	})
-	require.NoError(t, err)
-}
-
 // The goal Event is stored and handled while the trigger's Enrollment is written but not yet
 // committed: the Enrollment looked for the payment before it was stored, and the payment's
 // evaluation cannot see an uncommitted Enrollment. Both take the Contact's lock, so the payment's
@@ -87,13 +76,14 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 		enrolled <- e.enrollments().OnEvent(ctx, e.scoped, occurrence)
 	}()
 	testhelper.Receive(t, hold.reached, "the held write is reached")
-	stored(t, e, &events.CollectedEvent{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Action: "payment_succeeded", OccurredAt: paid,
+	goal := testhelper.PublishedAutomationOccurrence(ctx, t, e.env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: fixtures.ContactAliceID,
+		Event:     automations.Event{Action: "payment_succeeded", OccurredAt: paid},
 	})
 	ended, endDone := make(chan error, 1), make(chan struct{})
 	go func() {
 		// test writes: the payment_succeeded goal Event is raced against the uncommitted Enrollment: the test asserts it waits for the Contact's lock and then ends the Enrollment
-		ended <- e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: paid}})
+		ended <- e.enrollments().OnEvent(ctx, e.scoped, goal)
 		close(endDone)
 	}()
 	require.Eventually(t, func() bool {
