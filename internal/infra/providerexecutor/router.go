@@ -349,7 +349,7 @@ func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequ
 		out, err := execute(ctx, &r.admission, request.GetProviderId(), account, executor.SendSMS, request)
 		if errors.Is(err, errSaturated) {
 			return &integrationv1.SendSMSResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: saturationCode,
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED,
 				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
 			}, nil
 		}
@@ -357,13 +357,13 @@ func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequ
 	}
 	if status == Unavailable {
 		return &integrationv1.SendSMSResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: "executor_unavailable",
+			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
 			FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
 		}, nil
 	}
 	return &integrationv1.SendSMSResponse{
 		Outcome:     integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
-		Code:        "provider_unavailable",
+		Diagnostic:  integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
 		FailureKind: integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED,
 	}, nil
 }
@@ -375,7 +375,7 @@ func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmail
 		out, err := execute(ctx, &r.admission, request.GetProviderId(), request.GetCredentials(), executor.SendEmail, request)
 		if errors.Is(err, errSaturated) {
 			return &integrationv1.SendEmailResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: saturationCode,
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED,
 				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
 			}, nil
 		}
@@ -383,13 +383,13 @@ func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmail
 	}
 	if status == Unavailable {
 		return &integrationv1.SendEmailResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: "executor_unavailable",
+			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
 			FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
 		}, nil
 	}
 	return &integrationv1.SendEmailResponse{
 		Outcome:     integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
-		Code:        "provider_unavailable",
+		Diagnostic:  integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
 		FailureKind: integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED,
 	}, nil
 }
@@ -401,7 +401,7 @@ func (r *Router) Telegram(ctx context.Context, request *integrationv1.TelegramRe
 		if errors.Is(err, errSaturated) {
 			return &integrationv1.TelegramResponse{
 				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
-				Reason: saturationCode,
+				Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED,
 			}, nil
 		}
 		return out, err
@@ -409,12 +409,12 @@ func (r *Router) Telegram(ctx context.Context, request *integrationv1.TelegramRe
 	if status == Unavailable {
 		return &integrationv1.TelegramResponse{
 			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
-			Reason: "executor_unavailable",
+			Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
 		}, nil
 	}
 	return &integrationv1.TelegramResponse{
-		Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
-		Reason:  "provider_unavailable",
+		Outcome:    integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
+		Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
 	}, nil
 }
 

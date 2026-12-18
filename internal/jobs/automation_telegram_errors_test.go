@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -268,10 +269,10 @@ func TestATelegramForbiddenThatIsNeitherBlockNorDeactivationFailsTheMessage(t *t
 
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
-	require.ErrorContains(t, err, "provider_refused")
+	require.ErrorContains(t, err, string(messaging.TelegramRefused))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
-	assert.Contains(t, *msg.Failure, "provider_refused")
+	assert.Contains(t, *msg.Failure, string(messaging.TelegramRefused))
 	stays, err := env.Unscoped.Binding.Query().Where(binding.Destination("555011")).Only(ctx)
 	require.NoError(t, err, "the Binding stays")
 	assert.Equal(t, int64(fixtures.ContactJtTelegramBobID), lo.FromPtr(stays.ContactID))
@@ -309,10 +310,10 @@ func TestATelegramMessageFailsWhenEveryChatForbidsIt(t *testing.T) {
 
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
-	require.ErrorContains(t, err, "provider_refused")
+	require.ErrorContains(t, err, string(messaging.TelegramRefused))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
-	assert.Contains(t, *msg.Failure, "provider_refused")
+	assert.Contains(t, *msg.Failure, string(messaging.TelegramRefused))
 	chats := chatsSentTo(env)
 	assert.ElementsMatch(t, []string{"555151", "555152"}, chats, "each chat was tried")
 }

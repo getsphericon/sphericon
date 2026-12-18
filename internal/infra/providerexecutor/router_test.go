@@ -60,7 +60,7 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	response, err = router.SendSMS(t.Context(), request)
 	require.NoError(t, err)
 	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
-	assert.Equal(t, "executor_unavailable", response.GetCode())
+	assert.Equal(t, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, response.GetDiagnostic())
 	assert.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, response.GetFailureKind())
 
 	remote.offline = false

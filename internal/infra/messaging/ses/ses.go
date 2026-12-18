@@ -145,26 +145,27 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	case v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED, v1.SendOutcome_SEND_OUTCOME_UNSPECIFIED:
 		return messaging.Receipt{}, messaging.ErrAmbiguous
 	case v1.SendOutcome_SEND_OUTCOME_REFUSED:
-		return messaging.Receipt{}, refusal(out.GetCode())
+		return messaging.Receipt{}, refusal(out.GetDiagnostic())
 	}
 	return messaging.Receipt{}, messaging.ErrAmbiguous
 }
 
-func refusal(code string) error {
-	switch code {
-	case "provider_unavailable", "unsupported_provider":
+func refusal(diagnostic v1.Diagnostic) error {
+	switch diagnostic {
+	case v1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE, v1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER:
 		return messaging.ErrNoProvider
-	case "sender_refused":
+	case v1.Diagnostic_DIAGNOSTIC_SENDER_REFUSED:
 		return messaging.ErrRefused
-	case "message_rejected", "message_too_large":
+	case v1.Diagnostic_DIAGNOSTIC_MESSAGE_REJECTED, v1.Diagnostic_DIAGNOSTIC_MESSAGE_TOO_LARGE:
 		return messaging.ErrMessageRefused
-	case "invalid_settings", "invalid_request", "invalid_certificate", "sender_configuration":
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS, v1.Diagnostic_DIAGNOSTIC_INVALID_REQUEST,
+		v1.Diagnostic_DIAGNOSTIC_INVALID_CERTIFICATE, v1.Diagnostic_DIAGNOSTIC_SENDER_CONFIGURATION:
 		return messaging.ErrSenderConfiguration
-	case "quota_exceeded":
+	case v1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED:
 		return messaging.ErrQuotaExceeded
-	case "executor_saturated":
+	case v1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED:
 		return messaging.ErrExecutorBusy
-	case "throttled", "executor_unavailable":
+	case v1.Diagnostic_DIAGNOSTIC_THROTTLED, v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE:
 		return messaging.ErrBusy
 	default:
 		return errors.New("ses: provider request failed")

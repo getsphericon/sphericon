@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 )
 
@@ -74,16 +73,36 @@ type TelegramWebhook struct {
 // ErrTelegramUnauthorized is Telegram's 401: the token is wrong or revoked.
 var ErrTelegramUnauthorized = errors.New("telegram: the bot token is not accepted")
 
-// TelegramError is a refusal of the Bot API: its error code, its description in Telegram's own
-// words and, on a 429, how long to wait before the next call.
+// TelegramRefusal is what the Bot API or the executor in front of it refused, in words safe to show.
+type TelegramRefusal string
+
+const (
+	// TelegramRefused is a refusal with no closer name.
+	TelegramRefused             TelegramRefusal = "provider_refused"
+	TelegramBotBlocked          TelegramRefusal = "bot was blocked by the user"
+	TelegramChatNotFound        TelegramRefusal = "chat not found"
+	TelegramUserDeactivated     TelegramRefusal = "user is deactivated"
+	TelegramBadWebhook          TelegramRefusal = "bad webhook"
+	TelegramCannotParseEntities TelegramRefusal = "can't parse entities"
+	TelegramInvalidChat         TelegramRefusal = "invalid chat"
+	TelegramInvalidToken        TelegramRefusal = "invalid token"
+	TelegramInvalidWebhook      TelegramRefusal = "invalid webhook"
+	TelegramInvalidRequest      TelegramRefusal = "invalid request"
+	TelegramNotConnected        TelegramRefusal = "not connected"
+	// TelegramUnavailable is no executor or provider to carry the call.
+	TelegramUnavailable TelegramRefusal = "unavailable"
+)
+
+// TelegramError is a refusal of the Bot API: its error code, what it refused and, on a 429, how long to
+// wait before the next call.
 type TelegramError struct {
-	Code        int
-	Description string
-	RetryAfter  time.Duration
+	Code       int
+	Refusal    TelegramRefusal
+	RetryAfter time.Duration
 }
 
 func (e *TelegramError) Error() string {
-	return fmt.Sprintf("telegram: %d %s", e.Code, e.Description)
+	return fmt.Sprintf("telegram: %d %s", e.Code, e.Refusal)
 }
 
 // Is makes a 401 match ErrTelegramUnauthorized.
@@ -94,5 +113,5 @@ func (e *TelegramError) Is(target error) bool {
 // Blocked reports whether the Bot API refused a send because the person blocked the bot: a 403
 // "Forbidden: bot was blocked by the user".
 func (e *TelegramError) Blocked() bool {
-	return e.Code == 403 && strings.Contains(strings.ToLower(e.Description), "bot was blocked by the user")
+	return e.Code == 403 && e.Refusal == TelegramBotBlocked
 }

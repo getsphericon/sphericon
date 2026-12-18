@@ -2,7 +2,6 @@ package messaging
 
 import (
 	"context"
-	"strconv"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -59,16 +58,12 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 		case integrationv1.FailureKind_FAILURE_KIND_CONTENT:
 			reason = SMSRefusalContent
 		case integrationv1.FailureKind_FAILURE_KIND_THROTTLED:
-			if reply.GetCode() == "executor_saturated" {
+			if reply.GetDiagnostic() == integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED {
 				return SMSSent{}, ErrExecutorBusy
 			}
 			reason = SMSRefusalRate
 		}
-		code, err := strconv.Atoi(reply.GetCode())
-		if err != nil {
-			code = 0
-		}
-		return SMSSent{}, &SMSError{Code: code, Refusal: reason, Message: detail}
+		return SMSSent{}, &SMSError{Code: int(reply.GetErrorCode()), Refusal: reason, Message: detail}
 	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
 		// Neither verdict provides a confirmed provider message ID.
 	}

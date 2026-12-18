@@ -10,14 +10,13 @@ import (
 )
 
 const (
-	// Saturation is a local refusal before handoff. A provider throttle
-	// carries its own, longer backoff.
-	saturationCode      = "executor_saturated"
 	operationTimeout    = 15 * time.Second
 	maxCallsPerProvider = 16
 	maxCallsPerAccount  = 2
 )
 
+// errSaturated is a local refusal before handoff, answered with DIAGNOSTIC_EXECUTOR_SATURATED. A provider
+// throttle carries its own, longer backoff.
 var errSaturated = errors.New("provider executor is busy")
 
 type accountKey struct {

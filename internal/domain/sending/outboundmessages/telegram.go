@@ -7,7 +7,6 @@ import (
 	"maps"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/samber/lo"
@@ -243,21 +242,20 @@ func (telegramAdapter) classify(err error) error {
 	if !ok {
 		return err
 	}
-	desc := strings.ToLower(te.Description)
 	switch {
 	case te.Code == http.StatusUnauthorized:
 		return holdError{reason: holdreason.ProviderRefused}
 	case te.Code == http.StatusTooManyRequests:
 		return deferError{wait: max(te.RetryAfter, DeferralBackoff), err: err}
-	case te.Code == http.StatusForbidden && strings.Contains(desc, "user is deactivated"),
-		te.Code == http.StatusBadRequest && strings.Contains(desc, "chat not found"):
+	case te.Code == http.StatusForbidden && te.Refusal == messaging.TelegramUserDeactivated,
+		te.Code == http.StatusBadRequest && te.Refusal == messaging.TelegramChatNotFound:
 		return unreachableError{err}
 	case te.Blocked():
 		return optedOutError{err}
 	case te.Code == http.StatusForbidden:
-		return chatRefusedError{te.Description}
+		return chatRefusedError{string(te.Refusal)}
 	case te.Code == http.StatusBadRequest:
-		return contentError{errors.New(te.Description)}
+		return contentError{errors.New(string(te.Refusal))}
 	default:
 		return err
 	}

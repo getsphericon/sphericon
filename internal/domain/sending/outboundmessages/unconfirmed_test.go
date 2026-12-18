@@ -246,7 +246,7 @@ func TestAMessageNoTargetAcceptedAndOneUnansweredIsUnconfirmed(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := &scriptedBot{answers: map[string]error{
 		tiaChat:      ambiguous(),
-		tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Description: "Forbidden: bot can't initiate conversation with a user"},
+		tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Refusal: messaging.TelegramRefused},
 	}}
 
 	res, err := toTiaThrough(t, env, bot, "tx:several:unconfirmed")
@@ -264,7 +264,7 @@ func TestAFailureRecordingATargetAfterAnUnansweredOneKeepsTheHandOverMark(t *tes
 	bot := &scriptedBot{
 		answers: map[string]error{
 			tiaChat:      ambiguous(),
-			tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Description: "Forbidden: bot was blocked by the user"},
+			tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Refusal: messaging.TelegramBotBlocked},
 		},
 		// A database refusing to free the place is what makes the opt-out's record fail.
 		before: map[string]func(){tiaOtherChat: func() { env.RefuseFreeingFrequencyPlaces(t) }},

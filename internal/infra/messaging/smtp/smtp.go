@@ -150,39 +150,39 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return messaging.Receipt{MessageID: wire.MessageID}, nil
 	case v1.SendOutcome_SEND_OUTCOME_REFUSED:
-		return messaging.Receipt{}, refusal(response.GetCode())
+		return messaging.Receipt{}, refusal(response.GetDiagnostic())
 	default:
 		return messaging.Receipt{}, messaging.ErrAmbiguous
 	}
 }
 
-func refusal(code string) error {
-	switch code {
-	case "provider_unavailable", "unsupported_provider":
+func refusal(diagnostic v1.Diagnostic) error {
+	switch diagnostic {
+	case v1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE, v1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER:
 		return messaging.ErrNoProvider
-	case "non_public_address":
+	case v1.Diagnostic_DIAGNOSTIC_NON_PUBLIC_ADDRESS:
 		return fmt.Errorf("smtp: refusing to connect to non-public address: %w", messaging.ErrSenderConfiguration)
-	case "tls_required":
+	case v1.Diagnostic_DIAGNOSTIC_TLS_REQUIRED:
 		return fmt.Errorf("smtp: the relay does not offer TLS (STARTTLS): %w", messaging.ErrSenderConfiguration)
-	case "invalid_certificate":
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_CERTIFICATE:
 		return fmt.Errorf("smtp: invalid relay certificate: %w", messaging.ErrSenderConfiguration)
-	case "authentication_unavailable":
+	case v1.Diagnostic_DIAGNOSTIC_AUTHENTICATION_UNAVAILABLE:
 		return fmt.Errorf("smtp: server does not support SMTP AUTH: %w", messaging.ErrSenderConfiguration)
-	case "invalid_settings":
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS:
 		return fmt.Errorf("smtp: client configuration: %w", messaging.ErrSenderConfiguration)
-	case "sender_configuration":
+	case v1.Diagnostic_DIAGNOSTIC_SENDER_CONFIGURATION:
 		return messaging.ErrSenderConfiguration
-	case "recipient_rejected":
+	case v1.Diagnostic_DIAGNOSTIC_RECIPIENT_REJECTED:
 		return messaging.ErrRecipientRejected
-	case "message_too_large":
+	case v1.Diagnostic_DIAGNOSTIC_MESSAGE_TOO_LARGE:
 		return fmt.Errorf("smtp: message exceeds size limit: %w", messaging.ErrMessageRefused)
-	case "invalid_request":
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_REQUEST:
 		return messaging.ErrMessageRefused
-	case "quota_exceeded":
+	case v1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED:
 		return messaging.ErrQuotaExceeded
-	case "executor_saturated":
+	case v1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED:
 		return messaging.ErrExecutorBusy
-	case "throttled", "executor_unavailable":
+	case v1.Diagnostic_DIAGNOSTIC_THROTTLED, v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE:
 		return messaging.ErrBusy
 	default:
 		return errors.New("smtp: relay transaction failed")

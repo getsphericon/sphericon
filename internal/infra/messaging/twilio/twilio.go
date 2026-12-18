@@ -38,11 +38,16 @@ type Config struct {
 
 // FromKind is what from names, ok false when it names nothing Twilio sends from.
 func FromKind(from string) (messaging.SMSFromKind, bool) {
-	kind := shared.SenderKind(from)
-	if kind == "service" {
+	switch shared.SenderKind(from) {
+	case shared.SenderNumber:
+		return messaging.SMSFromNumber, true
+	case shared.SenderAlphanumeric:
+		return messaging.SMSFromAlphanumeric, true
+	case shared.SenderService:
 		return messaging.SMSFromMessagingService, true
+	default:
+		return "", false
 	}
-	return messaging.SMSFromKind(kind), kind != ""
 }
 
 // Descriptor registers the Twilio provider with the messaging catalog; apiURL is the REST API base
@@ -83,7 +88,7 @@ func (c Config) Credentials() map[string]string {
 }
 
 func (c Config) Settings() map[string]string {
-	return map[string]string{"from": c.From, "senderKind": shared.SenderKind(c.From)}
+	return map[string]string{"from": c.From, "senderKind": string(shared.SenderKind(c.From))}
 }
 
 func (c Config) Sender(executor providerexec.Executor) messaging.ExecutorSMSSender {

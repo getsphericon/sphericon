@@ -409,7 +409,7 @@ func telegramRefusal(err error, id i18n.ID) error {
 		return refuse(fieldToken, i18n.ErrorsIntegrationTelegramTokenRefused, nil)
 	}
 	if tg, ok := errors.AsType[*messaging.TelegramError](err); ok {
-		return refuse(fieldname.Config, id, map[string]any{detailKey: tg.Description})
+		return refuse(fieldname.Config, id, map[string]any{detailKey: string(tg.Refusal)})
 	}
 	return refuse(fieldname.Config, i18n.ErrorsIntegrationTelegramUnreachable, map[string]any{detailKey: err.Error()})
 }

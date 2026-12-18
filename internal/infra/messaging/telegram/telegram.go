@@ -101,15 +101,46 @@ func (b *Bot) execute(ctx context.Context, req *v1.TelegramRequest) (*v1.Telegra
 	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return out, nil
 	case v1.SendOutcome_SEND_OUTCOME_REFUSED:
-		if out.GetReason() == "executor_saturated" {
+		if out.GetDiagnostic() == v1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED {
 			return nil, messaging.ErrExecutorBusy
 		}
 		return nil, &messaging.TelegramError{
-			Code: int(out.GetErrorCode()), Description: out.GetReason(),
+			Code: int(out.GetErrorCode()), Refusal: refusal(out.GetDiagnostic()),
 			RetryAfter: time.Duration(out.GetRetryAfterSeconds()) * time.Second,
 		}
 	default:
 		return nil, errUnconfirmed
+	}
+}
+
+// refusal names an executor's diagnostic of a refused Telegram call.
+func refusal(diagnostic v1.Diagnostic) messaging.TelegramRefusal {
+	switch diagnostic {
+	case v1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED:
+		return messaging.TelegramBotBlocked
+	case v1.Diagnostic_DIAGNOSTIC_CHAT_NOT_FOUND:
+		return messaging.TelegramChatNotFound
+	case v1.Diagnostic_DIAGNOSTIC_USER_DEACTIVATED:
+		return messaging.TelegramUserDeactivated
+	case v1.Diagnostic_DIAGNOSTIC_BAD_WEBHOOK:
+		return messaging.TelegramBadWebhook
+	case v1.Diagnostic_DIAGNOSTIC_CANNOT_PARSE_ENTITIES:
+		return messaging.TelegramCannotParseEntities
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_CHAT:
+		return messaging.TelegramInvalidChat
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_TOKEN:
+		return messaging.TelegramInvalidToken
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_WEBHOOK:
+		return messaging.TelegramInvalidWebhook
+	case v1.Diagnostic_DIAGNOSTIC_INVALID_REQUEST, v1.Diagnostic_DIAGNOSTIC_INVALID_UTF8:
+		return messaging.TelegramInvalidRequest
+	case v1.Diagnostic_DIAGNOSTIC_NOT_CONNECTED:
+		return messaging.TelegramNotConnected
+	case v1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER, v1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
+		v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE:
+		return messaging.TelegramUnavailable
+	default:
+		return messaging.TelegramRefused
 	}
 }
 
@@ -144,7 +175,7 @@ func (b *Bot) SendMessage(ctx context.Context, msg messaging.TelegramMessage) (m
 	out, err := b.execute(ctx, &v1.TelegramRequest{Operation: &v1.TelegramRequest_Send{Send: request}})
 	if err != nil {
 		if refused, ok := errors.AsType[*messaging.TelegramError](err); ok {
-			if refused.Description == "not_connected" {
+			if refused.Refusal == messaging.TelegramNotConnected {
 				return messaging.TelegramSent{}, errors.New("telegram: provider connection failed")
 			}
 			return messaging.TelegramSent{}, err
