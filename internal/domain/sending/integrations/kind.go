@@ -211,6 +211,10 @@ func sesKind(endpoint string) ConfigKind {
 	return KindSES
 }
 
+// Compatible reports whether the SES config is of an SES-compatible service rather than Amazon SES:
+// it names its own endpoint (ADR 0067).
+func (c RedactedSES) Compatible() bool { return sesKind(c.Endpoint) == KindSESCompatible }
+
 // twilioKind is the kind of a Twilio config with this API key SID: one with a key sends with it,
 // one without sends with the Auth Token.
 func twilioKind(apiKeySID string) ConfigKind {
