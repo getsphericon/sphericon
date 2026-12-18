@@ -839,6 +839,18 @@ func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) ext
 	}
 	return externalapiAutomationStepInputSumType
 }
+func (c *InputsImpl) PreviewWaitOutcome(source external.PreviewWaitOutcome) automations.WaitOutcome {
+	var automationsWaitOutcome automations.WaitOutcome
+	switch source {
+	case external.PreviewWaitOutcomeArrived:
+		automationsWaitOutcome = automations.WaitArrived
+	case external.PreviewWaitOutcomeTimedOut:
+		automationsWaitOutcome = automations.WaitTimedOut
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return automationsWaitOutcome
+}
 func (c *InputsImpl) RemoveTagStepIn(source external.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag
 	automationstepRemoveTag.Tag = source.Tag

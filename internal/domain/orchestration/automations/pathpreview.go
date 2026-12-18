@@ -24,11 +24,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 )
 
+// WaitOutcome is what the author assumes of a Wait for event in a preview: that the awaited event
+// arrives, or that the wait times out.
+type WaitOutcome string
+
+const (
+	WaitArrived  WaitOutcome = "arrived"
+	WaitTimedOut WaitOutcome = "timed_out"
+)
+
 // PathPreviewInput selects the version and supplies the assumptions only the author can make.
 type PathPreviewInput struct {
 	ContactID       int64
 	Draft           bool
-	WaitOutcomes    map[string]string
+	WaitOutcomes    map[string]WaitOutcome
 	HTTPSamples     map[string]map[string]any
 	EventProperties map[string]any
 }
@@ -262,7 +271,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 
 func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationstep.WaitForEvent, out *PathPreviewStep) {
 	out.PathID = &wait.TimedOut.ID
-	if walk.input.WaitOutcomes[stepID.String()] != "arrived" {
+	if walk.input.WaitOutcomes[stepID.String()] != WaitArrived {
 		if out.DueAt != nil {
 			walk.at = *out.DueAt
 		}

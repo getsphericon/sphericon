@@ -153,6 +153,9 @@ import (
 // goverter:extend timeIn
 // goverter:extend branchConditionIn
 type Inputs interface {
+	// goverter:enum:transform value
+	PreviewWaitOutcome(source siteapi.PreviewWaitOutcome) automations.WaitOutcome
+
 	// goverter:ignore Platform InputID
 	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
 
@@ -1645,11 +1648,11 @@ func PreferenceSourceInput(c Inputs, source siteapi.OptSendingSourceInput) (send
 }
 
 // PreviewAutomation translates the scoped Contact and the author's sample data.
-func PreviewAutomation(req *siteapi.PathPreviewInput) automations.PathPreviewInput {
+func PreviewAutomation(c Inputs, req *siteapi.PathPreviewInput) automations.PathPreviewInput {
 	return automations.PathPreviewInput{
 		ContactID:       EntityKey(req.ContactId),
 		Draft:           req.Version == siteapi.PathPreviewVersionDraft,
-		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v siteapi.PreviewWaitOutcome, _ string) string { return string(v) }),
+		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v siteapi.PreviewWaitOutcome, _ string) automations.WaitOutcome { return c.PreviewWaitOutcome(v) }),
 		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v siteapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}

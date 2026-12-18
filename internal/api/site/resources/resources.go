@@ -1358,6 +1358,19 @@ type Converter interface {
 	PreferenceTopicToResource(source unsubscriberecording.PreferenceTopic) siteapi.SitePreferenceTopic
 	// goverter:map GrantReason | preferenceReason
 	PreferenceTrackingToResource(source unsubscriberecording.PreferenceTracking) siteapi.SitePreferenceTracking
+	// goverter:enum:transform value
+	PreferenceSourceStateToResource(source unsubscriberecording.SourceState) siteapi.SitePreferenceSourceState
+	// goverter:enum:transform value
+	PreferenceChannelStopToResource(source unsubscriberecording.ChannelStop) siteapi.SitePreferenceChannelStop
+	// goverter:enum:transform value
+	PreferenceWideningToResource(source unsubscriberecording.Widening) siteapi.SitePreferenceWidening
+	// goverter:enum:transform value
+	PreferenceWideningReasonToResource(source unsubscriberecording.WideningReason) siteapi.SitePreferenceWideningReason
+	// A tracking grant is the page's Widening, which is never a Confirmation request: that one is offered
+	// only on the everything source of an email page.
+	// goverter:enum:transform value
+	// goverter:enum:map WideningConfirmationRequest @panic
+	PreferenceTrackingGrantToResource(source unsubscriberecording.Widening) siteapi.SitePreferenceTrackingGrant
 	MaskedDestinationToResource(source unsubscriberecording.MaskedDestination) siteapi.SiteMaskedDestination
 
 	// goverter:map . Actor
@@ -3443,22 +3456,16 @@ func preferenceTracking(c Converter, v *unsubscriberecording.PreferenceTracking)
 	return siteapi.NewOptSitePreferenceTracking(c.PreferenceTrackingToResource(*v))
 }
 
-func preferenceStop(v *string) siteapi.OptSitePreferenceChannelStop {
-	return convert.OptVia[siteapi.OptSitePreferenceChannelStop](v, func(s string) siteapi.SitePreferenceChannelStop {
-		return siteapi.SitePreferenceChannelStop(s)
-	})
+func preferenceStop(c Converter, v *unsubscriberecording.ChannelStop) siteapi.OptSitePreferenceChannelStop {
+	return convert.OptVia[siteapi.OptSitePreferenceChannelStop](v, c.PreferenceChannelStopToResource)
 }
 
-func preferenceWidening(v *string) siteapi.OptSitePreferenceWidening {
-	return convert.OptVia[siteapi.OptSitePreferenceWidening](v, func(s string) siteapi.SitePreferenceWidening {
-		return siteapi.SitePreferenceWidening(s)
-	})
+func preferenceWidening(c Converter, v *unsubscriberecording.Widening) siteapi.OptSitePreferenceWidening {
+	return convert.OptVia[siteapi.OptSitePreferenceWidening](v, c.PreferenceWideningToResource)
 }
 
-func preferenceReason(v *string) siteapi.OptSitePreferenceWideningReason {
-	return convert.OptVia[siteapi.OptSitePreferenceWideningReason](v, func(s string) siteapi.SitePreferenceWideningReason {
-		return siteapi.SitePreferenceWideningReason(s)
-	})
+func preferenceReason(c Converter, v *unsubscriberecording.WideningReason) siteapi.OptSitePreferenceWideningReason {
+	return convert.OptVia[siteapi.OptSitePreferenceWideningReason](v, c.PreferenceWideningReasonToResource)
 }
 
 func optPreferenceName(v *string) siteapi.OptString {

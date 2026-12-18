@@ -40,8 +40,8 @@ type MaskedDestination struct {
 type PreferenceSource struct {
 	Source     sendingsource.Source
 	PublicName *string
-	State      string
-	Widening   *string
+	State      SourceState
+	Widening   *Widening
 	// Covered marks an Automation under a Topic that stands opted out (ADR 0276): the Topic already
 	// stops it, so it offers no return of its own.
 	Covered bool
@@ -65,16 +65,46 @@ type PreferenceView struct {
 	FirstAction    *sendingsource.Source
 	Sources        []PreferenceSource
 	Topics         []PreferenceTopic
-	ChannelStop    *string
+	ChannelStop    *ChannelStop
 	HasContact     bool
-	Widening       string
-	WideningReason *string
+	Widening       Widening
+	WideningReason *WideningReason
 	Tracking       *PreferenceTracking
 }
 
+// SourceState is whether the Destination receives from a source or stands opted out of it.
+type SourceState string
+
 const (
-	receiving = "receiving"
-	optedOut  = "opted_out"
+	Receiving SourceState = "receiving"
+	OptedOut  SourceState = "opted_out"
+)
+
+// Widening is how the page returns an opt-out of everything: on the spot, through a fresh link sent to
+// the Destination (a Confirmation request, on the everything source of an email page), or not at all.
+type Widening string
+
+const (
+	WideningDirect              Widening = "direct"
+	WideningFreshLink           Widening = "fresh_link"
+	WideningConfirmationRequest Widening = "confirmation_request"
+	WideningUnavailable         Widening = "unavailable"
+)
+
+// WideningReason is why a fresh link cannot be sent.
+type WideningReason string
+
+const (
+	WideningCannotDeliver WideningReason = "cannot_deliver"
+	WideningNoSender      WideningReason = "no_sender"
+)
+
+// ChannelStop is how a person ends a Channel-wide opt-out outside the page.
+type ChannelStop string
+
+const (
+	StopStartKeyword ChannelStop = "start_keyword"
+	StopBotStart     ChannelStop = "bot_start"
 )
 
 // ReadPreferences uses a verified link and its Workspace's scope. An inert link has no recipient data.
@@ -90,7 +120,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	if err != nil {
 		return PreferenceView{}, fmt.Errorf("read the preference page's brand: %w", err)
 	}
-	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Widening: wideningUnavailable, Sources: []PreferenceSource{}, Topics: []PreferenceTopic{}}
+	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Widening: WideningUnavailable, Sources: []PreferenceSource{}, Topics: []PreferenceTopic{}}
 	if link.Inert {
 		return page, nil
 	}
@@ -112,10 +142,10 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	page.Destination = &MaskedDestination{Label: label}
 	page.HasContact = held
 	if held && supportsSourceReturn(target.Channel) && proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
-		page.Widening = "direct"
+		page.Widening = WideningDirect
 	}
 	if consent.Suppression != nil {
-		page.WideningReason = new("cannot_deliver")
+		page.WideningReason = new(WideningCannotDeliver)
 	}
 	listed, err := u.sources(ctx, s, target, consent.OptOuts)
 	if err != nil {
@@ -126,11 +156,11 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 		if choice.Source == firstSource(target) {
 			page.FirstAction = new(choice.Source)
 		}
-		if choice.Source == sendingsource.Everything() && choice.State == optedOut {
+		if choice.Source == sendingsource.Everything() && choice.State == OptedOut {
 			page.ChannelStop = channelStop(target.Channel)
 		}
 	}
-	if held && page.Widening != "direct" {
+	if held && page.Widening != WideningDirect {
 		page.Widening, page.WideningReason, err = u.freshLinkOption(ctx, s, target, link)
 		if err != nil {
 			return PreferenceView{}, err
@@ -140,10 +170,10 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	case channels.Email:
 		for i := range page.Sources {
 			choice := &page.Sources[i]
-			if choice.Source == sendingsource.Everything() && choice.State == optedOut {
+			if choice.Source == sendingsource.Everything() && choice.State == OptedOut {
 				widening := page.Widening
-				if widening == "fresh_link" {
-					widening = "confirmation_request"
+				if widening == WideningFreshLink {
+					widening = WideningConfirmationRequest
 				}
 				choice.Widening = &widening
 			}
@@ -202,12 +232,12 @@ func firstSource(target linktarget.Unsubscribe) sendingsource.Source {
 	return sendingsource.Source{}
 }
 
-func channelStop(channel channels.Channel) *string {
+func channelStop(channel channels.Channel) *ChannelStop {
 	switch channel {
 	case channels.SMS:
-		return new("start_keyword")
+		return new(StopStartKeyword)
 	case channels.Telegram:
-		return new("bot_start")
+		return new(StopBotStart)
 	case channels.Email:
 		return nil
 	}
@@ -227,16 +257,16 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 	if err != nil {
 		return nil, err
 	}
-	states := map[sendingsource.Source]string{
-		sendingsource.Broadcasts(): receiving, sendingsource.Everything(): receiving,
+	states := map[sendingsource.Source]SourceState{
+		sendingsource.Broadcasts(): Receiving, sendingsource.Everything(): Receiving,
 	}
 	for _, source := range append(sent, target.Source) {
 		if !source.IsZero() {
-			states[source] = receiving
+			states[source] = Receiving
 		}
 	}
 	for _, id := range senders {
-		states[sendingsource.Automation(id)] = receiving
+		states[sendingsource.Automation(id)] = Receiving
 	}
 	var kept []*ent.Topic
 	switch target.Channel {
@@ -252,14 +282,14 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 	case channels.SMS:
 	}
 	for _, topic := range kept {
-		states[sendingsource.Topic(topic.ID)] = receiving
+		states[sendingsource.Topic(topic.ID)] = Receiving
 	}
 	for _, row := range optOuts {
 		source, err := unsubscribes.SourceOf(row)
 		if err != nil {
 			return nil, err
 		}
-		states[source] = optedOut
+		states[source] = OptedOut
 	}
 	var ids []int64
 	for source := range states {
@@ -290,7 +320,7 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 		if listing.TopicID != nil {
 			// A Topic the person left covers its Automations, listed or archived: a return of their own
 			// would bring nothing back.
-			choice.Covered = states[sendingsource.Topic(*listing.TopicID)] == optedOut
+			choice.Covered = states[sendingsource.Topic(*listing.TopicID)] == OptedOut
 			if listed[*listing.TopicID] {
 				choice.Topic = listing.TopicID
 			}

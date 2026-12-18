@@ -1469,6 +1469,18 @@ func (c *InputsImpl) PostalAddress(source site.PostalAddressInput) postaladdress
 	postaladdressAddress.PostalCode = stringIn(source.PostalCode)
 	return postaladdressAddress
 }
+func (c *InputsImpl) PreviewWaitOutcome(source site.PreviewWaitOutcome) automations.WaitOutcome {
+	var automationsWaitOutcome automations.WaitOutcome
+	switch source {
+	case site.PreviewWaitOutcomeArrived:
+		automationsWaitOutcome = automations.WaitArrived
+	case site.PreviewWaitOutcomeTimedOut:
+		automationsWaitOutcome = automations.WaitTimedOut
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return automationsWaitOutcome
+}
 func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag
 	automationstepRemoveTag.Tag = source.Tag

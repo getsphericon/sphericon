@@ -138,6 +138,9 @@ import (
 // goverter:extend timeIn
 // goverter:extend enrollmentProgressStateIn
 type Inputs interface {
+	// goverter:enum:transform value
+	PreviewWaitOutcome(source externalapi.PreviewWaitOutcome) automations.WaitOutcome
+
 	CustomerImportMode(source externalapi.CustomerImportMode) connection.CustomerImportMode
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
@@ -1318,11 +1321,11 @@ func reportVersionIn(o externalapi.OptInt32) *int {
 func theAPIVouches(externalapi.UpsertContactInput) bool { return true }
 
 // PreviewAutomation translates the scoped Contact and the author's sample data.
-func PreviewAutomation(req *externalapi.PathPreviewInput) automations.PathPreviewInput {
+func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.PathPreviewInput {
 	return automations.PathPreviewInput{
 		ContactID:       EntityKey(req.ContactId),
 		Draft:           req.Version == externalapi.PathPreviewVersionDraft,
-		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v externalapi.PreviewWaitOutcome, _ string) string { return string(v) }),
+		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v externalapi.PreviewWaitOutcome, _ string) automations.WaitOutcome { return c.PreviewWaitOutcome(v) }),
 		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v externalapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}

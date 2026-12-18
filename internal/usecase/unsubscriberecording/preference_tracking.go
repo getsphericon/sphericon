@@ -15,19 +15,19 @@ import (
 type PreferenceTracking struct {
 	State       engagementtracking.Reading
 	Effective   engagementtracking.Decision
-	Grant       string
-	GrantReason *string
+	Grant       Widening
+	GrantReason *WideningReason
 }
 
-func (u *UseCase) preferenceTracking(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof, held bool, widening string, reason *string) (*PreferenceTracking, error) {
+func (u *UseCase) preferenceTracking(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof, held bool, widening Widening, reason *WideningReason) (*PreferenceTracking, error) {
 	consent, err := u.tracking.Of(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err
 	}
-	result := &PreferenceTracking{State: consent.State, Effective: consent.Effective, Grant: wideningUnavailable}
+	result := &PreferenceTracking{State: consent.State, Effective: consent.Effective, Grant: WideningUnavailable}
 	if held {
 		if proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
-			result.Grant = "direct"
+			result.Grant = WideningDirect
 		} else {
 			result.Grant, result.GrantReason = widening, reason
 		}

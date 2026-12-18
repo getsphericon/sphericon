@@ -61,10 +61,8 @@ func (u *UseCase) preferenceBot(ctx context.Context, s *ent.Scoped, target linkt
 	return row.IntegrationID, nil
 }
 
-const wideningUnavailable = "unavailable"
-
 // freshLinkOption is the proceed state for an older link whose Destination still has a Contact.
-func (u *UseCase) freshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (widening string, reason *string, err error) {
+func (u *UseCase) freshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (widening Widening, reason *WideningReason, err error) {
 	fresh, err := u.freshLinkTarget(ctx, s, target, link)
 	if err != nil {
 		return "", nil, err
@@ -75,13 +73,13 @@ func (u *UseCase) freshLinkOption(ctx context.Context, s *ent.Scoped, target lin
 	}
 	switch availability {
 	case preferencerequests.Available:
-		return "fresh_link", nil, nil
+		return WideningFreshLink, nil, nil
 	case preferencerequests.CannotDeliver:
-		return wideningUnavailable, new("cannot_deliver"), nil
+		return WideningUnavailable, new(WideningCannotDeliver), nil
 	case preferencerequests.NoSender:
-		return wideningUnavailable, new("no_sender"), nil
+		return WideningUnavailable, new(WideningNoSender), nil
 	case preferencerequests.Unavailable:
-		return wideningUnavailable, nil, nil
+		return WideningUnavailable, nil, nil
 	}
-	return wideningUnavailable, nil, nil
+	return WideningUnavailable, nil, nil
 }
