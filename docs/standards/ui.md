@@ -453,7 +453,9 @@ colored text with a dashed-underline trigger; we keep Mantine's `Badge`, which t
 everywhere, and mark the badge that has details with an info icon.
 
 A resource with a draft (ADR 0065) is Draft until it is first published, then Active or Inactive,
-and an Active Automation whose send would be held is Can't send, with the reason in its details;
+and an Active Automation whose send would be held is Can't send, with the reason in its details
+(`automations.holdDetails`, one sentence each: the shared `holdReasons` copy is the Broadcast's, with
+the action to take, and runs past the popover's length limit above);
 unpublished changes above a live version are a detail of that status, not a second badge
 (`AutomationStateBadge`).
 

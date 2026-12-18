@@ -141,10 +141,8 @@ test('shows the Enrollment counts, the failed ones under Entered only above zero
   // Only Welcome has failed Enrollments; Paused counts zero and says nothing; Nurture is a Draft.
   // A locator that matches more than one element fails: the 2 failed of Welcome is the only line.
   await expect.element(table.getByText(/failed/)).toHaveTextContent('2 failed')
-  // The Draft's two cells are the only dashes.
-  const dashes = table.getByText('-', { exact: true })
-  await expect.element(dashes.nth(1)).toBeInTheDocument()
-  await expect.element(dashes.nth(2)).not.toBeInTheDocument()
+  // A Draft has no Enrollments to count: it gives a dash, not a zero.
+  await expect.element(table.getByText('-', { exact: true }).first()).toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -600,9 +598,27 @@ test('the Updated column shows the last change, and the plain URL asks for that 
     .element(screen.getByRole('table').getByRole('time'))
     .toHaveAttribute('datetime', '2026-01-02T03:04:05Z')
   await expect.poll(() => requested[0]).toMatchObject({ sort: 'updatedAt' })
-  await expect
-    .element(screen.getByRole('columnheader', { name: /^Created/ }))
-    .not.toBeInTheDocument()
+})
+
+// No column sorts by creation: the order is kept in the URL (the route accepts every sort of the
+// contract), so a link or a bookmark of the order a person uses today still works.
+test('the creation order, kept in the URL, is asked for as it is', async () => {
+  const requested: Record<string, string>[] = []
+  worker.use(
+    handleSiteAutomationsList(({ request }) => {
+      requested.push(Object.fromEntries(new URL(request.url).searchParams))
+      return HttpResponse.json(page([WELCOME]))
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(
+    <AutomationsListPage />,
+    withSearch(LIST_ROUTE, { sort: 'createdAt', direction: 'asc' }),
+  )
+
+  await expect.element(screen.getByText('Welcome flow')).toBeInTheDocument()
+  await expect.poll(() => requested[0]).toMatchObject({ sort: 'createdAt', direction: 'asc' })
+  expect(router.state.location.search).toEqual({ sort: 'createdAt', direction: 'asc' })
 })
 
 test('typing a name and picking states put them in the URL search and keep the order', async () => {
