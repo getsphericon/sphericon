@@ -1334,7 +1334,7 @@ var usecasePackage = do.Package(
 	// default.
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
 	// client; it removes every Workspace-owned table's rows itself, the Enterprise Edition's too
@@ -1359,7 +1359,7 @@ var usecasePackage = do.Package(
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
 			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil

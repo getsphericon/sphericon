@@ -1,13 +1,11 @@
 package outboundmessages
 
 import (
-	"context"
 	"slices"
 	"time"
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -18,7 +16,7 @@ import (
 // The withdrawal by the default (ADR 0120): a Workspace's Engagement tracking default turned to
 // dont_track withdraws the tracking of every message already sent to a Destination without a
 // granted, and deletes nothing: their Events, stamps and credits stay, the credits marked
-// (internal/usecase/trackingwithdrawal).
+// (internal/usecase/trackingwithdrawal, which runs outboundmessagesunchecked's batches).
 
 // UngrantedBatch is how many messages one transaction of the withdrawal by the default takes;
 // UngrantedBudget is how many batches one run of its job works, so a run fits the job's timeout
@@ -42,38 +40,12 @@ type WithdrawUngrantedArgs struct {
 
 func (WithdrawUngrantedArgs) Kind() string { return "tracking_withdrawal_ungranted" }
 
-// UngrantedPage is one batch of the withdrawal by the default: up to Limit messages created up to
-// Before, after the message id After.
-type UngrantedPage struct {
-	Before time.Time
-	After  int64
-	Limit  int
-}
-
-// WithdrawUngrantedIn is one batch of the withdrawal by the default (the use case
-// internal/usecase/trackingwithdrawal runs the batches), in the transaction ts is bound to
-// (WithdrawTracking): up to in.Limit messages after the message id in.After, created up to
-// in.Before, that are tracked (TrackedMessages) and with a Destination that has no granted on their
-// Channel, whatever their status: a message rendered tracked whose send has not ended is withdrawn
-// too, so its retry renders untracked. A message no render decided yet is left to its render, which
-// reads the default then. The consent is read as it stands now: a Destination granted before the
-// withdrawal reaches its messages keeps them tracked, and one granted after gets nothing back. It
-// returns the messages it withdrew, in id order; fewer than in.Limit means none is left.
-func (m *Module) WithdrawUngrantedIn(ctx context.Context, ts *ent.Scoped, in UngrantedPage) ([]*ent.OutboundMessage, error) {
-	return m.WithdrawTracking(ctx, ts, WithdrawalBatch{
-		Messages: outboundmessage.And(TrackedMessages(),
-			outboundmessage.CreatedAtLTE(in.Before), m.ungranted()),
-		After: in.After,
-		Limit: in.Limit,
-	})
-}
-
-// ungranted selects the messages with a Destination that has no granted on their Channel: the
+// Ungranted selects the messages with a Destination that has no granted on their Channel: the
 // effective consent under a dont_track default (engagementtracking.UntrackedWhere), whatever the
 // default is now. A Destination that refused has no granted either. A message rendered once for
 // several Destinations (a Telegram message to a Contact's chats) is selected when any of them has
 // none, as the recorder records its hits only while every one consents.
-func (m *Module) ungranted() predicate.OutboundMessage {
+func (m *Module) Ungranted() predicate.OutboundMessage {
 	chs := lo.Keys(m.channels)
 	slices.Sort(chs)
 	return outboundmessage.Or(lo.Map(chs, func(ch channels.Channel, _ int) predicate.OutboundMessage {

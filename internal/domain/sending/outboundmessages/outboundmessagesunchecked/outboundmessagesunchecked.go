@@ -1,13 +1,23 @@
-// Package outboundmessagesunchecked holds the Outbound message parts of a Contact's Erasure: its
-// short links and the anonymizing of its delivery records. It is a step of a Contact's Erasure (ADR
-// 0021), which harms a live Contact when it runs alone: the use case
-// internal/usecase/contacterasure runs each owner's step in its order, in the one transaction of
-// the Erasure. Only a use case may import this one (ADR 0110). The outboundmessages module does not import it.
+// Package outboundmessagesunchecked holds the Outbound message writes whose check is a use case's
+// (ADR 0110). Only a use case may import it, and the reach-back a use case runs
+// (reachbackunchecked); the outboundmessages module does not import it.
+//
+// The parts of a Contact's Erasure (ADR 0021), its short links and the anonymizing of its delivery
+// records, harm a live Contact when they run alone: the use case internal/usecase/contacterasure
+// runs each owner's step in its order, in the one transaction of the Erasure.
+//
+// The withdrawal of tracking (ADR 0120, WithdrawTracking and WithdrawUngrantedIn) is never given
+// back: run for a Destination that refused nothing, or under a default never turned to dont_track,
+// it would stop tracking what the person consented to. Whether the refusal stands or the default
+// was turned is the use case's to know (internal/usecase/trackingwithdrawal).
 package outboundmessagesunchecked
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"strings"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -16,17 +26,25 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Module holds the Outbound message module's unchecked operations: the parts of a Contact's
-// Erasure. Each use case that runs them builds its own in its
+// Erasure and the withdrawal of tracking. Each use case that runs them builds its own in its
 // constructor (docs/architecture/modules.md, the unchecked operations).
-type Module struct{}
+type Module struct {
+	messages *outboundmessages.Module
+	now      func() time.Time
+}
 
-// New builds the unchecked operations; they need nothing but the scope each call is given.
-func New() *Module { return &Module{} }
+// New builds the unchecked operations over the Outbound messages, whose Destinations without a
+// granted the withdrawal by the default reads, and the clock a withdrawal records its moment by.
+func New(messages *outboundmessages.Module, now func() time.Time) *Module {
+	return &Module{messages: messages, now: now}
+}
 
 // The Outbound message parts of a Contact's Erasure (ADR 0021). Each runs inside the Erasure's
 // transaction (s comes from it); contactID is 0 for a subject without a Contact.
@@ -111,4 +129,78 @@ func forgetTexts(ctx context.Context, s *ent.Scoped, contactID int64, phone stri
 		}
 	}
 	return nil
+}
+
+// WithdrawalBatch is one batch of a withdrawal: the messages of the Workspace it reaches, the
+// cursor it continues from and how many it takes at most.
+type WithdrawalBatch struct {
+	// Messages narrows the messages the withdrawal reaches: a Destination's
+	// (outboundmessages.OfDestination), or those of every Destination without a grant.
+	Messages predicate.OutboundMessage
+	// After is the cursor: only messages whose id is above it (0 to start).
+	After int64
+	// Limit is the most messages the batch takes.
+	Limit int
+}
+
+// WithdrawTracking takes up to in.Limit of the Workspace's messages that in.Messages matches and
+// whose id is above in.After, in id order, and holds their rows FOR UPDATE until the transaction s
+// is bound to ends. It records the withdrawal, now, on those not withdrawn already, whatever their
+// status (a claimed one renders untracked on its retry), and returns every message it took,
+// withdrawn now or before, as it was before the batch. Run it inside a bus transaction; the
+// next batch starts after the last id returned, and a batch shorter than in.Limit is the last.
+func (m *Module) WithdrawTracking(ctx context.Context, s *ent.Scoped, in WithdrawalBatch) ([]*ent.OutboundMessage, error) {
+	taken, err := s.OutboundMessage().Query().
+		Where(in.Messages, outboundmessage.IDGT(in.After)).
+		Order(outboundmessage.ByID()).
+		Limit(in.Limit).
+		ForUpdate().
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("outbound: take the messages to withdraw: %w", err)
+	}
+	if len(taken) == 0 {
+		return nil, nil
+	}
+	ids := lo.Map(taken, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
+	now := m.now()
+	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+		n, err := s.OutboundMessage().Update().
+			Where(outboundmessage.IDIn(ids...), outboundmessage.TrackingWithdrawnAtIsNil()).
+			SetTrackingWithdrawnAt(now).
+			Save(ctx)
+		return n > 0, err
+	})
+	// Every message of the batch withdrawn before is the idempotent case: nothing to record.
+	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return nil, fmt.Errorf("outbound: record the withdrawal of tracking: %w", err)
+	}
+	return taken, nil
+}
+
+// UngrantedPage is one batch of the withdrawal by the default: up to Limit messages created up to
+// Before, after the message id After.
+type UngrantedPage struct {
+	Before time.Time
+	After  int64
+	Limit  int
+}
+
+// WithdrawUngrantedIn is one batch of the withdrawal by the default (the use case
+// internal/usecase/trackingwithdrawal runs the batches), in the transaction ts is bound to
+// (WithdrawTracking): up to in.Limit messages after the message id in.After, created up to
+// in.Before, that are tracked (outboundmessages.TrackedMessages) and with a Destination that has no
+// granted on their Channel (outboundmessages.Module.Ungranted), whatever their status: a message
+// rendered tracked whose send has not ended is withdrawn too, so its retry renders untracked. A
+// message no render decided yet is left to its render, which reads the default then. The consent
+// is read as it stands now: a Destination granted before the withdrawal reaches its messages keeps
+// them tracked, and one granted after gets nothing back. It returns the messages it withdrew, in id
+// order; fewer than in.Limit means none is left.
+func (m *Module) WithdrawUngrantedIn(ctx context.Context, ts *ent.Scoped, in UngrantedPage) ([]*ent.OutboundMessage, error) {
+	return m.WithdrawTracking(ctx, ts, WithdrawalBatch{
+		Messages: outboundmessage.And(outboundmessages.TrackedMessages(),
+			outboundmessage.CreatedAtLTE(in.Before), m.messages.Ungranted()),
+		After: in.After,
+		Limit: in.Limit,
+	})
 }

@@ -25,6 +25,7 @@ package reachbackunchecked
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -33,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 )
@@ -45,14 +47,19 @@ const Batch = 500
 // Events and the Orders.
 type Module struct {
 	messages    *outboundmessages.Module
+	withdrawals *outboundmessagesunchecked.Module
 	events      *eventsunchecked.Module
 	automations *automations.Module
 	credits     *orders.Module
 }
 
-// New builds the reach-back over the modules whose rows it deletes.
-func New(registry *events.Registry, messages *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module) *Module {
-	return &Module{messages: messages, events: eventsunchecked.New(registry), automations: automationsModule, credits: credits}
+// New builds the reach-back over the modules whose rows it deletes, and the clock the withdrawal
+// records its moment by.
+func New(registry *events.Registry, messages *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module, now func() time.Time) *Module {
+	return &Module{
+		messages: messages, withdrawals: outboundmessagesunchecked.New(messages, now),
+		events: eventsunchecked.New(registry), automations: automationsModule, credits: credits,
+	}
 }
 
 // Progress is how far a reach-back got: the last message id a batch took (the cursor it was given
@@ -69,7 +76,7 @@ type Progress struct {
 // message withdrawn before keeps its first moment and has nothing left to delete, so a second run,
 // or one that resumes a run cut short, changes nothing more.
 func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, which predicate.OutboundMessage, after int64) (Progress, error) {
-	taken, err := m.messages.WithdrawTracking(ctx, s, outboundmessages.WithdrawalBatch{Messages: which, After: after, Limit: Batch})
+	taken, err := m.withdrawals.WithdrawTracking(ctx, s, outboundmessagesunchecked.WithdrawalBatch{Messages: which, After: after, Limit: Batch})
 	if err != nil || len(taken) == 0 {
 		return Progress{Last: after}, err
 	}
