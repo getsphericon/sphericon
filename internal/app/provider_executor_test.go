@@ -30,7 +30,7 @@ import (
 
 func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	recorder := testhelper.RecordSpans(t)
-	transport, _ := providerExecutorServer(t, senderOptionFixture{},
+	transport, stop := providerExecutorServer(t, senderOptionFixture{}, grpc.WaitForHandlers(true),
 		grpc.StatsHandler(otelgrpc.NewServerHandler(otelgrpc.WithPropagators(propagation.TraceContext{}))))
 
 	cfg, err := config.Load(config.EnvTest)
@@ -55,6 +55,8 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	})
 	require.Equal(t, []string{"sender-42"}, values)
 
+	// gRPC can deliver the response before the server finishes recording its span.
+	stop()
 	provider, exists := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
 		return span.Name() == "provider.ListOptions"
 	})

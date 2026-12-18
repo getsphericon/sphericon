@@ -56,7 +56,12 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 	tested := segmentSource(t, member)
 	assert.Equal(t, issued.Resource.KeyLastUsedAt, tested.KeyLastUsedAt)
 	assert.Equal(t, issued.Resource.LastDeliveredAt, tested.LastDeliveredAt)
-	assert.ElementsMatch(t, []string{"testParsed", "testParsed", "testIgnored", "testRejected", "testRejected"}, attemptOutcomes(report()))
+	sampleOutcomes := []string{
+		string(siteapi.SiteTrackingOutcomeTestParsed), string(siteapi.SiteTrackingOutcomeTestParsed),
+		string(siteapi.SiteTrackingOutcomeTestIgnored),
+		string(siteapi.SiteTrackingOutcomeTestRejected), string(siteapi.SiteTrackingOutcomeTestRejected),
+	}
+	assert.ElementsMatch(t, sampleOutcomes, attemptOutcomes(report()))
 
 	contacts, err := member.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
 		WorkspaceId: acme(), Search: siteapi.NewOptString(sampleEmail),
@@ -66,7 +71,8 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 
 	send(live, issued.Key, track, http.StatusOK)
 	send(live, issued.Key, track, http.StatusOK)
-	assert.ElementsMatch(t, []string{"testParsed", "testParsed", "testIgnored", "testRejected", "testRejected", "accepted", "duplicate"}, attemptOutcomes(report()))
+	allOutcomes := append(sampleOutcomes, string(siteapi.SiteTrackingOutcomeAccepted), string(siteapi.SiteTrackingOutcomeDuplicate))
+	assert.ElementsMatch(t, allOutcomes, attemptOutcomes(report()))
 	delivered := segmentSource(t, member)
 	assert.False(t, delivered.LastDeliveredAt.Null)
 

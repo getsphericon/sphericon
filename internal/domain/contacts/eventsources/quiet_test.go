@@ -13,8 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Fixtures: both Event sources of Hushed last delivered at one moment, and the RudderStack one was
-// disconnected since, so it is quiet at no age.
+// Hushed's Server input delivered five days before Default. RudderStack is disconnected
+// and Mobile never delivered.
 func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
@@ -22,17 +22,20 @@ func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *test
 	s := env.DB.Scoped(fixtures.HushedID)
 	views, err := sources.List(t.Context(), s)
 	require.NoError(t, err)
-	require.NotEmpty(t, views)
-	last := views[0].LastDeliveredAt
+	primary, found := lo.Find(views, func(row eventsources.InputView) bool {
+		return row.InputID == fixtures.EventSourceHushedSegmentDefaultID
+	})
+	require.True(t, found)
+	last := primary.LastDeliveredAt
 	require.NotNil(t, last)
 
 	for name, tc := range map[string]struct {
 		age   time.Duration
 		quiet []int64
 	}{
-		"just under a day": {24*time.Hour - time.Second, []int64{}},
-		"a day":            {24 * time.Hour, []int64{fixtures.EventSourceHushedSegmentID}},
-		"a week":           {7 * 24 * time.Hour, []int64{fixtures.EventSourceHushedSegmentID}},
+		"just under a day": {24*time.Hour - time.Second, []int64{fixtures.EventSourceHushedSegmentServerID}},
+		"a day":            {24 * time.Hour, []int64{fixtures.EventSourceHushedSegmentDefaultID, fixtures.EventSourceHushedSegmentServerID}},
+		"a week":           {7 * 24 * time.Hour, []int64{fixtures.EventSourceHushedSegmentDefaultID}},
 		"just over a week": {7*24*time.Hour + time.Second, []int64{}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -41,7 +44,7 @@ func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *test
 			rows, err := sources.Quiet(t.Context(), s)
 
 			require.NoError(t, err)
-			ids := lo.Map(rows, func(row eventsources.InputView, _ int) int64 { return row.ID })
+			ids := lo.Map(rows, func(row eventsources.InputView, _ int) int64 { return row.InputID })
 			assert.Equal(t, tc.quiet, ids)
 		})
 	}

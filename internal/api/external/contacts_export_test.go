@@ -147,7 +147,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	// The Event source of its Visitor is shown as the visitor's namespace, as on the Visitor.
 	coveredAs(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, map[string]string{event.FieldEventSourceID: "visitorNamespace"},
 		"workspace_id", "contact_id", "updated_at",
-		event.FieldEmailInComplaintRate,
+		// The input identifies the Workspace's delivery route. Visitor identity belongs to the platform.
+		event.FieldEventSourceInputID, event.FieldEmailInComplaintRate,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
 		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
 	// The Automation or the Topic an opt-out names is exported inside its sendingSource, not as a field of its own.
