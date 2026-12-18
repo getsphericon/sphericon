@@ -24,6 +24,8 @@ export type GeneralValues = z.input<typeof zSiteUpdateWorkspaceInput>
 // The values the parts below are typed by (withForm): the page's form holds the Workspace as read.
 const noWorkspace: GeneralValues = { name: '', postalAddress: null }
 
+const beforeSave: { saved: SiteWorkspaceUpdateResult | undefined } = { saved: undefined }
+
 // The advice of an update's answer on the postal code it saved (a code off its country's usual
 // format), for an address that still holds that code in that country.
 export function postalCodeAdvice(
@@ -58,7 +60,7 @@ function blankAddress(country: string): SitePostalAddress {
 const CountryFields = withForm({
   defaultValues: noWorkspace,
   validators: { onSubmitAsync: submitRefusals },
-  props: { country: '', saved: undefined as SiteWorkspaceUpdateResult | undefined },
+  props: { country: '', ...beforeSave },
   render: function Render({ form, country, saved }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
@@ -168,7 +170,7 @@ const CountrySelect = withForm({
 export const PostalAddressFields = withForm({
   defaultValues: noWorkspace,
   validators: { onSubmitAsync: submitRefusals },
-  props: { saved: undefined as SiteWorkspaceUpdateResult | undefined },
+  props: beforeSave,
   render: function Render({ form, saved }) {
     const country = useSelector(form.store, (state) => state.values.postalAddress?.country)
 

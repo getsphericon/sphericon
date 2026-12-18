@@ -1,6 +1,7 @@
 import { Accordion, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -11,7 +12,7 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { LintFinding } from '../../../generated/site/types.gen.ts'
+import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
 import {
   zSiteSendingDomainsListQuery,
   zSiteUpdateEmailBroadcastInput,
@@ -54,6 +55,9 @@ const blankEmail: EmailBroadcastValues = {
   integrationId: null,
 }
 
+const noDomains: ComponentProps<typeof FromAddressInputs> = { verifiedDomains: [] }
+const noWarnings: Required<Pick<SiteEmailBroadcastResource, 'warnings'>> = { warnings: [] }
+
 // The From's address, shown as its local part beside a domain picked from the verified Sending
 // domains (ADR 0010): a widget's own shape. The field is the address as the contract writes it,
 // which the server trims and checks; a saved From whose domain lost verification stays visible,
@@ -61,7 +65,7 @@ const blankEmail: EmailBroadcastValues = {
 const FromAddress = withForm({
   defaultValues: blankEmail,
   validators: { onDynamic: emailBroadcastUpdate, onSubmitAsync: submitRefusals },
-  props: { verifiedDomains: [] as string[] },
+  props: noDomains,
   render: function Render({ form, verifiedDomains }) {
     return (
       <form.AppField name="content.fromEmail">
@@ -76,7 +80,7 @@ const FromAddress = withForm({
 export const EmailBroadcastForm = withForm({
   defaultValues: blankEmail,
   validators: { onDynamic: emailBroadcastUpdate, onSubmitAsync: submitRefusals },
-  props: { ...checklistProps, warnings: [] as LintFinding[] },
+  props: { ...checklistProps, ...noWarnings },
   render: function Render({ form, warnings, ...props }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()

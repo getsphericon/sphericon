@@ -1,5 +1,6 @@
 import { Select, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
+import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -8,7 +9,7 @@ import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.t
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { senderFieldRequired, setupChoices, setupText } from './providerSetup.ts'
-import type { ConnectTile, SetupField } from './providerSetup.ts'
+import type { ConnectTile } from './providerSetup.ts'
 import { SenderConnections } from './SenderConnections.tsx'
 import { SenderResourceChoices } from './SenderResourceChoices.tsx'
 import { SenderGuideLink } from './SetupGuideLink.tsx'
@@ -33,16 +34,21 @@ function inSection(section: SenderSection, kind: ConnectTile, name: string) {
   )
 }
 
+const connectionProps: Pick<
+  ComponentProps<typeof SenderConnections>,
+  'workspaceId' | 'smsFieldsFor'
+> = {
+  workspaceId: '',
+  smsFieldsFor: undefined,
+}
+
 // Shared sender settings for creation and editing. Account authorization lives in Connections.
 export const ConfigFields = withFieldGroup({
   defaultValues: noConfig,
   props: {
-    workspaceId: '',
-    section: startingProps.section,
+    ...connectionProps,
+    ...startingProps,
     fixedConnection: false,
-    smsFieldsFor: undefined as
-      | ((connectionId: string) => Record<string, SetupField> | undefined)
-      | undefined,
   },
   render: function Render({ group, workspaceId, section, fixedConnection, smsFieldsFor }) {
     const { i18n, t } = useTranslation()

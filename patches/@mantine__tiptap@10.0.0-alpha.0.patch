@@ -1,0 +1,16 @@
+diff --git a/lib/RichTextEditor.d.ts b/lib/RichTextEditor.d.ts
+--- a/lib/RichTextEditor.d.ts
++++ b/lib/RichTextEditor.d.ts
+@@ -1,3 +1,3 @@
+-import { Editor } from '@tiptap/react';
++import type { Editor } from '@tiptap/react' with { "resolution-mode": "import" };
+ import { BoxProps, ElementProps, Factory, StylesApiProps } from '@mantine/core';
+ import { ImageUploadResult } from './extensions/UploadImage';
+diff --git a/lib/RichTextEditor.context.d.ts b/lib/RichTextEditor.context.d.ts
+--- a/lib/RichTextEditor.context.d.ts
++++ b/lib/RichTextEditor.context.d.ts
+@@ -1,3 +1,3 @@
+-import { Editor } from '@tiptap/react';
++import type { Editor } from '@tiptap/react' with { "resolution-mode": "import" };
+ import { GetStylesApi } from '@mantine/core';
+ import { ImageUploadResult } from './extensions/UploadImage';

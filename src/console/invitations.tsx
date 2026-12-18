@@ -36,13 +36,15 @@ import { useStaffAccess } from './useStaffAccess.ts'
 import { useStaffPermissionLabel } from './useStaffPermissionLabel.ts'
 import { useStaffTOTPRetry } from './useStaffTOTPRetry.tsx'
 
+const blankInvitation: StaffInvitationInput = { email: '', permissions: [] }
+
 function InviteStaff({ onIssued }: { onIssued: (issued: StaffInvitationIssued) => void }) {
   const { t } = useTranslation()
   const can = useStaffAccess()
   const label = useStaffPermissionLabel()
   const totp = useStaffTOTPRetry()
   const form = useAppForm({
-    defaultValues: { email: '', permissions: [] as StaffPermission[] },
+    defaultValues: blankInvitation,
     validators: {
       onDynamic: zStaffInvitationInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>

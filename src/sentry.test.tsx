@@ -4,7 +4,7 @@ import { expect, test, vi } from 'vitest'
 
 import { startReporting } from './sentry.ts'
 
-const sentry = vi.hoisted(() => ({ captured: [] as unknown[] }))
+const sentry = vi.hoisted<{ captured: unknown[] }>(() => ({ captured: [] }))
 
 vi.mock('@sentry/react', () => ({
   init: () => undefined,

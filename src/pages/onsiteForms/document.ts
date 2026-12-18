@@ -95,8 +95,9 @@ function blockFieldErrors(
 ): Refusal[] {
   const params = { block: blockLabel(t, block.type), step: stepLabel(t, step).toLowerCase() }
   const issues: Refusal[] = []
+  const props: Readonly<Record<string, string>> = block.props
   for (const [name, rule] of Object.entries(onsiteFormRules.blocks[block.type].fields)) {
-    const value = (block.props as Record<string, string>)[name] ?? ''
+    const value = props[name] ?? ''
     const path = `${at}.props.${name}`
     if (name === 'url') {
       if (!formBlockURL(value)) {

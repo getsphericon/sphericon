@@ -1,0 +1,38 @@
+diff --git a/types/src/blocks/Heading/block.d.ts b/types/src/blocks/Heading/block.d.ts
+--- a/types/src/blocks/Heading/block.d.ts
++++ b/types/src/blocks/Heading/block.d.ts
+@@ -24,5 +24,5 @@
+         readonly default: false;
+         readonly optional: true;
+-    } | undefined;
++    };
+ }, "inline">) | ((options: HeadingOptions) => import("../../index.js").BlockConfig<"heading", {
+     readonly backgroundColor: {
+@@ -43,5 +43,5 @@
+         readonly default: false;
+         readonly optional: true;
+-    } | undefined;
++    };
+ }, "inline">);
+ export declare const createHeadingBlockSpec: (options?: Partial<{
+@@ -67,5 +67,5 @@
+         readonly default: false;
+         readonly optional: true;
+-    } | undefined;
++    };
+ }, "inline">;
+ export {};
+diff --git a/types/src/schema/styles/types.d.ts b/types/src/schema/styles/types.d.ts
+--- a/types/src/schema/styles/types.d.ts
++++ b/types/src/schema/styles/types.d.ts
+@@ -22,8 +22,8 @@
+     config: T;
+     implementation: StyleImplementation<T>;
+-    extensions?: (Extension | ExtensionFactoryInstance)[];
++    extensions?: (Extension | ExtensionFactoryInstance)[] | undefined;
+ };
+ export type StyleSchema = Record<string, StyleConfig>;
+-export type StyleSpecs = Record<string, StyleSpec<StyleConfig>>;
++export type StyleSpecs = Record<string, StyleSpec<StyleConfig & { propSchema: "boolean" }> | StyleSpec<StyleConfig & { propSchema: "string" }>>;
+ export type StyleSchemaFromSpecs<T extends StyleSpecs> = {
+     [K in keyof T]: T[K]["config"];
