@@ -8,6 +8,8 @@ import type {
   ConnectionHookState,
   ProviderCapability,
 } from '../../../generated/site/types.gen.ts'
+import { useFormat } from '../../../hooks/useFormat.ts'
+import { numberFormat } from '../../../utils/intlFormats.ts'
 
 export function ConnectionCheckReport({
   report,
@@ -16,7 +18,8 @@ export function ConnectionCheckReport({
   report: ConnectionCheck
   separateWebhook?: boolean
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const { locale } = useFormat()
   const states: Record<ConnectionCheckState, string> = {
     available: t(($) => $.settings.connectionCheck.available),
     unavailable: t(($) => $.settings.connectionCheck.unavailable),
@@ -47,10 +50,9 @@ export function ConnectionCheckReport({
   }
   const balance =
     report.accountBalance &&
-    new Intl.NumberFormat(i18n.resolvedLanguage, {
-      style: 'currency',
-      currency: report.accountBalance.currency,
-    }).format(report.accountBalance.amount)
+    numberFormat(locale, { style: 'currency', currency: report.accountBalance.currency }).format(
+      report.accountBalance.amount,
+    )
 
   return (
     <Stack gap="sm" aria-live="polite">

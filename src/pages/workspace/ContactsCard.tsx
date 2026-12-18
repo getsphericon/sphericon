@@ -1,5 +1,6 @@
 import { SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { sumBy } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -60,7 +61,7 @@ export function ContactsCard({
   }
   const change = formatChange(current.newContacts, previous.newContacts)
   const bySource = series
-    .map((s) => ({ ...s, count: people.timeseries.reduce((sum, p) => sum + p[s.name], 0) }))
+    .map((s) => ({ ...s, count: sumBy(people.timeseries, (p) => p[s.name]) }))
     .filter((s) => s.count > 0)
 
   return (
