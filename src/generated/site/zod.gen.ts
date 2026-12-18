@@ -292,7 +292,8 @@ export const zAuditAction = z.enum([
 ]);
 
 /**
- * Who performed an audited change
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
  */
 export const zAuditActorKind = z.enum([
   'user',
@@ -614,22 +615,22 @@ export const zAutomationStartAction = z.enum([
  * A Step's kind: its `type` in the automation.
  */
 export const zAutomationStepKind = z.enum([
+  'apply_tag',
+  'remove_tag',
+  'enroll',
+  'http',
+  'notify',
+  'set_field',
+  'record_opt_out',
   'email',
   'telegram',
   'sms',
   'wait',
   'wait_until',
-  'apply_tag',
-  'remove_tag',
-  'http',
   'end',
   'branch',
   'split',
-  'wait_for_event',
-  'enroll',
-  'set_field',
-  'notify',
-  'record_opt_out'
+  'wait_for_event'
 ]);
 
 /**
@@ -1137,9 +1138,6 @@ export const zContactCoreField = z.enum([
  * export maps onto an import by itself.
  */
 export const zContactCsvColumn = z.enum([
-  'subjectId',
-  'email',
-  'phone',
   'firstName',
   'lastName',
   'timeZone',
@@ -1148,6 +1146,9 @@ export const zContactCsvColumn = z.enum([
   'birthday',
   'city',
   'avatar',
+  'subjectId',
+  'email',
+  'phone',
   'source',
   'createdAt',
   'updatedAt',
@@ -1223,9 +1224,9 @@ export const zContactImportAttribute = z.enum([
   'timeZone',
   'country',
   'locale',
+  'birthday',
   'city',
-  'avatar',
-  'birthday'
+  'avatar'
 ]);
 
 /**
@@ -2080,12 +2081,12 @@ export const zEnrollmentExitProperties = z.object({
  * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 export const zEnrollmentFailureKind = z.enum([
-  'execution',
-  'invalid_body',
   'timeout',
   'blocked_address',
   'http_status',
-  'network'
+  'network',
+  'execution',
+  'invalid_body'
 ]);
 
 export const zEnrollmentFailedProperties = z.object({

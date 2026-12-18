@@ -884,9 +884,9 @@ func (s StaffAuditActorKind) Validate() error {
 		return nil
 	case "staff":
 		return nil
-	case "service":
-		return nil
 	case "system":
+		return nil
+	case "service":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

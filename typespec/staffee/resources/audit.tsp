@@ -6,11 +6,8 @@ namespace Sphericon;
 
 /** Who performed an audited change, as the Workspace's own team sees it */
 enum StaffAuditActorKind {
-  user,
-  api_token,
-  staff,
+  ...AuditActorKind,
   service,
-  system,
 }
 
 /** The actor of an Audit entry */

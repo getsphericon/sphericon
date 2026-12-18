@@ -176,6 +176,17 @@ export const zAuditAction = z.enum([
 ]);
 
 /**
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
+ */
+export const zAuditActorKind = z.enum([
+  'user',
+  'api_token',
+  'staff',
+  'system'
+]);
+
+/**
  * What the actor of an audited change acted with
  */
 export const zAuditCredentialKind = z.enum([
@@ -424,8 +435,8 @@ export const zStaffAuditActorKind = z.enum([
   'user',
   'api_token',
   'staff',
-  'service',
-  'system'
+  'system',
+  'service'
 ]);
 
 /**

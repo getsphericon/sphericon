@@ -3981,6 +3981,20 @@ func (s AutomationStepInputSum) Validate() error {
 
 func (s AutomationStepKind) Validate() error {
 	switch s {
+	case "apply_tag":
+		return nil
+	case "remove_tag":
+		return nil
+	case "enroll":
+		return nil
+	case "http":
+		return nil
+	case "notify":
+		return nil
+	case "set_field":
+		return nil
+	case "record_opt_out":
+		return nil
 	case "email":
 		return nil
 	case "telegram":
@@ -3991,12 +4005,6 @@ func (s AutomationStepKind) Validate() error {
 		return nil
 	case "wait_until":
 		return nil
-	case "apply_tag":
-		return nil
-	case "remove_tag":
-		return nil
-	case "http":
-		return nil
 	case "end":
 		return nil
 	case "branch":
@@ -4004,14 +4012,6 @@ func (s AutomationStepKind) Validate() error {
 	case "split":
 		return nil
 	case "wait_for_event":
-		return nil
-	case "enroll":
-		return nil
-	case "set_field":
-		return nil
-	case "notify":
-		return nil
-	case "record_opt_out":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -16001,10 +16001,6 @@ func (s *EnrollmentFailure) Validate() error {
 
 func (s EnrollmentFailureKind) Validate() error {
 	switch s {
-	case "execution":
-		return nil
-	case "invalid_body":
-		return nil
 	case "timeout":
 		return nil
 	case "blocked_address":
@@ -16012,6 +16008,10 @@ func (s EnrollmentFailureKind) Validate() error {
 	case "http_status":
 		return nil
 	case "network":
+		return nil
+	case "execution":
+		return nil
+	case "invalid_body":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -20492,15 +20492,15 @@ func (s MessageDeliveryState) Validate() error {
 		return nil
 	case "sent":
 		return nil
-	case "delivered":
-		return nil
-	case "bounced":
-		return nil
 	case "skipped":
 		return nil
 	case "failed":
 		return nil
 	case "unconfirmed":
+		return nil
+	case "delivered":
+		return nil
+	case "bounced":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

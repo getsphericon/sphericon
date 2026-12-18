@@ -12663,6 +12663,20 @@ func (s *AutomationStepKind) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch AutomationStepKind(v) {
+	case AutomationStepKindApplyTag:
+		*s = AutomationStepKindApplyTag
+	case AutomationStepKindRemoveTag:
+		*s = AutomationStepKindRemoveTag
+	case AutomationStepKindEnroll:
+		*s = AutomationStepKindEnroll
+	case AutomationStepKindHTTP:
+		*s = AutomationStepKindHTTP
+	case AutomationStepKindNotify:
+		*s = AutomationStepKindNotify
+	case AutomationStepKindSetField:
+		*s = AutomationStepKindSetField
+	case AutomationStepKindRecordOptOut:
+		*s = AutomationStepKindRecordOptOut
 	case AutomationStepKindEmail:
 		*s = AutomationStepKindEmail
 	case AutomationStepKindTelegram:
@@ -12673,12 +12687,6 @@ func (s *AutomationStepKind) Decode(d *jx.Decoder) error {
 		*s = AutomationStepKindWait
 	case AutomationStepKindWaitUntil:
 		*s = AutomationStepKindWaitUntil
-	case AutomationStepKindApplyTag:
-		*s = AutomationStepKindApplyTag
-	case AutomationStepKindRemoveTag:
-		*s = AutomationStepKindRemoveTag
-	case AutomationStepKindHTTP:
-		*s = AutomationStepKindHTTP
 	case AutomationStepKindEnd:
 		*s = AutomationStepKindEnd
 	case AutomationStepKindBranch:
@@ -12687,14 +12695,6 @@ func (s *AutomationStepKind) Decode(d *jx.Decoder) error {
 		*s = AutomationStepKindSplit
 	case AutomationStepKindWaitForEvent:
 		*s = AutomationStepKindWaitForEvent
-	case AutomationStepKindEnroll:
-		*s = AutomationStepKindEnroll
-	case AutomationStepKindSetField:
-		*s = AutomationStepKindSetField
-	case AutomationStepKindNotify:
-		*s = AutomationStepKindNotify
-	case AutomationStepKindRecordOptOut:
-		*s = AutomationStepKindRecordOptOut
 	default:
 		*s = AutomationStepKind(v)
 	}
@@ -27921,12 +27921,6 @@ func (s *ContactCsvColumn) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch ContactCsvColumn(v) {
-	case ContactCsvColumnSubjectId:
-		*s = ContactCsvColumnSubjectId
-	case ContactCsvColumnEmail:
-		*s = ContactCsvColumnEmail
-	case ContactCsvColumnPhone:
-		*s = ContactCsvColumnPhone
 	case ContactCsvColumnFirstName:
 		*s = ContactCsvColumnFirstName
 	case ContactCsvColumnLastName:
@@ -27943,6 +27937,12 @@ func (s *ContactCsvColumn) Decode(d *jx.Decoder) error {
 		*s = ContactCsvColumnCity
 	case ContactCsvColumnAvatar:
 		*s = ContactCsvColumnAvatar
+	case ContactCsvColumnSubjectId:
+		*s = ContactCsvColumnSubjectId
+	case ContactCsvColumnEmail:
+		*s = ContactCsvColumnEmail
+	case ContactCsvColumnPhone:
+		*s = ContactCsvColumnPhone
 	case ContactCsvColumnSource:
 		*s = ContactCsvColumnSource
 	case ContactCsvColumnCreatedAt:
@@ -31298,12 +31298,12 @@ func (s *ContactImportAttribute) Decode(d *jx.Decoder) error {
 		*s = ContactImportAttributeCountry
 	case ContactImportAttributeLocale:
 		*s = ContactImportAttributeLocale
+	case ContactImportAttributeBirthday:
+		*s = ContactImportAttributeBirthday
 	case ContactImportAttributeCity:
 		*s = ContactImportAttributeCity
 	case ContactImportAttributeAvatar:
 		*s = ContactImportAttributeAvatar
-	case ContactImportAttributeBirthday:
-		*s = ContactImportAttributeBirthday
 	default:
 		*s = ContactImportAttribute(v)
 	}
@@ -52741,10 +52741,6 @@ func (s *EnrollmentFailureKind) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch EnrollmentFailureKind(v) {
-	case EnrollmentFailureKindExecution:
-		*s = EnrollmentFailureKindExecution
-	case EnrollmentFailureKindInvalidBody:
-		*s = EnrollmentFailureKindInvalidBody
 	case EnrollmentFailureKindTimeout:
 		*s = EnrollmentFailureKindTimeout
 	case EnrollmentFailureKindBlockedAddress:
@@ -52753,6 +52749,10 @@ func (s *EnrollmentFailureKind) Decode(d *jx.Decoder) error {
 		*s = EnrollmentFailureKindHTTPStatus
 	case EnrollmentFailureKindNetwork:
 		*s = EnrollmentFailureKindNetwork
+	case EnrollmentFailureKindExecution:
+		*s = EnrollmentFailureKindExecution
+	case EnrollmentFailureKindInvalidBody:
+		*s = EnrollmentFailureKindInvalidBody
 	default:
 		*s = EnrollmentFailureKind(v)
 	}

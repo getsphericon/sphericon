@@ -8,14 +8,6 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-/** Who performed an audited change */
-enum AuditActorKind {
-  user,
-  api_token,
-  staff,
-  system,
-}
-
 /** The actor of an Audit entry */
 model AuditActor {
   /** The kind of actor; a staff member is shown to the customer as "Sphericon staff" */

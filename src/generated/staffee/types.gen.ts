@@ -223,6 +223,23 @@ export const AuditAction = {
 export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
 
 /**
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
+ */
+export const AuditActorKind = {
+  USER: 'user',
+  API_TOKEN: 'api_token',
+  STAFF: 'staff',
+  SYSTEM: 'system'
+} as const;
+
+/**
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
+ */
+export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
+
+/**
  * The credential an audited change was made with, which tells an agent from a person
  */
 export type AuditCredential = {
@@ -696,8 +713,8 @@ export const StaffAuditActorKind = {
   USER: 'user',
   API_TOKEN: 'api_token',
   STAFF: 'staff',
-  SERVICE: 'service',
-  SYSTEM: 'system'
+  SYSTEM: 'system',
+  SERVICE: 'service'
 } as const;
 
 /**

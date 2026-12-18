@@ -3478,8 +3478,8 @@ const (
 	StaffAuditActorKindUser     StaffAuditActorKind = "user"
 	StaffAuditActorKindAPIToken StaffAuditActorKind = "api_token"
 	StaffAuditActorKindStaff    StaffAuditActorKind = "staff"
-	StaffAuditActorKindService  StaffAuditActorKind = "service"
 	StaffAuditActorKindSystem   StaffAuditActorKind = "system"
+	StaffAuditActorKindService  StaffAuditActorKind = "service"
 )
 
 // AllValues returns all StaffAuditActorKind values.
@@ -3488,8 +3488,8 @@ func (StaffAuditActorKind) AllValues() []StaffAuditActorKind {
 		StaffAuditActorKindUser,
 		StaffAuditActorKindAPIToken,
 		StaffAuditActorKindStaff,
-		StaffAuditActorKindService,
 		StaffAuditActorKindSystem,
+		StaffAuditActorKindService,
 	}
 }
 
@@ -3502,9 +3502,9 @@ func (s StaffAuditActorKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case StaffAuditActorKindStaff:
 		return []byte(s), nil
-	case StaffAuditActorKindService:
-		return []byte(s), nil
 	case StaffAuditActorKindSystem:
+		return []byte(s), nil
+	case StaffAuditActorKindService:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3523,11 +3523,11 @@ func (s *StaffAuditActorKind) UnmarshalText(data []byte) error {
 	case StaffAuditActorKindStaff:
 		*s = StaffAuditActorKindStaff
 		return nil
-	case StaffAuditActorKindService:
-		*s = StaffAuditActorKindService
-		return nil
 	case StaffAuditActorKindSystem:
 		*s = StaffAuditActorKindSystem
+		return nil
+	case StaffAuditActorKindService:
+		*s = StaffAuditActorKindService
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

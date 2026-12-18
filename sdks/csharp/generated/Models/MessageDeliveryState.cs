@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Where a Message is in its delivery. Open: a client accepts a value it does not know.</summary>
+    /// <summary>Where a Message is in its delivery: a send Step&apos;s states (`pending`, claimed and unanswered;`sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;`unconfirmed`) and the provider&apos;s reports. `unconfirmed` is final: the provider&apos;s answer nevercame, so the message may or may not have gone out; the app never sends it again, it countsagainst every send limit as a sent message does, and a client may send it again with a new`Idempotency-Key`. Open: a client accepts a value it does not know.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum MessageDeliveryState
     {
@@ -14,14 +14,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "sent")]
         #pragma warning disable CS1591
         Sent,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "delivered")]
-        #pragma warning disable CS1591
-        Delivered,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "bounced")]
-        #pragma warning disable CS1591
-        Bounced,
         #pragma warning restore CS1591
         [EnumMember(Value = "skipped")]
         #pragma warning disable CS1591
@@ -34,6 +26,14 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "unconfirmed")]
         #pragma warning disable CS1591
         Unconfirmed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "delivered")]
+        #pragma warning disable CS1591
+        Delivered,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "bounced")]
+        #pragma warning disable CS1591
+        Bounced,
         #pragma warning restore CS1591
     }
 }

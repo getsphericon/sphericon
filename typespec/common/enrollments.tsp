@@ -18,12 +18,9 @@ enum EnrollmentProgressState {
  * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 enum EnrollmentFailureKind {
+  ...WebhookErrorKind,
   execution,
   invalid_body: "invalid_body",
-  timeout: "timeout",
-  blocked_address: "blocked_address",
-  http_status: "http_status",
-  network: "network",
 }
 
 /** What exited an Enrollment before it completed. */
@@ -112,22 +109,16 @@ model KeptResponse {
 
 /** A Step's kind: its `type` in the automation. */
 enum AutomationStepKind {
+  ...RuleActionType,
   email,
   telegram,
   sms,
   wait,
   wait_until,
-  apply_tag,
-  remove_tag,
-  http,
   end,
   branch,
   split,
   wait_for_event,
-  enroll,
-  set_field,
-  notify,
-  record_opt_out,
 }
 
 /** Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the

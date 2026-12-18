@@ -7,6 +7,34 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AutomationStepKind
     {
+        [EnumMember(Value = "apply_tag")]
+        #pragma warning disable CS1591
+        Apply_tag,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "remove_tag")]
+        #pragma warning disable CS1591
+        Remove_tag,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "enroll")]
+        #pragma warning disable CS1591
+        Enroll,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "http")]
+        #pragma warning disable CS1591
+        Http,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "notify")]
+        #pragma warning disable CS1591
+        Notify,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "set_field")]
+        #pragma warning disable CS1591
+        Set_field,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "record_opt_out")]
+        #pragma warning disable CS1591
+        Record_opt_out,
+        #pragma warning restore CS1591
         [EnumMember(Value = "email")]
         #pragma warning disable CS1591
         Email,
@@ -27,18 +55,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Wait_until,
         #pragma warning restore CS1591
-        [EnumMember(Value = "apply_tag")]
-        #pragma warning disable CS1591
-        Apply_tag,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "remove_tag")]
-        #pragma warning disable CS1591
-        Remove_tag,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "http")]
-        #pragma warning disable CS1591
-        Http,
-        #pragma warning restore CS1591
         [EnumMember(Value = "end")]
         #pragma warning disable CS1591
         End,
@@ -54,22 +70,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "wait_for_event")]
         #pragma warning disable CS1591
         Wait_for_event,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "enroll")]
-        #pragma warning disable CS1591
-        Enroll,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "set_field")]
-        #pragma warning disable CS1591
-        Set_field,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "notify")]
-        #pragma warning disable CS1591
-        Notify,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "record_opt_out")]
-        #pragma warning disable CS1591
-        Record_opt_out,
         #pragma warning restore CS1591
     }
 }

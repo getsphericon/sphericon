@@ -7,14 +7,6 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EnrollmentFailureKind
     {
-        [EnumMember(Value = "execution")]
-        #pragma warning disable CS1591
-        Execution,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "invalid_body")]
-        #pragma warning disable CS1591
-        Invalid_body,
-        #pragma warning restore CS1591
         [EnumMember(Value = "timeout")]
         #pragma warning disable CS1591
         Timeout,
@@ -30,6 +22,14 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "network")]
         #pragma warning disable CS1591
         Network,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "execution")]
+        #pragma warning disable CS1591
+        Execution,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "invalid_body")]
+        #pragma warning disable CS1591
+        Invalid_body,
         #pragma warning restore CS1591
     }
 }
