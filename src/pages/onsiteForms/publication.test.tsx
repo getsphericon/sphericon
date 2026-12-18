@@ -75,7 +75,7 @@ test(
       <OnsiteFormDetailPage />,
       routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
     )
-    const review = page.getByRole('button', { name: 'Review publication' })
+    const review = page.getByRole('button', { name: 'Publish', exact: true })
     const dialog = page.getByRole('dialog', { name: 'Review publication' })
     await review.click()
     await expect.element(dialog.getByText('Saved revision 2')).toBeVisible()
@@ -114,7 +114,7 @@ test('an author can read the review and Revert without the Publish permission', 
     <OnsiteFormDetailPage />,
     routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
   )
-  await page.getByRole('button', { name: 'Review publication' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
   const review = page.getByRole('dialog', { name: 'Review publication' })
   await expect.element(review.getByRole('button', { name: 'Publish', exact: true })).toBeDisabled()
   await expect
@@ -145,7 +145,7 @@ test('a refused publication identifies the block to repair', async () => {
     <OnsiteFormDetailPage />,
     routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
   )
-  await page.getByRole('button', { name: 'Review publication' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Publish', exact: true }).click()
   await expect.element(page.getByText('Capture step, block 3')).toBeVisible()
   await expect.element(page.getByText('Use this control only once.')).toBeVisible()

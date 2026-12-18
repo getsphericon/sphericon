@@ -822,12 +822,17 @@ run = [
   { tasks = ["generate:go-side", "generate:other-side"] },
 ]
 
+["generate:onsite-form-rules"]
+description = "On-site form definition -> console editor constraints"
+run = "go run ./tools/onsiteformgen"
+
 ["generate:go-side"]
 hide = true
 run = [
   { task = "generate:backend" },
   { task = "generate:mocks" },
   { task = "generate:fixtures" },
+  { task = "generate:onsite-form-rules" },
   { task = "generate:addresslists" },
   { task = "generate:configdoc" },
   { task = "fix:be" },

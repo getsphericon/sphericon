@@ -7,18 +7,20 @@ import type { FormDocument } from '@sphericon/analytics/form-blocks'
 import { FormStep, isFormDocument } from '@sphericon/analytics/form-document'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { isEqual } from 'es-toolkit'
 import type { TFunction } from 'i18next'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
+import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { refusedBy } from '../../forms/refusals.ts'
+import { refusalsAt, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -36,10 +38,11 @@ import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsite
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { canvasConfig, canvasOverrides, canvasPlugins } from './canvas.tsx'
 import { DisplayRules } from './DisplayRules.tsx'
-import { CanvasStep, documentError, stepLabel } from './document.ts'
+import { CanvasFieldError, CanvasStep, documentErrors, stepLabel } from './document.ts'
 import { formDraftSaveKey } from './mutations.ts'
 import { PreviewSavedDraft } from './preview.tsx'
-import { FormFormat } from './state.tsx'
+import { FormPublication } from './publication.tsx'
+import { OnsiteFormStatusLine } from './state.tsx'
 
 const legacyDocument = z.looseObject({ root: z.looseObject({}), content: z.tuple([]) })
 
@@ -79,14 +82,6 @@ function EditorContent() {
   }, [config, definition])
   return (
     <Stack>
-      <PageHeader title={t(($) => $.onsiteForms.editDesign)}>
-        <Button
-          renderRoot={(props) => <Link {...props} to={detailRoute.to} params={params} />}
-          variant="default"
-        >
-          {form.name}
-        </Button>
-      </PageHeader>
       {form.format === 'popup' && !form.archivedAt && definition && document ? (
         <DraftEditor
           key={form.id}
@@ -96,7 +91,10 @@ function EditorContent() {
           config={config}
         />
       ) : (
-        <Alert color="red">{t(($) => $.onsiteForms.uneditable)}</Alert>
+        <>
+          <PageHeader title={form.name} />
+          <Alert color="red">{t(($) => $.onsiteForms.uneditable)}</Alert>
+        </>
       )}
     </Stack>
   )
@@ -115,6 +113,10 @@ function DraftEditor({
 }) {
   const { t } = useTranslation()
   const { workspaceId, onsiteFormId } = Route.useParams()
+  const kind = useResourceKind('onsiteForm')
+  const navigate = useNavigate()
+  const saveId = useId()
+  const target = { to: detailRoute.to, params: { workspaceId, onsiteFormId } } as const
   // Puck recomputes its starting viewport and replaces the first history entry when these change.
   const viewports = useMemo<Viewports>(
     () => [
@@ -123,16 +125,18 @@ function DraftEditor({
     ],
     [t],
   )
-  const [step, setStep] = useState<FormStep>('capture')
+  const [step, setStep] = useState<FormStep>(FormStep.CAPTURE)
   const defaults = { name: form.name, definition: { ...definition, content: document } }
   const [saved, setSaved] = useState({ definition: defaults.definition, revision: form.revision })
   const draft = useAppForm({
     defaultValues: defaults,
     validators: {
       onDynamic: ({ value }) => {
-        const message =
-          documentError(t, value.definition.content) ?? displayRulesError(t, value.definition)
-        return message ? { fields: { definition: message } } : undefined
+        const issues = [
+          ...documentErrors(t, value.definition.content),
+          ...displayRulesErrors(t, value.definition),
+        ]
+        return issues.length > 0 ? { fields: { definition: issues } } : undefined
       },
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, saveDraft(value)),
@@ -166,15 +170,36 @@ function DraftEditor({
     <>
       <LeaveDialog dirty={dirty} message={t(($) => $.onsiteForms.leaveDesign)} />
       <draft.AppField name="definition">
-        {(field) => (
-          <>
-            <SaveForm form={draft} pending={save.isPending}>
-              <Stack>
-                <Group justify="space-between">
-                  <Group>
-                    <Text>
-                      <FormFormat format={form.format} />
-                    </Text>
+        {(field) => {
+          const issues = refusalsAt({ definition: field.state.meta }, 'definition')
+          function canvasError(id: string, prop: string) {
+            const slots = field.state.value.content.root.props
+            for (const stepKey of Object.values(FormStep)) {
+              const index = slots[stepKey].findIndex((block) => block.props.id === id)
+              if (index !== -1) {
+                return issues.find(
+                  ({ path }) => path === `content.root.props.${stepKey}[${index}].props.${prop}`,
+                )?.message
+              }
+            }
+            return undefined
+          }
+          return (
+            <>
+              <PageHeader title={form.name} kind={kind}>
+                <FormPublication
+                  form={form}
+                  workspaceId={workspaceId}
+                  dirty={dirty}
+                  onReverted={async () => navigate({ ...target, ignoreBlocker: true })}
+                >
+                  <ViewLink target={target} />
+                </FormPublication>
+              </PageHeader>
+              <OnsiteFormStatusLine form={form} />
+              <SaveForm id={saveId} form={draft} pending={save.isPending}>
+                <Stack>
+                  <Group justify="space-between">
                     {form.draftVersion !== null && (
                       <PreviewSavedDraft
                         key={saved.revision}
@@ -182,81 +207,113 @@ function DraftEditor({
                         revision={saved.revision}
                       />
                     )}
+                    <SegmentedControl
+                      aria-label={t(($) => $.onsiteForms.step)}
+                      value={step}
+                      onChange={(value) =>
+                        setStep(value === FormStep.SUCCESS ? FormStep.SUCCESS : FormStep.CAPTURE)
+                      }
+                      data={Object.values(FormStep).map((value) => ({
+                        value,
+                        label: stepLabel(t, value),
+                      }))}
+                    />
                   </Group>
-                  <SegmentedControl
-                    aria-label={t(($) => $.onsiteForms.step)}
-                    value={step}
-                    onChange={(value) => setStep(value === 'success' ? 'success' : 'capture')}
-                    data={Object.values(FormStep).map((value) => ({
-                      value,
-                      label: stepLabel(t, value),
-                    }))}
-                  />
-                  <Button disabled={!dirty} loading={save.isPending} type="submit">
-                    {t(($) => $.onsiteForms.saveDraft)}
-                  </Button>
-                </Group>
-                <Box role="alert">
-                  <field.ErrorText />
-                </Box>
-                <Accordion variant="separated">
-                  <Accordion.Item value="display">
-                    <Accordion.Control>{t(($) => $.onsiteForms.display.title)}</Accordion.Control>
-                    <Accordion.Panel>
-                      <DisplayRules
-                        definition={field.state.value}
-                        savedDefinition={saved.definition}
-                        onChange={(value) =>
-                          field.handleChange({ ...value, content: field.state.value.content })
+                  {issues
+                    .filter(
+                      ({ path }) =>
+                        !path ||
+                        path === 'content' ||
+                        /^content\.root\.props\.(capture|success)(?:\[\d+\])?$/.test(path),
+                    )
+                    .map(({ path, message }) => (
+                      <Text key={path + message} role="alert" size="sm" c="red">
+                        {message}
+                      </Text>
+                    ))}
+                  <Accordion variant="separated">
+                    <Accordion.Item value="display">
+                      <Accordion.Control>{t(($) => $.onsiteForms.display.title)}</Accordion.Control>
+                      <Accordion.Panel>
+                        <DisplayRules
+                          definition={field.state.value}
+                          savedDefinition={saved.definition}
+                          issues={issues}
+                          onChange={(value) =>
+                            field.handleChange({ ...value, content: field.state.value.content })
+                          }
+                        />
+                      </Accordion.Panel>
+                    </Accordion.Item>
+                  </Accordion>
+                </Stack>
+              </SaveForm>
+              <Box inert={save.isPending}>
+                <CanvasFieldError value={canvasError}>
+                  <CanvasStep value={step}>
+                    <Puck
+                      key={saved.revision}
+                      config={config}
+                      headerTitle={t(($) => $.onsiteForms.resourceName)}
+                      data={saved.definition.content}
+                      plugins={canvasPlugins}
+                      overrides={canvasOverrides}
+                      height="70vh"
+                      viewports={viewports}
+                      onChange={(data) => {
+                        if (isFormDocument(data)) {
+                          field.handleChange({ ...field.state.value, content: data })
                         }
-                      />
-                    </Accordion.Panel>
-                  </Accordion.Item>
-                </Accordion>
-              </Stack>
-            </SaveForm>
-            <Box inert={save.isPending}>
-              <CanvasStep value={step}>
-                <Puck
-                  key={saved.revision}
-                  config={config}
-                  headerTitle={t(($) => $.onsiteForms.resourceName)}
-                  data={saved.definition.content}
-                  plugins={canvasPlugins}
-                  overrides={canvasOverrides}
-                  height="70vh"
-                  viewports={viewports}
-                  onChange={(data) => {
-                    if (isFormDocument(data)) {
-                      field.handleChange({ ...field.state.value, content: data })
-                    }
-                  }}
-                />
-              </CanvasStep>
-            </Box>
-          </>
-        )}
+                      }}
+                    />
+                  </CanvasStep>
+                </CanvasFieldError>
+              </Box>
+              <Group justify="flex-end">
+                <Button disabled={!dirty} loading={save.isPending} form={saveId} type="submit">
+                  {t(($) => $.onsiteForms.saveDraft)}
+                </Button>
+              </Group>
+            </>
+          )
+        }}
       </draft.AppField>
     </>
   )
 }
 
-function displayRulesError(
-  t: TFunction,
-  definition: SiteOnsiteFormEditableDefinition,
-): string | undefined {
+function displayRulesErrors(t: TFunction, definition: SiteOnsiteFormEditableDefinition) {
+  const issues = []
   const { schedule, clickSelector, urlInclude, urlExclude, entryReferrer } = definition
-  if (schedule && (!schedule.startsAt.trim() || !schedule.endsAt.trim())) {
-    return t(($) => $.onsiteForms.display.scheduleRequired)
+  if (schedule) {
+    for (const side of ['startsAt', 'endsAt'] as const) {
+      if (!schedule[side].trim()) {
+        issues.push({
+          path: `schedule.${side}`,
+          message: t(($) => $.onsiteForms.display.scheduleRequired),
+        })
+      }
+    }
   }
   if (clickSelector !== undefined && !clickSelector.trim()) {
-    return t(($) => $.onsiteForms.display.selectorRequired)
+    issues.push({
+      path: 'clickSelector',
+      message: t(($) => $.onsiteForms.display.selectorRequired),
+    })
   }
-  if ([urlInclude, urlExclude, entryReferrer].some((rule) => rule && !rule.value.trim())) {
-    return t(($) => $.onsiteForms.display.urlRequired)
+  for (const [name, rule] of Object.entries({ urlInclude, urlExclude, entryReferrer })) {
+    if (rule && !rule.value.trim()) {
+      issues.push({ path: `${name}.value`, message: t(($) => $.onsiteForms.display.urlRequired) })
+    }
   }
-  if (!zSiteOnsiteFormDefinition.safeParse(definition).success) {
-    return t(($) => $.onsiteForms.display.invalid)
+  const parsed = zSiteOnsiteFormDefinition.safeParse(definition)
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const path = issue.path.join('.')
+      if (!issues.some((current) => current.path === path)) {
+        issues.push({ path, message: issue.message })
+      }
+    }
   }
-  return undefined
+  return issues
 }

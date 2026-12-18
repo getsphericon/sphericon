@@ -1,7 +1,6 @@
 import {
   IconActivity,
   IconChartBar,
-  IconForms,
   IconHash,
   IconLayoutDashboard,
   IconMail,
@@ -85,7 +84,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     {
       route: customFieldsRoute,
       label: t(($) => $.nav.customFields),
-      icon: <IconForms size={18} />,
+      icon: <resourceIcons.onsiteForm size={18} />,
     },
     {
       route: suppressionsRoute,
@@ -165,7 +164,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       page: {
         route: onsiteFormsRoute,
         label: t(($) => $.nav.onsiteForms),
-        icon: <IconForms size={18} />,
+        icon: <resourceIcons.onsiteForm size={18} />,
       },
     },
     { group: { label: t(($) => $.nav.people), icon: <IconUsers size={18} />, pages: people } },

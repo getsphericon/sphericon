@@ -1,11 +1,13 @@
-import { Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Stack, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { siteOnsiteFormsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
@@ -13,7 +15,7 @@ import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsite
 import { FormLifecycleActions } from './actions.tsx'
 import { FormPublication } from './publication.tsx'
 import { OnsiteFormReport } from './report.tsx'
-import { FormFormat, FormStatus } from './state.tsx'
+import { OnsiteFormStatusLine } from './state.tsx'
 
 export function OnsiteFormDetailPage() {
   const { t } = useTranslation()
@@ -26,45 +28,32 @@ export function OnsiteFormDetailPage() {
 
 function OnsiteFormDetail() {
   const { t } = useTranslation()
+  const kind = useResourceKind('onsiteForm')
   const { workspaceId, onsiteFormId } = Route.useParams()
   const { data: form } = useSuspenseQuery(
     siteOnsiteFormsGetOptions({ path: { workspaceId, id: onsiteFormId } }),
   )
   return (
     <Stack>
-      <PageHeader title={form.name}>
-        <Group justify="flex-end" gap="xs">
-          {form.format === 'popup' && !form.archivedAt && form.definition && (
-            <Button
-              renderRoot={(props) => (
-                <Link {...props} to={editRoute.to} params={{ workspaceId, onsiteFormId }} />
+      <PageHeader title={form.name} kind={kind}>
+        <FormPublication form={form} workspaceId={workspaceId}>
+          {form.archivedAt ? (
+            <ResourceActionsMenu label={t(($) => $.onsiteForms.actions)}>
+              <FormLifecycleActions form={form} workspaceId={workspaceId} />
+            </ResourceActionsMenu>
+          ) : (
+            <>
+              {form.format === 'popup' && form.definition && (
+                <EditLink target={{ to: editRoute.to, params: { workspaceId, onsiteFormId } }} />
               )}
-            >
-              {t(($) => $.onsiteForms.editDesign)}
-            </Button>
+              <ResourceActionsChevron label={t(($) => $.onsiteForms.actions)}>
+                <FormLifecycleActions form={form} workspaceId={workspaceId} />
+              </ResourceActionsChevron>
+            </>
           )}
-          <FormPublication form={form} workspaceId={workspaceId} />
-          <RowActionsMenu>
-            <FormLifecycleActions form={form} workspaceId={workspaceId} />
-          </RowActionsMenu>
-        </Group>
+        </FormPublication>
       </PageHeader>
-      <Group>
-        <Text>
-          <FormFormat format={form.format} />
-        </Text>
-        <FormStatus form={form} />
-      </Group>
-      <Text>
-        {form.liveVersion === null
-          ? t(($) => $.onsiteForms.noLiveVersion)
-          : t(($) => $.onsiteForms.liveVersion, { version: form.liveVersion })}
-      </Text>
-      <Text>
-        {form.draftVersion === null
-          ? t(($) => $.onsiteForms.noDraftVersion)
-          : t(($) => $.onsiteForms.draftVersion, { version: form.draftVersion })}
-      </Text>
+      <OnsiteFormStatusLine form={form} />
       <Stack component="section" aria-labelledby="onsite-form-report">
         <Title id="onsite-form-report" order={2}>
           {t(($) => $.onsiteForms.reportTitle, { name: form.name })}

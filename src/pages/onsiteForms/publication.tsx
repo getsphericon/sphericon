@@ -1,9 +1,11 @@
-import { Alert, Button, List, Text } from '@mantine/core'
+import { Alert, List, Stack, Text } from '@mantine/core'
 import { FormStep } from '@sphericon/analytics/form-document'
 import { useIsMutating, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { DraftActions } from '../../components/DraftControls.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import {
@@ -12,7 +14,6 @@ import {
   siteOnsiteFormsReviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
@@ -24,15 +25,20 @@ import { formDraftSaveKey } from './mutations.ts'
 export function FormPublication({
   form,
   workspaceId,
+  dirty = false,
+  children,
+  onReverted,
 }: {
   form: SiteOnsiteFormStatus
   workspaceId: string
+  dirty?: boolean
+  children?: ReactElement
+  onReverted?: () => Promise<void>
 }) {
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canPublish = can(workspace, 'onsite_forms:publish')
   const saving = useIsMutating({ mutationKey: formDraftSaveKey(workspaceId, form.id) }) > 0
-  const confirm = useConfirmation()
   const path = { workspaceId, id: form.id }
   const errorTitle = t(($) => $.onsiteForms.actionError)
   const [blockErrors, setBlockErrors] = useState<
@@ -77,6 +83,7 @@ export function FormPublication({
     mutation: siteOnsiteFormsRevertMutation(),
     successMessage: t(($) => $.onsiteForms.reverted),
     errorTitle,
+    onDone: async () => onReverted?.(),
   })
   const pending = publish.isPending || revert.isPending || saving
   const reviewTitle = t(($) => $.onsiteForms.reviewPublication)
@@ -108,44 +115,27 @@ export function FormPublication({
   })
 
   if (form.archivedAt) {
-    return null
+    return children ?? null
   }
 
   const hasDraft = form.draftVersion !== null
   const hasLive = form.liveVersion !== null
-  const canReview = hasDraft || (hasLive && form.activityState === 'inactive')
   return (
-    <>
-      {hasDraft && hasLive && (
-        <Button
-          variant="default"
-          disabled={pending || review.reading}
-          onClick={() => {
-            const { revision } = form
-            confirm({
-              title: t(($) => $.draft.revertTitle),
-              description: t(($) => $.draft.revertDescription),
-              confirmLabel: t(($) => $.draft.revert),
-              onConfirm: () => revert.mutate({ path, body: { revision } }),
-            })
-          }}
-        >
-          {t(($) => $.draft.revert)}
-        </Button>
-      )}
-      {canReview && (
-        <Button
-          variant="default"
-          disabled={pending}
-          loading={review.reading}
-          onClick={() => {
-            setBlockErrors([])
-            review.open(undefined)
-          }}
-        >
-          {reviewTitle}
-        </Button>
-      )}
+    <Stack gap="xs">
+      <DraftActions
+        pending={hasDraft && hasLive}
+        publishable={hasDraft || (hasLive && form.activityState === 'inactive')}
+        publishing={publish.isPending || review.reading}
+        reverting={revert.isPending}
+        disabled={dirty || saving}
+        onPublish={() => {
+          setBlockErrors([])
+          review.open(undefined)
+        }}
+        onRevert={() => revert.mutate({ path, body: { revision: form.revision } })}
+      >
+        {children}
+      </DraftActions>
       {blockErrors.length > 0 && (
         <Alert color="red" title={errorTitle}>
           <List>
@@ -159,6 +149,6 @@ export function FormPublication({
         </Alert>
       )}
       {review.modal}
-    </>
+    </Stack>
   )
 }

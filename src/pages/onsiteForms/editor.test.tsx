@@ -74,7 +74,9 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
   await create.getByRole('textbox', { name: 'Name' }).fill(detail.name)
   await create.getByRole('button', { name: 'Continue' }).click()
 
-  await expect.element(browser.getByRole('heading', { name: 'Edit design' })).toBeVisible()
+  await expect.element(browser.getByRole('heading', { name: 'Newsletter signup' })).toBeVisible()
+  await expect.element(browser.getByRole('button', { name: 'Publish', exact: true })).toBeVisible()
+  await expect.element(browser.getByRole('link', { name: 'View', exact: true })).toBeVisible()
   const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
   const capture = canvas.getByTestId('dropzone:root:capture')
   const initialHeading = capture.getByText('Sign up for updates')
@@ -128,6 +130,7 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
   await expect.element(text).toHaveValue('Thank you for signing up')
   await text.fill('')
   await browser.getByRole('button', { name: 'Save draft' }).click()
+  await expect.element(text).toBeInvalid()
   await expect
     .element(browser.getByRole('alert'))
     .toHaveTextContent(
@@ -259,6 +262,7 @@ test('adds an image and actions to both steps and reopens their saved fields', a
     .toHaveTextContent(
       'Enter an absolute HTTP or HTTPS URL without credentials in the Link button block on the capture step.',
     )
+  await expect.element(destination).toBeInvalid()
   await destination.fill('https://shop.example/capture')
   await authorStep('success', 'Thank you')
   await save.click()
@@ -429,6 +433,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
   await expect
     .element(browser.getByRole('alert'))
     .toHaveTextContent('The form’s display schedule must end after it starts.')
+  await expect.element(end).toBeInvalid()
   await end.fill('2027-01-12')
   await browser.getByRole('button', { name: 'Save draft' }).click()
   await expect

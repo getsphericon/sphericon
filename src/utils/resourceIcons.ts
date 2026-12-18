@@ -1,6 +1,7 @@
 import {
   IconBolt,
   IconBuildings,
+  IconForms,
   IconListCheck,
   IconMailOpened,
   IconRadar,
@@ -19,6 +20,7 @@ export const resourceIcons = {
   capturedMessage: IconMailOpened,
   contact: IconUser,
   dataSource: IconRadar,
+  onsiteForm: IconForms,
   rule: IconBolt,
   sendingProvider: IconSend,
   segment: IconUsersGroup,

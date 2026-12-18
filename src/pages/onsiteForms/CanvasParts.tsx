@@ -1,13 +1,48 @@
-import { Button, Stack } from '@mantine/core'
+import { Button, Stack, Textarea, TextInput } from '@mantine/core'
+import { createUsePuck } from '@puckeditor/core'
 import type { SlotComponent } from '@puckeditor/core'
 import { FormBlockView } from '@sphericon/analytics/form-blocks'
 import type { FormBlock, FormDocument } from '@sphericon/analytics/form-blocks'
 import { h, render } from 'preact'
 import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
-import type { ReactNode } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CanvasStep } from './document.ts'
+import { CanvasFieldError, CanvasStep } from './document.ts'
+
+const useCanvas = createUsePuck()
+
+export function BlockInput({
+  label,
+  name,
+  value,
+  onChange,
+  readOnly,
+  multiline,
+}: {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  readOnly?: boolean | undefined
+  multiline: boolean
+}) {
+  const blockId = useCanvas((state) => state.selectedItem?.props.id)
+  const fieldError = useContext(CanvasFieldError)
+  const error = blockId === undefined ? undefined : fieldError(blockId, name)
+  const Input = multiline ? Textarea : TextInput
+  return (
+    <Input
+      label={label}
+      value={value}
+      readOnly={readOnly ?? false}
+      error={error && <span role="alert">{error}</span>}
+      onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        onChange(event.currentTarget.value)
+      }
+    />
+  )
+}
 
 export function CanvasLeaf({ block }: { block: FormBlock }) {
   const ref = useRef<HTMLDivElement>(null)

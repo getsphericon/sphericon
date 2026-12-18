@@ -17,6 +17,7 @@ import (
 )
 
 const (
+	stepMaxBlocks   = 50
 	headingBlock    = "Heading"
 	textBlock       = "Text"
 	emailBlock      = "Email"
@@ -32,6 +33,8 @@ const (
 
 // blockSchema describes the props supported by a Form block and the step it can appear on.
 type blockSchema struct {
+	single     bool
+	required   bool
 	name       string
 	properties map[string]*spec.Schema
 	capture    bool
@@ -45,10 +48,10 @@ func blocks() []blockSchema {
 	return []blockSchema{
 		{name: headingBlock, properties: map[string]*spec.Schema{"text": label}, capture: true, success: true},
 		{name: textBlock, properties: map[string]*spec.Schema{"text": text}, capture: true, success: true},
-		{name: emailBlock, properties: map[string]*spec.Schema{"label": label}, capture: true},
-		{name: firstNameBlock, properties: map[string]*spec.Schema{"label": label}, capture: true},
-		{name: permissionBlock, properties: map[string]*spec.Schema{"label": text}, capture: true},
-		{name: buttonBlock, properties: map[string]*spec.Schema{
+		{name: emailBlock, single: true, required: true, properties: map[string]*spec.Schema{"label": label}, capture: true},
+		{name: firstNameBlock, single: true, properties: map[string]*spec.Schema{"label": label}, capture: true},
+		{name: permissionBlock, single: true, properties: map[string]*spec.Schema{"label": text}, capture: true},
+		{name: buttonBlock, single: true, required: true, properties: map[string]*spec.Schema{
 			"label": label, "action": {Const: new(any("submit"))},
 		}, capture: true},
 		{name: imageBlock, properties: map[string]*spec.Schema{"url": url, "alt": label}, capture: true, success: true},
@@ -113,7 +116,7 @@ func stepSchema(blocks []blockSchema, allowed func(blockSchema) bool) *spec.Sche
 		})
 	}
 	items.Properties["type"].Enum = types
-	return &spec.Schema{Type: "array", Items: items, MaxItems: new(50)}
+	return &spec.Schema{Type: "array", Items: items, MaxItems: new(stepMaxBlocks)}
 }
 
 var compiled = sync.OnceValue(func() *jsonschema.Schema {
@@ -133,7 +136,7 @@ var compiled = sync.OnceValue(func() *jsonschema.Schema {
 	return compiler.MustCompile(name)
 })
 
-var markup = regexp.MustCompile(`(?i)<[a-z/!?][^>]*>`)
+var markup = regexp.MustCompile(`<[A-Za-z/!?][^>]*>`)
 
 // Issue points to a document field an author needs to fix before publishing.
 type Issue struct {
@@ -171,6 +174,10 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 	capture, success := doc.Root.Props.Capture, doc.Root.Props.Success
 	ids := make(map[string]bool, len(capture)+len(success))
 	controls := map[string]bool{}
+	singles := map[string]bool{}
+	for _, block := range blocks() {
+		singles[block.name] = block.single
+	}
 	for _, step := range []struct {
 		path   string
 		blocks []block
@@ -189,7 +196,8 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 				if targetHost(block.Props.URL) == "" {
 					return &Issue{Path: path + ".props.url", Reason: "Enter an absolute HTTP or HTTPS URL without credentials."}
 				}
-			case emailBlock, firstNameBlock, permissionBlock, buttonBlock:
+			}
+			if singles[block.Type] {
 				if controls[block.Type] {
 					return &Issue{Path: path, Reason: "Use this control only once."}
 				}
@@ -201,16 +209,18 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 	if !requireSignup && len(controls) == 0 {
 		return nil
 	}
-	switch {
-	case !controls[emailBlock]:
-		return &Issue{Path: capturePath, Reason: "Add an email field."}
-	case !controls[buttonBlock]:
-		return &Issue{Path: capturePath, Reason: "Add a submit button."}
-	case len(success) == 0:
-		return &Issue{Path: successPath, Reason: "Add content to the success step."}
-	default:
-		return nil
+	for _, block := range blocks() {
+		if block.required && !controls[block.name] {
+			if block.name == emailBlock {
+				return &Issue{Path: capturePath, Reason: "Add an email field."}
+			}
+			return &Issue{Path: capturePath, Reason: "Add a submit button."}
+		}
 	}
+	if len(success) == 0 {
+		return &Issue{Path: successPath, Reason: "Add content to the success step."}
+	}
+	return nil
 }
 
 func fieldPath(parts []string) string {

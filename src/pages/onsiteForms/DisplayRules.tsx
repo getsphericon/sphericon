@@ -1,7 +1,9 @@
 import { Checkbox, Fieldset, NativeSelect, SimpleGrid, Stack, Text, TextInput } from '@mantine/core'
 import { pickBy } from 'es-toolkit'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { Refusal } from '../../forms/refusals.ts'
 import {
   FormVisitKind,
   SiteOnsiteFormAudience,
@@ -42,17 +44,20 @@ function RuleSelect<Value extends string>({
   label,
   value,
   options,
+  error,
   onChange,
 }: {
   label: string
   value: NoInfer<Value>
   options: Choice<Value>[]
+  error?: ReactNode
   onChange: (value: NoInfer<Value>) => void
 }) {
   return (
     <NativeSelect
       label={label}
       data={options}
+      error={error}
       value={value}
       onChange={(event) => {
         const selected = options.find((option) => option.value === event.currentTarget.value)
@@ -70,6 +75,7 @@ function RuleNumber({
   min,
   max,
   placeholder,
+  error,
   onChange,
 }: {
   label: string
@@ -77,6 +83,7 @@ function RuleNumber({
   min: number
   max: number
   placeholder?: string
+  error?: ReactNode
   onChange: (value: number | undefined) => void
 }) {
   return (
@@ -87,6 +94,7 @@ function RuleNumber({
       min={min}
       max={max}
       placeholder={placeholder}
+      error={error}
       onChange={(event) => {
         const input = event.currentTarget
         onChange(input.value === '' ? undefined : input.valueAsNumber)
@@ -99,11 +107,13 @@ function URLMatch({
   label,
   valueLabel,
   rule,
+  error,
   onChange,
 }: {
   label: string
   valueLabel: string
   rule?: SiteOnsiteFormReadUrlRule | undefined
+  error?: ReactNode
   onChange: (rule: SiteOnsiteFormReadUrlRule | undefined) => void
 }) {
   const { t } = useTranslation()
@@ -128,6 +138,7 @@ function URLMatch({
       {rule && (
         <TextInput
           label={valueLabel}
+          error={error}
           value={rule.value}
           required
           onChange={(event) => onChange({ ...rule, value: event.currentTarget.value })}
@@ -140,13 +151,20 @@ function URLMatch({
 export function DisplayRules({
   definition,
   savedDefinition,
+  issues,
   onChange,
 }: {
   definition: Definition
   savedDefinition: Definition
+  issues: readonly Refusal[]
   onChange: (value: Definition) => void
 }) {
   const { t } = useTranslation()
+  function errorAt(path: string, parent?: string) {
+    const message = issues.find((issue) => issue.path === path || issue.path === parent)?.message
+    return message && <span role="alert">{message}</span>
+  }
+
   function update(patch: RulePatch) {
     const next = Object.assign({ ...definition }, patch)
     for (const [key, value] of Object.entries(patch)) {
@@ -221,24 +239,28 @@ export function DisplayRules({
               <SimpleGrid cols={{ base: 1, sm: 2 }}>
                 <RuleNumber
                   label={t(($) => $.onsiteForms.display.delay)}
+                  error={errorAt('delaySeconds')}
                   value={definition.delaySeconds}
                   {...boundsOf(fields.delaySeconds.unwrap())}
                   onChange={(delaySeconds) => update({ delaySeconds })}
                 />
                 <RuleNumber
                   label={t(($) => $.onsiteForms.display.scroll)}
+                  error={errorAt('scrollPercent')}
                   value={definition.scrollPercent}
                   {...boundsOf(fields.scrollPercent.unwrap())}
                   onChange={(scrollPercent) => update({ scrollPercent })}
                 />
                 <RuleNumber
                   label={t(($) => $.onsiteForms.display.pages)}
+                  error={errorAt('minPages')}
                   value={definition.minPages}
                   {...boundsOf(fields.minPages.unwrap())}
                   onChange={(minPages) => update({ minPages })}
                 />
                 <TextInput
                   label={t(($) => $.onsiteForms.display.event)}
+                  error={errorAt('event')}
                   value={definition.event ?? ''}
                   onChange={(event) => update({ event: event.currentTarget.value || undefined })}
                 />
@@ -255,6 +277,7 @@ export function DisplayRules({
           {mode === 'selector' && (
             <TextInput
               label={t(($) => $.onsiteForms.display.cssSelector)}
+              error={errorAt('clickSelector')}
               required
               value={definition.clickSelector ?? ''}
               onChange={(event) => update({ clickSelector: event.currentTarget.value })}
@@ -276,18 +299,21 @@ export function DisplayRules({
           <Stack>
             <URLMatch
               label={t(($) => $.onsiteForms.display.include)}
+              error={errorAt('urlInclude.value')}
               valueLabel={t(($) => $.onsiteForms.display.includeValue)}
               rule={definition.urlInclude}
               onChange={(urlInclude) => update({ urlInclude })}
             />
             <URLMatch
               label={t(($) => $.onsiteForms.display.exclude)}
+              error={errorAt('urlExclude.value')}
               valueLabel={t(($) => $.onsiteForms.display.excludeValue)}
               rule={definition.urlExclude}
               onChange={(urlExclude) => update({ urlExclude })}
             />
             <RuleSelect<NonNullable<Definition['device']> | ''>
               label={t(($) => $.onsiteForms.display.device)}
+              error={errorAt('device')}
               value={definition.device ?? ''}
               options={[
                 { value: '', label: t(($) => $.onsiteForms.display.any) },
@@ -300,6 +326,7 @@ export function DisplayRules({
             />
             <RuleSelect
               label={t(($) => $.onsiteForms.display.audience)}
+              error={errorAt('audience')}
               value={definition.audience}
               options={audiences}
               onChange={(audience) =>
@@ -313,6 +340,7 @@ export function DisplayRules({
           <Stack>
             <RuleSelect<NonNullable<Definition['visitor']> | ''>
               label={t(($) => $.onsiteForms.display.visit)}
+              error={errorAt('visitor')}
               value={definition.visitor ?? ''}
               options={[
                 { value: '', label: t(($) => $.onsiteForms.display.any) },
@@ -325,6 +353,7 @@ export function DisplayRules({
             />
             <URLMatch
               label={t(($) => $.onsiteForms.display.referrer)}
+              error={errorAt('entryReferrer.value')}
               valueLabel={t(($) => $.onsiteForms.display.referrerValue)}
               rule={definition.entryReferrer}
               onChange={(entryReferrer) => update({ entryReferrer })}
@@ -333,6 +362,7 @@ export function DisplayRules({
               <TextInput
                 key={key}
                 label={label}
+                error={errorAt(`entryCampaign.${key}`)}
                 value={definition.entryCampaign?.[key] ?? ''}
                 onChange={(event) => {
                   const campaign = pickBy(
@@ -366,6 +396,7 @@ export function DisplayRules({
               <SimpleGrid cols={{ base: 1, sm: 2 }}>
                 <TextInput
                   label={t(($) => $.onsiteForms.display.startsAt)}
+                  error={errorAt('schedule.startsAt')}
                   required
                   value={schedule.startsAt}
                   onChange={(event) =>
@@ -374,6 +405,7 @@ export function DisplayRules({
                 />
                 <TextInput
                   label={t(($) => $.onsiteForms.display.endsAt)}
+                  error={errorAt('schedule.endsAt', 'schedule')}
                   required
                   value={schedule.endsAt}
                   onChange={(event) =>
@@ -390,6 +422,7 @@ export function DisplayRules({
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <RuleSelect
             label={t(($) => $.onsiteForms.display.priority)}
+            error={errorAt('priority')}
             value={definition.priority ?? 'normal'}
             options={choices(SiteOnsiteFormPriority, {
               high: t(($) => $.onsiteForms.display.high),
@@ -400,6 +433,7 @@ export function DisplayRules({
           />
           <RuleSelect
             label={t(($) => $.onsiteForms.display.return)}
+            error={errorAt('closeFrequency')}
             value={frequency}
             options={choices(SiteOnsiteFormCloseFrequency, {
               afterDays: t(($) => $.onsiteForms.display.afterDays),
@@ -411,6 +445,7 @@ export function DisplayRules({
           {frequency === 'afterDays' && (
             <RuleNumber
               label={t(($) => $.onsiteForms.display.waitDays)}
+              error={errorAt('closeFrequencyDays')}
               value={definition.closeFrequencyDays}
               {...boundsOf(fields.closeFrequencyDays.unwrap())}
               placeholder={String(7)}
