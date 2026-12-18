@@ -376,11 +376,11 @@ const FOOTER_SLASH_ITEMS = [
   'emoji',
 ] as const
 
-function documentWithLinks(
+function normalizeDocumentLinks(
   blocks: Editor['document'],
   normalizeLink: (href: string) => string,
 ): EmailBlock[] {
-  function inlineContent(content: unknown[]) {
+  function normalizeInlineLinks(content: unknown[]) {
     return content.map((node) => {
       if (
         typeof node === 'object' &&
@@ -396,8 +396,8 @@ function documentWithLinks(
 
   return blocks.map((block) => ({
     ...block,
-    ...(Array.isArray(block.content) && { content: inlineContent(block.content) }),
-    children: documentWithLinks(block.children, normalizeLink),
+    ...(Array.isArray(block.content) && { content: normalizeInlineLinks(block.content) }),
+    children: normalizeDocumentLinks(block.children, normalizeLink),
   }))
 }
 
@@ -523,7 +523,7 @@ export function EmailBlocksEditor({
               slashMenu={false}
               sideMenu={false}
               formattingToolbar={false}
-              onChange={() => onChange(documentWithLinks(editor.document, normalizeLink))}
+              onChange={() => onChange(normalizeDocumentLinks(editor.document, normalizeLink))}
             >
               <SideMenuController />
               <FormattingToolbarController formattingToolbar={EmailFormattingToolbar} />

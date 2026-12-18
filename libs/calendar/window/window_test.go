@@ -45,12 +45,13 @@ func TestTheWindowOpensWhenItIsOpenInEveryZone(t *testing.T) {
 		name  string
 		zones []string
 		at    time.Time
+		open  bool
 		want  time.Time
 	}{
-		{"open in its one zone", []string{"America/New_York"}, utc(2027, time.January, 15, 14, 0), utc(2027, time.January, 15, 14, 0)},
-		{"22:00 in its one zone waits for 8:00 there", []string{"America/New_York"}, utc(2027, time.January, 16, 3, 0), utc(2027, time.January, 16, 13, 0)},
-		{"open in one zone waits for the other", []string{"America/New_York", "Pacific/Honolulu"}, utc(2027, time.January, 15, 14, 0), utc(2027, time.January, 15, 18, 0)},
-		{"a zone that opens while another closes waits for the overlap", []string{"America/New_York", "Asia/Tokyo"}, utc(2027, time.January, 15, 3, 0), utc(2027, time.January, 15, 23, 0)},
+		{"open in its one zone", []string{"America/New_York"}, utc(2027, time.January, 15, 14, 0), true, time.Time{}},
+		{"22:00 in its one zone waits for 8:00 there", []string{"America/New_York"}, utc(2027, time.January, 16, 3, 0), false, utc(2027, time.January, 16, 13, 0)},
+		{"open in one zone waits for the other", []string{"America/New_York", "Pacific/Honolulu"}, utc(2027, time.January, 15, 14, 0), false, utc(2027, time.January, 15, 18, 0)},
+		{"a zone that opens while another closes waits for the overlap", []string{"America/New_York", "Asia/Tokyo"}, utc(2027, time.January, 15, 3, 0), false, utc(2027, time.January, 15, 23, 0)},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -59,8 +60,8 @@ func TestTheWindowOpensWhenItIsOpenInEveryZone(t *testing.T) {
 			got := schedule.Evaluate(c.at, zones)
 
 			require.True(t, got.HasOverlap())
-			assert.Equal(t, c.want.Equal(c.at), got.Open)
-			assert.WithinDuration(t, lo.Ternary(c.want.Equal(c.at), time.Time{}, c.want), got.Opens, 0)
+			assert.Equal(t, c.open, got.Open())
+			assert.WithinDuration(t, c.want, got.Opens(), 0)
 		})
 	}
 }
@@ -86,7 +87,7 @@ func TestAWindowClosedOnSomeDaysOpensOnTheNextDayItHas(t *testing.T) {
 	got := schedule.Evaluate(utc(2027, time.January, 15, 17, 0), []*time.Location{zone(t, "Europe/Berlin")})
 
 	require.True(t, got.HasOverlap())
-	assert.WithinDuration(t, utc(2027, time.January, 18, 8, 0), got.Opens, 0)
+	assert.WithinDuration(t, utc(2027, time.January, 18, 8, 0), got.Opens(), 0)
 }
 
 // zones hold daylight-saving changes north and south, half-hour offsets and a change at midnight.
@@ -141,20 +142,22 @@ func TestTheWindowStartMinuteTheFirstMinuteOpenInEveryZone(t *testing.T) {
 		locs := lo.Map(names, func(name string, _ int) *time.Location { return zone(t, name) })
 		at := time.Unix(rapid.Int64Range(1_700_000_000, 1_900_000_000).Draw(t, "at"), 0)
 
-		got := window.NewWindow(hours).Evaluate(at, locs)
+		schedule := window.NewWindow(hours)
+		got := schedule.Evaluate(at, locs)
 
 		want, found := firstOpenMinute(hours, locs, at)
 		assert.Equal(t, found, got.HasOverlap())
-		assert.Equal(t, want.Equal(at), got.Open)
+		assert.Equal(t, want.Equal(at), got.Open())
 		next := lo.Ternary(want.Equal(at), time.Time{}, want)
-		assert.True(t, next.Equal(got.Opens), "opens at %s, the model at %s", got.Opens, next)
+		assert.WithinDuration(t, next, got.Opens(), 0)
 	})
 }
 
 func TestAnAllDayWindowNeverCloses(t *testing.T) {
-	got := everyDay(0, 24*60).Evaluate(utc(2027, time.January, 15, 18, 0), []*time.Location{time.UTC})
-	require.True(t, got.Open)
-	assert.Nil(t, got.Closes)
+	schedule := everyDay(0, 24*60)
+	got := schedule.Evaluate(utc(2027, time.January, 15, 18, 0), []*time.Location{time.UTC})
+	require.True(t, got.Open())
+	assert.Nil(t, got.Closes())
 }
 
 func TestEvaluateDistinguishesWaitingOpenAndNoOverlap(t *testing.T) {
@@ -164,17 +167,20 @@ func TestEvaluateDistinguishesWaitingOpenAndNoOverlap(t *testing.T) {
 
 	wait := schedule.Evaluate(at.Add(-time.Minute), places)
 	require.True(t, wait.HasOverlap())
-	assert.False(t, wait.Open)
-	assert.True(t, wait.Opens.Equal(at))
-	assert.Nil(t, wait.Closes)
+	assert.False(t, wait.Open())
+	assert.WithinDuration(t, at, wait.Opens(), 0)
+	assert.Nil(t, wait.Closes())
 
 	now := schedule.Evaluate(at, places)
-	require.True(t, now.Open)
-	assert.True(t, now.Opens.IsZero())
-	require.NotNil(t, now.Closes)
-	assert.Equal(t, utc(2027, time.January, 16, 1, 0), *now.Closes)
+	require.True(t, now.Open())
+	assert.Equal(t, time.Time{}, now.Opens())
+	end := now.Closes()
+	require.NotNil(t, end)
+	assert.Equal(t, utc(2027, time.January, 16, 1, 0), *end)
 
-	assert.False(t, everyDay(8*60, 9*60).Evaluate(at, places).HasOverlap())
+	narrow := everyDay(8*60, 9*60)
+	miss := narrow.Evaluate(at, places)
+	assert.False(t, miss.HasOverlap())
 }
 
 func TestParseHoursTreatsOnlyAClosingMidnightAsTheDaysEnd(t *testing.T) {
@@ -191,10 +197,35 @@ func TestParseHoursTreatsOnlyAClosingMidnightAsTheDaysEnd(t *testing.T) {
 	}{
 		{"8:00", "12:00", window.ErrOpens},
 		{"08:00", "24:00", window.ErrCloses},
-		{"08:00", "08:00", window.ErrOrder},
-		{"20:00", "08:00", window.ErrOrder},
+		{"08:00", "08:00", window.ErrHoursOrder},
+		{"20:00", "08:00", window.ErrHoursOrder},
 	} {
 		_, err := window.ParseHours(localcalendar.Monday, tc.opens, tc.closes)
 		assert.ErrorIs(t, err, tc.want)
 	}
+}
+
+func TestAnOpeningAtTheZeroInstantStillOverlaps(t *testing.T) {
+	schedule := everyDay(0, 60)
+	before := time.Time{}.Add(-time.Minute)
+	got := schedule.Evaluate(before, []*time.Location{time.UTC})
+	assert.True(t, got.HasOverlap())
+}
+
+func FuzzWindowHoursRoundTrip(f *testing.F) {
+	f.Add("00:00", "00:00")
+	f.Add("08:30", "17:45")
+	f.Add("17:00", "08:00")
+	f.Add("09:00", "24:00")
+	f.Fuzz(func(t *testing.T, opens, closes string) {
+		h, err := window.ParseHours(localcalendar.Monday, opens, closes)
+		_, startErr := time.Parse("15:04", opens)
+		_, endErr := time.Parse("15:04", closes)
+		valid := startErr == nil && endErr == nil && len(opens) == 5 && len(closes) == 5
+		want := valid && (closes == "00:00" || opens < closes)
+		require.Equal(t, want, err == nil)
+		from, until := h.Times()
+		assert.Equal(t, lo.Ternary(want, opens, "00:00"), from)
+		assert.Equal(t, lo.Ternary(want, closes, "00:00"), until)
+	})
 }

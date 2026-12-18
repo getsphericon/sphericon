@@ -102,7 +102,7 @@ func (r Route) needsSMSUnsubscribe() bool {
 // ErrSMSUnsubscribeRequired refuses marketing SMS when the sender does not receive replies
 // and the text lacks an unsubscribe link.
 var ErrSMSUnsubscribeRequired = validation.Refuse("outbound: SMS unsubscribe link required", i18n.ErrorsSmsUnsubscribeRequired).
-	Args(map[string]any{"Tag": "{{ " + emailrender.UnsubscribeURLTag + " }}"})
+	Args(map[string]any{"Tag": liquid.MergeTag(emailrender.UnsubscribeURLTag)})
 
 // CheckSMSUnsubscribe checks content when arming a marketing send on its effective route.
 func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integrationID *int64, text string) error {

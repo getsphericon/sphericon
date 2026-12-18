@@ -124,8 +124,8 @@ func (r Rule) Judge(number string, contactZone *string, at time.Time) (Judgement
 	}
 	result := w.Evaluate(at, locs)
 	j.NoLocalTime = !result.HasOverlap()
-	j.Open = result.Open
-	j.Opens = result.Opens
-	j.Closes = result.Closes
+	j.Open = result.Open()
+	j.Opens = result.Opens()
+	j.Closes = result.Closes()
 	return j, nil
 }

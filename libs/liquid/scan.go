@@ -48,6 +48,9 @@ func Spans(text string) [][2]int {
 	return out
 }
 
+// MergeTag formats the direct output of a variable in a template.
+func MergeTag(name string) string { return "{{ " + name + " }}" }
+
 // HasOutput reports whether text directly outputs name outside raw and comment blocks.
 // It scans the source without evaluating conditions or counting filtered expressions.
 func HasOutput(text, name string) bool {
@@ -56,11 +59,17 @@ func HasOutput(text, name string) bool {
 		tag := text[span[0]:span[1]]
 		expression := strings.TrimSpace(strings.Trim(strings.TrimSpace(tag[2:len(tag)-2]), "-"))
 		if strings.HasPrefix(tag, "{%") {
+			// Like the renderer, match the block name independently of any arguments.
+			fields := strings.Fields(expression)
+			if len(fields) == 0 {
+				continue
+			}
+			block := fields[0]
 			switch {
-			case closing != "" && expression == closing:
+			case closing != "" && block == closing:
 				closing = ""
-			case closing == "" && (expression == "raw" || expression == "comment"):
-				closing = "end" + expression
+			case closing == "" && (block == "raw" || block == "comment"):
+				closing = "end" + block
 			}
 			continue
 		}

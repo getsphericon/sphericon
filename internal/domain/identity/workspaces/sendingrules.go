@@ -219,7 +219,8 @@ func startingWindow(ch channels.Channel) *SendingWindow {
 	case channels.SMS:
 		hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
 		for _, day := range localcalendar.Weekdays {
-			hours = append(hours, lo.Must(window.ParseHours(day, sendingwindowbounds.OpensDefault, sendingwindowbounds.ClosesDefault)))
+			h := lo.Must(window.ParseHours(day, sendingwindowbounds.OpensDefault, sendingwindowbounds.ClosesDefault))
+			hours = append(hours, h)
 		}
 		return &SendingWindow{Channel: ch, Hours: hours}
 	case channels.Email, channels.Telegram:
@@ -463,7 +464,7 @@ func checkWeek(at string, week WindowWeek) ([]window.OpenHours, error) {
 			return nil, validation.PatternRefusal(validation.Nested(day, fieldname.Opens))
 		case errors.Is(err, window.ErrCloses):
 			return nil, validation.PatternRefusal(validation.Nested(day, fieldname.Closes))
-		case errors.Is(err, window.ErrOrder):
+		case errors.Is(err, window.ErrHoursOrder):
 			return nil, ErrSendingWindowHours.On(validation.Nested(day, fieldname.Closes))
 		case err != nil:
 			return nil, fmt.Errorf("parse window hours: %w", err)

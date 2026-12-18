@@ -200,6 +200,39 @@ test('a blank name is refused under its field, and nothing is created', async ()
   expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)
 })
 
+test('saving a template keeps a nested unsubscribe link usable after editing', async () => {
+  const bodies: unknown[] = []
+  const doc = [
+    {
+      ...paragraphBlocks('Edit this')[0],
+      children: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'link',
+              href: 'https://{{ unsubscribe_url }}',
+              content: [{ type: 'text', text: 'Unsubscribe', styles: {} }],
+            },
+          ],
+        },
+      ],
+    },
+  ]
+  worker.use(
+    handleSiteTemplatesGet(() => HttpResponse.json({ ...STORED, doc })),
+    handleSiteTemplatesUpdate(recording(bodies, { ...STORED, revision: 2 })),
+  )
+
+  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+  await screen.getByText('Edit this').click()
+  await userEvent.keyboard('{End}!')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText('Template updated')).toBeInTheDocument()
+  expect(bodies[0]).toHaveProperty('doc.0.children.0.content.0.href', '{{ unsubscribe_url }}')
+})
+
 test('editing shows a loader, then the Template as read; a cleared field is sent as an empty text', async () => {
   const bodies: unknown[] = []
   const listRequests: string[] = []

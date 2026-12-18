@@ -19,9 +19,9 @@ type OpenHours struct {
 }
 
 var (
-	ErrOpens  = errors.New("invalid opening time")
-	ErrCloses = errors.New("invalid closing time")
-	ErrOrder  = errors.New("closing time must follow opening time")
+	ErrOpens      = errors.New("invalid opening time")
+	ErrCloses     = errors.New("invalid closing time")
+	ErrHoursOrder = errors.New("closing time must follow opening time")
 )
 
 // ParseHours reads a day's opening and closing times in HH:MM. A closing
@@ -39,7 +39,7 @@ func ParseHours(day localcalendar.Weekday, opens, closes string) (OpenHours, err
 		end = 24 * 60
 	}
 	if end <= start {
-		return OpenHours{}, ErrOrder
+		return OpenHours{}, ErrHoursOrder
 	}
 	return OpenHours{Day: day, StartMinute: start, EndMinute: end}, nil
 }
@@ -92,21 +92,38 @@ func (w Window) openInAll(t time.Time, zones []*time.Location) bool {
 // Evaluation describes a weekly window at an instant. The zero value means
 // there is no overlap in the next week.
 type Evaluation struct {
-	Open bool
-	// Opens is the next opening when closed, zero otherwise.
-	Opens time.Time
-	// Closes ends the current opening, nil when closed or unrestricted.
-	Closes *time.Time
+	open bool
+	// The next change is a closing when open and an opening when closed.
+	change *time.Time
 }
 
 // HasOverlap reports whether the window is open now or opens within a week.
-func (e Evaluation) HasOverlap() bool { return e.Open || !e.Opens.IsZero() }
+func (e Evaluation) HasOverlap() bool { return e.open || e.change != nil }
+
+// Open reports whether the window is open in every zone now.
+func (e Evaluation) Open() bool { return e.open }
+
+// Opens returns the next opening when waiting, zero otherwise.
+func (e Evaluation) Opens() time.Time {
+	if e.open || e.change == nil {
+		return time.Time{}
+	}
+	return *e.change
+}
+
+// Closes ends the current opening, or is nil when closed or unrestricted.
+func (e Evaluation) Closes() *time.Time {
+	if !e.open {
+		return nil
+	}
+	return e.change
+}
 
 // Evaluate finds the opening shared by every zone. With no zones there is no restriction.
 // An overlap starts when the last zone opens, either at its scheduled time or a clock change.
 func (w Window) Evaluate(at time.Time, zones []*time.Location) Evaluation {
 	if w.openInAll(at, zones) {
-		return Evaluation{Open: true, Closes: w.closes(at, zones)}
+		return Evaluation{open: true, change: w.closes(at, zones)}
 	}
 	until := at.Add(week)
 	var candidates []time.Time
@@ -116,7 +133,7 @@ func (w Window) Evaluate(at time.Time, zones []*time.Location) Evaluation {
 	slices.SortFunc(candidates, func(a, b time.Time) int { return a.Compare(b) })
 	for _, c := range candidates {
 		if w.openInAll(c, zones) {
-			return Evaluation{Opens: c}
+			return Evaluation{change: &c}
 		}
 	}
 	return Evaluation{}
