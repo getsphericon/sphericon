@@ -4222,7 +4222,7 @@ export default interface Resources {
           "saveUnconfirmed": "The server did not confirm the save. Check the list of senders before adding it again.",
           "sendersHeading": "Senders",
           "title": "Sending account",
-          "usedBy": "Used by {{count}} sender" | "Used by {{count}} senders"
+          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
         },
         "accounts": "Accounts",
         "addSender": "Add sender",

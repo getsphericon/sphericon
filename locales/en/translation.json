@@ -4304,8 +4304,8 @@
         "saveUnconfirmed": "The server did not confirm the save. Check the list of senders before adding it again.",
         "sendersHeading": "Senders",
         "title": "Sending account",
-        "usedBy_one": "Used by {{count}} sender",
-        "usedBy_other": "Used by {{count}} senders"
+        "usedBy_one": "Used by {{count, number}} sender",
+        "usedBy_other": "Used by {{count, number}} senders"
       },
       "accounts": "Accounts",
       "addSender": "Add sender",
