@@ -56,10 +56,11 @@ func TestTheWindowOpensWhenItIsOpenInEveryZone(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			zones := lo.Map(c.zones, func(name string, _ int) *time.Location { return zone(t, name) })
 
-			got, ok := schedule.Opens(c.at, zones)
+			got := schedule.Evaluate(c.at, zones)
 
-			require.True(t, ok)
-			assert.WithinDuration(t, c.want, got, 0)
+			require.True(t, got.HasOverlap())
+			assert.Equal(t, c.want.Equal(c.at), got.Open)
+			assert.WithinDuration(t, lo.Ternary(c.want.Equal(c.at), time.Time{}, c.want), got.Opens, 0)
 		})
 	}
 }
@@ -69,9 +70,9 @@ func TestAWindowNeverOpenInEveryZoneAtOnceOpensNone(t *testing.T) {
 	schedule := everyDay(9*60, 17*60)
 	zones := []*time.Location{zone(t, "America/New_York"), zone(t, "Asia/Tokyo")}
 
-	_, ok := schedule.Opens(utc(2027, time.January, 15, 3, 0), zones)
+	got := schedule.Evaluate(utc(2027, time.January, 15, 3, 0), zones)
 
-	assert.False(t, ok)
+	assert.False(t, got.HasOverlap())
 }
 
 // A window open on workdays only, read on a Friday evening, opens on Monday morning.
@@ -82,10 +83,10 @@ func TestAWindowClosedOnSomeDaysOpensOnTheNextDayItHas(t *testing.T) {
 	})
 	schedule := window.NewWindow(workdays)
 
-	got, ok := schedule.Opens(utc(2027, time.January, 15, 17, 0), []*time.Location{zone(t, "Europe/Berlin")})
+	got := schedule.Evaluate(utc(2027, time.January, 15, 17, 0), []*time.Location{zone(t, "Europe/Berlin")})
 
-	require.True(t, ok)
-	assert.WithinDuration(t, utc(2027, time.January, 18, 8, 0), got, 0)
+	require.True(t, got.HasOverlap())
+	assert.WithinDuration(t, utc(2027, time.January, 18, 8, 0), got.Opens, 0)
 }
 
 // zones hold daylight-saving changes north and south, half-hour offsets and a change at midnight.
@@ -140,21 +141,60 @@ func TestTheWindowStartMinuteTheFirstMinuteOpenInEveryZone(t *testing.T) {
 		locs := lo.Map(names, func(name string, _ int) *time.Location { return zone(t, name) })
 		at := time.Unix(rapid.Int64Range(1_700_000_000, 1_900_000_000).Draw(t, "at"), 0)
 
-		got, ok := window.NewWindow(hours).Opens(at, locs)
+		got := window.NewWindow(hours).Evaluate(at, locs)
 
 		want, found := firstOpenMinute(hours, locs, at)
-		assert.Equal(t, found, ok)
-		assert.True(t, want.Equal(got), "opens at %s, the model at %s", got, want)
+		assert.Equal(t, found, got.HasOverlap())
+		assert.Equal(t, want.Equal(at), got.Open)
+		next := lo.Ternary(want.Equal(at), time.Time{}, want)
+		assert.True(t, next.Equal(got.Opens), "opens at %s, the model at %s", got.Opens, next)
 	})
 }
 
-func TestClosesAtTheFirstLocalClosingTime(t *testing.T) {
-	schedule := everyDay(8*60, 20*60)
+func TestAnAllDayWindowNeverCloses(t *testing.T) {
+	got := everyDay(0, 24*60).Evaluate(utc(2027, time.January, 15, 18, 0), []*time.Location{time.UTC})
+	require.True(t, got.Open)
+	assert.Nil(t, got.Closes)
+}
+
+func TestEvaluateDistinguishesWaitingOpenAndNoOverlap(t *testing.T) {
 	places := []*time.Location{zone(t, "America/New_York"), zone(t, "Pacific/Honolulu")}
 	at := utc(2027, time.January, 15, 18, 0)
-	got := schedule.Closes(at, places)
-	assert.WithinDuration(t, utc(2027, time.January, 16, 1, 0), got, 0)
-	allDay := everyDay(0, 24*60)
-	end := allDay.Closes(at, places)
-	assert.Equal(t, time.Time{}, end)
+	schedule := everyDay(8*60, 20*60)
+
+	wait := schedule.Evaluate(at.Add(-time.Minute), places)
+	require.True(t, wait.HasOverlap())
+	assert.False(t, wait.Open)
+	assert.True(t, wait.Opens.Equal(at))
+	assert.Nil(t, wait.Closes)
+
+	now := schedule.Evaluate(at, places)
+	require.True(t, now.Open)
+	assert.True(t, now.Opens.IsZero())
+	require.NotNil(t, now.Closes)
+	assert.Equal(t, utc(2027, time.January, 16, 1, 0), *now.Closes)
+
+	assert.False(t, everyDay(8*60, 9*60).Evaluate(at, places).HasOverlap())
+}
+
+func TestParseHoursTreatsOnlyAClosingMidnightAsTheDaysEnd(t *testing.T) {
+	h, err := window.ParseHours(localcalendar.Monday, "00:00", "00:00")
+	require.NoError(t, err)
+	assert.Equal(t, window.OpenHours{Day: localcalendar.Monday, StartMinute: 0, EndMinute: 1440}, h)
+	opens, closes := h.Times()
+	assert.Equal(t, "00:00", opens)
+	assert.Equal(t, "00:00", closes)
+
+	for _, tc := range []struct {
+		opens, closes string
+		want          error
+	}{
+		{"8:00", "12:00", window.ErrOpens},
+		{"08:00", "24:00", window.ErrCloses},
+		{"08:00", "08:00", window.ErrOrder},
+		{"20:00", "08:00", window.ErrOrder},
+	} {
+		_, err := window.ParseHours(localcalendar.Monday, tc.opens, tc.closes)
+		assert.ErrorIs(t, err, tc.want)
+	}
 }

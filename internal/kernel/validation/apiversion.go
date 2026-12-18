@@ -21,5 +21,5 @@ func UnknownAPIVersion(err error) error {
 	case errors.Is(err, apiversion.ErrUnknown):
 		return ErrUnknownAPIVersion
 	}
-	return patternRefusal("")
+	return PatternRefusal("")
 }

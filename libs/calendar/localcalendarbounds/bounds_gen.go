@@ -27,6 +27,6 @@ const (
 var Owners = map[string][]string{
 	"DateOffsetDaysMin":    {"libs/calendar/localcalendar"},
 	"DateOffsetDaysMax":    {"libs/calendar/localcalendar"},
-	"LocalTimePattern":     {"libs/calendar/localcalendar", "SendingWindow"},
+	"LocalTimePattern":     {"libs/calendar/localcalendar"},
 	"LocalDateTimePattern": {"libs/calendar/localcalendar"},
 }

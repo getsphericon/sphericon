@@ -47,3 +47,26 @@ func Spans(text string) [][2]int {
 	}
 	return out
 }
+
+// HasOutput reports whether text directly outputs name outside raw and comment blocks.
+// It scans the source without evaluating conditions or counting filtered expressions.
+func HasOutput(text, name string) bool {
+	var closing string
+	for _, span := range Spans(text) {
+		tag := text[span[0]:span[1]]
+		expression := strings.TrimSpace(strings.Trim(strings.TrimSpace(tag[2:len(tag)-2]), "-"))
+		if strings.HasPrefix(tag, "{%") {
+			switch {
+			case closing != "" && expression == closing:
+				closing = ""
+			case closing == "" && (expression == "raw" || expression == "comment"):
+				closing = "end" + expression
+			}
+			continue
+		}
+		if closing == "" && expression == name {
+			return true
+		}
+	}
+	return false
+}

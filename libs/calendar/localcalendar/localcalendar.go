@@ -173,6 +173,15 @@ func parseLocalTime(s string) (hhmm, error) {
 	return hhmm{hour: hour, minute: minute}, nil
 }
 
+// MinuteOfDay reads HH:MM as minutes since midnight, from 0 through 1439.
+func MinuteOfDay(value string) (int, error) {
+	at, err := parseLocalTime(value)
+	if err != nil {
+		return 0, err
+	}
+	return at.hour*60 + at.minute, nil
+}
+
 // localDateTimeLayout is a local date and time of the contract's shape (LocalDateTime).
 const localDateTimeLayout = "2006-01-02T15:04"
 

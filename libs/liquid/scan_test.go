@@ -32,3 +32,12 @@ func TestSpansAgreeWithTheSharedTable(t *testing.T) {
 		})
 	}
 }
+
+func TestHasOutputFindsOnlyDirectOutputsOutsideLiteralBlocks(t *testing.T) {
+	const name = "account.url"
+	require.True(t, liquid.HasOutput("Visit {{ account.url }}", name))
+	require.False(t, liquid.HasOutput("{{ account.url_alt }} {{ account.url | escape }}", name))
+	const hidden = "{%- raw -%}{{ account.url }}{% endraw %}{% comment %}{{ account.url }}{% endcomment %}"
+	require.False(t, liquid.HasOutput(hidden, name))
+	require.True(t, liquid.HasOutput(hidden+"{{- account.url -}}", name))
+}

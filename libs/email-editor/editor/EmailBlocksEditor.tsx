@@ -208,7 +208,7 @@ const schema = BlockNoteSchema.create({
 })
 
 type Editor = typeof schema.BlockNoteEditor
-export type EditorBlock = typeof schema.Block
+type EditorBlock = typeof schema.Block
 type Inline = NonNullable<EditorBlock['content']>[number]
 type TextNode = Extract<Inline, { type: 'text' }>
 
@@ -376,16 +376,43 @@ const FOOTER_SLASH_ITEMS = [
   'emoji',
 ] as const
 
+function documentWithLinks(
+  blocks: Editor['document'],
+  normalizeLink: (href: string) => string,
+): EmailBlock[] {
+  function inlineContent(content: unknown[]) {
+    return content.map((node) => {
+      if (
+        typeof node === 'object' &&
+        node !== null &&
+        'href' in node &&
+        typeof node.href === 'string'
+      ) {
+        return { ...node, href: normalizeLink(node.href) }
+      }
+      return node
+    })
+  }
+
+  return blocks.map((block) => ({
+    ...block,
+    ...(Array.isArray(block.content) && { content: inlineContent(block.content) }),
+    children: documentWithLinks(block.children, normalizeLink),
+  }))
+}
+
 export interface EmailBlocksEditorProps {
-  // The editor of the Brand kit's footer: its "/" menu offers only the blocks a footer needs.
   language: string
   labels: Labels
+  // The footer menu offers only the blocks a footer needs.
   footer?: boolean
   expanded: boolean
   onCollapse: () => void
   // The message's document as stored, or null for a message with nothing written yet.
   initial: EmailBlock[] | null
   onChange: (doc: EditorBlock[]) => void
+  // Applied to inline links in the emitted document without changing the editor's own state.
+  normalizeLink: (href: string) => string
   // The message's style: the sheet draws the message in it.
   messageStyle: MessageStyle
   // The merge tags the `{{` menu offers.
@@ -401,6 +428,7 @@ export function EmailBlocksEditor({
   footer = false,
   initial,
   onChange,
+  normalizeLink,
   messageStyle: style,
   expanded,
   onCollapse,
@@ -495,7 +523,7 @@ export function EmailBlocksEditor({
               slashMenu={false}
               sideMenu={false}
               formattingToolbar={false}
-              onChange={() => onChange(editor.document)}
+              onChange={() => onChange(documentWithLinks(editor.document, normalizeLink))}
             >
               <SideMenuController />
               <FormattingToolbarController formattingToolbar={EmailFormattingToolbar} />
