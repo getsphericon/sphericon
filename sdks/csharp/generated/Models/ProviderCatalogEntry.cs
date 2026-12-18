@@ -57,16 +57,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The categories property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<string>? Categories
+        public List<global::Sphericon.Generated.Models.ProviderCategory?>? Categories
         {
-            get { return BackingStore?.Get<List<string>?>("categories"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCategory?>?>("categories"); }
             set { BackingStore?.Set("categories", value); }
         }
 #nullable restore
 #else
-        public List<string> Categories
+        public List<global::Sphericon.Generated.Models.ProviderCategory?> Categories
         {
-            get { return BackingStore?.Get<List<string>>("categories"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ProviderCategory?>>("categories"); }
             set { BackingStore?.Set("categories", value); }
         }
 #endif
@@ -140,22 +140,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("iconUrl", value); }
         }
 #endif
-        /// <summary>The maturity property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Maturity
+        /// <summary>How far the adapter is along; absent when its manifest names none.</summary>
+        public global::Sphericon.Generated.Models.ProviderMaturity? Maturity
         {
-            get { return BackingStore?.Get<string?>("maturity"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderMaturity?>("maturity"); }
             set { BackingStore?.Set("maturity", value); }
         }
-#nullable restore
-#else
-        public string Maturity
-        {
-            get { return BackingStore?.Get<string>("maturity"); }
-            set { BackingStore?.Set("maturity", value); }
-        }
-#endif
         /// <summary>The providerId property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -238,13 +228,13 @@ namespace Sphericon.Generated.Models
             {
                 { "accountSchema", n => { AccountSchema = n.GetStringValue(); } },
                 { "capabilities", n => { Capabilities = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCapability>()?.AsList(); } },
-                { "categories", n => { Categories = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "categories", n => { Categories = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCategory>()?.AsList(); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "documentationUrl", n => { DocumentationUrl = n.GetStringValue(); } },
                 { "eventSourceAvailable", n => { EventSourceAvailable = n.GetBoolValue(); } },
                 { "iconUrl", n => { IconUrl = n.GetStringValue(); } },
-                { "maturity", n => { Maturity = n.GetStringValue(); } },
+                { "maturity", n => { Maturity = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderMaturity>(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
                 { "setup", n => { Setup = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderSetup>(); } },
                 { "setupInstructions", n => { SetupInstructions = n.GetStringValue(); } },
@@ -260,13 +250,13 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("accountSchema", AccountSchema);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCapability>("capabilities", Capabilities);
-            writer.WriteCollectionOfPrimitiveValues<string>("categories", Categories);
+            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ProviderCategory>("categories", Categories);
             writer.WriteStringValue("description", Description);
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteStringValue("documentationUrl", DocumentationUrl);
             writer.WriteBoolValue("eventSourceAvailable", EventSourceAvailable);
             writer.WriteStringValue("iconUrl", IconUrl);
-            writer.WriteStringValue("maturity", Maturity);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderMaturity>("maturity", Maturity);
             writer.WriteStringValue("providerId", ProviderId);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderSetup>("setup", Setup);
             writer.WriteStringValue("setupInstructions", SetupInstructions);

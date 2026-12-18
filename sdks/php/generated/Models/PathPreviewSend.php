@@ -75,6 +75,18 @@ class PathPreviewSend implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the deferralCause property value. Why the send would wait until `deferredUntil`.
+     * @return DeferralCause|null
+    */
+    public function getDeferralCause(): ?DeferralCause {
+        $val = $this->getBackingStore()->get('deferralCause');
+        if (is_null($val) || $val instanceof DeferralCause) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'deferralCause'");
+    }
+
+    /**
      * Gets the deferredUntil property value. The deferredUntil property
      * @return DateTime|null
     */
@@ -94,14 +106,29 @@ class PathPreviewSend implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'buttons' => fn(ParseNode $n) => $o->setButtons($n->getCollectionOfObjectValues([PreviewMessageButton::class, 'createFromDiscriminatorValue'])),
+            'deferralCause' => fn(ParseNode $n) => $o->setDeferralCause($n->getEnumValue(DeferralCause::class)),
             'deferredUntil' => fn(ParseNode $n) => $o->setDeferredUntil($n->getDateTimeValue()),
+            'holdReason' => fn(ParseNode $n) => $o->setHoldReason($n->getEnumValue(HoldReason::class)),
             'html' => fn(ParseNode $n) => $o->setHtml($n->getStringValue()),
             'imageUrl' => fn(ParseNode $n) => $o->setImageUrl($n->getStringValue()),
-            'reason' => fn(ParseNode $n) => $o->setReason($n->getStringValue()),
+            'renderError' => fn(ParseNode $n) => $o->setRenderError($n->getStringValue()),
+            'skippedReason' => fn(ParseNode $n) => $o->setSkippedReason($n->getEnumValue(SkippedReason::class)),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
             'text' => fn(ParseNode $n) => $o->setText($n->getStringValue()),
             'verdict' => fn(ParseNode $n) => $o->setVerdict($n->getEnumValue(PreviewSendVerdict::class)),
         ];
+    }
+
+    /**
+     * Gets the holdReason property value. Why the send would be held: its Sending setup is not ready.
+     * @return HoldReason|null
+    */
+    public function getHoldReason(): ?HoldReason {
+        $val = $this->getBackingStore()->get('holdReason');
+        if (is_null($val) || $val instanceof HoldReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'holdReason'");
     }
 
     /**
@@ -129,15 +156,27 @@ class PathPreviewSend implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the reason property value. The reason property
+     * Gets the renderError property value. Why the message cannot be rendered for the Contact, in the renderer's words.
      * @return string|null
     */
-    public function getReason(): ?string {
-        $val = $this->getBackingStore()->get('reason');
+    public function getRenderError(): ?string {
+        $val = $this->getBackingStore()->get('renderError');
         if (is_null($val) || is_string($val)) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'reason'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'renderError'");
+    }
+
+    /**
+     * Gets the skippedReason property value. Why the send would be skipped for its recipients.
+     * @return SkippedReason|null
+    */
+    public function getSkippedReason(): ?SkippedReason {
+        $val = $this->getBackingStore()->get('skippedReason');
+        if (is_null($val) || $val instanceof SkippedReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'skippedReason'");
     }
 
     /**
@@ -182,10 +221,13 @@ class PathPreviewSend implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('buttons', $this->getButtons());
+        $writer->writeEnumValue('deferralCause', $this->getDeferralCause());
         $writer->writeDateTimeValue('deferredUntil', $this->getDeferredUntil());
+        $writer->writeEnumValue('holdReason', $this->getHoldReason());
         $writer->writeStringValue('html', $this->getHtml());
         $writer->writeStringValue('imageUrl', $this->getImageUrl());
-        $writer->writeStringValue('reason', $this->getReason());
+        $writer->writeStringValue('renderError', $this->getRenderError());
+        $writer->writeEnumValue('skippedReason', $this->getSkippedReason());
         $writer->writeStringValue('subject', $this->getSubject());
         $writer->writeStringValue('text', $this->getText());
         $writer->writeEnumValue('verdict', $this->getVerdict());
@@ -217,11 +259,27 @@ class PathPreviewSend implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the deferralCause property value. Why the send would wait until `deferredUntil`.
+     * @param DeferralCause|null $value Value to set for the deferralCause property.
+    */
+    public function setDeferralCause(?DeferralCause $value): void {
+        $this->getBackingStore()->set('deferralCause', $value);
+    }
+
+    /**
      * Sets the deferredUntil property value. The deferredUntil property
      * @param DateTime|null $value Value to set for the deferredUntil property.
     */
     public function setDeferredUntil(?DateTime $value): void {
         $this->getBackingStore()->set('deferredUntil', $value);
+    }
+
+    /**
+     * Sets the holdReason property value. Why the send would be held: its Sending setup is not ready.
+     * @param HoldReason|null $value Value to set for the holdReason property.
+    */
+    public function setHoldReason(?HoldReason $value): void {
+        $this->getBackingStore()->set('holdReason', $value);
     }
 
     /**
@@ -241,11 +299,19 @@ class PathPreviewSend implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the reason property value. The reason property
-     * @param string|null $value Value to set for the reason property.
+     * Sets the renderError property value. Why the message cannot be rendered for the Contact, in the renderer's words.
+     * @param string|null $value Value to set for the renderError property.
     */
-    public function setReason(?string $value): void {
-        $this->getBackingStore()->set('reason', $value);
+    public function setRenderError(?string $value): void {
+        $this->getBackingStore()->set('renderError', $value);
+    }
+
+    /**
+     * Sets the skippedReason property value. Why the send would be skipped for its recipients.
+     * @param SkippedReason|null $value Value to set for the skippedReason property.
+    */
+    public function setSkippedReason(?SkippedReason $value): void {
+        $this->getBackingStore()->set('skippedReason', $value);
     }
 
     /**

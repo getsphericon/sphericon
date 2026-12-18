@@ -611,6 +611,28 @@ export const zAutomationStartAction = z.enum([
 ]);
 
 /**
+ * A Step's kind: its `type` in the automation.
+ */
+export const zAutomationStepKind = z.enum([
+  'email',
+  'telegram',
+  'sms',
+  'wait',
+  'wait_until',
+  'apply_tag',
+  'remove_tag',
+  'http',
+  'end',
+  'branch',
+  'split',
+  'wait_for_event',
+  'enroll',
+  'set_field',
+  'notify',
+  'record_opt_out'
+]);
+
+/**
  * The structure that an Automation author may want to review before publishing (ADR 0285)
  */
 export const zAutomationStructuralWarningCode = z.enum([
@@ -926,6 +948,16 @@ export const zComparisonStatus = z.enum([
  * How a condition group combines its entries
  */
 export const zConditionCombinator = z.enum(['and', 'or']);
+
+/**
+ * What a Branch Condition is for the Contact: it holds, it fails, or it is unknown because an
+ * engagement count it reads is unknown for the Contact.
+ */
+export const zConditionTruth = z.enum([
+  'true',
+  'false',
+  'unknown'
+]);
 
 /**
  * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
@@ -2279,6 +2311,12 @@ export const zEntryCooldownHours = z.int().gte(1).lte(596523);
  * cooldown then count.
  */
 export const zEntryPolicy = z.enum(['once', 'again']);
+
+/**
+ * What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry
+ * (the step's skip reason says why).
+ */
+export const zEntryVerdict = z.enum(['enrolled', 'skipped']);
 
 /**
  * How an event count is bounded: at least `times`, or at most `times`
@@ -3926,6 +3964,18 @@ export const zConnectionCheck = z.object({
 });
 
 /**
+ * What a Provider serves, as the catalog groups it.
+ */
+export const zProviderCategory = z.enum([
+  'messaging',
+  'sms',
+  'email',
+  'chat',
+  'commerce',
+  'eventSources'
+]);
+
+/**
  * Where an effective Provider limit comes from
  */
 export const zProviderLimitSource = z.enum(['manual', 'provider']);
@@ -3958,6 +4008,16 @@ export const zProviderLimitStatus = z.object({
   sentLast24h: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   warnings: z.array(zProviderLimitWarning)
 });
+
+/**
+ * How far a Provider's adapter is along.
+ */
+export const zProviderMaturity = z.enum([
+  'stable',
+  'beta',
+  'experimental',
+  'deprecated'
+]);
 
 /**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
@@ -3993,8 +4053,8 @@ export const zProviderCatalogEntry = z.object({
   displayName: z.string(),
   description: z.string(),
   documentationUrl: z.string(),
-  maturity: z.string(),
-  categories: z.array(z.string()),
+  maturity: zProviderMaturity.exactOptional(),
+  categories: z.array(zProviderCategory),
   capabilities: z.array(zProviderCapability),
   setup: zProviderSetup,
   accountSchema: z.string(),
@@ -6307,8 +6367,8 @@ export const zSiteProviderCatalogEntry = z.object({
   displayName: z.string(),
   description: z.string(),
   documentationUrl: z.string(),
-  maturity: z.string(),
-  categories: z.array(z.string()),
+  maturity: zProviderMaturity.exactOptional(),
+  categories: z.array(zProviderCategory),
   capabilities: z.array(zProviderCapability),
   setup: zProviderSetup,
   accountSchema: z.string(),
@@ -8506,6 +8566,19 @@ export const zStepMessageLeafInput = z.strictObject({
 });
 
 /**
+ * Where a send Step's message is: claimed and unanswered (`pending`), accepted by the provider
+ * (`sent`), skipped (`skipped`, see `skipReason`), refused or failed (`failed`, see `failure`), or
+ * left with its acceptance unknown (`unconfirmed`).
+ */
+export const zStepMessageState = z.enum([
+  'pending',
+  'sent',
+  'skipped',
+  'failed',
+  'unconfirmed'
+]);
+
+/**
  * The name of a Wait for event (ADR 0136) or an HTTP step (ADR 0161), which later Steps read what
  * it kept by, as `awaited.<name>` or `http.<name>`: lower-case letters, digits and underscores,
  * starting with a letter. It belongs to one Step id across every version of its Automation, and no
@@ -8584,6 +8657,16 @@ export const zHttpStepInput = z.strictObject({
   secret: z.string().exactOptional(),
   clearSecret: z.boolean().exactOptional()
 });
+
+/**
+ * How the Enrollment left a Step: it did it (`done`), skipped it (`skipped`, see `skipReason`), or
+ * went down a path of its fork (`path`, see `pathId`).
+ */
+export const zStepOutcome = z.enum([
+  'done',
+  'skipped',
+  'path'
+]);
 
 /**
  * Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's.
@@ -9742,45 +9825,6 @@ export const zEngagementTrackingObservationResult = z.object({
 });
 
 /**
- * A Step the Enrollment reached, in the order it reached it.
- */
-export const zEnrollmentTimelineStep = z.object({
-  stepId: zStepId,
-  kind: z.string(),
-  reachedAt: zTimestamp,
-  leftAt: zTimestamp.exactOptional(),
-  dueAt: zTimestamp.exactOptional(),
-  wentOn: z.string().exactOptional(),
-  pathId: zStepId.exactOptional(),
-  branchOutcomes: z.record(z.string(), z.string()).exactOptional(),
-  outcome: z.string().exactOptional(),
-  reason: z.string().exactOptional(),
-  httpStatus: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  deferredSince: zTimestamp.exactOptional(),
-  deferralCause: zDeferralCause.exactOptional(),
-  retryAt: zTimestamp.exactOptional(),
-  targetAutomationId: zEntityId.exactOptional(),
-  entryVerdict: z.string().exactOptional(),
-  field: z.string().exactOptional(),
-  fieldValue: zJsonObject.exactOptional(),
-  recipientIds: z.array(zEntityId).exactOptional(),
-  notification: z.string().exactOptional()
-});
-
-/**
- * An Enrollment's recorded path and final state.
- */
-export const zEnrollmentTimeline = z.object({
-  progressState: zEnrollmentProgressState,
-  exitReason: zEnrollmentExitReason.exactOptional(),
-  decidingAction: z.string().exactOptional(),
-  keyValue: z.string().exactOptional(),
-  timeline: z.array(zEnrollmentTimelineStep),
-  endedAt: zTimestamp.exactOptional(),
-  failure: zEnrollmentFailure.exactOptional()
-});
-
-/**
  * A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC
  */
 export const zLocalTimeSchedule = z.object({
@@ -9828,41 +9872,16 @@ export const zBroadcastScheduleInput = z.discriminatedUnion('kind', [
  */
 export const zPathPreviewSend = z.object({
   verdict: zPreviewSendVerdict,
-  reason: z.string().exactOptional(),
+  skippedReason: zSkippedReason.exactOptional(),
+  holdReason: zHoldReason.exactOptional(),
+  deferralCause: zDeferralCause.exactOptional(),
+  renderError: z.string().exactOptional(),
   deferredUntil: zTimestamp.exactOptional(),
   subject: z.string().exactOptional(),
   text: z.string().exactOptional(),
   html: z.string().exactOptional(),
   imageUrl: z.string().exactOptional(),
   buttons: z.array(zPreviewMessageButton).exactOptional()
-});
-
-/**
- * One Step on the previewed path.
- */
-export const zPathPreviewStep = z.object({
-  stepId: zStepId,
-  kind: z.string(),
-  reachedAt: zTimestamp,
-  dueAt: zTimestamp.exactOptional(),
-  wentOn: z.string().exactOptional(),
-  pathId: zStepId.exactOptional(),
-  branchOutcomes: z.record(z.string(), z.string()).exactOptional(),
-  httpHost: z.string().exactOptional(),
-  send: zPathPreviewSend.exactOptional(),
-  targetAutomationId: zEntityId.exactOptional(),
-  entryVerdict: z.string().exactOptional(),
-  field: z.string().exactOptional(),
-  effectReason: zStepSkipReason.exactOptional(),
-  fieldValue: zJsonObject.exactOptional(),
-  recipientIds: z.array(zEntityId).exactOptional(),
-  notification: z.string().exactOptional()
-});
-
-export const zPathPreviewResult = z.object({
-  steps: z.array(zPathPreviewStep),
-  nextOccurrence: zTimestamp.exactOptional(),
-  keyValue: z.string().exactOptional()
 });
 
 /**
@@ -12099,6 +12118,86 @@ export const zWaitUntilDateInput = z.strictObject({
   recurrence: zDateRecurrence,
   offsetDays: zDateOffsetDays,
   localTime: zLocalTime
+});
+
+/**
+ * Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the
+ * field (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+ */
+export const zWaitUntilWentOn = z.enum([
+  'past',
+  'no_date',
+  'beyond_bound'
+]);
+
+/**
+ * A Step the Enrollment reached, in the order it reached it.
+ */
+export const zEnrollmentTimelineStep = z.object({
+  stepId: zStepId,
+  kind: zAutomationStepKind,
+  reachedAt: zTimestamp,
+  leftAt: zTimestamp.exactOptional(),
+  dueAt: zTimestamp.exactOptional(),
+  wentOn: zWaitUntilWentOn.exactOptional(),
+  pathId: zStepId.exactOptional(),
+  branchOutcomes: z.record(z.string(), zConditionTruth).exactOptional(),
+  outcome: zStepOutcome.exactOptional(),
+  messageState: zStepMessageState.exactOptional(),
+  skipReason: zStepSkipReason.exactOptional(),
+  failure: z.string().exactOptional(),
+  httpFailure: zEnrollmentFailureKind.exactOptional(),
+  httpStatus: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  deferredSince: zTimestamp.exactOptional(),
+  deferralCause: zDeferralCause.exactOptional(),
+  retryAt: zTimestamp.exactOptional(),
+  targetAutomationId: zEntityId.exactOptional(),
+  entryVerdict: zEntryVerdict.exactOptional(),
+  field: z.string().exactOptional(),
+  fieldValue: zJsonObject.exactOptional(),
+  recipientIds: z.array(zEntityId).exactOptional(),
+  notification: z.string().exactOptional()
+});
+
+/**
+ * An Enrollment's recorded path and final state.
+ */
+export const zEnrollmentTimeline = z.object({
+  progressState: zEnrollmentProgressState,
+  exitReason: zEnrollmentExitReason.exactOptional(),
+  decidingAction: z.string().exactOptional(),
+  keyValue: z.string().exactOptional(),
+  timeline: z.array(zEnrollmentTimelineStep),
+  endedAt: zTimestamp.exactOptional(),
+  failure: zEnrollmentFailure.exactOptional()
+});
+
+/**
+ * One Step on the previewed path.
+ */
+export const zPathPreviewStep = z.object({
+  stepId: zStepId,
+  kind: zAutomationStepKind,
+  reachedAt: zTimestamp,
+  dueAt: zTimestamp.exactOptional(),
+  wentOn: zWaitUntilWentOn.exactOptional(),
+  pathId: zStepId.exactOptional(),
+  branchOutcomes: z.record(z.string(), zConditionTruth).exactOptional(),
+  httpHost: z.string().exactOptional(),
+  send: zPathPreviewSend.exactOptional(),
+  targetAutomationId: zEntityId.exactOptional(),
+  entryVerdict: zEntryVerdict.exactOptional(),
+  field: z.string().exactOptional(),
+  effectReason: zStepSkipReason.exactOptional(),
+  fieldValue: zJsonObject.exactOptional(),
+  recipientIds: z.array(zEntityId).exactOptional(),
+  notification: z.string().exactOptional()
+});
+
+export const zPathPreviewResult = z.object({
+  steps: z.array(zPathPreviewStep),
+  nextOccurrence: zTimestamp.exactOptional(),
+  keyValue: z.string().exactOptional()
 });
 
 /**

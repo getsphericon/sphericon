@@ -50,22 +50,32 @@ type PathPreviewResult struct {
 
 type PathPreviewStep struct {
 	StepID             automationstep.ID
-	Kind               string
+	Kind               automationstep.Kind
 	ReachedAt          time.Time
 	DueAt              *time.Time
-	WentOn             *string
+	WentOn             *automationstep.WentOn
 	PathID             *automationstep.ID
-	BranchOutcomes     map[string]string
+	BranchOutcomes     map[string]conditiontree.Truth
 	HTTPHost           *string
 	Send               *outboundmessages.PreviewSend
 	TargetAutomationID *int64
-	EntryVerdict       *string
+	EntryVerdict       *EntryVerdict
 	Field              *string
 	FieldValue         map[string]any
 	RecipientIDs       []int64
 	Notification       *string
-	EffectReason       *automationstep.SkipReason
+	// EffectReason is why an Enroll, Set field or Notify step would be skipped.
+	EffectReason *automationstep.SkipReason
 }
+
+// EntryVerdict is what an Enroll step did with the entry into its target: enrolled the Contact, or
+// skipped the entry for the step's skip reason.
+type EntryVerdict string
+
+const (
+	EntryEnrolled EntryVerdict = "enrolled"
+	EntrySkipped  EntryVerdict = "skipped"
+)
 
 // PathPreview walks the version using the same Branch, Split, and wait decisions as Step
 // execution. The run-shaped value supplies render bindings and is never persisted.
@@ -173,7 +183,7 @@ type previewWalk struct {
 }
 
 func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWalk, st *automationstep.Step) (PathPreviewStep, error) {
-	out := PathPreviewStep{StepID: st.ID, Kind: string(st.Kind()), ReachedAt: walk.at}
+	out := PathPreviewStep{StepID: st.ID, Kind: st.Kind(), ReachedAt: walk.at}
 	due, err := arrive(st, walk.at, arrival{
 		contact: func() (automationstep.Contact, error) { return walk.calendar, nil },
 		message: func(awaited automationstep.AwaitedMessage) (heard, error) {
@@ -184,7 +194,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 	if err != nil {
 		return out, err
 	}
-	out.DueAt, out.WentOn = recordedDue(due), stringOf(wentOn(due))
+	out.DueAt, out.WentOn = recordedDue(due), wentOn(due)
 	switch p := st.Payload.(type) {
 	case automationstep.Branch:
 		truths, err := m.conditions.Outcomes(ctx, s, condition.OutcomesInput{
@@ -253,11 +263,14 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		}
 	case automationstep.Enroll:
 		out.TargetAutomationID = &p.AutomationID
-		verdict, err := m.previewEntry(ctx, s, walk, p.AutomationID)
+		skip, err := m.previewEntry(ctx, s, walk, p.AutomationID)
 		if err != nil {
 			return out, err
 		}
-		out.EntryVerdict = &verdict
+		out.EntryVerdict, out.EffectReason = new(EntryEnrolled), skip
+		if skip != nil {
+			out.EntryVerdict = new(EntrySkipped)
+		}
 	case automationstep.Notify:
 		notify, err := m.notify.PreviewStep(ctx, s, walk.contact, notifies.StepNotify{
 			MembershipIDs: p.MembershipIDs, Text: p.Text, Variables: outboundmessages.EnrollmentVariables(walk.run, walk.kept),
@@ -330,28 +343,33 @@ func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationst
 	return map[string]any{"value": written}, nil, nil
 }
 
-func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewWalk, target int64) (string, error) {
+// previewEntry is the reason an Enroll step would skip the entry into target, nil when it would enroll.
+func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewWalk, target int64) (*automationstep.SkipReason, error) {
 	a, err := m.Get(ctx, s, target)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	reason := enrollmentTargetSkip(a)
 	if reason != "" {
-		return string(reason), nil
+		return &reason, nil
 	}
 	v := a.LiveVersion()
 	key, err := previewKey(ctx, s, walk.contact.ID, v.EnrollmentKey, walk.run.EventProperties)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	o := origin{
 		Cause: noCause{}, OccurredAt: walk.at, Chain: []int64{walk.automation.ID}, KeyValue: key,
 	}
 	entry, err := judgeEntry(ctx, s, v, walk.contact.ID, o)
-	if entry.skipped {
-		return string(entry.reason), err
+	if err != nil || !entry.skipped {
+		return nil, err
 	}
-	return "enrolled", err
+	skip, ok := entrySkip(entry.reason)
+	if !ok {
+		return nil, errNoStepEntrySkip(entry.reason)
+	}
+	return &skip, nil
 }
 
 func previewOccurrence(d datetrigger.Date, cal automationstep.Contact, now time.Time) (*localcalendar.Occurrence, error) {

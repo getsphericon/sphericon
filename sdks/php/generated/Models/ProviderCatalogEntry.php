@@ -87,13 +87,13 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the categories property value. The categories property
-     * @return array<string>|null
+     * @return array<ProviderCategory>|null
     */
     public function getCategories(): ?array {
         $val = $this->getBackingStore()->get('categories');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
+            TypeUtils::validateCollectionValues($val, ProviderCategory::class);
+            /** @var array<ProviderCategory>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'categories'");
@@ -156,20 +156,13 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         return  [
             'accountSchema' => fn(ParseNode $n) => $o->setAccountSchema($n->getStringValue()),
             'capabilities' => fn(ParseNode $n) => $o->setCapabilities($n->getCollectionOfEnumValues(ProviderCapability::class)),
-            'categories' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setCategories($val);
-            },
+            'categories' => fn(ParseNode $n) => $o->setCategories($n->getCollectionOfEnumValues(ProviderCategory::class)),
             'description' => fn(ParseNode $n) => $o->setDescription($n->getStringValue()),
             'displayName' => fn(ParseNode $n) => $o->setDisplayName($n->getStringValue()),
             'documentationUrl' => fn(ParseNode $n) => $o->setDocumentationUrl($n->getStringValue()),
             'eventSourceAvailable' => fn(ParseNode $n) => $o->setEventSourceAvailable($n->getBooleanValue()),
             'iconUrl' => fn(ParseNode $n) => $o->setIconUrl($n->getStringValue()),
-            'maturity' => fn(ParseNode $n) => $o->setMaturity($n->getStringValue()),
+            'maturity' => fn(ParseNode $n) => $o->setMaturity($n->getEnumValue(ProviderMaturity::class)),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
             'setup' => fn(ParseNode $n) => $o->setSetup($n->getEnumValue(ProviderSetup::class)),
             'setupInstructions' => fn(ParseNode $n) => $o->setSetupInstructions($n->getStringValue()),
@@ -190,12 +183,12 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Gets the maturity property value. The maturity property
-     * @return string|null
+     * Gets the maturity property value. How far the adapter is along; absent when its manifest names none.
+     * @return ProviderMaturity|null
     */
-    public function getMaturity(): ?string {
+    public function getMaturity(): ?ProviderMaturity {
         $val = $this->getBackingStore()->get('maturity');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ProviderMaturity) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maturity'");
@@ -256,13 +249,13 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accountSchema', $this->getAccountSchema());
         $writer->writeCollectionOfEnumValues('capabilities', $this->getCapabilities());
-        $writer->writeCollectionOfPrimitiveValues('categories', $this->getCategories());
+        $writer->writeCollectionOfEnumValues('categories', $this->getCategories());
         $writer->writeStringValue('description', $this->getDescription());
         $writer->writeStringValue('displayName', $this->getDisplayName());
         $writer->writeStringValue('documentationUrl', $this->getDocumentationUrl());
         $writer->writeBooleanValue('eventSourceAvailable', $this->getEventSourceAvailable());
         $writer->writeStringValue('iconUrl', $this->getIconUrl());
-        $writer->writeStringValue('maturity', $this->getMaturity());
+        $writer->writeEnumValue('maturity', $this->getMaturity());
         $writer->writeStringValue('providerId', $this->getProviderId());
         $writer->writeEnumValue('setup', $this->getSetup());
         $writer->writeStringValue('setupInstructions', $this->getSetupInstructions());
@@ -304,7 +297,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the categories property value. The categories property
-     * @param array<string>|null $value Value to set for the categories property.
+     * @param array<ProviderCategory>|null $value Value to set for the categories property.
     */
     public function setCategories(?array $value): void {
         $this->getBackingStore()->set('categories', $value);
@@ -351,10 +344,10 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Sets the maturity property value. The maturity property
-     * @param string|null $value Value to set for the maturity property.
+     * Sets the maturity property value. How far the adapter is along; absent when its manifest names none.
+     * @param ProviderMaturity|null $value Value to set for the maturity property.
     */
-    public function setMaturity(?string $value): void {
+    public function setMaturity(?ProviderMaturity $value): void {
         $this->getBackingStore()->set('maturity', $value);
     }
 

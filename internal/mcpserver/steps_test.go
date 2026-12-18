@@ -52,12 +52,13 @@ func TestMCPReadsAnAutomationVersionBackAsItsStepsInOrder(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
 	path := read.Draft.Steps
 	assert.NotEmpty(t, path.ID, "the root path has an id")
-	kinds := make([]any, len(path.Steps))
+	kinds := make([]automationstep.Kind, len(path.Steps))
 	for i, st := range path.Steps {
-		kinds[i] = st["type"]
+		kind, _ := st["type"].(string)
+		kinds[i] = automationstep.Kind(kind)
 		assert.NotEmpty(t, st["id"], "step %d has an id", i+1)
 	}
-	assert.Equal(t, []any{"email", "wait", "apply_tag", "end"}, kinds)
+	assert.Equal(t, []automationstep.Kind{automationstep.KindEmail, automationstep.KindWait, automationstep.KindApplyTag, automationstep.KindEnd}, kinds)
 	assert.Equal(t, wrapped("Welcome"), path.Steps[0]["subject"])
 	assert.InDelta(t, 3600, path.Steps[1]["seconds"], 0)
 	assert.NotContains(t, path.Steps[1], "subject", "a Step carries only its kind's fields")

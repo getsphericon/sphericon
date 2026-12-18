@@ -109,15 +109,27 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the entryVerdict property value. The entryVerdict property
-     * @return string|null
+     * Gets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step's skip reason says why).
+     * @return EntryVerdict|null
     */
-    public function getEntryVerdict(): ?string {
+    public function getEntryVerdict(): ?EntryVerdict {
         $val = $this->getBackingStore()->get('entryVerdict');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntryVerdict) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'entryVerdict'");
+    }
+
+    /**
+     * Gets the failure property value. Why the Step's message failed, in the provider's or the renderer's words.
+     * @return string|null
+    */
+    public function getFailure(): ?string {
+        $val = $this->getBackingStore()->get('failure');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'failure'");
     }
 
     /**
@@ -143,17 +155,19 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
             'deferralCause' => fn(ParseNode $n) => $o->setDeferralCause($n->getEnumValue(DeferralCause::class)),
             'deferredSince' => fn(ParseNode $n) => $o->setDeferredSince($n->getDateTimeValue()),
             'dueAt' => fn(ParseNode $n) => $o->setDueAt($n->getDateTimeValue()),
-            'entryVerdict' => fn(ParseNode $n) => $o->setEntryVerdict($n->getStringValue()),
+            'entryVerdict' => fn(ParseNode $n) => $o->setEntryVerdict($n->getEnumValue(EntryVerdict::class)),
+            'failure' => fn(ParseNode $n) => $o->setFailure($n->getStringValue()),
             'field' => fn(ParseNode $n) => $o->setField($n->getStringValue()),
             'fieldValue' => fn(ParseNode $n) => $o->setFieldValue($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
+            'httpFailure' => fn(ParseNode $n) => $o->setHttpFailure($n->getEnumValue(EnrollmentFailureKind::class)),
             'httpStatus' => fn(ParseNode $n) => $o->setHttpStatus($n->getIntegerValue()),
-            'kind' => fn(ParseNode $n) => $o->setKind($n->getStringValue()),
+            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AutomationStepKind::class)),
             'leftAt' => fn(ParseNode $n) => $o->setLeftAt($n->getDateTimeValue()),
+            'messageState' => fn(ParseNode $n) => $o->setMessageState($n->getEnumValue(StepMessageState::class)),
             'notification' => fn(ParseNode $n) => $o->setNotification($n->getStringValue()),
-            'outcome' => fn(ParseNode $n) => $o->setOutcome($n->getStringValue()),
+            'outcome' => fn(ParseNode $n) => $o->setOutcome($n->getEnumValue(StepOutcome::class)),
             'pathId' => fn(ParseNode $n) => $o->setPathId($n->getStringValue()),
             'reachedAt' => fn(ParseNode $n) => $o->setReachedAt($n->getDateTimeValue()),
-            'reason' => fn(ParseNode $n) => $o->setReason($n->getStringValue()),
             'recipientIds' => function (ParseNode $n) {
                 $val = $n->getCollectionOfPrimitiveValues();
                 if (is_array($val)) {
@@ -163,9 +177,10 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
                 $this->setRecipientIds($val);
             },
             'retryAt' => fn(ParseNode $n) => $o->setRetryAt($n->getDateTimeValue()),
+            'skipReason' => fn(ParseNode $n) => $o->setSkipReason($n->getEnumValue(StepSkipReason::class)),
             'stepId' => fn(ParseNode $n) => $o->setStepId($n->getStringValue()),
             'targetAutomationId' => fn(ParseNode $n) => $o->setTargetAutomationId($n->getStringValue()),
-            'wentOn' => fn(ParseNode $n) => $o->setWentOn($n->getStringValue()),
+            'wentOn' => fn(ParseNode $n) => $o->setWentOn($n->getEnumValue(WaitUntilWentOn::class)),
         ];
     }
 
@@ -182,6 +197,18 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
+     * Gets the httpFailure property value. Why an HTTP step failed the Enrollment.
+     * @return EnrollmentFailureKind|null
+    */
+    public function getHttpFailure(): ?EnrollmentFailureKind {
+        $val = $this->getBackingStore()->get('httpFailure');
+        if (is_null($val) || $val instanceof EnrollmentFailureKind) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'httpFailure'");
+    }
+
+    /**
      * Gets the httpStatus property value. The httpStatus property
      * @return int|null
     */
@@ -194,12 +221,12 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the kind property value. The kind property
-     * @return string|null
+     * Gets the kind property value. A Step's kind: its `type` in the automation.
+     * @return AutomationStepKind|null
     */
-    public function getKind(): ?string {
+    public function getKind(): ?AutomationStepKind {
         $val = $this->getBackingStore()->get('kind');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AutomationStepKind) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
@@ -218,6 +245,18 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
+     * Gets the messageState property value. Where a send Step's message is.
+     * @return StepMessageState|null
+    */
+    public function getMessageState(): ?StepMessageState {
+        $val = $this->getBackingStore()->get('messageState');
+        if (is_null($val) || $val instanceof StepMessageState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'messageState'");
+    }
+
+    /**
      * Gets the notification property value. The notification property
      * @return string|null
     */
@@ -230,12 +269,12 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the outcome property value. The outcome property
-     * @return string|null
+     * Gets the outcome property value. How the Enrollment left the Step; absent while it stands on it.
+     * @return StepOutcome|null
     */
-    public function getOutcome(): ?string {
+    public function getOutcome(): ?StepOutcome {
         $val = $this->getBackingStore()->get('outcome');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof StepOutcome) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'outcome'");
@@ -266,18 +305,6 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the reason property value. The reason property
-     * @return string|null
-    */
-    public function getReason(): ?string {
-        $val = $this->getBackingStore()->get('reason');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'reason'");
-    }
-
-    /**
      * Gets the recipientIds property value. The recipientIds property
      * @return array<string>|null
     */
@@ -301,6 +328,18 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'retryAt'");
+    }
+
+    /**
+     * Gets the skipReason property value. Why the Step, or its message, was skipped.
+     * @return StepSkipReason|null
+    */
+    public function getSkipReason(): ?StepSkipReason {
+        $val = $this->getBackingStore()->get('skipReason');
+        if (is_null($val) || $val instanceof StepSkipReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'skipReason'");
     }
 
     /**
@@ -329,11 +368,11 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the wentOn property value. Why a Wait until advanced immediately.
-     * @return string|null
+     * @return WaitUntilWentOn|null
     */
-    public function getWentOn(): ?string {
+    public function getWentOn(): ?WaitUntilWentOn {
         $val = $this->getBackingStore()->get('wentOn');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof WaitUntilWentOn) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'wentOn'");
@@ -348,22 +387,25 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
         $writer->writeEnumValue('deferralCause', $this->getDeferralCause());
         $writer->writeDateTimeValue('deferredSince', $this->getDeferredSince());
         $writer->writeDateTimeValue('dueAt', $this->getDueAt());
-        $writer->writeStringValue('entryVerdict', $this->getEntryVerdict());
+        $writer->writeEnumValue('entryVerdict', $this->getEntryVerdict());
+        $writer->writeStringValue('failure', $this->getFailure());
         $writer->writeStringValue('field', $this->getField());
         $writer->writeObjectValue('fieldValue', $this->getFieldValue());
+        $writer->writeEnumValue('httpFailure', $this->getHttpFailure());
         $writer->writeIntegerValue('httpStatus', $this->getHttpStatus());
-        $writer->writeStringValue('kind', $this->getKind());
+        $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeDateTimeValue('leftAt', $this->getLeftAt());
+        $writer->writeEnumValue('messageState', $this->getMessageState());
         $writer->writeStringValue('notification', $this->getNotification());
-        $writer->writeStringValue('outcome', $this->getOutcome());
+        $writer->writeEnumValue('outcome', $this->getOutcome());
         $writer->writeStringValue('pathId', $this->getPathId());
         $writer->writeDateTimeValue('reachedAt', $this->getReachedAt());
-        $writer->writeStringValue('reason', $this->getReason());
         $writer->writeCollectionOfPrimitiveValues('recipientIds', $this->getRecipientIds());
         $writer->writeDateTimeValue('retryAt', $this->getRetryAt());
+        $writer->writeEnumValue('skipReason', $this->getSkipReason());
         $writer->writeStringValue('stepId', $this->getStepId());
         $writer->writeStringValue('targetAutomationId', $this->getTargetAutomationId());
-        $writer->writeStringValue('wentOn', $this->getWentOn());
+        $writer->writeEnumValue('wentOn', $this->getWentOn());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -416,11 +458,19 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the entryVerdict property value. The entryVerdict property
-     * @param string|null $value Value to set for the entryVerdict property.
+     * Sets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step's skip reason says why).
+     * @param EntryVerdict|null $value Value to set for the entryVerdict property.
     */
-    public function setEntryVerdict(?string $value): void {
+    public function setEntryVerdict(?EntryVerdict $value): void {
         $this->getBackingStore()->set('entryVerdict', $value);
+    }
+
+    /**
+     * Sets the failure property value. Why the Step's message failed, in the provider's or the renderer's words.
+     * @param string|null $value Value to set for the failure property.
+    */
+    public function setFailure(?string $value): void {
+        $this->getBackingStore()->set('failure', $value);
     }
 
     /**
@@ -440,6 +490,14 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
+     * Sets the httpFailure property value. Why an HTTP step failed the Enrollment.
+     * @param EnrollmentFailureKind|null $value Value to set for the httpFailure property.
+    */
+    public function setHttpFailure(?EnrollmentFailureKind $value): void {
+        $this->getBackingStore()->set('httpFailure', $value);
+    }
+
+    /**
      * Sets the httpStatus property value. The httpStatus property
      * @param int|null $value Value to set for the httpStatus property.
     */
@@ -448,10 +506,10 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the kind property value. The kind property
-     * @param string|null $value Value to set for the kind property.
+     * Sets the kind property value. A Step's kind: its `type` in the automation.
+     * @param AutomationStepKind|null $value Value to set for the kind property.
     */
-    public function setKind(?string $value): void {
+    public function setKind(?AutomationStepKind $value): void {
         $this->getBackingStore()->set('kind', $value);
     }
 
@@ -464,6 +522,14 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
+     * Sets the messageState property value. Where a send Step's message is.
+     * @param StepMessageState|null $value Value to set for the messageState property.
+    */
+    public function setMessageState(?StepMessageState $value): void {
+        $this->getBackingStore()->set('messageState', $value);
+    }
+
+    /**
      * Sets the notification property value. The notification property
      * @param string|null $value Value to set for the notification property.
     */
@@ -472,10 +538,10 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the outcome property value. The outcome property
-     * @param string|null $value Value to set for the outcome property.
+     * Sets the outcome property value. How the Enrollment left the Step; absent while it stands on it.
+     * @param StepOutcome|null $value Value to set for the outcome property.
     */
-    public function setOutcome(?string $value): void {
+    public function setOutcome(?StepOutcome $value): void {
         $this->getBackingStore()->set('outcome', $value);
     }
 
@@ -496,14 +562,6 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the reason property value. The reason property
-     * @param string|null $value Value to set for the reason property.
-    */
-    public function setReason(?string $value): void {
-        $this->getBackingStore()->set('reason', $value);
-    }
-
-    /**
      * Sets the recipientIds property value. The recipientIds property
      * @param array<string>|null $value Value to set for the recipientIds property.
     */
@@ -517,6 +575,14 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function setRetryAt(?DateTime $value): void {
         $this->getBackingStore()->set('retryAt', $value);
+    }
+
+    /**
+     * Sets the skipReason property value. Why the Step, or its message, was skipped.
+     * @param StepSkipReason|null $value Value to set for the skipReason property.
+    */
+    public function setSkipReason(?StepSkipReason $value): void {
+        $this->getBackingStore()->set('skipReason', $value);
     }
 
     /**
@@ -537,9 +603,9 @@ class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the wentOn property value. Why a Wait until advanced immediately.
-     * @param string|null $value Value to set for the wentOn property.
+     * @param WaitUntilWentOn|null $value Value to set for the wentOn property.
     */
-    public function setWentOn(?string $value): void {
+    public function setWentOn(?WaitUntilWentOn $value): void {
         $this->getBackingStore()->set('wentOn', $value);
     }
 

@@ -110,33 +110,106 @@ model KeptResponse {
   dropped?: HttpBodyDropped;
 }
 
+/** A Step's kind: its `type` in the automation. */
+enum AutomationStepKind {
+  email,
+  telegram,
+  sms,
+  wait,
+  wait_until,
+  apply_tag,
+  remove_tag,
+  http,
+  end,
+  branch,
+  split,
+  wait_for_event,
+  enroll,
+  set_field,
+  notify,
+  record_opt_out,
+}
+
+/** Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the
+ * field (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`). */
+enum WaitUntilWentOn {
+  past,
+  no_date,
+  beyond_bound,
+}
+
+/** What a Branch Condition is for the Contact: it holds, it fails, or it is unknown because an
+ * engagement count it reads is unknown for the Contact. */
+enum ConditionTruth {
+  `true`,
+  `false`,
+  `unknown`,
+}
+
+/** What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry
+ * (the step's skip reason says why). */
+enum EntryVerdict {
+  enrolled,
+  skipped,
+}
+
+/** How the Enrollment left a Step: it did it (`done`), skipped it (`skipped`, see `skipReason`), or
+ * went down a path of its fork (`path`, see `pathId`). */
+enum StepOutcome {
+  done,
+  skipped,
+  path,
+}
+
+/** Where a send Step's message is: claimed and unanswered (`pending`), accepted by the provider
+ * (`sent`), skipped (`skipped`, see `skipReason`), refused or failed (`failed`, see `failure`), or
+ * left with its acceptance unknown (`unconfirmed`). */
+enum StepMessageState {
+  pending,
+  sent,
+  skipped,
+  failed,
+  unconfirmed,
+}
+
 /** A Step the Enrollment reached, in the order it reached it. */
 model EnrollmentTimelineStep {
   stepId: StepId;
-  kind: string;
+  kind: AutomationStepKind;
   reachedAt: Timestamp;
   leftAt?: Timestamp;
   dueAt?: Timestamp;
 
   /** Why a Wait until advanced immediately. */
-  wentOn?: string;
+  wentOn?: WaitUntilWentOn;
 
   pathId?: StepId;
 
   /** The truth of each Branch Condition, keyed by path ID. */
-  branchOutcomes?: Record<string>;
+  branchOutcomes?: Record<ConditionTruth>;
 
-  outcome?: string;
+  /** How the Enrollment left the Step; absent while it stands on it. */
+  outcome?: StepOutcome;
 
+  /** Where a send Step's message is. */
+  messageState?: StepMessageState;
+
+  /** Why the Step, or its message, was skipped. */
+  skipReason?: StepSkipReason;
+
+  /** Why the Step's message failed, in the provider's or the renderer's words. */
   @untrusted
-  reason?: string;
+  failure?: string;
+
+  /** Why an HTTP step failed the Enrollment. */
+  httpFailure?: EnrollmentFailureKind;
 
   httpStatus?: int32;
   deferredSince?: Timestamp;
   deferralCause?: DeferralCause;
   retryAt?: Timestamp;
   targetAutomationId?: EntityId;
-  entryVerdict?: string;
+  entryVerdict?: EntryVerdict;
   field?: string;
 
   @untrusted
@@ -374,8 +447,18 @@ model PreviewMessageButton {
 model PathPreviewSend {
   verdict: PreviewSendVerdict;
 
+  /** Why the send would be skipped for its recipients. */
+  skippedReason?: SkippedReason;
+
+  /** Why the send would be held: its Sending setup is not ready. */
+  holdReason?: HoldReason;
+
+  /** Why the send would wait until `deferredUntil`. */
+  deferralCause?: DeferralCause;
+
+  /** Why the message cannot be rendered for the Contact, in the renderer's words. */
   @untrusted
-  reason?: string;
+  renderError?: string;
 
   deferredUntil?: Timestamp;
 
@@ -443,19 +526,19 @@ enum StepSkipReason {
 /** One Step on the previewed path. */
 model PathPreviewStep {
   stepId: StepId;
-  kind: string;
+  kind: AutomationStepKind;
   reachedAt: Timestamp;
   dueAt?: Timestamp;
-  wentOn?: string;
+  wentOn?: WaitUntilWentOn;
   pathId?: StepId;
-  branchOutcomes?: Record<string>;
+  branchOutcomes?: Record<ConditionTruth>;
   httpHost?: string;
   send?: PathPreviewSend;
   targetAutomationId?: EntityId;
-  entryVerdict?: string;
+  entryVerdict?: EntryVerdict;
   field?: string;
 
-  /** Why a Set field or Notify step would be skipped. */
+  /** Why an Enroll, Set field or Notify step would be skipped. */
   effectReason?: StepSkipReason;
 
   @untrusted

@@ -41,7 +41,7 @@ func TestExternalPathPreviewShowsTheSendEligibilityVerdict(t *testing.T) {
 	send, ok := got.Steps[0].Send.Get()
 	require.True(t, ok)
 	assert.Equal(t, externalapi.PreviewSendVerdictSkipped, send.Verdict)
-	assert.Equal(t, "unsubscribed_everything", send.Reason.Or(""))
+	assert.Equal(t, externalapi.SkippedReasonUnsubscribedEverything, send.SkippedReason.Or(""))
 	assert.Equal(t, "First", send.Subject.Or(""))
 }
 
@@ -71,7 +71,7 @@ func TestExternalPathPreviewMakesNoHTTPCallAndWritesNothing(t *testing.T) {
 		Version:   externalapi.PathPreviewVersionLive,
 	}, externalapi.AutomationPathPreviewsPreviewParams{ID: entityIDString(fixtures.AutomationNotifySlackID)})
 	require.NoError(t, err)
-	httpStep, found := lo.Find(got.Steps, func(step externalapi.PathPreviewStep) bool { return step.Kind == "http" })
+	httpStep, found := lo.Find(got.Steps, func(step externalapi.PathPreviewStep) bool { return step.Kind == externalapi.AutomationStepKindHTTP })
 	require.True(t, found)
 	assert.Equal(t, "hooks.slack.com", httpStep.HttpHost.Or(""))
 
@@ -126,8 +126,8 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 		ContactId: entityIDString(contact), Version: externalapi.PathPreviewVersionDraft,
 	}, externalapi.AutomationPathPreviewsPreviewParams{ID: id})
 	require.NoError(t, err)
-	previewKinds := lo.Map(preview.Steps, func(step externalapi.PathPreviewStep, _ int) string { return step.Kind })
-	require.Equal(t, []string{"email", "set_field", "branch", "split"}, previewKinds)
+	previewKinds := lo.Map(preview.Steps, func(step externalapi.PathPreviewStep, _ int) externalapi.AutomationStepKind { return step.Kind })
+	require.Equal(t, []externalapi.AutomationStepKind{externalapi.AutomationStepKindEmail, externalapi.AutomationStepKindSetField, externalapi.AutomationStepKindBranch, externalapi.AutomationStepKindSplit}, previewKinds)
 
 	ws := env.DB.Scoped(fixtures.AcmeID)
 	before, err := ws.Contact().Get(ctx, contact)
@@ -160,11 +160,11 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	record, err := reader.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{AutomationId: id, EnrollmentId: run.ID})
 	require.NoError(t, err)
 	timeline := record.Timeline
-	actualKinds := lo.Map(timeline, func(step externalapi.EnrollmentTimelineStep, _ int) string { return step.Kind })
+	actualKinds := lo.Map(timeline, func(step externalapi.EnrollmentTimelineStep, _ int) externalapi.AutomationStepKind { return step.Kind })
 	require.Equal(t, previewKinds, actualKinds)
 	assert.Equal(t, externalapi.NewOptStepId(externalapi.StepId(unknownPath)), timeline[2].PathId)
-	assert.Equal(t, externalapi.EnrollmentTimelineStepBranchOutcomes{vipPathID: "false", otherwiseID: "unknown"}, timeline[2].BranchOutcomes.Or(nil))
-	assert.Equal(t, map[string]string(timeline[2].BranchOutcomes.Or(nil)), map[string]string(preview.Steps[2].BranchOutcomes.Or(nil)))
+	assert.Equal(t, externalapi.EnrollmentTimelineStepBranchOutcomes{vipPathID: externalapi.ConditionTruthFalse, otherwiseID: externalapi.ConditionTruthUnknown}, timeline[2].BranchOutcomes.Or(nil))
+	assert.Equal(t, map[string]externalapi.ConditionTruth(timeline[2].BranchOutcomes.Or(nil)), map[string]externalapi.ConditionTruth(preview.Steps[2].BranchOutcomes.Or(nil)))
 	assert.Equal(t, timeline[2].PathId, preview.Steps[2].PathId)
 	require.True(t, timeline[3].PathId.Set)
 	assert.Equal(t, timeline[3].PathId, preview.Steps[3].PathId)

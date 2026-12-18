@@ -7763,6 +7763,147 @@ func NewRecordOptOutStepInputAutomationStepInputSum(v RecordOptOutStepInput) Aut
 	return s
 }
 
+// A Step's kind: its `type` in the automation.
+// Ref: #/components/schemas/AutomationStepKind
+type AutomationStepKind string
+
+const (
+	AutomationStepKindEmail        AutomationStepKind = "email"
+	AutomationStepKindTelegram     AutomationStepKind = "telegram"
+	AutomationStepKindSMS          AutomationStepKind = "sms"
+	AutomationStepKindWait         AutomationStepKind = "wait"
+	AutomationStepKindWaitUntil    AutomationStepKind = "wait_until"
+	AutomationStepKindApplyTag     AutomationStepKind = "apply_tag"
+	AutomationStepKindRemoveTag    AutomationStepKind = "remove_tag"
+	AutomationStepKindHTTP         AutomationStepKind = "http"
+	AutomationStepKindEnd          AutomationStepKind = "end"
+	AutomationStepKindBranch       AutomationStepKind = "branch"
+	AutomationStepKindSplit        AutomationStepKind = "split"
+	AutomationStepKindWaitForEvent AutomationStepKind = "wait_for_event"
+	AutomationStepKindEnroll       AutomationStepKind = "enroll"
+	AutomationStepKindSetField     AutomationStepKind = "set_field"
+	AutomationStepKindNotify       AutomationStepKind = "notify"
+	AutomationStepKindRecordOptOut AutomationStepKind = "record_opt_out"
+)
+
+// AllValues returns all AutomationStepKind values.
+func (AutomationStepKind) AllValues() []AutomationStepKind {
+	return []AutomationStepKind{
+		AutomationStepKindEmail,
+		AutomationStepKindTelegram,
+		AutomationStepKindSMS,
+		AutomationStepKindWait,
+		AutomationStepKindWaitUntil,
+		AutomationStepKindApplyTag,
+		AutomationStepKindRemoveTag,
+		AutomationStepKindHTTP,
+		AutomationStepKindEnd,
+		AutomationStepKindBranch,
+		AutomationStepKindSplit,
+		AutomationStepKindWaitForEvent,
+		AutomationStepKindEnroll,
+		AutomationStepKindSetField,
+		AutomationStepKindNotify,
+		AutomationStepKindRecordOptOut,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationStepKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationStepKindEmail:
+		return []byte(s), nil
+	case AutomationStepKindTelegram:
+		return []byte(s), nil
+	case AutomationStepKindSMS:
+		return []byte(s), nil
+	case AutomationStepKindWait:
+		return []byte(s), nil
+	case AutomationStepKindWaitUntil:
+		return []byte(s), nil
+	case AutomationStepKindApplyTag:
+		return []byte(s), nil
+	case AutomationStepKindRemoveTag:
+		return []byte(s), nil
+	case AutomationStepKindHTTP:
+		return []byte(s), nil
+	case AutomationStepKindEnd:
+		return []byte(s), nil
+	case AutomationStepKindBranch:
+		return []byte(s), nil
+	case AutomationStepKindSplit:
+		return []byte(s), nil
+	case AutomationStepKindWaitForEvent:
+		return []byte(s), nil
+	case AutomationStepKindEnroll:
+		return []byte(s), nil
+	case AutomationStepKindSetField:
+		return []byte(s), nil
+	case AutomationStepKindNotify:
+		return []byte(s), nil
+	case AutomationStepKindRecordOptOut:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationStepKind) UnmarshalText(data []byte) error {
+	switch AutomationStepKind(data) {
+	case AutomationStepKindEmail:
+		*s = AutomationStepKindEmail
+		return nil
+	case AutomationStepKindTelegram:
+		*s = AutomationStepKindTelegram
+		return nil
+	case AutomationStepKindSMS:
+		*s = AutomationStepKindSMS
+		return nil
+	case AutomationStepKindWait:
+		*s = AutomationStepKindWait
+		return nil
+	case AutomationStepKindWaitUntil:
+		*s = AutomationStepKindWaitUntil
+		return nil
+	case AutomationStepKindApplyTag:
+		*s = AutomationStepKindApplyTag
+		return nil
+	case AutomationStepKindRemoveTag:
+		*s = AutomationStepKindRemoveTag
+		return nil
+	case AutomationStepKindHTTP:
+		*s = AutomationStepKindHTTP
+		return nil
+	case AutomationStepKindEnd:
+		*s = AutomationStepKindEnd
+		return nil
+	case AutomationStepKindBranch:
+		*s = AutomationStepKindBranch
+		return nil
+	case AutomationStepKindSplit:
+		*s = AutomationStepKindSplit
+		return nil
+	case AutomationStepKindWaitForEvent:
+		*s = AutomationStepKindWaitForEvent
+		return nil
+	case AutomationStepKindEnroll:
+		*s = AutomationStepKindEnroll
+		return nil
+	case AutomationStepKindSetField:
+		*s = AutomationStepKindSetField
+		return nil
+	case AutomationStepKindNotify:
+		*s = AutomationStepKindNotify
+		return nil
+	case AutomationStepKindRecordOptOut:
+		*s = AutomationStepKindRecordOptOut
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // AutomationStepSum represents sum type.
 type AutomationStepSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -13711,6 +13852,57 @@ func (s *ConditionCombinator) UnmarshalText(data []byte) error {
 		return nil
 	case ConditionCombinatorOr:
 		*s = ConditionCombinatorOr
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a Branch Condition is for the Contact: it holds, it fails, or it is unknown because an
+// engagement count it reads is unknown for the Contact.
+// Ref: #/components/schemas/ConditionTruth
+type ConditionTruth string
+
+const (
+	ConditionTruthTrue    ConditionTruth = "true"
+	ConditionTruthFalse   ConditionTruth = "false"
+	ConditionTruthUnknown ConditionTruth = "unknown"
+)
+
+// AllValues returns all ConditionTruth values.
+func (ConditionTruth) AllValues() []ConditionTruth {
+	return []ConditionTruth{
+		ConditionTruthTrue,
+		ConditionTruthFalse,
+		ConditionTruthUnknown,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConditionTruth) MarshalText() ([]byte, error) {
+	switch s {
+	case ConditionTruthTrue:
+		return []byte(s), nil
+	case ConditionTruthFalse:
+		return []byte(s), nil
+	case ConditionTruthUnknown:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConditionTruth) UnmarshalText(data []byte) error {
+	switch ConditionTruth(data) {
+	case ConditionTruthTrue:
+		*s = ConditionTruthTrue
+		return nil
+	case ConditionTruthFalse:
+		*s = ConditionTruthFalse
+		return nil
+	case ConditionTruthUnknown:
+		*s = ConditionTruthUnknown
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -29415,28 +29607,36 @@ func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 // A Step the Enrollment reached, in the order it reached it.
 // Ref: #/components/schemas/EnrollmentTimelineStep
 type EnrollmentTimelineStep struct {
-	StepId    StepId       `json:"stepId"`
-	Kind      string       `json:"kind"`
-	ReachedAt Timestamp    `json:"reachedAt"`
-	LeftAt    OptTimestamp `json:"leftAt"`
-	DueAt     OptTimestamp `json:"dueAt"`
+	StepId    StepId             `json:"stepId"`
+	Kind      AutomationStepKind `json:"kind"`
+	ReachedAt Timestamp          `json:"reachedAt"`
+	LeftAt    OptTimestamp       `json:"leftAt"`
+	DueAt     OptTimestamp       `json:"dueAt"`
 	// Why a Wait until advanced immediately.
-	WentOn OptString `json:"wentOn"`
-	PathId OptStepId `json:"pathId"`
+	WentOn OptWaitUntilWentOn `json:"wentOn"`
+	PathId OptStepId          `json:"pathId"`
 	// The truth of each Branch Condition, keyed by path ID.
-	BranchOutcomes     OptEnrollmentTimelineStepBranchOutcomes `json:"branchOutcomes"`
-	Outcome            OptString                               `json:"outcome"`
-	Reason             OptString                               `json:"reason"`
-	HttpStatus         OptInt32                                `json:"httpStatus"`
-	DeferredSince      OptTimestamp                            `json:"deferredSince"`
-	DeferralCause      OptDeferralCause                        `json:"deferralCause"`
-	RetryAt            OptTimestamp                            `json:"retryAt"`
-	TargetAutomationId OptEntityId                             `json:"targetAutomationId"`
-	EntryVerdict       OptString                               `json:"entryVerdict"`
-	Field              OptString                               `json:"field"`
-	FieldValue         OptJsonObject                           `json:"fieldValue"`
-	RecipientIds       []EntityId                              `json:"recipientIds"`
-	Notification       OptString                               `json:"notification"`
+	BranchOutcomes OptEnrollmentTimelineStepBranchOutcomes `json:"branchOutcomes"`
+	// How the Enrollment left the Step; absent while it stands on it.
+	Outcome OptStepOutcome `json:"outcome"`
+	// Where a send Step's message is.
+	MessageState OptStepMessageState `json:"messageState"`
+	// Why the Step, or its message, was skipped.
+	SkipReason OptStepSkipReason `json:"skipReason"`
+	// Why the Step's message failed, in the provider's or the renderer's words.
+	Failure OptString `json:"failure"`
+	// Why an HTTP step failed the Enrollment.
+	HttpFailure        OptEnrollmentFailureKind `json:"httpFailure"`
+	HttpStatus         OptInt32                 `json:"httpStatus"`
+	DeferredSince      OptTimestamp             `json:"deferredSince"`
+	DeferralCause      OptDeferralCause         `json:"deferralCause"`
+	RetryAt            OptTimestamp             `json:"retryAt"`
+	TargetAutomationId OptEntityId              `json:"targetAutomationId"`
+	EntryVerdict       OptEntryVerdict          `json:"entryVerdict"`
+	Field              OptString                `json:"field"`
+	FieldValue         OptJsonObject            `json:"fieldValue"`
+	RecipientIds       []EntityId               `json:"recipientIds"`
+	Notification       OptString                `json:"notification"`
 }
 
 // GetStepId returns the value of StepId.
@@ -29445,7 +29645,7 @@ func (s *EnrollmentTimelineStep) GetStepId() StepId {
 }
 
 // GetKind returns the value of Kind.
-func (s *EnrollmentTimelineStep) GetKind() string {
+func (s *EnrollmentTimelineStep) GetKind() AutomationStepKind {
 	return s.Kind
 }
 
@@ -29465,7 +29665,7 @@ func (s *EnrollmentTimelineStep) GetDueAt() OptTimestamp {
 }
 
 // GetWentOn returns the value of WentOn.
-func (s *EnrollmentTimelineStep) GetWentOn() OptString {
+func (s *EnrollmentTimelineStep) GetWentOn() OptWaitUntilWentOn {
 	return s.WentOn
 }
 
@@ -29480,13 +29680,28 @@ func (s *EnrollmentTimelineStep) GetBranchOutcomes() OptEnrollmentTimelineStepBr
 }
 
 // GetOutcome returns the value of Outcome.
-func (s *EnrollmentTimelineStep) GetOutcome() OptString {
+func (s *EnrollmentTimelineStep) GetOutcome() OptStepOutcome {
 	return s.Outcome
 }
 
-// GetReason returns the value of Reason.
-func (s *EnrollmentTimelineStep) GetReason() OptString {
-	return s.Reason
+// GetMessageState returns the value of MessageState.
+func (s *EnrollmentTimelineStep) GetMessageState() OptStepMessageState {
+	return s.MessageState
+}
+
+// GetSkipReason returns the value of SkipReason.
+func (s *EnrollmentTimelineStep) GetSkipReason() OptStepSkipReason {
+	return s.SkipReason
+}
+
+// GetFailure returns the value of Failure.
+func (s *EnrollmentTimelineStep) GetFailure() OptString {
+	return s.Failure
+}
+
+// GetHttpFailure returns the value of HttpFailure.
+func (s *EnrollmentTimelineStep) GetHttpFailure() OptEnrollmentFailureKind {
+	return s.HttpFailure
 }
 
 // GetHttpStatus returns the value of HttpStatus.
@@ -29515,7 +29730,7 @@ func (s *EnrollmentTimelineStep) GetTargetAutomationId() OptEntityId {
 }
 
 // GetEntryVerdict returns the value of EntryVerdict.
-func (s *EnrollmentTimelineStep) GetEntryVerdict() OptString {
+func (s *EnrollmentTimelineStep) GetEntryVerdict() OptEntryVerdict {
 	return s.EntryVerdict
 }
 
@@ -29545,7 +29760,7 @@ func (s *EnrollmentTimelineStep) SetStepId(val StepId) {
 }
 
 // SetKind sets the value of Kind.
-func (s *EnrollmentTimelineStep) SetKind(val string) {
+func (s *EnrollmentTimelineStep) SetKind(val AutomationStepKind) {
 	s.Kind = val
 }
 
@@ -29565,7 +29780,7 @@ func (s *EnrollmentTimelineStep) SetDueAt(val OptTimestamp) {
 }
 
 // SetWentOn sets the value of WentOn.
-func (s *EnrollmentTimelineStep) SetWentOn(val OptString) {
+func (s *EnrollmentTimelineStep) SetWentOn(val OptWaitUntilWentOn) {
 	s.WentOn = val
 }
 
@@ -29580,13 +29795,28 @@ func (s *EnrollmentTimelineStep) SetBranchOutcomes(val OptEnrollmentTimelineStep
 }
 
 // SetOutcome sets the value of Outcome.
-func (s *EnrollmentTimelineStep) SetOutcome(val OptString) {
+func (s *EnrollmentTimelineStep) SetOutcome(val OptStepOutcome) {
 	s.Outcome = val
 }
 
-// SetReason sets the value of Reason.
-func (s *EnrollmentTimelineStep) SetReason(val OptString) {
-	s.Reason = val
+// SetMessageState sets the value of MessageState.
+func (s *EnrollmentTimelineStep) SetMessageState(val OptStepMessageState) {
+	s.MessageState = val
+}
+
+// SetSkipReason sets the value of SkipReason.
+func (s *EnrollmentTimelineStep) SetSkipReason(val OptStepSkipReason) {
+	s.SkipReason = val
+}
+
+// SetFailure sets the value of Failure.
+func (s *EnrollmentTimelineStep) SetFailure(val OptString) {
+	s.Failure = val
+}
+
+// SetHttpFailure sets the value of HttpFailure.
+func (s *EnrollmentTimelineStep) SetHttpFailure(val OptEnrollmentFailureKind) {
+	s.HttpFailure = val
 }
 
 // SetHttpStatus sets the value of HttpStatus.
@@ -29615,7 +29845,7 @@ func (s *EnrollmentTimelineStep) SetTargetAutomationId(val OptEntityId) {
 }
 
 // SetEntryVerdict sets the value of EntryVerdict.
-func (s *EnrollmentTimelineStep) SetEntryVerdict(val OptString) {
+func (s *EnrollmentTimelineStep) SetEntryVerdict(val OptEntryVerdict) {
 	s.EntryVerdict = val
 }
 
@@ -29640,12 +29870,12 @@ func (s *EnrollmentTimelineStep) SetNotification(val OptString) {
 }
 
 // The truth of each Branch Condition, keyed by path ID.
-type EnrollmentTimelineStepBranchOutcomes map[string]string
+type EnrollmentTimelineStepBranchOutcomes map[string]ConditionTruth
 
 func (s *EnrollmentTimelineStepBranchOutcomes) init() EnrollmentTimelineStepBranchOutcomes {
 	m := *s
 	if m == nil {
-		m = map[string]string{}
+		m = map[string]ConditionTruth{}
 		*s = m
 	}
 	return m
@@ -29696,6 +29926,50 @@ func (s *EntryPolicy) UnmarshalText(data []byte) error {
 		return nil
 	case EntryPolicyAgain:
 		*s = EntryPolicyAgain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry
+// (the step's skip reason says why).
+// Ref: #/components/schemas/EntryVerdict
+type EntryVerdict string
+
+const (
+	EntryVerdictEnrolled EntryVerdict = "enrolled"
+	EntryVerdictSkipped  EntryVerdict = "skipped"
+)
+
+// AllValues returns all EntryVerdict values.
+func (EntryVerdict) AllValues() []EntryVerdict {
+	return []EntryVerdict{
+		EntryVerdictEnrolled,
+		EntryVerdictSkipped,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EntryVerdict) MarshalText() ([]byte, error) {
+	switch s {
+	case EntryVerdictEnrolled:
+		return []byte(s), nil
+	case EntryVerdictSkipped:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EntryVerdict) UnmarshalText(data []byte) error {
+	switch EntryVerdict(data) {
+	case EntryVerdictEnrolled:
+		*s = EntryVerdictEnrolled
+		return nil
+	case EntryVerdictSkipped:
+		*s = EntryVerdictSkipped
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -45724,6 +45998,71 @@ func (o OptEnrollmentFailure) Ptr() *EnrollmentFailure {
 	return &v
 }
 
+// NewOptEnrollmentFailureKind returns new OptEnrollmentFailureKind with value set to v.
+func NewOptEnrollmentFailureKind(v EnrollmentFailureKind) OptEnrollmentFailureKind {
+	return OptEnrollmentFailureKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEnrollmentFailureKind is optional EnrollmentFailureKind.
+type OptEnrollmentFailureKind struct {
+	Value EnrollmentFailureKind
+	Set   bool
+}
+
+// IsSet returns true if OptEnrollmentFailureKind was set.
+func (o OptEnrollmentFailureKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEnrollmentFailureKind) Reset() {
+	var v EnrollmentFailureKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEnrollmentFailureKind) SetTo(v EnrollmentFailureKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEnrollmentFailureKind) Get() (v EnrollmentFailureKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEnrollmentFailureKind) Or(d EnrollmentFailureKind) EnrollmentFailureKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEnrollmentFailureKindFromPtr returns new OptEnrollmentFailureKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptEnrollmentFailureKindFromPtr(v *EnrollmentFailureKind) OptEnrollmentFailureKind {
+	if v == nil {
+		return OptEnrollmentFailureKind{}
+	}
+	return NewOptEnrollmentFailureKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEnrollmentFailureKind) Ptr() *EnrollmentFailureKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEnrollmentOccurrence returns new OptEnrollmentOccurrence with value set to v.
 func NewOptEnrollmentOccurrence(v EnrollmentOccurrence) OptEnrollmentOccurrence {
 	return OptEnrollmentOccurrence{
@@ -46114,6 +46453,71 @@ func (o OptEntryPolicy) Ptr() *EntryPolicy {
 	return &v
 }
 
+// NewOptEntryVerdict returns new OptEntryVerdict with value set to v.
+func NewOptEntryVerdict(v EntryVerdict) OptEntryVerdict {
+	return OptEntryVerdict{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEntryVerdict is optional EntryVerdict.
+type OptEntryVerdict struct {
+	Value EntryVerdict
+	Set   bool
+}
+
+// IsSet returns true if OptEntryVerdict was set.
+func (o OptEntryVerdict) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEntryVerdict) Reset() {
+	var v EntryVerdict
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEntryVerdict) SetTo(v EntryVerdict) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEntryVerdict) Get() (v EntryVerdict, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEntryVerdict) Or(d EntryVerdict) EntryVerdict {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEntryVerdictFromPtr returns new OptEntryVerdict with value set to *v.
+//
+// A nil v is not set.
+func NewOptEntryVerdictFromPtr(v *EntryVerdict) OptEntryVerdict {
+	if v == nil {
+		return OptEntryVerdict{}
+	}
+	return NewOptEntryVerdict(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEntryVerdict) Ptr() *EntryVerdict {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEventFilter returns new OptEventFilter with value set to v.
 func NewOptEventFilter(v EventFilter) OptEventFilter {
 	return OptEventFilter{
@@ -46497,6 +46901,71 @@ func NewOptFormVisitKindFromPtr(v *FormVisitKind) OptFormVisitKind {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptFormVisitKind) Ptr() *FormVisitKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptHoldReason returns new OptHoldReason with value set to v.
+func NewOptHoldReason(v HoldReason) OptHoldReason {
+	return OptHoldReason{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHoldReason is optional HoldReason.
+type OptHoldReason struct {
+	Value HoldReason
+	Set   bool
+}
+
+// IsSet returns true if OptHoldReason was set.
+func (o OptHoldReason) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHoldReason) Reset() {
+	var v HoldReason
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHoldReason) SetTo(v HoldReason) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHoldReason) Get() (v HoldReason, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHoldReason) Or(d HoldReason) HoldReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHoldReasonFromPtr returns new OptHoldReason with value set to *v.
+//
+// A nil v is not set.
+func NewOptHoldReasonFromPtr(v *HoldReason) OptHoldReason {
+	if v == nil {
+		return OptHoldReason{}
+	}
+	return NewOptHoldReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptHoldReason) Ptr() *HoldReason {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -49481,6 +49950,71 @@ func (o OptProblemDebug) Ptr() *ProblemDebug {
 	return &v
 }
 
+// NewOptProviderMaturity returns new OptProviderMaturity with value set to v.
+func NewOptProviderMaturity(v ProviderMaturity) OptProviderMaturity {
+	return OptProviderMaturity{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptProviderMaturity is optional ProviderMaturity.
+type OptProviderMaturity struct {
+	Value ProviderMaturity
+	Set   bool
+}
+
+// IsSet returns true if OptProviderMaturity was set.
+func (o OptProviderMaturity) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptProviderMaturity) Reset() {
+	var v ProviderMaturity
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptProviderMaturity) SetTo(v ProviderMaturity) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptProviderMaturity) Get() (v ProviderMaturity, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptProviderMaturity) Or(d ProviderMaturity) ProviderMaturity {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptProviderMaturityFromPtr returns new OptProviderMaturity with value set to *v.
+//
+// A nil v is not set.
+func NewOptProviderMaturityFromPtr(v *ProviderMaturity) OptProviderMaturity {
+	if v == nil {
+		return OptProviderMaturity{}
+	}
+	return NewOptProviderMaturity(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProviderMaturity) Ptr() *ProviderMaturity {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
 func NewOptRuleConditionInput(v RuleConditionInput) OptRuleConditionInput {
 	return OptRuleConditionInput{
@@ -52081,6 +52615,71 @@ func (o OptSiteTrackingOutcome) Ptr() *SiteTrackingOutcome {
 	return &v
 }
 
+// NewOptSkippedReason returns new OptSkippedReason with value set to v.
+func NewOptSkippedReason(v SkippedReason) OptSkippedReason {
+	return OptSkippedReason{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSkippedReason is optional SkippedReason.
+type OptSkippedReason struct {
+	Value SkippedReason
+	Set   bool
+}
+
+// IsSet returns true if OptSkippedReason was set.
+func (o OptSkippedReason) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSkippedReason) Reset() {
+	var v SkippedReason
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSkippedReason) SetTo(v SkippedReason) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSkippedReason) Get() (v SkippedReason, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSkippedReason) Or(d SkippedReason) SkippedReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSkippedReasonFromPtr returns new OptSkippedReason with value set to *v.
+//
+// A nil v is not set.
+func NewOptSkippedReasonFromPtr(v *SkippedReason) OptSkippedReason {
+	if v == nil {
+		return OptSkippedReason{}
+	}
+	return NewOptSkippedReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSkippedReason) Ptr() *SkippedReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSmsBroadcastContentInput returns new OptSmsBroadcastContentInput with value set to v.
 func NewOptSmsBroadcastContentInput(v SmsBroadcastContentInput) OptSmsBroadcastContentInput {
 	return OptSmsBroadcastContentInput{
@@ -52269,6 +52868,136 @@ func NewOptStepIdFromPtr(v *StepId) OptStepId {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptStepId) Ptr() *StepId {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptStepMessageState returns new OptStepMessageState with value set to v.
+func NewOptStepMessageState(v StepMessageState) OptStepMessageState {
+	return OptStepMessageState{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStepMessageState is optional StepMessageState.
+type OptStepMessageState struct {
+	Value StepMessageState
+	Set   bool
+}
+
+// IsSet returns true if OptStepMessageState was set.
+func (o OptStepMessageState) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStepMessageState) Reset() {
+	var v StepMessageState
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStepMessageState) SetTo(v StepMessageState) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStepMessageState) Get() (v StepMessageState, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStepMessageState) Or(d StepMessageState) StepMessageState {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStepMessageStateFromPtr returns new OptStepMessageState with value set to *v.
+//
+// A nil v is not set.
+func NewOptStepMessageStateFromPtr(v *StepMessageState) OptStepMessageState {
+	if v == nil {
+		return OptStepMessageState{}
+	}
+	return NewOptStepMessageState(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStepMessageState) Ptr() *StepMessageState {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptStepOutcome returns new OptStepOutcome with value set to v.
+func NewOptStepOutcome(v StepOutcome) OptStepOutcome {
+	return OptStepOutcome{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStepOutcome is optional StepOutcome.
+type OptStepOutcome struct {
+	Value StepOutcome
+	Set   bool
+}
+
+// IsSet returns true if OptStepOutcome was set.
+func (o OptStepOutcome) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStepOutcome) Reset() {
+	var v StepOutcome
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStepOutcome) SetTo(v StepOutcome) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStepOutcome) Get() (v StepOutcome, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStepOutcome) Or(d StepOutcome) StepOutcome {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStepOutcomeFromPtr returns new OptStepOutcome with value set to *v.
+//
+// A nil v is not set.
+func NewOptStepOutcomeFromPtr(v *StepOutcome) OptStepOutcome {
+	if v == nil {
+		return OptStepOutcome{}
+	}
+	return NewOptStepOutcome(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStepOutcome) Ptr() *StepOutcome {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -52919,6 +53648,71 @@ func NewOptWaitForEventConditionInputFromPtr(v *WaitForEventConditionInput) OptW
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptWaitForEventConditionInput) Ptr() *WaitForEventConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWaitUntilWentOn returns new OptWaitUntilWentOn with value set to v.
+func NewOptWaitUntilWentOn(v WaitUntilWentOn) OptWaitUntilWentOn {
+	return OptWaitUntilWentOn{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWaitUntilWentOn is optional WaitUntilWentOn.
+type OptWaitUntilWentOn struct {
+	Value WaitUntilWentOn
+	Set   bool
+}
+
+// IsSet returns true if OptWaitUntilWentOn was set.
+func (o OptWaitUntilWentOn) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWaitUntilWentOn) Reset() {
+	var v WaitUntilWentOn
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWaitUntilWentOn) SetTo(v WaitUntilWentOn) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWaitUntilWentOn) Get() (v WaitUntilWentOn, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWaitUntilWentOn) Or(d WaitUntilWentOn) WaitUntilWentOn {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWaitUntilWentOnFromPtr returns new OptWaitUntilWentOn with value set to *v.
+//
+// A nil v is not set.
+func NewOptWaitUntilWentOnFromPtr(v *WaitUntilWentOn) OptWaitUntilWentOn {
+	if v == nil {
+		return OptWaitUntilWentOn{}
+	}
+	return NewOptWaitUntilWentOn(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWaitUntilWentOn) Ptr() *WaitUntilWentOn {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -54566,8 +55360,15 @@ func (s *PathPreviewResult) SetKeyValue(val OptString) {
 // The message and sending verdict a send Step would have.
 // Ref: #/components/schemas/PathPreviewSend
 type PathPreviewSend struct {
-	Verdict       PreviewSendVerdict     `json:"verdict"`
-	Reason        OptString              `json:"reason"`
+	Verdict PreviewSendVerdict `json:"verdict"`
+	// Why the send would be skipped for its recipients.
+	SkippedReason OptSkippedReason `json:"skippedReason"`
+	// Why the send would be held: its Sending setup is not ready.
+	HoldReason OptHoldReason `json:"holdReason"`
+	// Why the send would wait until `deferredUntil`.
+	DeferralCause OptDeferralCause `json:"deferralCause"`
+	// Why the message cannot be rendered for the Contact, in the renderer's words.
+	RenderError   OptString              `json:"renderError"`
 	DeferredUntil OptTimestamp           `json:"deferredUntil"`
 	Subject       OptString              `json:"subject"`
 	Text          OptString              `json:"text"`
@@ -54581,9 +55382,24 @@ func (s *PathPreviewSend) GetVerdict() PreviewSendVerdict {
 	return s.Verdict
 }
 
-// GetReason returns the value of Reason.
-func (s *PathPreviewSend) GetReason() OptString {
-	return s.Reason
+// GetSkippedReason returns the value of SkippedReason.
+func (s *PathPreviewSend) GetSkippedReason() OptSkippedReason {
+	return s.SkippedReason
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *PathPreviewSend) GetHoldReason() OptHoldReason {
+	return s.HoldReason
+}
+
+// GetDeferralCause returns the value of DeferralCause.
+func (s *PathPreviewSend) GetDeferralCause() OptDeferralCause {
+	return s.DeferralCause
+}
+
+// GetRenderError returns the value of RenderError.
+func (s *PathPreviewSend) GetRenderError() OptString {
+	return s.RenderError
 }
 
 // GetDeferredUntil returns the value of DeferredUntil.
@@ -54621,9 +55437,24 @@ func (s *PathPreviewSend) SetVerdict(val PreviewSendVerdict) {
 	s.Verdict = val
 }
 
-// SetReason sets the value of Reason.
-func (s *PathPreviewSend) SetReason(val OptString) {
-	s.Reason = val
+// SetSkippedReason sets the value of SkippedReason.
+func (s *PathPreviewSend) SetSkippedReason(val OptSkippedReason) {
+	s.SkippedReason = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *PathPreviewSend) SetHoldReason(val OptHoldReason) {
+	s.HoldReason = val
+}
+
+// SetDeferralCause sets the value of DeferralCause.
+func (s *PathPreviewSend) SetDeferralCause(val OptDeferralCause) {
+	s.DeferralCause = val
+}
+
+// SetRenderError sets the value of RenderError.
+func (s *PathPreviewSend) SetRenderError(val OptString) {
+	s.RenderError = val
 }
 
 // SetDeferredUntil sets the value of DeferredUntil.
@@ -54660,18 +55491,18 @@ func (s *PathPreviewSend) SetButtons(val []PreviewMessageButton) {
 // Ref: #/components/schemas/PathPreviewStep
 type PathPreviewStep struct {
 	StepId             StepId                           `json:"stepId"`
-	Kind               string                           `json:"kind"`
+	Kind               AutomationStepKind               `json:"kind"`
 	ReachedAt          Timestamp                        `json:"reachedAt"`
 	DueAt              OptTimestamp                     `json:"dueAt"`
-	WentOn             OptString                        `json:"wentOn"`
+	WentOn             OptWaitUntilWentOn               `json:"wentOn"`
 	PathId             OptStepId                        `json:"pathId"`
 	BranchOutcomes     OptPathPreviewStepBranchOutcomes `json:"branchOutcomes"`
 	HttpHost           OptString                        `json:"httpHost"`
 	Send               OptPathPreviewSend               `json:"send"`
 	TargetAutomationId OptEntityId                      `json:"targetAutomationId"`
-	EntryVerdict       OptString                        `json:"entryVerdict"`
+	EntryVerdict       OptEntryVerdict                  `json:"entryVerdict"`
 	Field              OptString                        `json:"field"`
-	// Why a Set field or Notify step would be skipped.
+	// Why an Enroll, Set field or Notify step would be skipped.
 	EffectReason OptStepSkipReason `json:"effectReason"`
 	FieldValue   OptJsonObject     `json:"fieldValue"`
 	RecipientIds []EntityId        `json:"recipientIds"`
@@ -54684,7 +55515,7 @@ func (s *PathPreviewStep) GetStepId() StepId {
 }
 
 // GetKind returns the value of Kind.
-func (s *PathPreviewStep) GetKind() string {
+func (s *PathPreviewStep) GetKind() AutomationStepKind {
 	return s.Kind
 }
 
@@ -54699,7 +55530,7 @@ func (s *PathPreviewStep) GetDueAt() OptTimestamp {
 }
 
 // GetWentOn returns the value of WentOn.
-func (s *PathPreviewStep) GetWentOn() OptString {
+func (s *PathPreviewStep) GetWentOn() OptWaitUntilWentOn {
 	return s.WentOn
 }
 
@@ -54729,7 +55560,7 @@ func (s *PathPreviewStep) GetTargetAutomationId() OptEntityId {
 }
 
 // GetEntryVerdict returns the value of EntryVerdict.
-func (s *PathPreviewStep) GetEntryVerdict() OptString {
+func (s *PathPreviewStep) GetEntryVerdict() OptEntryVerdict {
 	return s.EntryVerdict
 }
 
@@ -54764,7 +55595,7 @@ func (s *PathPreviewStep) SetStepId(val StepId) {
 }
 
 // SetKind sets the value of Kind.
-func (s *PathPreviewStep) SetKind(val string) {
+func (s *PathPreviewStep) SetKind(val AutomationStepKind) {
 	s.Kind = val
 }
 
@@ -54779,7 +55610,7 @@ func (s *PathPreviewStep) SetDueAt(val OptTimestamp) {
 }
 
 // SetWentOn sets the value of WentOn.
-func (s *PathPreviewStep) SetWentOn(val OptString) {
+func (s *PathPreviewStep) SetWentOn(val OptWaitUntilWentOn) {
 	s.WentOn = val
 }
 
@@ -54809,7 +55640,7 @@ func (s *PathPreviewStep) SetTargetAutomationId(val OptEntityId) {
 }
 
 // SetEntryVerdict sets the value of EntryVerdict.
-func (s *PathPreviewStep) SetEntryVerdict(val OptString) {
+func (s *PathPreviewStep) SetEntryVerdict(val OptEntryVerdict) {
 	s.EntryVerdict = val
 }
 
@@ -54838,12 +55669,12 @@ func (s *PathPreviewStep) SetNotification(val OptString) {
 	s.Notification = val
 }
 
-type PathPreviewStepBranchOutcomes map[string]string
+type PathPreviewStepBranchOutcomes map[string]ConditionTruth
 
 func (s *PathPreviewStepBranchOutcomes) init() PathPreviewStepBranchOutcomes {
 	m := *s
 	if m == nil {
-		m = map[string]string{}
+		m = map[string]ConditionTruth{}
 		*s = m
 	}
 	return m
@@ -57873,6 +58704,77 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 	}
 }
 
+// What a Provider serves, as the catalog groups it.
+// Ref: #/components/schemas/ProviderCategory
+type ProviderCategory string
+
+const (
+	ProviderCategoryMessaging    ProviderCategory = "messaging"
+	ProviderCategorySMS          ProviderCategory = "sms"
+	ProviderCategoryEmail        ProviderCategory = "email"
+	ProviderCategoryChat         ProviderCategory = "chat"
+	ProviderCategoryCommerce     ProviderCategory = "commerce"
+	ProviderCategoryEventSources ProviderCategory = "eventSources"
+)
+
+// AllValues returns all ProviderCategory values.
+func (ProviderCategory) AllValues() []ProviderCategory {
+	return []ProviderCategory{
+		ProviderCategoryMessaging,
+		ProviderCategorySMS,
+		ProviderCategoryEmail,
+		ProviderCategoryChat,
+		ProviderCategoryCommerce,
+		ProviderCategoryEventSources,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderCategory) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderCategoryMessaging:
+		return []byte(s), nil
+	case ProviderCategorySMS:
+		return []byte(s), nil
+	case ProviderCategoryEmail:
+		return []byte(s), nil
+	case ProviderCategoryChat:
+		return []byte(s), nil
+	case ProviderCategoryCommerce:
+		return []byte(s), nil
+	case ProviderCategoryEventSources:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderCategory) UnmarshalText(data []byte) error {
+	switch ProviderCategory(data) {
+	case ProviderCategoryMessaging:
+		*s = ProviderCategoryMessaging
+		return nil
+	case ProviderCategorySMS:
+		*s = ProviderCategorySMS
+		return nil
+	case ProviderCategoryEmail:
+		*s = ProviderCategoryEmail
+		return nil
+	case ProviderCategoryChat:
+		*s = ProviderCategoryChat
+		return nil
+	case ProviderCategoryCommerce:
+		*s = ProviderCategoryCommerce
+		return nil
+	case ProviderCategoryEventSources:
+		*s = ProviderCategoryEventSources
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Where an effective Provider limit comes from.
 // Ref: #/components/schemas/ProviderLimitSource
 type ProviderLimitSource string
@@ -58056,6 +58958,63 @@ func (s *ProviderLimitWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderLimitWarningProviderSandbox:
 		*s = ProviderLimitWarningProviderSandbox
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How far a Provider's adapter is along.
+// Ref: #/components/schemas/ProviderMaturity
+type ProviderMaturity string
+
+const (
+	ProviderMaturityStable       ProviderMaturity = "stable"
+	ProviderMaturityBeta         ProviderMaturity = "beta"
+	ProviderMaturityExperimental ProviderMaturity = "experimental"
+	ProviderMaturityDeprecated   ProviderMaturity = "deprecated"
+)
+
+// AllValues returns all ProviderMaturity values.
+func (ProviderMaturity) AllValues() []ProviderMaturity {
+	return []ProviderMaturity{
+		ProviderMaturityStable,
+		ProviderMaturityBeta,
+		ProviderMaturityExperimental,
+		ProviderMaturityDeprecated,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderMaturity) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderMaturityStable:
+		return []byte(s), nil
+	case ProviderMaturityBeta:
+		return []byte(s), nil
+	case ProviderMaturityExperimental:
+		return []byte(s), nil
+	case ProviderMaturityDeprecated:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderMaturity) UnmarshalText(data []byte) error {
+	switch ProviderMaturity(data) {
+	case ProviderMaturityStable:
+		*s = ProviderMaturityStable
+		return nil
+	case ProviderMaturityBeta:
+		*s = ProviderMaturityBeta
+		return nil
+	case ProviderMaturityExperimental:
+		*s = ProviderMaturityExperimental
+		return nil
+	case ProviderMaturityDeprecated:
+		*s = ProviderMaturityDeprecated
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -83124,17 +84083,18 @@ type SiteProviderCatalogEntry struct {
 	IconUrl           OptString `json:"iconUrl"`
 	SetupInstructions OptString `json:"setupInstructions"`
 	// The selected adapter is available and supports Event source intake.
-	EventSourceAvailable OptBool              `json:"eventSourceAvailable"`
-	ProviderId           string               `json:"providerId"`
-	DisplayName          string               `json:"displayName"`
-	Description          string               `json:"description"`
-	DocumentationUrl     string               `json:"documentationUrl"`
-	Maturity             string               `json:"maturity"`
-	Categories           []string             `json:"categories"`
-	Capabilities         []ProviderCapability `json:"capabilities"`
-	Setup                ProviderSetup        `json:"setup"`
-	AccountSchema        string               `json:"accountSchema"`
-	SmsSendSchema        string               `json:"smsSendSchema"`
+	EventSourceAvailable OptBool `json:"eventSourceAvailable"`
+	ProviderId           string  `json:"providerId"`
+	DisplayName          string  `json:"displayName"`
+	Description          string  `json:"description"`
+	DocumentationUrl     string  `json:"documentationUrl"`
+	// How far the adapter is along; absent when its manifest names none.
+	Maturity      OptProviderMaturity  `json:"maturity"`
+	Categories    []ProviderCategory   `json:"categories"`
+	Capabilities  []ProviderCapability `json:"capabilities"`
+	Setup         ProviderSetup        `json:"setup"`
+	AccountSchema string               `json:"accountSchema"`
+	SmsSendSchema string               `json:"smsSendSchema"`
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash         string                  `json:"logoHash"`
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
@@ -83176,12 +84136,12 @@ func (s *SiteProviderCatalogEntry) GetDocumentationUrl() string {
 }
 
 // GetMaturity returns the value of Maturity.
-func (s *SiteProviderCatalogEntry) GetMaturity() string {
+func (s *SiteProviderCatalogEntry) GetMaturity() OptProviderMaturity {
 	return s.Maturity
 }
 
 // GetCategories returns the value of Categories.
-func (s *SiteProviderCatalogEntry) GetCategories() []string {
+func (s *SiteProviderCatalogEntry) GetCategories() []ProviderCategory {
 	return s.Categories
 }
 
@@ -83251,12 +84211,12 @@ func (s *SiteProviderCatalogEntry) SetDocumentationUrl(val string) {
 }
 
 // SetMaturity sets the value of Maturity.
-func (s *SiteProviderCatalogEntry) SetMaturity(val string) {
+func (s *SiteProviderCatalogEntry) SetMaturity(val OptProviderMaturity) {
 	s.Maturity = val
 }
 
 // SetCategories sets the value of Categories.
-func (s *SiteProviderCatalogEntry) SetCategories(val []string) {
+func (s *SiteProviderCatalogEntry) SetCategories(val []ProviderCategory) {
 	s.Categories = val
 }
 
@@ -101383,7 +102343,124 @@ func (s *StepMessageLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Where a send Step's message is: claimed and unanswered (`pending`), accepted by the provider
+// (`sent`), skipped (`skipped`, see `skipReason`), refused or failed (`failed`, see `failure`), or
+// left with its acceptance unknown (`unconfirmed`).
+// Ref: #/components/schemas/StepMessageState
+type StepMessageState string
+
+const (
+	StepMessageStatePending     StepMessageState = "pending"
+	StepMessageStateSent        StepMessageState = "sent"
+	StepMessageStateSkipped     StepMessageState = "skipped"
+	StepMessageStateFailed      StepMessageState = "failed"
+	StepMessageStateUnconfirmed StepMessageState = "unconfirmed"
+)
+
+// AllValues returns all StepMessageState values.
+func (StepMessageState) AllValues() []StepMessageState {
+	return []StepMessageState{
+		StepMessageStatePending,
+		StepMessageStateSent,
+		StepMessageStateSkipped,
+		StepMessageStateFailed,
+		StepMessageStateUnconfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StepMessageState) MarshalText() ([]byte, error) {
+	switch s {
+	case StepMessageStatePending:
+		return []byte(s), nil
+	case StepMessageStateSent:
+		return []byte(s), nil
+	case StepMessageStateSkipped:
+		return []byte(s), nil
+	case StepMessageStateFailed:
+		return []byte(s), nil
+	case StepMessageStateUnconfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StepMessageState) UnmarshalText(data []byte) error {
+	switch StepMessageState(data) {
+	case StepMessageStatePending:
+		*s = StepMessageStatePending
+		return nil
+	case StepMessageStateSent:
+		*s = StepMessageStateSent
+		return nil
+	case StepMessageStateSkipped:
+		*s = StepMessageStateSkipped
+		return nil
+	case StepMessageStateFailed:
+		*s = StepMessageStateFailed
+		return nil
+	case StepMessageStateUnconfirmed:
+		*s = StepMessageStateUnconfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type StepName string
+
+// How the Enrollment left a Step: it did it (`done`), skipped it (`skipped`, see `skipReason`), or
+// went down a path of its fork (`path`, see `pathId`).
+// Ref: #/components/schemas/StepOutcome
+type StepOutcome string
+
+const (
+	StepOutcomeDone    StepOutcome = "done"
+	StepOutcomeSkipped StepOutcome = "skipped"
+	StepOutcomePath    StepOutcome = "path"
+)
+
+// AllValues returns all StepOutcome values.
+func (StepOutcome) AllValues() []StepOutcome {
+	return []StepOutcome{
+		StepOutcomeDone,
+		StepOutcomeSkipped,
+		StepOutcomePath,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StepOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case StepOutcomeDone:
+		return []byte(s), nil
+	case StepOutcomeSkipped:
+		return []byte(s), nil
+	case StepOutcomePath:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StepOutcome) UnmarshalText(data []byte) error {
+	switch StepOutcome(data) {
+	case StepOutcomeDone:
+		*s = StepOutcomeDone
+		return nil
+	case StepOutcomeSkipped:
+		*s = StepOutcomeSkipped
+		return nil
+	case StepOutcomePath:
+		*s = StepOutcomePath
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one an
 // earlier Wait for event arrived on, or the body an earlier HTTP step answered with.
@@ -108932,6 +110009,57 @@ func (s *WaitUntilTimeOfDayInputForm) UnmarshalText(data []byte) error {
 	switch WaitUntilTimeOfDayInputForm(data) {
 	case WaitUntilTimeOfDayInputFormTimeOfDay:
 		*s = WaitUntilTimeOfDayInputFormTimeOfDay
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the
+// field (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+// Ref: #/components/schemas/WaitUntilWentOn
+type WaitUntilWentOn string
+
+const (
+	WaitUntilWentOnPast        WaitUntilWentOn = "past"
+	WaitUntilWentOnNoDate      WaitUntilWentOn = "no_date"
+	WaitUntilWentOnBeyondBound WaitUntilWentOn = "beyond_bound"
+)
+
+// AllValues returns all WaitUntilWentOn values.
+func (WaitUntilWentOn) AllValues() []WaitUntilWentOn {
+	return []WaitUntilWentOn{
+		WaitUntilWentOnPast,
+		WaitUntilWentOnNoDate,
+		WaitUntilWentOnBeyondBound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WaitUntilWentOn) MarshalText() ([]byte, error) {
+	switch s {
+	case WaitUntilWentOnPast:
+		return []byte(s), nil
+	case WaitUntilWentOnNoDate:
+		return []byte(s), nil
+	case WaitUntilWentOnBeyondBound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WaitUntilWentOn) UnmarshalText(data []byte) error {
+	switch WaitUntilWentOn(data) {
+	case WaitUntilWentOnPast:
+		*s = WaitUntilWentOnPast
+		return nil
+	case WaitUntilWentOnNoDate:
+		*s = WaitUntilWentOnNoDate
+		return nil
+	case WaitUntilWentOnBeyondBound:
+		*s = WaitUntilWentOnBeyondBound
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

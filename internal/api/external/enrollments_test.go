@@ -192,7 +192,7 @@ func TestExternalEnrollmentTimelineShowsTheReachedStepAndItsDueMoment(t *testing
 		return step.StepId == one.CurrentStepId.Or(externalapi.StepId{})
 	})
 	require.True(t, found)
-	assert.Equal(t, "wait", step.Kind)
+	assert.Equal(t, externalapi.AutomationStepKindWait, step.Kind)
 	require.True(t, step.DueAt.Set)
 	assert.Equal(t, one.ResumeAt, step.DueAt)
 }

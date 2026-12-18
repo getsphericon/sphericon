@@ -44,28 +44,18 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("dueAt"); }
             set { BackingStore?.Set("dueAt", value); }
         }
-        /// <summary>Why a Set field or Notify step would be skipped.</summary>
+        /// <summary>Why an Enroll, Set field or Notify step would be skipped.</summary>
         public global::Sphericon.Generated.Models.StepSkipReason? EffectReason
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.StepSkipReason?>("effectReason"); }
             set { BackingStore?.Set("effectReason", value); }
         }
-        /// <summary>The entryVerdict property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? EntryVerdict
+        /// <summary>What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step&apos;s skip reason says why).</summary>
+        public global::Sphericon.Generated.Models.EntryVerdict? EntryVerdict
         {
-            get { return BackingStore?.Get<string?>("entryVerdict"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntryVerdict?>("entryVerdict"); }
             set { BackingStore?.Set("entryVerdict", value); }
         }
-#nullable restore
-#else
-        public string EntryVerdict
-        {
-            get { return BackingStore?.Get<string>("entryVerdict"); }
-            set { BackingStore?.Set("entryVerdict", value); }
-        }
-#endif
         /// <summary>The field property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -114,22 +104,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("httpHost", value); }
         }
 #endif
-        /// <summary>The kind property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Kind
+        /// <summary>A Step&apos;s kind: its `type` in the automation.</summary>
+        public global::Sphericon.Generated.Models.AutomationStepKind? Kind
         {
-            get { return BackingStore?.Get<string?>("kind"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStepKind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-#nullable restore
-#else
-        public string Kind
-        {
-            get { return BackingStore?.Get<string>("kind"); }
-            set { BackingStore?.Set("kind", value); }
-        }
-#endif
         /// <summary>The notification property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -212,22 +192,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("targetAutomationId", value); }
         }
 #endif
-        /// <summary>The wentOn property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? WentOn
+        /// <summary>Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in thefield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).</summary>
+        public global::Sphericon.Generated.Models.WaitUntilWentOn? WentOn
         {
-            get { return BackingStore?.Get<string?>("wentOn"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WaitUntilWentOn?>("wentOn"); }
             set { BackingStore?.Set("wentOn", value); }
         }
-#nullable restore
-#else
-        public string WentOn
-        {
-            get { return BackingStore?.Get<string>("wentOn"); }
-            set { BackingStore?.Set("wentOn", value); }
-        }
-#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.PathPreviewStep"/> and sets the default values.
         /// </summary>
@@ -257,11 +227,11 @@ namespace Sphericon.Generated.Models
                 { "branchOutcomes", n => { BranchOutcomes = n.GetObjectValue<global::Sphericon.Generated.Models.PathPreviewStep_branchOutcomes>(global::Sphericon.Generated.Models.PathPreviewStep_branchOutcomes.CreateFromDiscriminatorValue); } },
                 { "dueAt", n => { DueAt = n.GetDateTimeOffsetValue(); } },
                 { "effectReason", n => { EffectReason = n.GetEnumValue<global::Sphericon.Generated.Models.StepSkipReason>(); } },
-                { "entryVerdict", n => { EntryVerdict = n.GetStringValue(); } },
+                { "entryVerdict", n => { EntryVerdict = n.GetEnumValue<global::Sphericon.Generated.Models.EntryVerdict>(); } },
                 { "field", n => { Field = n.GetStringValue(); } },
                 { "fieldValue", n => { FieldValue = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
                 { "httpHost", n => { HttpHost = n.GetStringValue(); } },
-                { "kind", n => { Kind = n.GetStringValue(); } },
+                { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationStepKind>(); } },
                 { "notification", n => { Notification = n.GetStringValue(); } },
                 { "pathId", n => { PathId = n.GetGuidValue(); } },
                 { "reachedAt", n => { ReachedAt = n.GetDateTimeOffsetValue(); } },
@@ -269,7 +239,7 @@ namespace Sphericon.Generated.Models
                 { "send", n => { Send = n.GetObjectValue<global::Sphericon.Generated.Models.PathPreviewSend>(global::Sphericon.Generated.Models.PathPreviewSend.CreateFromDiscriminatorValue); } },
                 { "stepId", n => { StepId = n.GetGuidValue(); } },
                 { "targetAutomationId", n => { TargetAutomationId = n.GetStringValue(); } },
-                { "wentOn", n => { WentOn = n.GetStringValue(); } },
+                { "wentOn", n => { WentOn = n.GetEnumValue<global::Sphericon.Generated.Models.WaitUntilWentOn>(); } },
             };
         }
         /// <summary>
@@ -282,11 +252,11 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.PathPreviewStep_branchOutcomes>("branchOutcomes", BranchOutcomes);
             writer.WriteDateTimeOffsetValue("dueAt", DueAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.StepSkipReason>("effectReason", EffectReason);
-            writer.WriteStringValue("entryVerdict", EntryVerdict);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.EntryVerdict>("entryVerdict", EntryVerdict);
             writer.WriteStringValue("field", Field);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("fieldValue", FieldValue);
             writer.WriteStringValue("httpHost", HttpHost);
-            writer.WriteStringValue("kind", Kind);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationStepKind>("kind", Kind);
             writer.WriteStringValue("notification", Notification);
             writer.WriteGuidValue("pathId", PathId);
             writer.WriteDateTimeOffsetValue("reachedAt", ReachedAt);
@@ -294,7 +264,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.PathPreviewSend>("send", Send);
             writer.WriteGuidValue("stepId", StepId);
             writer.WriteStringValue("targetAutomationId", TargetAutomationId);
-            writer.WriteStringValue("wentOn", WentOn);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.WaitUntilWentOn>("wentOn", WentOn);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

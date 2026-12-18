@@ -76,10 +76,10 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
     }
     /**
      * Gets the categories property value. The categories property
-     * @return a {@link java.util.List<String>}
+     * @return a {@link java.util.List<ProviderCategory>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<String> getCategories() {
+    public java.util.List<ProviderCategory> getCategories() {
         return this.backingStore.get("categories");
     }
     /**
@@ -123,13 +123,13 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
         deserializerMap.put("accountSchema", (n) -> { this.setAccountSchema(n.getStringValue()); });
         deserializerMap.put("capabilities", (n) -> { this.setCapabilities(n.getCollectionOfEnumValues(ProviderCapability::forValue)); });
-        deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfEnumValues(ProviderCategory::forValue)); });
         deserializerMap.put("description", (n) -> { this.setDescription(n.getStringValue()); });
         deserializerMap.put("displayName", (n) -> { this.setDisplayName(n.getStringValue()); });
         deserializerMap.put("documentationUrl", (n) -> { this.setDocumentationUrl(n.getStringValue()); });
         deserializerMap.put("eventSourceAvailable", (n) -> { this.setEventSourceAvailable(n.getBooleanValue()); });
         deserializerMap.put("iconUrl", (n) -> { this.setIconUrl(n.getStringValue()); });
-        deserializerMap.put("maturity", (n) -> { this.setMaturity(n.getStringValue()); });
+        deserializerMap.put("maturity", (n) -> { this.setMaturity(n.getEnumValue(ProviderMaturity::forValue)); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
         deserializerMap.put("setup", (n) -> { this.setSetup(n.getEnumValue(ProviderSetup::forValue)); });
         deserializerMap.put("setupInstructions", (n) -> { this.setSetupInstructions(n.getStringValue()); });
@@ -145,11 +145,11 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("iconUrl");
     }
     /**
-     * Gets the maturity property value. The maturity property
-     * @return a {@link String}
+     * Gets the maturity property value. How far the adapter is along; absent when its manifest names none.
+     * @return a {@link ProviderMaturity}
      */
     @jakarta.annotation.Nullable
-    public String getMaturity() {
+    public ProviderMaturity getMaturity() {
         return this.backingStore.get("maturity");
     }
     /**
@@ -192,13 +192,13 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         Objects.requireNonNull(writer);
         writer.writeStringValue("accountSchema", this.getAccountSchema());
         writer.writeCollectionOfEnumValues("capabilities", this.getCapabilities());
-        writer.writeCollectionOfPrimitiveValues("categories", this.getCategories());
+        writer.writeCollectionOfEnumValues("categories", this.getCategories());
         writer.writeStringValue("description", this.getDescription());
         writer.writeStringValue("displayName", this.getDisplayName());
         writer.writeStringValue("documentationUrl", this.getDocumentationUrl());
         writer.writeBooleanValue("eventSourceAvailable", this.getEventSourceAvailable());
         writer.writeStringValue("iconUrl", this.getIconUrl());
-        writer.writeStringValue("maturity", this.getMaturity());
+        writer.writeEnumValue("maturity", this.getMaturity());
         writer.writeStringValue("providerId", this.getProviderId());
         writer.writeEnumValue("setup", this.getSetup());
         writer.writeStringValue("setupInstructions", this.getSetupInstructions());
@@ -238,7 +238,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
      * Sets the categories property value. The categories property
      * @param value Value to set for the categories property.
      */
-    public void setCategories(@jakarta.annotation.Nullable final java.util.List<String> value) {
+    public void setCategories(@jakarta.annotation.Nullable final java.util.List<ProviderCategory> value) {
         this.backingStore.set("categories", value);
     }
     /**
@@ -277,10 +277,10 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         this.backingStore.set("iconUrl", value);
     }
     /**
-     * Sets the maturity property value. The maturity property
+     * Sets the maturity property value. How far the adapter is along; absent when its manifest names none.
      * @param value Value to set for the maturity property.
      */
-    public void setMaturity(@jakarta.annotation.Nullable final String value) {
+    public void setMaturity(@jakarta.annotation.Nullable final ProviderMaturity value) {
         this.backingStore.set("maturity", value);
     }
     /**

@@ -63,8 +63,8 @@ type Entry struct {
 	IconURL              string
 	SetupInstructions    string
 	EventSourceAvailable bool
-	Maturity             string
-	Categories           []string
+	Maturity             *Maturity
+	Categories           []Category
 	Capabilities         []Capability
 	Setup                SetupStatus
 	AccountSchema        string
@@ -119,7 +119,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		}
 		categories := knownNames(manifest.GetCategories(), categoryNames)
 		if isEventSource {
-			categories = append(categories, "eventSources")
+			categories = append(categories, CategoryEventSources)
 		}
 		entries = append(entries, Entry{
 			LogoHash:             hash,
@@ -127,7 +127,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			DisplayName:          manifest.GetDisplayName(),
 			Description:          manifest.GetDescription(),
 			DocumentationURL:     documentationURL(manifest.GetDocumentationUrl()),
-			Maturity:             maturityNames[manifest.GetMaturity()],
+			Maturity:             maturityOf(manifest.GetMaturity()),
 			Categories:           categories,
 			IconURL:              documentationURL(manifest.GetIconUrl()),
 			SetupInstructions:    manifest.GetSetupInstructions(),
@@ -237,19 +237,51 @@ func (m *Module) accountSetup(ctx context.Context, provider string, supported ..
 	return Setup{}, errSetupUnsupported
 }
 
-var maturityNames = map[integrationv1.Maturity]string{
-	integrationv1.Maturity_MATURITY_STABLE:       "stable",
-	integrationv1.Maturity_MATURITY_BETA:         "beta",
-	integrationv1.Maturity_MATURITY_EXPERIMENTAL: "experimental",
-	integrationv1.Maturity_MATURITY_DEPRECATED:   "deprecated",
+// Maturity is how far an adapter is along, as the catalog names it.
+type Maturity string
+
+const (
+	MaturityStable       Maturity = "stable"
+	MaturityBeta         Maturity = "beta"
+	MaturityExperimental Maturity = "experimental"
+	MaturityDeprecated   Maturity = "deprecated"
+)
+
+// Category is what a Provider serves, as the catalog groups it.
+type Category string
+
+const (
+	CategoryMessaging Category = "messaging"
+	CategorySMS       Category = "sms"
+	CategoryEmail     Category = "email"
+	CategoryChat      Category = "chat"
+	CategoryCommerce  Category = "commerce"
+	// CategoryEventSources groups the adapters that are Event sources, which no manifest category names.
+	CategoryEventSources Category = "eventSources"
+)
+
+// maturityOf is the catalog's name of a manifest's maturity, nil when the manifest names none.
+func maturityOf(m integrationv1.Maturity) *Maturity {
+	name, ok := maturityNames[m]
+	if !ok {
+		return nil
+	}
+	return &name
 }
 
-var categoryNames = map[integrationv1.Category]string{
-	integrationv1.Category_CATEGORY_MESSAGING: "messaging",
-	integrationv1.Category_CATEGORY_SMS:       "sms",
-	integrationv1.Category_CATEGORY_EMAIL:     "email",
-	integrationv1.Category_CATEGORY_CHAT:      "chat",
-	integrationv1.Category_CATEGORY_COMMERCE:  "commerce",
+var maturityNames = map[integrationv1.Maturity]Maturity{
+	integrationv1.Maturity_MATURITY_STABLE:       MaturityStable,
+	integrationv1.Maturity_MATURITY_BETA:         MaturityBeta,
+	integrationv1.Maturity_MATURITY_EXPERIMENTAL: MaturityExperimental,
+	integrationv1.Maturity_MATURITY_DEPRECATED:   MaturityDeprecated,
+}
+
+var categoryNames = map[integrationv1.Category]Category{
+	integrationv1.Category_CATEGORY_MESSAGING: CategoryMessaging,
+	integrationv1.Category_CATEGORY_SMS:       CategorySMS,
+	integrationv1.Category_CATEGORY_EMAIL:     CategoryEmail,
+	integrationv1.Category_CATEGORY_CHAT:      CategoryChat,
+	integrationv1.Category_CATEGORY_COMMERCE:  CategoryCommerce,
 }
 
 // Capability is a capability of an installed adapter, as the catalog names it.

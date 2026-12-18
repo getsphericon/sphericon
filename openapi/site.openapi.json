@@ -27735,6 +27735,28 @@
         },
         "description": "One Step of an automation, by `type`, as a request writes it. A field of another kind is refused."
       },
+      "AutomationStepKind": {
+        "type": "string",
+        "enum": [
+          "email",
+          "telegram",
+          "sms",
+          "wait",
+          "wait_until",
+          "apply_tag",
+          "remove_tag",
+          "http",
+          "end",
+          "branch",
+          "split",
+          "wait_for_event",
+          "enroll",
+          "set_field",
+          "notify",
+          "record_opt_out"
+        ],
+        "description": "A Step's kind: its `type` in the automation."
+      },
       "AutomationStepWarnings": {
         "type": "object",
         "required": ["stepId", "warnings"],
@@ -29462,6 +29484,11 @@
         "type": "string",
         "enum": ["and", "or"],
         "description": "How a condition group combines its entries"
+      },
+      "ConditionTruth": {
+        "type": "string",
+        "enum": ["true", "false", "unknown"],
+        "description": "What a Branch Condition is for the Contact: it holds, it fails, or it is unknown because an\nengagement count it reads is unknown for the Contact."
       },
       "ConfirmationEventProperties": {
         "type": "object",
@@ -36484,7 +36511,7 @@
             "$ref": "#/components/schemas/StepId"
           },
           "kind": {
-            "type": "string"
+            "$ref": "#/components/schemas/AutomationStepKind"
           },
           "reachedAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -36496,7 +36523,7 @@
             "$ref": "#/components/schemas/Timestamp"
           },
           "wentOn": {
-            "type": "string",
+            "$ref": "#/components/schemas/WaitUntilWentOn",
             "description": "Why a Wait until advanced immediately."
           },
           "pathId": {
@@ -36505,16 +36532,30 @@
           "branchOutcomes": {
             "type": "object",
             "additionalProperties": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConditionTruth"
             },
             "description": "The truth of each Branch Condition, keyed by path ID."
           },
           "outcome": {
-            "type": "string"
+            "$ref": "#/components/schemas/StepOutcome",
+            "description": "How the Enrollment left the Step; absent while it stands on it."
           },
-          "reason": {
+          "messageState": {
+            "$ref": "#/components/schemas/StepMessageState",
+            "description": "Where a send Step's message is."
+          },
+          "skipReason": {
+            "$ref": "#/components/schemas/StepSkipReason",
+            "description": "Why the Step, or its message, was skipped."
+          },
+          "failure": {
             "type": "string",
+            "description": "Why the Step's message failed, in the provider's or the renderer's words.",
             "x-untrusted": true
+          },
+          "httpFailure": {
+            "$ref": "#/components/schemas/EnrollmentFailureKind",
+            "description": "Why an HTTP step failed the Enrollment."
           },
           "httpStatus": {
             "type": "integer",
@@ -36533,7 +36574,7 @@
             "$ref": "#/components/schemas/EntityId"
           },
           "entryVerdict": {
-            "type": "string"
+            "$ref": "#/components/schemas/EntryVerdict"
           },
           "field": {
             "type": "string"
@@ -36571,6 +36612,11 @@
         "type": "string",
         "enum": ["once", "again"],
         "description": "Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,\never; `again` enrolls it again once its previous enrollment ended, however it ended, and the\ncooldown from that enrollment's beginning passed. Either way a contact has at most one active\nenrollment in an automation, or one per value of its Enrollment key, by which the policy and the\ncooldown then count."
+      },
+      "EntryVerdict": {
+        "type": "string",
+        "enum": ["enrolled", "skipped"],
+        "description": "What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry\n(the step's skip reason says why)."
       },
       "EventActionSelection": {
         "type": "object",
@@ -40338,8 +40384,21 @@
           "verdict": {
             "$ref": "#/components/schemas/PreviewSendVerdict"
           },
-          "reason": {
+          "skippedReason": {
+            "$ref": "#/components/schemas/SkippedReason",
+            "description": "Why the send would be skipped for its recipients."
+          },
+          "holdReason": {
+            "$ref": "#/components/schemas/HoldReason",
+            "description": "Why the send would be held: its Sending setup is not ready."
+          },
+          "deferralCause": {
+            "$ref": "#/components/schemas/DeferralCause",
+            "description": "Why the send would wait until `deferredUntil`."
+          },
+          "renderError": {
             "type": "string",
+            "description": "Why the message cannot be rendered for the Contact, in the renderer's words.",
             "x-untrusted": true
           },
           "deferredUntil": {
@@ -40378,7 +40437,7 @@
             "$ref": "#/components/schemas/StepId"
           },
           "kind": {
-            "type": "string"
+            "$ref": "#/components/schemas/AutomationStepKind"
           },
           "reachedAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -40387,7 +40446,7 @@
             "$ref": "#/components/schemas/Timestamp"
           },
           "wentOn": {
-            "type": "string"
+            "$ref": "#/components/schemas/WaitUntilWentOn"
           },
           "pathId": {
             "$ref": "#/components/schemas/StepId"
@@ -40395,7 +40454,7 @@
           "branchOutcomes": {
             "type": "object",
             "additionalProperties": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConditionTruth"
             }
           },
           "httpHost": {
@@ -40408,14 +40467,14 @@
             "$ref": "#/components/schemas/EntityId"
           },
           "entryVerdict": {
-            "type": "string"
+            "$ref": "#/components/schemas/EntryVerdict"
           },
           "field": {
             "type": "string"
           },
           "effectReason": {
             "$ref": "#/components/schemas/StepSkipReason",
-            "description": "Why a Set field or Notify step would be skipped."
+            "description": "Why an Enroll, Set field or Notify step would be skipped."
           },
           "fieldValue": {
             "$ref": "#/components/schemas/JsonObject",
@@ -41290,7 +41349,6 @@
           "displayName",
           "description",
           "documentationUrl",
-          "maturity",
           "categories",
           "capabilities",
           "setup",
@@ -41323,12 +41381,13 @@
             "type": "string"
           },
           "maturity": {
-            "type": "string"
+            "$ref": "#/components/schemas/ProviderMaturity",
+            "description": "How far the adapter is along; absent when its manifest names none."
           },
           "categories": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ProviderCategory"
             }
           },
           "capabilities": {
@@ -41348,6 +41407,11 @@
           }
         },
         "description": "Installed Provider metadata independent of any connected account."
+      },
+      "ProviderCategory": {
+        "type": "string",
+        "enum": ["messaging", "sms", "email", "chat", "commerce", "eventSources"],
+        "description": "What a Provider serves, as the catalog groups it."
       },
       "ProviderLimitSource": {
         "type": "string",
@@ -41421,6 +41485,11 @@
           "providerSandbox"
         ],
         "description": "A reason to look at an Integration's Provider limit"
+      },
+      "ProviderMaturity": {
+        "type": "string",
+        "enum": ["stable", "beta", "experimental", "deprecated"],
+        "description": "How far a Provider's adapter is along."
       },
       "ProviderSetup": {
         "type": "string",
@@ -52399,7 +52468,6 @@
           "displayName",
           "description",
           "documentationUrl",
-          "maturity",
           "categories",
           "capabilities",
           "setup",
@@ -52433,12 +52501,13 @@
             "type": "string"
           },
           "maturity": {
-            "type": "string"
+            "$ref": "#/components/schemas/ProviderMaturity",
+            "description": "How far the adapter is along; absent when its manifest names none."
           },
           "categories": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ProviderCategory"
             }
           },
           "capabilities": {
@@ -59496,11 +59565,21 @@
         "description": "A test of the message a send Step of the Automation sent to this Enrollment (ADR 0122): whether\nit was opened or clicked, by the first human open or click stamped on it, so an open or click by\na machine never counts (ADR 0053). It is unknown, never false, when the message went out\nuntracked, when its tracking was withdrawn since (ADR 0120), when the Step was skipped and when\nthe Enrollment never passed it, so a Branch holding it needs its unknown path. The Step must be a\nsend Step that can come before the Branch: an email Step for `opened`, any send Step for\n`clicked`. A Step a test names cannot be removed.",
         "additionalProperties": false
       },
+      "StepMessageState": {
+        "type": "string",
+        "enum": ["pending", "sent", "skipped", "failed", "unconfirmed"],
+        "description": "Where a send Step's message is: claimed and unanswered (`pending`), accepted by the provider\n(`sent`), skipped (`skipped`, see `skipReason`), refused or failed (`failed`, see `failure`), or\nleft with its acceptance unknown (`unconfirmed`)."
+      },
       "StepName": {
         "type": "string",
         "maxLength": 64,
         "pattern": "^[a-z][a-z0-9_]*$",
         "description": "The name of a Wait for event (ADR 0136) or an HTTP step (ADR 0161), which later Steps read what\nit kept by, as `awaited.<name>` or `http.<name>`: lower-case letters, digits and underscores,\nstarting with a letter. It belongs to one Step id across every version of its Automation, and no\nother Wait for event or HTTP step there holds it."
+      },
+      "StepOutcome": {
+        "type": "string",
+        "enum": ["done", "skipped", "path"],
+        "description": "How the Enrollment left a Step: it did it (`done`), skipped it (`skipped`, see `skipReason`), or\nwent down a path of its fork (`path`, see `pathId`)."
       },
       "StepPropertySource": {
         "type": "object",
@@ -62176,6 +62255,11 @@
         },
         "description": "Wait until the next moment a local time comes, as a request writes it",
         "additionalProperties": false
+      },
+      "WaitUntilWentOn": {
+        "type": "string",
+        "enum": ["past", "no_date", "beyond_bound"],
+        "description": "Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the\nfield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`)."
       },
       "WebhookDisabledReason": {
         "type": "string",

@@ -10,6 +10,7 @@ import (
 	automation "github.com/getsphericon/sphericon/ent/automation"
 	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationskippedentry "github.com/getsphericon/sphericon/ent/automationskippedentry"
+	automationsteprecord "github.com/getsphericon/sphericon/ent/automationsteprecord"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -24,6 +25,7 @@ import (
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
+	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
@@ -1113,6 +1115,46 @@ func (c *ConverterImpl) AutomationSmsFiguresToResource(source automations.Channe
 	siteapiAutomationSmsFigures.Undelivered = count(source.Undelivered)
 	return siteapiAutomationSmsFigures
 }
+func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind) site.AutomationStepKind {
+	var siteapiAutomationStepKind site.AutomationStepKind
+	switch source {
+	case automationstep.KindApplyTag:
+		siteapiAutomationStepKind = site.AutomationStepKindApplyTag
+	case automationstep.KindBranch:
+		siteapiAutomationStepKind = site.AutomationStepKindBranch
+	case automationstep.KindEmail:
+		siteapiAutomationStepKind = site.AutomationStepKindEmail
+	case automationstep.KindEnd:
+		siteapiAutomationStepKind = site.AutomationStepKindEnd
+	case automationstep.KindEnroll:
+		siteapiAutomationStepKind = site.AutomationStepKindEnroll
+	case automationstep.KindHTTP:
+		siteapiAutomationStepKind = site.AutomationStepKindHTTP
+	case automationstep.KindNotify:
+		siteapiAutomationStepKind = site.AutomationStepKindNotify
+	case automationstep.KindOptOut:
+		siteapiAutomationStepKind = site.AutomationStepKindRecordOptOut
+	case automationstep.KindRemoveTag:
+		siteapiAutomationStepKind = site.AutomationStepKindRemoveTag
+	case automationstep.KindSMS:
+		siteapiAutomationStepKind = site.AutomationStepKindSMS
+	case automationstep.KindSetField:
+		siteapiAutomationStepKind = site.AutomationStepKindSetField
+	case automationstep.KindSplit:
+		siteapiAutomationStepKind = site.AutomationStepKindSplit
+	case automationstep.KindTelegram:
+		siteapiAutomationStepKind = site.AutomationStepKindTelegram
+	case automationstep.KindWait:
+		siteapiAutomationStepKind = site.AutomationStepKindWait
+	case automationstep.KindWaitForEvent:
+		siteapiAutomationStepKind = site.AutomationStepKindWaitForEvent
+	case automationstep.KindWaitUntil:
+		siteapiAutomationStepKind = site.AutomationStepKindWaitUntil
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAutomationStepKind
+}
 func (c *ConverterImpl) AutomationStepWarningsToResource(source automations.StepWarnings) site.AutomationStepWarnings {
 	var siteapiAutomationStepWarnings site.AutomationStepWarnings
 	siteapiAutomationStepWarnings.StepId = c.automationstepIDToSiteapiStepId(source.Step)
@@ -1759,6 +1801,20 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) site.Cu
 		siteapiCustomFieldConditionTests.Presence[l] = c.PresenceOperatorToResource(source.Presence[l])
 	}
 	return siteapiCustomFieldConditionTests
+}
+func (c *ConverterImpl) ConditionTruthToResource(source conditiontree.Truth) site.ConditionTruth {
+	var siteapiConditionTruth site.ConditionTruth
+	switch source {
+	case conditiontree.TruthFalse:
+		siteapiConditionTruth = site.ConditionTruthFalse
+	case conditiontree.TruthTrue:
+		siteapiConditionTruth = site.ConditionTruthTrue
+	case conditiontree.TruthUnknown:
+		siteapiConditionTruth = site.ConditionTruthUnknown
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConditionTruth
 }
 func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) site.SiteConfirmationEmailResource {
 	var siteapiSiteConfirmationEmailResource site.SiteConfirmationEmailResource
@@ -3461,6 +3517,18 @@ func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPoli
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiEntryPolicy
+}
+func (c *ConverterImpl) EntryVerdictToResource(source automations.EntryVerdict) site.EntryVerdict {
+	var siteapiEntryVerdict site.EntryVerdict
+	switch source {
+	case automations.EntryEnrolled:
+		siteapiEntryVerdict = site.EntryVerdictEnrolled
+	case automations.EntrySkipped:
+		siteapiEntryVerdict = site.EntryVerdictSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiEntryVerdict
 }
 func (c *ConverterImpl) EventActionsToResult(source EventActions) site.SiteEventActionsResult {
 	var siteapiSiteEventActionsResult site.SiteEventActionsResult
@@ -5265,7 +5333,10 @@ func (c *ConverterImpl) PreviewMessageButtonToResource(source messaging.Telegram
 func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSend) site.PathPreviewSend {
 	var siteapiPathPreviewSend site.PathPreviewSend
 	siteapiPathPreviewSend.Verdict = c.PreviewVerdictToResource(source.Verdict)
-	siteapiPathPreviewSend.Reason = site.NewOptStringFromPtr(source.Reason)
+	siteapiPathPreviewSend.SkippedReason = optSkippedReason(c, source.SkippedReason)
+	siteapiPathPreviewSend.HoldReason = optHoldReason(c, source.HoldReason)
+	siteapiPathPreviewSend.DeferralCause = optDeferralCause(c, source.DeferralCause)
+	siteapiPathPreviewSend.RenderError = site.NewOptStringFromPtr(source.RenderError)
 	siteapiPathPreviewSend.DeferredUntil = optTimestamp(source.DeferredUntil)
 	siteapiPathPreviewSend.Subject = site.NewOptStringFromPtr(source.Subject)
 	siteapiPathPreviewSend.Text = site.NewOptStringFromPtr(source.Text)
@@ -5282,18 +5353,18 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep) site.PathPreviewStep {
 	var siteapiPathPreviewStep site.PathPreviewStep
 	siteapiPathPreviewStep.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
-	siteapiPathPreviewStep.Kind = source.Kind
+	siteapiPathPreviewStep.Kind = c.AutomationStepKindToResource(source.Kind)
 	siteapiPathPreviewStep.ReachedAt = timestamp(source.ReachedAt)
 	siteapiPathPreviewStep.DueAt = optTimestamp(source.DueAt)
-	siteapiPathPreviewStep.WentOn = site.NewOptStringFromPtr(source.WentOn)
+	siteapiPathPreviewStep.WentOn = optWentOn(c, source.WentOn)
 	siteapiPathPreviewStep.PathId = optStepID(source.PathID)
-	siteapiPathPreviewStep.BranchOutcomes = previewBranchOutcomes(source.BranchOutcomes)
+	siteapiPathPreviewStep.BranchOutcomes = previewBranchOutcomes(c, source.BranchOutcomes)
 	siteapiPathPreviewStep.HttpHost = site.NewOptStringFromPtr(source.HTTPHost)
 	siteapiPathPreviewStep.Send = previewSend(c, source.Send)
 	siteapiPathPreviewStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
-	siteapiPathPreviewStep.EntryVerdict = site.NewOptStringFromPtr(source.EntryVerdict)
+	siteapiPathPreviewStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	siteapiPathPreviewStep.Field = site.NewOptStringFromPtr(source.Field)
-	siteapiPathPreviewStep.EffectReason = previewEffectReason(c, source.EffectReason)
+	siteapiPathPreviewStep.EffectReason = optStepSkipReason(c, source.EffectReason)
 	siteapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
 		siteapiPathPreviewStep.RecipientIds = make([]site.EntityId, len(source.RecipientIDs))
@@ -5357,11 +5428,11 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.DisplayName = source.DisplayName
 	siteapiSiteProviderCatalogEntry.Description = source.Description
 	siteapiSiteProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
-	siteapiSiteProviderCatalogEntry.Maturity = source.Maturity
+	siteapiSiteProviderCatalogEntry.Maturity = optProviderMaturity(c, source.Maturity)
 	if source.Categories != nil {
-		siteapiSiteProviderCatalogEntry.Categories = make([]string, len(source.Categories))
+		siteapiSiteProviderCatalogEntry.Categories = make([]site.ProviderCategory, len(source.Categories))
 		for i := 0; i < len(source.Categories); i++ {
-			siteapiSiteProviderCatalogEntry.Categories[i] = source.Categories[i]
+			siteapiSiteProviderCatalogEntry.Categories[i] = c.ProviderCategoryToResource(source.Categories[i])
 		}
 	}
 	if source.Capabilities != nil {
@@ -5386,6 +5457,26 @@ func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entr
 		}
 	}
 	return siteapiSiteProviderCatalogEntryList
+}
+func (c *ConverterImpl) ProviderCategoryToResource(source providercatalog.Category) site.ProviderCategory {
+	var siteapiProviderCategory site.ProviderCategory
+	switch source {
+	case providercatalog.CategoryChat:
+		siteapiProviderCategory = site.ProviderCategoryChat
+	case providercatalog.CategoryCommerce:
+		siteapiProviderCategory = site.ProviderCategoryCommerce
+	case providercatalog.CategoryEmail:
+		siteapiProviderCategory = site.ProviderCategoryEmail
+	case providercatalog.CategoryEventSources:
+		siteapiProviderCategory = site.ProviderCategoryEventSources
+	case providercatalog.CategoryMessaging:
+		siteapiProviderCategory = site.ProviderCategoryMessaging
+	case providercatalog.CategorySMS:
+		siteapiProviderCategory = site.ProviderCategorySMS
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderCategory
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
@@ -5429,6 +5520,22 @@ func (c *ConverterImpl) ProviderLimitWarningToResource(source providerlimit.Warn
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiProviderLimitWarning
+}
+func (c *ConverterImpl) ProviderMaturityToResource(source providercatalog.Maturity) site.ProviderMaturity {
+	var siteapiProviderMaturity site.ProviderMaturity
+	switch source {
+	case providercatalog.MaturityBeta:
+		siteapiProviderMaturity = site.ProviderMaturityBeta
+	case providercatalog.MaturityDeprecated:
+		siteapiProviderMaturity = site.ProviderMaturityDeprecated
+	case providercatalog.MaturityExperimental:
+		siteapiProviderMaturity = site.ProviderMaturityExperimental
+	case providercatalog.MaturityStable:
+		siteapiProviderMaturity = site.ProviderMaturityStable
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderMaturity
 }
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) site.ProviderSetup {
 	var siteapiProviderSetup site.ProviderSetup
@@ -6871,6 +6978,38 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) site.
 	siteapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return siteapiTelegramStartLinkResource
 }
+func (c *ConverterImpl) StepMessageStateToResource(source outboundmessage.DeliveryState) site.StepMessageState {
+	var siteapiStepMessageState site.StepMessageState
+	switch source {
+	case outboundmessage.DeliveryStateFailed:
+		siteapiStepMessageState = site.StepMessageStateFailed
+	case outboundmessage.DeliveryStatePending:
+		siteapiStepMessageState = site.StepMessageStatePending
+	case outboundmessage.DeliveryStateSent:
+		siteapiStepMessageState = site.StepMessageStateSent
+	case outboundmessage.DeliveryStateSkipped:
+		siteapiStepMessageState = site.StepMessageStateSkipped
+	case outboundmessage.DeliveryStateUnconfirmed:
+		siteapiStepMessageState = site.StepMessageStateUnconfirmed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiStepMessageState
+}
+func (c *ConverterImpl) StepOutcomeToResource(source automationsteprecord.Outcome) site.StepOutcome {
+	var siteapiStepOutcome site.StepOutcome
+	switch source {
+	case automationsteprecord.OutcomeDone:
+		siteapiStepOutcome = site.StepOutcomeDone
+	case automationsteprecord.OutcomePath:
+		siteapiStepOutcome = site.StepOutcomePath
+	case automationsteprecord.OutcomeSkipped:
+		siteapiStepOutcome = site.StepOutcomeSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiStepOutcome
+}
 func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReason) site.StepSkipReason {
 	var siteapiStepSkipReason site.StepSkipReason
 	switch source {
@@ -7312,21 +7451,24 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) site.EnrollmentTimelineStep {
 	var siteapiEnrollmentTimelineStep site.EnrollmentTimelineStep
 	siteapiEnrollmentTimelineStep.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
-	siteapiEnrollmentTimelineStep.Kind = source.Kind
+	siteapiEnrollmentTimelineStep.Kind = c.AutomationStepKindToResource(source.Kind)
 	siteapiEnrollmentTimelineStep.ReachedAt = timestamp(source.ReachedAt)
 	siteapiEnrollmentTimelineStep.LeftAt = optTimestamp(source.LeftAt)
 	siteapiEnrollmentTimelineStep.DueAt = optTimestamp(source.DueAt)
-	siteapiEnrollmentTimelineStep.WentOn = site.NewOptStringFromPtr(source.WentOn)
+	siteapiEnrollmentTimelineStep.WentOn = optWentOn(c, source.WentOn)
 	siteapiEnrollmentTimelineStep.PathId = optStepID(source.PathID)
-	siteapiEnrollmentTimelineStep.BranchOutcomes = timelineBranchOutcomes(source.BranchOutcomes)
-	siteapiEnrollmentTimelineStep.Outcome = site.NewOptStringFromPtr(source.Outcome)
-	siteapiEnrollmentTimelineStep.Reason = site.NewOptStringFromPtr(source.Reason)
+	siteapiEnrollmentTimelineStep.BranchOutcomes = timelineBranchOutcomes(c, source.BranchOutcomes)
+	siteapiEnrollmentTimelineStep.Outcome = optStepOutcome(c, source.Outcome)
+	siteapiEnrollmentTimelineStep.MessageState = optStepMessageState(c, source.MessageState)
+	siteapiEnrollmentTimelineStep.SkipReason = optStepSkipReason(c, source.SkipReason)
+	siteapiEnrollmentTimelineStep.Failure = site.NewOptStringFromPtr(source.Failure)
+	siteapiEnrollmentTimelineStep.HttpFailure = optHTTPFailure(c, source.HTTPFailure)
 	siteapiEnrollmentTimelineStep.HttpStatus = timelineHTTPStatus(source.HTTPStatus)
 	siteapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)
 	siteapiEnrollmentTimelineStep.DeferralCause = optDeferralCause(c, source.DeferralCause)
 	siteapiEnrollmentTimelineStep.RetryAt = optTimestamp(source.RetryAt)
 	siteapiEnrollmentTimelineStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
-	siteapiEnrollmentTimelineStep.EntryVerdict = site.NewOptStringFromPtr(source.EntryVerdict)
+	siteapiEnrollmentTimelineStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	siteapiEnrollmentTimelineStep.Field = site.NewOptStringFromPtr(source.Field)
 	siteapiEnrollmentTimelineStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
@@ -7765,6 +7907,20 @@ func (c *ConverterImpl) WaitUntilTimeOfDayToResource(source automationstep.TimeO
 		siteapiWaitUntilTimeOfDay.Weekdays[i] = c.WeekdayToResource(source.Weekdays[i])
 	}
 	return siteapiWaitUntilTimeOfDay
+}
+func (c *ConverterImpl) WaitUntilWentOnToResource(source automationstep.WentOn) site.WaitUntilWentOn {
+	var siteapiWaitUntilWentOn site.WaitUntilWentOn
+	switch source {
+	case automationstep.WentOnBeyondBound:
+		siteapiWaitUntilWentOn = site.WaitUntilWentOnBeyondBound
+	case automationstep.WentOnNoDate:
+		siteapiWaitUntilWentOn = site.WaitUntilWentOnNoDate
+	case automationstep.WentOnPast:
+		siteapiWaitUntilWentOn = site.WaitUntilWentOnPast
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiWaitUntilWentOn
 }
 func (c *ConverterImpl) WebhookAttemptToResource(source *ent.WebhookAttempt) site.SiteWebhookAttempt {
 	var siteapiSiteWebhookAttempt site.SiteWebhookAttempt

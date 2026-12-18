@@ -14396,6 +14396,74 @@ func (s *AutomationStepInputSum) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes AutomationStepKind as json.
+func (s AutomationStepKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AutomationStepKind from json.
+func (s *AutomationStepKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStepKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AutomationStepKind(v) {
+	case AutomationStepKindEmail:
+		*s = AutomationStepKindEmail
+	case AutomationStepKindTelegram:
+		*s = AutomationStepKindTelegram
+	case AutomationStepKindSMS:
+		*s = AutomationStepKindSMS
+	case AutomationStepKindWait:
+		*s = AutomationStepKindWait
+	case AutomationStepKindWaitUntil:
+		*s = AutomationStepKindWaitUntil
+	case AutomationStepKindApplyTag:
+		*s = AutomationStepKindApplyTag
+	case AutomationStepKindRemoveTag:
+		*s = AutomationStepKindRemoveTag
+	case AutomationStepKindHTTP:
+		*s = AutomationStepKindHTTP
+	case AutomationStepKindEnd:
+		*s = AutomationStepKindEnd
+	case AutomationStepKindBranch:
+		*s = AutomationStepKindBranch
+	case AutomationStepKindSplit:
+		*s = AutomationStepKindSplit
+	case AutomationStepKindWaitForEvent:
+		*s = AutomationStepKindWaitForEvent
+	case AutomationStepKindEnroll:
+		*s = AutomationStepKindEnroll
+	case AutomationStepKindSetField:
+		*s = AutomationStepKindSetField
+	case AutomationStepKindNotify:
+		*s = AutomationStepKindNotify
+	case AutomationStepKindRecordOptOut:
+		*s = AutomationStepKindRecordOptOut
+	default:
+		*s = AutomationStepKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationStepKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStepKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes AutomationStepSum as json.
 func (s AutomationStepSum) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -26775,6 +26843,48 @@ func (s ConditionCombinator) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConditionCombinator) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConditionTruth as json.
+func (s ConditionTruth) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConditionTruth from json.
+func (s *ConditionTruth) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConditionTruth to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConditionTruth(v) {
+	case ConditionTruthTrue:
+		*s = ConditionTruthTrue
+	case ConditionTruthFalse:
+		*s = ConditionTruthFalse
+	case ConditionTruthUnknown:
+		*s = ConditionTruthUnknown
+	default:
+		*s = ConditionTruth(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConditionTruth) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConditionTruth) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -52164,7 +52274,7 @@ func (s *EnrollmentTimelineStep) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("kind")
-		e.Str(s.Kind)
+		s.Kind.Encode(e)
 	}
 	{
 		e.FieldStart("reachedAt")
@@ -52207,9 +52317,27 @@ func (s *EnrollmentTimelineStep) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Reason.Set {
-			e.FieldStart("reason")
-			s.Reason.Encode(e)
+		if s.MessageState.Set {
+			e.FieldStart("messageState")
+			s.MessageState.Encode(e)
+		}
+	}
+	{
+		if s.SkipReason.Set {
+			e.FieldStart("skipReason")
+			s.SkipReason.Encode(e)
+		}
+	}
+	{
+		if s.Failure.Set {
+			e.FieldStart("failure")
+			s.Failure.Encode(e)
+		}
+	}
+	{
+		if s.HttpFailure.Set {
+			e.FieldStart("httpFailure")
+			s.HttpFailure.Encode(e)
 		}
 	}
 	{
@@ -52278,7 +52406,7 @@ func (s *EnrollmentTimelineStep) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEnrollmentTimelineStep = [20]string{
+var jsonFieldsNameOfEnrollmentTimelineStep = [23]string{
 	0:  "stepId",
 	1:  "kind",
 	2:  "reachedAt",
@@ -52288,17 +52416,20 @@ var jsonFieldsNameOfEnrollmentTimelineStep = [20]string{
 	6:  "pathId",
 	7:  "branchOutcomes",
 	8:  "outcome",
-	9:  "reason",
-	10: "httpStatus",
-	11: "deferredSince",
-	12: "deferralCause",
-	13: "retryAt",
-	14: "targetAutomationId",
-	15: "entryVerdict",
-	16: "field",
-	17: "fieldValue",
-	18: "recipientIds",
-	19: "notification",
+	9:  "messageState",
+	10: "skipReason",
+	11: "failure",
+	12: "httpFailure",
+	13: "httpStatus",
+	14: "deferredSince",
+	15: "deferralCause",
+	16: "retryAt",
+	17: "targetAutomationId",
+	18: "entryVerdict",
+	19: "field",
+	20: "fieldValue",
+	21: "recipientIds",
+	22: "notification",
 }
 
 // Decode decodes EnrollmentTimelineStep from json.
@@ -52323,9 +52454,7 @@ func (s *EnrollmentTimelineStep) Decode(d *jx.Decoder) error {
 		case "kind":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Kind = string(v)
-				if err != nil {
+				if err := s.Kind.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -52402,15 +52531,45 @@ func (s *EnrollmentTimelineStep) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"outcome\"")
 			}
-		case "reason":
+		case "messageState":
 			if err := func() error {
-				s.Reason.Reset()
-				if err := s.Reason.Decode(d); err != nil {
+				s.MessageState.Reset()
+				if err := s.MessageState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"reason\"")
+				return errors.Wrap(err, "decode field \"messageState\"")
+			}
+		case "skipReason":
+			if err := func() error {
+				s.SkipReason.Reset()
+				if err := s.SkipReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"skipReason\"")
+			}
+		case "failure":
+			if err := func() error {
+				s.Failure.Reset()
+				if err := s.Failure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failure\"")
+			}
+		case "httpFailure":
+			if err := func() error {
+				s.HttpFailure.Reset()
+				if err := s.HttpFailure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"httpFailure\"")
 			}
 		case "httpStatus":
 			if err := func() error {
@@ -52589,7 +52748,7 @@ func (s EnrollmentTimelineStepBranchOutcomes) encodeFields(e *jx.Encoder) {
 	for k, elem := range s {
 		e.FieldStart(k)
 
-		e.Str(elem)
+		elem.Encode(e)
 	}
 }
 
@@ -52600,11 +52759,9 @@ func (s *EnrollmentTimelineStepBranchOutcomes) Decode(d *jx.Decoder) error {
 	}
 	m := s.init()
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem string
+		var elem ConditionTruth
 		if err := func() error {
-			v, err := d.Str()
-			elem = string(v)
-			if err != nil {
+			if err := elem.Decode(d); err != nil {
 				return err
 			}
 			return nil
@@ -52749,6 +52906,46 @@ func (s EntryPolicy) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *EntryPolicy) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EntryVerdict as json.
+func (s EntryVerdict) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes EntryVerdict from json.
+func (s *EntryVerdict) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EntryVerdict to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch EntryVerdict(v) {
+	case EntryVerdictEnrolled:
+		*s = EntryVerdictEnrolled
+	case EntryVerdictSkipped:
+		*s = EntryVerdictSkipped
+	default:
+		*s = EntryVerdict(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EntryVerdict) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EntryVerdict) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -71992,6 +72189,46 @@ func (s *OptEnrollmentFailure) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes EnrollmentFailureKind as json.
+func (o OptEnrollmentFailureKind) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes EnrollmentFailureKind from json.
+func (o *OptEnrollmentFailureKind) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptEnrollmentFailureKind to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptEnrollmentFailureKind) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptEnrollmentFailureKind) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptEnrollmentFailureKind{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes EnrollmentOccurrence as json.
 func (o OptEnrollmentOccurrence) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -72187,6 +72424,46 @@ func (s OptEntryPolicy) MarshalJSON() ([]byte, error) {
 func (s *OptEntryPolicy) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptEntryPolicy{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EntryVerdict as json.
+func (o OptEntryVerdict) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes EntryVerdict from json.
+func (o *OptEntryVerdict) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptEntryVerdict to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptEntryVerdict) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptEntryVerdict) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptEntryVerdict{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -74266,6 +74543,46 @@ func (s *OptProblemDebug) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderMaturity as json.
+func (o OptProviderMaturity) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ProviderMaturity from json.
+func (o *OptProviderMaturity) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptProviderMaturity to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptProviderMaturity) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptProviderMaturity) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptProviderMaturity{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes RuleConditionInput as json.
 func (o OptRuleConditionInput) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -74506,6 +74823,46 @@ func (s *OptSigningSecret) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SkippedReason as json.
+func (o OptSkippedReason) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes SkippedReason from json.
+func (o *OptSkippedReason) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSkippedReason to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSkippedReason) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSkippedReason) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSkippedReason{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SmsBroadcastContentInput as json.
 func (o OptSmsBroadcastContentInput) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -74580,6 +74937,86 @@ func (s OptStepId) MarshalJSON() ([]byte, error) {
 func (s *OptStepId) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptStepId{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StepMessageState as json.
+func (o OptStepMessageState) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes StepMessageState from json.
+func (o *OptStepMessageState) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStepMessageState to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStepMessageState) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStepMessageState) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStepMessageState{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StepOutcome as json.
+func (o OptStepOutcome) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes StepOutcome from json.
+func (o *OptStepOutcome) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStepOutcome to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStepOutcome) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStepOutcome) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStepOutcome{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -74902,6 +75339,46 @@ func (s OptWaitForEventConditionInput) MarshalJSON() ([]byte, error) {
 func (s *OptWaitForEventConditionInput) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptWaitForEventConditionInput{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WaitUntilWentOn as json.
+func (o OptWaitUntilWentOn) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes WaitUntilWentOn from json.
+func (o *OptWaitUntilWentOn) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptWaitUntilWentOn to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptWaitUntilWentOn) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptWaitUntilWentOn) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptWaitUntilWentOn{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -77901,9 +78378,27 @@ func (s *PathPreviewSend) encodeFields(e *jx.Encoder) {
 		s.Verdict.Encode(e)
 	}
 	{
-		if s.Reason.Set {
-			e.FieldStart("reason")
-			s.Reason.Encode(e)
+		if s.SkippedReason.Set {
+			e.FieldStart("skippedReason")
+			s.SkippedReason.Encode(e)
+		}
+	}
+	{
+		if s.HoldReason.Set {
+			e.FieldStart("holdReason")
+			s.HoldReason.Encode(e)
+		}
+	}
+	{
+		if s.DeferralCause.Set {
+			e.FieldStart("deferralCause")
+			s.DeferralCause.Encode(e)
+		}
+	}
+	{
+		if s.RenderError.Set {
+			e.FieldStart("renderError")
+			s.RenderError.Encode(e)
 		}
 	}
 	{
@@ -77948,15 +78443,18 @@ func (s *PathPreviewSend) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfPathPreviewSend = [8]string{
-	0: "verdict",
-	1: "reason",
-	2: "deferredUntil",
-	3: "subject",
-	4: "text",
-	5: "html",
-	6: "imageUrl",
-	7: "buttons",
+var jsonFieldsNameOfPathPreviewSend = [11]string{
+	0:  "verdict",
+	1:  "skippedReason",
+	2:  "holdReason",
+	3:  "deferralCause",
+	4:  "renderError",
+	5:  "deferredUntil",
+	6:  "subject",
+	7:  "text",
+	8:  "html",
+	9:  "imageUrl",
+	10: "buttons",
 }
 
 // Decode decodes PathPreviewSend from json.
@@ -77964,7 +78462,7 @@ func (s *PathPreviewSend) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode PathPreviewSend to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -77978,15 +78476,45 @@ func (s *PathPreviewSend) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"verdict\"")
 			}
-		case "reason":
+		case "skippedReason":
 			if err := func() error {
-				s.Reason.Reset()
-				if err := s.Reason.Decode(d); err != nil {
+				s.SkippedReason.Reset()
+				if err := s.SkippedReason.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"reason\"")
+				return errors.Wrap(err, "decode field \"skippedReason\"")
+			}
+		case "holdReason":
+			if err := func() error {
+				s.HoldReason.Reset()
+				if err := s.HoldReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "deferralCause":
+			if err := func() error {
+				s.DeferralCause.Reset()
+				if err := s.DeferralCause.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deferralCause\"")
+			}
+		case "renderError":
+			if err := func() error {
+				s.RenderError.Reset()
+				if err := s.RenderError.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"renderError\"")
 			}
 		case "deferredUntil":
 			if err := func() error {
@@ -78064,8 +78592,9 @@ func (s *PathPreviewSend) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00000001,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -78126,7 +78655,7 @@ func (s *PathPreviewStep) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("kind")
-		e.Str(s.Kind)
+		s.Kind.Encode(e)
 	}
 	{
 		e.FieldStart("reachedAt")
@@ -78257,9 +78786,7 @@ func (s *PathPreviewStep) Decode(d *jx.Decoder) error {
 		case "kind":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Kind = string(v)
-				if err != nil {
+				if err := s.Kind.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -78482,7 +79009,7 @@ func (s PathPreviewStepBranchOutcomes) encodeFields(e *jx.Encoder) {
 	for k, elem := range s {
 		e.FieldStart(k)
 
-		e.Str(elem)
+		elem.Encode(e)
 	}
 }
 
@@ -78493,11 +79020,9 @@ func (s *PathPreviewStepBranchOutcomes) Decode(d *jx.Decoder) error {
 	}
 	m := s.init()
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem string
+		var elem ConditionTruth
 		if err := func() error {
-			v, err := d.Str()
-			elem = string(v)
-			if err != nil {
+			if err := elem.Decode(d); err != nil {
 				return err
 			}
 			return nil
@@ -82520,14 +83045,16 @@ func (s *ProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		e.Str(s.DocumentationUrl)
 	}
 	{
-		e.FieldStart("maturity")
-		e.Str(s.Maturity)
+		if s.Maturity.Set {
+			e.FieldStart("maturity")
+			s.Maturity.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("categories")
 		e.ArrStart()
 		for _, elem := range s.Categories {
-			e.Str(elem)
+			elem.Encode(e)
 		}
 		e.ArrEnd()
 	}
@@ -82657,11 +83184,9 @@ func (s *ProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"documentationUrl\"")
 			}
 		case "maturity":
-			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				v, err := d.Str()
-				s.Maturity = string(v)
-				if err != nil {
+				s.Maturity.Reset()
+				if err := s.Maturity.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -82671,12 +83196,10 @@ func (s *ProviderCatalogEntry) Decode(d *jx.Decoder) error {
 		case "categories":
 			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
-				s.Categories = make([]string, 0)
+				s.Categories = make([]ProviderCategory, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
+					var elem ProviderCategory
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
 					s.Categories = append(s.Categories, elem)
@@ -82750,7 +83273,7 @@ func (s *ProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11111000,
+		0b01111000,
 		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -82899,6 +83422,54 @@ func (s *ProviderCatalogList) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProviderCatalogList) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ProviderCategory as json.
+func (s ProviderCategory) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderCategory from json.
+func (s *ProviderCategory) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderCategory to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderCategory(v) {
+	case ProviderCategoryMessaging:
+		*s = ProviderCategoryMessaging
+	case ProviderCategorySMS:
+		*s = ProviderCategorySMS
+	case ProviderCategoryEmail:
+		*s = ProviderCategoryEmail
+	case ProviderCategoryChat:
+		*s = ProviderCategoryChat
+	case ProviderCategoryCommerce:
+		*s = ProviderCategoryCommerce
+	case ProviderCategoryEventSources:
+		*s = ProviderCategoryEventSources
+	default:
+		*s = ProviderCategory(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderCategory) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderCategory) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -83247,6 +83818,50 @@ func (s ProviderLimitWarning) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProviderLimitWarning) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ProviderMaturity as json.
+func (s ProviderMaturity) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderMaturity from json.
+func (s *ProviderMaturity) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderMaturity to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderMaturity(v) {
+	case ProviderMaturityStable:
+		*s = ProviderMaturityStable
+	case ProviderMaturityBeta:
+		*s = ProviderMaturityBeta
+	case ProviderMaturityExperimental:
+		*s = ProviderMaturityExperimental
+	case ProviderMaturityDeprecated:
+		*s = ProviderMaturityDeprecated
+	default:
+		*s = ProviderMaturity(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderMaturity) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderMaturity) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -104918,6 +105533,52 @@ func (s *StepMessageLeafKind) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes StepMessageState as json.
+func (s StepMessageState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes StepMessageState from json.
+func (s *StepMessageState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StepMessageState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch StepMessageState(v) {
+	case StepMessageStatePending:
+		*s = StepMessageStatePending
+	case StepMessageStateSent:
+		*s = StepMessageStateSent
+	case StepMessageStateSkipped:
+		*s = StepMessageStateSkipped
+	case StepMessageStateFailed:
+		*s = StepMessageStateFailed
+	case StepMessageStateUnconfirmed:
+		*s = StepMessageStateUnconfirmed
+	default:
+		*s = StepMessageState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s StepMessageState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StepMessageState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes StepName as json.
 func (s StepName) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
@@ -104954,6 +105615,48 @@ func (s StepName) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *StepName) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StepOutcome as json.
+func (s StepOutcome) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes StepOutcome from json.
+func (s *StepOutcome) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StepOutcome to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch StepOutcome(v) {
+	case StepOutcomeDone:
+		*s = StepOutcomeDone
+	case StepOutcomeSkipped:
+		*s = StepOutcomeSkipped
+	case StepOutcomePath:
+		*s = StepOutcomePath
+	default:
+		*s = StepOutcome(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s StepOutcome) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StepOutcome) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -120444,6 +121147,48 @@ func (s WaitUntilTimeOfDayInputForm) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *WaitUntilTimeOfDayInputForm) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WaitUntilWentOn as json.
+func (s WaitUntilWentOn) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WaitUntilWentOn from json.
+func (s *WaitUntilWentOn) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WaitUntilWentOn to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WaitUntilWentOn(v) {
+	case WaitUntilWentOnPast:
+		*s = WaitUntilWentOnPast
+	case WaitUntilWentOnNoDate:
+		*s = WaitUntilWentOnNoDate
+	case WaitUntilWentOnBeyondBound:
+		*s = WaitUntilWentOnBeyondBound
+	default:
+		*s = WaitUntilWentOn(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WaitUntilWentOn) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WaitUntilWentOn) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

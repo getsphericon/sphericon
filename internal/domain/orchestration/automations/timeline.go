@@ -3,9 +3,10 @@ package automations
 import (
 	"time"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -14,22 +15,29 @@ import (
 
 // TimelineStep is the record of a reached Step, without any of the data its Branch tested.
 type TimelineStep struct {
-	StepID             automationstep.ID
-	Kind               string
-	ReachedAt          time.Time
-	LeftAt             *time.Time
-	DueAt              *time.Time
-	WentOn             *string
-	PathID             *automationstep.ID
-	BranchOutcomes     map[string]string
-	Outcome            *string
-	Reason             *string
+	StepID         automationstep.ID
+	Kind           automationstep.Kind
+	ReachedAt      time.Time
+	LeftAt         *time.Time
+	DueAt          *time.Time
+	WentOn         *automationstep.WentOn
+	PathID         *automationstep.ID
+	BranchOutcomes map[string]conditiontree.Truth
+	Outcome        *automationsteprecord.Outcome
+	// MessageState is where a send Step's message is.
+	MessageState *outboundmessage.DeliveryState
+	// SkipReason is why the Step, or its message, was skipped.
+	SkipReason *automationstep.SkipReason
+	// Failure is why the Step's message failed, in the provider's or the renderer's words.
+	Failure *string
+	// HTTPFailure is why an HTTP step failed the Enrollment.
+	HTTPFailure        *automationrun.FailureKind
 	HTTPStatus         *int32
 	DeferredSince      *time.Time
 	DeferralCause      *deferralcause.Cause
 	RetryAt            *time.Time
 	TargetAutomationID *int64
-	EntryVerdict       *string
+	EntryVerdict       *EntryVerdict
 	Field              *string
 	FieldValue         map[string]any
 	RecipientIDs       []int64
@@ -55,10 +63,10 @@ func Timeline(run *ent.AutomationRun) []TimelineStep {
 			continue
 		}
 		t := TimelineStep{
-			StepID: record.StepID, Kind: string(step.Kind()), ReachedAt: record.ReachedAt,
-			LeftAt: record.LeftAt, DueAt: record.DueAt, WentOn: stringOf(record.WentOn),
+			StepID: record.StepID, Kind: step.Kind(), ReachedAt: record.ReachedAt,
+			LeftAt: record.LeftAt, DueAt: record.DueAt, WentOn: record.WentOn,
 			PathID: record.PathID, BranchOutcomes: branchOutcomes(record.PathOutcomes),
-			Outcome: stringOf(record.Outcome), Reason: stringOf(record.SkipReason), HTTPStatus: record.HTTPStatus,
+			Outcome: record.Outcome, SkipReason: record.SkipReason, HTTPStatus: record.HTTPStatus,
 		}
 		switch payload := step.Payload.(type) {
 		case automationstep.SetField:
@@ -66,9 +74,9 @@ func Timeline(run *ent.AutomationRun) []TimelineStep {
 		case automationstep.Enroll:
 			t.TargetAutomationID = &payload.AutomationID
 			if record.Outcome != nil {
-				t.EntryVerdict = t.Reason
-				if t.EntryVerdict == nil {
-					t.EntryVerdict = new("enrolled")
+				t.EntryVerdict = new(EntryEnrolled)
+				if record.SkipReason != nil {
+					t.EntryVerdict = new(EntrySkipped)
 				}
 			}
 		}
@@ -80,8 +88,10 @@ func Timeline(run *ent.AutomationRun) []TimelineStep {
 			t.PathID = record.DecidedPathID
 		}
 		if message := messages[record.StepID]; message != nil {
-			t.Outcome = new(string(message.DeliveryState))
-			t.Reason = lo.CoalesceOrEmpty(stringOf(message.SkippedReason), message.Failure)
+			t.MessageState, t.Failure = &message.DeliveryState, message.Failure
+			if message.SkippedReason != nil {
+				t.SkipReason = new(sendSkip(*message.SkippedReason))
+			}
 			t.DeferredSince, t.DeferralCause = message.DeferredSince, message.DeferralCause
 		}
 		if run.CurrentStepID != nil && *run.CurrentStepID == record.StepID {
@@ -92,7 +102,7 @@ func Timeline(run *ent.AutomationRun) []TimelineStep {
 				if run.FailureStatus != nil {
 					t.HTTPStatus = new(narrow.Int32(*run.FailureStatus))
 				}
-				t.Reason = stringOf(run.FailureKind)
+				t.HTTPFailure = run.FailureKind
 			}
 		}
 		out = append(out, t)
@@ -100,20 +110,13 @@ func Timeline(run *ent.AutomationRun) []TimelineStep {
 	return out
 }
 
-func stringOf[T ~string](value *T) *string {
-	if value == nil {
-		return nil
-	}
-	return new(string(*value))
-}
-
-func branchOutcomes(outcomes map[automationstep.ID]conditiontree.Truth) map[string]string {
+func branchOutcomes(outcomes map[automationstep.ID]conditiontree.Truth) map[string]conditiontree.Truth {
 	if outcomes == nil {
 		return nil
 	}
-	out := make(map[string]string, len(outcomes))
+	out := make(map[string]conditiontree.Truth, len(outcomes))
 	for id, truth := range outcomes {
-		out[id.String()] = string(truth)
+		out[id.String()] = truth
 	}
 	return out
 }

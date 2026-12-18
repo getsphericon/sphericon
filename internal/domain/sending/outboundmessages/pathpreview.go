@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -25,7 +26,11 @@ type PreviewSend struct {
 	Tracked       bool
 	ImageURL      *string
 	Buttons       []messaging.TelegramButton
-	Reason        *string
+	SkippedReason *skipreason.Reason
+	HoldReason    *holdreason.Reason
+	DeferralCause *deferralcause.Cause
+	// RenderError is why the message cannot be rendered for the Contact, in the renderer's words.
+	RenderError   *string
 	DeferredUntil *time.Time
 	Subject       *string
 	Text          *string
@@ -74,7 +79,7 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 	switch {
 	case isContentError(err):
 		if out.Verdict != PreviewSkipped {
-			out = PreviewSend{Verdict: PreviewSkipped, Reason: new(err.Error()), StopsPath: true}
+			out = PreviewSend{Verdict: PreviewSkipped, RenderError: new(err.Error()), StopsPath: true}
 		}
 	case err != nil:
 		return PreviewSend{}, err
@@ -113,28 +118,28 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 		return PreviewSend{}, err
 	}
 	if g.hold != "" {
-		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(g.hold)), StopsPath: true}, nil
+		return PreviewSend{Verdict: PreviewSkipped, HoldReason: &g.hold, StopsPath: true}, nil
 	}
 	targets, skip, err := m.recipients(ctx, s, req, ch, g, dest)
 	switch {
 	case err != nil:
 		return PreviewSend{}, err
 	case len(targets) == 0:
-		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(skip))}, nil
+		return PreviewSend{Verdict: PreviewSkipped, SkippedReason: &skip}, nil
 	}
 	skip = projectedOptOut(req, in.OptOuts)
 	if skip != "" {
-		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(skip))}, nil
+		return PreviewSend{Verdict: PreviewSkipped, SkippedReason: &skip}, nil
 	}
 	_, stop, err := m.checkSendingWindow(ctx, s, req, targets, at)
 	switch {
 	case err != nil:
 		return PreviewSend{}, err
 	case stop != nil && stop.Outcome == Skipped:
-		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(stop.SkippedReason))}, nil
+		return PreviewSend{Verdict: PreviewSkipped, SkippedReason: &stop.SkippedReason}, nil
 	case stop != nil:
 		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
-		return PreviewSend{places: destinationsOf(targets), Verdict: PreviewDeferred, Reason: new(string(stop.Cause)), DeferredUntil: &stop.Until, Tracked: tracked}, err
+		return PreviewSend{places: destinationsOf(targets), Verdict: PreviewDeferred, DeferralCause: &stop.Cause, DeferredUntil: &stop.Until, Tracked: tracked}, err
 	}
 
 	stands, err := m.caps.Probe(ctx, s, frequencycap.ProbeInput{Channel: req.Channel(), Destinations: destinationsOf(targets), At: at, Projected: in.Counts[req.Channel()]})
@@ -159,9 +164,9 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 				places = append(places, candidate.dest)
 			}
 		}
-		return PreviewSend{places: places, Verdict: PreviewDeferred, Reason: new(string(deferralcause.FrequencyCap)), DeferredUntil: &over.until, Tracked: tracked}, err
+		return PreviewSend{places: places, Verdict: PreviewDeferred, DeferralCause: new(deferralcause.FrequencyCap), DeferredUntil: &over.until, Tracked: tracked}, err
 	}
-	return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(over.skip))}, nil
+	return PreviewSend{Verdict: PreviewSkipped, SkippedReason: &over.skip}, nil
 }
 
 // projectedOptOut is a read-only overlay of the opt-outs the preview walked.

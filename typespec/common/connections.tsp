@@ -153,6 +153,24 @@ enum ConnectionHookState {
   verified,
 }
 
+/** How far a Provider's adapter is along. */
+enum ProviderMaturity {
+  stable,
+  beta,
+  experimental,
+  deprecated,
+}
+
+/** What a Provider serves, as the catalog groups it. */
+enum ProviderCategory {
+  messaging,
+  sms,
+  email,
+  chat,
+  commerce,
+  eventSources,
+}
+
 /** A capability an installed adapter offers. */
 enum ProviderCapability {
   eventSource,
@@ -241,8 +259,11 @@ model ProviderCatalogEntry {
   displayName: string;
   description: string;
   documentationUrl: string;
-  maturity: string;
-  categories: string[];
+
+  /** How far the adapter is along; absent when its manifest names none. */
+  maturity?: ProviderMaturity;
+
+  categories: ProviderCategory[];
   capabilities: ProviderCapability[];
   setup: ProviderSetup;
   accountSchema: string;

@@ -45,7 +45,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	require.Equal(t, []string{"fixture-sms", "vonage"}, lo.Map(catalog, providerCatalogID))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
 		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
-		Maturity: "beta", Categories: []string{"messaging", "sms"}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend},
+		Maturity: siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend},
 		Setup: siteapi.ProviderSetupUnsupportedProvider,
 	}, catalog[0])
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)

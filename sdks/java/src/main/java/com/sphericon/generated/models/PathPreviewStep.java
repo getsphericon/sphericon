@@ -77,7 +77,7 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("dueAt");
     }
     /**
-     * Gets the effectReason property value. Why a Set field or Notify step would be skipped.
+     * Gets the effectReason property value. Why an Enroll, Set field or Notify step would be skipped.
      * @return a {@link StepSkipReason}
      */
     @jakarta.annotation.Nullable
@@ -85,11 +85,11 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("effectReason");
     }
     /**
-     * Gets the entryVerdict property value. The entryVerdict property
-     * @return a {@link String}
+     * Gets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step&apos;s skip reason says why).
+     * @return a {@link EntryVerdict}
      */
     @jakarta.annotation.Nullable
-    public String getEntryVerdict() {
+    public EntryVerdict getEntryVerdict() {
         return this.backingStore.get("entryVerdict");
     }
     /**
@@ -110,11 +110,11 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("branchOutcomes", (n) -> { this.setBranchOutcomes(n.getObjectValue(PathPreviewStepBranchOutcomes::createFromDiscriminatorValue)); });
         deserializerMap.put("dueAt", (n) -> { this.setDueAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("effectReason", (n) -> { this.setEffectReason(n.getEnumValue(StepSkipReason::forValue)); });
-        deserializerMap.put("entryVerdict", (n) -> { this.setEntryVerdict(n.getStringValue()); });
+        deserializerMap.put("entryVerdict", (n) -> { this.setEntryVerdict(n.getEnumValue(EntryVerdict::forValue)); });
         deserializerMap.put("field", (n) -> { this.setField(n.getStringValue()); });
         deserializerMap.put("fieldValue", (n) -> { this.setFieldValue(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
         deserializerMap.put("httpHost", (n) -> { this.setHttpHost(n.getStringValue()); });
-        deserializerMap.put("kind", (n) -> { this.setKind(n.getStringValue()); });
+        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AutomationStepKind::forValue)); });
         deserializerMap.put("notification", (n) -> { this.setNotification(n.getStringValue()); });
         deserializerMap.put("pathId", (n) -> { this.setPathId(n.getUUIDValue()); });
         deserializerMap.put("reachedAt", (n) -> { this.setReachedAt(n.getOffsetDateTimeValue()); });
@@ -122,7 +122,7 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("send", (n) -> { this.setSend(n.getObjectValue(PathPreviewSend::createFromDiscriminatorValue)); });
         deserializerMap.put("stepId", (n) -> { this.setStepId(n.getUUIDValue()); });
         deserializerMap.put("targetAutomationId", (n) -> { this.setTargetAutomationId(n.getStringValue()); });
-        deserializerMap.put("wentOn", (n) -> { this.setWentOn(n.getStringValue()); });
+        deserializerMap.put("wentOn", (n) -> { this.setWentOn(n.getEnumValue(WaitUntilWentOn::forValue)); });
         return deserializerMap;
     }
     /**
@@ -142,11 +142,11 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("httpHost");
     }
     /**
-     * Gets the kind property value. The kind property
-     * @return a {@link String}
+     * Gets the kind property value. A Step&apos;s kind: its `type` in the automation.
+     * @return a {@link AutomationStepKind}
      */
     @jakarta.annotation.Nullable
-    public String getKind() {
+    public AutomationStepKind getKind() {
         return this.backingStore.get("kind");
     }
     /**
@@ -206,11 +206,11 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("targetAutomationId");
     }
     /**
-     * Gets the wentOn property value. The wentOn property
-     * @return a {@link String}
+     * Gets the wentOn property value. Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in thefield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+     * @return a {@link WaitUntilWentOn}
      */
     @jakarta.annotation.Nullable
-    public String getWentOn() {
+    public WaitUntilWentOn getWentOn() {
         return this.backingStore.get("wentOn");
     }
     /**
@@ -222,11 +222,11 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeObjectValue("branchOutcomes", this.getBranchOutcomes());
         writer.writeOffsetDateTimeValue("dueAt", this.getDueAt());
         writer.writeEnumValue("effectReason", this.getEffectReason());
-        writer.writeStringValue("entryVerdict", this.getEntryVerdict());
+        writer.writeEnumValue("entryVerdict", this.getEntryVerdict());
         writer.writeStringValue("field", this.getField());
         writer.writeObjectValue("fieldValue", this.getFieldValue());
         writer.writeStringValue("httpHost", this.getHttpHost());
-        writer.writeStringValue("kind", this.getKind());
+        writer.writeEnumValue("kind", this.getKind());
         writer.writeStringValue("notification", this.getNotification());
         writer.writeUUIDValue("pathId", this.getPathId());
         writer.writeOffsetDateTimeValue("reachedAt", this.getReachedAt());
@@ -234,7 +234,7 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeObjectValue("send", this.getSend());
         writer.writeUUIDValue("stepId", this.getStepId());
         writer.writeStringValue("targetAutomationId", this.getTargetAutomationId());
-        writer.writeStringValue("wentOn", this.getWentOn());
+        writer.writeEnumValue("wentOn", this.getWentOn());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -267,17 +267,17 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("dueAt", value);
     }
     /**
-     * Sets the effectReason property value. Why a Set field or Notify step would be skipped.
+     * Sets the effectReason property value. Why an Enroll, Set field or Notify step would be skipped.
      * @param value Value to set for the effectReason property.
      */
     public void setEffectReason(@jakarta.annotation.Nullable final StepSkipReason value) {
         this.backingStore.set("effectReason", value);
     }
     /**
-     * Sets the entryVerdict property value. The entryVerdict property
+     * Sets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step&apos;s skip reason says why).
      * @param value Value to set for the entryVerdict property.
      */
-    public void setEntryVerdict(@jakarta.annotation.Nullable final String value) {
+    public void setEntryVerdict(@jakarta.annotation.Nullable final EntryVerdict value) {
         this.backingStore.set("entryVerdict", value);
     }
     /**
@@ -302,10 +302,10 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("httpHost", value);
     }
     /**
-     * Sets the kind property value. The kind property
+     * Sets the kind property value. A Step&apos;s kind: its `type` in the automation.
      * @param value Value to set for the kind property.
      */
-    public void setKind(@jakarta.annotation.Nullable final String value) {
+    public void setKind(@jakarta.annotation.Nullable final AutomationStepKind value) {
         this.backingStore.set("kind", value);
     }
     /**
@@ -358,10 +358,10 @@ public class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("targetAutomationId", value);
     }
     /**
-     * Sets the wentOn property value. The wentOn property
+     * Sets the wentOn property value. Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in thefield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
      * @param value Value to set for the wentOn property.
      */
-    public void setWentOn(@jakarta.annotation.Nullable final String value) {
+    public void setWentOn(@jakarta.annotation.Nullable final WaitUntilWentOn value) {
         this.backingStore.set("wentOn", value);
     }
 }

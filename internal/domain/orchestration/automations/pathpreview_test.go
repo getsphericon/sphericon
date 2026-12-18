@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
@@ -23,14 +24,14 @@ func TestPathPreviewCountsEarlierSendsOnlyWithinTheWalk(t *testing.T) {
 	for range 2 {
 		preview, err := m.PathPreview(t.Context(), s, fixtures.AutomationCapEmailPairID, in)
 		require.NoError(t, err)
-		kinds := lo.Map(preview.Steps, func(step automations.PathPreviewStep, _ int) string { return step.Kind })
-		require.Equal(t, []string{"email", "email"}, kinds)
+		kinds := lo.Map(preview.Steps, func(step automations.PathPreviewStep, _ int) automationstep.Kind { return step.Kind })
+		require.Equal(t, []automationstep.Kind{automationstep.KindEmail, automationstep.KindEmail}, kinds)
 		first, second := preview.Steps[0], preview.Steps[1]
 		require.NotNil(t, first.Send)
 		require.NotNil(t, second.Send)
 		require.Equal(t, outboundmessages.PreviewSent, first.Send.Verdict)
 		require.Equal(t, outboundmessages.PreviewDeferred, second.Send.Verdict)
-		assert.Equal(t, new(string(deferralcause.FrequencyCap)), second.Send.Reason)
+		assert.Equal(t, new(deferralcause.FrequencyCap), second.Send.DeferralCause)
 		until := first.ReachedAt.Add(24 * time.Hour)
 		assert.Equal(t, &until, second.Send.DeferredUntil)
 	}

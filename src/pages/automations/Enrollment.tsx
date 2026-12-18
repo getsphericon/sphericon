@@ -70,8 +70,16 @@ function Enrollment() {
                 {t(($) => $.automations.timelineLeft, { at: formatDateTime(step.leftAt) })}
               </Text>
             ) : null}
-            {step.outcome || step.reason ? (
-              <Text size="sm">{[step.outcome, step.reason].filter(Boolean).join(' · ')}</Text>
+            {step.outcome ||
+            step.messageState ||
+            step.skipReason ||
+            step.failure ||
+            step.httpFailure ? (
+              <Text size="sm">
+                {[step.outcome, step.messageState, step.skipReason, step.httpFailure, step.failure]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
             ) : null}
             {step.httpStatus ? <Text size="sm">{`HTTP ${step.httpStatus}`}</Text> : null}
             {step.deferredSince ? (

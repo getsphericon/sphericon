@@ -271,8 +271,15 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
             {step.send ? (
               <Stack gap={4}>
                 <Text size="sm">
-                  {step.send.verdict}
-                  {step.send.reason ? ` · ${step.send.reason}` : ''}
+                  {[
+                    step.send.verdict,
+                    step.send.skippedReason,
+                    step.send.holdReason,
+                    step.send.deferralCause,
+                    step.send.renderError,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Text>
                 {step.send.deferredUntil ? (
                   <Text size="sm">

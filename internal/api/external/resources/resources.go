@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -39,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -497,6 +499,10 @@ type Converter interface {
 	ProviderCapabilityToResource(source providercatalog.Capability) externalapi.ProviderCapability
 	// goverter:enum:transform value
 	ProviderSetupToResource(source providercatalog.SetupStatus) externalapi.ProviderSetup
+	// goverter:enum:transform value
+	ProviderMaturityToResource(source providercatalog.Maturity) externalapi.ProviderMaturity
+	// goverter:enum:transform value
+	ProviderCategoryToResource(source providercatalog.Category) externalapi.ProviderCategory
 	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
 	// goverter:enum:transform value
@@ -518,6 +524,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) externalapi.OrderSubscriptionState
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
+	// goverter:map Maturity | optProviderMaturity
 	// goverter:map IconURL IconUrl | optNonEmpty
 	// goverter:map SetupInstructions SetupInstructions | optNonEmpty
 	ProviderCatalogEntryToResource(source providercatalog.Entry) externalapi.ProviderCatalogEntry
@@ -1198,6 +1205,12 @@ type Converter interface {
 	// goverter:map PathID PathId
 	// goverter:map HTTPStatus HttpStatus | timelineHTTPStatus
 	// goverter:map BranchOutcomes | timelineBranchOutcomes
+	// goverter:map WentOn | optWentOn
+	// goverter:map Outcome | optStepOutcome
+	// goverter:map MessageState | optStepMessageState
+	// goverter:map SkipReason | optStepSkipReason
+	// goverter:map HTTPFailure HttpFailure | optHTTPFailure
+	// goverter:map EntryVerdict | optEntryVerdict
 	// goverter:map TargetAutomationID TargetAutomationId
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
@@ -1215,11 +1228,28 @@ type Converter interface {
 	// goverter:map FieldValue | keptBody
 	// goverter:map BranchOutcomes | previewBranchOutcomes
 	// goverter:map Send | previewSend
-	// goverter:map EffectReason | previewEffectReason
+	// goverter:map EffectReason | optStepSkipReason
+	// goverter:map WentOn | optWentOn
+	// goverter:map EntryVerdict | optEntryVerdict
 	PreviewStepToResource(source automations.PathPreviewStep) externalapi.PathPreviewStep
 	// goverter:enum:transform value
 	StepSkipReasonToResource(source automationstep.SkipReason) externalapi.StepSkipReason
+	// goverter:enum:transform value
+	AutomationStepKindToResource(source automationstep.Kind) externalapi.AutomationStepKind
+	// goverter:enum:transform value
+	WaitUntilWentOnToResource(source automationstep.WentOn) externalapi.WaitUntilWentOn
+	// goverter:enum:transform value
+	ConditionTruthToResource(source conditiontree.Truth) externalapi.ConditionTruth
+	// goverter:enum:transform value
+	EntryVerdictToResource(source automations.EntryVerdict) externalapi.EntryVerdict
+	// goverter:enum:transform value
+	StepOutcomeToResource(source automationsteprecord.Outcome) externalapi.StepOutcome
+	// goverter:enum:transform value
+	StepMessageStateToResource(source outboundmessage.DeliveryState) externalapi.StepMessageState
 	// goverter:map ImageURL ImageUrl
+	// goverter:map SkippedReason | optSkippedReason
+	// goverter:map HoldReason | optHoldReason
+	// goverter:map DeferralCause | optDeferralCause
 	PreviewSendToResource(source outboundmessages.PreviewSend) externalapi.PathPreviewSend
 	// goverter:enum:transform value
 	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) externalapi.PreviewSendVerdict
@@ -2826,18 +2856,26 @@ func enrollmentTimeline(c Converter, r *ent.AutomationRun) []externalapi.Enrollm
 	return c.TimelineStepsToResources(automations.Timeline(r))
 }
 
-func timelineBranchOutcomes(m map[string]string) externalapi.OptEnrollmentTimelineStepBranchOutcomes {
+func timelineBranchOutcomes(c Converter, m map[string]conditiontree.Truth) externalapi.OptEnrollmentTimelineStepBranchOutcomes {
 	if m == nil {
 		return externalapi.OptEnrollmentTimelineStepBranchOutcomes{}
 	}
-	return externalapi.NewOptEnrollmentTimelineStepBranchOutcomes(externalapi.EnrollmentTimelineStepBranchOutcomes(m))
+	out := make(externalapi.EnrollmentTimelineStepBranchOutcomes, len(m))
+	for path, truth := range m {
+		out[path] = c.ConditionTruthToResource(truth)
+	}
+	return externalapi.NewOptEnrollmentTimelineStepBranchOutcomes(out)
 }
 
-func previewBranchOutcomes(m map[string]string) externalapi.OptPathPreviewStepBranchOutcomes {
+func previewBranchOutcomes(c Converter, m map[string]conditiontree.Truth) externalapi.OptPathPreviewStepBranchOutcomes {
 	if m == nil {
 		return externalapi.OptPathPreviewStepBranchOutcomes{}
 	}
-	return externalapi.NewOptPathPreviewStepBranchOutcomes(externalapi.PathPreviewStepBranchOutcomes(m))
+	out := make(externalapi.PathPreviewStepBranchOutcomes, len(m))
+	for path, truth := range m {
+		out[path] = c.ConditionTruthToResource(truth)
+	}
+	return externalapi.NewOptPathPreviewStepBranchOutcomes(out)
 }
 
 func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptPathPreviewSend {
@@ -2864,8 +2902,36 @@ func optHookState(c Converter, state connections.HookState) externalapi.OptConne
 	return externalapi.NewOptConnectionHookState(c.ConnectionHookStateToResource(state))
 }
 
-func previewEffectReason(c Converter, reason *automationstep.SkipReason) externalapi.OptStepSkipReason {
-	return convert.OptVia[externalapi.OptStepSkipReason](reason, c.StepSkipReasonToResource)
+func optStepSkipReason(c Converter, v *automationstep.SkipReason) externalapi.OptStepSkipReason {
+	return convert.OptVia[externalapi.OptStepSkipReason](v, c.StepSkipReasonToResource)
+}
+
+func optWentOn(c Converter, v *automationstep.WentOn) externalapi.OptWaitUntilWentOn {
+	return convert.OptVia[externalapi.OptWaitUntilWentOn](v, c.WaitUntilWentOnToResource)
+}
+
+func optEntryVerdict(c Converter, v *automations.EntryVerdict) externalapi.OptEntryVerdict {
+	return convert.OptVia[externalapi.OptEntryVerdict](v, c.EntryVerdictToResource)
+}
+
+func optStepOutcome(c Converter, v *automationsteprecord.Outcome) externalapi.OptStepOutcome {
+	return convert.OptVia[externalapi.OptStepOutcome](v, c.StepOutcomeToResource)
+}
+
+func optStepMessageState(c Converter, v *outboundmessage.DeliveryState) externalapi.OptStepMessageState {
+	return convert.OptVia[externalapi.OptStepMessageState](v, c.StepMessageStateToResource)
+}
+
+func optHTTPFailure(c Converter, v *automationrun.FailureKind) externalapi.OptEnrollmentFailureKind {
+	return convert.OptVia[externalapi.OptEnrollmentFailureKind](v, c.EnrollmentFailureKindToResource)
+}
+
+func optProviderMaturity(c Converter, v *providercatalog.Maturity) externalapi.OptProviderMaturity {
+	return convert.OptVia[externalapi.OptProviderMaturity](v, c.ProviderMaturityToResource)
+}
+
+func optSkippedReason(c Converter, v *skipreason.Reason) externalapi.OptSkippedReason {
+	return convert.OptVia[externalapi.OptSkippedReason](v, c.SkippedReasonToResource)
 }
 
 func connectionAccountBalance(balance *connections.AccountBalance) externalapi.OptConnectionAccountBalance {

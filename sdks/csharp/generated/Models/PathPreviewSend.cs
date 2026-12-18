@@ -38,11 +38,23 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("buttons", value); }
         }
 #endif
+        /// <summary>Why the send would wait until `deferredUntil`.</summary>
+        public global::Sphericon.Generated.Models.DeferralCause? DeferralCause
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.DeferralCause?>("deferralCause"); }
+            set { BackingStore?.Set("deferralCause", value); }
+        }
         /// <summary>The deferredUntil property</summary>
         public DateTimeOffset? DeferredUntil
         {
             get { return BackingStore?.Get<DateTimeOffset?>("deferredUntil"); }
             set { BackingStore?.Set("deferredUntil", value); }
+        }
+        /// <summary>Why the send would be held: its Sending setup is not ready.</summary>
+        public global::Sphericon.Generated.Models.HoldReason? HoldReason
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.HoldReason?>("holdReason"); }
+            set { BackingStore?.Set("holdReason", value); }
         }
         /// <summary>The html property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -76,22 +88,28 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("imageUrl", value); }
         }
 #endif
-        /// <summary>The reason property</summary>
+        /// <summary>Why the message cannot be rendered for the Contact, in the renderer&apos;s words.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Reason
+        public string? RenderError
         {
-            get { return BackingStore?.Get<string?>("reason"); }
-            set { BackingStore?.Set("reason", value); }
+            get { return BackingStore?.Get<string?>("renderError"); }
+            set { BackingStore?.Set("renderError", value); }
         }
 #nullable restore
 #else
-        public string Reason
+        public string RenderError
         {
-            get { return BackingStore?.Get<string>("reason"); }
-            set { BackingStore?.Set("reason", value); }
+            get { return BackingStore?.Get<string>("renderError"); }
+            set { BackingStore?.Set("renderError", value); }
         }
 #endif
+        /// <summary>Why the send would be skipped for its recipients.</summary>
+        public global::Sphericon.Generated.Models.SkippedReason? SkippedReason
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SkippedReason?>("skippedReason"); }
+            set { BackingStore?.Set("skippedReason", value); }
+        }
         /// <summary>The subject property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -157,10 +175,13 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "buttons", n => { Buttons = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.PreviewMessageButton>(global::Sphericon.Generated.Models.PreviewMessageButton.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "deferralCause", n => { DeferralCause = n.GetEnumValue<global::Sphericon.Generated.Models.DeferralCause>(); } },
                 { "deferredUntil", n => { DeferredUntil = n.GetDateTimeOffsetValue(); } },
+                { "holdReason", n => { HoldReason = n.GetEnumValue<global::Sphericon.Generated.Models.HoldReason>(); } },
                 { "html", n => { Html = n.GetStringValue(); } },
                 { "imageUrl", n => { ImageUrl = n.GetStringValue(); } },
-                { "reason", n => { Reason = n.GetStringValue(); } },
+                { "renderError", n => { RenderError = n.GetStringValue(); } },
+                { "skippedReason", n => { SkippedReason = n.GetEnumValue<global::Sphericon.Generated.Models.SkippedReason>(); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
                 { "text", n => { Text = n.GetStringValue(); } },
                 { "verdict", n => { Verdict = n.GetEnumValue<global::Sphericon.Generated.Models.PreviewSendVerdict>(); } },
@@ -174,10 +195,13 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.PreviewMessageButton>("buttons", Buttons);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.DeferralCause>("deferralCause", DeferralCause);
             writer.WriteDateTimeOffsetValue("deferredUntil", DeferredUntil);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.HoldReason>("holdReason", HoldReason);
             writer.WriteStringValue("html", Html);
             writer.WriteStringValue("imageUrl", ImageUrl);
-            writer.WriteStringValue("reason", Reason);
+            writer.WriteStringValue("renderError", RenderError);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.SkippedReason>("skippedReason", SkippedReason);
             writer.WriteStringValue("subject", Subject);
             writer.WriteStringValue("text", Text);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.PreviewSendVerdict>("verdict", Verdict);

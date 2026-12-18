@@ -56,20 +56,26 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("dueAt"); }
             set { BackingStore?.Set("dueAt", value); }
         }
-        /// <summary>The entryVerdict property</summary>
+        /// <summary>What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step&apos;s skip reason says why).</summary>
+        public global::Sphericon.Generated.Models.EntryVerdict? EntryVerdict
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntryVerdict?>("entryVerdict"); }
+            set { BackingStore?.Set("entryVerdict", value); }
+        }
+        /// <summary>Why the Step&apos;s message failed, in the provider&apos;s or the renderer&apos;s words.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? EntryVerdict
+        public string? Failure
         {
-            get { return BackingStore?.Get<string?>("entryVerdict"); }
-            set { BackingStore?.Set("entryVerdict", value); }
+            get { return BackingStore?.Get<string?>("failure"); }
+            set { BackingStore?.Set("failure", value); }
         }
 #nullable restore
 #else
-        public string EntryVerdict
+        public string Failure
         {
-            get { return BackingStore?.Get<string>("entryVerdict"); }
-            set { BackingStore?.Set("entryVerdict", value); }
+            get { return BackingStore?.Get<string>("failure"); }
+            set { BackingStore?.Set("failure", value); }
         }
 #endif
         /// <summary>The field property</summary>
@@ -104,33 +110,35 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("fieldValue", value); }
         }
 #endif
+        /// <summary>Why an HTTP step failed the Enrollment.</summary>
+        public global::Sphericon.Generated.Models.EnrollmentFailureKind? HttpFailure
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollmentFailureKind?>("httpFailure"); }
+            set { BackingStore?.Set("httpFailure", value); }
+        }
         /// <summary>The httpStatus property</summary>
         public int? HttpStatus
         {
             get { return BackingStore?.Get<int?>("httpStatus"); }
             set { BackingStore?.Set("httpStatus", value); }
         }
-        /// <summary>The kind property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Kind
+        /// <summary>A Step&apos;s kind: its `type` in the automation.</summary>
+        public global::Sphericon.Generated.Models.AutomationStepKind? Kind
         {
-            get { return BackingStore?.Get<string?>("kind"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStepKind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-#nullable restore
-#else
-        public string Kind
-        {
-            get { return BackingStore?.Get<string>("kind"); }
-            set { BackingStore?.Set("kind", value); }
-        }
-#endif
         /// <summary>The leftAt property</summary>
         public DateTimeOffset? LeftAt
         {
             get { return BackingStore?.Get<DateTimeOffset?>("leftAt"); }
             set { BackingStore?.Set("leftAt", value); }
+        }
+        /// <summary>Where a send Step&apos;s message is.</summary>
+        public global::Sphericon.Generated.Models.StepMessageState? MessageState
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StepMessageState?>("messageState"); }
+            set { BackingStore?.Set("messageState", value); }
         }
         /// <summary>The notification property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -148,22 +156,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("notification", value); }
         }
 #endif
-        /// <summary>The outcome property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Outcome
+        /// <summary>How the Enrollment left the Step; absent while it stands on it.</summary>
+        public global::Sphericon.Generated.Models.StepOutcome? Outcome
         {
-            get { return BackingStore?.Get<string?>("outcome"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StepOutcome?>("outcome"); }
             set { BackingStore?.Set("outcome", value); }
         }
-#nullable restore
-#else
-        public string Outcome
-        {
-            get { return BackingStore?.Get<string>("outcome"); }
-            set { BackingStore?.Set("outcome", value); }
-        }
-#endif
         /// <summary>The id of a Step or a path: a UUID, kept by every version of the automation. A client mints itwhen it creates the Step or path and sends it back on every save; one sent without an id is givenone. Unique within a version, Steps and paths together.</summary>
         public Guid? PathId
         {
@@ -176,22 +174,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("reachedAt"); }
             set { BackingStore?.Set("reachedAt", value); }
         }
-        /// <summary>The reason property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Reason
-        {
-            get { return BackingStore?.Get<string?>("reason"); }
-            set { BackingStore?.Set("reason", value); }
-        }
-#nullable restore
-#else
-        public string Reason
-        {
-            get { return BackingStore?.Get<string>("reason"); }
-            set { BackingStore?.Set("reason", value); }
-        }
-#endif
         /// <summary>The recipientIds property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -213,6 +195,12 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<DateTimeOffset?>("retryAt"); }
             set { BackingStore?.Set("retryAt", value); }
+        }
+        /// <summary>Why the Step, or its message, was skipped.</summary>
+        public global::Sphericon.Generated.Models.StepSkipReason? SkipReason
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StepSkipReason?>("skipReason"); }
+            set { BackingStore?.Set("skipReason", value); }
         }
         /// <summary>The id of a Step or a path: a UUID, kept by every version of the automation. A client mints itwhen it creates the Step or path and sends it back on every save; one sent without an id is givenone. Unique within a version, Steps and paths together.</summary>
         public Guid? StepId
@@ -237,21 +225,11 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>Why a Wait until advanced immediately.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? WentOn
+        public global::Sphericon.Generated.Models.WaitUntilWentOn? WentOn
         {
-            get { return BackingStore?.Get<string?>("wentOn"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WaitUntilWentOn?>("wentOn"); }
             set { BackingStore?.Set("wentOn", value); }
         }
-#nullable restore
-#else
-        public string WentOn
-        {
-            get { return BackingStore?.Get<string>("wentOn"); }
-            set { BackingStore?.Set("wentOn", value); }
-        }
-#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.EnrollmentTimelineStep"/> and sets the default values.
         /// </summary>
@@ -282,22 +260,25 @@ namespace Sphericon.Generated.Models
                 { "deferralCause", n => { DeferralCause = n.GetEnumValue<global::Sphericon.Generated.Models.DeferralCause>(); } },
                 { "deferredSince", n => { DeferredSince = n.GetDateTimeOffsetValue(); } },
                 { "dueAt", n => { DueAt = n.GetDateTimeOffsetValue(); } },
-                { "entryVerdict", n => { EntryVerdict = n.GetStringValue(); } },
+                { "entryVerdict", n => { EntryVerdict = n.GetEnumValue<global::Sphericon.Generated.Models.EntryVerdict>(); } },
+                { "failure", n => { Failure = n.GetStringValue(); } },
                 { "field", n => { Field = n.GetStringValue(); } },
                 { "fieldValue", n => { FieldValue = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
+                { "httpFailure", n => { HttpFailure = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentFailureKind>(); } },
                 { "httpStatus", n => { HttpStatus = n.GetIntValue(); } },
-                { "kind", n => { Kind = n.GetStringValue(); } },
+                { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationStepKind>(); } },
                 { "leftAt", n => { LeftAt = n.GetDateTimeOffsetValue(); } },
+                { "messageState", n => { MessageState = n.GetEnumValue<global::Sphericon.Generated.Models.StepMessageState>(); } },
                 { "notification", n => { Notification = n.GetStringValue(); } },
-                { "outcome", n => { Outcome = n.GetStringValue(); } },
+                { "outcome", n => { Outcome = n.GetEnumValue<global::Sphericon.Generated.Models.StepOutcome>(); } },
                 { "pathId", n => { PathId = n.GetGuidValue(); } },
                 { "reachedAt", n => { ReachedAt = n.GetDateTimeOffsetValue(); } },
-                { "reason", n => { Reason = n.GetStringValue(); } },
                 { "recipientIds", n => { RecipientIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "retryAt", n => { RetryAt = n.GetDateTimeOffsetValue(); } },
+                { "skipReason", n => { SkipReason = n.GetEnumValue<global::Sphericon.Generated.Models.StepSkipReason>(); } },
                 { "stepId", n => { StepId = n.GetGuidValue(); } },
                 { "targetAutomationId", n => { TargetAutomationId = n.GetStringValue(); } },
-                { "wentOn", n => { WentOn = n.GetStringValue(); } },
+                { "wentOn", n => { WentOn = n.GetEnumValue<global::Sphericon.Generated.Models.WaitUntilWentOn>(); } },
             };
         }
         /// <summary>
@@ -311,22 +292,25 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.DeferralCause>("deferralCause", DeferralCause);
             writer.WriteDateTimeOffsetValue("deferredSince", DeferredSince);
             writer.WriteDateTimeOffsetValue("dueAt", DueAt);
-            writer.WriteStringValue("entryVerdict", EntryVerdict);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.EntryVerdict>("entryVerdict", EntryVerdict);
+            writer.WriteStringValue("failure", Failure);
             writer.WriteStringValue("field", Field);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("fieldValue", FieldValue);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentFailureKind>("httpFailure", HttpFailure);
             writer.WriteIntValue("httpStatus", HttpStatus);
-            writer.WriteStringValue("kind", Kind);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationStepKind>("kind", Kind);
             writer.WriteDateTimeOffsetValue("leftAt", LeftAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.StepMessageState>("messageState", MessageState);
             writer.WriteStringValue("notification", Notification);
-            writer.WriteStringValue("outcome", Outcome);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.StepOutcome>("outcome", Outcome);
             writer.WriteGuidValue("pathId", PathId);
             writer.WriteDateTimeOffsetValue("reachedAt", ReachedAt);
-            writer.WriteStringValue("reason", Reason);
             writer.WriteCollectionOfPrimitiveValues<string>("recipientIds", RecipientIds);
             writer.WriteDateTimeOffsetValue("retryAt", RetryAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.StepSkipReason>("skipReason", SkipReason);
             writer.WriteGuidValue("stepId", StepId);
             writer.WriteStringValue("targetAutomationId", TargetAutomationId);
-            writer.WriteStringValue("wentOn", WentOn);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.WaitUntilWentOn>("wentOn", WentOn);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

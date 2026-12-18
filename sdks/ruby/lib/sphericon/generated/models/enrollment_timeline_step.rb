@@ -60,13 +60,22 @@ module Sphericon
           @backing_store.set("dueAt", value)
         end
 
-        # The entryVerdict property
+        # What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step's skip reason says why).
         def entry_verdict
           @backing_store.get("entryVerdict")
         end
 
         def entry_verdict=(value)
           @backing_store.set("entryVerdict", value)
+        end
+
+        # Why the Step's message failed, in the provider's or the renderer's words.
+        def failure
+          @backing_store.get("failure")
+        end
+
+        def failure=(value)
+          @backing_store.set("failure", value)
         end
 
         # The field property
@@ -87,6 +96,15 @@ module Sphericon
           @backing_store.set("fieldValue", value)
         end
 
+        # Why an HTTP step failed the Enrollment.
+        def http_failure
+          @backing_store.get("httpFailure")
+        end
+
+        def http_failure=(value)
+          @backing_store.set("httpFailure", value)
+        end
+
         # The httpStatus property
         def http_status
           @backing_store.get("httpStatus")
@@ -96,7 +114,7 @@ module Sphericon
           @backing_store.set("httpStatus", value)
         end
 
-        # The kind property
+        # A Step's kind: its `type` in the automation.
         def kind
           @backing_store.get("kind")
         end
@@ -114,6 +132,15 @@ module Sphericon
           @backing_store.set("leftAt", value)
         end
 
+        # Where a send Step's message is.
+        def message_state
+          @backing_store.get("messageState")
+        end
+
+        def message_state=(value)
+          @backing_store.set("messageState", value)
+        end
+
         # The notification property
         def notification
           @backing_store.get("notification")
@@ -123,7 +150,7 @@ module Sphericon
           @backing_store.set("notification", value)
         end
 
-        # The outcome property
+        # How the Enrollment left the Step; absent while it stands on it.
         def outcome
           @backing_store.get("outcome")
         end
@@ -150,15 +177,6 @@ module Sphericon
           @backing_store.set("reachedAt", value)
         end
 
-        # The reason property
-        def reason
-          @backing_store.get("reason")
-        end
-
-        def reason=(value)
-          @backing_store.set("reason", value)
-        end
-
         # The recipientIds property
         def recipient_ids
           @backing_store.get("recipientIds")
@@ -175,6 +193,15 @@ module Sphericon
 
         def retry_at=(value)
           @backing_store.set("retryAt", value)
+        end
+
+        # Why the Step, or its message, was skipped.
+        def skip_reason
+          @backing_store.get("skipReason")
+        end
+
+        def skip_reason=(value)
+          @backing_store.set("skipReason", value)
         end
 
         # The id of a Step or a path: a UUID, kept by every version of the automation. A client mints itwhen it creates the Step or path and sends it back on every save; one sent without an id is givenone. Unique within a version, Steps and paths together.
@@ -228,22 +255,25 @@ module Sphericon
             "deferralCause" => ->(n) { @backing_store.set("deferralCause", n.get_enum_value(Sphericon::Generated::Models::DeferralCause)) },
             "deferredSince" => ->(n) { @backing_store.set("deferredSince", n.get_date_time_value) },
             "dueAt" => ->(n) { @backing_store.set("dueAt", n.get_date_time_value) },
-            "entryVerdict" => ->(n) { @backing_store.set("entryVerdict", n.get_string_value) },
+            "entryVerdict" => ->(n) { @backing_store.set("entryVerdict", n.get_enum_value(Sphericon::Generated::Models::EntryVerdict)) },
+            "failure" => ->(n) { @backing_store.set("failure", n.get_string_value) },
             "field" => ->(n) { @backing_store.set("field", n.get_string_value) },
             "fieldValue" => ->(n) { @backing_store.set("fieldValue", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
+            "httpFailure" => ->(n) { @backing_store.set("httpFailure", n.get_enum_value(Sphericon::Generated::Models::EnrollmentFailureKind)) },
             "httpStatus" => ->(n) { @backing_store.set("httpStatus", n.get_number_value) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_string_value) },
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AutomationStepKind)) },
             "leftAt" => ->(n) { @backing_store.set("leftAt", n.get_date_time_value) },
+            "messageState" => ->(n) { @backing_store.set("messageState", n.get_enum_value(Sphericon::Generated::Models::StepMessageState)) },
             "notification" => ->(n) { @backing_store.set("notification", n.get_string_value) },
-            "outcome" => ->(n) { @backing_store.set("outcome", n.get_string_value) },
+            "outcome" => ->(n) { @backing_store.set("outcome", n.get_enum_value(Sphericon::Generated::Models::StepOutcome)) },
             "pathId" => ->(n) { @backing_store.set("pathId", n.get_guid_value) },
             "reachedAt" => ->(n) { @backing_store.set("reachedAt", n.get_date_time_value) },
-            "reason" => ->(n) { @backing_store.set("reason", n.get_string_value) },
             "recipientIds" => ->(n) { @backing_store.set("recipientIds", n.get_collection_of_primitive_values(String)) },
             "retryAt" => ->(n) { @backing_store.set("retryAt", n.get_date_time_value) },
+            "skipReason" => ->(n) { @backing_store.set("skipReason", n.get_enum_value(Sphericon::Generated::Models::StepSkipReason)) },
             "stepId" => ->(n) { @backing_store.set("stepId", n.get_guid_value) },
             "targetAutomationId" => ->(n) { @backing_store.set("targetAutomationId", n.get_string_value) },
-            "wentOn" => ->(n) { @backing_store.set("wentOn", n.get_string_value) }
+            "wentOn" => ->(n) { @backing_store.set("wentOn", n.get_enum_value(Sphericon::Generated::Models::WaitUntilWentOn)) }
           }
         end
 
@@ -257,22 +287,25 @@ module Sphericon
           writer.write_enum_value("deferralCause", @backing_store.get("deferralCause"))
           writer.write_date_time_value("deferredSince", @backing_store.get("deferredSince"))
           writer.write_date_time_value("dueAt", @backing_store.get("dueAt"))
-          writer.write_string_value("entryVerdict", @backing_store.get("entryVerdict"))
+          writer.write_enum_value("entryVerdict", @backing_store.get("entryVerdict"))
+          writer.write_string_value("failure", @backing_store.get("failure"))
           writer.write_string_value("field", @backing_store.get("field"))
           writer.write_object_value("fieldValue", @backing_store.get("fieldValue"))
+          writer.write_enum_value("httpFailure", @backing_store.get("httpFailure"))
           writer.write_number_value("httpStatus", @backing_store.get("httpStatus"))
-          writer.write_string_value("kind", @backing_store.get("kind"))
+          writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_date_time_value("leftAt", @backing_store.get("leftAt"))
+          writer.write_enum_value("messageState", @backing_store.get("messageState"))
           writer.write_string_value("notification", @backing_store.get("notification"))
-          writer.write_string_value("outcome", @backing_store.get("outcome"))
+          writer.write_enum_value("outcome", @backing_store.get("outcome"))
           writer.write_guid_value("pathId", @backing_store.get("pathId"))
           writer.write_date_time_value("reachedAt", @backing_store.get("reachedAt"))
-          writer.write_string_value("reason", @backing_store.get("reason"))
           writer.write_collection_of_primitive_values("recipientIds", @backing_store.get("recipientIds"))
           writer.write_date_time_value("retryAt", @backing_store.get("retryAt"))
+          writer.write_enum_value("skipReason", @backing_store.get("skipReason"))
           writer.write_guid_value("stepId", @backing_store.get("stepId"))
           writer.write_string_value("targetAutomationId", @backing_store.get("targetAutomationId"))
-          writer.write_string_value("wentOn", @backing_store.get("wentOn"))
+          writer.write_enum_value("wentOn", @backing_store.get("wentOn"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

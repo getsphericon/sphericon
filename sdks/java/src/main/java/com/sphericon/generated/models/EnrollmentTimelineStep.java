@@ -93,12 +93,20 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("dueAt");
     }
     /**
-     * Gets the entryVerdict property value. The entryVerdict property
+     * Gets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step&apos;s skip reason says why).
+     * @return a {@link EntryVerdict}
+     */
+    @jakarta.annotation.Nullable
+    public EntryVerdict getEntryVerdict() {
+        return this.backingStore.get("entryVerdict");
+    }
+    /**
+     * Gets the failure property value. Why the Step&apos;s message failed, in the provider&apos;s or the renderer&apos;s words.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public String getEntryVerdict() {
-        return this.backingStore.get("entryVerdict");
+    public String getFailure() {
+        return this.backingStore.get("failure");
     }
     /**
      * Gets the field property value. The field property
@@ -114,27 +122,30 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(20);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(23);
         deserializerMap.put("branchOutcomes", (n) -> { this.setBranchOutcomes(n.getObjectValue(EnrollmentTimelineStepBranchOutcomes::createFromDiscriminatorValue)); });
         deserializerMap.put("deferralCause", (n) -> { this.setDeferralCause(n.getEnumValue(DeferralCause::forValue)); });
         deserializerMap.put("deferredSince", (n) -> { this.setDeferredSince(n.getOffsetDateTimeValue()); });
         deserializerMap.put("dueAt", (n) -> { this.setDueAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("entryVerdict", (n) -> { this.setEntryVerdict(n.getStringValue()); });
+        deserializerMap.put("entryVerdict", (n) -> { this.setEntryVerdict(n.getEnumValue(EntryVerdict::forValue)); });
+        deserializerMap.put("failure", (n) -> { this.setFailure(n.getStringValue()); });
         deserializerMap.put("field", (n) -> { this.setField(n.getStringValue()); });
         deserializerMap.put("fieldValue", (n) -> { this.setFieldValue(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
+        deserializerMap.put("httpFailure", (n) -> { this.setHttpFailure(n.getEnumValue(EnrollmentFailureKind::forValue)); });
         deserializerMap.put("httpStatus", (n) -> { this.setHttpStatus(n.getIntegerValue()); });
-        deserializerMap.put("kind", (n) -> { this.setKind(n.getStringValue()); });
+        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AutomationStepKind::forValue)); });
         deserializerMap.put("leftAt", (n) -> { this.setLeftAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("messageState", (n) -> { this.setMessageState(n.getEnumValue(StepMessageState::forValue)); });
         deserializerMap.put("notification", (n) -> { this.setNotification(n.getStringValue()); });
-        deserializerMap.put("outcome", (n) -> { this.setOutcome(n.getStringValue()); });
+        deserializerMap.put("outcome", (n) -> { this.setOutcome(n.getEnumValue(StepOutcome::forValue)); });
         deserializerMap.put("pathId", (n) -> { this.setPathId(n.getUUIDValue()); });
         deserializerMap.put("reachedAt", (n) -> { this.setReachedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("reason", (n) -> { this.setReason(n.getStringValue()); });
         deserializerMap.put("recipientIds", (n) -> { this.setRecipientIds(n.getCollectionOfPrimitiveValues(String.class)); });
         deserializerMap.put("retryAt", (n) -> { this.setRetryAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("skipReason", (n) -> { this.setSkipReason(n.getEnumValue(StepSkipReason::forValue)); });
         deserializerMap.put("stepId", (n) -> { this.setStepId(n.getUUIDValue()); });
         deserializerMap.put("targetAutomationId", (n) -> { this.setTargetAutomationId(n.getStringValue()); });
-        deserializerMap.put("wentOn", (n) -> { this.setWentOn(n.getStringValue()); });
+        deserializerMap.put("wentOn", (n) -> { this.setWentOn(n.getEnumValue(WaitUntilWentOn::forValue)); });
         return deserializerMap;
     }
     /**
@@ -146,6 +157,14 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("fieldValue");
     }
     /**
+     * Gets the httpFailure property value. Why an HTTP step failed the Enrollment.
+     * @return a {@link EnrollmentFailureKind}
+     */
+    @jakarta.annotation.Nullable
+    public EnrollmentFailureKind getHttpFailure() {
+        return this.backingStore.get("httpFailure");
+    }
+    /**
      * Gets the httpStatus property value. The httpStatus property
      * @return a {@link Integer}
      */
@@ -154,11 +173,11 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("httpStatus");
     }
     /**
-     * Gets the kind property value. The kind property
-     * @return a {@link String}
+     * Gets the kind property value. A Step&apos;s kind: its `type` in the automation.
+     * @return a {@link AutomationStepKind}
      */
     @jakarta.annotation.Nullable
-    public String getKind() {
+    public AutomationStepKind getKind() {
         return this.backingStore.get("kind");
     }
     /**
@@ -170,6 +189,14 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("leftAt");
     }
     /**
+     * Gets the messageState property value. Where a send Step&apos;s message is.
+     * @return a {@link StepMessageState}
+     */
+    @jakarta.annotation.Nullable
+    public StepMessageState getMessageState() {
+        return this.backingStore.get("messageState");
+    }
+    /**
      * Gets the notification property value. The notification property
      * @return a {@link String}
      */
@@ -178,11 +205,11 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("notification");
     }
     /**
-     * Gets the outcome property value. The outcome property
-     * @return a {@link String}
+     * Gets the outcome property value. How the Enrollment left the Step; absent while it stands on it.
+     * @return a {@link StepOutcome}
      */
     @jakarta.annotation.Nullable
-    public String getOutcome() {
+    public StepOutcome getOutcome() {
         return this.backingStore.get("outcome");
     }
     /**
@@ -202,14 +229,6 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("reachedAt");
     }
     /**
-     * Gets the reason property value. The reason property
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getReason() {
-        return this.backingStore.get("reason");
-    }
-    /**
      * Gets the recipientIds property value. The recipientIds property
      * @return a {@link java.util.List<String>}
      */
@@ -224,6 +243,14 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
     @jakarta.annotation.Nullable
     public OffsetDateTime getRetryAt() {
         return this.backingStore.get("retryAt");
+    }
+    /**
+     * Gets the skipReason property value. Why the Step, or its message, was skipped.
+     * @return a {@link StepSkipReason}
+     */
+    @jakarta.annotation.Nullable
+    public StepSkipReason getSkipReason() {
+        return this.backingStore.get("skipReason");
     }
     /**
      * Gets the stepId property value. The id of a Step or a path: a UUID, kept by every version of the automation. A client mints itwhen it creates the Step or path and sends it back on every save; one sent without an id is givenone. Unique within a version, Steps and paths together.
@@ -243,10 +270,10 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
     }
     /**
      * Gets the wentOn property value. Why a Wait until advanced immediately.
-     * @return a {@link String}
+     * @return a {@link WaitUntilWentOn}
      */
     @jakarta.annotation.Nullable
-    public String getWentOn() {
+    public WaitUntilWentOn getWentOn() {
         return this.backingStore.get("wentOn");
     }
     /**
@@ -259,22 +286,25 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         writer.writeEnumValue("deferralCause", this.getDeferralCause());
         writer.writeOffsetDateTimeValue("deferredSince", this.getDeferredSince());
         writer.writeOffsetDateTimeValue("dueAt", this.getDueAt());
-        writer.writeStringValue("entryVerdict", this.getEntryVerdict());
+        writer.writeEnumValue("entryVerdict", this.getEntryVerdict());
+        writer.writeStringValue("failure", this.getFailure());
         writer.writeStringValue("field", this.getField());
         writer.writeObjectValue("fieldValue", this.getFieldValue());
+        writer.writeEnumValue("httpFailure", this.getHttpFailure());
         writer.writeIntegerValue("httpStatus", this.getHttpStatus());
-        writer.writeStringValue("kind", this.getKind());
+        writer.writeEnumValue("kind", this.getKind());
         writer.writeOffsetDateTimeValue("leftAt", this.getLeftAt());
+        writer.writeEnumValue("messageState", this.getMessageState());
         writer.writeStringValue("notification", this.getNotification());
-        writer.writeStringValue("outcome", this.getOutcome());
+        writer.writeEnumValue("outcome", this.getOutcome());
         writer.writeUUIDValue("pathId", this.getPathId());
         writer.writeOffsetDateTimeValue("reachedAt", this.getReachedAt());
-        writer.writeStringValue("reason", this.getReason());
         writer.writeCollectionOfPrimitiveValues("recipientIds", this.getRecipientIds());
         writer.writeOffsetDateTimeValue("retryAt", this.getRetryAt());
+        writer.writeEnumValue("skipReason", this.getSkipReason());
         writer.writeUUIDValue("stepId", this.getStepId());
         writer.writeStringValue("targetAutomationId", this.getTargetAutomationId());
-        writer.writeStringValue("wentOn", this.getWentOn());
+        writer.writeEnumValue("wentOn", this.getWentOn());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -321,11 +351,18 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         this.backingStore.set("dueAt", value);
     }
     /**
-     * Sets the entryVerdict property value. The entryVerdict property
+     * Sets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step&apos;s skip reason says why).
      * @param value Value to set for the entryVerdict property.
      */
-    public void setEntryVerdict(@jakarta.annotation.Nullable final String value) {
+    public void setEntryVerdict(@jakarta.annotation.Nullable final EntryVerdict value) {
         this.backingStore.set("entryVerdict", value);
+    }
+    /**
+     * Sets the failure property value. Why the Step&apos;s message failed, in the provider&apos;s or the renderer&apos;s words.
+     * @param value Value to set for the failure property.
+     */
+    public void setFailure(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("failure", value);
     }
     /**
      * Sets the field property value. The field property
@@ -342,6 +379,13 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         this.backingStore.set("fieldValue", value);
     }
     /**
+     * Sets the httpFailure property value. Why an HTTP step failed the Enrollment.
+     * @param value Value to set for the httpFailure property.
+     */
+    public void setHttpFailure(@jakarta.annotation.Nullable final EnrollmentFailureKind value) {
+        this.backingStore.set("httpFailure", value);
+    }
+    /**
      * Sets the httpStatus property value. The httpStatus property
      * @param value Value to set for the httpStatus property.
      */
@@ -349,10 +393,10 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         this.backingStore.set("httpStatus", value);
     }
     /**
-     * Sets the kind property value. The kind property
+     * Sets the kind property value. A Step&apos;s kind: its `type` in the automation.
      * @param value Value to set for the kind property.
      */
-    public void setKind(@jakarta.annotation.Nullable final String value) {
+    public void setKind(@jakarta.annotation.Nullable final AutomationStepKind value) {
         this.backingStore.set("kind", value);
     }
     /**
@@ -363,6 +407,13 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         this.backingStore.set("leftAt", value);
     }
     /**
+     * Sets the messageState property value. Where a send Step&apos;s message is.
+     * @param value Value to set for the messageState property.
+     */
+    public void setMessageState(@jakarta.annotation.Nullable final StepMessageState value) {
+        this.backingStore.set("messageState", value);
+    }
+    /**
      * Sets the notification property value. The notification property
      * @param value Value to set for the notification property.
      */
@@ -370,10 +421,10 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         this.backingStore.set("notification", value);
     }
     /**
-     * Sets the outcome property value. The outcome property
+     * Sets the outcome property value. How the Enrollment left the Step; absent while it stands on it.
      * @param value Value to set for the outcome property.
      */
-    public void setOutcome(@jakarta.annotation.Nullable final String value) {
+    public void setOutcome(@jakarta.annotation.Nullable final StepOutcome value) {
         this.backingStore.set("outcome", value);
     }
     /**
@@ -391,13 +442,6 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
         this.backingStore.set("reachedAt", value);
     }
     /**
-     * Sets the reason property value. The reason property
-     * @param value Value to set for the reason property.
-     */
-    public void setReason(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("reason", value);
-    }
-    /**
      * Sets the recipientIds property value. The recipientIds property
      * @param value Value to set for the recipientIds property.
      */
@@ -410,6 +454,13 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
      */
     public void setRetryAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("retryAt", value);
+    }
+    /**
+     * Sets the skipReason property value. Why the Step, or its message, was skipped.
+     * @param value Value to set for the skipReason property.
+     */
+    public void setSkipReason(@jakarta.annotation.Nullable final StepSkipReason value) {
+        this.backingStore.set("skipReason", value);
     }
     /**
      * Sets the stepId property value. The id of a Step or a path: a UUID, kept by every version of the automation. A client mints itwhen it creates the Step or path and sends it back on every save; one sent without an id is givenone. Unique within a version, Steps and paths together.
@@ -429,7 +480,7 @@ public class EnrollmentTimelineStep implements AdditionalDataHolder, BackedModel
      * Sets the wentOn property value. Why a Wait until advanced immediately.
      * @param value Value to set for the wentOn property.
      */
-    public void setWentOn(@jakarta.annotation.Nullable final String value) {
+    public void setWentOn(@jakarta.annotation.Nullable final WaitUntilWentOn value) {
         this.backingStore.set("wentOn", value);
     }
 }

@@ -95,7 +95,7 @@ module Sphericon
           @backing_store.set("iconUrl", value)
         end
 
-        # The maturity property
+        # How far the adapter is along; absent when its manifest names none.
         def maturity
           @backing_store.get("maturity")
         end
@@ -162,13 +162,13 @@ module Sphericon
           {
             "accountSchema" => ->(n) { @backing_store.set("accountSchema", n.get_string_value) },
             "capabilities" => ->(n) { @backing_store.set("capabilities", n.get_collection_of_enum_values(Sphericon::Generated::Models::ProviderCapability)) },
-            "categories" => ->(n) { @backing_store.set("categories", n.get_collection_of_primitive_values(String)) },
+            "categories" => ->(n) { @backing_store.set("categories", n.get_collection_of_enum_values(Sphericon::Generated::Models::ProviderCategory)) },
             "description" => ->(n) { @backing_store.set("description", n.get_string_value) },
             "displayName" => ->(n) { @backing_store.set("displayName", n.get_string_value) },
             "documentationUrl" => ->(n) { @backing_store.set("documentationUrl", n.get_string_value) },
             "eventSourceAvailable" => ->(n) { @backing_store.set("eventSourceAvailable", n.get_boolean_value) },
             "iconUrl" => ->(n) { @backing_store.set("iconUrl", n.get_string_value) },
-            "maturity" => ->(n) { @backing_store.set("maturity", n.get_string_value) },
+            "maturity" => ->(n) { @backing_store.set("maturity", n.get_enum_value(Sphericon::Generated::Models::ProviderMaturity)) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
             "setup" => ->(n) { @backing_store.set("setup", n.get_enum_value(Sphericon::Generated::Models::ProviderSetup)) },
             "setupInstructions" => ->(n) { @backing_store.set("setupInstructions", n.get_string_value) },
@@ -184,13 +184,13 @@ module Sphericon
 
           writer.write_string_value("accountSchema", @backing_store.get("accountSchema"))
           writer.write_collection_of_enum_values("capabilities", @backing_store.get("capabilities"))
-          writer.write_collection_of_primitive_values("categories", @backing_store.get("categories"))
+          writer.write_collection_of_enum_values("categories", @backing_store.get("categories"))
           writer.write_string_value("description", @backing_store.get("description"))
           writer.write_string_value("displayName", @backing_store.get("displayName"))
           writer.write_string_value("documentationUrl", @backing_store.get("documentationUrl"))
           writer.write_boolean_value("eventSourceAvailable", @backing_store.get("eventSourceAvailable"))
           writer.write_string_value("iconUrl", @backing_store.get("iconUrl"))
-          writer.write_string_value("maturity", @backing_store.get("maturity"))
+          writer.write_enum_value("maturity", @backing_store.get("maturity"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))
           writer.write_enum_value("setup", @backing_store.get("setup"))
           writer.write_string_value("setupInstructions", @backing_store.get("setupInstructions"))

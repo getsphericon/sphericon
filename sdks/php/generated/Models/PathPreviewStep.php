@@ -85,7 +85,7 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the effectReason property value. Why a Set field or Notify step would be skipped.
+     * Gets the effectReason property value. Why an Enroll, Set field or Notify step would be skipped.
      * @return StepSkipReason|null
     */
     public function getEffectReason(): ?StepSkipReason {
@@ -97,12 +97,12 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the entryVerdict property value. The entryVerdict property
-     * @return string|null
+     * Gets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step's skip reason says why).
+     * @return EntryVerdict|null
     */
-    public function getEntryVerdict(): ?string {
+    public function getEntryVerdict(): ?EntryVerdict {
         $val = $this->getBackingStore()->get('entryVerdict');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntryVerdict) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'entryVerdict'");
@@ -130,11 +130,11 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
             'branchOutcomes' => fn(ParseNode $n) => $o->setBranchOutcomes($n->getObjectValue([PathPreviewStep_branchOutcomes::class, 'createFromDiscriminatorValue'])),
             'dueAt' => fn(ParseNode $n) => $o->setDueAt($n->getDateTimeValue()),
             'effectReason' => fn(ParseNode $n) => $o->setEffectReason($n->getEnumValue(StepSkipReason::class)),
-            'entryVerdict' => fn(ParseNode $n) => $o->setEntryVerdict($n->getStringValue()),
+            'entryVerdict' => fn(ParseNode $n) => $o->setEntryVerdict($n->getEnumValue(EntryVerdict::class)),
             'field' => fn(ParseNode $n) => $o->setField($n->getStringValue()),
             'fieldValue' => fn(ParseNode $n) => $o->setFieldValue($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
             'httpHost' => fn(ParseNode $n) => $o->setHttpHost($n->getStringValue()),
-            'kind' => fn(ParseNode $n) => $o->setKind($n->getStringValue()),
+            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AutomationStepKind::class)),
             'notification' => fn(ParseNode $n) => $o->setNotification($n->getStringValue()),
             'pathId' => fn(ParseNode $n) => $o->setPathId($n->getStringValue()),
             'reachedAt' => fn(ParseNode $n) => $o->setReachedAt($n->getDateTimeValue()),
@@ -149,7 +149,7 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
             'send' => fn(ParseNode $n) => $o->setSend($n->getObjectValue([PathPreviewSend::class, 'createFromDiscriminatorValue'])),
             'stepId' => fn(ParseNode $n) => $o->setStepId($n->getStringValue()),
             'targetAutomationId' => fn(ParseNode $n) => $o->setTargetAutomationId($n->getStringValue()),
-            'wentOn' => fn(ParseNode $n) => $o->setWentOn($n->getStringValue()),
+            'wentOn' => fn(ParseNode $n) => $o->setWentOn($n->getEnumValue(WaitUntilWentOn::class)),
         ];
     }
 
@@ -178,12 +178,12 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the kind property value. The kind property
-     * @return string|null
+     * Gets the kind property value. A Step's kind: its `type` in the automation.
+     * @return AutomationStepKind|null
     */
-    public function getKind(): ?string {
+    public function getKind(): ?AutomationStepKind {
         $val = $this->getBackingStore()->get('kind');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AutomationStepKind) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
@@ -276,12 +276,12 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the wentOn property value. The wentOn property
-     * @return string|null
+     * Gets the wentOn property value. Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in thefield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+     * @return WaitUntilWentOn|null
     */
-    public function getWentOn(): ?string {
+    public function getWentOn(): ?WaitUntilWentOn {
         $val = $this->getBackingStore()->get('wentOn');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof WaitUntilWentOn) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'wentOn'");
@@ -295,11 +295,11 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('branchOutcomes', $this->getBranchOutcomes());
         $writer->writeDateTimeValue('dueAt', $this->getDueAt());
         $writer->writeEnumValue('effectReason', $this->getEffectReason());
-        $writer->writeStringValue('entryVerdict', $this->getEntryVerdict());
+        $writer->writeEnumValue('entryVerdict', $this->getEntryVerdict());
         $writer->writeStringValue('field', $this->getField());
         $writer->writeObjectValue('fieldValue', $this->getFieldValue());
         $writer->writeStringValue('httpHost', $this->getHttpHost());
-        $writer->writeStringValue('kind', $this->getKind());
+        $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeStringValue('notification', $this->getNotification());
         $writer->writeStringValue('pathId', $this->getPathId());
         $writer->writeDateTimeValue('reachedAt', $this->getReachedAt());
@@ -307,7 +307,7 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('send', $this->getSend());
         $writer->writeStringValue('stepId', $this->getStepId());
         $writer->writeStringValue('targetAutomationId', $this->getTargetAutomationId());
-        $writer->writeStringValue('wentOn', $this->getWentOn());
+        $writer->writeEnumValue('wentOn', $this->getWentOn());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -344,7 +344,7 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the effectReason property value. Why a Set field or Notify step would be skipped.
+     * Sets the effectReason property value. Why an Enroll, Set field or Notify step would be skipped.
      * @param StepSkipReason|null $value Value to set for the effectReason property.
     */
     public function setEffectReason(?StepSkipReason $value): void {
@@ -352,10 +352,10 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the entryVerdict property value. The entryVerdict property
-     * @param string|null $value Value to set for the entryVerdict property.
+     * Sets the entryVerdict property value. What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step's skip reason says why).
+     * @param EntryVerdict|null $value Value to set for the entryVerdict property.
     */
-    public function setEntryVerdict(?string $value): void {
+    public function setEntryVerdict(?EntryVerdict $value): void {
         $this->getBackingStore()->set('entryVerdict', $value);
     }
 
@@ -384,10 +384,10 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the kind property value. The kind property
-     * @param string|null $value Value to set for the kind property.
+     * Sets the kind property value. A Step's kind: its `type` in the automation.
+     * @param AutomationStepKind|null $value Value to set for the kind property.
     */
-    public function setKind(?string $value): void {
+    public function setKind(?AutomationStepKind $value): void {
         $this->getBackingStore()->set('kind', $value);
     }
 
@@ -448,10 +448,10 @@ class PathPreviewStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the wentOn property value. The wentOn property
-     * @param string|null $value Value to set for the wentOn property.
+     * Sets the wentOn property value. Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in thefield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+     * @param WaitUntilWentOn|null $value Value to set for the wentOn property.
     */
-    public function setWentOn(?string $value): void {
+    public function setWentOn(?WaitUntilWentOn $value): void {
         $this->getBackingStore()->set('wentOn', $value);
     }
 

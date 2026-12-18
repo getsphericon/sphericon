@@ -2523,6 +2523,33 @@ export type AutomationStepInput = ({
 } & RecordOptOutStepInput);
 
 /**
+ * A Step's kind: its `type` in the automation.
+ */
+export const AutomationStepKind = {
+  EMAIL: 'email',
+  TELEGRAM: 'telegram',
+  SMS: 'sms',
+  WAIT: 'wait',
+  WAIT_UNTIL: 'wait_until',
+  APPLY_TAG: 'apply_tag',
+  REMOVE_TAG: 'remove_tag',
+  HTTP: 'http',
+  END: 'end',
+  BRANCH: 'branch',
+  SPLIT: 'split',
+  WAIT_FOR_EVENT: 'wait_for_event',
+  ENROLL: 'enroll',
+  SET_FIELD: 'set_field',
+  NOTIFY: 'notify',
+  RECORD_OPT_OUT: 'record_opt_out'
+} as const;
+
+/**
+ * A Step's kind: its `type` in the automation.
+ */
+export type AutomationStepKind = typeof AutomationStepKind[keyof typeof AutomationStepKind];
+
+/**
  * Advice computed from this version's definition. A warning alone never blocks Publish.
  */
 export type AutomationStructuralWarning = {
@@ -4199,6 +4226,22 @@ export const ConditionCombinator = { AND: 'and', OR: 'or' } as const;
  * How a condition group combines its entries
  */
 export type ConditionCombinator = typeof ConditionCombinator[keyof typeof ConditionCombinator];
+
+/**
+ * What a Branch Condition is for the Contact: it holds, it fails, or it is unknown because an
+ * engagement count it reads is unknown for the Contact.
+ */
+export const ConditionTruth = {
+  TRUE: 'true',
+  FALSE: 'false',
+  UNKNOWN: 'unknown'
+} as const;
+
+/**
+ * What a Branch Condition is for the Contact: it holds, it fails, or it is unknown because an
+ * engagement count it reads is unknown for the Contact.
+ */
+export type ConditionTruth = typeof ConditionTruth[keyof typeof ConditionTruth];
 
 export type ConfirmationEventProperties = {
   provenance?: ConfirmationProvenance;
@@ -9219,29 +9262,47 @@ export type EnrollmentTimeline = {
  */
 export type EnrollmentTimelineStep = {
   stepId: StepId;
-  kind: string;
+  kind: AutomationStepKind;
   reachedAt: Timestamp;
   leftAt?: Timestamp;
   dueAt?: Timestamp;
   /**
    * Why a Wait until advanced immediately.
    */
-  wentOn?: string;
+  wentOn?: WaitUntilWentOn;
   pathId?: StepId;
   /**
    * The truth of each Branch Condition, keyed by path ID.
    */
   branchOutcomes?: {
-    [key: string]: string;
+    [key: string]: ConditionTruth;
   };
-  outcome?: string;
-  reason?: string;
+  /**
+   * How the Enrollment left the Step; absent while it stands on it.
+   */
+  outcome?: StepOutcome;
+  /**
+   * Where a send Step's message is.
+   */
+  messageState?: StepMessageState;
+  /**
+   * Why the Step, or its message, was skipped.
+   */
+  skipReason?: StepSkipReason;
+  /**
+   * Why the Step's message failed, in the provider's or the renderer's words.
+   */
+  failure?: string;
+  /**
+   * Why an HTTP step failed the Enrollment.
+   */
+  httpFailure?: EnrollmentFailureKind;
   httpStatus?: number;
   deferredSince?: Timestamp;
   deferralCause?: DeferralCause;
   retryAt?: Timestamp;
   targetAutomationId?: EntityId;
-  entryVerdict?: string;
+  entryVerdict?: EntryVerdict;
   field?: string;
   fieldValue?: JsonObject;
   recipientIds?: Array<EntityId>;
@@ -9297,6 +9358,18 @@ export const EntryPolicy = { ONCE: 'once', AGAIN: 'again' } as const;
  * cooldown then count.
  */
 export type EntryPolicy = typeof EntryPolicy[keyof typeof EntryPolicy];
+
+/**
+ * What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry
+ * (the step's skip reason says why).
+ */
+export const EntryVerdict = { ENROLLED: 'enrolled', SKIPPED: 'skipped' } as const;
+
+/**
+ * What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry
+ * (the step's skip reason says why).
+ */
+export type EntryVerdict = typeof EntryVerdict[keyof typeof EntryVerdict];
 
 /**
  * An anonymous device with the namespace its id is in
@@ -12464,7 +12537,22 @@ export type PathPreviewResult = {
  */
 export type PathPreviewSend = {
   verdict: PreviewSendVerdict;
-  reason?: string;
+  /**
+   * Why the send would be skipped for its recipients.
+   */
+  skippedReason?: SkippedReason;
+  /**
+   * Why the send would be held: its Sending setup is not ready.
+   */
+  holdReason?: HoldReason;
+  /**
+   * Why the send would wait until `deferredUntil`.
+   */
+  deferralCause?: DeferralCause;
+  /**
+   * Why the message cannot be rendered for the Contact, in the renderer's words.
+   */
+  renderError?: string;
   deferredUntil?: Timestamp;
   subject?: string;
   text?: string;
@@ -12478,21 +12566,21 @@ export type PathPreviewSend = {
  */
 export type PathPreviewStep = {
   stepId: StepId;
-  kind: string;
+  kind: AutomationStepKind;
   reachedAt: Timestamp;
   dueAt?: Timestamp;
-  wentOn?: string;
+  wentOn?: WaitUntilWentOn;
   pathId?: StepId;
   branchOutcomes?: {
-    [key: string]: string;
+    [key: string]: ConditionTruth;
   };
   httpHost?: string;
   send?: PathPreviewSend;
   targetAutomationId?: EntityId;
-  entryVerdict?: string;
+  entryVerdict?: EntryVerdict;
   field?: string;
   /**
-   * Why a Set field or Notify step would be skipped.
+   * Why an Enroll, Set field or Notify step would be skipped.
    */
   effectReason?: StepSkipReason;
   fieldValue?: JsonObject;
@@ -13043,8 +13131,11 @@ export type ProviderCatalogEntry = {
   displayName: string;
   description: string;
   documentationUrl: string;
-  maturity: string;
-  categories: Array<string>;
+  /**
+   * How far the adapter is along; absent when its manifest names none.
+   */
+  maturity?: ProviderMaturity;
+  categories: Array<ProviderCategory>;
   capabilities: Array<ProviderCapability>;
   setup: ProviderSetup;
   accountSchema: string;
@@ -13061,6 +13152,23 @@ export type ProviderCatalogList = {
    */
   items: Array<ProviderCatalogEntry>;
 };
+
+/**
+ * What a Provider serves, as the catalog groups it.
+ */
+export const ProviderCategory = {
+  MESSAGING: 'messaging',
+  SMS: 'sms',
+  EMAIL: 'email',
+  CHAT: 'chat',
+  COMMERCE: 'commerce',
+  EVENT_SOURCES: 'eventSources'
+} as const;
+
+/**
+ * What a Provider serves, as the catalog groups it.
+ */
+export type ProviderCategory = typeof ProviderCategory[keyof typeof ProviderCategory];
 
 /**
  * Where an effective Provider limit comes from
@@ -13123,6 +13231,21 @@ export const ProviderLimitWarning = {
  * A reason to look at an Integration's Provider limit
  */
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
+
+/**
+ * How far a Provider's adapter is along.
+ */
+export const ProviderMaturity = {
+  STABLE: 'stable',
+  BETA: 'beta',
+  EXPERIMENTAL: 'experimental',
+  DEPRECATED: 'deprecated'
+} as const;
+
+/**
+ * How far a Provider's adapter is along.
+ */
+export type ProviderMaturity = typeof ProviderMaturity[keyof typeof ProviderMaturity];
 
 /**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
@@ -16008,12 +16131,48 @@ export type StepMessageLeafInput = {
 };
 
 /**
+ * Where a send Step's message is: claimed and unanswered (`pending`), accepted by the provider
+ * (`sent`), skipped (`skipped`, see `skipReason`), refused or failed (`failed`, see `failure`), or
+ * left with its acceptance unknown (`unconfirmed`).
+ */
+export const StepMessageState = {
+  PENDING: 'pending',
+  SENT: 'sent',
+  SKIPPED: 'skipped',
+  FAILED: 'failed',
+  UNCONFIRMED: 'unconfirmed'
+} as const;
+
+/**
+ * Where a send Step's message is: claimed and unanswered (`pending`), accepted by the provider
+ * (`sent`), skipped (`skipped`, see `skipReason`), refused or failed (`failed`, see `failure`), or
+ * left with its acceptance unknown (`unconfirmed`).
+ */
+export type StepMessageState = typeof StepMessageState[keyof typeof StepMessageState];
+
+/**
  * The name of a Wait for event (ADR 0136) or an HTTP step (ADR 0161), which later Steps read what
  * it kept by, as `awaited.<name>` or `http.<name>`: lower-case letters, digits and underscores,
  * starting with a letter. It belongs to one Step id across every version of its Automation, and no
  * other Wait for event or HTTP step there holds it.
  */
 export type StepName = string;
+
+/**
+ * How the Enrollment left a Step: it did it (`done`), skipped it (`skipped`, see `skipReason`), or
+ * went down a path of its fork (`path`, see `pathId`).
+ */
+export const StepOutcome = {
+  DONE: 'done',
+  SKIPPED: 'skipped',
+  PATH: 'path'
+} as const;
+
+/**
+ * How the Enrollment left a Step: it did it (`done`), skipped it (`skipped`, see `skipReason`), or
+ * went down a path of its fork (`path`, see `pathId`).
+ */
+export type StepOutcome = typeof StepOutcome[keyof typeof StepOutcome];
 
 /**
  * Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one
@@ -18661,6 +18820,22 @@ export type WaitUntilTimeOfDayInput = {
    */
   weekdays?: Array<Weekday>;
 };
+
+/**
+ * Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the
+ * field (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+ */
+export const WaitUntilWentOn = {
+  PAST: 'past',
+  NO_DATE: 'no_date',
+  BEYOND_BOUND: 'beyond_bound'
+} as const;
+
+/**
+ * Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the
+ * field (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
+ */
+export type WaitUntilWentOn = typeof WaitUntilWentOn[keyof typeof WaitUntilWentOn];
 
 /**
  * The version and the Step of the Automation message an Event is about

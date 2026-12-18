@@ -62,7 +62,6 @@ const catalog = handleSiteConnectionsCatalog({
       displayName: 'SMTP',
       description: '',
       documentationUrl: '',
-      maturity: '',
       categories: ['email'],
       capabilities: ['emailSend'],
       setup: 'smtp',

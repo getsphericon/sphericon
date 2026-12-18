@@ -33,6 +33,15 @@ module Sphericon
           @backing_store.set("buttons", value)
         end
 
+        # Why the send would wait until `deferredUntil`.
+        def deferral_cause
+          @backing_store.get("deferralCause")
+        end
+
+        def deferral_cause=(value)
+          @backing_store.set("deferralCause", value)
+        end
+
         # The deferredUntil property
         def deferred_until
           @backing_store.get("deferredUntil")
@@ -40,6 +49,15 @@ module Sphericon
 
         def deferred_until=(value)
           @backing_store.set("deferredUntil", value)
+        end
+
+        # Why the send would be held: its Sending setup is not ready.
+        def hold_reason
+          @backing_store.get("holdReason")
+        end
+
+        def hold_reason=(value)
+          @backing_store.set("holdReason", value)
         end
 
         # The html property
@@ -60,13 +78,22 @@ module Sphericon
           @backing_store.set("imageUrl", value)
         end
 
-        # The reason property
-        def reason
-          @backing_store.get("reason")
+        # Why the message cannot be rendered for the Contact, in the renderer's words.
+        def render_error
+          @backing_store.get("renderError")
         end
 
-        def reason=(value)
-          @backing_store.set("reason", value)
+        def render_error=(value)
+          @backing_store.set("renderError", value)
+        end
+
+        # Why the send would be skipped for its recipients.
+        def skipped_reason
+          @backing_store.get("skippedReason")
+        end
+
+        def skipped_reason=(value)
+          @backing_store.set("skippedReason", value)
         end
 
         # The subject property
@@ -117,10 +144,13 @@ module Sphericon
         def get_field_deserializers
           {
             "buttons" => ->(n) { @backing_store.set("buttons", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::PreviewMessageButton.create_from_discriminator_value(pn) })) },
+            "deferralCause" => ->(n) { @backing_store.set("deferralCause", n.get_enum_value(Sphericon::Generated::Models::DeferralCause)) },
             "deferredUntil" => ->(n) { @backing_store.set("deferredUntil", n.get_date_time_value) },
+            "holdReason" => ->(n) { @backing_store.set("holdReason", n.get_enum_value(Sphericon::Generated::Models::HoldReason)) },
             "html" => ->(n) { @backing_store.set("html", n.get_string_value) },
             "imageUrl" => ->(n) { @backing_store.set("imageUrl", n.get_string_value) },
-            "reason" => ->(n) { @backing_store.set("reason", n.get_string_value) },
+            "renderError" => ->(n) { @backing_store.set("renderError", n.get_string_value) },
+            "skippedReason" => ->(n) { @backing_store.set("skippedReason", n.get_enum_value(Sphericon::Generated::Models::SkippedReason)) },
             "subject" => ->(n) { @backing_store.set("subject", n.get_string_value) },
             "text" => ->(n) { @backing_store.set("text", n.get_string_value) },
             "verdict" => ->(n) { @backing_store.set("verdict", n.get_enum_value(Sphericon::Generated::Models::PreviewSendVerdict)) }
@@ -134,10 +164,13 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_collection_of_object_values("buttons", @backing_store.get("buttons"))
+          writer.write_enum_value("deferralCause", @backing_store.get("deferralCause"))
           writer.write_date_time_value("deferredUntil", @backing_store.get("deferredUntil"))
+          writer.write_enum_value("holdReason", @backing_store.get("holdReason"))
           writer.write_string_value("html", @backing_store.get("html"))
           writer.write_string_value("imageUrl", @backing_store.get("imageUrl"))
-          writer.write_string_value("reason", @backing_store.get("reason"))
+          writer.write_string_value("renderError", @backing_store.get("renderError"))
+          writer.write_enum_value("skippedReason", @backing_store.get("skippedReason"))
           writer.write_string_value("subject", @backing_store.get("subject"))
           writer.write_string_value("text", @backing_store.get("text"))
           writer.write_enum_value("verdict", @backing_store.get("verdict"))

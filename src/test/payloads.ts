@@ -360,7 +360,6 @@ export const SMTP_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   displayName: 'SMTP',
   description: '',
   documentationUrl: '',
-  maturity: '',
   categories: ['email'],
   capabilities: ['emailSend'],
   setup: 'smtp',

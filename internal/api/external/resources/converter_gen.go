@@ -10,6 +10,7 @@ import (
 	automation "github.com/getsphericon/sphericon/ent/automation"
 	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationskippedentry "github.com/getsphericon/sphericon/ent/automationskippedentry"
+	automationsteprecord "github.com/getsphericon/sphericon/ent/automationsteprecord"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -18,6 +19,7 @@ import (
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -780,6 +782,46 @@ func (c *ConverterImpl) AutomationSmsFiguresToResource(source automations.Channe
 	externalapiAutomationSmsFigures.Undelivered = count(source.Undelivered)
 	return externalapiAutomationSmsFigures
 }
+func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind) external.AutomationStepKind {
+	var externalapiAutomationStepKind external.AutomationStepKind
+	switch source {
+	case automationstep.KindApplyTag:
+		externalapiAutomationStepKind = external.AutomationStepKindApplyTag
+	case automationstep.KindBranch:
+		externalapiAutomationStepKind = external.AutomationStepKindBranch
+	case automationstep.KindEmail:
+		externalapiAutomationStepKind = external.AutomationStepKindEmail
+	case automationstep.KindEnd:
+		externalapiAutomationStepKind = external.AutomationStepKindEnd
+	case automationstep.KindEnroll:
+		externalapiAutomationStepKind = external.AutomationStepKindEnroll
+	case automationstep.KindHTTP:
+		externalapiAutomationStepKind = external.AutomationStepKindHTTP
+	case automationstep.KindNotify:
+		externalapiAutomationStepKind = external.AutomationStepKindNotify
+	case automationstep.KindOptOut:
+		externalapiAutomationStepKind = external.AutomationStepKindRecordOptOut
+	case automationstep.KindRemoveTag:
+		externalapiAutomationStepKind = external.AutomationStepKindRemoveTag
+	case automationstep.KindSMS:
+		externalapiAutomationStepKind = external.AutomationStepKindSMS
+	case automationstep.KindSetField:
+		externalapiAutomationStepKind = external.AutomationStepKindSetField
+	case automationstep.KindSplit:
+		externalapiAutomationStepKind = external.AutomationStepKindSplit
+	case automationstep.KindTelegram:
+		externalapiAutomationStepKind = external.AutomationStepKindTelegram
+	case automationstep.KindWait:
+		externalapiAutomationStepKind = external.AutomationStepKindWait
+	case automationstep.KindWaitForEvent:
+		externalapiAutomationStepKind = external.AutomationStepKindWaitForEvent
+	case automationstep.KindWaitUntil:
+		externalapiAutomationStepKind = external.AutomationStepKindWaitUntil
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationStepKind
+}
 func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations.StructuralWarning) external.AutomationStructuralWarning {
 	var externalapiAutomationStructuralWarning external.AutomationStructuralWarning
 	externalapiAutomationStructuralWarning.Code = structuralWarningCode(source.Code)
@@ -1428,6 +1470,20 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) externa
 		externalapiCustomFieldConditionTests.Presence[l] = c.PresenceOperatorToResource(source.Presence[l])
 	}
 	return externalapiCustomFieldConditionTests
+}
+func (c *ConverterImpl) ConditionTruthToResource(source conditiontree.Truth) external.ConditionTruth {
+	var externalapiConditionTruth external.ConditionTruth
+	switch source {
+	case conditiontree.TruthFalse:
+		externalapiConditionTruth = external.ConditionTruthFalse
+	case conditiontree.TruthTrue:
+		externalapiConditionTruth = external.ConditionTruthTrue
+	case conditiontree.TruthUnknown:
+		externalapiConditionTruth = external.ConditionTruthUnknown
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConditionTruth
 }
 func (c *ConverterImpl) ConfirmationCreated(source *ent.Confirmation) external.ConfirmationResourceHeaders {
 	var externalapiConfirmationResourceHeaders external.ConfirmationResourceHeaders
@@ -2474,6 +2530,18 @@ func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPoli
 	}
 	return externalapiEntryPolicy
 }
+func (c *ConverterImpl) EntryVerdictToResource(source automations.EntryVerdict) external.EntryVerdict {
+	var externalapiEntryVerdict external.EntryVerdict
+	switch source {
+	case automations.EntryEnrolled:
+		externalapiEntryVerdict = external.EntryVerdictEnrolled
+	case automations.EntrySkipped:
+		externalapiEntryVerdict = external.EntryVerdictSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiEntryVerdict
+}
 func (c *ConverterImpl) EventActionList(source pagination.NewestPage[string]) *external.EventActionList {
 	var externalapiEventActionList external.EventActionList
 	externalapiEventActionList.Items = make([]external.EventActionResource, len(source.Items))
@@ -3229,7 +3297,10 @@ func (c *ConverterImpl) PreviewMessageButtonToResource(source messaging.Telegram
 func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSend) external.PathPreviewSend {
 	var externalapiPathPreviewSend external.PathPreviewSend
 	externalapiPathPreviewSend.Verdict = c.PreviewVerdictToResource(source.Verdict)
-	externalapiPathPreviewSend.Reason = external.NewOptStringFromPtr(source.Reason)
+	externalapiPathPreviewSend.SkippedReason = optSkippedReason(c, source.SkippedReason)
+	externalapiPathPreviewSend.HoldReason = optHoldReason(c, source.HoldReason)
+	externalapiPathPreviewSend.DeferralCause = optDeferralCause(c, source.DeferralCause)
+	externalapiPathPreviewSend.RenderError = external.NewOptStringFromPtr(source.RenderError)
 	externalapiPathPreviewSend.DeferredUntil = optTimestamp(source.DeferredUntil)
 	externalapiPathPreviewSend.Subject = external.NewOptStringFromPtr(source.Subject)
 	externalapiPathPreviewSend.Text = external.NewOptStringFromPtr(source.Text)
@@ -3246,18 +3317,18 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep) external.PathPreviewStep {
 	var externalapiPathPreviewStep external.PathPreviewStep
 	externalapiPathPreviewStep.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
-	externalapiPathPreviewStep.Kind = source.Kind
+	externalapiPathPreviewStep.Kind = c.AutomationStepKindToResource(source.Kind)
 	externalapiPathPreviewStep.ReachedAt = timestamp(source.ReachedAt)
 	externalapiPathPreviewStep.DueAt = optTimestamp(source.DueAt)
-	externalapiPathPreviewStep.WentOn = external.NewOptStringFromPtr(source.WentOn)
+	externalapiPathPreviewStep.WentOn = optWentOn(c, source.WentOn)
 	externalapiPathPreviewStep.PathId = optStepID(source.PathID)
-	externalapiPathPreviewStep.BranchOutcomes = previewBranchOutcomes(source.BranchOutcomes)
+	externalapiPathPreviewStep.BranchOutcomes = previewBranchOutcomes(c, source.BranchOutcomes)
 	externalapiPathPreviewStep.HttpHost = external.NewOptStringFromPtr(source.HTTPHost)
 	externalapiPathPreviewStep.Send = previewSend(c, source.Send)
 	externalapiPathPreviewStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
-	externalapiPathPreviewStep.EntryVerdict = external.NewOptStringFromPtr(source.EntryVerdict)
+	externalapiPathPreviewStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	externalapiPathPreviewStep.Field = external.NewOptStringFromPtr(source.Field)
-	externalapiPathPreviewStep.EffectReason = previewEffectReason(c, source.EffectReason)
+	externalapiPathPreviewStep.EffectReason = optStepSkipReason(c, source.EffectReason)
 	externalapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
 		externalapiPathPreviewStep.RecipientIds = make([]external.EntityId, len(source.RecipientIDs))
@@ -3321,11 +3392,11 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
 	externalapiProviderCatalogEntry.Description = source.Description
 	externalapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
-	externalapiProviderCatalogEntry.Maturity = source.Maturity
+	externalapiProviderCatalogEntry.Maturity = optProviderMaturity(c, source.Maturity)
 	if source.Categories != nil {
-		externalapiProviderCatalogEntry.Categories = make([]string, len(source.Categories))
+		externalapiProviderCatalogEntry.Categories = make([]external.ProviderCategory, len(source.Categories))
 		for i := 0; i < len(source.Categories); i++ {
-			externalapiProviderCatalogEntry.Categories[i] = source.Categories[i]
+			externalapiProviderCatalogEntry.Categories[i] = c.ProviderCategoryToResource(source.Categories[i])
 		}
 	}
 	if source.Capabilities != nil {
@@ -3348,6 +3419,26 @@ func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entr
 		}
 	}
 	return externalapiProviderCatalogEntryList
+}
+func (c *ConverterImpl) ProviderCategoryToResource(source providercatalog.Category) external.ProviderCategory {
+	var externalapiProviderCategory external.ProviderCategory
+	switch source {
+	case providercatalog.CategoryChat:
+		externalapiProviderCategory = external.ProviderCategoryChat
+	case providercatalog.CategoryCommerce:
+		externalapiProviderCategory = external.ProviderCategoryCommerce
+	case providercatalog.CategoryEmail:
+		externalapiProviderCategory = external.ProviderCategoryEmail
+	case providercatalog.CategoryEventSources:
+		externalapiProviderCategory = external.ProviderCategoryEventSources
+	case providercatalog.CategoryMessaging:
+		externalapiProviderCategory = external.ProviderCategoryMessaging
+	case providercatalog.CategorySMS:
+		externalapiProviderCategory = external.ProviderCategorySMS
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiProviderCategory
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) external.ProviderLimitSource {
 	var externalapiProviderLimitSource external.ProviderLimitSource
@@ -3391,6 +3482,22 @@ func (c *ConverterImpl) ProviderLimitWarningToResource(source providerlimit.Warn
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiProviderLimitWarning
+}
+func (c *ConverterImpl) ProviderMaturityToResource(source providercatalog.Maturity) external.ProviderMaturity {
+	var externalapiProviderMaturity external.ProviderMaturity
+	switch source {
+	case providercatalog.MaturityBeta:
+		externalapiProviderMaturity = external.ProviderMaturityBeta
+	case providercatalog.MaturityDeprecated:
+		externalapiProviderMaturity = external.ProviderMaturityDeprecated
+	case providercatalog.MaturityExperimental:
+		externalapiProviderMaturity = external.ProviderMaturityExperimental
+	case providercatalog.MaturityStable:
+		externalapiProviderMaturity = external.ProviderMaturityStable
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiProviderMaturity
 }
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) external.ProviderSetup {
 	var externalapiProviderSetup external.ProviderSetup
@@ -4287,6 +4394,38 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) exter
 	externalapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return externalapiTelegramStartLinkResource
 }
+func (c *ConverterImpl) StepMessageStateToResource(source outboundmessage.DeliveryState) external.StepMessageState {
+	var externalapiStepMessageState external.StepMessageState
+	switch source {
+	case outboundmessage.DeliveryStateFailed:
+		externalapiStepMessageState = external.StepMessageStateFailed
+	case outboundmessage.DeliveryStatePending:
+		externalapiStepMessageState = external.StepMessageStatePending
+	case outboundmessage.DeliveryStateSent:
+		externalapiStepMessageState = external.StepMessageStateSent
+	case outboundmessage.DeliveryStateSkipped:
+		externalapiStepMessageState = external.StepMessageStateSkipped
+	case outboundmessage.DeliveryStateUnconfirmed:
+		externalapiStepMessageState = external.StepMessageStateUnconfirmed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiStepMessageState
+}
+func (c *ConverterImpl) StepOutcomeToResource(source automationsteprecord.Outcome) external.StepOutcome {
+	var externalapiStepOutcome external.StepOutcome
+	switch source {
+	case automationsteprecord.OutcomeDone:
+		externalapiStepOutcome = external.StepOutcomeDone
+	case automationsteprecord.OutcomePath:
+		externalapiStepOutcome = external.StepOutcomePath
+	case automationsteprecord.OutcomeSkipped:
+		externalapiStepOutcome = external.StepOutcomeSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiStepOutcome
+}
 func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReason) external.StepSkipReason {
 	var externalapiStepSkipReason external.StepSkipReason
 	switch source {
@@ -4618,21 +4757,24 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) external.EnrollmentTimelineStep {
 	var externalapiEnrollmentTimelineStep external.EnrollmentTimelineStep
 	externalapiEnrollmentTimelineStep.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
-	externalapiEnrollmentTimelineStep.Kind = source.Kind
+	externalapiEnrollmentTimelineStep.Kind = c.AutomationStepKindToResource(source.Kind)
 	externalapiEnrollmentTimelineStep.ReachedAt = timestamp(source.ReachedAt)
 	externalapiEnrollmentTimelineStep.LeftAt = optTimestamp(source.LeftAt)
 	externalapiEnrollmentTimelineStep.DueAt = optTimestamp(source.DueAt)
-	externalapiEnrollmentTimelineStep.WentOn = external.NewOptStringFromPtr(source.WentOn)
+	externalapiEnrollmentTimelineStep.WentOn = optWentOn(c, source.WentOn)
 	externalapiEnrollmentTimelineStep.PathId = optStepID(source.PathID)
-	externalapiEnrollmentTimelineStep.BranchOutcomes = timelineBranchOutcomes(source.BranchOutcomes)
-	externalapiEnrollmentTimelineStep.Outcome = external.NewOptStringFromPtr(source.Outcome)
-	externalapiEnrollmentTimelineStep.Reason = external.NewOptStringFromPtr(source.Reason)
+	externalapiEnrollmentTimelineStep.BranchOutcomes = timelineBranchOutcomes(c, source.BranchOutcomes)
+	externalapiEnrollmentTimelineStep.Outcome = optStepOutcome(c, source.Outcome)
+	externalapiEnrollmentTimelineStep.MessageState = optStepMessageState(c, source.MessageState)
+	externalapiEnrollmentTimelineStep.SkipReason = optStepSkipReason(c, source.SkipReason)
+	externalapiEnrollmentTimelineStep.Failure = external.NewOptStringFromPtr(source.Failure)
+	externalapiEnrollmentTimelineStep.HttpFailure = optHTTPFailure(c, source.HTTPFailure)
 	externalapiEnrollmentTimelineStep.HttpStatus = timelineHTTPStatus(source.HTTPStatus)
 	externalapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)
 	externalapiEnrollmentTimelineStep.DeferralCause = optDeferralCause(c, source.DeferralCause)
 	externalapiEnrollmentTimelineStep.RetryAt = optTimestamp(source.RetryAt)
 	externalapiEnrollmentTimelineStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
-	externalapiEnrollmentTimelineStep.EntryVerdict = external.NewOptStringFromPtr(source.EntryVerdict)
+	externalapiEnrollmentTimelineStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	externalapiEnrollmentTimelineStep.Field = external.NewOptStringFromPtr(source.Field)
 	externalapiEnrollmentTimelineStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
@@ -4955,6 +5097,20 @@ func (c *ConverterImpl) WaitUntilTimeOfDayToResource(source automationstep.TimeO
 		externalapiWaitUntilTimeOfDay.Weekdays[i] = c.WeekdayToResource(source.Weekdays[i])
 	}
 	return externalapiWaitUntilTimeOfDay
+}
+func (c *ConverterImpl) WaitUntilWentOnToResource(source automationstep.WentOn) external.WaitUntilWentOn {
+	var externalapiWaitUntilWentOn external.WaitUntilWentOn
+	switch source {
+	case automationstep.WentOnBeyondBound:
+		externalapiWaitUntilWentOn = external.WaitUntilWentOnBeyondBound
+	case automationstep.WentOnNoDate:
+		externalapiWaitUntilWentOn = external.WaitUntilWentOnNoDate
+	case automationstep.WentOnPast:
+		externalapiWaitUntilWentOn = external.WaitUntilWentOnPast
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWaitUntilWentOn
 }
 func (c *ConverterImpl) WebhookCreated(source external.WebhookResource) external.WebhookResourceHeaders {
 	var externalapiWebhookResourceHeaders external.WebhookResourceHeaders

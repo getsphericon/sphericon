@@ -4314,6 +4314,45 @@ func (s AutomationStepInputSum) Validate() error {
 	}
 }
 
+func (s AutomationStepKind) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "telegram":
+		return nil
+	case "sms":
+		return nil
+	case "wait":
+		return nil
+	case "wait_until":
+		return nil
+	case "apply_tag":
+		return nil
+	case "remove_tag":
+		return nil
+	case "http":
+		return nil
+	case "end":
+		return nil
+	case "branch":
+		return nil
+	case "split":
+		return nil
+	case "wait_for_event":
+		return nil
+	case "enroll":
+		return nil
+	case "set_field":
+		return nil
+	case "notify":
+		return nil
+	case "record_opt_out":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s AutomationStepSum) Validate() error {
 	switch s.Type {
 	case EmailStepAutomationStepSum:
@@ -8678,6 +8717,19 @@ func (s ConditionCombinator) Validate() error {
 	case "and":
 		return nil
 	case "or":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ConditionTruth) Validate() error {
+	switch s {
+	case "true":
+		return nil
+	case "false":
+		return nil
+	case "unknown":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -18369,6 +18421,125 @@ func (s *EnrollmentTimelineStep) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WentOn.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "wentOn",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.BranchOutcomes.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "branchOutcomes",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Outcome.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "outcome",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.MessageState.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "messageState",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SkipReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "skipReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.HttpFailure.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "httpFailure",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.DeferralCause.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -18405,6 +18576,24 @@ func (s *EnrollmentTimelineStep) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.EntryVerdict.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "entryVerdict",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		var failures []validate.FieldError
 		for i, elem := range s.RecipientIds {
 			if err := func() error {
@@ -18429,6 +18618,28 @@ func (s *EnrollmentTimelineStep) Validate() error {
 			Error: err,
 		})
 	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EnrollmentTimelineStepBranchOutcomes) Validate() error {
+	var failures []validate.FieldError
+	for key, elem := range s {
+		if err := func() error {
+			if err := elem.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			failures = append(failures, validate.FieldError{
+				Name:  key,
+				Error: err,
+			})
+		}
+	}
+
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -18478,6 +18689,17 @@ func (s EntryPolicy) Validate() error {
 	case "once":
 		return nil
 	case "again":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s EntryVerdict) Validate() error {
+	switch s {
+	case "enrolled":
+		return nil
+	case "skipped":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -24927,6 +25149,60 @@ func (s *PathPreviewSend) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.SkippedReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "skippedReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.HoldReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.DeferralCause.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "deferralCause",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -24939,6 +25215,53 @@ func (s *PathPreviewStep) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WentOn.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "wentOn",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.BranchOutcomes.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "branchOutcomes",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if value, ok := s.Send.Get(); ok {
 			if err := func() error {
@@ -24972,6 +25295,24 @@ func (s *PathPreviewStep) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "targetAutomationId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.EntryVerdict.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "entryVerdict",
 			Error: err,
 		})
 	}
@@ -25018,6 +25359,28 @@ func (s *PathPreviewStep) Validate() error {
 			Error: err,
 		})
 	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s PathPreviewStepBranchOutcomes) Validate() error {
+	var failures []validate.FieldError
+	for key, elem := range s {
+		if err := func() error {
+			if err := elem.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			failures = append(failures, validate.FieldError{
+				Name:  key,
+				Error: err,
+			})
+		}
+	}
+
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -26050,8 +26413,43 @@ func (s *ProviderCatalogEntry) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if value, ok := s.Maturity.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "maturity",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Categories == nil {
 			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Categories {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
@@ -26186,6 +26584,25 @@ func (s *ProviderCatalogListHeaders) Validate() error {
 	return nil
 }
 
+func (s ProviderCategory) Validate() error {
+	switch s {
+	case "messaging":
+		return nil
+	case "sms":
+		return nil
+	case "email":
+		return nil
+	case "chat":
+		return nil
+	case "commerce":
+		return nil
+	case "eventSources":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s ProviderLimitSource) Validate() error {
 	switch s {
 	case "manual":
@@ -26300,6 +26717,21 @@ func (s ProviderLimitWarning) Validate() error {
 	case "providerProbation":
 		return nil
 	case "providerSandbox":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ProviderMaturity) Validate() error {
+	switch s {
+	case "stable":
+		return nil
+	case "beta":
+		return nil
+	case "experimental":
+		return nil
+	case "deprecated":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -33400,6 +33832,23 @@ func (s StepMessageLeafKind) Validate() error {
 	}
 }
 
+func (s StepMessageState) Validate() error {
+	switch s {
+	case "pending":
+		return nil
+	case "sent":
+		return nil
+	case "skipped":
+		return nil
+	case "failed":
+		return nil
+	case "unconfirmed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s StepName) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
@@ -33418,6 +33867,19 @@ func (s StepName) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
+}
+
+func (s StepOutcome) Validate() error {
+	switch s {
+	case "done":
+		return nil
+	case "skipped":
+		return nil
+	case "path":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *StepPropertySource) Validate() error {
@@ -39530,6 +39992,19 @@ func (s *WaitUntilTimeOfDayInput) Validate() error {
 func (s WaitUntilTimeOfDayInputForm) Validate() error {
 	switch s {
 	case "time_of_day":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WaitUntilWentOn) Validate() error {
+	switch s {
+	case "past":
+		return nil
+	case "no_date":
+		return nil
+	case "beyond_bound":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

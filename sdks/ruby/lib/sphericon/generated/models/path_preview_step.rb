@@ -42,7 +42,7 @@ module Sphericon
           @backing_store.set("dueAt", value)
         end
 
-        # Why a Set field or Notify step would be skipped.
+        # Why an Enroll, Set field or Notify step would be skipped.
         def effect_reason
           @backing_store.get("effectReason")
         end
@@ -51,7 +51,7 @@ module Sphericon
           @backing_store.set("effectReason", value)
         end
 
-        # The entryVerdict property
+        # What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry(the step's skip reason says why).
         def entry_verdict
           @backing_store.get("entryVerdict")
         end
@@ -87,7 +87,7 @@ module Sphericon
           @backing_store.set("httpHost", value)
         end
 
-        # The kind property
+        # A Step's kind: its `type` in the automation.
         def kind
           @backing_store.get("kind")
         end
@@ -159,7 +159,7 @@ module Sphericon
           @backing_store.set("targetAutomationId", value)
         end
 
-        # The wentOn property
+        # Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in thefield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`).
         def went_on
           @backing_store.get("wentOn")
         end
@@ -191,11 +191,11 @@ module Sphericon
             "branchOutcomes" => ->(n) { @backing_store.set("branchOutcomes", n.get_object_value(->(pn) { Sphericon::Generated::Models::PathPreviewStepBranchOutcomes.create_from_discriminator_value(pn) })) },
             "dueAt" => ->(n) { @backing_store.set("dueAt", n.get_date_time_value) },
             "effectReason" => ->(n) { @backing_store.set("effectReason", n.get_enum_value(Sphericon::Generated::Models::StepSkipReason)) },
-            "entryVerdict" => ->(n) { @backing_store.set("entryVerdict", n.get_string_value) },
+            "entryVerdict" => ->(n) { @backing_store.set("entryVerdict", n.get_enum_value(Sphericon::Generated::Models::EntryVerdict)) },
             "field" => ->(n) { @backing_store.set("field", n.get_string_value) },
             "fieldValue" => ->(n) { @backing_store.set("fieldValue", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
             "httpHost" => ->(n) { @backing_store.set("httpHost", n.get_string_value) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_string_value) },
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AutomationStepKind)) },
             "notification" => ->(n) { @backing_store.set("notification", n.get_string_value) },
             "pathId" => ->(n) { @backing_store.set("pathId", n.get_guid_value) },
             "reachedAt" => ->(n) { @backing_store.set("reachedAt", n.get_date_time_value) },
@@ -203,7 +203,7 @@ module Sphericon
             "send" => ->(n) { @backing_store.set("send", n.get_object_value(->(pn) { Sphericon::Generated::Models::PathPreviewSend.create_from_discriminator_value(pn) })) },
             "stepId" => ->(n) { @backing_store.set("stepId", n.get_guid_value) },
             "targetAutomationId" => ->(n) { @backing_store.set("targetAutomationId", n.get_string_value) },
-            "wentOn" => ->(n) { @backing_store.set("wentOn", n.get_string_value) }
+            "wentOn" => ->(n) { @backing_store.set("wentOn", n.get_enum_value(Sphericon::Generated::Models::WaitUntilWentOn)) }
           }
         end
 
@@ -216,11 +216,11 @@ module Sphericon
           writer.write_object_value("branchOutcomes", @backing_store.get("branchOutcomes"))
           writer.write_date_time_value("dueAt", @backing_store.get("dueAt"))
           writer.write_enum_value("effectReason", @backing_store.get("effectReason"))
-          writer.write_string_value("entryVerdict", @backing_store.get("entryVerdict"))
+          writer.write_enum_value("entryVerdict", @backing_store.get("entryVerdict"))
           writer.write_string_value("field", @backing_store.get("field"))
           writer.write_object_value("fieldValue", @backing_store.get("fieldValue"))
           writer.write_string_value("httpHost", @backing_store.get("httpHost"))
-          writer.write_string_value("kind", @backing_store.get("kind"))
+          writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_string_value("notification", @backing_store.get("notification"))
           writer.write_guid_value("pathId", @backing_store.get("pathId"))
           writer.write_date_time_value("reachedAt", @backing_store.get("reachedAt"))
@@ -228,7 +228,7 @@ module Sphericon
           writer.write_object_value("send", @backing_store.get("send"))
           writer.write_guid_value("stepId", @backing_store.get("stepId"))
           writer.write_string_value("targetAutomationId", @backing_store.get("targetAutomationId"))
-          writer.write_string_value("wentOn", @backing_store.get("wentOn"))
+          writer.write_enum_value("wentOn", @backing_store.get("wentOn"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end
