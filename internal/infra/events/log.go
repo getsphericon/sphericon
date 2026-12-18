@@ -111,6 +111,24 @@ func sourceOf(e *ent.Event, kind string) (sendingsource.Source, error) {
 	return sendingsource.Of(sendingsource.Kind(kind), e.AutomationID, nil)
 }
 
+// ResubscribedSource is the Sending source an email.resubscribed or telegram.resubscribed Event
+// came back to: its `source` property. False for any other Event and for one that names none.
+func ResubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
+	if e.Action != systemevent.EmailResubscribed && e.Action != systemevent.TelegramResubscribed {
+		return sendingsource.Source{}, false
+	}
+	kind, ok := textOf(e, "source")
+	if !ok {
+		return sendingsource.Source{}, false
+	}
+	src, err := sourceOf(e, kind)
+	return src, err == nil
+}
+
+// IntegrationOf is the Integration an Event names (its `integrationId` property): the bot a
+// Telegram consent Event came through, when it says; 0 when it names none.
+func IntegrationOf(e *ent.Event) int64 { return integerOf(e, "integrationId") }
+
 // TopicOf is the Topic an email.unsubscribed or email.resubscribed Event names: its `topicId`
 // property. False for any other Event and for one that names none.
 func TopicOf(e *ent.Event) (int64, bool) {
