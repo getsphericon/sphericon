@@ -177,16 +177,22 @@ func (s *sender) check(ctx context.Context, req *v1.CheckConnectionRequest) (*v1
 	}
 	req.ProviderId, req.SettingsVersion, req.Credentials = shared.ID, 1, s.credentials()
 	out, err := s.checker.CheckConnection(ctx, req)
-	if err != nil || out.GetAccess() != v1.CheckState_CHECK_STATE_AVAILABLE || out.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		return nil, errors.New("provider check unavailable")
+	if err != nil {
+		return nil, fmt.Errorf("provider check: %w", err)
+	}
+	if out.GetAccess() != v1.CheckState_CHECK_STATE_AVAILABLE || out.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		return nil, fmt.Errorf("provider check unavailable: access %s, issue %s", out.GetAccess(), out.GetIssue())
 	}
 	return out, nil
 }
 
 func (s *sender) SendQuota(ctx context.Context) (messaging.Quota, error) {
 	out, err := s.check(ctx, &v1.CheckConnectionRequest{})
-	if err != nil || out.GetSendQuota() == nil {
-		return messaging.Quota{}, errors.New("ses: get send quota failed")
+	if err != nil {
+		return messaging.Quota{}, fmt.Errorf("ses: get send quota: %w", err)
+	}
+	if out.GetSendQuota() == nil {
+		return messaging.Quota{}, errors.New("ses: get send quota: the check carried no quota")
 	}
 	report := out.GetSendQuota()
 	return messaging.Quota{
@@ -209,8 +215,11 @@ func (s *sender) ConfigurationSetMissing(ctx context.Context) (bool, error) {
 	out, err := s.check(ctx, &v1.CheckConnectionRequest{
 		EmailInspection: &v1.CheckConnectionRequest_ConfigurationSet{ConfigurationSet: s.cfg.ConfigurationSet},
 	})
-	if err != nil || out.ConfigurationSetExists == nil {
-		return false, errors.New("ses: get configuration set failed")
+	if err != nil {
+		return false, fmt.Errorf("ses: get configuration set: %w", err)
+	}
+	if out.ConfigurationSetExists == nil {
+		return false, errors.New("ses: get configuration set: the check carried no answer")
 	}
 	return !out.GetConfigurationSetExists(), nil
 }
@@ -221,9 +230,12 @@ func (s *sender) MailFrom(ctx context.Context, domain string) (messaging.MailFro
 	out, err := s.check(ctx, &v1.CheckConnectionRequest{
 		EmailInspection: &v1.CheckConnectionRequest_EmailDomain{EmailDomain: domain},
 	})
+	if err != nil {
+		return messaging.MailFrom{}, fmt.Errorf("ses: get email identity: %w", err)
+	}
 	report := out.GetMailFrom()
-	if err != nil || report == nil {
-		return messaging.MailFrom{}, errors.New("ses: get email identity failed")
+	if report == nil {
+		return messaging.MailFrom{}, errors.New("ses: get email identity: the check carried no MAIL FROM")
 	}
 	if report.GetDomain() == "" {
 		return messaging.MailFrom{Region: report.GetRegion()}, nil

@@ -509,7 +509,8 @@ func TestSendQuota(t *testing.T) {
 	t.Run("a denied lookup is an error", func(t *testing.T) {
 		api := newSESAPIWithErrorType(t, http.StatusForbidden, "AccessDeniedException", `{"message":"not authorized to perform ses:GetAccount"}`)
 		_, err := quotaReader(t, api.srv.URL).SendQuota(ctx)
-		assert.ErrorContains(t, err, "ses: get send quota")
+		require.ErrorContains(t, err, "ses: get send quota")
+		assert.ErrorContains(t, err, "CHECK_ISSUE_PERMISSION_DENIED", "the log says why the lookup failed")
 	})
 }
 
@@ -608,7 +609,8 @@ func TestConfigurationSetMissing(t *testing.T) {
 	t.Run("a denied check is no answer", func(t *testing.T) {
 		api := newSESAPIWithErrorType(t, http.StatusForbidden, "AccessDeniedException", `{"message":"not authorized to perform ses:GetConfigurationSet"}`)
 		_, err := setChecker(t, api.srv.URL, "marketing").ConfigurationSetMissing(t.Context())
-		assert.ErrorContains(t, err, "ses: get configuration set")
+		require.ErrorContains(t, err, "ses: get configuration set")
+		assert.ErrorContains(t, err, "CHECK_ISSUE_PERMISSION_DENIED", "the log says why the check failed")
 	})
 
 	t.Run("an Integration without a set asks nothing", func(t *testing.T) {
@@ -672,7 +674,8 @@ func TestMailFrom(t *testing.T) {
 
 		_, err := mailFromReader(t, api.srv.URL).MailFrom(t.Context(), "mail.acme.com")
 
-		assert.ErrorContains(t, err, "ses: get email identity")
+		require.ErrorContains(t, err, "ses: get email identity")
+		assert.ErrorContains(t, err, "CHECK_ISSUE_PERMISSION_DENIED", "the log says why the read failed")
 	})
 
 	t.Run("an identity SES does not have is no answer", func(t *testing.T) {
