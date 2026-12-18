@@ -72,7 +72,7 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 		t := in[i]
 		at := fmt.Sprintf("%s[%d]", fieldname.TriggerEvents, i)
 		selection := t.Selection()
-		if selection.Kind == "customer" {
+		if selection.Kind == eventmatcher.SelectionCustomer {
 			t.Action = strings.TrimSpace(t.Action)
 			if t.Action == "" {
 				continue
@@ -80,7 +80,7 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 		}
 		if !validRuleSelection(t.Selection()) {
 			field := at + ".selection.action"
-			if selection.Kind == "system" {
+			if selection.Kind == eventmatcher.SelectionSystem {
 				policy, _ := systemevent.ForAction(t.Action)
 				if slices.ContainsFunc(policy.ApplicableChannels(), func(c string) bool {
 					return policy.Allows(systemevent.UseRule, []string{c})
@@ -119,12 +119,12 @@ func validRuleSelection(s eventmatcher.Selection) bool {
 		return false
 	}
 	switch s.Kind {
-	case "system":
+	case eventmatcher.SelectionSystem:
 		policy, known := systemevent.ForAction(s.Action)
 		return known && policy.Allows(systemevent.UseRule, s.Channels)
-	case "instanceActivity":
+	case eventmatcher.SelectionInstanceActivity:
 		return len(s.Channels) == 0 && systemevent.IsInstanceActivity(s.Action)
-	case "customer":
+	case eventmatcher.SelectionCustomer:
 		return len(s.Channels) == 0 && !events.ReservedAction(s.Action)
 	default:
 		return false

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -555,9 +556,9 @@ func eventFieldError(path, message string) *validation.FieldsError {
 }
 
 type eventCountSelection struct {
-	Kind     string   `json:"kind"`
-	Action   string   `json:"action"`
-	Channels []string `json:"channels"`
+	Kind     eventmatcher.SelectionKind `json:"kind"`
+	Action   string                     `json:"action"`
+	Channels []string                   `json:"channels"`
 }
 
 func (s eventCountSelection) validate() error {
@@ -565,15 +566,15 @@ func (s eventCountSelection) validate() error {
 		return errors.New("event action is required")
 	}
 	switch s.Kind {
-	case "customer":
+	case eventmatcher.SelectionCustomer:
 		if s.Channels != nil || events.ReservedAction(s.Action) {
 			return errors.New("a customer action must use a customer namespace and has no Channels")
 		}
-	case "instanceActivity":
+	case eventmatcher.SelectionInstanceActivity:
 		if s.Channels != nil || !systemevent.IsInstanceActivity(s.Action) {
 			return errors.New("an Instance activity count requires a declared action and no Channels")
 		}
-	case "system":
+	case eventmatcher.SelectionSystem:
 		capability, known := systemevent.ForAction(s.Action)
 		if !known || !capability.Allows(systemevent.UseCount, s.Channels) {
 			return fmt.Errorf("action %q does not permit Count on the selected Channels", s.Action)
@@ -617,7 +618,7 @@ func decodeEvent(l entry) (node, error) {
 			return nil, boundError{err}
 		}
 	}
-	leaf := eventCountLeaf{action: action, channels: l.Selection.Channels, instanceActivity: l.Selection.Kind == "instanceActivity", count: count, times: times, withinDays: l.WithinDays}
+	leaf := eventCountLeaf{action: action, channels: l.Selection.Channels, instanceActivity: l.Selection.Kind == eventmatcher.SelectionInstanceActivity, count: count, times: times, withinDays: l.WithinDays}
 	if l.Filter != nil {
 		path, err := CompileSelectedEventFilter(action, l.Selection.Channels, *l.Filter)
 		if err != nil {

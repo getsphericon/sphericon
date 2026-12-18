@@ -96,15 +96,15 @@ type MessageDelivery struct {
 	// InComplaintRate says whether the Complaint rate counts the Event: its source reported both
 	// complaints and deliveries when the notice arrived (ADR 0232). Only a delivery or a
 	// complaint is ever counted.
-	InComplaintRate bool      `json:"inComplaintRate,omitempty"`
-	ObservedAt      time.Time `json:"observedAt,omitzero"`
-	Action          string    `json:"action"`
-	WorkspaceID     int64     `json:"workspaceId"`
-	ContactID       int64     `json:"contactId,omitempty"`
-	Email           string    `json:"email"`
-	StatusCode      string    `json:"statusCode,omitempty"` // RFC 3463 (bounces only)
-	BounceKind      string    `json:"bounceKind,omitempty"` // hard|soft|sender (bounces only)
-	Provider        string    `json:"provider,omitempty"`   // ses, ...
+	InComplaintRate bool                   `json:"inComplaintRate,omitempty"`
+	ObservedAt      time.Time              `json:"observedAt,omitzero"`
+	Action          string                 `json:"action"`
+	WorkspaceID     int64                  `json:"workspaceId"`
+	ContactID       int64                  `json:"contactId,omitempty"`
+	Email           string                 `json:"email"`
+	StatusCode      string                 `json:"statusCode,omitempty"` // RFC 3463 (bounces only)
+	BounceKind      systemevent.BounceKind `json:"bounceKind,omitempty"` // bounces only
+	Provider        string                 `json:"provider,omitempty"`   // ses, ...
 	// SendingDomain is the domain the failed message was sent from (ADR 0011), so the
 	// complaint/bounce rate can be grained per Sending domain.
 	SendingDomain string `json:"sendingDomain,omitempty"`
@@ -235,7 +235,7 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 	}
 	*e = MessageDelivery{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		StatusCode: "5.1.1", BounceKind: "hard", Provider: "ses", SendingDomain: "mail.example.com",
+		StatusCode: "5.1.1", BounceKind: systemevent.BounceKindHard, Provider: "ses", SendingDomain: "mail.example.com",
 		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: sampleMessageID,
 		Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
 		AutomationID: sampleAutomation,

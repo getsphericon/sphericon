@@ -63,25 +63,25 @@ func TestTheKindOfABounceIsDecidedByItsStatusCode(t *testing.T) {
 		suppressed bool
 		inBounce   int64 // hard bounces the Bounce rate counts
 	}{
-		"5.7.26 hard": {"5.7.26", true, systemevent.BounceKindSender, false, 0},
-		"5.7.1 hard":  {"5.7.1", true, systemevent.BounceKindSender, false, 0},
-		"5.6.0 hard":  {"5.6.0", true, systemevent.BounceKindSender, false, 0},
-		"5.3.4 hard":  {"5.3.4", true, systemevent.BounceKindSender, false, 0},
-		"5.2.3 hard":  {"5.2.3", true, systemevent.BounceKindSender, false, 0},
-		"5.1.8 hard":  {"5.1.8", true, systemevent.BounceKindSender, false, 0},
-		"4.7.0 soft":  {"4.7.0", false, systemevent.BounceKindSender, false, 0},
-		"4.6.0 soft":  {"4.6.0", false, systemevent.BounceKindSender, false, 0},
-		"4.3.4 soft":  {"4.3.4", false, systemevent.BounceKindSender, false, 0},
-		"4.2.3 soft":  {"4.2.3", false, systemevent.BounceKindSender, false, 0},
-		"4.1.7 soft":  {"4.1.7", false, systemevent.BounceKindSender, false, 0},
-		"5.1.1 hard":  {"5.1.1", true, systemevent.BounceKindHard, true, 1},
-		"5.2.1 hard":  {"5.2.1", true, systemevent.BounceKindHard, true, 1},
-		"5.4.1 hard":  {"5.4.1", true, systemevent.BounceKindHard, true, 1},
-		"5.5.0 hard":  {"5.5.0", true, systemevent.BounceKindHard, true, 1},
-		"none hard":   {"", true, systemevent.BounceKindHard, true, 1},
-		"4.2.2 soft":  {"4.2.2", false, systemevent.BounceKindSoft, false, 0},
-		"4.4.0 soft":  {"4.4.0", false, systemevent.BounceKindSoft, false, 0},
-		"none soft":   {"", false, systemevent.BounceKindSoft, false, 0},
+		"5.7.26 hard": {"5.7.26", true, "sender", false, 0},
+		"5.7.1 hard":  {"5.7.1", true, "sender", false, 0},
+		"5.6.0 hard":  {"5.6.0", true, "sender", false, 0},
+		"5.3.4 hard":  {"5.3.4", true, "sender", false, 0},
+		"5.2.3 hard":  {"5.2.3", true, "sender", false, 0},
+		"5.1.8 hard":  {"5.1.8", true, "sender", false, 0},
+		"4.7.0 soft":  {"4.7.0", false, "sender", false, 0},
+		"4.6.0 soft":  {"4.6.0", false, "sender", false, 0},
+		"4.3.4 soft":  {"4.3.4", false, "sender", false, 0},
+		"4.2.3 soft":  {"4.2.3", false, "sender", false, 0},
+		"4.1.7 soft":  {"4.1.7", false, "sender", false, 0},
+		"5.1.1 hard":  {"5.1.1", true, "hard", true, 1},
+		"5.2.1 hard":  {"5.2.1", true, "hard", true, 1},
+		"5.4.1 hard":  {"5.4.1", true, "hard", true, 1},
+		"5.5.0 hard":  {"5.5.0", true, "hard", true, 1},
+		"none hard":   {"", true, "hard", true, 1},
+		"4.2.2 soft":  {"4.2.2", false, "soft", false, 0},
+		"4.4.0 soft":  {"4.4.0", false, "soft", false, 0},
+		"none soft":   {"", false, "soft", false, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env, clock := setupComplaintRate(t, 1)
@@ -108,7 +108,7 @@ func TestACodeFoundOnlyInTheDiagnosticDecidesTheKindToo(t *testing.T) {
 	senderKinds := bounceKindsOf(t, env, "gmail@example.com")
 	gmailSuppressed := isListedSuppressed(t, env, "gmail@example.com")
 	goneSuppressed := isListedSuppressed(t, env, "gone@example.com")
-	assert.Equal(t, []string{systemevent.BounceKindSender}, senderKinds)
+	assert.Equal(t, []string{"sender"}, senderKinds)
 	assert.False(t, gmailSuppressed)
 	assert.True(t, goneSuppressed)
 }
@@ -140,8 +140,8 @@ func TestAPermanentFivePointSevenThroughSESAndMailgunSuppressesNoOne(t *testing.
 	}
 	sesKinds := bounceKindsOf(t, env, "ses-sender@example.com")
 	mailgunKinds := bounceKindsOf(t, env, "mg-sender@example.com")
-	assert.Equal(t, []string{systemevent.BounceKindSender}, sesKinds)
-	assert.Equal(t, []string{systemevent.BounceKindSender}, mailgunKinds)
+	assert.Equal(t, []string{"sender"}, sesKinds)
+	assert.Equal(t, []string{"sender"}, mailgunKinds)
 }
 
 func TestPostmarkBlockedIsASenderRejection(t *testing.T) {
@@ -151,7 +151,7 @@ func TestPostmarkBlockedIsASenderRejection(t *testing.T) {
 
 	kinds := bounceKindsOf(t, env, "blocked@example.com")
 	isSuppressed := isListedSuppressed(t, env, "blocked@example.com")
-	assert.Equal(t, []string{systemevent.BounceKindSender}, kinds)
+	assert.Equal(t, []string{"sender"}, kinds)
 	assert.False(t, isSuppressed)
 }
 
@@ -170,7 +170,7 @@ func TestARepeatedSenderRejectionNeverSuppresses(t *testing.T) {
 			}
 			kinds := bounceKindsOf(t, env, address)
 			isSuppressed := isListedSuppressed(t, env, address)
-			assert.Equal(t, lo.Times(5, func(int) string { return systemevent.BounceKindSender }), kinds)
+			assert.Equal(t, lo.Times(5, func(int) string { return "sender" }), kinds)
 			assert.False(t, isSuppressed)
 		})
 	}
@@ -189,7 +189,7 @@ func TestAPermanentFivePointSevenThroughSESSNSSuppressesNoOne(t *testing.T) {
 	senderSuppressed := isListedSuppressed(t, env, "sns-sender@example.com")
 	deadSuppressed := isListedSuppressed(t, env, "sns-dead@example.com")
 	noneSuppressed := isListedSuppressed(t, env, "sns-none@example.com")
-	assert.Equal(t, []string{systemevent.BounceKindSender}, kinds)
+	assert.Equal(t, []string{"sender"}, kinds)
 	assert.False(t, senderSuppressed)
 	assert.True(t, deadSuppressed)
 	assert.True(t, noneSuppressed)
@@ -244,8 +244,8 @@ func TestATestSendsBounceMovesNoRate(t *testing.T) {
 		name, details, kind string
 		suppressed          bool
 	}{
-		{"a Sender rejection", "552 5.7.1 refused", systemevent.BounceKindSender, false},
-		{"a hard bounce", "550 5.1.1 no such user", systemevent.BounceKindHard, true},
+		{"a Sender rejection", "552 5.7.1 refused", "sender", false},
+		{"a hard bounce", "550 5.1.1 no such user", "hard", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env, clock := setupPreviewHooks(t)
@@ -272,7 +272,7 @@ func TestATestSendsBounceMovesNoRate(t *testing.T) {
 			actions := deliveryActions(got)
 			require.Equal(t, []string{systemevent.EmailBounced}, actions)
 			assert.Equal(t, "test", got[0].Surface)
-			assert.Equal(t, tc.kind, got[0].BounceKind)
+			assert.Equal(t, tc.kind, string(got[0].BounceKind))
 			isSuppressed := isListedSuppressed(t, env, "preview@example.com")
 			assert.Equal(t, tc.suppressed, isSuppressed)
 			siteAfter, apiAfter := siteCodebasicsRates(t, env), apiCodebasicsRates(t, env)

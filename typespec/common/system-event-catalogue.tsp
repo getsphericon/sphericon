@@ -270,11 +270,18 @@ model EmailEngagementEventProperties {
   via?: string;
 }
 
+/** The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the message rather than the address */
+enum BounceKind {
+  hard,
+  soft,
+  sender,
+}
+
 model EmailDeliveryEventProperties {
   ...MessageReferenceEventProperties;
   ...AutomationMessageEventProperties;
   enrollmentId?: int64;
-  bounceKind?: string;
+  bounceKind?: BounceKind;
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;

@@ -22447,6 +22447,11 @@
         },
         "additionalProperties": false
       },
+      "BounceKind": {
+        "type": "string",
+        "enum": ["hard", "soft", "sender"],
+        "description": "The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the message rather than the address"
+      },
       "BranchCondition": {
         "type": "object",
         "required": ["kind", "combinator", "entries"],
@@ -31678,7 +31683,7 @@
             "format": "int64"
           },
           "bounceKind": {
-            "type": "string"
+            "$ref": "#/components/schemas/BounceKind"
           },
           "statusCode": {
             "type": "string"
@@ -31766,7 +31771,7 @@
           "bounceKind": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/BounceKind"
               },
               {
                 "type": "null"
@@ -37105,7 +37110,7 @@
             "format": "int64"
           },
           "bounceKind": {
-            "type": "string"
+            "$ref": "#/components/schemas/BounceKind"
           },
           "statusCode": {
             "type": "string"

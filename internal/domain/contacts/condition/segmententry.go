@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
@@ -15,7 +16,7 @@ import (
 func checkSegmentEntryEvent(leaf entry, path string) error {
 	selection := leaf.Selection
 	capability, system := systemevent.ForAction(selection.Action)
-	if selection.Kind == "instanceActivity" || (system && !capability.Allows(systemevent.UseStart, selection.Channels)) {
+	if selection.Kind == eventmatcher.SelectionInstanceActivity || (system && !capability.Allows(systemevent.UseStart, selection.Channels)) {
 		return eventFieldError(path+"."+fieldname.Selection, fmt.Sprintf("action %q does not permit Start on the selected Channels", selection.Action))
 	}
 	if leaf.Filter == nil {
@@ -46,7 +47,7 @@ type InactivityWindow struct {
 // entries are the two Event Conditions the window is stored as: the prior one (at least once, ever)
 // and the recent one (at most zero times within Days).
 func (w InactivityWindow) entries() (prior, recent entry) {
-	selection := eventCountSelection{Kind: "customer", Action: w.Action}
+	selection := eventCountSelection{Kind: eventmatcher.SelectionCustomer, Action: w.Action}
 	times, zero, days := 1, 0, w.Days
 	prior = entry{Kind: conditiontree.KindEvent, Selection: selection, Operator: string(conditiontree.AtLeast), Times: &times}
 	recent = entry{Kind: conditiontree.KindEvent, Selection: selection, Operator: string(conditiontree.AtMost), Times: &zero, WithinDays: &days}
@@ -80,7 +81,7 @@ func inactivityWindow(g conditiontree.Group) (*InactivityWindow, error) {
 	}
 	for i := range got {
 		recent := got[i]
-		if recent.WithinDays == nil || recent.Selection.Kind != "customer" {
+		if recent.WithinDays == nil || recent.Selection.Kind != eventmatcher.SelectionCustomer {
 			continue
 		}
 		window := InactivityWindow{Action: recent.Selection.Action, Days: *recent.WithinDays}

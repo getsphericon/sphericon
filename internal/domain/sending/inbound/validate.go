@@ -11,6 +11,7 @@ import (
 
 	"github.com/samber/lo"
 
+	kernelchannels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -23,7 +24,7 @@ const (
 
 // EmailChannel is the Channel of a Delivery notice that names none: notices were email's alone
 // before the other Channels.
-const EmailChannel = Channel("email")
+const EmailChannel = Channel(kernelchannels.Email)
 
 // noticeKinds are the kinds of a Delivery notice.
 var noticeKinds = []Kind{Bounce, Complaint, Delivery, Delay, Drop, Undelivered}

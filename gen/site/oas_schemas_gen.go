@@ -10673,6 +10673,57 @@ func (s *BooleanPropertyTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the
+// message rather than the address.
+// Ref: #/components/schemas/BounceKind
+type BounceKind string
+
+const (
+	BounceKindHard   BounceKind = "hard"
+	BounceKindSoft   BounceKind = "soft"
+	BounceKindSender BounceKind = "sender"
+)
+
+// AllValues returns all BounceKind values.
+func (BounceKind) AllValues() []BounceKind {
+	return []BounceKind{
+		BounceKindHard,
+		BounceKindSoft,
+		BounceKindSender,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BounceKind) MarshalText() ([]byte, error) {
+	switch s {
+	case BounceKindHard:
+		return []byte(s), nil
+	case BounceKindSoft:
+		return []byte(s), nil
+	case BounceKindSender:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BounceKind) UnmarshalText(data []byte) error {
+	switch BounceKind(data) {
+	case BounceKindHard:
+		*s = BounceKindHard
+		return nil
+	case BounceKindSoft:
+		*s = BounceKindSoft
+		return nil
+	case BounceKindSender:
+		*s = BounceKindSender
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
 // reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
 // match.
@@ -26133,21 +26184,21 @@ func (s *EmailDelayedHistoryEventChannel) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/EmailDeliveryEventProperties
 type EmailDeliveryEventProperties struct {
-	BroadcastId       OptInt64  `json:"broadcastId"`
-	AutomationId      OptInt64  `json:"automationId"`
-	OutboundMessageId OptInt64  `json:"outboundMessageId"`
-	AutomationVersion OptInt32  `json:"automationVersion"`
-	AutomationStepId  OptString `json:"automationStepId"`
-	EnrollmentId      OptInt64  `json:"enrollmentId"`
-	BounceKind        OptString `json:"bounceKind"`
-	StatusCode        OptString `json:"statusCode"`
-	Provider          OptString `json:"provider"`
-	SendingDomain     OptString `json:"sendingDomain"`
-	Reason            OptString `json:"reason"`
-	ProviderMessageId OptString `json:"providerMessageId"`
-	Surface           OptString `json:"surface"`
-	SendingSource     OptString `json:"sendingSource"`
-	Captured          OptBool   `json:"captured"`
+	BroadcastId       OptInt64      `json:"broadcastId"`
+	AutomationId      OptInt64      `json:"automationId"`
+	OutboundMessageId OptInt64      `json:"outboundMessageId"`
+	AutomationVersion OptInt32      `json:"automationVersion"`
+	AutomationStepId  OptString     `json:"automationStepId"`
+	EnrollmentId      OptInt64      `json:"enrollmentId"`
+	BounceKind        OptBounceKind `json:"bounceKind"`
+	StatusCode        OptString     `json:"statusCode"`
+	Provider          OptString     `json:"provider"`
+	SendingDomain     OptString     `json:"sendingDomain"`
+	Reason            OptString     `json:"reason"`
+	ProviderMessageId OptString     `json:"providerMessageId"`
+	Surface           OptString     `json:"surface"`
+	SendingSource     OptString     `json:"sendingSource"`
+	Captured          OptBool       `json:"captured"`
 }
 
 // GetBroadcastId returns the value of BroadcastId.
@@ -26181,7 +26232,7 @@ func (s *EmailDeliveryEventProperties) GetEnrollmentId() OptInt64 {
 }
 
 // GetBounceKind returns the value of BounceKind.
-func (s *EmailDeliveryEventProperties) GetBounceKind() OptString {
+func (s *EmailDeliveryEventProperties) GetBounceKind() OptBounceKind {
 	return s.BounceKind
 }
 
@@ -26256,7 +26307,7 @@ func (s *EmailDeliveryEventProperties) SetEnrollmentId(val OptInt64) {
 }
 
 // SetBounceKind sets the value of BounceKind.
-func (s *EmailDeliveryEventProperties) SetBounceKind(val OptString) {
+func (s *EmailDeliveryEventProperties) SetBounceKind(val OptBounceKind) {
 	s.BounceKind = val
 }
 
@@ -35669,7 +35720,7 @@ type MessageDeliveryEventProperties struct {
 	AutomationVersion OptInt32               `json:"automationVersion"`
 	AutomationStepId  OptString              `json:"automationStepId"`
 	EnrollmentId      OptInt64               `json:"enrollmentId"`
-	BounceKind        OptString              `json:"bounceKind"`
+	BounceKind        OptBounceKind          `json:"bounceKind"`
 	StatusCode        OptString              `json:"statusCode"`
 	Provider          OptString              `json:"provider"`
 	SendingDomain     OptString              `json:"sendingDomain"`
@@ -35715,7 +35766,7 @@ func (s *MessageDeliveryEventProperties) GetEnrollmentId() OptInt64 {
 }
 
 // GetBounceKind returns the value of BounceKind.
-func (s *MessageDeliveryEventProperties) GetBounceKind() OptString {
+func (s *MessageDeliveryEventProperties) GetBounceKind() OptBounceKind {
 	return s.BounceKind
 }
 
@@ -35810,7 +35861,7 @@ func (s *MessageDeliveryEventProperties) SetEnrollmentId(val OptInt64) {
 }
 
 // SetBounceKind sets the value of BounceKind.
-func (s *MessageDeliveryEventProperties) SetBounceKind(val OptString) {
+func (s *MessageDeliveryEventProperties) SetBounceKind(val OptBounceKind) {
 	s.BounceKind = val
 }
 
@@ -44857,6 +44908,71 @@ func NewOptBoolFromPtr(v *bool) OptBool {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptBool) Ptr() *bool {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptBounceKind returns new OptBounceKind with value set to v.
+func NewOptBounceKind(v BounceKind) OptBounceKind {
+	return OptBounceKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBounceKind is optional BounceKind.
+type OptBounceKind struct {
+	Value BounceKind
+	Set   bool
+}
+
+// IsSet returns true if OptBounceKind was set.
+func (o OptBounceKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBounceKind) Reset() {
+	var v BounceKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBounceKind) SetTo(v BounceKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBounceKind) Get() (v BounceKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBounceKind) Or(d BounceKind) BounceKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptBounceKindFromPtr returns new OptBounceKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptBounceKindFromPtr(v *BounceKind) OptBounceKind {
+	if v == nil {
+		return OptBounceKind{}
+	}
+	return NewOptBounceKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptBounceKind) Ptr() *BounceKind {
 	v, ok := o.Get()
 	if !ok {
 		return nil

@@ -5,6 +5,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
 // WebhookEventType converts a wire selection to its stored form. An invalid
@@ -15,16 +16,16 @@ func WebhookEventType(input externalapi.WebhookEventSelectionInput) string {
 		for _, channel := range system.Channels {
 			channels = append(channels, string(channel))
 		}
-		return (webhookendpoints.Selection{Kind: "system", Action: string(system.Action), Channels: channels}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: channels}).EventType()
 	}
 	if customer, ok := input.OneOf.GetCustomerWebhookSelectionInput(); ok {
-		return (webhookendpoints.Selection{Kind: "customer", Action: customer.Action}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionCustomer, Action: customer.Action}).EventType()
 	}
 	if operational, ok := input.OneOf.GetOperationalWebhookSelectionInput(); ok {
-		return (webhookendpoints.Selection{Kind: "operational", Action: string(operational.Action)}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionOperational, Action: string(operational.Action)}).EventType()
 	}
 	if activity, ok := input.OneOf.GetInstanceActivityWebhookSelectionInput(); ok {
-		return (webhookendpoints.Selection{Kind: "instanceActivity", Action: string(activity.Action)}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionInstanceActivity, Action: string(activity.Action)}).EventType()
 	}
 	return ""
 }
@@ -49,7 +50,7 @@ func webhookSelections(names []string) []externalapi.WebhookEventSelection {
 	for i, name := range names {
 		s := webhookendpoints.SelectionOf(name)
 		switch s.Kind {
-		case "system":
+		case eventmatcher.SelectionSystem:
 			var channels []externalapi.ChannelStateChannel
 			for _, channel := range s.Channels {
 				channels = append(channels, externalapi.ChannelStateChannel(channel))
@@ -57,11 +58,11 @@ func webhookSelections(names []string) []externalapi.WebhookEventSelection {
 			selections[i].OneOf = externalapi.NewSystemEventSelectionWebhookEventSelectionSum(externalapi.SystemEventSelection{
 				Kind: externalapi.SystemEventSelectionKindSystem, Action: externalapi.SystemEventAction(s.Action), Channels: channels,
 			})
-		case "operational":
+		case eventmatcher.SelectionOperational:
 			selections[i].OneOf = externalapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(externalapi.OperationalWebhookSelection{
 				Kind: externalapi.OperationalWebhookSelectionKindOperational, Action: externalapi.WebhookOperationalAction(s.Action),
 			})
-		case "instanceActivity":
+		case eventmatcher.SelectionInstanceActivity:
 			selections[i].OneOf = externalapi.NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(externalapi.InstanceActivityWebhookSelection{
 				Kind: externalapi.InstanceActivityWebhookSelectionKindInstanceActivity, Action: externalapi.InstanceActivityAction(s.Action),
 			})

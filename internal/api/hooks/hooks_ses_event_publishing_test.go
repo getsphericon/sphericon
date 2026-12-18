@@ -162,7 +162,7 @@ func noticesOf(t *testing.T, env *testhelper.TestEnv) []notice {
 	t.Helper()
 	recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
 	return lo.Map(recorded, func(e *sendingevents.MessageDelivery, _ int) notice {
-		return notice{e.Email, e.Action, e.BounceKind, e.StatusCode, e.Reason, e.SendingDomain, e.Provider}
+		return notice{e.Email, e.Action, string(e.BounceKind), e.StatusCode, e.Reason, e.SendingDomain, e.Provider}
 	})
 }
 
@@ -243,7 +243,7 @@ func TestSESEventPublishingHookReadsATransientBouncesSubTypeAsItsStatusCode(t *t
 	codes := lo.Map(recorded, func(n notice, _ int) string { return n.StatusCode })
 	kinds := lo.Map(recorded, func(n notice, _ int) string { return n.BounceKind })
 	assert.Equal(t, []string{"4.2.2", "4.3.4", "4.6.0", ""}, codes)
-	assert.Equal(t, []string{systemevent.BounceKindSoft, systemevent.BounceKindSender, systemevent.BounceKindSender, systemevent.BounceKindSoft}, kinds)
+	assert.Equal(t, []string{"soft", "sender", "sender", "soft"}, kinds)
 	addressSuppressed := suppressed(t, env, "full@example.com")
 	assert.False(t, addressSuppressed, "a transient bounce never suppresses")
 }

@@ -943,14 +943,14 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 		switch ev.Selection.OneOf.Type {
 		case externalapi.AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
 			selection := ev.Selection.OneOf.AutomationStartSystemSelectionInput
-			matcher.Kind, matcher.Action = "system", string(selection.Action)
+			matcher.Kind, matcher.Action = eventmatcher.SelectionSystem, string(selection.Action)
 			matcher.Channels = lo.Map(selection.Channels, func(channel externalapi.ChannelStateChannel, _ int) string {
 				return string(channel)
 			})
 		case externalapi.InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
-			matcher.Kind, matcher.Action = "instanceActivity", string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
+			matcher.Kind, matcher.Action = eventmatcher.SelectionInstanceActivity, string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
 		case externalapi.CustomerEventSelectionInputAutomationStartSelectionInputSum:
-			matcher.Kind, matcher.Action = "customer", ev.Selection.OneOf.CustomerEventSelectionInput.Action
+			matcher.Kind, matcher.Action = eventmatcher.SelectionCustomer, ev.Selection.OneOf.CustomerEventSelectionInput.Action
 		}
 		return automations.EventTrigger{Matcher: matcher}, nil
 	case externalapi.SegmentTriggerInputAutomationTriggerInputSum:
@@ -1368,4 +1368,6 @@ func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.
 	}
 }
 
-func connectionProviderIn(id externalapi.OptString) string { return id.Or("vonage") }
+func connectionProviderIn(id externalapi.OptString) string {
+	return id.Or(connections.VonageProviderID)
+}

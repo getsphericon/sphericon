@@ -789,7 +789,7 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 	}
 	capability, system := systemevent.ForAction(m.Action)
 	switch m.Kind {
-	case "", "system":
+	case "", eventmatcher.SelectionSystem:
 		if system {
 			if use == systemevent.UseStart && m.Action == systemevent.MessageUndelivered && len(m.Channels) == 0 {
 				return fieldname.Channels, "select SMS for a delivery Trigger"
@@ -804,10 +804,10 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 			}
 			return "", ""
 		}
-		if m.Kind == "system" {
+		if m.Kind == eventmatcher.SelectionSystem {
 			return fieldname.Action, "the System action is unknown"
 		}
-	case "instanceActivity":
+	case eventmatcher.SelectionInstanceActivity:
 		if !systemevent.IsInstanceActivity(m.Action) {
 			return fieldname.Action, "the Instance activity action is unknown"
 		}
@@ -815,7 +815,7 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 			return fieldname.Channels, "an Instance activity action takes no Channels"
 		}
 		return "", ""
-	case "customer":
+	case eventmatcher.SelectionCustomer:
 	default:
 		return fieldname.Kind, "choose a System or customer action"
 	}
