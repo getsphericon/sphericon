@@ -50,12 +50,12 @@ func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.Creat
 	return &resource, nil
 }
 
-func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteConnectionsGetParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.Connections.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteConnectionsGetParams) (*siteapi.ConnectionDetails, error) {
+	details, err := h.Connections.GetWithOAuthMetadata(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row)
+	resource := mapper.ConnectionDetailsToResource(details)
 	return &resource, nil
 }
 

@@ -465,6 +465,7 @@ type Converter interface {
 	TrackingCallToResource(source trackingattempt.Call) siteapi.SiteTrackingCall
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map Payload Payload | jsonObject
+	// goverter:map EventSourceInputID InputId | optEntityID
 	TrackingAttempt(source *ent.TrackingAttempt) siteapi.SiteTrackingAttempt
 	// goverter:useEmptyOnNil:slice
 	LiveEventsListPage(source pagination.Page[*ent.TrackingAttempt]) *siteapi.SiteLiveEventsListOK
@@ -824,6 +825,13 @@ type Converter interface {
 	// goverter:map ProviderID ProviderId
 	// goverter:map LastOrderConflictAt | optTimestamp
 	ConnectionToResource(source *ent.Connection) siteapi.ConnectionResource
+	// goverter:autoMap Connection
+	// goverter:map Connection.ProviderID ProviderId
+	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
+	// goverter:map OAuthMetadata OauthMetadata | optConnectionOAuthMetadata
+	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
+	// goverter:useEmptyOnNil:slice
+	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	ConnectionCheckReport(source connections.CheckReport) *siteapi.ConnectionCheck
 	// goverter:useEmptyOnNil:slice
@@ -1259,8 +1267,10 @@ type Converter interface {
 	// goverter:map . Type | dnsRecordType
 	DnsRecordToResource(source sendingdomains.Record) siteapi.DnsRecord
 
-	EventSourceToResource(source *ent.EventSource) siteapi.SiteEventSourceResource
-	EventSourcesToResources(source []*ent.EventSource) []siteapi.SiteEventSourceResource
+	// goverter:map PreviousKey | optEventSourcePreviousKey
+	EventSourceToResource(source eventsources.InputView) siteapi.SiteEventSourceResource
+	EventSourcesToResources(source []eventsources.InputView) []siteapi.SiteEventSourceResource
+	EventSourcePreviousKeyToResource(source eventsources.PreviousKey) siteapi.SiteEventSourcePreviousKey
 
 	// The View carries the row and the records the module builds for it.
 	// goverter:autoMap Domain
@@ -1663,6 +1673,9 @@ type Converter interface {
 	// An Event source with the key shown once.
 	// goverter:map Source Resource
 	EventSourceIssuedToResource(source eventsources.Issued) siteapi.SiteEventSourceKeyResponse
+	// goverter:map Source Resource
+	// goverter:map Key | optNonEmpty
+	EventSourceTrustToResource(source eventsources.Issued) siteapi.SiteEventSourceTrustResponse
 	// goverter:map Days RetentionDays | nilRetentionDays
 	AuditRetentionToResource(source auditlog.RetentionWindow) siteapi.SiteAuditRetention
 	// The Identities linked to a User beside the standing of their password.
@@ -3426,3 +3439,14 @@ func connectionAccountBalance(balance *connections.AccountBalance) siteapi.OptCo
 }
 
 func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }
+
+func optConnectionOAuthMetadata(c Converter, metadata *connections.OAuthMetadata) siteapi.OptConnectionOAuthMetadata {
+	if metadata == nil {
+		return siteapi.OptConnectionOAuthMetadata{}
+	}
+	return siteapi.NewOptConnectionOAuthMetadata(c.ConnectionOAuthMetadataToResource(metadata))
+}
+
+func optEventSourcePreviousKey(c Converter, key *eventsources.PreviousKey) siteapi.OptSiteEventSourcePreviousKey {
+	return convert.OptVia[siteapi.OptSiteEventSourcePreviousKey](key, c.EventSourcePreviousKeyToResource)
+}

@@ -9,6 +9,9 @@
 // answers 200 once every operation has a final outcome. A wholly invalid request answers 400.
 // A temporary failure interrupts processing and returns 5xx for a retry. The handler records
 // each processed operation in Live Events and omits the Authorization header.
+//
+// Append /test-auth to check access and adapter availability, or /test to parse a
+// sample. Neither endpoint passes messages to live intake or records live Key use.
 package sources
 
 import (
@@ -39,16 +42,26 @@ import (
 func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, normalizer providerexec.EventSourceNormalizer, now func() time.Time) http.Handler {
 	h := &handler{keys: keys, intake: intake, normalizer: normalizer, now: now}
 	mux := http.NewServeMux()
-	mux.HandleFunc(http.MethodPost+" "+paths.Sources+"{platform}", func(w http.ResponseWriter, r *http.Request) {
-		platform := r.PathValue("platform")
-		if !visitornamespace.ValidPlatformID(platform) {
-			http.NotFound(w, r)
-			return
-		}
-		h.serve(platform, w, r)
-	})
+	for _, mode := range []deliveryMode{liveDelivery, testAuthentication, testDelivery} {
+		mux.HandleFunc(http.MethodPost+" "+paths.Sources+"{platform}"+string(mode), func(w http.ResponseWriter, r *http.Request) {
+			platform := r.PathValue("platform")
+			if !visitornamespace.ValidPlatformID(platform) {
+				http.NotFound(w, r)
+				return
+			}
+			h.serve(platform, mode, w, r)
+		})
+	}
 	return mux
 }
+
+type deliveryMode string
+
+const (
+	liveDelivery       deliveryMode = ""
+	testAuthentication deliveryMode = "/test-auth"
+	testDelivery       deliveryMode = "/test"
+)
 
 type handler struct {
 	keys       *auth.EventSourceSecurity
@@ -57,37 +70,65 @@ type handler struct {
 	now        func() time.Time
 }
 
-func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r *http.Request) {
+func (h *handler) serve(platform eventsources.Platform, mode deliveryMode, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	authorization := r.Header.Get("Authorization")
-	authed, err := h.keys.Authenticate(ctx, platform, authorization)
+	authed, err := h.keys.Authenticate(ctx, platform, authorization, mode == liveDelivery)
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
+	if err := eventsources.CheckDelivery(authed.Input); err != nil {
+		problem.ErrorHandler(ctx, w, r, err)
+		return
+	}
+	if mode == testAuthentication {
+		// An empty probe exercises the same adapter connection without forwarding sender data.
+		if _, err := h.normalize(ctx, platform, nil); err != nil {
+			problem.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		return
+	}
 	s := authed.Scoped
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: h.now(), EventSourceID: &authed.Source.ID,
+	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: h.now(),
+		EventSourceID: &authed.Source.ID, EventSourceInputID: &authed.Input.ID,
 		// A body that is no message names no call: it is recorded as an Event until it is read.
 		Call: trackingattempt.CallEvent}
 	attempt.OmitCredentials(auth.Bearer(authorization))
+	recordRejection := func(payload map[string]any, reason string) {
+		outcome := events.TrackingRejected
+		if mode == testDelivery {
+			outcome = events.TrackingTestRejected
+		}
+		if err := recordAttempt(r, s, &attempt, payload, events.AttemptResult{Outcome: outcome, Reason: reason}); err != nil {
+			slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)
+		}
+	}
+	countUnreadable := func() {
+		if mode == liveDelivery {
+			h.intake.CountUnreadable(ctx, platform)
+		}
+	}
 
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		recordRejected(r, s, &attempt, nil, "Could not read the request body")
-		h.intake.CountUnreadable(ctx, platform)
+		recordRejection(nil, "Could not read the request body")
+		countUnreadable()
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
 	results, err := h.normalize(ctx, platform, body)
 	if err != nil {
-		recordRejected(r, s, &attempt, item(eventsourceintake.Message{}, body), validation.Message(errNormalization))
+		recordRejection(item(eventsourceintake.Message{}, body), validation.Message(errNormalization))
 		problem.ErrorHandler(ctx, w, r, errNormalization)
 		return
 	}
 	if len(results) > providerexec.MaxEventSourceOperations {
 		reason := fmt.Sprintf("batch exceeds the limit of %d messages", providerexec.MaxEventSourceOperations)
-		recordRejected(r, s, &attempt, nil, reason)
-		h.intake.CountUnreadable(ctx, platform)
+		recordRejection(nil, reason)
+		countUnreadable()
 		problem.ErrorHandler(ctx, w, r, eventintake.Reject(reason))
 		return
 	}
@@ -96,11 +137,15 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 	if len(results) > 1 {
 		body = nil
 	}
+	if mode == testDelivery {
+		sampleDelivery(w, r, s, &attempt, results, body)
+		return
+	}
 	if len(results) == 1 && results[0].GetRefusal().GetInvalidBody() {
 		reason := results[0].GetRefusal().GetReason()
 		attempt.Call = callOf(results[0])
-		recordRejected(r, s, &attempt, item(eventsourceintake.Message{}, body), reason)
-		h.intake.CountUnreadable(ctx, platform)
+		recordRejection(item(eventsourceintake.Message{}, body), reason)
+		countUnreadable()
 		problem.ErrorHandler(ctx, w, r, eventintake.Reject(reason))
 		return
 	}
@@ -113,7 +158,7 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 			}
 		}
 	})
-	input := eventsourceintake.Delivery{Source: authed.Source, Attempt: attempt, Items: items}
+	input := eventsourceintake.Delivery{Source: authed.Source, Input: authed.Input, Attempt: attempt, Items: items}
 	result, err := h.intake.ReceiveDelivery(ctx, s, input)
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
@@ -130,10 +175,7 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 	w.WriteHeader(http.StatusOK)
 }
 
-// recordRejected stores a refusal that prevented the request from reaching intake.
-func recordRejected(r *http.Request, s *ent.Scoped, attempt *events.TrackingRequest, payload map[string]any, reason string) {
-	_, err := attempt.BeginAttempts(r.Context(), s, []map[string]any{payload}, events.AttemptResult{Outcome: events.TrackingRejected, Reason: reason})
-	if err != nil {
-		slog.WarnContext(r.Context(), "could not store tracking attempts", "request_id", attempt.ID)
-	}
+func recordAttempt(r *http.Request, s *ent.Scoped, attempt *events.TrackingRequest, payload map[string]any, result events.AttemptResult) error {
+	_, err := attempt.BeginAttempts(r.Context(), s, []map[string]any{payload}, result)
+	return err
 }

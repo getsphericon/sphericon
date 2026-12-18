@@ -545,19 +545,12 @@ func auditChangeEmailTemplate(verb string, before, after *EmailTemplate) (change
 }
 
 // auditSensitiveEventSource lists the EventSource fields whose values never reach the Audit log.
-var auditSensitiveEventSource = map[string]bool{
-	"key_hash": true,
-}
+var auditSensitiveEventSource = map[string]bool{}
 
 // auditFields maps every audited field of the EventSource to its value.
 func (e *EventSource) auditFields() map[string]any {
 	return map[string]any{
-		"platform":          e.Platform,
-		"key_prefix":        derefAudit(e.KeyPrefix),
-		"key_hash":          derefAudit(e.KeyHash),
-		"server_only":       e.ServerOnly,
-		"key_issued_at":     derefAudit(e.KeyIssuedAt),
-		"last_delivered_at": derefAudit(e.LastDeliveredAt),
+		"platform": e.Platform,
 	}
 }
 
@@ -582,6 +575,87 @@ func auditChangeEventSource(verb string, before, after *EventSource) (change Aud
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Platform))
+	return change, changed
+}
+
+// auditSensitiveEventSourceInput lists the EventSourceInput fields whose values never reach the Audit log.
+var auditSensitiveEventSourceInput = map[string]bool{}
+
+// auditFields maps every audited field of the EventSourceInput to its value.
+func (e *EventSourceInput) auditFields() map[string]any {
+	return map[string]any{
+		"archived_at":       derefAudit(e.ArchivedAt),
+		"event_source_id":   e.EventSourceID,
+		"name":              e.Name,
+		"is_default":        e.IsDefault,
+		"enabled":           e.Enabled,
+		"server_only":       e.ServerOnly,
+		"last_delivered_at": derefAudit(e.LastDeliveredAt),
+	}
+}
+
+// auditChangeEventSourceInput describes a EventSourceInput create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeEventSourceInput(verb string, before, after *EventSourceInput) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "event_source_input." + verb,
+		TargetType: "event_source_input",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveEventSourceInput),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Name))
+	return change, changed
+}
+
+// auditSensitiveEventSourceKey lists the EventSourceKey fields whose values never reach the Audit log.
+var auditSensitiveEventSourceKey = map[string]bool{
+	"hash": true,
+}
+
+// auditFields maps every audited field of the EventSourceKey to its value.
+func (e *EventSourceKey) auditFields() map[string]any {
+	return map[string]any{
+		"event_source_input_id": e.EventSourceInputID,
+		"prefix":                e.Prefix,
+		"hash":                  e.Hash,
+		"issued_at":             e.IssuedAt,
+		"expires_at":            derefAudit(e.ExpiresAt),
+		"last_used_at":          derefAudit(e.LastUsedAt),
+	}
+}
+
+// auditChangeEventSourceKey describes a EventSourceKey create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeEventSourceKey(verb string, before, after *EventSourceKey) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "event_source_key." + verb,
+		TargetType: "event_source_key",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveEventSourceKey),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Prefix))
 	return change, changed
 }
 

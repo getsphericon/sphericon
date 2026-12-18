@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -132,7 +133,32 @@ func (m *Module) Page(ctx context.Context, s *ent.Scoped, params pagination.Newe
 }
 
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
-	row, err := s.Connection().Query().Where(connection.ID(id)).Select(metadataFields...).Only(ctx)
+	return readConnection(ctx, s, id, metadataFields)
+}
+
+var oauthMetadataFields = append(slices.Clone(metadataFields),
+	connection.FieldExternalAccount, connection.FieldAuthorizationEncrypted)
+
+// Details holds a Connection and the safe metadata for its OAuth grant.
+type Details struct {
+	Connection    *ent.Connection
+	OAuthMetadata *OAuthMetadata
+}
+
+// GetWithOAuthMetadata reads the Connection and the last recorded grant from the same row.
+func (m *Module) GetWithOAuthMetadata(ctx context.Context, s *ent.Scoped, id int64) (Details, error) {
+	row, err := readConnection(ctx, s, id, oauthMetadataFields)
+	if err != nil {
+		return Details{}, err
+	}
+	metadata, err := m.oauthMetadata(row)
+	// Keep the sealed authorization inside the Connections module.
+	row.AuthorizationEncrypted = ""
+	return Details{Connection: row, OAuthMetadata: metadata}, err
+}
+
+func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {
+	row, err := s.Connection().Query().Where(connection.ID(id)).Select(fields...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}

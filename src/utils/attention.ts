@@ -148,6 +148,14 @@ export const KINDS = {
       }
     },
   },
+  automationTriggerQuiet: {
+    grouped: false,
+    action: 'automation',
+    say: (t, [item]) => ({
+      title: t(($) => $.attention.kinds.automationTriggerQuiet.title, { name: nameOf(item) }),
+      detail: t(($) => $.attention.kinds.automationTriggerQuiet.detail),
+    }),
+  },
   deliverabilityWarning: {
     grouped: false,
     action: 'suppressions',
@@ -268,16 +276,16 @@ export const KINDS = {
       }
     },
   },
-  // One row per Event source: each has its own last delivery.
+  // One row per Event source input: each has its own last delivery.
   eventSourceQuiet: {
     grouped: false,
     action: 'eventSources',
     say: (t, [{ subject, since }], { format, eventSourceName }) => {
       const platform = eventSourceName ?? (subject?.type === 'eventSource' ? subject.platform : '')
+      const input = subject?.type === 'eventSource' ? subject.inputName : ''
       return {
-        title: t(($) => $.attention.kinds.eventSourceQuiet.title, { platform }),
+        title: t(($) => $.attention.kinds.eventSourceQuiet.title, { platform, input }),
         detail: t(($) => $.attention.kinds.eventSourceQuiet.detail, {
-          platform,
           since: since ? format.formatDateTime(since) : '',
         }),
       }
@@ -321,7 +329,8 @@ export function attentionRows(items: SiteAttentionItem[]): AttentionRow[] {
     if (item.abuse) {
       return `${item.kind}:${item.abuse.domain}:${item.abuse.metric}`
     }
-    return `${item.kind}:${item.subject?.id ?? ''}:${item.mailboxProvider ?? ''}`
+    const id = item.subject?.type === 'eventSource' ? item.subject.inputId : item.subject?.id
+    return `${item.kind}:${id ?? ''}:${item.mailboxProvider ?? ''}`
   })
   return [...groups].flatMap(([key, [first, ...rest]]) =>
     first === undefined ? [] : [{ key, items: [first, ...rest] }],

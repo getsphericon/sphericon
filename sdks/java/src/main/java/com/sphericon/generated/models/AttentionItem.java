@@ -61,6 +61,14 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return value;
     }
     /**
+     * Gets the affectedAutomations property value. Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+     * @return a {@link java.util.List<AttentionAutomationObject>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AttentionAutomationObject> getAffectedAutomations() {
+        return this.backingStore.get("affectedAutomations");
+    }
+    /**
      * Gets the backingStore property value. Stores model information.
      * @return a {@link BackingStore}
      */
@@ -98,8 +106,9 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("abuse", (n) -> { this.setAbuse(n.getObjectValue(AbuseWarning::createFromDiscriminatorValue)); });
+        deserializerMap.put("affectedAutomations", (n) -> { this.setAffectedAutomations(n.getCollectionOfObjectValues(AttentionAutomationObject::createFromDiscriminatorValue)); });
         deserializerMap.put("bounces", (n) -> { this.setBounces(n.getObjectValue(AttentionBounces::createFromDiscriminatorValue)); });
         deserializerMap.put("contentRefusals", (n) -> { this.setContentRefusals(n.getObjectValue(AttentionContentRefusals::createFromDiscriminatorValue)); });
         deserializerMap.put("count", (n) -> { this.setCount(n.getIntegerValue()); });
@@ -175,6 +184,7 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeObjectValue("abuse", this.getAbuse());
+        writer.writeCollectionOfObjectValues("affectedAutomations", this.getAffectedAutomations());
         writer.writeObjectValue("bounces", this.getBounces());
         writer.writeObjectValue("contentRefusals", this.getContentRefusals());
         writer.writeIntegerValue("count", this.getCount());
@@ -200,6 +210,13 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
         this.backingStore.set("additionalData", value);
+    }
+    /**
+     * Sets the affectedAutomations property value. Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+     * @param value Value to set for the affectedAutomations property.
+     */
+    public void setAffectedAutomations(@jakarta.annotation.Nullable final java.util.List<AttentionAutomationObject> value) {
+        this.backingStore.set("affectedAutomations", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.

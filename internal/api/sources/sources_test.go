@@ -207,7 +207,7 @@ func TestARevokedKeyAnswers401(t *testing.T) {
 	env := setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
 	// test writes: revoking the key is the operation whose 401 the test asserts
-	err := sources.RevokeKey(t.Context(), env.DB.Scoped(fixtures.StarkID), eventsources.Platform("segment"))
+	err := sources.RevokeKey(t.Context(), env.DB.Scoped(fixtures.StarkID), eventsources.Platform("segment"), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
 
 	rec := deliverSegment(t, env, "track_server")
@@ -235,9 +235,12 @@ func TestRepeatedWrongKeysFromOneAddressAreBlockedBeforeTheKeyIsRead(t *testing.
 func TestOverTheEventSourcesBudgetAnswers429WithRetryAfterAndNotTheAPIsBudget(t *testing.T) {
 	const limit = 2
 	env := setup(t, testhelper.WithRateLimits(config.RateLimits{EventSource: limit, APIPerMinute: 1000}))
-	for i := range limit {
-		rec := deliverSegment(t, env, "track_server")
-		require.Equal(t, http.StatusOK, rec.Code, "message %d", i+1)
+	for _, message := range []delivery{
+		{path: segmentPath + "/test-auth", key: segmentKey},
+		{path: segmentPath + "/test", key: segmentKey, body: recorded(t, "segment", "track_server")},
+	} {
+		rec := deliver(t, env, message)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	}
 
 	rec := deliverSegment(t, env, "track_server")

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -32,6 +33,7 @@ type EventQuery struct {
 	withWorkspace         *WorkspaceQuery
 	withContact           *ContactQuery
 	withEventSource       *EventSourceQuery
+	withEventSourceInput  *EventSourceInputQuery
 	withBroadcast         *BroadcastQuery
 	withAutomation        *AutomationQuery
 	withAutomationVersion *AutomationVersionQuery
@@ -131,6 +133,28 @@ func (_q *EventQuery) QueryEventSource() *EventSourceQuery {
 			sqlgraph.From(event.Table, event.FieldID, selector),
 			sqlgraph.To(eventsource.Table, eventsource.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, event.EventSourceTable, event.EventSourceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEventSourceInput chains the current query on the "event_source_input" edge.
+func (_q *EventQuery) QueryEventSourceInput() *EventSourceInputQuery {
+	query := (&EventSourceInputClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(event.Table, event.FieldID, selector),
+			sqlgraph.To(eventsourceinput.Table, eventsourceinput.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, event.EventSourceInputTable, event.EventSourceInputColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -399,6 +423,7 @@ func (_q *EventQuery) Clone() *EventQuery {
 		withWorkspace:         _q.withWorkspace.Clone(),
 		withContact:           _q.withContact.Clone(),
 		withEventSource:       _q.withEventSource.Clone(),
+		withEventSourceInput:  _q.withEventSourceInput.Clone(),
 		withBroadcast:         _q.withBroadcast.Clone(),
 		withAutomation:        _q.withAutomation.Clone(),
 		withAutomationVersion: _q.withAutomationVersion.Clone(),
@@ -439,6 +464,17 @@ func (_q *EventQuery) WithEventSource(opts ...func(*EventSourceQuery)) *EventQue
 		opt(query)
 	}
 	_q.withEventSource = query
+	return _q
+}
+
+// WithEventSourceInput tells the query-builder to eager-load the nodes that are connected to
+// the "event_source_input" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EventQuery) WithEventSourceInput(opts ...func(*EventSourceInputQuery)) *EventQuery {
+	query := (&EventSourceInputClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEventSourceInput = query
 	return _q
 }
 
@@ -553,10 +589,11 @@ func (_q *EventQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Event,
 	var (
 		nodes       = []*Event{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [7]bool{
 			_q.withWorkspace != nil,
 			_q.withContact != nil,
 			_q.withEventSource != nil,
+			_q.withEventSourceInput != nil,
 			_q.withBroadcast != nil,
 			_q.withAutomation != nil,
 			_q.withAutomationVersion != nil,
@@ -598,6 +635,12 @@ func (_q *EventQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Event,
 	if query := _q.withEventSource; query != nil {
 		if err := _q.loadEventSource(ctx, query, nodes, nil,
 			func(n *Event, e *EventSource) { n.Edges.EventSource = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEventSourceInput; query != nil {
+		if err := _q.loadEventSourceInput(ctx, query, nodes, nil,
+			func(n *Event, e *EventSourceInput) { n.Edges.EventSourceInput = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -708,6 +751,38 @@ func (_q *EventQuery) loadEventSource(ctx context.Context, query *EventSourceQue
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "event_source_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *EventQuery) loadEventSourceInput(ctx context.Context, query *EventSourceInputQuery, nodes []*Event, init func(*Event), assign func(*Event, *EventSourceInput)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Event)
+	for i := range nodes {
+		if nodes[i].EventSourceInputID == nil {
+			continue
+		}
+		fk := *nodes[i].EventSourceInputID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(eventsourceinput.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "event_source_input_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -848,6 +923,9 @@ func (_q *EventQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withEventSource != nil {
 			_spec.Node.AddColumnOnce(event.FieldEventSourceID)
+		}
+		if _q.withEventSourceInput != nil {
+			_spec.Node.AddColumnOnce(event.FieldEventSourceInputID)
 		}
 		if _q.withBroadcast != nil {
 			_spec.Node.AddColumnOnce(event.FieldBroadcastID)

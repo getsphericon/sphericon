@@ -60,6 +60,8 @@ func (Event) Fields() []ent.Field {
 		field.Int64("event_source_id").
 			Optional().
 			Nillable(),
+		// The originating platform input, including for named Events.
+		field.Int64("event_source_input_id").Optional().Nillable().Immutable(),
 		// Denormalized identity snapshot, for debugging only — the authoritative link
 		// is contact_id. May be empty for anonymous events.
 		field.String("subject_id").
@@ -171,6 +173,8 @@ func (Event) Edges() []ent.Edge {
 			Field("event_source_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.NoAction)),
+		edge.To("event_source_input", EventSourceInput.Type).Field("event_source_input_id").
+			Unique().Immutable().Annotations(entsql.OnDelete(entsql.NoAction)),
 		// The Broadcast and the Automation whose email the Event is about. Only a Workspace's erase
 		// deletes either, after its Events; a late Event written in between loses the reference
 		// (ON DELETE SET NULL) and goes with the next pass.
@@ -216,6 +220,8 @@ func (Event) Indexes() []ent.Index {
 		// Backs stitching anonymous events onto a Contact at Identify time, by the Visitor's key
 		// (the Event source or none, the id), and the Event source's foreign key.
 		index.Fields("workspace_id", "event_source_id", "visitor_id"),
+		index.Fields("workspace_id", "event_source_input_id").
+			Annotations(entsql.IndexWhere("event_source_input_id IS NOT NULL")),
 		// Back the reports of a Broadcast's and an Automation's email (its opens, its clicks by
 		// link) and the foreign keys' check when either is deleted. Partial: most Events are about
 		// no email.

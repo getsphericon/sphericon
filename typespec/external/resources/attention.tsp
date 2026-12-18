@@ -42,13 +42,19 @@ model AttentionAutomationObject
 model AttentionWebhookEndpointObject
   is AttentionObjectOf<AttentionObjectType.webhookEndpoint>;
 
-/** An Event source that needs attention. */
+/** An Event source input that needs attention. */
 model AttentionEventSourceObject {
   type: AttentionObjectType.eventSource;
   id: EntityId;
 
   /** The platform it receives from. */
   platform: EventSourcePlatform;
+
+  /** The affected input's stable id. */
+  inputId: EntityId;
+
+  /** The affected input's name. */
+  inputName: string;
 }
 
 /** The object that needs attention, by `type`. */
@@ -67,6 +73,9 @@ union AttentionObject {
 model AttentionItem {
   kind: AttentionKind;
   severity: AttentionSeverity;
+
+  /** Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164). */
+  affectedAutomations?: AttentionAutomationObject[];
 
   /** The affected object, null when the console's item has no individual object. */
   object: AttentionObject | null;

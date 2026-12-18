@@ -32,7 +32,7 @@ import (
 // claim leaves a Visitor of another Contact with that Contact, and a proven identify moves it.
 func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
-	seen, err := u.sources.Identified(ctx, s, in.SourceID, m.MessageID)
+	seen, err := u.sources.Identified(ctx, s, in.SourceInput.ID, m.MessageID)
 	if err != nil {
 		return Result{}, err
 	}
@@ -40,7 +40,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		trackingintake.Duplicate(ctx)
 		return Result{Outcome: Stored}, nil
 	}
-	proven := in.ServerOnly
+	proven := in.SourceInput.ServerOnly
 	email, phone := traitText(m.Traits, "email"), traitText(m.Traits, "phone")
 	if m.UserID == "" && email == nil && phone == nil {
 		return Result{}, eventintake.Reject("an identify needs a userId, an email or a phone")
@@ -51,7 +51,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		Phone:      phone,
 		Traits:     m.Traits,
 		Claimed:    !proven,
-		ServerOnly: in.ServerOnly,
+		ServerOnly: in.SourceInput.ServerOnly,
 		// A proven Identify is the customer's server vouching for its keys: a new address replaces the
 		// Contact's, and one another Contact holds is left out with no warning to give (ADR 0265).
 		VouchedKeys: proven,
@@ -61,7 +61,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	}
 	var reason string
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		claimed, err := u.sources.ClaimIdentifyIn(ctx, ts, in.SourceID, m.MessageID)
+		claimed, err := u.sources.ClaimIdentifyIn(ctx, ts, in.SourceInput.ID, m.MessageID)
 		if err != nil {
 			return err
 		}
@@ -84,7 +84,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		}
 		// An Event source's Visitor has no Bindings on a Channel, so a proven bind has nothing to hand over.
 		_, err = u.visitors.BindIn(ctx, ts, visitors.BindInput{
-			Visitor: visitors.Ref{EventSourceID: &in.SourceID, VisitorID: m.AnonymousID}, ContactID: res.Contact.ID, Claimed: !proven,
+			Visitor: visitors.Ref{EventSourceID: &in.SourceInput.EventSourceID, VisitorID: m.AnonymousID}, ContactID: res.Contact.ID, Claimed: !proven,
 		})
 		return err
 	})

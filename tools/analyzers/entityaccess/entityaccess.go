@@ -130,6 +130,8 @@ var owners = map[string]string{
 	"Event":                         "internal/infra/events",
 	"EventSource":                   "internal/domain/contacts/eventsources",
 	"EventSourceIdentify":           "internal/domain/contacts/eventsources",
+	"EventSourceInput":              "internal/domain/contacts/eventsources",
+	"EventSourceKey":                "internal/domain/contacts/eventsources",
 	"EventJournalEntry":             "internal/infra/events",
 	"TrackingAttempt":               "internal/infra/events",
 	"EventReceipt":                  "internal/infra/events",

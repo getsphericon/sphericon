@@ -4,9 +4,12 @@ package events
 
 // The values of the contract's SiteTrackingOutcome enum, in its order.
 const (
-	TrackingPending   = "pending"
-	TrackingAccepted  = "accepted"
-	TrackingDuplicate = "duplicate"
-	TrackingRejected  = "rejected"
-	TrackingIgnored   = "ignored"
+	TrackingPending      = "pending"
+	TrackingAccepted     = "accepted"
+	TrackingDuplicate    = "duplicate"
+	TrackingRejected     = "rejected"
+	TrackingIgnored      = "ignored"
+	TrackingTestParsed   = "testParsed"
+	TrackingTestIgnored  = "testIgnored"
+	TrackingTestRejected = "testRejected"
 )

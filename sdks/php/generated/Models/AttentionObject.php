@@ -79,6 +79,8 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(BroadcastChannel::class)),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
+            'inputId' => fn(ParseNode $n) => $o->setInputId($n->getStringValue()),
+            'inputName' => fn(ParseNode $n) => $o->setInputName($n->getStringValue()),
             'platform' => fn(ParseNode $n) => $o->setPlatform($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(AttentionObject_type::class)),
         ];
@@ -94,6 +96,30 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
+    }
+
+    /**
+     * Gets the inputId property value. The affected input's stable id.
+     * @return string|null
+    */
+    public function getInputId(): ?string {
+        $val = $this->getBackingStore()->get('inputId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'inputId'");
+    }
+
+    /**
+     * Gets the inputName property value. The affected input's name.
+     * @return string|null
+    */
+    public function getInputName(): ?string {
+        $val = $this->getBackingStore()->get('inputName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'inputName'");
     }
 
     /**
@@ -127,6 +153,8 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeStringValue('id', $this->getId());
+        $writer->writeStringValue('inputId', $this->getInputId());
+        $writer->writeStringValue('inputName', $this->getInputName());
         $writer->writeStringValue('platform', $this->getPlatform());
         $writer->writeEnumValue('type', $this->getType());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -162,6 +190,22 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setId(?string $value): void {
         $this->getBackingStore()->set('id', $value);
+    }
+
+    /**
+     * Sets the inputId property value. The affected input's stable id.
+     * @param string|null $value Value to set for the inputId property.
+    */
+    public function setInputId(?string $value): void {
+        $this->getBackingStore()->set('inputId', $value);
+    }
+
+    /**
+     * Sets the inputName property value. The affected input's name.
+     * @param string|null $value Value to set for the inputName property.
+    */
+    public function setInputName(?string $value): void {
+        $this->getBackingStore()->set('inputName', $value);
     }
 
     /**

@@ -70,14 +70,15 @@ const (
 )
 
 // Subject is the object an item is about. Channel is a Broadcast's or an Integration's, whose
-// pages open it; empty for any other type. Platform is an Event source's, which names it in place
-// of Name; empty for any other type.
+// pages open it. An Event source subject identifies the source and the affected input.
 type Subject struct {
-	Type     ObjectType
-	ID       int64
-	Name     string
-	Channel  channels.Channel
-	Platform eventsources.Platform
+	Type      ObjectType
+	ID        int64
+	Name      string
+	Channel   channels.Channel
+	Platform  eventsources.Platform
+	InputID   int64
+	InputName string
 }
 
 // Bounces is what a Broadcast held for its bounces shows (ADR 0269): the messages that bounced hard,
@@ -99,6 +100,8 @@ type Item struct {
 	// address and Consent statement; the observer publishes a missing postal address or statement as
 	// about the Workspace (ADR 0209).
 	Subject *Subject
+	// AffectedAutomations are the quiet Triggers explained by a Quiet Event source input.
+	AffectedAutomations []Subject
 	// Count is how many the item stands for: failed runs of an Automation, the estimated audience
 	// of a Broadcast over the Send cap, 1 for the rest.
 	Count int
@@ -142,7 +145,7 @@ func severitiesOf(kind Kind) []Severity {
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
-		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindIntegrationSilentIngestHook:
+		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
 		return []Severity{SeverityNotice}
@@ -236,7 +239,7 @@ func (m *UseCase) readers() []reader {
 		{m.consentStatementMissing, []Kind{KindConsentStatementMissing}},
 		{m.notifyCap, []Kind{KindNotifyCapReached}},
 		{m.providerRejections, []Kind{KindMailboxProviderRejectsSendingDomain}},
-		{m.quietEventSources, []Kind{KindEventSourceQuiet}},
+		{m.quietEventTraffic, []Kind{KindEventSourceQuiet, KindAutomationTriggerQuiet}},
 	}
 }
 
@@ -262,9 +265,10 @@ func (m *UseCase) items(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, r
 			if err != nil {
 				return err
 			}
-			for _, item := range got {
-				if !slices.Contains(r.kinds, item.Kind) {
-					return fmt.Errorf("needsattentionreport: a reader of %v yielded an item of kind %s", r.kinds, item.Kind)
+			for i := range got {
+				kind := got[i].Kind
+				if !slices.Contains(r.kinds, kind) {
+					return fmt.Errorf("needsattentionreport: a reader of %v yielded an item of kind %s", r.kinds, kind)
 				}
 			}
 			found[i] = got
@@ -586,16 +590,47 @@ func (m *UseCase) providerRejections(ctx context.Context, s *ent.Scoped, report 
 	}), nil
 }
 
-// quietEventSources reads the Quiet Event sources, each since it last delivered.
-func (m *UseCase) quietEventSources(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+// quietEventTraffic reads Quiet Event source inputs and quiet Triggers together so each input
+// explains the quiet Triggers that depended only on currently quiet inputs.
+func (m *UseCase) quietEventTraffic(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
 	quiet, err := m.eventSources.Quiet(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(quiet, func(e *ent.EventSource, _ int) Item {
-		return Item{
+	items := make([]Item, 0, len(quiet))
+	inputIndex := make(map[int64]int, len(quiet))
+	for _, e := range quiet {
+		inputIndex[e.InputID] = len(items)
+		items = append(items, Item{
 			Kind: KindEventSourceQuiet, Count: 1,
-			Subject: &Subject{Type: ObjectEventSource, ID: e.ID, Platform: e.Platform}, Since: e.LastDeliveredAt,
+			Subject: &Subject{Type: ObjectEventSource, ID: e.ID, Platform: e.Platform, InputID: e.InputID, InputName: e.InputName}, Since: e.LastDeliveredAt,
+		})
+	}
+	triggers, err := m.automations.QuietTriggers(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range triggers {
+		a := t.Automation
+		subject := Subject{Type: ObjectAutomation, ID: a.ID, Name: a.Name}
+		if len(inputIndex) > 0 {
+			inputs, err := m.automations.TriggerEventSourceInputs(ctx, s, t)
+			if err != nil {
+				return nil, err
+			}
+			explained := len(inputs) > 0 && lo.EveryBy(inputs, func(id int64) bool {
+				_, ok := inputIndex[id]
+				return ok
+			})
+			if explained {
+				for _, inputID := range inputs {
+					item := &items[inputIndex[inputID]]
+					item.AffectedAutomations = append(item.AffectedAutomations, subject)
+				}
+				continue
+			}
 		}
-	}), nil
+		items = append(items, Item{Kind: KindAutomationTriggerQuiet, Count: 1, Subject: &subject, Since: &t.Since})
+	}
+	return items, nil
 }

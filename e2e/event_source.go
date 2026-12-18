@@ -36,15 +36,19 @@ func (w *Workspace) connectEventSource(platform string) eventSourceSender {
 	})
 	require.NoError(w.t, err)
 	require.NotEmpty(w.t, issued.Key)
+	require.Equal(w.t, "Default", issued.Resource.InputName)
 	return eventSourceSender{w: w, url: w.env.BaseURL + "/sources/" + issued.Resource.Platform, key: issued.Key}
 }
 
-func (w *Workspace) declareServerOnly(platform string) {
+func (w *Workspace) declareServerOnly(platform string, sender eventSourceSender) eventSourceSender {
 	w.t.Helper()
 	updated, err := w.site.SiteEventSourcesUpdate(w.t.Context(), &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: w.workspaceID, Platform: platform})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: w.workspaceID, Platform: platform, InputId: w.readEventSource(platform).InputId})
 	require.NoError(w.t, err)
-	require.True(w.t, updated.ServerOnly)
+	require.True(w.t, updated.Resource.ServerOnly)
+	require.NotEmpty(w.t, updated.Key.Value)
+	sender.key = updated.Key.Value
+	return sender
 }
 
 func (w *Workspace) readEventSource(platform string) siteapi.SiteEventSourceResource {
@@ -63,7 +67,7 @@ func (w *Workspace) readEventSource(platform string) siteapi.SiteEventSourceReso
 func (w *Workspace) disconnectEventSource(platform string) {
 	w.t.Helper()
 	err := w.site.SiteEventSourcesRevokeKey(w.t.Context(), siteapi.SiteEventSourcesRevokeKeyParams{
-		WorkspaceId: w.workspaceID, Platform: platform,
+		WorkspaceId: w.workspaceID, Platform: platform, InputId: w.readEventSource(platform).InputId,
 	})
 	require.NoError(w.t, err)
 }

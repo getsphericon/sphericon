@@ -636,7 +636,7 @@ type Invoker interface {
 	// Read a Connection's metadata.
 	//
 	// GET /workspaces/{workspaceId}/connections/{id}
-	SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionResource, error)
+	SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionDetails, error)
 	// SiteConnectionsGetOrderImport invokes SiteConnections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
@@ -983,39 +983,87 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments
 	SiteEnrollmentsList(ctx context.Context, params SiteEnrollmentsListParams) (*SiteEnrollmentsListOK, error)
+	// SiteEventSourcesAddInput invokes SiteEventSources_addInput operation.
+	//
+	// Add a named input under a connected platform and issue its first Key.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs
+	SiteEventSourcesAddInput(ctx context.Context, request *SiteEventSourceInputName, params SiteEventSourcesAddInputParams) (*SiteEventSourceKeyResponse, error)
+	// SiteEventSourcesArchive invokes SiteEventSources_archive operation.
+	//
+	// Archive the input and immediately revoke all its Keys.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive
+	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) error
+	// SiteEventSourcesDisable invokes SiteEventSources_disable operation.
+	//
+	// Pause intake while keeping the input and its Keys.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable
+	SiteEventSourcesDisable(ctx context.Context, params SiteEventSourcesDisableParams) error
+	// SiteEventSourcesEnable invokes SiteEventSources_enable operation.
+	//
+	// Resume intake using the input’s still-valid Keys.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
+	SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error
 	// SiteEventSourcesIssueKey invokes SiteEventSources_issueKey operation.
 	//
-	// Issue the platform's Key; it is returned once. The first call makes the Event source (the platform's
-	// connect); on one that holds a Key it replaces it (a regeneration: the old Key stops working at
-	// once); on a disconnected one it opens the door again with its Visitors. Owners and admins only.
+	// Connect a platform, create Default and issue its Key once. Concurrent connects cannot replace the
+	// winning Key.
 	//
 	// POST /workspaces/{workspaceId}/event-sources/{platform}/key
 	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList invokes SiteEventSources_list operation.
 	//
-	// List the Workspace's Event sources, at most one per platform: those that were ever connected,
-	// disconnected ones included (their `keyPrefix` is null). Owners and admins only.
+	// List the Workspace's Event source inputs and safe Key metadata.
 	//
 	// GET /workspaces/{workspaceId}/event-sources
 	SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error)
+	// SiteEventSourcesReissueKey invokes SiteEventSources_reissueKey operation.
+	//
+	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
+	SiteEventSourcesReissueKey(ctx context.Context, params SiteEventSourcesReissueKeyParams) (*SiteEventSourceKeyResponse, error)
+	// SiteEventSourcesRenameInput invokes SiteEventSources_renameInput operation.
+	//
+	// Rename an input without changing its Keys, Visitor namespace or message history.
+	//
+	// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name
+	SiteEventSourcesRenameInput(ctx context.Context, request *SiteEventSourceInputName, params SiteEventSourcesRenameInputParams) (*SiteEventSourceResource, error)
+	// SiteEventSourcesRetirePreviousKey invokes SiteEventSources_retirePreviousKey operation.
+	//
+	// Retire the previous Key early, leaving the replacement in service.
+	//
+	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous
+	SiteEventSourcesRetirePreviousKey(ctx context.Context, params SiteEventSourcesRetirePreviousKeyParams) error
 	// SiteEventSourcesRevokeKey invokes SiteEventSources_revokeKey operation.
 	//
-	// Revoke the platform's Key (the console's disconnect): the Key stops working at once, and the Event
-	// source with its Visitors, its dedup namespace and its server-only declaration stay. A platform that
-	// never connected is 404. Owners and admins only.
+	// Revoke an input's Keys immediately while preserving its activity and Visitors.
 	//
-	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/key
+	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
 	SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error
+	// SiteEventSourcesRotateKey invokes SiteEventSources_rotateKey operation.
+	//
+	// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
+	// overlap.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate
+	SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams) (*SiteEventSourceKeyResponse, error)
+	// SiteEventSourcesUnarchive invokes SiteEventSources_unarchive operation.
+	//
+	// Restore an archived input and its history. A fresh Key is required for intake.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive
+	SiteEventSourcesUnarchive(ctx context.Context, params SiteEventSourcesUnarchiveParams) error
 	// SiteEventSourcesUpdate invokes SiteEventSources_update operation.
 	//
-	// Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
-	// Identify through a declared one is proven (it overwrites core attributes and replaces the email and
-	// phone of the Contact its `userId` finds: send the new `email` beside the `userId` to change an
-	// address); through any other it is a claim. The change is in the Audit log. A platform that never
-	// connected is 404. Owners and admins only.
+	// Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust
+	// keeps access.
 	//
-	// PATCH /workspaces/{workspaceId}/event-sources/{platform}
-	SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error)
+	// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}
+	SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceTrustResponse, error)
 	// SiteEventsActions invokes SiteEvents_actions operation.
 	//
 	// Distinct event actions in the workspace, sorted — powers the segment builder.
@@ -13760,12 +13808,12 @@ func (c *Client) sendSiteConnectionsDependencies(ctx context.Context, params Sit
 // Read a Connection's metadata.
 //
 // GET /workspaces/{workspaceId}/connections/{id}
-func (c *Client) SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionResource, error) {
+func (c *Client) SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionDetails, error) {
 	res, err := c.sendSiteConnectionsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (res *ConnectionResource, err error) {
+func (c *Client) sendSiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (res *ConnectionDetails, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -22097,11 +22145,695 @@ func (c *Client) sendSiteEnrollmentsList(ctx context.Context, params SiteEnrollm
 	return result, nil
 }
 
+// SiteEventSourcesAddInput invokes SiteEventSources_addInput operation.
+//
+// Add a named input under a connected platform and issue its first Key.
+//
+// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs
+func (c *Client) SiteEventSourcesAddInput(ctx context.Context, request *SiteEventSourceInputName, params SiteEventSourcesAddInputParams) (*SiteEventSourceKeyResponse, error) {
+	res, err := c.sendSiteEventSourcesAddInput(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteEventSourcesAddInput(ctx context.Context, request *SiteEventSourceInputName, params SiteEventSourcesAddInputParams) (res *SiteEventSourceKeyResponse, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_addInput"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesAddInputOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteEventSourcesAddInputRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesAddInputOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesAddInputResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesArchive invokes SiteEventSources_archive operation.
+//
+// Archive the input and immediately revoke all its Keys.
+//
+// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive
+func (c *Client) SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) error {
+	_, err := c.sendSiteEventSourcesArchive(ctx, params)
+	return err
+}
+
+func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) (res *SiteEventSourcesArchiveNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_archive"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesArchiveOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/archive"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesArchiveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesArchiveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesDisable invokes SiteEventSources_disable operation.
+//
+// Pause intake while keeping the input and its Keys.
+//
+// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable
+func (c *Client) SiteEventSourcesDisable(ctx context.Context, params SiteEventSourcesDisableParams) error {
+	_, err := c.sendSiteEventSourcesDisable(ctx, params)
+	return err
+}
+
+func (c *Client) sendSiteEventSourcesDisable(ctx context.Context, params SiteEventSourcesDisableParams) (res *SiteEventSourcesDisableNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_disable"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesDisableOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/disable"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesDisableOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesDisableResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesEnable invokes SiteEventSources_enable operation.
+//
+// Resume intake using the input’s still-valid Keys.
+//
+// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
+func (c *Client) SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error {
+	_, err := c.sendSiteEventSourcesEnable(ctx, params)
+	return err
+}
+
+func (c *Client) sendSiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) (res *SiteEventSourcesEnableNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_enable"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesEnableOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/enable"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesEnableOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesEnableResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteEventSourcesIssueKey invokes SiteEventSources_issueKey operation.
 //
-// Issue the platform's Key; it is returned once. The first call makes the Event source (the platform's
-// connect); on one that holds a Key it replaces it (a regeneration: the old Key stops working at
-// once); on a disconnected one it opens the door again with its Visitors. Owners and admins only.
+// Connect a platform, create Default and issue its Key once. Concurrent connects cannot replace the
+// winning Key.
 //
 // POST /workspaces/{workspaceId}/event-sources/{platform}/key
 func (c *Client) SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error) {
@@ -22255,8 +22987,7 @@ func (c *Client) sendSiteEventSourcesIssueKey(ctx context.Context, params SiteEv
 
 // SiteEventSourcesList invokes SiteEventSources_list operation.
 //
-// List the Workspace's Event sources, at most one per platform: those that were ever connected,
-// disconnected ones included (their `keyPrefix` is null). Owners and admins only.
+// List the Workspace's Event source inputs and safe Key metadata.
 //
 // GET /workspaces/{workspaceId}/event-sources
 func (c *Client) SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error) {
@@ -22389,23 +23120,21 @@ func (c *Client) sendSiteEventSourcesList(ctx context.Context, params SiteEventS
 	return result, nil
 }
 
-// SiteEventSourcesRevokeKey invokes SiteEventSources_revokeKey operation.
+// SiteEventSourcesReissueKey invokes SiteEventSources_reissueKey operation.
 //
-// Revoke the platform's Key (the console's disconnect): the Key stops working at once, and the Event
-// source with its Visitors, its dedup namespace and its server-only declaration stay. A platform that
-// never connected is 404. Owners and admins only.
+// Issue an input's Key after loss of access. Refuses to replace a valid Key.
 //
-// DELETE /workspaces/{workspaceId}/event-sources/{platform}/key
-func (c *Client) SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error {
-	_, err := c.sendSiteEventSourcesRevokeKey(ctx, params)
-	return err
+// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
+func (c *Client) SiteEventSourcesReissueKey(ctx context.Context, params SiteEventSourcesReissueKeyParams) (*SiteEventSourceKeyResponse, error) {
+	res, err := c.sendSiteEventSourcesReissueKey(ctx, params)
+	return res, err
 }
 
-func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) (res *SiteEventSourcesRevokeKeyNoContent, err error) {
+func (c *Client) sendSiteEventSourcesReissueKey(ctx context.Context, params SiteEventSourcesReissueKeyParams) (res *SiteEventSourceKeyResponse, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_revokeKey"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/key"),
+		otelogen.OperationID("SiteEventSources_reissueKey"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -22421,7 +23150,7 @@ func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteE
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRevokeKeyOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesReissueKeyOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -22438,7 +23167,7 @@ func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteE
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
+	var pathParts [7]string
 	pathParts[0] = "/workspaces/"
 	{
 		// Encode "workspaceId" parameter.
@@ -22480,7 +23209,560 @@ func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteE
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/key"
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/key"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesReissueKeyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesReissueKeyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesRenameInput invokes SiteEventSources_renameInput operation.
+//
+// Rename an input without changing its Keys, Visitor namespace or message history.
+//
+// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name
+func (c *Client) SiteEventSourcesRenameInput(ctx context.Context, request *SiteEventSourceInputName, params SiteEventSourcesRenameInputParams) (*SiteEventSourceResource, error) {
+	res, err := c.sendSiteEventSourcesRenameInput(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteEventSourcesRenameInput(ctx context.Context, request *SiteEventSourceInputName, params SiteEventSourcesRenameInputParams) (res *SiteEventSourceResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_renameInput"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRenameInputOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/name"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteEventSourcesRenameInputRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesRenameInputOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesRenameInputResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesRetirePreviousKey invokes SiteEventSources_retirePreviousKey operation.
+//
+// Retire the previous Key early, leaving the replacement in service.
+//
+// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous
+func (c *Client) SiteEventSourcesRetirePreviousKey(ctx context.Context, params SiteEventSourcesRetirePreviousKeyParams) error {
+	_, err := c.sendSiteEventSourcesRetirePreviousKey(ctx, params)
+	return err
+}
+
+func (c *Client) sendSiteEventSourcesRetirePreviousKey(ctx context.Context, params SiteEventSourcesRetirePreviousKeyParams) (res *SiteEventSourcesRetirePreviousKeyNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_retirePreviousKey"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRetirePreviousKeyOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/key/previous"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesRetirePreviousKeyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesRetirePreviousKeyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesRevokeKey invokes SiteEventSources_revokeKey operation.
+//
+// Revoke an input's Keys immediately while preserving its activity and Visitors.
+//
+// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
+func (c *Client) SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error {
+	_, err := c.sendSiteEventSourcesRevokeKey(ctx, params)
+	return err
+}
+
+func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) (res *SiteEventSourcesRevokeKeyNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_revokeKey"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRevokeKeyOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/key"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -22545,25 +23827,22 @@ func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteE
 	return result, nil
 }
 
-// SiteEventSourcesUpdate invokes SiteEventSources_update operation.
+// SiteEventSourcesRotateKey invokes SiteEventSources_rotateKey operation.
 //
-// Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
-// Identify through a declared one is proven (it overwrites core attributes and replaces the email and
-// phone of the Contact its `userId` finds: send the new `email` beside the `userId` to change an
-// address); through any other it is a claim. The change is in the Audit log. A platform that never
-// connected is 404. Owners and admins only.
+// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
+// overlap.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{platform}
-func (c *Client) SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error) {
-	res, err := c.sendSiteEventSourcesUpdate(ctx, request, params)
+// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate
+func (c *Client) SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams) (*SiteEventSourceKeyResponse, error) {
+	res, err := c.sendSiteEventSourcesRotateKey(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (res *SiteEventSourceResource, err error) {
+func (c *Client) sendSiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams) (res *SiteEventSourceKeyResponse, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_update"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}"),
+		otelogen.OperationID("SiteEventSources_rotateKey"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -22579,7 +23858,7 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesUpdateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRotateKeyOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -22596,7 +23875,7 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [4]string
+	var pathParts [7]string
 	pathParts[0] = "/workspaces/"
 	{
 		// Encode "workspaceId" parameter.
@@ -22637,6 +23916,381 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 			return res, errors.Wrap(err, "encode path")
 		}
 		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/key/rotate"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesRotateKeyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesRotateKeyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesUnarchive invokes SiteEventSources_unarchive operation.
+//
+// Restore an archived input and its history. A fresh Key is required for intake.
+//
+// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive
+func (c *Client) SiteEventSourcesUnarchive(ctx context.Context, params SiteEventSourcesUnarchiveParams) error {
+	_, err := c.sendSiteEventSourcesUnarchive(ctx, params)
+	return err
+}
+
+func (c *Client) sendSiteEventSourcesUnarchive(ctx context.Context, params SiteEventSourcesUnarchiveParams) (res *SiteEventSourcesUnarchiveNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_unarchive"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesUnarchiveOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/unarchive"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesUnarchiveOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesUnarchiveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesUpdate invokes SiteEventSources_update operation.
+//
+// Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust
+// keeps access.
+//
+// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}
+func (c *Client) SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceTrustResponse, error) {
+	res, err := c.sendSiteEventSourcesUpdate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (res *SiteEventSourceTrustResponse, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_update"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesUpdateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-sources/"
+	{
+		// Encode "platform" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "platform",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Platform))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
 	}
 	uri.AddPathParts(u, pathParts[:]...)
 
@@ -27073,6 +28727,26 @@ func (c *Client) sendSiteLiveEventsList(ctx context.Context, params SiteLiveEven
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Source.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "inputId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "inputId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.InputId.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
 			}
 			return nil
 		}); err != nil {

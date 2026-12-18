@@ -72,9 +72,11 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
+        deserializerMap.put("inputId", (n) -> { this.setInputId(n.getStringValue()); });
+        deserializerMap.put("inputName", (n) -> { this.setInputName(n.getStringValue()); });
         deserializerMap.put("platform", (n) -> { this.setPlatform(n.getStringValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(AttentionObjectType::forValue)); });
         return deserializerMap;
@@ -86,6 +88,22 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public String getId() {
         return this.backingStore.get("id");
+    }
+    /**
+     * Gets the inputId property value. The affected input&apos;s stable id.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getInputId() {
+        return this.backingStore.get("inputId");
+    }
+    /**
+     * Gets the inputName property value. The affected input&apos;s name.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getInputName() {
+        return this.backingStore.get("inputName");
     }
     /**
      * Gets the platform property value. The platform it receives from.
@@ -111,6 +129,8 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
         Objects.requireNonNull(writer);
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("id", this.getId());
+        writer.writeStringValue("inputId", this.getInputId());
+        writer.writeStringValue("inputName", this.getInputName());
         writer.writeStringValue("platform", this.getPlatform());
         writer.writeEnumValue("type", this.getType());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -143,6 +163,20 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("id", value);
+    }
+    /**
+     * Sets the inputId property value. The affected input&apos;s stable id.
+     * @param value Value to set for the inputId property.
+     */
+    public void setInputId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("inputId", value);
+    }
+    /**
+     * Sets the inputName property value. The affected input&apos;s name.
+     * @param value Value to set for the inputName property.
+     */
+    public void setInputName(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("inputName", value);
     }
     /**
      * Sets the platform property value. The platform it receives from.

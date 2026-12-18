@@ -44,7 +44,7 @@ model SiteAttentionAutomationSubject
 model SiteAttentionWebhookEndpointSubject
   is SiteAttentionObjectSubjectOf<"webhookEndpoint">;
 
-/** An Event source a Needs attention item is about, named by the platform it receives from */
+/** An Event source input a Needs attention item is about */
 model SiteAttentionEventSourceSubject {
   type: "eventSource";
 
@@ -53,6 +53,12 @@ model SiteAttentionEventSourceSubject {
 
   /** The platform it receives from */
   platform: EventSourcePlatform;
+
+  /** The affected input's stable id. */
+  inputId: EntityId;
+
+  /** The affected input's name. */
+  inputName: string;
 }
 
 /** The object a Needs attention item is about, by `type` */
@@ -71,6 +77,9 @@ union SiteAttentionSubject {
 model SiteAttentionItem {
   kind: AttentionKind;
   severity: AttentionSeverity;
+
+  /** Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164). */
+  affectedAutomations?: SiteAttentionAutomationSubject[];
 
   /** The object the item is about; null for the Workspace's own Send cap, a deliverability
    * warning and a missing postal address */

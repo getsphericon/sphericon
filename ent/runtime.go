@@ -47,6 +47,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -995,31 +997,31 @@ func init() {
 	// event.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	event.UpdateDefaultUpdatedAt = eventDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventDescAction is the schema descriptor for action field.
-	eventDescAction := eventFields[8].Descriptor()
+	eventDescAction := eventFields[9].Descriptor()
 	// event.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	event.ActionValidator = eventDescAction.Validators[0].(func(string) error)
 	// eventDescOccurredAt is the schema descriptor for occurred_at field.
-	eventDescOccurredAt := eventFields[10].Descriptor()
+	eventDescOccurredAt := eventFields[11].Descriptor()
 	// event.DefaultOccurredAt holds the default value on creation for the occurred_at field.
 	event.DefaultOccurredAt = eventDescOccurredAt.Default.(func() time.Time)
 	// eventDescEmailInComplaintRate is the schema descriptor for email_in_complaint_rate field.
-	eventDescEmailInComplaintRate := eventFields[12].Descriptor()
+	eventDescEmailInComplaintRate := eventFields[13].Descriptor()
 	// event.DefaultEmailInComplaintRate holds the default value on creation for the email_in_complaint_rate field.
 	event.DefaultEmailInComplaintRate = eventDescEmailInComplaintRate.Default.(bool)
 	// eventDescMachine is the schema descriptor for machine field.
-	eventDescMachine := eventFields[13].Descriptor()
+	eventDescMachine := eventFields[14].Descriptor()
 	// event.DefaultMachine holds the default value on creation for the machine field.
 	event.DefaultMachine = eventDescMachine.Default.(bool)
 	// eventDescCaptured is the schema descriptor for captured field.
-	eventDescCaptured := eventFields[14].Descriptor()
+	eventDescCaptured := eventFields[15].Descriptor()
 	// event.DefaultCaptured holds the default value on creation for the captured field.
 	event.DefaultCaptured = eventDescCaptured.Default.(bool)
 	// eventDescBackfill is the schema descriptor for backfill field.
-	eventDescBackfill := eventFields[20].Descriptor()
+	eventDescBackfill := eventFields[21].Descriptor()
 	// event.DefaultBackfill holds the default value on creation for the backfill field.
 	event.DefaultBackfill = eventDescBackfill.Default.(bool)
 	// eventDescSendLocked is the schema descriptor for send_locked field.
-	eventDescSendLocked := eventFields[21].Descriptor()
+	eventDescSendLocked := eventFields[22].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
@@ -1087,18 +1089,6 @@ func init() {
 	eventsourceDescPlatform := eventsourceFields[1].Descriptor()
 	// eventsource.PlatformValidator is a validator for the "platform" field. It is called by the builders before save.
 	eventsource.PlatformValidator = eventsourceDescPlatform.Validators[0].(func(string) error)
-	// eventsourceDescKeyPrefix is the schema descriptor for key_prefix field.
-	eventsourceDescKeyPrefix := eventsourceFields[2].Descriptor()
-	// eventsource.KeyPrefixValidator is a validator for the "key_prefix" field. It is called by the builders before save.
-	eventsource.KeyPrefixValidator = eventsourceDescKeyPrefix.Validators[0].(func(string) error)
-	// eventsourceDescKeyHash is the schema descriptor for key_hash field.
-	eventsourceDescKeyHash := eventsourceFields[3].Descriptor()
-	// eventsource.KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
-	eventsource.KeyHashValidator = eventsourceDescKeyHash.Validators[0].(func(string) error)
-	// eventsourceDescServerOnly is the schema descriptor for server_only field.
-	eventsourceDescServerOnly := eventsourceFields[4].Descriptor()
-	// eventsource.DefaultServerOnly holds the default value on creation for the server_only field.
-	eventsource.DefaultServerOnly = eventsourceDescServerOnly.Default.(bool)
 	eventsourceidentifyMixin := schema.EventSourceIdentify{}.Mixin()
 	eventsourceidentifyMixinFields0 := eventsourceidentifyMixin[0].Fields()
 	_ = eventsourceidentifyMixinFields0
@@ -1114,6 +1104,48 @@ func init() {
 	eventsourceidentify.DefaultUpdatedAt = eventsourceidentifyDescUpdatedAt.Default.(func() time.Time)
 	// eventsourceidentify.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	eventsourceidentify.UpdateDefaultUpdatedAt = eventsourceidentifyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	eventsourceinputMixin := schema.EventSourceInput{}.Mixin()
+	eventsourceinputMixinFields0 := eventsourceinputMixin[0].Fields()
+	_ = eventsourceinputMixinFields0
+	eventsourceinputFields := schema.EventSourceInput{}.Fields()
+	_ = eventsourceinputFields
+	// eventsourceinputDescCreatedAt is the schema descriptor for created_at field.
+	eventsourceinputDescCreatedAt := eventsourceinputMixinFields0[0].Descriptor()
+	// eventsourceinput.DefaultCreatedAt holds the default value on creation for the created_at field.
+	eventsourceinput.DefaultCreatedAt = eventsourceinputDescCreatedAt.Default.(func() time.Time)
+	// eventsourceinputDescUpdatedAt is the schema descriptor for updated_at field.
+	eventsourceinputDescUpdatedAt := eventsourceinputMixinFields0[1].Descriptor()
+	// eventsourceinput.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	eventsourceinput.DefaultUpdatedAt = eventsourceinputDescUpdatedAt.Default.(func() time.Time)
+	// eventsourceinput.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	eventsourceinput.UpdateDefaultUpdatedAt = eventsourceinputDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventsourceinputDescName is the schema descriptor for name field.
+	eventsourceinputDescName := eventsourceinputFields[2].Descriptor()
+	// eventsourceinput.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	eventsourceinput.NameValidator = eventsourceinputDescName.Validators[0].(func(string) error)
+	eventsourcekeyMixin := schema.EventSourceKey{}.Mixin()
+	eventsourcekeyMixinFields0 := eventsourcekeyMixin[0].Fields()
+	_ = eventsourcekeyMixinFields0
+	eventsourcekeyFields := schema.EventSourceKey{}.Fields()
+	_ = eventsourcekeyFields
+	// eventsourcekeyDescCreatedAt is the schema descriptor for created_at field.
+	eventsourcekeyDescCreatedAt := eventsourcekeyMixinFields0[0].Descriptor()
+	// eventsourcekey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	eventsourcekey.DefaultCreatedAt = eventsourcekeyDescCreatedAt.Default.(func() time.Time)
+	// eventsourcekeyDescUpdatedAt is the schema descriptor for updated_at field.
+	eventsourcekeyDescUpdatedAt := eventsourcekeyMixinFields0[1].Descriptor()
+	// eventsourcekey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	eventsourcekey.DefaultUpdatedAt = eventsourcekeyDescUpdatedAt.Default.(func() time.Time)
+	// eventsourcekey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	eventsourcekey.UpdateDefaultUpdatedAt = eventsourcekeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventsourcekeyDescPrefix is the schema descriptor for prefix field.
+	eventsourcekeyDescPrefix := eventsourcekeyFields[2].Descriptor()
+	// eventsourcekey.PrefixValidator is a validator for the "prefix" field. It is called by the builders before save.
+	eventsourcekey.PrefixValidator = eventsourcekeyDescPrefix.Validators[0].(func(string) error)
+	// eventsourcekeyDescHash is the schema descriptor for hash field.
+	eventsourcekeyDescHash := eventsourcekeyFields[3].Descriptor()
+	// eventsourcekey.HashValidator is a validator for the "hash" field. It is called by the builders before save.
+	eventsourcekey.HashValidator = eventsourcekeyDescHash.Validators[0].(func(string) error)
 	frequencycapMixin := schema.FrequencyCap{}.Mixin()
 	frequencycapMixinFields0 := frequencycapMixin[0].Fields()
 	_ = frequencycapMixinFields0
@@ -2661,7 +2693,7 @@ func init() {
 	// trackingattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	trackingattempt.UpdateDefaultUpdatedAt = trackingattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// trackingattemptDescIdentityTokenPresent is the schema descriptor for identity_token_present field.
-	trackingattemptDescIdentityTokenPresent := trackingattemptFields[15].Descriptor()
+	trackingattemptDescIdentityTokenPresent := trackingattemptFields[16].Descriptor()
 	// trackingattempt.DefaultIdentityTokenPresent holds the default value on creation for the identity_token_present field.
 	trackingattempt.DefaultIdentityTokenPresent = trackingattemptDescIdentityTokenPresent.Default.(bool)
 	trackingdomainMixin := schema.TrackingDomain{}.Mixin()

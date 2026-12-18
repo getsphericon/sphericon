@@ -53,6 +53,14 @@ public enum AuditAction implements ValuedEnum {
     Event_sourceCreate("event_source.create"),
     Event_sourceUpdate("event_source.update"),
     Event_sourceDelete("event_source.delete"),
+    Event_source_inputCreate("event_source_input.create"),
+    Event_source_inputUpdate("event_source_input.update"),
+    Event_source_inputArchive("event_source_input.archive"),
+    Event_source_inputUnarchive("event_source_input.unarchive"),
+    Event_source_inputDelete("event_source_input.delete"),
+    Event_source_keyCreate("event_source_key.create"),
+    Event_source_keyUpdate("event_source_key.update"),
+    Event_source_keyDelete("event_source_key.delete"),
     AutomationCreate("automation.create"),
     AutomationUpdate("automation.update"),
     AutomationDelete("automation.delete"),
@@ -184,6 +192,14 @@ public enum AuditAction implements ValuedEnum {
             case "event_source.create": return Event_sourceCreate;
             case "event_source.update": return Event_sourceUpdate;
             case "event_source.delete": return Event_sourceDelete;
+            case "event_source_input.create": return Event_source_inputCreate;
+            case "event_source_input.update": return Event_source_inputUpdate;
+            case "event_source_input.archive": return Event_source_inputArchive;
+            case "event_source_input.unarchive": return Event_source_inputUnarchive;
+            case "event_source_input.delete": return Event_source_inputDelete;
+            case "event_source_key.create": return Event_source_keyCreate;
+            case "event_source_key.update": return Event_source_keyUpdate;
+            case "event_source_key.delete": return Event_source_keyDelete;
             case "automation.create": return AutomationCreate;
             case "automation.update": return AutomationUpdate;
             case "automation.delete": return AutomationDelete;

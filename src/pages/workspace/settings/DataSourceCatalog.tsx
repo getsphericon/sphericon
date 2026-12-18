@@ -18,12 +18,10 @@ import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 
 export function DataSourceCatalog({
   workspaceId,
-  canManageEventSources,
   opened,
   onClose,
 }: {
   workspaceId: string
-  canManageEventSources: boolean
   opened: boolean
   onClose: () => void
 }) {
@@ -55,11 +53,7 @@ export function DataSourceCatalog({
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.settings.providerCatalog.loadError)}
         >
-          <ProviderSources
-            workspaceId={workspaceId}
-            canManageEventSources={canManageEventSources}
-            onClose={onClose}
-          />
+          <ProviderSources workspaceId={workspaceId} onClose={onClose} />
         </QueryBoundary>
         <SourceGroup title={t(($) => $.settings.dataSources.custom)}>
           <ChoiceLink
@@ -84,15 +78,7 @@ export function DataSourceCatalog({
   )
 }
 
-function ProviderSources({
-  workspaceId,
-  canManageEventSources,
-  onClose,
-}: {
-  workspaceId: string
-  canManageEventSources: boolean
-  onClose: () => void
-}) {
+function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const { t } = useTranslation()
   const params = { workspaceId }
   const { data } = useSuspenseQuery(siteConnectionsCatalogOptions({ path: params }))
@@ -101,7 +87,7 @@ function ProviderSources({
 
   return (
     <>
-      {canManageEventSources && platforms.length > 0 && (
+      {platforms.length > 0 && (
         <SourceGroup title={t(($) => $.settings.dataSources.customerDataPlatforms)}>
           {platforms.map((entry) => (
             <ChoiceLink

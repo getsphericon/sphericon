@@ -827,6 +827,7 @@ const (
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
+	AttentionKindAutomationTriggerQuiet              AttentionKind = "automationTriggerQuiet"
 )
 
 // AllValues returns all AttentionKind values.
@@ -855,6 +856,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
 		AttentionKindEventSourceQuiet,
+		AttentionKindAutomationTriggerQuiet,
 	}
 }
 
@@ -906,6 +908,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindMailboxProviderRejectsSendingDomain:
 		return []byte(s), nil
 	case AttentionKindEventSourceQuiet:
+		return []byte(s), nil
+	case AttentionKindAutomationTriggerQuiet:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -983,6 +987,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindEventSourceQuiet:
 		*s = AttentionKindEventSourceQuiet
+		return nil
+	case AttentionKindAutomationTriggerQuiet:
+		*s = AttentionKindAutomationTriggerQuiet
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1408,6 +1415,14 @@ const (
 	AuditActionEventSourceCreate             AuditAction = "event_source.create"
 	AuditActionEventSourceUpdate             AuditAction = "event_source.update"
 	AuditActionEventSourceDelete             AuditAction = "event_source.delete"
+	AuditActionEventSourceInputCreate        AuditAction = "event_source_input.create"
+	AuditActionEventSourceInputUpdate        AuditAction = "event_source_input.update"
+	AuditActionEventSourceInputArchive       AuditAction = "event_source_input.archive"
+	AuditActionEventSourceInputUnarchive     AuditAction = "event_source_input.unarchive"
+	AuditActionEventSourceInputDelete        AuditAction = "event_source_input.delete"
+	AuditActionEventSourceKeyCreate          AuditAction = "event_source_key.create"
+	AuditActionEventSourceKeyUpdate          AuditAction = "event_source_key.update"
+	AuditActionEventSourceKeyDelete          AuditAction = "event_source_key.delete"
 	AuditActionAutomationCreate              AuditAction = "automation.create"
 	AuditActionAutomationUpdate              AuditAction = "automation.update"
 	AuditActionAutomationDelete              AuditAction = "automation.delete"
@@ -1534,6 +1549,14 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionEventSourceCreate,
 		AuditActionEventSourceUpdate,
 		AuditActionEventSourceDelete,
+		AuditActionEventSourceInputCreate,
+		AuditActionEventSourceInputUpdate,
+		AuditActionEventSourceInputArchive,
+		AuditActionEventSourceInputUnarchive,
+		AuditActionEventSourceInputDelete,
+		AuditActionEventSourceKeyCreate,
+		AuditActionEventSourceKeyUpdate,
+		AuditActionEventSourceKeyDelete,
 		AuditActionAutomationCreate,
 		AuditActionAutomationUpdate,
 		AuditActionAutomationDelete,
@@ -1705,6 +1728,22 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionEventSourceUpdate:
 		return []byte(s), nil
 	case AuditActionEventSourceDelete:
+		return []byte(s), nil
+	case AuditActionEventSourceInputCreate:
+		return []byte(s), nil
+	case AuditActionEventSourceInputUpdate:
+		return []byte(s), nil
+	case AuditActionEventSourceInputArchive:
+		return []byte(s), nil
+	case AuditActionEventSourceInputUnarchive:
+		return []byte(s), nil
+	case AuditActionEventSourceInputDelete:
+		return []byte(s), nil
+	case AuditActionEventSourceKeyCreate:
+		return []byte(s), nil
+	case AuditActionEventSourceKeyUpdate:
+		return []byte(s), nil
+	case AuditActionEventSourceKeyDelete:
 		return []byte(s), nil
 	case AuditActionAutomationCreate:
 		return []byte(s), nil
@@ -2000,6 +2039,30 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionEventSourceDelete:
 		*s = AuditActionEventSourceDelete
+		return nil
+	case AuditActionEventSourceInputCreate:
+		*s = AuditActionEventSourceInputCreate
+		return nil
+	case AuditActionEventSourceInputUpdate:
+		*s = AuditActionEventSourceInputUpdate
+		return nil
+	case AuditActionEventSourceInputArchive:
+		*s = AuditActionEventSourceInputArchive
+		return nil
+	case AuditActionEventSourceInputUnarchive:
+		*s = AuditActionEventSourceInputUnarchive
+		return nil
+	case AuditActionEventSourceInputDelete:
+		*s = AuditActionEventSourceInputDelete
+		return nil
+	case AuditActionEventSourceKeyCreate:
+		*s = AuditActionEventSourceKeyCreate
+		return nil
+	case AuditActionEventSourceKeyUpdate:
+		*s = AuditActionEventSourceKeyUpdate
+		return nil
+	case AuditActionEventSourceKeyDelete:
+		*s = AuditActionEventSourceKeyDelete
 		return nil
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
@@ -11108,6 +11171,152 @@ func (s *ConnectionDependencies) SetOrderSubscription(val bool) {
 	s.OrderSubscription = val
 }
 
+// Ref: #/components/schemas/ConnectionDetails
+type ConnectionDetails struct {
+	ID   EntityId `json:"id"`
+	Name Name     `json:"name"`
+	// The stable Provider identifier.
+	ProviderId string `json:"providerId"`
+	// The version of the stored account settings.
+	SettingsVersion int32 `json:"settingsVersion"`
+	// Whether this Connection suspends every attached use.
+	Paused bool `json:"paused"`
+	// Whether the Instance operator provisioned this Connection.
+	Managed bool `json:"managed"`
+	// Whether Workspace managers may replace its credentials.
+	CanChangeAuthorization bool `json:"canChangeAuthorization"`
+	// Whether Workspace managers may pause or resume it.
+	CanSetPause bool `json:"canSetPause"`
+	// Whether Workspace managers may remove it when it has no uses.
+	CanDelete bool `json:"canDelete"`
+	// Registration or release may require a retry if the provider call was interrupted.
+	OrderSubscriptionState OrderSubscriptionState `json:"orderSubscriptionState"`
+	// When a verified order most recently conflicted with an accepted financial fact.
+	LastOrderConflictAt OptTimestamp `json:"lastOrderConflictAt"`
+	// Present for a Connection tied to an OAuth account.
+	OauthMetadata OptConnectionOAuthMetadata `json:"oauthMetadata"`
+}
+
+// GetID returns the value of ID.
+func (s *ConnectionDetails) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConnectionDetails) GetName() Name {
+	return s.Name
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *ConnectionDetails) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetSettingsVersion returns the value of SettingsVersion.
+func (s *ConnectionDetails) GetSettingsVersion() int32 {
+	return s.SettingsVersion
+}
+
+// GetPaused returns the value of Paused.
+func (s *ConnectionDetails) GetPaused() bool {
+	return s.Paused
+}
+
+// GetManaged returns the value of Managed.
+func (s *ConnectionDetails) GetManaged() bool {
+	return s.Managed
+}
+
+// GetCanChangeAuthorization returns the value of CanChangeAuthorization.
+func (s *ConnectionDetails) GetCanChangeAuthorization() bool {
+	return s.CanChangeAuthorization
+}
+
+// GetCanSetPause returns the value of CanSetPause.
+func (s *ConnectionDetails) GetCanSetPause() bool {
+	return s.CanSetPause
+}
+
+// GetCanDelete returns the value of CanDelete.
+func (s *ConnectionDetails) GetCanDelete() bool {
+	return s.CanDelete
+}
+
+// GetOrderSubscriptionState returns the value of OrderSubscriptionState.
+func (s *ConnectionDetails) GetOrderSubscriptionState() OrderSubscriptionState {
+	return s.OrderSubscriptionState
+}
+
+// GetLastOrderConflictAt returns the value of LastOrderConflictAt.
+func (s *ConnectionDetails) GetLastOrderConflictAt() OptTimestamp {
+	return s.LastOrderConflictAt
+}
+
+// GetOauthMetadata returns the value of OauthMetadata.
+func (s *ConnectionDetails) GetOauthMetadata() OptConnectionOAuthMetadata {
+	return s.OauthMetadata
+}
+
+// SetID sets the value of ID.
+func (s *ConnectionDetails) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConnectionDetails) SetName(val Name) {
+	s.Name = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *ConnectionDetails) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetSettingsVersion sets the value of SettingsVersion.
+func (s *ConnectionDetails) SetSettingsVersion(val int32) {
+	s.SettingsVersion = val
+}
+
+// SetPaused sets the value of Paused.
+func (s *ConnectionDetails) SetPaused(val bool) {
+	s.Paused = val
+}
+
+// SetManaged sets the value of Managed.
+func (s *ConnectionDetails) SetManaged(val bool) {
+	s.Managed = val
+}
+
+// SetCanChangeAuthorization sets the value of CanChangeAuthorization.
+func (s *ConnectionDetails) SetCanChangeAuthorization(val bool) {
+	s.CanChangeAuthorization = val
+}
+
+// SetCanSetPause sets the value of CanSetPause.
+func (s *ConnectionDetails) SetCanSetPause(val bool) {
+	s.CanSetPause = val
+}
+
+// SetCanDelete sets the value of CanDelete.
+func (s *ConnectionDetails) SetCanDelete(val bool) {
+	s.CanDelete = val
+}
+
+// SetOrderSubscriptionState sets the value of OrderSubscriptionState.
+func (s *ConnectionDetails) SetOrderSubscriptionState(val OrderSubscriptionState) {
+	s.OrderSubscriptionState = val
+}
+
+// SetLastOrderConflictAt sets the value of LastOrderConflictAt.
+func (s *ConnectionDetails) SetLastOrderConflictAt(val OptTimestamp) {
+	s.LastOrderConflictAt = val
+}
+
+// SetOauthMetadata sets the value of OauthMetadata.
+func (s *ConnectionDetails) SetOauthMetadata(val OptConnectionOAuthMetadata) {
+	s.OauthMetadata = val
+}
+
 // Ref: #/components/schemas/ConnectionFeatureCheck
 type ConnectionFeatureCheck struct {
 	Capability   string `json:"capability"`
@@ -11154,6 +11363,46 @@ func (s *ConnectionFeatureCheck) SetIssue(val string) {
 // SetHookState sets the value of HookState.
 func (s *ConnectionFeatureCheck) SetHookState(val string) {
 	s.HookState = val
+}
+
+// Read-only account authorization metadata recorded by the provider.
+// Ref: #/components/schemas/ConnectionOAuthMetadata
+type ConnectionOAuthMetadata struct {
+	Account string `json:"account"`
+	// Whether credentials are stored for the account.
+	HasAuthorization bool `json:"hasAuthorization"`
+	// Permissions returned by the provider when it last issued credentials.
+	GrantedScopes []string `json:"grantedScopes"`
+}
+
+// GetAccount returns the value of Account.
+func (s *ConnectionOAuthMetadata) GetAccount() string {
+	return s.Account
+}
+
+// GetHasAuthorization returns the value of HasAuthorization.
+func (s *ConnectionOAuthMetadata) GetHasAuthorization() bool {
+	return s.HasAuthorization
+}
+
+// GetGrantedScopes returns the value of GrantedScopes.
+func (s *ConnectionOAuthMetadata) GetGrantedScopes() []string {
+	return s.GrantedScopes
+}
+
+// SetAccount sets the value of Account.
+func (s *ConnectionOAuthMetadata) SetAccount(val string) {
+	s.Account = val
+}
+
+// SetHasAuthorization sets the value of HasAuthorization.
+func (s *ConnectionOAuthMetadata) SetHasAuthorization(val bool) {
+	s.HasAuthorization = val
+}
+
+// SetGrantedScopes sets the value of GrantedScopes.
+func (s *ConnectionOAuthMetadata) SetGrantedScopes(val []string) {
+	s.GrantedScopes = val
 }
 
 // Ref: #/components/schemas/ConnectionOption
@@ -32816,6 +33065,71 @@ func (o OptConnectionAccountBalance) Ptr() *ConnectionAccountBalance {
 	return &v
 }
 
+// NewOptConnectionOAuthMetadata returns new OptConnectionOAuthMetadata with value set to v.
+func NewOptConnectionOAuthMetadata(v ConnectionOAuthMetadata) OptConnectionOAuthMetadata {
+	return OptConnectionOAuthMetadata{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConnectionOAuthMetadata is optional ConnectionOAuthMetadata.
+type OptConnectionOAuthMetadata struct {
+	Value ConnectionOAuthMetadata
+	Set   bool
+}
+
+// IsSet returns true if OptConnectionOAuthMetadata was set.
+func (o OptConnectionOAuthMetadata) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConnectionOAuthMetadata) Reset() {
+	var v ConnectionOAuthMetadata
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConnectionOAuthMetadata) SetTo(v ConnectionOAuthMetadata) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConnectionOAuthMetadata) Get() (v ConnectionOAuthMetadata, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConnectionOAuthMetadata) Or(d ConnectionOAuthMetadata) ConnectionOAuthMetadata {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptConnectionOAuthMetadataFromPtr returns new OptConnectionOAuthMetadata with value set to *v.
+//
+// A nil v is not set.
+func NewOptConnectionOAuthMetadataFromPtr(v *ConnectionOAuthMetadata) OptConnectionOAuthMetadata {
+	if v == nil {
+		return OptConnectionOAuthMetadata{}
+	}
+	return NewOptConnectionOAuthMetadata(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptConnectionOAuthMetadata) Ptr() *ConnectionOAuthMetadata {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptConnectionSettings returns new OptConnectionSettings with value set to v.
 func NewOptConnectionSettings(v ConnectionSettings) OptConnectionSettings {
 	return OptConnectionSettings{
@@ -37541,6 +37855,71 @@ func NewOptSiteBroadcastsOrderFromPtr(v *SiteBroadcastsOrder) OptSiteBroadcastsO
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteBroadcastsOrder) Ptr() *SiteBroadcastsOrder {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteEventSourcePreviousKey returns new OptSiteEventSourcePreviousKey with value set to v.
+func NewOptSiteEventSourcePreviousKey(v SiteEventSourcePreviousKey) OptSiteEventSourcePreviousKey {
+	return OptSiteEventSourcePreviousKey{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteEventSourcePreviousKey is optional SiteEventSourcePreviousKey.
+type OptSiteEventSourcePreviousKey struct {
+	Value SiteEventSourcePreviousKey
+	Set   bool
+}
+
+// IsSet returns true if OptSiteEventSourcePreviousKey was set.
+func (o OptSiteEventSourcePreviousKey) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteEventSourcePreviousKey) Reset() {
+	var v SiteEventSourcePreviousKey
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteEventSourcePreviousKey) SetTo(v SiteEventSourcePreviousKey) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteEventSourcePreviousKey) Get() (v SiteEventSourcePreviousKey, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteEventSourcePreviousKey) Or(d SiteEventSourcePreviousKey) SiteEventSourcePreviousKey {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteEventSourcePreviousKeyFromPtr returns new OptSiteEventSourcePreviousKey with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteEventSourcePreviousKeyFromPtr(v *SiteEventSourcePreviousKey) OptSiteEventSourcePreviousKey {
+	if v == nil {
+		return OptSiteEventSourcePreviousKey{}
+	}
+	return NewOptSiteEventSourcePreviousKey(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteEventSourcePreviousKey) Ptr() *SiteEventSourcePreviousKey {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -52868,7 +53247,7 @@ func (s *SiteAttentionBroadcastSubjectType) UnmarshalText(data []byte) error {
 	}
 }
 
-// An Event source a Needs attention item is about, named by the platform it receives from.
+// An Event source input a Needs attention item is about.
 // Ref: #/components/schemas/SiteAttentionEventSourceSubject
 type SiteAttentionEventSourceSubject struct {
 	Type SiteAttentionEventSourceSubjectType `json:"type"`
@@ -52876,6 +53255,10 @@ type SiteAttentionEventSourceSubject struct {
 	ID EntityId `json:"id"`
 	// The platform it receives from.
 	Platform string `json:"platform"`
+	// The affected input's stable id.
+	InputId EntityId `json:"inputId"`
+	// The affected input's name.
+	InputName string `json:"inputName"`
 }
 
 // GetType returns the value of Type.
@@ -52893,6 +53276,16 @@ func (s *SiteAttentionEventSourceSubject) GetPlatform() string {
 	return s.Platform
 }
 
+// GetInputId returns the value of InputId.
+func (s *SiteAttentionEventSourceSubject) GetInputId() EntityId {
+	return s.InputId
+}
+
+// GetInputName returns the value of InputName.
+func (s *SiteAttentionEventSourceSubject) GetInputName() string {
+	return s.InputName
+}
+
 // SetType sets the value of Type.
 func (s *SiteAttentionEventSourceSubject) SetType(val SiteAttentionEventSourceSubjectType) {
 	s.Type = val
@@ -52906,6 +53299,16 @@ func (s *SiteAttentionEventSourceSubject) SetID(val EntityId) {
 // SetPlatform sets the value of Platform.
 func (s *SiteAttentionEventSourceSubject) SetPlatform(val string) {
 	s.Platform = val
+}
+
+// SetInputId sets the value of InputId.
+func (s *SiteAttentionEventSourceSubject) SetInputId(val EntityId) {
+	s.InputId = val
+}
+
+// SetInputName sets the value of InputName.
+func (s *SiteAttentionEventSourceSubject) SetInputName(val string) {
+	s.InputName = val
 }
 
 type SiteAttentionEventSourceSubjectType string
@@ -53034,6 +53437,8 @@ func (s *SiteAttentionIntegrationSubjectType) UnmarshalText(data []byte) error {
 type SiteAttentionItem struct {
 	Kind     AttentionKind     `json:"kind"`
 	Severity AttentionSeverity `json:"severity"`
+	// Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+	AffectedAutomations []SiteAttentionAutomationSubject `json:"affectedAutomations"`
 	// The object the item is about; null for the Workspace's own Send cap, a deliverability warning and a
 	// missing postal address.
 	Subject NilSiteAttentionSubject `json:"subject"`
@@ -53077,6 +53482,11 @@ func (s *SiteAttentionItem) GetKind() AttentionKind {
 // GetSeverity returns the value of Severity.
 func (s *SiteAttentionItem) GetSeverity() AttentionSeverity {
 	return s.Severity
+}
+
+// GetAffectedAutomations returns the value of AffectedAutomations.
+func (s *SiteAttentionItem) GetAffectedAutomations() []SiteAttentionAutomationSubject {
+	return s.AffectedAutomations
 }
 
 // GetSubject returns the value of Subject.
@@ -53142,6 +53552,11 @@ func (s *SiteAttentionItem) SetKind(val AttentionKind) {
 // SetSeverity sets the value of Severity.
 func (s *SiteAttentionItem) SetSeverity(val AttentionSeverity) {
 	s.Severity = val
+}
+
+// SetAffectedAutomations sets the value of AffectedAutomations.
+func (s *SiteAttentionItem) SetAffectedAutomations(val []SiteAttentionAutomationSubject) {
+	s.AffectedAutomations = val
 }
 
 // SetSubject sets the value of Subject.
@@ -60870,6 +61285,22 @@ func (s *SiteEventResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// A name that distinguishes this feed on the platform page.
+// Ref: #/components/schemas/SiteEventSourceInputName
+type SiteEventSourceInputName struct {
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteEventSourceInputName) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *SiteEventSourceInputName) SetName(val Name) {
+	s.Name = val
+}
+
 // An Event source with its Key, which is shown only once.
 // Ref: #/components/schemas/SiteEventSourceKeyResponse
 type SiteEventSourceKeyResponse struct {
@@ -60898,26 +61329,91 @@ func (s *SiteEventSourceKeyResponse) SetResource(val SiteEventSourceResource) {
 	s.Resource = val
 }
 
-// A Workspace's Event source of a platform: its door for the Events and Identify calls the platform
-// forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is
-// managed is its Key, which is never returned again after it is shown. Without a Key the Event source
-// is disconnected: its intake answers 401.
+// The predecessor during a Key rotation.
+// Ref: #/components/schemas/SiteEventSourcePreviousKey
+type SiteEventSourcePreviousKey struct {
+	// Public prefix of the previous Key.
+	Prefix string `json:"prefix"`
+	// When the previous Key was issued.
+	IssuedAt Timestamp `json:"issuedAt"`
+	// When the previous Key stops authenticating.
+	ExpiresAt Timestamp `json:"expiresAt"`
+	// When the previous Key last authenticated; null while unused.
+	LastUsedAt NilTimestamp `json:"lastUsedAt"`
+}
+
+// GetPrefix returns the value of Prefix.
+func (s *SiteEventSourcePreviousKey) GetPrefix() string {
+	return s.Prefix
+}
+
+// GetIssuedAt returns the value of IssuedAt.
+func (s *SiteEventSourcePreviousKey) GetIssuedAt() Timestamp {
+	return s.IssuedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SiteEventSourcePreviousKey) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// GetLastUsedAt returns the value of LastUsedAt.
+func (s *SiteEventSourcePreviousKey) GetLastUsedAt() NilTimestamp {
+	return s.LastUsedAt
+}
+
+// SetPrefix sets the value of Prefix.
+func (s *SiteEventSourcePreviousKey) SetPrefix(val string) {
+	s.Prefix = val
+}
+
+// SetIssuedAt sets the value of IssuedAt.
+func (s *SiteEventSourcePreviousKey) SetIssuedAt(val Timestamp) {
+	s.IssuedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SiteEventSourcePreviousKey) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
+}
+
+// SetLastUsedAt sets the value of LastUsedAt.
+func (s *SiteEventSourcePreviousKey) SetLastUsedAt(val NilTimestamp) {
+	s.LastUsedAt = val
+}
+
+// One named input of a Workspace's Event source. Its Key is only shown on issuance. Inputs for a
+// platform share the same Visitors.
 // Ref: #/components/schemas/SiteEventSourceResource
 type SiteEventSourceResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// The platform it receives from.
 	Platform string `json:"platform"`
+	// Stable identifier of the input.
+	InputId EntityId `json:"inputId"`
+	// Name of the input.
+	InputName string `json:"inputName"`
 	// Public prefix of the Key it holds; null while it is disconnected.
 	KeyPrefix NilString `json:"keyPrefix"`
 	// When the Key it holds was issued; null while it is disconnected.
 	KeyIssuedAt NilTimestamp `json:"keyIssuedAt"`
-	// Whether the Event source is declared to receive only from server-side sources, which makes its
-	// Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact
-	// their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`,
-	// in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another
-	// Contact holds is left out and the rest is written. Off by default, when an Identify is a claim.
+	// When the current Key expires; null if access has no scheduled expiry.
+	KeyExpiresAt NilTimestamp `json:"keyExpiresAt"`
+	// When the current Key last authenticated; null while unused or disconnected.
+	KeyLastUsedAt NilTimestamp `json:"keyLastUsedAt"`
+	// Safe metadata for the previous Key while it can still authenticate.
+	PreviousKey OptSiteEventSourcePreviousKey `json:"previousKey"`
+	// Whether the input is declared to receive only from server-side sources, which makes its Identify
+	// calls proven: they overwrite core attributes and replace the email and phone of the Contact their
+	// `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in
+	// `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact
+	// holds is left out and the rest is written. Off by default, when an Identify is a claim.
 	ServerOnly bool `json:"serverOnly"`
+	// Whether intake is enabled on this input.
+	Enabled bool `json:"enabled"`
+	// When it was archived; null while it is active.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
 	// When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included;
 	// a refused or ignored call delivers nothing. Null while it never has.
 	LastDeliveredAt NilTimestamp `json:"lastDeliveredAt"`
@@ -60935,6 +61431,16 @@ func (s *SiteEventSourceResource) GetPlatform() string {
 	return s.Platform
 }
 
+// GetInputId returns the value of InputId.
+func (s *SiteEventSourceResource) GetInputId() EntityId {
+	return s.InputId
+}
+
+// GetInputName returns the value of InputName.
+func (s *SiteEventSourceResource) GetInputName() string {
+	return s.InputName
+}
+
 // GetKeyPrefix returns the value of KeyPrefix.
 func (s *SiteEventSourceResource) GetKeyPrefix() NilString {
 	return s.KeyPrefix
@@ -60945,9 +61451,34 @@ func (s *SiteEventSourceResource) GetKeyIssuedAt() NilTimestamp {
 	return s.KeyIssuedAt
 }
 
+// GetKeyExpiresAt returns the value of KeyExpiresAt.
+func (s *SiteEventSourceResource) GetKeyExpiresAt() NilTimestamp {
+	return s.KeyExpiresAt
+}
+
+// GetKeyLastUsedAt returns the value of KeyLastUsedAt.
+func (s *SiteEventSourceResource) GetKeyLastUsedAt() NilTimestamp {
+	return s.KeyLastUsedAt
+}
+
+// GetPreviousKey returns the value of PreviousKey.
+func (s *SiteEventSourceResource) GetPreviousKey() OptSiteEventSourcePreviousKey {
+	return s.PreviousKey
+}
+
 // GetServerOnly returns the value of ServerOnly.
 func (s *SiteEventSourceResource) GetServerOnly() bool {
 	return s.ServerOnly
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *SiteEventSourceResource) GetEnabled() bool {
+	return s.Enabled
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteEventSourceResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
 }
 
 // GetLastDeliveredAt returns the value of LastDeliveredAt.
@@ -60970,6 +61501,16 @@ func (s *SiteEventSourceResource) SetPlatform(val string) {
 	s.Platform = val
 }
 
+// SetInputId sets the value of InputId.
+func (s *SiteEventSourceResource) SetInputId(val EntityId) {
+	s.InputId = val
+}
+
+// SetInputName sets the value of InputName.
+func (s *SiteEventSourceResource) SetInputName(val string) {
+	s.InputName = val
+}
+
 // SetKeyPrefix sets the value of KeyPrefix.
 func (s *SiteEventSourceResource) SetKeyPrefix(val NilString) {
 	s.KeyPrefix = val
@@ -60980,9 +61521,34 @@ func (s *SiteEventSourceResource) SetKeyIssuedAt(val NilTimestamp) {
 	s.KeyIssuedAt = val
 }
 
+// SetKeyExpiresAt sets the value of KeyExpiresAt.
+func (s *SiteEventSourceResource) SetKeyExpiresAt(val NilTimestamp) {
+	s.KeyExpiresAt = val
+}
+
+// SetKeyLastUsedAt sets the value of KeyLastUsedAt.
+func (s *SiteEventSourceResource) SetKeyLastUsedAt(val NilTimestamp) {
+	s.KeyLastUsedAt = val
+}
+
+// SetPreviousKey sets the value of PreviousKey.
+func (s *SiteEventSourceResource) SetPreviousKey(val OptSiteEventSourcePreviousKey) {
+	s.PreviousKey = val
+}
+
 // SetServerOnly sets the value of ServerOnly.
 func (s *SiteEventSourceResource) SetServerOnly(val bool) {
 	s.ServerOnly = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *SiteEventSourceResource) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteEventSourceResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
 }
 
 // SetLastDeliveredAt sets the value of LastDeliveredAt.
@@ -60995,8 +61561,50 @@ func (s *SiteEventSourceResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// The input after a trust change, with a one-time secret only if the change issued a Key.
+// Ref: #/components/schemas/SiteEventSourceTrustResponse
+type SiteEventSourceTrustResponse struct {
+	Key      OptString               `json:"key"`
+	Resource SiteEventSourceResource `json:"resource"`
+}
+
+// GetKey returns the value of Key.
+func (s *SiteEventSourceTrustResponse) GetKey() OptString {
+	return s.Key
+}
+
+// GetResource returns the value of Resource.
+func (s *SiteEventSourceTrustResponse) GetResource() SiteEventSourceResource {
+	return s.Resource
+}
+
+// SetKey sets the value of Key.
+func (s *SiteEventSourceTrustResponse) SetKey(val OptString) {
+	s.Key = val
+}
+
+// SetResource sets the value of Resource.
+func (s *SiteEventSourceTrustResponse) SetResource(val SiteEventSourceResource) {
+	s.Resource = val
+}
+
+// SiteEventSourcesArchiveNoContent is response for SiteEventSourcesArchive operation.
+type SiteEventSourcesArchiveNoContent struct{}
+
+// SiteEventSourcesDisableNoContent is response for SiteEventSourcesDisable operation.
+type SiteEventSourcesDisableNoContent struct{}
+
+// SiteEventSourcesEnableNoContent is response for SiteEventSourcesEnable operation.
+type SiteEventSourcesEnableNoContent struct{}
+
+// SiteEventSourcesRetirePreviousKeyNoContent is response for SiteEventSourcesRetirePreviousKey operation.
+type SiteEventSourcesRetirePreviousKeyNoContent struct{}
+
 // SiteEventSourcesRevokeKeyNoContent is response for SiteEventSourcesRevokeKey operation.
 type SiteEventSourcesRevokeKeyNoContent struct{}
+
+// SiteEventSourcesUnarchiveNoContent is response for SiteEventSourcesUnarchive operation.
+type SiteEventSourcesUnarchiveNoContent struct{}
 
 // Paginated response.
 type SiteEventsListOK struct {
@@ -77039,6 +77647,8 @@ type SiteTrackingAttempt struct {
 	ReceivedAt Timestamp `json:"receivedAt"`
 	// Browser, server, backfill or the permanent platform ID of an Event source.
 	Source string `json:"source"`
+	// The authenticated Event source input, when the attempt came through one.
+	InputId OptEntityId `json:"inputId"`
 	// The call the attempt records.
 	Call SiteTrackingCall `json:"call"`
 	// The Event's action; empty for any other call.
@@ -77068,6 +77678,11 @@ func (s *SiteTrackingAttempt) GetReceivedAt() Timestamp {
 // GetSource returns the value of Source.
 func (s *SiteTrackingAttempt) GetSource() string {
 	return s.Source
+}
+
+// GetInputId returns the value of InputId.
+func (s *SiteTrackingAttempt) GetInputId() OptEntityId {
+	return s.InputId
 }
 
 // GetCall returns the value of Call.
@@ -77123,6 +77738,11 @@ func (s *SiteTrackingAttempt) SetReceivedAt(val Timestamp) {
 // SetSource sets the value of Source.
 func (s *SiteTrackingAttempt) SetSource(val string) {
 	s.Source = val
+}
+
+// SetInputId sets the value of InputId.
+func (s *SiteTrackingAttempt) SetInputId(val OptEntityId) {
+	s.InputId = val
 }
 
 // SetCall sets the value of Call.
@@ -77223,11 +77843,14 @@ type SiteTrackingDomainsRemoveNoContent struct{}
 type SiteTrackingOutcome string
 
 const (
-	SiteTrackingOutcomePending   SiteTrackingOutcome = "pending"
-	SiteTrackingOutcomeAccepted  SiteTrackingOutcome = "accepted"
-	SiteTrackingOutcomeDuplicate SiteTrackingOutcome = "duplicate"
-	SiteTrackingOutcomeRejected  SiteTrackingOutcome = "rejected"
-	SiteTrackingOutcomeIgnored   SiteTrackingOutcome = "ignored"
+	SiteTrackingOutcomePending      SiteTrackingOutcome = "pending"
+	SiteTrackingOutcomeAccepted     SiteTrackingOutcome = "accepted"
+	SiteTrackingOutcomeDuplicate    SiteTrackingOutcome = "duplicate"
+	SiteTrackingOutcomeRejected     SiteTrackingOutcome = "rejected"
+	SiteTrackingOutcomeIgnored      SiteTrackingOutcome = "ignored"
+	SiteTrackingOutcomeTestParsed   SiteTrackingOutcome = "testParsed"
+	SiteTrackingOutcomeTestIgnored  SiteTrackingOutcome = "testIgnored"
+	SiteTrackingOutcomeTestRejected SiteTrackingOutcome = "testRejected"
 )
 
 // AllValues returns all SiteTrackingOutcome values.
@@ -77238,6 +77861,9 @@ func (SiteTrackingOutcome) AllValues() []SiteTrackingOutcome {
 		SiteTrackingOutcomeDuplicate,
 		SiteTrackingOutcomeRejected,
 		SiteTrackingOutcomeIgnored,
+		SiteTrackingOutcomeTestParsed,
+		SiteTrackingOutcomeTestIgnored,
+		SiteTrackingOutcomeTestRejected,
 	}
 }
 
@@ -77253,6 +77879,12 @@ func (s SiteTrackingOutcome) MarshalText() ([]byte, error) {
 	case SiteTrackingOutcomeRejected:
 		return []byte(s), nil
 	case SiteTrackingOutcomeIgnored:
+		return []byte(s), nil
+	case SiteTrackingOutcomeTestParsed:
+		return []byte(s), nil
+	case SiteTrackingOutcomeTestIgnored:
+		return []byte(s), nil
+	case SiteTrackingOutcomeTestRejected:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -77276,6 +77908,15 @@ func (s *SiteTrackingOutcome) UnmarshalText(data []byte) error {
 		return nil
 	case SiteTrackingOutcomeIgnored:
 		*s = SiteTrackingOutcomeIgnored
+		return nil
+	case SiteTrackingOutcomeTestParsed:
+		*s = SiteTrackingOutcomeTestParsed
+		return nil
+	case SiteTrackingOutcomeTestIgnored:
+		*s = SiteTrackingOutcomeTestIgnored
+		return nil
+	case SiteTrackingOutcomeTestRejected:
+		*s = SiteTrackingOutcomeTestRejected
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

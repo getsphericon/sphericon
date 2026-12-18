@@ -54,6 +54,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -213,6 +215,8 @@ const (
 	TypeEventReceipt                  = "EventReceipt"
 	TypeEventSource                   = "EventSource"
 	TypeEventSourceIdentify           = "EventSourceIdentify"
+	TypeEventSourceInput              = "EventSourceInput"
+	TypeEventSourceKey                = "EventSourceKey"
 	TypeFrequencyCap                  = "FrequencyCap"
 	TypeFrequencyCount                = "FrequencyCount"
 	TypeHeldOrderEvent                = "HeldOrderEvent"
@@ -13717,6 +13721,23 @@ func (m *EventMutation) OldEventSourceID(ctx context.Context) (v *int64, err err
 	return oldValue.EventSourceID, nil
 }
 
+// OldEventSourceInputID returns the old "event_source_input_id" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldEventSourceInputID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEventSourceInputID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEventSourceInputID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventSourceInputID: %w", err)
+	}
+	return oldValue.EventSourceInputID, nil
+}
+
 // OldSubjectID returns the old "subject_id" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -14025,6 +14046,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldVisitorID(ctx)
 	case event.FieldEventSourceID:
 		return m.OldEventSourceID(ctx)
+	case event.FieldEventSourceInputID:
+		return m.OldEventSourceInputID(ctx)
 	case event.FieldSubjectID:
 		return m.OldSubjectID(ctx)
 	case event.FieldEmail:
@@ -14710,91 +14733,6 @@ func (m *EventSourceMutation) OldPlatform(ctx context.Context) (v string, err er
 	return oldValue.Platform, nil
 }
 
-// OldKeyPrefix returns the old "key_prefix" field's value of the EventSource entity.
-// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldKeyPrefix(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldKeyPrefix is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldKeyPrefix requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldKeyPrefix: %w", err)
-	}
-	return oldValue.KeyPrefix, nil
-}
-
-// OldKeyHash returns the old "key_hash" field's value of the EventSource entity.
-// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldKeyHash(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldKeyHash is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldKeyHash requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldKeyHash: %w", err)
-	}
-	return oldValue.KeyHash, nil
-}
-
-// OldServerOnly returns the old "server_only" field's value of the EventSource entity.
-// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldServerOnly(ctx context.Context) (v bool, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldServerOnly is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldServerOnly requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldServerOnly: %w", err)
-	}
-	return oldValue.ServerOnly, nil
-}
-
-// OldKeyIssuedAt returns the old "key_issued_at" field's value of the EventSource entity.
-// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldKeyIssuedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldKeyIssuedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldKeyIssuedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldKeyIssuedAt: %w", err)
-	}
-	return oldValue.KeyIssuedAt, nil
-}
-
-// OldLastDeliveredAt returns the old "last_delivered_at" field's value of the EventSource entity.
-// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldLastDeliveredAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldLastDeliveredAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldLastDeliveredAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastDeliveredAt: %w", err)
-	}
-	return oldValue.LastDeliveredAt, nil
-}
-
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -14808,16 +14746,6 @@ func (m *EventSourceMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldWorkspaceID(ctx)
 	case eventsource.FieldPlatform:
 		return m.OldPlatform(ctx)
-	case eventsource.FieldKeyPrefix:
-		return m.OldKeyPrefix(ctx)
-	case eventsource.FieldKeyHash:
-		return m.OldKeyHash(ctx)
-	case eventsource.FieldServerOnly:
-		return m.OldServerOnly(ctx)
-	case eventsource.FieldKeyIssuedAt:
-		return m.OldKeyIssuedAt(ctx)
-	case eventsource.FieldLastDeliveredAt:
-		return m.OldLastDeliveredAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown EventSource field %s", name)
 }
@@ -14984,21 +14912,21 @@ func (m *EventSourceIdentifyMutation) OldWorkspaceID(ctx context.Context) (v int
 	return oldValue.WorkspaceID, nil
 }
 
-// OldEventSourceID returns the old "event_source_id" field's value of the EventSourceIdentify entity.
+// OldEventSourceInputID returns the old "event_source_input_id" field's value of the EventSourceIdentify entity.
 // If the EventSourceIdentify object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceIdentifyMutation) OldEventSourceID(ctx context.Context) (v int64, err error) {
+func (m *EventSourceIdentifyMutation) OldEventSourceInputID(ctx context.Context) (v int64, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldEventSourceID is only allowed on UpdateOne operations")
+		return v, errors.New("OldEventSourceInputID is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldEventSourceID requires an ID field in the mutation")
+		return v, errors.New("OldEventSourceInputID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEventSourceID: %w", err)
+		return v, fmt.Errorf("querying old value for OldEventSourceInputID: %w", err)
 	}
-	return oldValue.EventSourceID, nil
+	return oldValue.EventSourceInputID, nil
 }
 
 // OldMessageIDHash returns the old "message_id_hash" field's value of the EventSourceIdentify entity.
@@ -15029,12 +14957,613 @@ func (m *EventSourceIdentifyMutation) OldField(ctx context.Context, name string)
 		return m.OldUpdatedAt(ctx)
 	case eventsourceidentify.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
-	case eventsourceidentify.FieldEventSourceID:
-		return m.OldEventSourceID(ctx)
+	case eventsourceidentify.FieldEventSourceInputID:
+		return m.OldEventSourceInputID(ctx)
 	case eventsourceidentify.FieldMessageIDHash:
 		return m.OldMessageIDHash(ctx)
 	}
 	return nil, fmt.Errorf("unknown EventSourceIdentify field %s", name)
+}
+
+// EventSourceInputMutation represents an operation that mutates the EventSourceInput nodes in the graph.
+type EventSourceInputMutation struct {
+	eventsourceinput.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*EventSourceInput, error)
+}
+
+var _ ent.Mutation = (*EventSourceInputMutation)(nil)
+
+// eventsourceinputOption allows management of the mutation configuration using functional options.
+type eventsourceinputOption func(*EventSourceInputMutation)
+
+// newEventSourceInputMutation creates new mutation for the EventSourceInput entity.
+func newEventSourceInputMutation(c config, op Op, opts ...eventsourceinputOption) *EventSourceInputMutation {
+	m := &EventSourceInputMutation{
+		Mutation: *eventsourceinput.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of EventSourceInput entities.
+func (m *EventSourceInputMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *EventSourceInputMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withEventSourceInputID sets the ID field of the mutation.
+func withEventSourceInputID(id int64) eventsourceinputOption {
+	return func(m *EventSourceInputMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *EventSourceInput
+		)
+		m.oldValue = func(ctx context.Context) (*EventSourceInput, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().EventSourceInput.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withEventSourceInput sets the old EventSourceInput of the mutation.
+func withEventSourceInput(node *EventSourceInput) eventsourceinputOption {
+	return func(m *EventSourceInputMutation) {
+		m.oldValue = func(context.Context) (*EventSourceInput, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m EventSourceInputMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m EventSourceInputMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *EventSourceInputMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().EventSourceInput.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldArchivedAt returns the old "archived_at" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldArchivedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldArchivedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldArchivedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArchivedAt: %w", err)
+	}
+	return oldValue.ArchivedAt, nil
+}
+
+// OldEventSourceID returns the old "event_source_id" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldEventSourceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEventSourceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEventSourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventSourceID: %w", err)
+	}
+	return oldValue.EventSourceID, nil
+}
+
+// OldName returns the old "name" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// OldIsDefault returns the old "is_default" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldIsDefault(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIsDefault is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIsDefault requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsDefault: %w", err)
+	}
+	return oldValue.IsDefault, nil
+}
+
+// OldEnabled returns the old "enabled" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// OldServerOnly returns the old "server_only" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldServerOnly(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldServerOnly is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldServerOnly requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServerOnly: %w", err)
+	}
+	return oldValue.ServerOnly, nil
+}
+
+// OldLastDeliveredAt returns the old "last_delivered_at" field's value of the EventSourceInput entity.
+// If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceInputMutation) OldLastDeliveredAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastDeliveredAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastDeliveredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastDeliveredAt: %w", err)
+	}
+	return oldValue.LastDeliveredAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *EventSourceInputMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case eventsourceinput.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case eventsourceinput.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case eventsourceinput.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case eventsourceinput.FieldArchivedAt:
+		return m.OldArchivedAt(ctx)
+	case eventsourceinput.FieldEventSourceID:
+		return m.OldEventSourceID(ctx)
+	case eventsourceinput.FieldName:
+		return m.OldName(ctx)
+	case eventsourceinput.FieldIsDefault:
+		return m.OldIsDefault(ctx)
+	case eventsourceinput.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case eventsourceinput.FieldServerOnly:
+		return m.OldServerOnly(ctx)
+	case eventsourceinput.FieldLastDeliveredAt:
+		return m.OldLastDeliveredAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown EventSourceInput field %s", name)
+}
+
+// EventSourceKeyMutation represents an operation that mutates the EventSourceKey nodes in the graph.
+type EventSourceKeyMutation struct {
+	eventsourcekey.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*EventSourceKey, error)
+}
+
+var _ ent.Mutation = (*EventSourceKeyMutation)(nil)
+
+// eventsourcekeyOption allows management of the mutation configuration using functional options.
+type eventsourcekeyOption func(*EventSourceKeyMutation)
+
+// newEventSourceKeyMutation creates new mutation for the EventSourceKey entity.
+func newEventSourceKeyMutation(c config, op Op, opts ...eventsourcekeyOption) *EventSourceKeyMutation {
+	m := &EventSourceKeyMutation{
+		Mutation: *eventsourcekey.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of EventSourceKey entities.
+func (m *EventSourceKeyMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *EventSourceKeyMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withEventSourceKeyID sets the ID field of the mutation.
+func withEventSourceKeyID(id int64) eventsourcekeyOption {
+	return func(m *EventSourceKeyMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *EventSourceKey
+		)
+		m.oldValue = func(ctx context.Context) (*EventSourceKey, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().EventSourceKey.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withEventSourceKey sets the old EventSourceKey of the mutation.
+func withEventSourceKey(node *EventSourceKey) eventsourcekeyOption {
+	return func(m *EventSourceKeyMutation) {
+		m.oldValue = func(context.Context) (*EventSourceKey, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m EventSourceKeyMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m EventSourceKeyMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *EventSourceKeyMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().EventSourceKey.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldEventSourceInputID returns the old "event_source_input_id" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldEventSourceInputID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEventSourceInputID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEventSourceInputID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventSourceInputID: %w", err)
+	}
+	return oldValue.EventSourceInputID, nil
+}
+
+// OldPrefix returns the old "prefix" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldPrefix(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPrefix is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPrefix requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrefix: %w", err)
+	}
+	return oldValue.Prefix, nil
+}
+
+// OldHash returns the old "hash" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldHash(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldHash is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHash: %w", err)
+	}
+	return oldValue.Hash, nil
+}
+
+// OldIssuedAt returns the old "issued_at" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldIssuedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIssuedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIssuedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIssuedAt: %w", err)
+	}
+	return oldValue.IssuedAt, nil
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// OldLastUsedAt returns the old "last_used_at" field's value of the EventSourceKey entity.
+// If the EventSourceKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceKeyMutation) OldLastUsedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastUsedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastUsedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastUsedAt: %w", err)
+	}
+	return oldValue.LastUsedAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *EventSourceKeyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case eventsourcekey.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case eventsourcekey.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case eventsourcekey.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case eventsourcekey.FieldEventSourceInputID:
+		return m.OldEventSourceInputID(ctx)
+	case eventsourcekey.FieldPrefix:
+		return m.OldPrefix(ctx)
+	case eventsourcekey.FieldHash:
+		return m.OldHash(ctx)
+	case eventsourcekey.FieldIssuedAt:
+		return m.OldIssuedAt(ctx)
+	case eventsourcekey.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case eventsourcekey.FieldLastUsedAt:
+		return m.OldLastUsedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown EventSourceKey field %s", name)
 }
 
 // FrequencyCapMutation represents an operation that mutates the FrequencyCap nodes in the graph.
@@ -34609,6 +35138,23 @@ func (m *TrackingAttemptMutation) OldEventSourceID(ctx context.Context) (v *int6
 	return oldValue.EventSourceID, nil
 }
 
+// OldEventSourceInputID returns the old "event_source_input_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldEventSourceInputID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEventSourceInputID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEventSourceInputID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventSourceInputID: %w", err)
+	}
+	return oldValue.EventSourceInputID, nil
+}
+
 // OldSubjectID returns the old "subject_id" field's value of the TrackingAttempt entity.
 // If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -34757,6 +35303,8 @@ func (m *TrackingAttemptMutation) OldField(ctx context.Context, name string) (en
 		return m.OldVisitorID(ctx)
 	case trackingattempt.FieldEventSourceID:
 		return m.OldEventSourceID(ctx)
+	case trackingattempt.FieldEventSourceInputID:
+		return m.OldEventSourceInputID(ctx)
 	case trackingattempt.FieldSubjectID:
 		return m.OldSubjectID(ctx)
 	case trackingattempt.FieldClientEventID:

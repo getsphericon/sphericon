@@ -41,6 +41,24 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
+        # The affected input's stable id.
+        def input_id
+          @backing_store.get("inputId")
+        end
+
+        def input_id=(value)
+          @backing_store.set("inputId", value)
+        end
+
+        # The affected input's name.
+        def input_name
+          @backing_store.get("inputName")
+        end
+
+        def input_name=(value)
+          @backing_store.set("inputName", value)
+        end
+
         # The platform it receives from.
         def platform
           @backing_store.get("platform")
@@ -81,6 +99,8 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::BroadcastChannel)) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
+            "inputId" => ->(n) { @backing_store.set("inputId", n.get_string_value) },
+            "inputName" => ->(n) { @backing_store.set("inputName", n.get_string_value) },
             "platform" => ->(n) { @backing_store.set("platform", n.get_string_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::AttentionObjectType)) }
           }
@@ -94,6 +114,8 @@ module Sphericon
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_string_value("id", @backing_store.get("id"))
+          writer.write_string_value("inputId", @backing_store.get("inputId"))
+          writer.write_string_value("inputName", @backing_store.get("inputName"))
           writer.write_string_value("platform", @backing_store.get("platform"))
           writer.write_enum_value("type", @backing_store.get("type"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -116,6 +117,20 @@ func (_c *EventCreate) SetEventSourceID(v int64) *EventCreate {
 func (_c *EventCreate) SetNillableEventSourceID(v *int64) *EventCreate {
 	if v != nil {
 		_c.SetEventSourceID(*v)
+	}
+	return _c
+}
+
+// SetEventSourceInputID sets the "event_source_input_id" field.
+func (_c *EventCreate) SetEventSourceInputID(v int64) *EventCreate {
+	_c.mutation.SetEventSourceInputID(v)
+	return _c
+}
+
+// SetNillableEventSourceInputID sets the "event_source_input_id" field if the given value is not nil.
+func (_c *EventCreate) SetNillableEventSourceInputID(v *int64) *EventCreate {
+	if v != nil {
+		_c.SetEventSourceInputID(*v)
 	}
 	return _c
 }
@@ -361,6 +376,11 @@ func (_c *EventCreate) SetContact(v *Contact) *EventCreate {
 // SetEventSource sets the "event_source" edge to the EventSource entity.
 func (_c *EventCreate) SetEventSource(v *EventSource) *EventCreate {
 	return _c.SetEventSourceID(v.ID)
+}
+
+// SetEventSourceInput sets the "event_source_input" edge to the EventSourceInput entity.
+func (_c *EventCreate) SetEventSourceInput(v *EventSourceInput) *EventCreate {
+	return _c.SetEventSourceInputID(v.ID)
 }
 
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
@@ -641,6 +661,23 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.EventSourceID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EventSourceInputIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.EventSourceInputTable,
+			Columns: []string{event.EventSourceInputColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EventSourceInputID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.BroadcastIDs(); len(nodes) > 0 {
@@ -1014,6 +1051,9 @@ func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 		}
 		if _, exists := u.create.mutation.WorkspaceID(); exists {
 			s.SetIgnore(event.FieldWorkspaceID)
+		}
+		if _, exists := u.create.mutation.EventSourceInputID(); exists {
+			s.SetIgnore(event.FieldEventSourceInputID)
 		}
 		if _, exists := u.create.mutation.Action(); exists {
 			s.SetIgnore(event.FieldAction)
@@ -1544,6 +1584,9 @@ func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 			}
 			if _, exists := b.mutation.WorkspaceID(); exists {
 				s.SetIgnore(event.FieldWorkspaceID)
+			}
+			if _, exists := b.mutation.EventSourceInputID(); exists {
+				s.SetIgnore(event.FieldEventSourceInputID)
 			}
 			if _, exists := b.mutation.Action(); exists {
 				s.SetIgnore(event.FieldAction)

@@ -70,9 +70,9 @@ func WorkspaceID(v int64) predicate.EventSourceIdentify {
 	return predicate.EventSourceIdentify(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
-// EventSourceID applies equality check predicate on the "event_source_id" field. It's identical to EventSourceIDEQ.
-func EventSourceID(v int64) predicate.EventSourceIdentify {
-	return predicate.EventSourceIdentify(sql.FieldEQ(FieldEventSourceID, v))
+// EventSourceInputID applies equality check predicate on the "event_source_input_id" field. It's identical to EventSourceInputIDEQ.
+func EventSourceInputID(v int64) predicate.EventSourceIdentify {
+	return predicate.EventSourceIdentify(sql.FieldEQ(FieldEventSourceInputID, v))
 }
 
 // MessageIDHash applies equality check predicate on the "message_id_hash" field. It's identical to MessageIDHashEQ.
@@ -180,24 +180,24 @@ func WorkspaceIDNotIn(vs ...int64) predicate.EventSourceIdentify {
 	return predicate.EventSourceIdentify(sql.FieldNotIn(FieldWorkspaceID, vs...))
 }
 
-// EventSourceIDEQ applies the EQ predicate on the "event_source_id" field.
-func EventSourceIDEQ(v int64) predicate.EventSourceIdentify {
-	return predicate.EventSourceIdentify(sql.FieldEQ(FieldEventSourceID, v))
+// EventSourceInputIDEQ applies the EQ predicate on the "event_source_input_id" field.
+func EventSourceInputIDEQ(v int64) predicate.EventSourceIdentify {
+	return predicate.EventSourceIdentify(sql.FieldEQ(FieldEventSourceInputID, v))
 }
 
-// EventSourceIDNEQ applies the NEQ predicate on the "event_source_id" field.
-func EventSourceIDNEQ(v int64) predicate.EventSourceIdentify {
-	return predicate.EventSourceIdentify(sql.FieldNEQ(FieldEventSourceID, v))
+// EventSourceInputIDNEQ applies the NEQ predicate on the "event_source_input_id" field.
+func EventSourceInputIDNEQ(v int64) predicate.EventSourceIdentify {
+	return predicate.EventSourceIdentify(sql.FieldNEQ(FieldEventSourceInputID, v))
 }
 
-// EventSourceIDIn applies the In predicate on the "event_source_id" field.
-func EventSourceIDIn(vs ...int64) predicate.EventSourceIdentify {
-	return predicate.EventSourceIdentify(sql.FieldIn(FieldEventSourceID, vs...))
+// EventSourceInputIDIn applies the In predicate on the "event_source_input_id" field.
+func EventSourceInputIDIn(vs ...int64) predicate.EventSourceIdentify {
+	return predicate.EventSourceIdentify(sql.FieldIn(FieldEventSourceInputID, vs...))
 }
 
-// EventSourceIDNotIn applies the NotIn predicate on the "event_source_id" field.
-func EventSourceIDNotIn(vs ...int64) predicate.EventSourceIdentify {
-	return predicate.EventSourceIdentify(sql.FieldNotIn(FieldEventSourceID, vs...))
+// EventSourceInputIDNotIn applies the NotIn predicate on the "event_source_input_id" field.
+func EventSourceInputIDNotIn(vs ...int64) predicate.EventSourceIdentify {
+	return predicate.EventSourceIdentify(sql.FieldNotIn(FieldEventSourceInputID, vs...))
 }
 
 // MessageIDHashEQ applies the EQ predicate on the "message_id_hash" field.
@@ -263,21 +263,21 @@ func HasWorkspaceWith(preds ...predicate.Workspace) predicate.EventSourceIdentif
 	})
 }
 
-// HasEventSource applies the HasEdge predicate on the "event_source" edge.
-func HasEventSource() predicate.EventSourceIdentify {
+// HasEventSourceInput applies the HasEdge predicate on the "event_source_input" edge.
+func HasEventSourceInput() predicate.EventSourceIdentify {
 	return predicate.EventSourceIdentify(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, EventSourceTable, EventSourceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, false, EventSourceInputTable, EventSourceInputColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasEventSourceWith applies the HasEdge predicate on the "event_source" edge with a given conditions (other predicates).
-func HasEventSourceWith(preds ...predicate.EventSource) predicate.EventSourceIdentify {
+// HasEventSourceInputWith applies the HasEdge predicate on the "event_source_input" edge with a given conditions (other predicates).
+func HasEventSourceInputWith(preds ...predicate.EventSourceInput) predicate.EventSourceIdentify {
 	return predicate.EventSourceIdentify(func(s *sql.Selector) {
-		step := newEventSourceStep()
+		step := newEventSourceInputStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

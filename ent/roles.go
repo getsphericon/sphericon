@@ -2513,6 +2513,9 @@ const (
 	RoleOf_EventClient_QueryEventSource       = RoleRead
 	RoleOf_Event_QueryEventSource             = RoleRead
 	RoleOf_EventQuery_QueryEventSource        = RoleRead
+	RoleOf_EventClient_QueryEventSourceInput  = RoleRead
+	RoleOf_Event_QueryEventSourceInput        = RoleRead
+	RoleOf_EventQuery_QueryEventSourceInput   = RoleRead
 	RoleOf_EventClient_QueryBroadcast         = RoleRead
 	RoleOf_Event_QueryBroadcast               = RoleRead
 	RoleOf_EventQuery_QueryBroadcast          = RoleRead
@@ -2655,9 +2658,6 @@ const (
 	TypeOf_EventSourceUpdateOne    = TypeUpdate
 	TypeOf_EventSourceDelete       = TypeDelete
 	TypeOf_EventSourceDeleteOne    = TypeDelete
-	TypeOf_EventSourceUpsert       = TypeUpsert
-	TypeOf_EventSourceUpsertOne    = TypeUpsert
-	TypeOf_EventSourceUpsertBulk   = TypeUpsert
 	EntityOf_EventSources          = "EventSource"
 	EntityOf_EventSource           = "EventSource"
 	EntityOf_EventSourceMutation   = "EventSource"
@@ -2671,36 +2671,32 @@ const (
 	EntityOf_EventSourceUpdateOne  = "EventSource"
 	EntityOf_EventSourceDelete     = "EventSource"
 	EntityOf_EventSourceDeleteOne  = "EventSource"
-	EntityOf_EventSourceUpsert     = "EventSource"
-	EntityOf_EventSourceUpsertOne  = "EventSource"
-	EntityOf_EventSourceUpsertBulk = "EventSource"
 )
 
 // The reads and the writes ent's methods for EventSource start.
 const (
-	RoleOf_EventSourceClient_Create                = RoleStart
-	RoleOf_EventSourceClient_CreateBulk            = RoleStart
-	RoleOf_EventSourceClient_MapCreateBulk         = RoleStart
-	RoleOf_EventSourceClient_Update                = RoleStart
-	RoleOf_EventSourceClient_UpdateOne             = RoleStart
-	RoleOf_EventSourceClient_Delete                = RoleStart
-	RoleOf_EventSourceClient_Query                 = RoleRead
-	RoleOf_EventSourceClient_UpdateOneID           = RoleStart
-	RoleOf_EventSourceClient_DeleteOne             = RoleStart
-	RoleOf_EventSourceClient_DeleteOneID           = RoleStart
-	RoleOf_EventSourceClient_Get                   = RoleRead
-	RoleOf_EventSourceClient_GetX                  = RoleRead
-	RoleOf_EventSourceClient_QueryWorkspace        = RoleRead
-	RoleOf_EventSource_QueryWorkspace              = RoleRead
-	RoleOf_EventSourceQuery_QueryWorkspace         = RoleRead
-	RoleOf_EventSourceClient_QueryVisitors         = RoleRead
-	RoleOf_EventSource_QueryVisitors               = RoleRead
-	RoleOf_EventSourceQuery_QueryVisitors          = RoleRead
-	RoleOf_EventSource_Update                      = RoleStart
-	RoleOf_EventSourceCreate_OnConflict            = RoleStart
-	RoleOf_EventSourceCreate_OnConflictColumns     = RoleStart
-	RoleOf_EventSourceCreateBulk_OnConflict        = RoleStart
-	RoleOf_EventSourceCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_EventSourceClient_Create         = RoleStart
+	RoleOf_EventSourceClient_CreateBulk     = RoleStart
+	RoleOf_EventSourceClient_MapCreateBulk  = RoleStart
+	RoleOf_EventSourceClient_Update         = RoleStart
+	RoleOf_EventSourceClient_UpdateOne      = RoleStart
+	RoleOf_EventSourceClient_Delete         = RoleStart
+	RoleOf_EventSourceClient_Query          = RoleRead
+	RoleOf_EventSourceClient_UpdateOneID    = RoleStart
+	RoleOf_EventSourceClient_DeleteOne      = RoleStart
+	RoleOf_EventSourceClient_DeleteOneID    = RoleStart
+	RoleOf_EventSourceClient_Get            = RoleRead
+	RoleOf_EventSourceClient_GetX           = RoleRead
+	RoleOf_EventSourceClient_QueryWorkspace = RoleRead
+	RoleOf_EventSource_QueryWorkspace       = RoleRead
+	RoleOf_EventSourceQuery_QueryWorkspace  = RoleRead
+	RoleOf_EventSourceClient_QueryInputs    = RoleRead
+	RoleOf_EventSource_QueryInputs          = RoleRead
+	RoleOf_EventSourceQuery_QueryInputs     = RoleRead
+	RoleOf_EventSourceClient_QueryVisitors  = RoleRead
+	RoleOf_EventSource_QueryVisitors        = RoleRead
+	RoleOf_EventSourceQuery_QueryVisitors   = RoleRead
+	RoleOf_EventSource_Update               = RoleStart
 )
 
 // The types ent generates for EventSourceIdentify.
@@ -2758,14 +2754,127 @@ const (
 	RoleOf_EventSourceIdentifyClient_QueryWorkspace        = RoleRead
 	RoleOf_EventSourceIdentify_QueryWorkspace              = RoleRead
 	RoleOf_EventSourceIdentifyQuery_QueryWorkspace         = RoleRead
-	RoleOf_EventSourceIdentifyClient_QueryEventSource      = RoleRead
-	RoleOf_EventSourceIdentify_QueryEventSource            = RoleRead
-	RoleOf_EventSourceIdentifyQuery_QueryEventSource       = RoleRead
+	RoleOf_EventSourceIdentifyClient_QueryEventSourceInput = RoleRead
+	RoleOf_EventSourceIdentify_QueryEventSourceInput       = RoleRead
+	RoleOf_EventSourceIdentifyQuery_QueryEventSourceInput  = RoleRead
 	RoleOf_EventSourceIdentify_Update                      = RoleStart
 	RoleOf_EventSourceIdentifyCreate_OnConflict            = RoleStart
 	RoleOf_EventSourceIdentifyCreate_OnConflictColumns     = RoleStart
 	RoleOf_EventSourceIdentifyCreateBulk_OnConflict        = RoleStart
 	RoleOf_EventSourceIdentifyCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for EventSourceInput.
+const (
+	TypeOf_EventSourceInput             = TypeEntity
+	TypeOf_EventSourceInputs            = TypeOther
+	TypeOf_EventSourceInputEdges        = TypeOther
+	EntityOf_EventSourceInputEdges      = "EventSourceInput"
+	TypeOf_EventSourceInputMutation     = TypeOther
+	TypeOf_EventSourceInputClient       = TypeClient
+	TypeOf_EventSourceInputQuery        = TypeQuery
+	TypeOf_EventSourceInputSelect       = TypeQuery
+	TypeOf_EventSourceInputGroupBy      = TypeQuery
+	TypeOf_EventSourceInputCreate       = TypeCreate
+	TypeOf_EventSourceInputCreateBulk   = TypeCreate
+	TypeOf_EventSourceInputUpdate       = TypeUpdate
+	TypeOf_EventSourceInputUpdateOne    = TypeUpdate
+	TypeOf_EventSourceInputDelete       = TypeDelete
+	TypeOf_EventSourceInputDeleteOne    = TypeDelete
+	EntityOf_EventSourceInputs          = "EventSourceInput"
+	EntityOf_EventSourceInput           = "EventSourceInput"
+	EntityOf_EventSourceInputMutation   = "EventSourceInput"
+	EntityOf_EventSourceInputClient     = "EventSourceInput"
+	EntityOf_EventSourceInputQuery      = "EventSourceInput"
+	EntityOf_EventSourceInputSelect     = "EventSourceInput"
+	EntityOf_EventSourceInputGroupBy    = "EventSourceInput"
+	EntityOf_EventSourceInputCreate     = "EventSourceInput"
+	EntityOf_EventSourceInputCreateBulk = "EventSourceInput"
+	EntityOf_EventSourceInputUpdate     = "EventSourceInput"
+	EntityOf_EventSourceInputUpdateOne  = "EventSourceInput"
+	EntityOf_EventSourceInputDelete     = "EventSourceInput"
+	EntityOf_EventSourceInputDeleteOne  = "EventSourceInput"
+)
+
+// The reads and the writes ent's methods for EventSourceInput start.
+const (
+	RoleOf_EventSourceInputClient_Create           = RoleStart
+	RoleOf_EventSourceInputClient_CreateBulk       = RoleStart
+	RoleOf_EventSourceInputClient_MapCreateBulk    = RoleStart
+	RoleOf_EventSourceInputClient_Update           = RoleStart
+	RoleOf_EventSourceInputClient_UpdateOne        = RoleStart
+	RoleOf_EventSourceInputClient_Delete           = RoleStart
+	RoleOf_EventSourceInputClient_Query            = RoleRead
+	RoleOf_EventSourceInputClient_UpdateOneID      = RoleStart
+	RoleOf_EventSourceInputClient_DeleteOne        = RoleStart
+	RoleOf_EventSourceInputClient_DeleteOneID      = RoleStart
+	RoleOf_EventSourceInputClient_Get              = RoleRead
+	RoleOf_EventSourceInputClient_GetX             = RoleRead
+	RoleOf_EventSourceInputClient_QueryWorkspace   = RoleRead
+	RoleOf_EventSourceInput_QueryWorkspace         = RoleRead
+	RoleOf_EventSourceInputQuery_QueryWorkspace    = RoleRead
+	RoleOf_EventSourceInputClient_QueryEventSource = RoleRead
+	RoleOf_EventSourceInput_QueryEventSource       = RoleRead
+	RoleOf_EventSourceInputQuery_QueryEventSource  = RoleRead
+	RoleOf_EventSourceInputClient_QueryKeys        = RoleRead
+	RoleOf_EventSourceInput_QueryKeys              = RoleRead
+	RoleOf_EventSourceInputQuery_QueryKeys         = RoleRead
+	RoleOf_EventSourceInput_Update                 = RoleStart
+)
+
+// The types ent generates for EventSourceKey.
+const (
+	TypeOf_EventSourceKey             = TypeEntity
+	TypeOf_EventSourceKeys            = TypeOther
+	TypeOf_EventSourceKeyEdges        = TypeOther
+	EntityOf_EventSourceKeyEdges      = "EventSourceKey"
+	TypeOf_EventSourceKeyMutation     = TypeOther
+	TypeOf_EventSourceKeyClient       = TypeClient
+	TypeOf_EventSourceKeyQuery        = TypeQuery
+	TypeOf_EventSourceKeySelect       = TypeQuery
+	TypeOf_EventSourceKeyGroupBy      = TypeQuery
+	TypeOf_EventSourceKeyCreate       = TypeCreate
+	TypeOf_EventSourceKeyCreateBulk   = TypeCreate
+	TypeOf_EventSourceKeyUpdate       = TypeUpdate
+	TypeOf_EventSourceKeyUpdateOne    = TypeUpdate
+	TypeOf_EventSourceKeyDelete       = TypeDelete
+	TypeOf_EventSourceKeyDeleteOne    = TypeDelete
+	EntityOf_EventSourceKeys          = "EventSourceKey"
+	EntityOf_EventSourceKey           = "EventSourceKey"
+	EntityOf_EventSourceKeyMutation   = "EventSourceKey"
+	EntityOf_EventSourceKeyClient     = "EventSourceKey"
+	EntityOf_EventSourceKeyQuery      = "EventSourceKey"
+	EntityOf_EventSourceKeySelect     = "EventSourceKey"
+	EntityOf_EventSourceKeyGroupBy    = "EventSourceKey"
+	EntityOf_EventSourceKeyCreate     = "EventSourceKey"
+	EntityOf_EventSourceKeyCreateBulk = "EventSourceKey"
+	EntityOf_EventSourceKeyUpdate     = "EventSourceKey"
+	EntityOf_EventSourceKeyUpdateOne  = "EventSourceKey"
+	EntityOf_EventSourceKeyDelete     = "EventSourceKey"
+	EntityOf_EventSourceKeyDeleteOne  = "EventSourceKey"
+)
+
+// The reads and the writes ent's methods for EventSourceKey start.
+const (
+	RoleOf_EventSourceKeyClient_Create                = RoleStart
+	RoleOf_EventSourceKeyClient_CreateBulk            = RoleStart
+	RoleOf_EventSourceKeyClient_MapCreateBulk         = RoleStart
+	RoleOf_EventSourceKeyClient_Update                = RoleStart
+	RoleOf_EventSourceKeyClient_UpdateOne             = RoleStart
+	RoleOf_EventSourceKeyClient_Delete                = RoleStart
+	RoleOf_EventSourceKeyClient_Query                 = RoleRead
+	RoleOf_EventSourceKeyClient_UpdateOneID           = RoleStart
+	RoleOf_EventSourceKeyClient_DeleteOne             = RoleStart
+	RoleOf_EventSourceKeyClient_DeleteOneID           = RoleStart
+	RoleOf_EventSourceKeyClient_Get                   = RoleRead
+	RoleOf_EventSourceKeyClient_GetX                  = RoleRead
+	RoleOf_EventSourceKeyClient_QueryWorkspace        = RoleRead
+	RoleOf_EventSourceKey_QueryWorkspace              = RoleRead
+	RoleOf_EventSourceKeyQuery_QueryWorkspace         = RoleRead
+	RoleOf_EventSourceKeyClient_QueryEventSourceInput = RoleRead
+	RoleOf_EventSourceKey_QueryEventSourceInput       = RoleRead
+	RoleOf_EventSourceKeyQuery_QueryEventSourceInput  = RoleRead
+	RoleOf_EventSourceKey_Update                      = RoleStart
 )
 
 // The types ent generates for FrequencyCap.
@@ -6675,28 +6784,31 @@ const (
 
 // The reads and the writes ent's methods for TrackingAttempt start.
 const (
-	RoleOf_TrackingAttemptClient_Create           = RoleStart
-	RoleOf_TrackingAttemptClient_CreateBulk       = RoleStart
-	RoleOf_TrackingAttemptClient_MapCreateBulk    = RoleStart
-	RoleOf_TrackingAttemptClient_Update           = RoleStart
-	RoleOf_TrackingAttemptClient_UpdateOne        = RoleStart
-	RoleOf_TrackingAttemptClient_Delete           = RoleStart
-	RoleOf_TrackingAttemptClient_Query            = RoleRead
-	RoleOf_TrackingAttemptClient_UpdateOneID      = RoleStart
-	RoleOf_TrackingAttemptClient_DeleteOne        = RoleStart
-	RoleOf_TrackingAttemptClient_DeleteOneID      = RoleStart
-	RoleOf_TrackingAttemptClient_Get              = RoleRead
-	RoleOf_TrackingAttemptClient_GetX             = RoleRead
-	RoleOf_TrackingAttemptClient_QueryWorkspace   = RoleRead
-	RoleOf_TrackingAttempt_QueryWorkspace         = RoleRead
-	RoleOf_TrackingAttemptQuery_QueryWorkspace    = RoleRead
-	RoleOf_TrackingAttemptClient_QueryContact     = RoleRead
-	RoleOf_TrackingAttempt_QueryContact           = RoleRead
-	RoleOf_TrackingAttemptQuery_QueryContact      = RoleRead
-	RoleOf_TrackingAttemptClient_QueryEventSource = RoleRead
-	RoleOf_TrackingAttempt_QueryEventSource       = RoleRead
-	RoleOf_TrackingAttemptQuery_QueryEventSource  = RoleRead
-	RoleOf_TrackingAttempt_Update                 = RoleStart
+	RoleOf_TrackingAttemptClient_Create                = RoleStart
+	RoleOf_TrackingAttemptClient_CreateBulk            = RoleStart
+	RoleOf_TrackingAttemptClient_MapCreateBulk         = RoleStart
+	RoleOf_TrackingAttemptClient_Update                = RoleStart
+	RoleOf_TrackingAttemptClient_UpdateOne             = RoleStart
+	RoleOf_TrackingAttemptClient_Delete                = RoleStart
+	RoleOf_TrackingAttemptClient_Query                 = RoleRead
+	RoleOf_TrackingAttemptClient_UpdateOneID           = RoleStart
+	RoleOf_TrackingAttemptClient_DeleteOne             = RoleStart
+	RoleOf_TrackingAttemptClient_DeleteOneID           = RoleStart
+	RoleOf_TrackingAttemptClient_Get                   = RoleRead
+	RoleOf_TrackingAttemptClient_GetX                  = RoleRead
+	RoleOf_TrackingAttemptClient_QueryWorkspace        = RoleRead
+	RoleOf_TrackingAttempt_QueryWorkspace              = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryWorkspace         = RoleRead
+	RoleOf_TrackingAttemptClient_QueryContact          = RoleRead
+	RoleOf_TrackingAttempt_QueryContact                = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryContact           = RoleRead
+	RoleOf_TrackingAttemptClient_QueryEventSource      = RoleRead
+	RoleOf_TrackingAttempt_QueryEventSource            = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryEventSource       = RoleRead
+	RoleOf_TrackingAttemptClient_QueryEventSourceInput = RoleRead
+	RoleOf_TrackingAttempt_QueryEventSourceInput       = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryEventSourceInput  = RoleRead
+	RoleOf_TrackingAttempt_Update                      = RoleStart
 )
 
 // The types ent generates for TrackingDomain.
@@ -7509,6 +7621,12 @@ const (
 	RoleOf_WorkspaceClient_QueryEventSources                   = RoleRead
 	RoleOf_Workspace_QueryEventSources                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryEventSources                    = RoleRead
+	RoleOf_WorkspaceClient_QueryEventSourceInputs              = RoleRead
+	RoleOf_Workspace_QueryEventSourceInputs                    = RoleRead
+	RoleOf_WorkspaceQuery_QueryEventSourceInputs               = RoleRead
+	RoleOf_WorkspaceClient_QueryEventSourceKeys                = RoleRead
+	RoleOf_Workspace_QueryEventSourceKeys                      = RoleRead
+	RoleOf_WorkspaceQuery_QueryEventSourceKeys                 = RoleRead
 	RoleOf_WorkspaceClient_QueryEventSourceIdentifies          = RoleRead
 	RoleOf_Workspace_QueryEventSourceIdentifies                = RoleRead
 	RoleOf_WorkspaceQuery_QueryEventSourceIdentifies           = RoleRead

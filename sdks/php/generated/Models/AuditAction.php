@@ -50,6 +50,14 @@ class AuditAction extends Enum {
     public const EVENT_SOURCE_CREATE = "event_source.create";
     public const EVENT_SOURCE_UPDATE = "event_source.update";
     public const EVENT_SOURCE_DELETE = "event_source.delete";
+    public const EVENT_SOURCE_INPUT_CREATE = "event_source_input.create";
+    public const EVENT_SOURCE_INPUT_UPDATE = "event_source_input.update";
+    public const EVENT_SOURCE_INPUT_ARCHIVE = "event_source_input.archive";
+    public const EVENT_SOURCE_INPUT_UNARCHIVE = "event_source_input.unarchive";
+    public const EVENT_SOURCE_INPUT_DELETE = "event_source_input.delete";
+    public const EVENT_SOURCE_KEY_CREATE = "event_source_key.create";
+    public const EVENT_SOURCE_KEY_UPDATE = "event_source_key.update";
+    public const EVENT_SOURCE_KEY_DELETE = "event_source_key.delete";
     public const AUTOMATION_CREATE = "automation.create";
     public const AUTOMATION_UPDATE = "automation.update";
     public const AUTOMATION_DELETE = "automation.delete";

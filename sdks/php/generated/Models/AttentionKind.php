@@ -28,4 +28,5 @@ class AttentionKind extends Enum {
     public const NOTIFY_CAP_REACHED = "notifyCapReached";
     public const MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN = "mailboxProviderRejectsSendingDomain";
     public const EVENT_SOURCE_QUIET = "eventSourceQuiet";
+    public const AUTOMATION_TRIGGER_QUIET = "automationTriggerQuiet";
 }

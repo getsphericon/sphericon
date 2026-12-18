@@ -30,7 +30,8 @@ public enum AttentionKind implements ValuedEnum {
     ConsentStatementMissing("consentStatementMissing"),
     NotifyCapReached("notifyCapReached"),
     MailboxProviderRejectsSendingDomain("mailboxProviderRejectsSendingDomain"),
-    EventSourceQuiet("eventSourceQuiet");
+    EventSourceQuiet("eventSourceQuiet"),
+    AutomationTriggerQuiet("automationTriggerQuiet");
     public final String value;
     AttentionKind(final String value) {
         this.value = value;
@@ -64,6 +65,7 @@ public enum AttentionKind implements ValuedEnum {
             case "notifyCapReached": return NotifyCapReached;
             case "mailboxProviderRejectsSendingDomain": return MailboxProviderRejectsSendingDomain;
             case "eventSourceQuiet": return EventSourceQuiet;
+            case "automationTriggerQuiet": return AutomationTriggerQuiet;
             default: return null;
         }
     }

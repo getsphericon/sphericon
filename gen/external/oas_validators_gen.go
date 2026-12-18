@@ -602,6 +602,17 @@ func (s *AttentionEventSourceObject) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.InputId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inputId",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -685,6 +696,31 @@ func (s *AttentionItem) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "severity",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.AffectedAutomations {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "affectedAutomations",
 			Error: err,
 		})
 	}
@@ -813,6 +849,8 @@ func (s AttentionKind) Validate() error {
 	case "mailboxProviderRejectsSendingDomain":
 		return nil
 	case "eventSourceQuiet":
+		return nil
+	case "automationTriggerQuiet":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1345,6 +1383,22 @@ func (s AuditAction) Validate() error {
 	case "event_source.update":
 		return nil
 	case "event_source.delete":
+		return nil
+	case "event_source_input.create":
+		return nil
+	case "event_source_input.update":
+		return nil
+	case "event_source_input.archive":
+		return nil
+	case "event_source_input.unarchive":
+		return nil
+	case "event_source_input.delete":
+		return nil
+	case "event_source_key.create":
+		return nil
+	case "event_source_key.update":
+		return nil
+	case "event_source_key.delete":
 		return nil
 	case "automation.create":
 		return nil

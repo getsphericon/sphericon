@@ -9,7 +9,10 @@ import { EventActionCell } from '../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteConnectionsCatalogOptions,
+  siteEventSourcesListOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
 import { zSiteTrackingCall, zSiteTrackingOutcome } from '../../generated/site/zod.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
@@ -24,6 +27,12 @@ export function LiveEventsPage() {
   const [live, setLive] = useState(true)
   const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } })).data
   const eventSources = catalog?.filter((entry) => entry.capabilities.includes('eventSource')) ?? []
+  const { data: inputs = [] } = useQuery({
+    ...siteEventSourcesListOptions({ path: { workspaceId } }),
+    enabled:
+      Boolean(search.inputId) ||
+      eventSources.some(({ providerId }) => providerId === search.source),
+  })
   const sourceFilters = new Map(['browser', 'server', 'backfill'].map((value) => [value, value]))
   for (const entry of eventSources) {
     sourceFilters.set(entry.providerId, entry.displayName)
@@ -31,6 +40,17 @@ export function LiveEventsPage() {
   if (search.source && !sourceFilters.has(search.source)) {
     sourceFilters.set(search.source, search.source)
   }
+  const inputFilters = inputs.map(({ inputId, inputName, platform }) => ({
+    value: inputId,
+    label: `${sourceFilters.get(platform) ?? platform} / ${inputName}`,
+  }))
+  const outcomeLabels: Partial<Record<SiteTrackingAttempt['outcome'], string>> = {
+    testParsed: t(($) => $.liveEvents.testParsed),
+    testIgnored: t(($) => $.liveEvents.testIgnored),
+    testRejected: t(($) => $.liveEvents.testRejected),
+  }
+  const outcomeLabel = (outcome: SiteTrackingAttempt['outcome']) =>
+    outcomeLabels[outcome] ?? outcome
   const update = (values: Partial<typeof search>) =>
     void navigate({ search: (prev) => ({ ...prev, page: 1, ...values }), replace: true })
   return (
@@ -53,6 +73,9 @@ export function LiveEventsPage() {
               multiple={false}
               data={Array.from(sourceFilters, ([value, label]) => ({ value, label }))}
             />
+            {inputFilters.length > 0 && (
+              <DataGrid.SelectFilter column="inputId" multiple={false} data={inputFilters} />
+            )}
             <DataGrid.SelectFilter
               column="call"
               multiple={false}
@@ -61,7 +84,10 @@ export function LiveEventsPage() {
             <DataGrid.SelectFilter
               column="outcome"
               multiple={false}
-              data={zSiteTrackingOutcome.options}
+              data={zSiteTrackingOutcome.options.map((value) => ({
+                value,
+                label: outcomeLabel(value),
+              }))}
             />
             <FilterTextInput
               size="grid-toolbar"
@@ -88,7 +114,7 @@ export function LiveEventsPage() {
       }
       empty={{ title: t(($) => $.liveEvents.empty) }}
       // The identifier is filtered by the toolbar's field, not shown as a column.
-      columnVisibility={{ identifier: false }}
+      columnVisibility={{ identifier: false, inputId: false }}
       rowClick={{ expand: { content: (record) => <TrackingDetails record={record} /> } }}
       columns={[
         {
@@ -119,9 +145,11 @@ export function LiveEventsPage() {
         {
           accessorKey: 'outcome',
           header: t(($) => $.liveEvents.outcome),
+          cell: ({ row: { original: record } }) => outcomeLabel(record.outcome),
           filterFn: selectFilterFn,
         },
         { accessorKey: 'reason', header: t(($) => $.liveEvents.reason) },
+        { accessorKey: 'inputId', header: t(($) => $.liveEvents.input), filterFn: selectFilterFn },
         { id: 'identifier', accessorFn: () => undefined, filterFn: selectFilterFn },
       ]}
     />

@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -21,7 +20,10 @@ func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *test
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	sources := testhelper.Module[*eventsources.Module](env)
 	s := env.DB.Scoped(fixtures.HushedID)
-	last := env.Unscoped.EventSource.GetX(t.Context(), fixtures.EventSourceHushedSegmentID).LastDeliveredAt
+	views, err := sources.List(t.Context(), s)
+	require.NoError(t, err)
+	require.NotEmpty(t, views)
+	last := views[0].LastDeliveredAt
 	require.NotNil(t, last)
 
 	for name, tc := range map[string]struct {
@@ -39,7 +41,7 @@ func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *test
 			rows, err := sources.Quiet(t.Context(), s)
 
 			require.NoError(t, err)
-			ids := lo.Map(rows, func(row *ent.EventSource, _ int) int64 { return row.ID })
+			ids := lo.Map(rows, func(row eventsources.InputView, _ int) int64 { return row.ID })
 			assert.Equal(t, tc.quiet, ids)
 		})
 	}

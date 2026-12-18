@@ -49,6 +49,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -1361,6 +1363,36 @@ func (_u *WorkspaceUpdate) AddEventSources(v ...*EventSource) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddEventSourceIDs(ids...)
+}
+
+// AddEventSourceInputIDs adds the "event_source_inputs" edge to the EventSourceInput entity by IDs.
+func (_u *WorkspaceUpdate) AddEventSourceInputIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddEventSourceInputIDs(ids...)
+	return _u
+}
+
+// AddEventSourceInputs adds the "event_source_inputs" edges to the EventSourceInput entity.
+func (_u *WorkspaceUpdate) AddEventSourceInputs(v ...*EventSourceInput) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEventSourceInputIDs(ids...)
+}
+
+// AddEventSourceKeyIDs adds the "event_source_keys" edge to the EventSourceKey entity by IDs.
+func (_u *WorkspaceUpdate) AddEventSourceKeyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddEventSourceKeyIDs(ids...)
+	return _u
+}
+
+// AddEventSourceKeys adds the "event_source_keys" edges to the EventSourceKey entity.
+func (_u *WorkspaceUpdate) AddEventSourceKeys(v ...*EventSourceKey) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEventSourceKeyIDs(ids...)
 }
 
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
@@ -2952,6 +2984,48 @@ func (_u *WorkspaceUpdate) RemoveEventSources(v ...*EventSource) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventSourceIDs(ids...)
+}
+
+// ClearEventSourceInputs clears all "event_source_inputs" edges to the EventSourceInput entity.
+func (_u *WorkspaceUpdate) ClearEventSourceInputs() *WorkspaceUpdate {
+	_u.mutation.ClearEventSourceInputs()
+	return _u
+}
+
+// RemoveEventSourceInputIDs removes the "event_source_inputs" edge to EventSourceInput entities by IDs.
+func (_u *WorkspaceUpdate) RemoveEventSourceInputIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveEventSourceInputIDs(ids...)
+	return _u
+}
+
+// RemoveEventSourceInputs removes "event_source_inputs" edges to EventSourceInput entities.
+func (_u *WorkspaceUpdate) RemoveEventSourceInputs(v ...*EventSourceInput) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEventSourceInputIDs(ids...)
+}
+
+// ClearEventSourceKeys clears all "event_source_keys" edges to the EventSourceKey entity.
+func (_u *WorkspaceUpdate) ClearEventSourceKeys() *WorkspaceUpdate {
+	_u.mutation.ClearEventSourceKeys()
+	return _u
+}
+
+// RemoveEventSourceKeyIDs removes the "event_source_keys" edge to EventSourceKey entities by IDs.
+func (_u *WorkspaceUpdate) RemoveEventSourceKeyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveEventSourceKeyIDs(ids...)
+	return _u
+}
+
+// RemoveEventSourceKeys removes "event_source_keys" edges to EventSourceKey entities.
+func (_u *WorkspaceUpdate) RemoveEventSourceKeys(v ...*EventSourceKey) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEventSourceKeyIDs(ids...)
 }
 
 // ClearEventSourceIdentifies clears all "event_source_identifies" edges to the EventSourceIdentify entity.
@@ -6025,6 +6099,96 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceInputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceInputsTable,
+			Columns: []string{workspace.EventSourceInputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEventSourceInputsIDs(); len(nodes) > 0 && !_u.mutation.EventSourceInputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceInputsTable,
+			Columns: []string{workspace.EventSourceInputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceInputsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceInputsTable,
+			Columns: []string{workspace.EventSourceInputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceKeysTable,
+			Columns: []string{workspace.EventSourceKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEventSourceKeysIDs(); len(nodes) > 0 && !_u.mutation.EventSourceKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceKeysTable,
+			Columns: []string{workspace.EventSourceKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceKeysTable,
+			Columns: []string{workspace.EventSourceKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -9916,6 +10080,36 @@ func (_u *WorkspaceUpdateOne) AddEventSources(v ...*EventSource) *WorkspaceUpdat
 	return _u.AddEventSourceIDs(ids...)
 }
 
+// AddEventSourceInputIDs adds the "event_source_inputs" edge to the EventSourceInput entity by IDs.
+func (_u *WorkspaceUpdateOne) AddEventSourceInputIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddEventSourceInputIDs(ids...)
+	return _u
+}
+
+// AddEventSourceInputs adds the "event_source_inputs" edges to the EventSourceInput entity.
+func (_u *WorkspaceUpdateOne) AddEventSourceInputs(v ...*EventSourceInput) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEventSourceInputIDs(ids...)
+}
+
+// AddEventSourceKeyIDs adds the "event_source_keys" edge to the EventSourceKey entity by IDs.
+func (_u *WorkspaceUpdateOne) AddEventSourceKeyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddEventSourceKeyIDs(ids...)
+	return _u
+}
+
+// AddEventSourceKeys adds the "event_source_keys" edges to the EventSourceKey entity.
+func (_u *WorkspaceUpdateOne) AddEventSourceKeys(v ...*EventSourceKey) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEventSourceKeyIDs(ids...)
+}
+
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
 func (_u *WorkspaceUpdateOne) AddEventSourceIdentifyIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddEventSourceIdentifyIDs(ids...)
@@ -11505,6 +11699,48 @@ func (_u *WorkspaceUpdateOne) RemoveEventSources(v ...*EventSource) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventSourceIDs(ids...)
+}
+
+// ClearEventSourceInputs clears all "event_source_inputs" edges to the EventSourceInput entity.
+func (_u *WorkspaceUpdateOne) ClearEventSourceInputs() *WorkspaceUpdateOne {
+	_u.mutation.ClearEventSourceInputs()
+	return _u
+}
+
+// RemoveEventSourceInputIDs removes the "event_source_inputs" edge to EventSourceInput entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveEventSourceInputIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveEventSourceInputIDs(ids...)
+	return _u
+}
+
+// RemoveEventSourceInputs removes "event_source_inputs" edges to EventSourceInput entities.
+func (_u *WorkspaceUpdateOne) RemoveEventSourceInputs(v ...*EventSourceInput) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEventSourceInputIDs(ids...)
+}
+
+// ClearEventSourceKeys clears all "event_source_keys" edges to the EventSourceKey entity.
+func (_u *WorkspaceUpdateOne) ClearEventSourceKeys() *WorkspaceUpdateOne {
+	_u.mutation.ClearEventSourceKeys()
+	return _u
+}
+
+// RemoveEventSourceKeyIDs removes the "event_source_keys" edge to EventSourceKey entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveEventSourceKeyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveEventSourceKeyIDs(ids...)
+	return _u
+}
+
+// RemoveEventSourceKeys removes "event_source_keys" edges to EventSourceKey entities.
+func (_u *WorkspaceUpdateOne) RemoveEventSourceKeys(v ...*EventSourceKey) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEventSourceKeyIDs(ids...)
 }
 
 // ClearEventSourceIdentifies clears all "event_source_identifies" edges to the EventSourceIdentify entity.
@@ -14608,6 +14844,96 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceInputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceInputsTable,
+			Columns: []string{workspace.EventSourceInputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEventSourceInputsIDs(); len(nodes) > 0 && !_u.mutation.EventSourceInputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceInputsTable,
+			Columns: []string{workspace.EventSourceInputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceInputsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceInputsTable,
+			Columns: []string{workspace.EventSourceInputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceKeysTable,
+			Columns: []string{workspace.EventSourceKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEventSourceKeysIDs(); len(nodes) > 0 && !_u.mutation.EventSourceKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceKeysTable,
+			Columns: []string{workspace.EventSourceKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceKeysTable,
+			Columns: []string{workspace.EventSourceKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -1,19 +1,19 @@
 # Acme, Globex and InRazedAll each have a receipt for scope isolation and Workspace erasure.
 - id: 1
   workspace_id: 1
-  event_source_id: 4
+  event_source_input_id: 4
   message_id_hash: '\x5e1e2bcac30562d8585a76e04a2b2f25f0a28a6b123e6b6553f6a8e30601499f'
   created_at: '{{daysAgo 8}}'
   updated_at: '{{daysAgo 8}}'
 - id: 2
   workspace_id: 2
-  event_source_id: 1
+  event_source_input_id: 100
   message_id_hash: '\x5e1e2bcac30562d8585a76e04a2b2f25f0a28a6b123e6b6553f6a8e30601499f'
   created_at: '{{daysAgo 8}}'
   updated_at: '{{daysAgo 8}}'
 - id: 985000
   workspace_id: 985000
-  event_source_id: 985000
+  event_source_input_id: 985000
   message_id_hash: '\x5e1e2bcac30562d8585a76e04a2b2f25f0a28a6b123e6b6553f6a8e30601499f'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 41}}'

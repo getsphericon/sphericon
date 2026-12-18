@@ -9,8 +9,8 @@ import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
 import makeEvent from '../../../examples/make-event.json' with { type: 'json' }
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
-import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as makeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/make.tsx'
+import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
@@ -32,14 +32,22 @@ export function MakeSourcePage() {
       title={t(($) => $.settings.dataSources.make.title)}
     >
       {() => (
-        <Grid gap="xl">
-          <Grid.Col span={{ base: 12, lg: 5 }}>
-            <Steps workspaceId={workspaceId} />
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, lg: 7 }}>
-            <RequestValues />
-          </Grid.Col>
-        </Grid>
+        <Stack gap="xl">
+          <Stack gap="xs">
+            <ApiEventAuthentication workspaceId={workspaceId} target="_blank" />
+            <Text variant="description">
+              {t(($) => $.settings.dataSources.make.activityAttribution)}
+            </Text>
+          </Stack>
+          <Grid gap="xl">
+            <Grid.Col span={{ base: 12, lg: 5 }}>
+              <Steps workspaceId={workspaceId} />
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, lg: 7 }}>
+              <RequestValues />
+            </Grid.Col>
+          </Grid>
+        </Stack>
       )}
     </SettingsFrame>
   )
@@ -51,26 +59,6 @@ function Steps({ workspaceId }: { workspaceId: string }) {
 
   return (
     <List type="ordered" spacing="lg">
-      <List.Item>
-        <Stack gap="xs" align="flex-start">
-          <Text>
-            <Trans
-              t={t}
-              i18nKey={($) => $.settings.dataSources.make.createToken}
-              components={components}
-            />
-          </Text>
-          <ButtonLink
-            to={apiKeysRoute.to}
-            params={{ workspaceId }}
-            target="_blank"
-            variant="default"
-            rightSection={<IconExternalLink size={14} aria-hidden />}
-          >
-            {t(($) => $.settings.dataSources.make.openApiAccess)}
-          </ButtonLink>
-        </Stack>
-      </List.Item>
       <List.Item>{t(($) => $.settings.dataSources.make.startScenario)}</List.Item>
       <List.Item>{t(($) => $.settings.dataSources.make.addRequest)}</List.Item>
       <List.Item>

@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -22,14 +23,15 @@ import (
 // TrackingAttemptQuery is the builder for querying TrackingAttempt entities.
 type TrackingAttemptQuery struct {
 	config
-	ctx             *QueryContext
-	order           []trackingattempt.OrderOption
-	inters          []Interceptor
-	predicates      []predicate.TrackingAttempt
-	withWorkspace   *WorkspaceQuery
-	withContact     *ContactQuery
-	withEventSource *EventSourceQuery
-	modifiers       []func(*sql.Selector)
+	ctx                  *QueryContext
+	order                []trackingattempt.OrderOption
+	inters               []Interceptor
+	predicates           []predicate.TrackingAttempt
+	withWorkspace        *WorkspaceQuery
+	withContact          *ContactQuery
+	withEventSource      *EventSourceQuery
+	withEventSourceInput *EventSourceInputQuery
+	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -125,6 +127,28 @@ func (_q *TrackingAttemptQuery) QueryEventSource() *EventSourceQuery {
 			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, selector),
 			sqlgraph.To(eventsource.Table, eventsource.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.EventSourceTable, trackingattempt.EventSourceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEventSourceInput chains the current query on the "event_source_input" edge.
+func (_q *TrackingAttemptQuery) QueryEventSourceInput() *EventSourceInputQuery {
+	query := (&EventSourceInputClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, selector),
+			sqlgraph.To(eventsourceinput.Table, eventsourceinput.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.EventSourceInputTable, trackingattempt.EventSourceInputColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -319,14 +343,15 @@ func (_q *TrackingAttemptQuery) Clone() *TrackingAttemptQuery {
 		return nil
 	}
 	return &TrackingAttemptQuery{
-		config:          _q.config,
-		ctx:             _q.ctx.Clone(),
-		order:           append([]trackingattempt.OrderOption{}, _q.order...),
-		inters:          append([]Interceptor{}, _q.inters...),
-		predicates:      append([]predicate.TrackingAttempt{}, _q.predicates...),
-		withWorkspace:   _q.withWorkspace.Clone(),
-		withContact:     _q.withContact.Clone(),
-		withEventSource: _q.withEventSource.Clone(),
+		config:               _q.config,
+		ctx:                  _q.ctx.Clone(),
+		order:                append([]trackingattempt.OrderOption{}, _q.order...),
+		inters:               append([]Interceptor{}, _q.inters...),
+		predicates:           append([]predicate.TrackingAttempt{}, _q.predicates...),
+		withWorkspace:        _q.withWorkspace.Clone(),
+		withContact:          _q.withContact.Clone(),
+		withEventSource:      _q.withEventSource.Clone(),
+		withEventSourceInput: _q.withEventSourceInput.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -364,6 +389,17 @@ func (_q *TrackingAttemptQuery) WithEventSource(opts ...func(*EventSourceQuery))
 		opt(query)
 	}
 	_q.withEventSource = query
+	return _q
+}
+
+// WithEventSourceInput tells the query-builder to eager-load the nodes that are connected to
+// the "event_source_input" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrackingAttemptQuery) WithEventSourceInput(opts ...func(*EventSourceInputQuery)) *TrackingAttemptQuery {
+	query := (&EventSourceInputClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEventSourceInput = query
 	return _q
 }
 
@@ -445,10 +481,11 @@ func (_q *TrackingAttemptQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*TrackingAttempt{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withWorkspace != nil,
 			_q.withContact != nil,
 			_q.withEventSource != nil,
+			_q.withEventSourceInput != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -487,6 +524,12 @@ func (_q *TrackingAttemptQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if query := _q.withEventSource; query != nil {
 		if err := _q.loadEventSource(ctx, query, nodes, nil,
 			func(n *TrackingAttempt, e *EventSource) { n.Edges.EventSource = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEventSourceInput; query != nil {
+		if err := _q.loadEventSourceInput(ctx, query, nodes, nil,
+			func(n *TrackingAttempt, e *EventSourceInput) { n.Edges.EventSourceInput = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -586,6 +629,38 @@ func (_q *TrackingAttemptQuery) loadEventSource(ctx context.Context, query *Even
 	}
 	return nil
 }
+func (_q *TrackingAttemptQuery) loadEventSourceInput(ctx context.Context, query *EventSourceInputQuery, nodes []*TrackingAttempt, init func(*TrackingAttempt), assign func(*TrackingAttempt, *EventSourceInput)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*TrackingAttempt)
+	for i := range nodes {
+		if nodes[i].EventSourceInputID == nil {
+			continue
+		}
+		fk := *nodes[i].EventSourceInputID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(eventsourceinput.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "event_source_input_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *TrackingAttemptQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -623,6 +698,9 @@ func (_q *TrackingAttemptQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withEventSource != nil {
 			_spec.Node.AddColumnOnce(trackingattempt.FieldEventSourceID)
+		}
+		if _q.withEventSourceInput != nil {
+			_spec.Node.AddColumnOnce(trackingattempt.FieldEventSourceInputID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

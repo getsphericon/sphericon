@@ -1,57 +1,66 @@
-import { Alert, Anchor, Button, Menu, Stack, Switch, Text } from '@mantine/core'
-import { IconKey, IconPlugOff } from '@tabler/icons-react'
+import { Alert, Button, Group, Menu, Stack, Switch, Text } from '@mantine/core'
+import { IconPlugOff } from '@tabler/icons-react'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyField } from '../../../components/CopyField.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
 import {
   siteConnectionsCatalogOptions,
   siteEventSourcesIssueKeyMutation,
   siteEventSourcesListOptions,
+  siteEventSourcesReissueKeyMutation,
   siteEventSourcesRevokeKeyMutation,
   siteEventSourcesUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  SiteEventSourceKeyResponse,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
+import {
+  EventSourceLifecycleActions,
+  RestoreEventSourceInput,
+} from './EventSourceLifecycleActions.tsx'
+import { EventSourceRotationActions, PreviousKeyMetadata } from './EventSourceRotation.tsx'
 import { EventSourceStatus } from './EventSourceStatus.tsx'
+import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
+import { PlatformSetup } from './PlatformSetup.tsx'
 
 // PlatformSourcePage is where an Owner or Admin connects a customer data platform (ADR 0236): it
 // issues the Key that connects it (or revokes it), and shows the URL to paste and the Key once.
 export function PlatformSourcePage() {
   const { t } = useTranslation()
-  const { platform } = platformRoute.useParams()
+  const { workspaceId, platform } = platformRoute.useParams()
   return (
     <QueryBoundary
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.settings.eventSources.loadError)}
     >
       {/* By platform, so a Key just issued never shows on another platform's page. */}
-      <PlatformSource key={platform} />
+      <PlatformSource key={`${workspaceId}/${platform}`} />
     </QueryBoundary>
   )
 }
 
 function PlatformSource() {
   const { workspaceId, platform } = platformRoute.useParams()
-  const { t } = useTranslation()
-  const kind = useResourceKind('dataSource')
+  const { inputId } = platformRoute.useSearch()
   const [{ data: workspace }, { data: catalog }] = useSuspenseQueries({
     queries: [
       workspaceOptions(workspaceId),
@@ -63,42 +72,50 @@ function PlatformSource() {
       providerId === platform && capabilities.includes('eventSource'),
   )
 
-  // The API refuses the Event sources to anyone who may not manage them.
-  if (!can(workspace, 'event_sources:manage')) {
-    return (
-      <Stack>
-        <PageHeader
-          title={entry?.displayName ?? platform}
-          kind={kind}
-          leftSection={<DataSourceLogo entry={entry} workspaceId={workspaceId} kind="platform" />}
-        />
-        <Alert>{t(($) => $.settings.eventSources.manageRequired)}</Alert>
-      </Stack>
-    )
-  }
-  return <ManagedPlatform workspaceId={workspaceId} platform={platform} entry={entry} />
+  return (
+    <PlatformInput
+      key={inputId ?? ''}
+      selectedInputId={inputId}
+      workspaceId={workspaceId}
+      platform={platform}
+      entry={entry}
+      canManage={can(workspace, 'event_sources:manage')}
+    />
+  )
 }
 
-function ManagedPlatform({
+function PlatformInput({
+  selectedInputId,
   workspaceId,
   platform,
   entry,
+  canManage,
 }: {
+  selectedInputId: string | undefined
   workspaceId: string
   platform: string
   entry: SiteProviderCatalogEntry | undefined
+  canManage: boolean
 }) {
   const { t } = useTranslation()
   const kind = useResourceKind('dataSource')
-  const { data: sources } = useSuspenseQuery(siteEventSourcesListOptions({ path: { workspaceId } }))
+  const { data: sources } = useSuspenseQuery({
+    ...siteEventSourcesListOptions({ path: { workspaceId } }),
+    refetchInterval: (query) =>
+      query.state.data?.some((source) => source.platform === platform && source.previousKey)
+        ? 60_000
+        : false,
+  })
   // A Key just issued, shown once: the page keeps it only while it stays mounted, so a reload does
   // not bring it back.
-  const [issuedKey, setIssuedKey] = useState<string | null>(null)
-  const source = sources.find((candidate) => candidate.platform === platform)
+  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
+  const inputs = sources.filter((candidate) => candidate.platform === platform)
+  const source = selectPlatformInput(inputs, selectedInputId)
   const name = entry?.displayName ?? platform
   const available = entry?.eventSourceAvailable === true
   // An Event source without a Key is disconnected: it stays for its Visitors and its declaration.
   const keyPrefix = source?.keyPrefix ?? null
+  const archived = source !== undefined && source.archivedAt !== null
 
   if (!entry && !source) {
     return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
@@ -110,72 +127,230 @@ function ManagedPlatform({
         kind={kind}
         leftSection={<DataSourceLogo entry={entry} workspaceId={workspaceId} kind="platform" />}
       >
-        <PlatformActions
-          workspaceId={workspaceId}
-          platform={platform}
-          name={name}
-          connected={keyPrefix !== null}
-          available={available}
-          onKeyChange={setIssuedKey}
-        />
+        {canManage && (
+          <PlatformActions
+            workspaceId={workspaceId}
+            platform={platform}
+            name={name}
+            source={source}
+            available={available}
+            onKeyChange={setIssuedKey}
+          />
+        )}
       </PageHeader>
+      {source && (
+        <PlatformInputSelector
+          inputs={inputs}
+          source={source}
+          workspaceId={workspaceId}
+          canManage={canManage}
+        />
+      )}
       <StatusLine
         status={
           <EventSourceStatus workspaceId={workspaceId} source={source} available={available} />
         }
       >
-        <Text size="sm">
-          {source && source.lastDeliveredAt !== null ? (
-            <>
-              {t(($) => $.settings.eventSources.lastDelivered)}{' '}
-              <RelativeTime value={source.lastDeliveredAt} />
-            </>
-          ) : (
-            t(($) => $.settings.eventSources.neverDelivered)
-          )}
-        </Text>
+        <DeliveryActivity source={source} workspaceId={workspaceId} />
       </StatusLine>
-      {!available && <Alert>{t(($) => $.settings.eventSources.executorUnavailable)}</Alert>}
-      {keyPrefix !== null && issuedKey !== null && (
-        <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issuedKey} />
+      {!archived && !available && (
+        <Alert>{t(($) => $.settings.eventSources.executorUnavailable)}</Alert>
       )}
-      <Text variant="description">
-        {entry?.setupInstructions || t(($) => $.settings.eventSources.description)}
-      </Text>
-      {entry?.documentationUrl && (
-        <Anchor href={entry.documentationUrl} target="_blank" rel="noreferrer" size="sm">
-          {t(($) => $.settings.eventSources.setupGuide, { platform: name })}
-        </Anchor>
+      <CurrentInputSecret source={source} issued={issuedKey} />
+      {archived ? (
+        <Alert>{t(($) => $.settings.eventSources.archivedDescription)}</Alert>
+      ) : (
+        <PlatformSetup platform={platform} entry={entry} keyPrefix={keyPrefix} />
       )}
-      {keyPrefix !== null && (
-        <CopyField
-          label={t(($) => $.settings.eventSources.url)}
-          description={t(($) => $.settings.eventSources.keyPrefix, { prefix: keyPrefix })}
-          // The instance's own address: the console is served from it.
-          value={`${window.location.origin}/sources/${platform}`}
+      {source?.keyPrefix && <KeyMetadata source={source} />}
+      {source?.previousKey && (
+        <PreviousKeyMetadata key={source.previousKey.prefix} previousKey={source.previousKey} />
+      )}
+      {source && (
+        <ServerOnlySwitch
+          workspaceId={workspaceId}
+          source={source}
+          canManage={canManage && !archived}
+          onKeyChange={setIssuedKey}
         />
       )}
-      {source && <ServerOnlySwitch workspaceId={workspaceId} source={source} />}
     </Stack>
   )
 }
 
-// What the page does to the connection: Connect while there is none, else a menu, as everything in
-// it asks first. Connecting and regenerating are one operation: the Key is issued, and shown once.
+function selectPlatformInput(
+  inputs: SiteEventSourceResource[],
+  selectedInputId: string | undefined,
+) {
+  return (
+    inputs.find((input) => input.inputId === selectedInputId) ??
+    inputs.find((input) => input.archivedAt === null) ??
+    inputs[0]
+  )
+}
+
+function PlatformInputSelector({
+  inputs,
+  source,
+  workspaceId,
+  canManage,
+}: {
+  inputs: SiteEventSourceResource[]
+  source: SiteEventSourceResource
+  workspaceId: string
+  canManage: boolean
+}) {
+  const { t } = useTranslation()
+  const { platform } = source
+  const activeInputs = inputs.filter((input) => input.archivedAt === null)
+  const archivedInputs = inputs.filter((input) => input.archivedAt !== null)
+  const archived = source.archivedAt !== null
+  const inputLink = (input: SiteEventSourceResource) => (
+    <ButtonLink
+      key={input.inputId}
+      to={platformRoute.to}
+      params={{ workspaceId, platform }}
+      search={{ inputId: input.inputId }}
+      aria-current={input.inputId === source.inputId ? 'true' : undefined}
+      variant={input.inputId === source.inputId ? 'filled' : 'subtle'}
+    >
+      {input.inputName}
+    </ButtonLink>
+  )
+
+  return (
+    <Stack gap="xs">
+      <Group>
+        {activeInputs.map((input) => inputLink(input))}
+        {canManage && (
+          <>
+            <PlatformInputNameAction workspaceId={workspaceId} platform={platform} />
+            {!archived && (
+              <PlatformInputNameAction
+                workspaceId={workspaceId}
+                platform={platform}
+                source={source}
+              />
+            )}
+          </>
+        )}
+      </Group>
+      {archivedInputs.length > 0 && (
+        <Stack gap="xs">
+          <Text size="sm" fw={600}>
+            {t(($) => $.settings.eventSources.archivedInputs)}
+          </Text>
+          <Group>{archivedInputs.map((input) => inputLink(input))}</Group>
+        </Stack>
+      )}
+    </Stack>
+  )
+}
+
+function CurrentInputSecret({
+  source,
+  issued,
+}: {
+  source: SiteEventSourceResource | undefined
+  issued: SiteEventSourceKeyResponse | null
+}) {
+  const { t } = useTranslation()
+  if (
+    !source?.keyPrefix ||
+    !issued ||
+    source.inputId !== issued.resource.inputId ||
+    source.keyPrefix !== issued.resource.keyPrefix
+  ) {
+    return null
+  }
+  return <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issued.key} />
+}
+
+function DeliveryActivity({
+  source,
+  workspaceId,
+}: {
+  source: SiteEventSourceResource | undefined
+  workspaceId: string
+}) {
+  const { t } = useTranslation()
+  let activity = <>{t(($) => $.settings.eventSources.neverDelivered)}</>
+  if (source?.lastDeliveredAt) {
+    activity = (
+      <>
+        {t(($) => $.settings.eventSources.lastDelivered)}{' '}
+        <RelativeTime value={source.lastDeliveredAt} />
+      </>
+    )
+  } else if (source?.enabled && source.keyPrefix) {
+    activity = <>{t(($) => $.settings.eventSources.waitingForEvents)}</>
+  }
+
+  return (
+    <>
+      <Text size="sm">{activity}</Text>
+      {source && (
+        <AnchorLink
+          size="sm"
+          to={liveEventsRoute.to}
+          params={{ workspaceId }}
+          search={{ inputId: source.inputId }}
+        >
+          {t(($) => $.liveEvents.title)}
+        </AnchorLink>
+      )}
+    </>
+  )
+}
+
+function KeyMetadata({ source }: { source: SiteEventSourceResource }) {
+  const { t } = useTranslation()
+  return (
+    <Stack gap="xs">
+      {source.keyIssuedAt !== null && (
+        <Text size="sm">
+          {t(($) => $.settings.eventSources.keyIssued)} <RelativeTime value={source.keyIssuedAt} />
+        </Text>
+      )}
+      <Text size="sm">
+        {source.keyExpiresAt === null ? (
+          t(($) => $.settings.eventSources.keyNoExpiry)
+        ) : (
+          <>
+            {t(($) => $.settings.eventSources.keyExpires)}{' '}
+            <RelativeTime value={source.keyExpiresAt} />
+          </>
+        )}
+      </Text>
+      <Text size="sm">
+        {source.keyLastUsedAt === null ? (
+          t(($) => $.settings.eventSources.keyNotUsed)
+        ) : (
+          <>
+            {t(($) => $.settings.eventSources.keyLastUsed)}{' '}
+            <RelativeTime value={source.keyLastUsedAt} />
+          </>
+        )}
+      </Text>
+    </Stack>
+  )
+}
+
+// First connect and restoring access each issue a Key once.
 function PlatformActions({
   workspaceId,
   platform,
   name,
-  connected,
+  source,
   available,
   onKeyChange,
 }: {
   workspaceId: string
   platform: string
   name: string
-  connected: boolean
+  source: SiteEventSourceResource | undefined
   available: boolean
-  onKeyChange: (key: string | null) => void
+  onKeyChange: (issued: SiteEventSourceKeyResponse | null) => void
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
@@ -183,7 +358,12 @@ function PlatformActions({
   const issue = useResourceMutation({
     mutation: siteEventSourcesIssueKeyMutation(),
     errorTitle: t(($) => $.settings.eventSources.issueError),
-    onDone: (data) => onKeyChange(data.key),
+    onDone: onKeyChange,
+  })
+  const reissue = useResourceMutation({
+    mutation: siteEventSourcesReissueKeyMutation(),
+    errorTitle: t(($) => $.settings.eventSources.issueError),
+    onDone: onKeyChange,
   })
   const revoke = useResourceMutation({
     mutation: siteEventSourcesRevokeKeyMutation(),
@@ -191,7 +371,7 @@ function PlatformActions({
     onDone: () => onKeyChange(null),
   })
 
-  if (!connected) {
+  if (source === undefined) {
     return (
       <Button
         loading={issue.isPending}
@@ -202,65 +382,97 @@ function PlatformActions({
       </Button>
     )
   }
+  if (source.archivedAt !== null) {
+    return <RestoreEventSourceInput workspaceId={workspaceId} source={source} />
+  }
+  const inputPath = { ...path, inputId: source.inputId }
   return (
-    <ResourceActionsMenu label={t(($) => $.settings.eventSources.actions)}>
-      <Menu.Item
-        leftSection={<IconKey size={16} />}
-        disabled={issue.isPending}
-        onClick={() =>
-          confirm({
-            title: t(($) => $.settings.eventSources.regenerateConfirmTitle, { platform: name }),
-            description: t(($) => $.settings.eventSources.regenerateConfirmDescription),
-            confirmLabel: t(($) => $.settings.eventSources.regenerate),
-            onConfirm: () => issue.mutate({ path }),
-          })
-        }
-      >
-        {t(($) => $.settings.eventSources.regenerate)}
-      </Menu.Item>
-      <Menu.Divider />
-      <Menu.Item
-        leftSection={<IconPlugOff size={16} />}
-        disabled={revoke.isPending}
-        onClick={() =>
-          confirm({
-            title: t(($) => $.settings.eventSources.disconnectConfirmTitle, { platform: name }),
-            description: t(($) => $.settings.eventSources.disconnectConfirmDescription),
-            confirmLabel: t(($) => $.settings.eventSources.disconnect),
-            onConfirm: () => revoke.mutate({ path }),
-          })
-        }
-      >
-        {t(($) => $.settings.eventSources.disconnect)}
-      </Menu.Item>
-    </ResourceActionsMenu>
+    <Group>
+      {source.keyPrefix === null && (
+        <Button loading={reissue.isPending} onClick={() => reissue.mutate({ path: inputPath })}>
+          {t(($) => $.settings.eventSources.issueNewKey)}
+        </Button>
+      )}
+      <ResourceActionsMenu label={t(($) => $.settings.eventSources.actions)}>
+        {source.keyPrefix !== null && (
+          <EventSourceRotationActions
+            source={source}
+            workspaceId={workspaceId}
+            onKeyChange={onKeyChange}
+          />
+        )}
+        {source.keyPrefix !== null && (
+          <Menu.Item
+            leftSection={<IconPlugOff size={16} />}
+            disabled={revoke.isPending}
+            onClick={() =>
+              confirm({
+                title: t(($) => $.settings.eventSources.disconnectConfirmTitle),
+                description: t(($) => $.settings.eventSources.disconnectConfirmDescription),
+                confirmLabel: t(($) => $.settings.eventSources.revokeAccess),
+                onConfirm: () => revoke.mutate({ path: inputPath }),
+              })
+            }
+          >
+            {t(($) => $.settings.eventSources.revokeAccess)}
+          </Menu.Item>
+        )}
+        <EventSourceLifecycleActions
+          workspaceId={workspaceId}
+          source={source}
+          onArchive={() => onKeyChange(null)}
+        />
+      </ResourceActionsMenu>
+    </Group>
   )
 }
 
 function ServerOnlySwitch({
   workspaceId,
   source,
+  canManage,
+  onKeyChange,
 }: {
   workspaceId: string
   source: SiteEventSourceResource
+  canManage: boolean
+  onKeyChange: (issued: SiteEventSourceKeyResponse | null) => void
 }) {
   const { t } = useTranslation()
+  const confirm = useConfirmation()
   const declare = useResourceMutation({
     mutation: siteEventSourcesUpdateMutation(),
     errorTitle: t(($) => $.settings.eventSources.serverOnlyError),
+    onDone: (data) => {
+      if (data.key) {
+        onKeyChange({ key: data.key, resource: data.resource })
+      }
+    },
   })
+  const changeTrust = (serverOnly: boolean) =>
+    declare.mutate({
+      path: { workspaceId, platform: source.platform, inputId: source.inputId },
+      body: { serverOnly },
+    })
+
   return (
     <Switch
       label={t(($) => $.settings.eventSources.serverOnly)}
       description={t(($) => $.settings.eventSources.serverOnlyDescription)}
       checked={source.serverOnly}
-      disabled={declare.isPending}
-      onChange={(event) =>
-        declare.mutate({
-          path: { workspaceId, platform: source.platform },
-          body: { serverOnly: event.currentTarget.checked },
+      disabled={!canManage || declare.isPending}
+      onChange={(event) => {
+        if (!event.currentTarget.checked) {
+          changeTrust(false)
+          return
+        }
+        confirm({
+          title: t(($) => $.settings.eventSources.serverOnlyConfirmTitle),
+          description: t(($) => $.settings.eventSources.serverOnlyConfirmDescription),
+          confirmLabel: t(($) => $.settings.eventSources.serverOnlyConfirm),
+          onConfirm: () => changeTrust(true),
         })
-      }
+      }}
     />
   )
 }

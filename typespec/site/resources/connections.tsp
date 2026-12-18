@@ -7,6 +7,25 @@ namespace Sphericon;
 
 @@parentResource(ConnectionResource, SiteWorkspaceResource);
 
+/** Read-only account authorization metadata recorded by the provider. */
+model ConnectionOAuthMetadata {
+  @untrusted
+  account: string;
+
+  /** Whether credentials are stored for the account. */
+  hasAuthorization: boolean;
+
+  /** Permissions returned by the provider when it last issued credentials. */
+  grantedScopes: string[];
+}
+
+model ConnectionDetails {
+  ...ConnectionResource;
+
+  /** Present for a Connection tied to an OAuth account. */
+  oauthMetadata?: ConnectionOAuthMetadata;
+}
+
 @tag("Site Connections")
 namespace SiteConnections {
   /** List the Workspace's Connections. */
@@ -42,7 +61,7 @@ namespace SiteConnections {
   @autoRoute
   @requiresPermissions(#[])
   op get(...ResourceParameters<ConnectionResource>):
-    | ConnectionResource
+    | ConnectionDetails
     | Problem;
 
   /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. */

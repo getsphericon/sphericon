@@ -43,6 +43,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -2980,6 +2982,15 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetEventSourceID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.EventSourceInputID != nil {
+						stored = *src.EventSourceInputID
+					}
+					if to := remap("event_source_input", "EventSourceInput", stored); to != 0 {
+						b.SetEventSourceInputID(to)
+					}
+				}
 				if !reflect.ValueOf(src.SubjectID).IsZero() {
 					b.SetSubjectID(src.SubjectID)
 				}
@@ -3092,7 +3103,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:           Kinds["EventSource"],
 			Name:           "EventSource",
 			Wrapper:        reflect.TypeFor[*EventSourceScoped](),
-			Upsert:         true,
+			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceUpdate](), reflect.TypeFor[*EventSourceUpdateOne](), reflect.TypeFor[*EventSourceScopedUpdateOne]()},
 			AuditActions:   []string{"event_source.create", "event_source.update", "event_source.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
@@ -3120,19 +3131,6 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.EventSource().Create()
 				b.SetPlatform(src.Platform)
-				if src.KeyPrefix != nil {
-					b.SetKeyPrefix(*src.KeyPrefix + "-replanted")
-				}
-				if src.KeyHash != nil {
-					b.SetKeyHash(*src.KeyHash)
-				}
-				b.SetServerOnly(src.ServerOnly)
-				if src.KeyIssuedAt != nil {
-					b.SetKeyIssuedAt(*src.KeyIssuedAt)
-				}
-				if src.LastDeliveredAt != nil {
-					b.SetLastDeliveredAt(*src.LastDeliveredAt)
-				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.EventSource().CreateBulk(b).Save(ctx)
@@ -3141,11 +3139,7 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
-					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
-					if err := b.OnConflictColumns(eventsource.FieldID).Ignore().Exec(ctx); err != nil {
-						return 0, err
-					}
-					return s.WorkspaceID(), nil
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -3154,6 +3148,12 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{
+				{
+					Name: "inputs", Target: "EventSourceInput", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.EventSource().UpdateOneID(id).AddInputIDs(target).Exec(ctx)
+					},
+				},
 				{
 					Name: "visitors", Target: "Visitor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
@@ -3193,7 +3193,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.EventSourceIdentify().Create()
-				b.SetEventSourceID(remap("event_source", "EventSource", src.EventSourceID))
+				b.SetEventSourceInputID(remap("event_source_input", "EventSourceInput", src.EventSourceInputID))
 				b.SetMessageIDHash(src.MessageIDHash)
 				switch via {
 				case ReplantBulk:
@@ -3208,6 +3208,132 @@ func ScopedEntities() []*ScopedEntity {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["EventSourceInput"],
+			Name:           "EventSourceInput",
+			Wrapper:        reflect.TypeFor[*EventSourceInputScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceInputUpdate](), reflect.TypeFor[*EventSourceInputUpdateOne](), reflect.TypeFor[*EventSourceInputScopedUpdateOne]()},
+			AuditActions:   []string{"event_source_input.create", "event_source_input.update", "event_source_input.delete", "event_source_input.archive", "event_source_input.unarchive"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.EventSourceInput.Query().Where(eventsourceinput.WorkspaceID(ws)).Order(Asc(eventsourceinput.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.EventSourceInput().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EventSourceInput().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EventSourceInput().Update().Where(eventsourceinput.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EventSourceInput().PurgeOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EventSourceInput().Purge().Where(eventsourceinput.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.EventSourceInput.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.EventSourceInput().Create()
+				if src.ArchivedAt != nil {
+					b.SetArchivedAt(*src.ArchivedAt)
+				}
+				b.SetEventSourceID(remap("event_source", "EventSource", src.EventSourceID))
+				b.SetName(src.Name)
+				b.SetIsDefault(src.IsDefault)
+				b.SetEnabled(src.Enabled)
+				b.SetServerOnly(src.ServerOnly)
+				if src.LastDeliveredAt != nil {
+					b.SetLastDeliveredAt(*src.LastDeliveredAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.EventSourceInput().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "keys", Target: "EventSourceKey", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.EventSourceInput().UpdateOneID(id).AddKeyIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["EventSourceKey"],
+			Name:           "EventSourceKey",
+			Wrapper:        reflect.TypeFor[*EventSourceKeyScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceKeyUpdate](), reflect.TypeFor[*EventSourceKeyUpdateOne](), reflect.TypeFor[*EventSourceKeyScopedUpdateOne]()},
+			AuditActions:   []string{"event_source_key.create", "event_source_key.update", "event_source_key.delete"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.EventSourceKey.Query().Where(eventsourcekey.WorkspaceID(ws)).Order(Asc(eventsourcekey.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.EventSourceKey().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EventSourceKey().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EventSourceKey().Update().Where(eventsourcekey.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EventSourceKey().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EventSourceKey().Delete().Where(eventsourcekey.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.EventSourceKey.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.EventSourceKey().Create()
+				b.SetEventSourceInputID(remap("event_source_input", "EventSourceInput", src.EventSourceInputID))
+				b.SetPrefix(src.Prefix + "-replanted")
+				b.SetHash(src.Hash)
+				b.SetIssuedAt(src.IssuedAt)
+				if src.ExpiresAt != nil {
+					b.SetExpiresAt(*src.ExpiresAt)
+				}
+				if src.LastUsedAt != nil {
+					b.SetLastUsedAt(*src.LastUsedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.EventSourceKey().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -6645,6 +6771,15 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					if to := remap("event_source", "EventSource", stored); to != 0 {
 						b.SetEventSourceID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.EventSourceInputID != nil {
+						stored = *src.EventSourceInputID
+					}
+					if to := remap("event_source_input", "EventSourceInput", stored); to != 0 {
+						b.SetEventSourceInputID(to)
 					}
 				}
 				if !reflect.ValueOf(src.SubjectID).IsZero() {

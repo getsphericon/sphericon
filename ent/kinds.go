@@ -66,6 +66,8 @@ var Kinds = map[string]Kind{
 	"EventReceipt":                  {Table: "event_receipts", Kind: schema.Kind{}},
 	"EventSource":                   {Table: "event_sources", Kind: schema.Kind{WorkspaceOwned: true}},
 	"EventSourceIdentify":           {Table: "event_source_identifies", Kind: schema.Kind{WorkspaceOwned: true}},
+	"EventSourceInput":              {Table: "event_source_inputs", Kind: schema.Kind{WorkspaceOwned: true, Archivable: true}},
+	"EventSourceKey":                {Table: "event_source_keys", Kind: schema.Kind{WorkspaceOwned: true}},
 	"FrequencyCap":                  {Table: "frequency_caps", Kind: schema.Kind{WorkspaceOwned: true}},
 	"FrequencyCount":                {Table: "frequency_counts", Kind: schema.Kind{WorkspaceOwned: true}},
 	"HeldOrderEvent":                {Table: "held_order_events", Kind: schema.Kind{WorkspaceOwned: true}},

@@ -1,0 +1,61 @@
+package eventsources
+
+import (
+	"context"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+// AddInput gives a connected platform another input with its own initial Key.
+func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, platform Platform, name string) (Issued, error) {
+	name, err := validation.Name(name)
+	if err != nil {
+		return Issued{}, err
+	}
+	var out Issued
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		return constraints.Write(ctx, ts, func() error {
+			source, err := ts.EventSource().Query().Where(eventsource.Platform(platform)).Only(ctx)
+			if err != nil {
+				return db.NotFoundAs(err, ErrNotFound)
+			}
+			input, err := ts.EventSourceInput().Create().SetEventSourceID(source.ID).
+				SetName(name).SetIsDefault(false).SetEnabled(true).SetServerOnly(false).Save(ctx)
+			if err != nil {
+				return err
+			}
+			input.Edges.EventSource = source
+			out, err = issueIn(ctx, ts, input, m.now())
+			return err
+		})
+	})
+	return out, err
+}
+
+// RenameInput changes the display name while preserving the input's identity.
+func (m *Module) RenameInput(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64, name string) (InputView, error) {
+	name, err := validation.Name(name)
+	if err != nil {
+		return InputView{}, err
+	}
+	var out InputView
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		input, err := findInput(ctx, ts, platform, inputID, m.now())
+		if err != nil {
+			return err
+		}
+		if err := ts.EventSourceInput().UpdateOneID(input.ID).SetName(name).Exec(ctx); err != nil {
+			return err
+		}
+		input.Name = name
+		out = inputView(input)
+		return nil
+	})
+	return out, err
+}

@@ -196,6 +196,7 @@ const (
 	Inbound                                       = "inbound"
 	InboundAdapters                               = "inboundAdapters"
 	IncludeMachine                                = "includeMachine"
+	InputID                                       = "inputId"
 	IntegrationID                                 = "integrationId"
 	Intro                                         = "intro"
 	Invitation                                    = "invitation"

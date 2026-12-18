@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { siteAttentionGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
 
-// The one status of an Event source: an adapter that is gone comes before a platform that went
-// quiet. A source without a Key is disconnected, as is a platform never connected.
+// The status of an Event source input. Adapter availability takes precedence over silence.
 export function EventSourceStatus({
   workspaceId,
   source,
@@ -17,18 +16,29 @@ export function EventSourceStatus({
   available: boolean
 }) {
   const { t } = useTranslation()
+  const archived = source !== undefined && source.archivedAt !== null
+  const disabled = source?.enabled === false
   const connected = source !== undefined && source.keyPrefix !== null
   const { data: quiet } = useQuery({
     ...siteAttentionGetOptions({ path: { workspaceId } }),
-    enabled: connected,
+    enabled: connected && !archived && !disabled,
     select: (report) =>
       report.items.some(
         (item) =>
           item.kind === 'eventSourceQuiet' &&
           item.subject?.type === 'eventSource' &&
-          item.subject.id === source?.id,
+          item.subject.inputId === source?.inputId,
       ),
   })
+  if (archived || disabled) {
+    return (
+      <Badge variant="light" color="gray">
+        {archived
+          ? t(($) => $.settings.eventSources.archived)
+          : t(($) => $.settings.eventSources.disabled)}
+      </Badge>
+    )
+  }
   if (!connected) {
     return (
       <Badge variant="light" color="gray">

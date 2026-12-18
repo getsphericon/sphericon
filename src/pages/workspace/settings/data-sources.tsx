@@ -23,6 +23,7 @@ import {
 import type {
   ConnectionResource,
   SiteWorkspaceResource,
+  SiteEventSourceResource,
 } from '../../../generated/site/types.gen.ts'
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
@@ -49,12 +50,7 @@ export function DataSourcesPage() {
     >
       {(workspace) => (
         <>
-          <DataSourceCatalog
-            workspaceId={workspaceId}
-            canManageEventSources={can(workspace, 'event_sources:manage')}
-            opened={opened}
-            onClose={close}
-          />
+          <DataSourceCatalog workspaceId={workspaceId} opened={opened} onClose={close} />
           <QueryBoundary
             fallback={<TableSkeleton />}
             errorTitle={t(($) => $.settings.dataSources.loadError)}
@@ -91,12 +87,9 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const path = { workspaceId }
   const connectionsOptions = siteConnectionsListOptions({ path })
   const eventSourcesOptions = siteEventSourcesListOptions({ path })
-  const [{ data: connections }, { data: catalog }] = useSuspenseQueries({
-    queries: [connectionsOptions, siteConnectionsCatalogOptions({ path })],
+  const [{ data: connections }, { data: catalog }, { data: eventSources }] = useSuspenseQueries({
+    queries: [connectionsOptions, siteConnectionsCatalogOptions({ path }), eventSourcesOptions],
   })
-  // The API refuses the Event sources to anyone who may not manage them.
-  const managedQueries = can(workspace, 'event_sources:manage') ? [eventSourcesOptions] : []
-  const [eventSources] = useSuspenseQueries({ queries: managedQueries })
   const canReadOrders = can(workspace, 'integrations:manage')
   const providers = new Map(catalog.map((entry) => [entry.providerId, entry]))
 
@@ -109,7 +102,23 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
     status: <WebsiteStatus workspaceId={workspaceId} />,
     lastActivity: <WebsiteLastActivity workspaceId={workspaceId} />,
   }
-  const platforms = (eventSources?.data ?? []).map((source): DataSource => {
+  const platformSummary = new Map<string, SiteEventSourceResource>()
+  for (const input of eventSources) {
+    const current = platformSummary.get(input.platform)
+    if (current?.archivedAt === null && input.archivedAt !== null) {
+      continue
+    }
+    if (
+      !current ||
+      (current.archivedAt !== null && input.archivedAt === null) ||
+      (current.keyPrefix === null && input.keyPrefix !== null) ||
+      ((current.keyPrefix === null) === (input.keyPrefix === null) &&
+        (input.lastDeliveredAt ?? '') > (current.lastDeliveredAt ?? ''))
+    ) {
+      platformSummary.set(input.platform, input)
+    }
+  }
+  const platforms = Array.from(platformSummary.values(), (source): DataSource => {
     const entry = providers.get(source.platform)
     return {
       id: `platform-${source.id}`,

@@ -17,9 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Quiet Event source is a Needs attention item (GLOSSARY): a connected Event source that delivered
-// in the last 7 days and has delivered nothing for 24 hours. The platform posts to /sources, the
-// clock moves, and the item and the last delivery are read on /site, as the console reads them.
+// A Quiet Event source input is a Needs attention item (GLOSSARY). These tests move the clock
+// around deliveries to /sources and read the resulting history and report on /site.
 
 // hushedKey is the Key of Hushed's Segment Event source (fixtures/event_sources.yml).
 const hushedKey = "omes_hushedsegmnt_hushed-segment-secret-000000000000000000"
@@ -45,14 +44,14 @@ func postToSegment(t *testing.T, env *testhelper.TestEnv, call, messageID string
 	require.Equal(t, status, rec.Code, rec.Body.String())
 }
 
-// quietItem is what an item about a Quiet Event source says, its moment in UTC.
+// quietItem is what an item about a quiet input says, its moment in UTC.
 type quietItem struct {
 	Source   siteapi.SiteAttentionEventSourceSubject
 	Severity siteapi.AttentionSeverity
 	Since    time.Time
 }
 
-// quietSources is the items of Hushed's report about a Quiet Event source.
+// quietSources is the items of Hushed's report about quiet inputs.
 func quietSources(t *testing.T, env *testhelper.TestEnv) []quietItem {
 	t.Helper()
 	report, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: hushed()})
@@ -68,6 +67,7 @@ func quietSegment(since time.Time) quietItem {
 	return quietItem{
 		Source: siteapi.SiteAttentionEventSourceSubject{
 			Type: siteapi.SiteAttentionEventSourceSubjectTypeEventSource, ID: testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentID), Platform: "segment",
+			InputId: testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentDefaultID), InputName: fixtures.EventSourceHushedSegmentDefaultName,
 		},
 		Severity: siteapi.AttentionSeverityDegraded, Since: since,
 	}
@@ -127,11 +127,9 @@ func TestTheEventSourcesListSaysWhenEachLastDelivered(t *testing.T) {
 	list, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: hushed()})
 
 	require.NoError(t, err)
-	delivered := lo.SliceToMap(list, func(it siteapi.SiteEventSourceResource) (string, time.Time) {
-		return it.Platform, time.Time(it.LastDeliveredAt.Value).UTC()
+	delivered := lo.SliceToMap(list, func(it siteapi.SiteEventSourceResource) (siteapi.EntityId, time.Time) {
+		return it.InputId, time.Time(it.LastDeliveredAt.Value).UTC()
 	})
-	assert.Equal(t, map[string]time.Time{
-		"segment":     clock.Now(),
-		"rudderstack": last,
-	}, delivered)
+	assert.Equal(t, clock.Now(), delivered[testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentDefaultID)])
+	assert.Equal(t, last, delivered[testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedRudderStackDefaultID)])
 }

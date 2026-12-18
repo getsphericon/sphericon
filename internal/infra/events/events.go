@@ -61,10 +61,13 @@ const (
 	SourceInstance = "instance"
 )
 
-// EventSourceNamespace is the id space of the client event ids (`messageId`) an Event source
-// receives (ADR 0236): its own, apart from every surface's and every other Event source's.
-func EventSourceNamespace(eventSourceID int64) string {
-	return "event-source-" + strconv.FormatInt(eventSourceID, 10)
+// EventSourceInputNamespace scopes Track retries to one input (ADR 0300).
+func EventSourceInputNamespace(sourceID, inputID int64, isDefault bool) string {
+	if isDefault {
+		// Default inherited the platform's receipt namespace when it became an input.
+		return "event-source-" + strconv.FormatInt(sourceID, 10)
+	}
+	return "event-source-input-" + strconv.FormatInt(inputID, 10)
 }
 
 // DedupKey namespaces a client event id by its intake source and Workspace for the public
@@ -172,7 +175,8 @@ type Projection struct {
 	VisitorID string
 	// EventSourceID is the Event source whose Visitor VisitorID is (→ events.event_source_id, ADR 0236):
 	// 0 for the tracker's.
-	EventSourceID int64
+	EventSourceID      int64
+	EventSourceInputID int64
 	// AutomationID is the Automation the Event came from (→ events.automation_id): the one whose
 	// email it is about, or whose Enrollment of the Contact began or ended; 0 for any other Event.
 	// An author filters a Trigger by it to leave the Automation's own Events out; the cycle guard
@@ -281,7 +285,8 @@ type CollectedEvent struct {
 	ContactID   int64  `json:"contactId,omitempty"` // 0 ⇒ anonymous
 	VisitorID   string `json:"visitorId,omitempty"`
 	// EventSourceID is the Event source whose Visitor VisitorID is (ADR 0236); 0 for the tracker's.
-	EventSourceID int64 `json:"eventSourceId,omitempty"`
+	EventSourceID      int64 `json:"eventSourceId,omitempty"`
+	EventSourceInputID int64 `json:"eventSourceInputId,omitempty"`
 	// VisitorNamespace is the namespace of that Event source's Visitors, its platform's word; empty for
 	// the tracker's (ADR 0236). It rides the message for the Webhook delivery, which looks nothing up.
 	VisitorNamespace visitornamespace.Namespace `json:"visitorNamespace,omitempty"`
@@ -308,14 +313,15 @@ func (*CollectedEvent) OnErasure() Erasure { return ErasureDeleted }
 
 func (e *CollectedEvent) Project() Projection {
 	return Projection{
-		Subject:       e.SubjectID,
-		Action:        e.Action,
-		Email:         e.Email,
-		Phone:         e.Phone,
-		Properties:    e.Properties,
-		OccurredAt:    e.OccurredAt,
-		ContactID:     e.ContactID,
-		VisitorID:     e.VisitorID,
-		EventSourceID: e.EventSourceID,
+		Subject:            e.SubjectID,
+		Action:             e.Action,
+		Email:              e.Email,
+		Phone:              e.Phone,
+		Properties:         e.Properties,
+		OccurredAt:         e.OccurredAt,
+		ContactID:          e.ContactID,
+		VisitorID:          e.VisitorID,
+		EventSourceID:      e.EventSourceID,
+		EventSourceInputID: e.EventSourceInputID,
 	}
 }

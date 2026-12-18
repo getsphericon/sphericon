@@ -36,6 +36,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
             set { BackingStore.Set("AdditionalData", value); }
         }
+        /// <summary>Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AttentionAutomationObject>? AffectedAutomations
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AttentionAutomationObject>?>("affectedAutomations"); }
+            set { BackingStore?.Set("affectedAutomations", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AttentionAutomationObject> AffectedAutomations
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AttentionAutomationObject>>("affectedAutomations"); }
+            set { BackingStore?.Set("affectedAutomations", value); }
+        }
+#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.</summary>
@@ -175,6 +191,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "abuse", n => { Abuse = n.GetObjectValue<global::Sphericon.Generated.Models.AbuseWarning>(global::Sphericon.Generated.Models.AbuseWarning.CreateFromDiscriminatorValue); } },
+                { "affectedAutomations", n => { AffectedAutomations = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AttentionAutomationObject>(global::Sphericon.Generated.Models.AttentionAutomationObject.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "bounces", n => { Bounces = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionBounces>(global::Sphericon.Generated.Models.AttentionBounces.CreateFromDiscriminatorValue); } },
                 { "contentRefusals", n => { ContentRefusals = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionContentRefusals>(global::Sphericon.Generated.Models.AttentionContentRefusals.CreateFromDiscriminatorValue); } },
                 { "count", n => { Count = n.GetIntValue(); } },
@@ -195,6 +212,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AbuseWarning>("abuse", Abuse);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AttentionAutomationObject>("affectedAutomations", AffectedAutomations);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionBounces>("bounces", Bounces);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionContentRefusals>("contentRefusals", ContentRefusals);
             writer.WriteIntValue("count", Count);

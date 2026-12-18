@@ -30,4 +30,5 @@ const (
 	KindNotifyCapReached                    Kind = "notifyCapReached"
 	KindMailboxProviderRejectsSendingDomain Kind = "mailboxProviderRejectsSendingDomain"
 	KindEventSourceQuiet                    Kind = "eventSourceQuiet"
+	KindAutomationTriggerQuiet              Kind = "automationTriggerQuiet"
 )

@@ -15,7 +15,7 @@ import { WebsiteSourcePage } from './website-source.tsx'
 
 const WEBSITE_ROUTE = routeMount(websiteRoute, { workspaceId: '101' })
 
-test('shows installation, identity and consent on the Website page', async () => {
+test('a manager can install Website tracking and manage identity and consent', async () => {
   worker.use(
     handleSiteWorkspacesList({
       body: [workspace({ permissions: ['tokens:manage', 'workspace:update'] })],
@@ -27,6 +27,8 @@ test('shows installation, identity and consent on the Website page', async () =>
 
   await expect.element(screen.getByRole('heading', { name: 'Website' })).toBeVisible()
   await expect.element(screen.getByText(/<script>/)).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
+  await expect.element(screen.getByText(/public collect key/)).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
   await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Generate secret' })).toBeVisible()
@@ -48,7 +50,10 @@ test('a restricted Member can check Website activity and read the consent policy
   )
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
 
+  await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
+  await expect.element(screen.getByText(/public collect key/)).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
+  await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeVisible()
   await expect.element(screen.getByText('Tracking waits for visitor consent')).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Link identity tokens' })).toBeVisible()
   await expect

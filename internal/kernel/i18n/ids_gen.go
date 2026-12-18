@@ -293,7 +293,11 @@ var (
 	ErrorsEventNotFound                                   = ID{key: "errors.event_not_found"}
 	ErrorsEventRejected                                   = ID{key: "errors.event_rejected"}
 	ErrorsEventSourceAdapterUnavailable                   = ID{key: "errors.event_source_adapter_unavailable"}
+	ErrorsEventSourceInputDisabled                        = ID{key: "errors.event_source_input_disabled"}
+	ErrorsEventSourceKeyExists                            = ID{key: "errors.event_source_key_exists"}
+	ErrorsEventSourceNoKeyToRotate                        = ID{key: "errors.event_source_no_key_to_rotate"}
 	ErrorsEventSourceNotFound                             = ID{key: "errors.event_source_not_found"}
+	ErrorsEventSourceRotationInProgress                   = ID{key: "errors.event_source_rotation_in_progress"}
 	ErrorsExportCursorInvalid                             = ID{key: "errors.export_cursor_invalid"}
 	ErrorsFeedCursorInvalid                               = ID{key: "errors.feed_cursor_invalid"}
 	ErrorsFrequencyCapPeriod                              = ID{key: "errors.frequency_cap_period"}

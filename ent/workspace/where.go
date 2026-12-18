@@ -3123,6 +3123,52 @@ func HasEventSourcesWith(preds ...predicate.EventSource) predicate.Workspace {
 	})
 }
 
+// HasEventSourceInputs applies the HasEdge predicate on the "event_source_inputs" edge.
+func HasEventSourceInputs() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EventSourceInputsTable, EventSourceInputsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventSourceInputsWith applies the HasEdge predicate on the "event_source_inputs" edge with a given conditions (other predicates).
+func HasEventSourceInputsWith(preds ...predicate.EventSourceInput) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newEventSourceInputsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEventSourceKeys applies the HasEdge predicate on the "event_source_keys" edge.
+func HasEventSourceKeys() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EventSourceKeysTable, EventSourceKeysColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventSourceKeysWith applies the HasEdge predicate on the "event_source_keys" edge with a given conditions (other predicates).
+func HasEventSourceKeysWith(preds ...predicate.EventSourceKey) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newEventSourceKeysStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEventSourceIdentifies applies the HasEdge predicate on the "event_source_identifies" edge.
 func HasEventSourceIdentifies() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

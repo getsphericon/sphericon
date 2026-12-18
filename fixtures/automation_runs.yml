@@ -4559,3 +4559,17 @@
   ended_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 1}}'
+
+# The first of ten earlier matches enrolled, the rest were skipped.
+- id: 904700
+  automation_id: 904700
+  version_id: 904700
+  contact_id: 904700
+  ordinal: 1
+  workspace_id: 904700
+  progress_state: completed
+  trigger_source_id: 'fixture:hushed-quiet-0'
+  began_at: '{{daysAgo 20}}'
+  ended_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'

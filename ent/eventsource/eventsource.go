@@ -22,18 +22,10 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldPlatform holds the string denoting the platform field in the database.
 	FieldPlatform = "platform"
-	// FieldKeyPrefix holds the string denoting the key_prefix field in the database.
-	FieldKeyPrefix = "key_prefix"
-	// FieldKeyHash holds the string denoting the key_hash field in the database.
-	FieldKeyHash = "key_hash"
-	// FieldServerOnly holds the string denoting the server_only field in the database.
-	FieldServerOnly = "server_only"
-	// FieldKeyIssuedAt holds the string denoting the key_issued_at field in the database.
-	FieldKeyIssuedAt = "key_issued_at"
-	// FieldLastDeliveredAt holds the string denoting the last_delivered_at field in the database.
-	FieldLastDeliveredAt = "last_delivered_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeInputs holds the string denoting the inputs edge name in mutations.
+	EdgeInputs = "inputs"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
 	EdgeVisitors = "visitors"
 	// Table holds the table name of the eventsource in the database.
@@ -45,6 +37,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// InputsTable is the table that holds the inputs relation/edge.
+	InputsTable = "event_source_inputs"
+	// InputsInverseTable is the table name for the EventSourceInput entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsourceinput" package.
+	InputsInverseTable = "event_source_inputs"
+	// InputsColumn is the table column denoting the inputs relation/edge.
+	InputsColumn = "event_source_id"
 	// VisitorsTable is the table that holds the visitors relation/edge.
 	VisitorsTable = "visitors"
 	// VisitorsInverseTable is the table name for the Visitor entity.
@@ -61,11 +60,6 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldPlatform,
-	FieldKeyPrefix,
-	FieldKeyHash,
-	FieldServerOnly,
-	FieldKeyIssuedAt,
-	FieldLastDeliveredAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -87,12 +81,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// PlatformValidator is a validator for the "platform" field. It is called by the builders before save.
 	PlatformValidator func(string) error
-	// KeyPrefixValidator is a validator for the "key_prefix" field. It is called by the builders before save.
-	KeyPrefixValidator func(string) error
-	// KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
-	KeyHashValidator func(string) error
-	// DefaultServerOnly holds the default value on creation for the "server_only" field.
-	DefaultServerOnly bool
 )
 
 // OrderOption defines the ordering options for the EventSource queries.
@@ -123,35 +111,24 @@ func ByPlatform(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPlatform, opts...).ToFunc()
 }
 
-// ByKeyPrefix orders the results by the key_prefix field.
-func ByKeyPrefix(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldKeyPrefix, opts...).ToFunc()
-}
-
-// ByKeyHash orders the results by the key_hash field.
-func ByKeyHash(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldKeyHash, opts...).ToFunc()
-}
-
-// ByServerOnly orders the results by the server_only field.
-func ByServerOnly(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldServerOnly, opts...).ToFunc()
-}
-
-// ByKeyIssuedAt orders the results by the key_issued_at field.
-func ByKeyIssuedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldKeyIssuedAt, opts...).ToFunc()
-}
-
-// ByLastDeliveredAt orders the results by the last_delivered_at field.
-func ByLastDeliveredAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastDeliveredAt, opts...).ToFunc()
-}
-
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newWorkspaceStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByInputsCount orders the results by inputs count.
+func ByInputsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newInputsStep(), opts...)
+	}
+}
+
+// ByInputs orders the results by inputs terms.
+func ByInputs(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newInputsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -175,6 +152,13 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
+func newInputsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(InputsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, InputsTable, InputsColumn),
+	)
+}
 func newVisitorsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -189,6 +173,10 @@ const (
 	ReadsOf_HasWorkspace     = ""
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasInputs        = "EventSourceInput"
+	ReadsOf_HasInputsWith    = "EventSourceInput"
+	ReadsOf_ByInputsCount    = "EventSourceInput"
+	ReadsOf_ByInputs         = "EventSourceInput"
 	ReadsOf_HasVisitors      = "Visitor"
 	ReadsOf_HasVisitorsWith  = "Visitor"
 	ReadsOf_ByVisitorsCount  = "Visitor"

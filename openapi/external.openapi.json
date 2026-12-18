@@ -18244,7 +18244,7 @@
       },
       "AttentionEventSourceObject": {
         "type": "object",
-        "required": ["type", "id", "platform"],
+        "required": ["type", "id", "platform", "inputId", "inputName"],
         "properties": {
           "type": {
             "type": "string",
@@ -18256,9 +18256,17 @@
           "platform": {
             "type": "string",
             "description": "The platform it receives from."
+          },
+          "inputId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The affected input's stable id."
+          },
+          "inputName": {
+            "type": "string",
+            "description": "The affected input's name."
           }
         },
-        "description": "An Event source that needs attention."
+        "description": "An Event source input that needs attention."
       },
       "AttentionIntegrationObject": {
         "type": "object",
@@ -18293,6 +18301,13 @@
           },
           "severity": {
             "$ref": "#/components/schemas/AttentionSeverity"
+          },
+          "affectedAutomations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionAutomationObject"
+            },
+            "description": "Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164)."
           },
           "object": {
             "anyOf": [
@@ -18401,7 +18416,8 @@
           "consentStatementMissing",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
-          "eventSourceQuiet"
+          "eventSourceQuiet",
+          "automationTriggerQuiet"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -18711,6 +18727,7 @@
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet",
+          "automationTriggerQuiet",
           "workspaceSuspended",
           "staffHold"
         ],
@@ -18855,6 +18872,14 @@
           "event_source.create",
           "event_source.update",
           "event_source.delete",
+          "event_source_input.create",
+          "event_source_input.update",
+          "event_source_input.archive",
+          "event_source_input.unarchive",
+          "event_source_input.delete",
+          "event_source_key.create",
+          "event_source_key.update",
+          "event_source_key.delete",
           "automation.create",
           "automation.update",
           "automation.delete",

@@ -92,6 +92,11 @@ func EventSourceID(v int64) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldEventSourceID, v))
 }
 
+// EventSourceInputID applies equality check predicate on the "event_source_input_id" field. It's identical to EventSourceInputIDEQ.
+func EventSourceInputID(v int64) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldEventSourceInputID, v))
+}
+
 // SubjectID applies equality check predicate on the "subject_id" field. It's identical to SubjectIDEQ.
 func SubjectID(v string) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldSubjectID, v))
@@ -481,6 +486,36 @@ func EventSourceIDIsNil() predicate.Event {
 // EventSourceIDNotNil applies the NotNil predicate on the "event_source_id" field.
 func EventSourceIDNotNil() predicate.Event {
 	return predicate.Event(sql.FieldNotNull(FieldEventSourceID))
+}
+
+// EventSourceInputIDEQ applies the EQ predicate on the "event_source_input_id" field.
+func EventSourceInputIDEQ(v int64) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldEventSourceInputID, v))
+}
+
+// EventSourceInputIDNEQ applies the NEQ predicate on the "event_source_input_id" field.
+func EventSourceInputIDNEQ(v int64) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldEventSourceInputID, v))
+}
+
+// EventSourceInputIDIn applies the In predicate on the "event_source_input_id" field.
+func EventSourceInputIDIn(vs ...int64) predicate.Event {
+	return predicate.Event(sql.FieldIn(FieldEventSourceInputID, vs...))
+}
+
+// EventSourceInputIDNotIn applies the NotIn predicate on the "event_source_input_id" field.
+func EventSourceInputIDNotIn(vs ...int64) predicate.Event {
+	return predicate.Event(sql.FieldNotIn(FieldEventSourceInputID, vs...))
+}
+
+// EventSourceInputIDIsNil applies the IsNil predicate on the "event_source_input_id" field.
+func EventSourceInputIDIsNil() predicate.Event {
+	return predicate.Event(sql.FieldIsNull(FieldEventSourceInputID))
+}
+
+// EventSourceInputIDNotNil applies the NotNil predicate on the "event_source_input_id" field.
+func EventSourceInputIDNotNil() predicate.Event {
+	return predicate.Event(sql.FieldNotNull(FieldEventSourceInputID))
 }
 
 // SubjectIDEQ applies the EQ predicate on the "subject_id" field.
@@ -1218,6 +1253,29 @@ func HasEventSource() predicate.Event {
 func HasEventSourceWith(preds ...predicate.EventSource) predicate.Event {
 	return predicate.Event(func(s *sql.Selector) {
 		step := newEventSourceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEventSourceInput applies the HasEdge predicate on the "event_source_input" edge.
+func HasEventSourceInput() predicate.Event {
+	return predicate.Event(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, EventSourceInputTable, EventSourceInputColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventSourceInputWith applies the HasEdge predicate on the "event_source_input" edge with a given conditions (other predicates).
+func HasEventSourceInputWith(preds ...predicate.EventSourceInput) predicate.Event {
+	return predicate.Event(func(s *sql.Selector) {
+		step := newEventSourceInputStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

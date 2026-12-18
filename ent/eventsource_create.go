@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -21,7 +21,6 @@ type EventSourceCreate struct {
 	config
 	mutation *EventSourceMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -64,76 +63,6 @@ func (_c *EventSourceCreate) SetPlatform(v string) *EventSourceCreate {
 	return _c
 }
 
-// SetKeyPrefix sets the "key_prefix" field.
-func (_c *EventSourceCreate) SetKeyPrefix(v string) *EventSourceCreate {
-	_c.mutation.SetKeyPrefix(v)
-	return _c
-}
-
-// SetNillableKeyPrefix sets the "key_prefix" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableKeyPrefix(v *string) *EventSourceCreate {
-	if v != nil {
-		_c.SetKeyPrefix(*v)
-	}
-	return _c
-}
-
-// SetKeyHash sets the "key_hash" field.
-func (_c *EventSourceCreate) SetKeyHash(v string) *EventSourceCreate {
-	_c.mutation.SetKeyHash(v)
-	return _c
-}
-
-// SetNillableKeyHash sets the "key_hash" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableKeyHash(v *string) *EventSourceCreate {
-	if v != nil {
-		_c.SetKeyHash(*v)
-	}
-	return _c
-}
-
-// SetServerOnly sets the "server_only" field.
-func (_c *EventSourceCreate) SetServerOnly(v bool) *EventSourceCreate {
-	_c.mutation.SetServerOnly(v)
-	return _c
-}
-
-// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableServerOnly(v *bool) *EventSourceCreate {
-	if v != nil {
-		_c.SetServerOnly(*v)
-	}
-	return _c
-}
-
-// SetKeyIssuedAt sets the "key_issued_at" field.
-func (_c *EventSourceCreate) SetKeyIssuedAt(v time.Time) *EventSourceCreate {
-	_c.mutation.SetKeyIssuedAt(v)
-	return _c
-}
-
-// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableKeyIssuedAt(v *time.Time) *EventSourceCreate {
-	if v != nil {
-		_c.SetKeyIssuedAt(*v)
-	}
-	return _c
-}
-
-// SetLastDeliveredAt sets the "last_delivered_at" field.
-func (_c *EventSourceCreate) SetLastDeliveredAt(v time.Time) *EventSourceCreate {
-	_c.mutation.SetLastDeliveredAt(v)
-	return _c
-}
-
-// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableLastDeliveredAt(v *time.Time) *EventSourceCreate {
-	if v != nil {
-		_c.SetLastDeliveredAt(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *EventSourceCreate) SetID(v int64) *EventSourceCreate {
 	_c.mutation.SetID(v)
@@ -143,6 +72,21 @@ func (_c *EventSourceCreate) SetID(v int64) *EventSourceCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *EventSourceCreate) SetWorkspace(v *Workspace) *EventSourceCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// AddInputIDs adds the "inputs" edge to the EventSourceInput entity by IDs.
+func (_c *EventSourceCreate) AddInputIDs(ids ...int64) *EventSourceCreate {
+	_c.mutation.AddInputIDs(ids...)
+	return _c
+}
+
+// AddInputs adds the "inputs" edges to the EventSourceInput entity.
+func (_c *EventSourceCreate) AddInputs(v ...*EventSourceInput) *EventSourceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddInputIDs(ids...)
 }
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
@@ -203,10 +147,6 @@ func (_c *EventSourceCreate) defaults() {
 		v := eventsource.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.ServerOnly(); !ok {
-		v := eventsource.DefaultServerOnly
-		_c.mutation.SetServerOnly(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -227,19 +167,6 @@ func (_c *EventSourceCreate) check() error {
 		if err := eventsource.PlatformValidator(v); err != nil {
 			return &ValidationError{Name: "platform", err: fmt.Errorf(`ent: validator failed for field "EventSource.platform": %w`, err)}
 		}
-	}
-	if v, ok := _c.mutation.KeyPrefix(); ok {
-		if err := eventsource.KeyPrefixValidator(v); err != nil {
-			return &ValidationError{Name: "key_prefix", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_prefix": %w`, err)}
-		}
-	}
-	if v, ok := _c.mutation.KeyHash(); ok {
-		if err := eventsource.KeyHashValidator(v); err != nil {
-			return &ValidationError{Name: "key_hash", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_hash": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.ServerOnly(); !ok {
-		return &ValidationError{Name: "server_only", err: errors.New(`ent: missing required field "EventSource.server_only"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "EventSource.workspace"`)}
@@ -272,7 +199,6 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 		_node = &EventSource{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(eventsource.Table, sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -289,26 +215,6 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 		_spec.SetField(eventsource.FieldPlatform, field.TypeString, value)
 		_node.Platform = value
 	}
-	if value, ok := _c.mutation.KeyPrefix(); ok {
-		_spec.SetField(eventsource.FieldKeyPrefix, field.TypeString, value)
-		_node.KeyPrefix = &value
-	}
-	if value, ok := _c.mutation.KeyHash(); ok {
-		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
-		_node.KeyHash = &value
-	}
-	if value, ok := _c.mutation.ServerOnly(); ok {
-		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
-		_node.ServerOnly = value
-	}
-	if value, ok := _c.mutation.KeyIssuedAt(); ok {
-		_spec.SetField(eventsource.FieldKeyIssuedAt, field.TypeTime, value)
-		_node.KeyIssuedAt = &value
-	}
-	if value, ok := _c.mutation.LastDeliveredAt(); ok {
-		_spec.SetField(eventsource.FieldLastDeliveredAt, field.TypeTime, value)
-		_node.LastDeliveredAt = &value
-	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -324,6 +230,22 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.InputsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.InputsTable,
+			Columns: []string{eventsource.InputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.VisitorsIDs(); len(nodes) > 0 {
@@ -345,359 +267,11 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.EventSource.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.EventSourceUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *EventSourceCreate) OnConflict(opts ...sql.ConflictOption) *EventSourceUpsertOne {
-	_c.conflict = opts
-	return &EventSourceUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.EventSource.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *EventSourceCreate) OnConflictColumns(columns ...string) *EventSourceUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &EventSourceUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// EventSourceUpsertOne is the builder for "upsert"-ing
-	//  one EventSource node.
-	EventSourceUpsertOne struct {
-		create *EventSourceCreate
-	}
-
-	// EventSourceUpsert is the "OnConflict" setter.
-	EventSourceUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *EventSourceUpsert) SetUpdatedAt(v time.Time) *EventSourceUpsert {
-	u.Set(eventsource.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateUpdatedAt() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldUpdatedAt)
-	return u
-}
-
-// SetKeyPrefix sets the "key_prefix" field.
-func (u *EventSourceUpsert) SetKeyPrefix(v string) *EventSourceUpsert {
-	u.Set(eventsource.FieldKeyPrefix, v)
-	return u
-}
-
-// UpdateKeyPrefix sets the "key_prefix" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateKeyPrefix() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldKeyPrefix)
-	return u
-}
-
-// ClearKeyPrefix clears the value of the "key_prefix" field.
-func (u *EventSourceUpsert) ClearKeyPrefix() *EventSourceUpsert {
-	u.SetNull(eventsource.FieldKeyPrefix)
-	return u
-}
-
-// SetKeyHash sets the "key_hash" field.
-func (u *EventSourceUpsert) SetKeyHash(v string) *EventSourceUpsert {
-	u.Set(eventsource.FieldKeyHash, v)
-	return u
-}
-
-// UpdateKeyHash sets the "key_hash" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateKeyHash() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldKeyHash)
-	return u
-}
-
-// ClearKeyHash clears the value of the "key_hash" field.
-func (u *EventSourceUpsert) ClearKeyHash() *EventSourceUpsert {
-	u.SetNull(eventsource.FieldKeyHash)
-	return u
-}
-
-// SetServerOnly sets the "server_only" field.
-func (u *EventSourceUpsert) SetServerOnly(v bool) *EventSourceUpsert {
-	u.Set(eventsource.FieldServerOnly, v)
-	return u
-}
-
-// UpdateServerOnly sets the "server_only" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateServerOnly() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldServerOnly)
-	return u
-}
-
-// SetKeyIssuedAt sets the "key_issued_at" field.
-func (u *EventSourceUpsert) SetKeyIssuedAt(v time.Time) *EventSourceUpsert {
-	u.Set(eventsource.FieldKeyIssuedAt, v)
-	return u
-}
-
-// UpdateKeyIssuedAt sets the "key_issued_at" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateKeyIssuedAt() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldKeyIssuedAt)
-	return u
-}
-
-// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
-func (u *EventSourceUpsert) ClearKeyIssuedAt() *EventSourceUpsert {
-	u.SetNull(eventsource.FieldKeyIssuedAt)
-	return u
-}
-
-// SetLastDeliveredAt sets the "last_delivered_at" field.
-func (u *EventSourceUpsert) SetLastDeliveredAt(v time.Time) *EventSourceUpsert {
-	u.Set(eventsource.FieldLastDeliveredAt, v)
-	return u
-}
-
-// UpdateLastDeliveredAt sets the "last_delivered_at" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateLastDeliveredAt() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldLastDeliveredAt)
-	return u
-}
-
-// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
-func (u *EventSourceUpsert) ClearLastDeliveredAt() *EventSourceUpsert {
-	u.SetNull(eventsource.FieldLastDeliveredAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.EventSource.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(eventsource.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *EventSourceUpsertOne) UpdateNewValues() *EventSourceUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(eventsource.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(eventsource.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(eventsource.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.Platform(); exists {
-			s.SetIgnore(eventsource.FieldPlatform)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.EventSource.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *EventSourceUpsertOne) Ignore() *EventSourceUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *EventSourceUpsertOne) DoNothing() *EventSourceUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the EventSourceCreate.OnConflict
-// documentation for more info.
-func (u *EventSourceUpsertOne) Update(set func(*EventSourceUpsert)) *EventSourceUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&EventSourceUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *EventSourceUpsertOne) SetUpdatedAt(v time.Time) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateUpdatedAt() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetKeyPrefix sets the "key_prefix" field.
-func (u *EventSourceUpsertOne) SetKeyPrefix(v string) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetKeyPrefix(v)
-	})
-}
-
-// UpdateKeyPrefix sets the "key_prefix" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateKeyPrefix() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateKeyPrefix()
-	})
-}
-
-// ClearKeyPrefix clears the value of the "key_prefix" field.
-func (u *EventSourceUpsertOne) ClearKeyPrefix() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearKeyPrefix()
-	})
-}
-
-// SetKeyHash sets the "key_hash" field.
-func (u *EventSourceUpsertOne) SetKeyHash(v string) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetKeyHash(v)
-	})
-}
-
-// UpdateKeyHash sets the "key_hash" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateKeyHash() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateKeyHash()
-	})
-}
-
-// ClearKeyHash clears the value of the "key_hash" field.
-func (u *EventSourceUpsertOne) ClearKeyHash() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearKeyHash()
-	})
-}
-
-// SetServerOnly sets the "server_only" field.
-func (u *EventSourceUpsertOne) SetServerOnly(v bool) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetServerOnly(v)
-	})
-}
-
-// UpdateServerOnly sets the "server_only" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateServerOnly() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateServerOnly()
-	})
-}
-
-// SetKeyIssuedAt sets the "key_issued_at" field.
-func (u *EventSourceUpsertOne) SetKeyIssuedAt(v time.Time) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetKeyIssuedAt(v)
-	})
-}
-
-// UpdateKeyIssuedAt sets the "key_issued_at" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateKeyIssuedAt() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateKeyIssuedAt()
-	})
-}
-
-// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
-func (u *EventSourceUpsertOne) ClearKeyIssuedAt() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearKeyIssuedAt()
-	})
-}
-
-// SetLastDeliveredAt sets the "last_delivered_at" field.
-func (u *EventSourceUpsertOne) SetLastDeliveredAt(v time.Time) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetLastDeliveredAt(v)
-	})
-}
-
-// UpdateLastDeliveredAt sets the "last_delivered_at" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateLastDeliveredAt() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateLastDeliveredAt()
-	})
-}
-
-// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
-func (u *EventSourceUpsertOne) ClearLastDeliveredAt() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearLastDeliveredAt()
-	})
-}
-
-// Exec executes the query.
-func (u *EventSourceUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for EventSourceCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *EventSourceUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *EventSourceUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *EventSourceUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // EventSourceCreateBulk is the builder for creating many EventSource entities in bulk.
 type EventSourceCreateBulk struct {
 	config
 	err      error
 	builders []*EventSourceCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the EventSource entities in the database.
@@ -727,7 +301,6 @@ func (_c *EventSourceCreateBulk) Save(ctx context.Context) ([]*EventSource, erro
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -778,241 +351,6 @@ func (_c *EventSourceCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *EventSourceCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.EventSource.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.EventSourceUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *EventSourceCreateBulk) OnConflict(opts ...sql.ConflictOption) *EventSourceUpsertBulk {
-	_c.conflict = opts
-	return &EventSourceUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.EventSource.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *EventSourceCreateBulk) OnConflictColumns(columns ...string) *EventSourceUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &EventSourceUpsertBulk{
-		create: _c,
-	}
-}
-
-// EventSourceUpsertBulk is the builder for "upsert"-ing
-// a bulk of EventSource nodes.
-type EventSourceUpsertBulk struct {
-	create *EventSourceCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.EventSource.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(eventsource.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *EventSourceUpsertBulk) UpdateNewValues() *EventSourceUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(eventsource.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(eventsource.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(eventsource.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.Platform(); exists {
-				s.SetIgnore(eventsource.FieldPlatform)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.EventSource.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *EventSourceUpsertBulk) Ignore() *EventSourceUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *EventSourceUpsertBulk) DoNothing() *EventSourceUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the EventSourceCreateBulk.OnConflict
-// documentation for more info.
-func (u *EventSourceUpsertBulk) Update(set func(*EventSourceUpsert)) *EventSourceUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&EventSourceUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *EventSourceUpsertBulk) SetUpdatedAt(v time.Time) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateUpdatedAt() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetKeyPrefix sets the "key_prefix" field.
-func (u *EventSourceUpsertBulk) SetKeyPrefix(v string) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetKeyPrefix(v)
-	})
-}
-
-// UpdateKeyPrefix sets the "key_prefix" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateKeyPrefix() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateKeyPrefix()
-	})
-}
-
-// ClearKeyPrefix clears the value of the "key_prefix" field.
-func (u *EventSourceUpsertBulk) ClearKeyPrefix() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearKeyPrefix()
-	})
-}
-
-// SetKeyHash sets the "key_hash" field.
-func (u *EventSourceUpsertBulk) SetKeyHash(v string) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetKeyHash(v)
-	})
-}
-
-// UpdateKeyHash sets the "key_hash" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateKeyHash() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateKeyHash()
-	})
-}
-
-// ClearKeyHash clears the value of the "key_hash" field.
-func (u *EventSourceUpsertBulk) ClearKeyHash() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearKeyHash()
-	})
-}
-
-// SetServerOnly sets the "server_only" field.
-func (u *EventSourceUpsertBulk) SetServerOnly(v bool) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetServerOnly(v)
-	})
-}
-
-// UpdateServerOnly sets the "server_only" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateServerOnly() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateServerOnly()
-	})
-}
-
-// SetKeyIssuedAt sets the "key_issued_at" field.
-func (u *EventSourceUpsertBulk) SetKeyIssuedAt(v time.Time) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetKeyIssuedAt(v)
-	})
-}
-
-// UpdateKeyIssuedAt sets the "key_issued_at" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateKeyIssuedAt() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateKeyIssuedAt()
-	})
-}
-
-// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
-func (u *EventSourceUpsertBulk) ClearKeyIssuedAt() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearKeyIssuedAt()
-	})
-}
-
-// SetLastDeliveredAt sets the "last_delivered_at" field.
-func (u *EventSourceUpsertBulk) SetLastDeliveredAt(v time.Time) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetLastDeliveredAt(v)
-	})
-}
-
-// UpdateLastDeliveredAt sets the "last_delivered_at" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateLastDeliveredAt() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateLastDeliveredAt()
-	})
-}
-
-// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
-func (u *EventSourceUpsertBulk) ClearLastDeliveredAt() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearLastDeliveredAt()
-	})
-}
-
-// Exec executes the query.
-func (u *EventSourceUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the EventSourceCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for EventSourceCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *EventSourceUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

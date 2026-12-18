@@ -2187,12 +2187,22 @@ func (s *AttentionEventSourceObject) encodeFields(e *jx.Encoder) {
 		e.FieldStart("platform")
 		e.Str(s.Platform)
 	}
+	{
+		e.FieldStart("inputId")
+		s.InputId.Encode(e)
+	}
+	{
+		e.FieldStart("inputName")
+		e.Str(s.InputName)
+	}
 }
 
-var jsonFieldsNameOfAttentionEventSourceObject = [3]string{
+var jsonFieldsNameOfAttentionEventSourceObject = [5]string{
 	0: "type",
 	1: "id",
 	2: "platform",
+	3: "inputId",
+	4: "inputName",
 }
 
 // Decode decodes AttentionEventSourceObject from json.
@@ -2236,6 +2246,28 @@ func (s *AttentionEventSourceObject) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"platform\"")
 			}
+		case "inputId":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.InputId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inputId\"")
+			}
+		case "inputName":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.InputName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inputName\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -2246,7 +2278,7 @@ func (s *AttentionEventSourceObject) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2495,6 +2527,16 @@ func (s *AttentionItem) encodeFields(e *jx.Encoder) {
 		s.Severity.Encode(e)
 	}
 	{
+		if s.AffectedAutomations != nil {
+			e.FieldStart("affectedAutomations")
+			e.ArrStart()
+			for _, elem := range s.AffectedAutomations {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		e.FieldStart("object")
 		s.Object.Encode(e)
 	}
@@ -2536,18 +2578,19 @@ func (s *AttentionItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAttentionItem = [11]string{
+var jsonFieldsNameOfAttentionItem = [12]string{
 	0:  "kind",
 	1:  "severity",
-	2:  "object",
-	3:  "since",
-	4:  "count",
-	5:  "mailboxProvider",
-	6:  "statusCode",
-	7:  "bounces",
-	8:  "contentRefusals",
-	9:  "holdReason",
-	10: "abuse",
+	2:  "affectedAutomations",
+	3:  "object",
+	4:  "since",
+	5:  "count",
+	6:  "mailboxProvider",
+	7:  "statusCode",
+	8:  "bounces",
+	9:  "contentRefusals",
+	10: "holdReason",
+	11: "abuse",
 }
 
 // Decode decodes AttentionItem from json.
@@ -2579,8 +2622,25 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"severity\"")
 			}
+		case "affectedAutomations":
+			if err := func() error {
+				s.AffectedAutomations = make([]AttentionAutomationObject, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AttentionAutomationObject
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.AffectedAutomations = append(s.AffectedAutomations, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"affectedAutomations\"")
+			}
 		case "object":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.Object.Decode(d); err != nil {
 					return err
@@ -2590,7 +2650,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"object\"")
 			}
 		case "since":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.Since.Decode(d); err != nil {
 					return err
@@ -2600,7 +2660,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"since\"")
 			}
 		case "count":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int32()
 				s.Count = int32(v)
@@ -2612,7 +2672,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"count\"")
 			}
 		case "mailboxProvider":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.MailboxProvider.Decode(d); err != nil {
 					return err
@@ -2622,7 +2682,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mailboxProvider\"")
 			}
 		case "statusCode":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.StatusCode.Decode(d); err != nil {
 					return err
@@ -2632,7 +2692,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"statusCode\"")
 			}
 		case "bounces":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Bounces.Decode(d); err != nil {
 					return err
@@ -2662,7 +2722,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
 		case "abuse":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Abuse.Decode(d); err != nil {
 					return err
@@ -2681,8 +2741,8 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11111111,
-		0b00000100,
+		0b11111011,
+		0b00001001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2790,6 +2850,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindMailboxProviderRejectsSendingDomain
 	case AttentionKindEventSourceQuiet:
 		*s = AttentionKindEventSourceQuiet
+	case AttentionKindAutomationTriggerQuiet:
+		*s = AttentionKindAutomationTriggerQuiet
 	default:
 		*s = AttentionKind(v)
 	}
@@ -3051,6 +3113,14 @@ func (s AttentionObjectSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("platform")
 				e.Str(s.Platform)
+			}
+			{
+				e.FieldStart("inputId")
+				s.InputId.Encode(e)
+			}
+			{
+				e.FieldStart("inputName")
+				e.Str(s.InputName)
 			}
 		}
 	}
@@ -4386,6 +4456,22 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionEventSourceUpdate
 	case AuditActionEventSourceDelete:
 		*s = AuditActionEventSourceDelete
+	case AuditActionEventSourceInputCreate:
+		*s = AuditActionEventSourceInputCreate
+	case AuditActionEventSourceInputUpdate:
+		*s = AuditActionEventSourceInputUpdate
+	case AuditActionEventSourceInputArchive:
+		*s = AuditActionEventSourceInputArchive
+	case AuditActionEventSourceInputUnarchive:
+		*s = AuditActionEventSourceInputUnarchive
+	case AuditActionEventSourceInputDelete:
+		*s = AuditActionEventSourceInputDelete
+	case AuditActionEventSourceKeyCreate:
+		*s = AuditActionEventSourceKeyCreate
+	case AuditActionEventSourceKeyUpdate:
+		*s = AuditActionEventSourceKeyUpdate
+	case AuditActionEventSourceKeyDelete:
+		*s = AuditActionEventSourceKeyDelete
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
 	case AuditActionAutomationUpdate:

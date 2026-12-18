@@ -14,23 +14,21 @@ import (
 
 // Mutation represents an operation that mutates the EventSource nodes in the graph.
 type Mutation struct {
-	op                ent.Op
-	typ               string
-	created_at        *time.Time
-	updated_at        *time.Time
-	platform          *string
-	key_prefix        *string
-	key_hash          *string
-	server_only       *bool
-	key_issued_at     *time.Time
-	last_delivered_at *time.Time
-	clearedFields     map[string]struct{}
-	workspace         *int64
-	clearedworkspace  bool
-	visitors          map[int64]struct{}
-	removedvisitors   map[int64]struct{}
-	clearedvisitors   bool
-	predicates        []predicate.EventSource
+	op               ent.Op
+	typ              string
+	created_at       *time.Time
+	updated_at       *time.Time
+	platform         *string
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	inputs           map[int64]struct{}
+	removedinputs    map[int64]struct{}
+	clearedinputs    bool
+	visitors         map[int64]struct{}
+	removedvisitors  map[int64]struct{}
+	clearedvisitors  bool
+	predicates       []predicate.EventSource
 }
 
 // NewMutation creates a new Mutation for the EventSource entity.
@@ -123,153 +121,6 @@ func (m *Mutation) ResetPlatform() {
 	m.platform = nil
 }
 
-// SetKeyPrefix sets the "key_prefix" field.
-func (m *Mutation) SetKeyPrefix(s string) {
-	m.key_prefix = &s
-}
-
-// KeyPrefix returns the value of the "key_prefix" field in the mutation.
-func (m *Mutation) KeyPrefix() (r string, exists bool) {
-	v := m.key_prefix
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearKeyPrefix clears the value of the "key_prefix" field.
-func (m *Mutation) ClearKeyPrefix() {
-	m.key_prefix = nil
-	m.clearedFields[FieldKeyPrefix] = struct{}{}
-}
-
-// KeyPrefixCleared returns if the "key_prefix" field was cleared in this mutation.
-func (m *Mutation) KeyPrefixCleared() bool {
-	_, ok := m.clearedFields[FieldKeyPrefix]
-	return ok
-}
-
-// ResetKeyPrefix resets all changes to the "key_prefix" field.
-func (m *Mutation) ResetKeyPrefix() {
-	m.key_prefix = nil
-	delete(m.clearedFields, FieldKeyPrefix)
-}
-
-// SetKeyHash sets the "key_hash" field.
-func (m *Mutation) SetKeyHash(s string) {
-	m.key_hash = &s
-}
-
-// KeyHash returns the value of the "key_hash" field in the mutation.
-func (m *Mutation) KeyHash() (r string, exists bool) {
-	v := m.key_hash
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearKeyHash clears the value of the "key_hash" field.
-func (m *Mutation) ClearKeyHash() {
-	m.key_hash = nil
-	m.clearedFields[FieldKeyHash] = struct{}{}
-}
-
-// KeyHashCleared returns if the "key_hash" field was cleared in this mutation.
-func (m *Mutation) KeyHashCleared() bool {
-	_, ok := m.clearedFields[FieldKeyHash]
-	return ok
-}
-
-// ResetKeyHash resets all changes to the "key_hash" field.
-func (m *Mutation) ResetKeyHash() {
-	m.key_hash = nil
-	delete(m.clearedFields, FieldKeyHash)
-}
-
-// SetServerOnly sets the "server_only" field.
-func (m *Mutation) SetServerOnly(b bool) {
-	m.server_only = &b
-}
-
-// ServerOnly returns the value of the "server_only" field in the mutation.
-func (m *Mutation) ServerOnly() (r bool, exists bool) {
-	v := m.server_only
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetServerOnly resets all changes to the "server_only" field.
-func (m *Mutation) ResetServerOnly() {
-	m.server_only = nil
-}
-
-// SetKeyIssuedAt sets the "key_issued_at" field.
-func (m *Mutation) SetKeyIssuedAt(t time.Time) {
-	m.key_issued_at = &t
-}
-
-// KeyIssuedAt returns the value of the "key_issued_at" field in the mutation.
-func (m *Mutation) KeyIssuedAt() (r time.Time, exists bool) {
-	v := m.key_issued_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
-func (m *Mutation) ClearKeyIssuedAt() {
-	m.key_issued_at = nil
-	m.clearedFields[FieldKeyIssuedAt] = struct{}{}
-}
-
-// KeyIssuedAtCleared returns if the "key_issued_at" field was cleared in this mutation.
-func (m *Mutation) KeyIssuedAtCleared() bool {
-	_, ok := m.clearedFields[FieldKeyIssuedAt]
-	return ok
-}
-
-// ResetKeyIssuedAt resets all changes to the "key_issued_at" field.
-func (m *Mutation) ResetKeyIssuedAt() {
-	m.key_issued_at = nil
-	delete(m.clearedFields, FieldKeyIssuedAt)
-}
-
-// SetLastDeliveredAt sets the "last_delivered_at" field.
-func (m *Mutation) SetLastDeliveredAt(t time.Time) {
-	m.last_delivered_at = &t
-}
-
-// LastDeliveredAt returns the value of the "last_delivered_at" field in the mutation.
-func (m *Mutation) LastDeliveredAt() (r time.Time, exists bool) {
-	v := m.last_delivered_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
-func (m *Mutation) ClearLastDeliveredAt() {
-	m.last_delivered_at = nil
-	m.clearedFields[FieldLastDeliveredAt] = struct{}{}
-}
-
-// LastDeliveredAtCleared returns if the "last_delivered_at" field was cleared in this mutation.
-func (m *Mutation) LastDeliveredAtCleared() bool {
-	_, ok := m.clearedFields[FieldLastDeliveredAt]
-	return ok
-}
-
-// ResetLastDeliveredAt resets all changes to the "last_delivered_at" field.
-func (m *Mutation) ResetLastDeliveredAt() {
-	m.last_delivered_at = nil
-	delete(m.clearedFields, FieldLastDeliveredAt)
-}
-
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -295,6 +146,60 @@ func (m *Mutation) WorkspaceIDs() (ids []int64) {
 func (m *Mutation) ResetWorkspace() {
 	m.workspace = nil
 	m.clearedworkspace = false
+}
+
+// AddInputIDs adds the "inputs" edge to the EventSourceInput entity by ids.
+func (m *Mutation) AddInputIDs(ids ...int64) {
+	if m.inputs == nil {
+		m.inputs = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.inputs[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInputs clears the "inputs" edge to the EventSourceInput entity.
+func (m *Mutation) ClearInputs() {
+	m.clearedinputs = true
+}
+
+// InputsCleared reports if the "inputs" edge to the EventSourceInput entity was cleared.
+func (m *Mutation) InputsCleared() bool {
+	return m.clearedinputs
+}
+
+// RemoveInputIDs removes the "inputs" edge to the EventSourceInput entity by IDs.
+func (m *Mutation) RemoveInputIDs(ids ...int64) {
+	if m.removedinputs == nil {
+		m.removedinputs = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.inputs, ids[i])
+		m.removedinputs[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInputs returns the removed IDs of the "inputs" edge to the EventSourceInput entity.
+func (m *Mutation) RemovedInputsIDs() (ids []int64) {
+	for id := range m.removedinputs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InputsIDs returns the "inputs" edge IDs in the mutation.
+func (m *Mutation) InputsIDs() (ids []int64) {
+	for id := range m.inputs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInputs resets all changes to the "inputs" edge.
+func (m *Mutation) ResetInputs() {
+	m.inputs = nil
+	m.clearedinputs = false
+	m.removedinputs = nil
 }
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by ids.
@@ -385,7 +290,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 4)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -397,21 +302,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.platform != nil {
 		fields = append(fields, FieldPlatform)
-	}
-	if m.key_prefix != nil {
-		fields = append(fields, FieldKeyPrefix)
-	}
-	if m.key_hash != nil {
-		fields = append(fields, FieldKeyHash)
-	}
-	if m.server_only != nil {
-		fields = append(fields, FieldServerOnly)
-	}
-	if m.key_issued_at != nil {
-		fields = append(fields, FieldKeyIssuedAt)
-	}
-	if m.last_delivered_at != nil {
-		fields = append(fields, FieldLastDeliveredAt)
 	}
 	return fields
 }
@@ -429,16 +319,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldPlatform:
 		return m.Platform()
-	case FieldKeyPrefix:
-		return m.KeyPrefix()
-	case FieldKeyHash:
-		return m.KeyHash()
-	case FieldServerOnly:
-		return m.ServerOnly()
-	case FieldKeyIssuedAt:
-		return m.KeyIssuedAt()
-	case FieldLastDeliveredAt:
-		return m.LastDeliveredAt()
 	}
 	return nil, false
 }
@@ -483,41 +363,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetPlatform(v)
 		return nil
-	case FieldKeyPrefix:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetKeyPrefix(v)
-		return nil
-	case FieldKeyHash:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetKeyHash(v)
-		return nil
-	case FieldServerOnly:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetServerOnly(v)
-		return nil
-	case FieldKeyIssuedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetKeyIssuedAt(v)
-		return nil
-	case FieldLastDeliveredAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastDeliveredAt(v)
-		return nil
 	}
 	return fmt.Errorf("unknown EventSource field %s", name)
 }
@@ -550,20 +395,7 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(FieldKeyPrefix) {
-		fields = append(fields, FieldKeyPrefix)
-	}
-	if m.FieldCleared(FieldKeyHash) {
-		fields = append(fields, FieldKeyHash)
-	}
-	if m.FieldCleared(FieldKeyIssuedAt) {
-		fields = append(fields, FieldKeyIssuedAt)
-	}
-	if m.FieldCleared(FieldLastDeliveredAt) {
-		fields = append(fields, FieldLastDeliveredAt)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -576,20 +408,6 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
-	switch name {
-	case FieldKeyPrefix:
-		m.ClearKeyPrefix()
-		return nil
-	case FieldKeyHash:
-		m.ClearKeyHash()
-		return nil
-	case FieldKeyIssuedAt:
-		m.ClearKeyIssuedAt()
-		return nil
-	case FieldLastDeliveredAt:
-		m.ClearLastDeliveredAt()
-		return nil
-	}
 	return fmt.Errorf("unknown EventSource nullable field %s", name)
 }
 
@@ -609,30 +427,18 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldPlatform:
 		m.ResetPlatform()
 		return nil
-	case FieldKeyPrefix:
-		m.ResetKeyPrefix()
-		return nil
-	case FieldKeyHash:
-		m.ResetKeyHash()
-		return nil
-	case FieldServerOnly:
-		m.ResetServerOnly()
-		return nil
-	case FieldKeyIssuedAt:
-		m.ResetKeyIssuedAt()
-		return nil
-	case FieldLastDeliveredAt:
-		m.ResetLastDeliveredAt()
-		return nil
 	}
 	return fmt.Errorf("unknown EventSource field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.inputs != nil {
+		edges = append(edges, EdgeInputs)
 	}
 	if m.visitors != nil {
 		edges = append(edges, EdgeVisitors)
@@ -648,6 +454,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeInputs:
+		ids := make([]ent.Value, 0, len(m.inputs))
+		for id := range m.inputs {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeVisitors:
 		ids := make([]ent.Value, 0, len(m.visitors))
 		for id := range m.visitors {
@@ -660,7 +472,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
+	if m.removedinputs != nil {
+		edges = append(edges, EdgeInputs)
+	}
 	if m.removedvisitors != nil {
 		edges = append(edges, EdgeVisitors)
 	}
@@ -671,6 +486,12 @@ func (m *Mutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case EdgeInputs:
+		ids := make([]ent.Value, 0, len(m.removedinputs))
+		for id := range m.removedinputs {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeVisitors:
 		ids := make([]ent.Value, 0, len(m.removedvisitors))
 		for id := range m.removedvisitors {
@@ -683,9 +504,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.clearedinputs {
+		edges = append(edges, EdgeInputs)
 	}
 	if m.clearedvisitors {
 		edges = append(edges, EdgeVisitors)
@@ -699,6 +523,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
+	case EdgeInputs:
+		return m.clearedinputs
 	case EdgeVisitors:
 		return m.clearedvisitors
 	}
@@ -722,6 +548,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case EdgeInputs:
+		m.ResetInputs()
 		return nil
 	case EdgeVisitors:
 		m.ResetVisitors()

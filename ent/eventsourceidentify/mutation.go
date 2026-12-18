@@ -14,17 +14,17 @@ import (
 
 // Mutation represents an operation that mutates the EventSourceIdentify nodes in the graph.
 type Mutation struct {
-	op                  ent.Op
-	typ                 string
-	created_at          *time.Time
-	updated_at          *time.Time
-	message_id_hash     *[]byte
-	clearedFields       map[string]struct{}
-	workspace           *int64
-	clearedworkspace    bool
-	event_source        *int64
-	clearedevent_source bool
-	predicates          []predicate.EventSourceIdentify
+	op                        ent.Op
+	typ                       string
+	created_at                *time.Time
+	updated_at                *time.Time
+	message_id_hash           *[]byte
+	clearedFields             map[string]struct{}
+	workspace                 *int64
+	clearedworkspace          bool
+	event_source_input        *int64
+	clearedevent_source_input bool
+	predicates                []predicate.EventSourceIdentify
 }
 
 // NewMutation creates a new Mutation for the EventSourceIdentify entity.
@@ -98,23 +98,23 @@ func (m *Mutation) ResetWorkspaceID() {
 	m.workspace = nil
 }
 
-// SetEventSourceID sets the "event_source_id" field.
-func (m *Mutation) SetEventSourceID(i int64) {
-	m.event_source = &i
+// SetEventSourceInputID sets the "event_source_input_id" field.
+func (m *Mutation) SetEventSourceInputID(i int64) {
+	m.event_source_input = &i
 }
 
-// EventSourceID returns the value of the "event_source_id" field in the mutation.
-func (m *Mutation) EventSourceID() (r int64, exists bool) {
-	v := m.event_source
+// EventSourceInputID returns the value of the "event_source_input_id" field in the mutation.
+func (m *Mutation) EventSourceInputID() (r int64, exists bool) {
+	v := m.event_source_input
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetEventSourceID resets all changes to the "event_source_id" field.
-func (m *Mutation) ResetEventSourceID() {
-	m.event_source = nil
+// ResetEventSourceInputID resets all changes to the "event_source_input_id" field.
+func (m *Mutation) ResetEventSourceInputID() {
+	m.event_source_input = nil
 }
 
 // SetMessageIDHash sets the "message_id_hash" field.
@@ -163,31 +163,31 @@ func (m *Mutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
-// ClearEventSource clears the "event_source" edge to the EventSource entity.
-func (m *Mutation) ClearEventSource() {
-	m.clearedevent_source = true
-	m.clearedFields[FieldEventSourceID] = struct{}{}
+// ClearEventSourceInput clears the "event_source_input" edge to the EventSourceInput entity.
+func (m *Mutation) ClearEventSourceInput() {
+	m.clearedevent_source_input = true
+	m.clearedFields[FieldEventSourceInputID] = struct{}{}
 }
 
-// EventSourceCleared reports if the "event_source" edge to the EventSource entity was cleared.
-func (m *Mutation) EventSourceCleared() bool {
-	return m.clearedevent_source
+// EventSourceInputCleared reports if the "event_source_input" edge to the EventSourceInput entity was cleared.
+func (m *Mutation) EventSourceInputCleared() bool {
+	return m.clearedevent_source_input
 }
 
-// EventSourceIDs returns the "event_source" edge IDs in the mutation.
+// EventSourceInputIDs returns the "event_source_input" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// EventSourceID instead. It exists only for internal usage by the builders.
-func (m *Mutation) EventSourceIDs() (ids []int64) {
-	if id := m.event_source; id != nil {
+// EventSourceInputID instead. It exists only for internal usage by the builders.
+func (m *Mutation) EventSourceInputIDs() (ids []int64) {
+	if id := m.event_source_input; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetEventSource resets all changes to the "event_source" edge.
-func (m *Mutation) ResetEventSource() {
-	m.event_source = nil
-	m.clearedevent_source = false
+// ResetEventSourceInput resets all changes to the "event_source_input" edge.
+func (m *Mutation) ResetEventSourceInput() {
+	m.event_source_input = nil
+	m.clearedevent_source_input = false
 }
 
 // Where appends a list predicates to the Mutation builder.
@@ -234,8 +234,8 @@ func (m *Mutation) Fields() []string {
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
 	}
-	if m.event_source != nil {
-		fields = append(fields, FieldEventSourceID)
+	if m.event_source_input != nil {
+		fields = append(fields, FieldEventSourceInputID)
 	}
 	if m.message_id_hash != nil {
 		fields = append(fields, FieldMessageIDHash)
@@ -254,8 +254,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
-	case FieldEventSourceID:
-		return m.EventSourceID()
+	case FieldEventSourceInputID:
+		return m.EventSourceInputID()
 	case FieldMessageIDHash:
 		return m.MessageIDHash()
 	}
@@ -295,12 +295,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWorkspaceID(v)
 		return nil
-	case FieldEventSourceID:
+	case FieldEventSourceInputID:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetEventSourceID(v)
+		m.SetEventSourceInputID(v)
 		return nil
 	case FieldMessageIDHash:
 		v, ok := value.([]byte)
@@ -370,8 +370,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil
-	case FieldEventSourceID:
-		m.ResetEventSourceID()
+	case FieldEventSourceInputID:
+		m.ResetEventSourceInputID()
 		return nil
 	case FieldMessageIDHash:
 		m.ResetMessageIDHash()
@@ -386,8 +386,8 @@ func (m *Mutation) AddedEdges() []string {
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
-	if m.event_source != nil {
-		edges = append(edges, EdgeEventSource)
+	if m.event_source_input != nil {
+		edges = append(edges, EdgeEventSourceInput)
 	}
 	return edges
 }
@@ -400,8 +400,8 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
-	case EdgeEventSource:
-		if id := m.event_source; id != nil {
+	case EdgeEventSourceInput:
+		if id := m.event_source_input; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -426,8 +426,8 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
-	if m.clearedevent_source {
-		edges = append(edges, EdgeEventSource)
+	if m.clearedevent_source_input {
+		edges = append(edges, EdgeEventSourceInput)
 	}
 	return edges
 }
@@ -438,8 +438,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
-	case EdgeEventSource:
-		return m.clearedevent_source
+	case EdgeEventSourceInput:
+		return m.clearedevent_source_input
 	}
 	return false
 }
@@ -451,8 +451,8 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeWorkspace:
 		m.ClearWorkspace()
 		return nil
-	case EdgeEventSource:
-		m.ClearEventSource()
+	case EdgeEventSourceInput:
+		m.ClearEventSourceInput()
 		return nil
 	}
 	return fmt.Errorf("unknown EventSourceIdentify unique edge %s", name)
@@ -465,8 +465,8 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
 		return nil
-	case EdgeEventSource:
-		m.ResetEventSource()
+	case EdgeEventSourceInput:
+		m.ResetEventSourceInput()
 		return nil
 	}
 	return fmt.Errorf("unknown EventSourceIdentify edge %s", name)

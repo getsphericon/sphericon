@@ -350,6 +350,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "eventSourceQuiet":
 		return nil
+	case "automationTriggerQuiet":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -665,6 +667,22 @@ func (s AuditAction) Validate() error {
 	case "event_source.update":
 		return nil
 	case "event_source.delete":
+		return nil
+	case "event_source_input.create":
+		return nil
+	case "event_source_input.update":
+		return nil
+	case "event_source_input.archive":
+		return nil
+	case "event_source_input.unarchive":
+		return nil
+	case "event_source_input.delete":
+		return nil
+	case "event_source_key.create":
+		return nil
+	case "event_source_key.update":
+		return nil
+	case "event_source_key.delete":
 		return nil
 	case "automation.create":
 		return nil
@@ -5364,6 +5382,92 @@ func (s *ConnectionDependencies) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "senders",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionDetails) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Name.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "name",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.OrderSubscriptionState.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "orderSubscriptionState",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OauthMetadata.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "oauthMetadata",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionOAuthMetadata) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.GrantedScopes == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "grantedScopes",
 			Error: err,
 		})
 	}
@@ -22065,6 +22169,17 @@ func (s *SiteAttentionEventSourceSubject) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.InputId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inputId",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -22159,6 +22274,31 @@ func (s *SiteAttentionItem) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "severity",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.AffectedAutomations {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "affectedAutomations",
 			Error: err,
 		})
 	}
@@ -27127,6 +27267,29 @@ func (s *SiteEventResource) Validate() error {
 	return nil
 }
 
+func (s *SiteEventSourceInputName) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Name.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "name",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteEventSourceKeyResponse) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -27164,6 +27327,40 @@ func (s *SiteEventSourceResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.InputId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inputId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteEventSourceTrustResponse) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Resource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "resource",
 			Error: err,
 		})
 	}
@@ -35681,6 +35878,24 @@ func (s *SiteTrackingAttempt) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.InputId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inputId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Call.Validate(); err != nil {
 			return err
 		}
@@ -35734,6 +35949,12 @@ func (s SiteTrackingOutcome) Validate() error {
 	case "rejected":
 		return nil
 	case "ignored":
+		return nil
+	case "testParsed":
+		return nil
+	case "testIgnored":
+		return nil
+	case "testRejected":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

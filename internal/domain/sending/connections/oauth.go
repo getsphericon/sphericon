@@ -289,6 +289,31 @@ func oauthIssue(issue v1.CheckIssue) error {
 	}
 }
 
+// OAuthMetadata is the account information a Workspace Member can read.
+type OAuthMetadata struct {
+	Account          string
+	HasAuthorization bool
+	GrantedScopes    []string
+}
+
+// oauthMetadata reads the last recorded grant without checking or refreshing it.
+func (m *Module) oauthMetadata(row *ent.Connection) (*OAuthMetadata, error) {
+	if row.ExternalAccount == nil {
+		return nil, nil
+	}
+	metadata := &OAuthMetadata{Account: *row.ExternalAccount}
+	if row.AuthorizationEncrypted == "" {
+		return metadata, nil
+	}
+	auth, err := m.openOAuth(row.AuthorizationEncrypted)
+	if err != nil {
+		return nil, err
+	}
+	metadata.HasAuthorization = true
+	metadata.GrantedScopes = auth.GrantedScopes
+	return metadata, nil
+}
+
 // AuthorizeShopify returns the current offline access for one active Connection.
 func (m *Module) AuthorizeShopify(ctx context.Context, s *ent.Scoped, id int64) (map[string]string, error) {
 	row, authorization, err := m.currentOAuth(ctx, s, id, true)

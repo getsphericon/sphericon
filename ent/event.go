@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -40,6 +41,8 @@ type Event struct {
 	VisitorID *string `json:"visitor_id,omitempty"`
 	// EventSourceID holds the value of the "event_source_id" field.
 	EventSourceID *int64 `json:"event_source_id,omitempty"`
+	// EventSourceInputID holds the value of the "event_source_input_id" field.
+	EventSourceInputID *int64 `json:"event_source_input_id,omitempty"`
 	// SubjectID holds the value of the "subject_id" field.
 	SubjectID string `json:"subject_id,omitempty"`
 	// Email holds the value of the "email" field.
@@ -88,6 +91,8 @@ type EventEdges struct {
 	Contact *Contact `json:"contact,omitempty"`
 	// EventSource holds the value of the event_source edge.
 	EventSource *EventSource `json:"event_source,omitempty"`
+	// EventSourceInput holds the value of the event_source_input edge.
+	EventSourceInput *EventSourceInput `json:"event_source_input,omitempty"`
 	// Broadcast holds the value of the broadcast edge.
 	Broadcast *Broadcast `json:"broadcast,omitempty"`
 	// Automation holds the value of the automation edge.
@@ -96,7 +101,7 @@ type EventEdges struct {
 	AutomationVersion *AutomationVersion `json:"automation_version,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -132,12 +137,23 @@ func (e EventEdges) EventSourceOrErr() (*EventSource, error) {
 	return nil, &NotLoadedError{edge: "event_source"}
 }
 
+// EventSourceInputOrErr returns the EventSourceInput value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e EventEdges) EventSourceInputOrErr() (*EventSourceInput, error) {
+	if e.EventSourceInput != nil {
+		return e.EventSourceInput, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: eventsourceinput.Label}
+	}
+	return nil, &NotLoadedError{edge: "event_source_input"}
+}
+
 // BroadcastOrErr returns the Broadcast value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e EventEdges) BroadcastOrErr() (*Broadcast, error) {
 	if e.Broadcast != nil {
 		return e.Broadcast, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: broadcast.Label}
 	}
 	return nil, &NotLoadedError{edge: "broadcast"}
@@ -148,7 +164,7 @@ func (e EventEdges) BroadcastOrErr() (*Broadcast, error) {
 func (e EventEdges) AutomationOrErr() (*Automation, error) {
 	if e.Automation != nil {
 		return e.Automation, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[5] {
 		return nil, &NotFoundError{label: automation.Label}
 	}
 	return nil, &NotLoadedError{edge: "automation"}
@@ -159,7 +175,7 @@ func (e EventEdges) AutomationOrErr() (*Automation, error) {
 func (e EventEdges) AutomationVersionOrErr() (*AutomationVersion, error) {
 	if e.AutomationVersion != nil {
 		return e.AutomationVersion, nil
-	} else if e.loadedTypes[5] {
+	} else if e.loadedTypes[6] {
 		return nil, &NotFoundError{label: automationversion.Label}
 	}
 	return nil, &NotLoadedError{edge: "automation_version"}
@@ -176,7 +192,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case event.FieldEmailInComplaintRate, event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked:
 			values[i] = new(sql.NullBool)
-		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldEventSourceID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
+		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldEventSourceID, event.FieldEventSourceInputID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
 			values[i] = new(sql.NullInt64)
 		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldURL:
 			values[i] = new(sql.NullString)
@@ -248,6 +264,13 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.EventSourceID = new(int64)
 				*_m.EventSourceID = value.Int64
+			}
+		case event.FieldEventSourceInputID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field event_source_input_id", values[i])
+			} else if value.Valid {
+				_m.EventSourceInputID = new(int64)
+				*_m.EventSourceInputID = value.Int64
 			}
 		case event.FieldSubjectID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -389,6 +412,11 @@ func (_m *Event) QueryEventSource() *EventSourceQuery {
 	return NewEventClient(_m.config).QueryEventSource(_m)
 }
 
+// QueryEventSourceInput queries the "event_source_input" edge of the Event entity.
+func (_m *Event) QueryEventSourceInput() *EventSourceInputQuery {
+	return NewEventClient(_m.config).QueryEventSourceInput(_m)
+}
+
 // QueryBroadcast queries the "broadcast" edge of the Event entity.
 func (_m *Event) QueryBroadcast() *BroadcastQuery {
 	return NewEventClient(_m.config).QueryBroadcast(_m)
@@ -453,6 +481,11 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	if v := _m.EventSourceID; v != nil {
 		builder.WriteString("event_source_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EventSourceInputID; v != nil {
+		builder.WriteString("event_source_input_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

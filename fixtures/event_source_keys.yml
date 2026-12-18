@@ -1,0 +1,82 @@
+- id: 1
+  event_source_input_id: 100
+  workspace_id: 2
+  prefix: globexsegmnt
+  hash: '{{secretHash "globex-event-source-secret-0000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2
+  event_source_input_id: 2
+  workspace_id: 87
+  prefix: starksegment
+  hash: '{{secretHash "stark-segment-secret-0000000000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3
+  event_source_input_id: 3
+  workspace_id: 87
+  prefix: starkrudders
+  hash: '{{secretHash "stark-rudderstack-secret-000000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 985000
+  event_source_input_id: 985000
+  workspace_id: 985000
+  prefix: razedallkey0
+  hash: '{{secretHash "razed-workspace-event-source-test-secret"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1090010
+  event_source_input_id: 1090010
+  workspace_id: 1090010
+  prefix: sqtrackerapt
+  hash: '{{secretHash "sq-tracker-apart-secret-0000000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904700
+  event_source_input_id: 904700
+  workspace_id: 904700
+  prefix: hushedsegmnt
+  hash: '{{secretHash "hushed-segment-secret-000000000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904702
+  event_source_input_id: 904702
+  workspace_id: 904700
+  prefix: hushedbacknd
+  hash: '{{secretHash "hushed-backend-test-secret-0000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904703
+  event_source_input_id: 904703
+  workspace_id: 904700
+  prefix: hushedmobile
+  hash: '{{secretHash "hushed-mobile-test-secret-00000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974030
+  event_source_input_id: 974030
+  workspace_id: 974030
+  prefix: sqconfirmrud
+  hash: '{{secretHash "sq-confirmer-rudder-secret-0000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# A historical Key exercises audited writes in Acme without accepting delivery.
+- id: 4
+  event_source_input_id: 4
+  workspace_id: 1
+  prefix: acmeinactive
+  hash: '{{secretHash "acme-expired-event-source-key-test-secret"}}'
+  issued_at: '2026-01-01 00:00:00'
+  expires_at: '2026-01-01 01:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -34,6 +34,8 @@ func (TrackingAttempt) Fields() []ent.Field {
 		// The Event source the attempt came through (ADR 0236); null for the tracker's and the API's.
 		// With visitor_id it names the Visitor, whose namespace the Event source's is.
 		field.Int64("event_source_id").Optional().Nillable(),
+		// The authenticated input of this attempt, for per-input Live Events (ADR 0300).
+		field.Int64("event_source_input_id").Optional().Nillable().Immutable(),
 		field.String("subject_id").Optional(),
 		field.String("client_event_id").Optional(),
 		field.String("email").GoType(emailaddress.Address("")).Optional(),
@@ -48,6 +50,8 @@ func (TrackingAttempt) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("event_source", EventSource.Type).Field("event_source_id").Unique().Annotations(entsql.OnDelete(entsql.NoAction)),
+		edge.To("event_source_input", EventSourceInput.Type).Field("event_source_input_id").
+			Unique().Immutable().Annotations(entsql.OnDelete(entsql.NoAction)),
 	}
 }
 
@@ -57,5 +61,7 @@ func (TrackingAttempt) Indexes() []ent.Index {
 		index.Fields("created_at"),
 		index.Fields("workspace_id", "contact_id"),
 		index.Fields("workspace_id", "event_source_id"),
+		index.Fields("workspace_id", "event_source_input_id", "created_at", "id").
+			Annotations(entsql.IndexWhere("event_source_input_id IS NOT NULL")),
 	}
 }

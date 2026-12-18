@@ -111,6 +111,11 @@ func EventSourceID(v int64) predicate.TrackingAttempt {
 	return predicate.TrackingAttempt(sql.FieldEQ(FieldEventSourceID, v))
 }
 
+// EventSourceInputID applies equality check predicate on the "event_source_input_id" field. It's identical to EventSourceInputIDEQ.
+func EventSourceInputID(v int64) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldEQ(FieldEventSourceInputID, v))
+}
+
 // SubjectID applies equality check predicate on the "subject_id" field. It's identical to SubjectIDEQ.
 func SubjectID(v string) predicate.TrackingAttempt {
 	return predicate.TrackingAttempt(sql.FieldEQ(FieldSubjectID, v))
@@ -742,6 +747,36 @@ func EventSourceIDNotNil() predicate.TrackingAttempt {
 	return predicate.TrackingAttempt(sql.FieldNotNull(FieldEventSourceID))
 }
 
+// EventSourceInputIDEQ applies the EQ predicate on the "event_source_input_id" field.
+func EventSourceInputIDEQ(v int64) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldEQ(FieldEventSourceInputID, v))
+}
+
+// EventSourceInputIDNEQ applies the NEQ predicate on the "event_source_input_id" field.
+func EventSourceInputIDNEQ(v int64) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldNEQ(FieldEventSourceInputID, v))
+}
+
+// EventSourceInputIDIn applies the In predicate on the "event_source_input_id" field.
+func EventSourceInputIDIn(vs ...int64) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldIn(FieldEventSourceInputID, vs...))
+}
+
+// EventSourceInputIDNotIn applies the NotIn predicate on the "event_source_input_id" field.
+func EventSourceInputIDNotIn(vs ...int64) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldNotIn(FieldEventSourceInputID, vs...))
+}
+
+// EventSourceInputIDIsNil applies the IsNil predicate on the "event_source_input_id" field.
+func EventSourceInputIDIsNil() predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldIsNull(FieldEventSourceInputID))
+}
+
+// EventSourceInputIDNotNil applies the NotNil predicate on the "event_source_input_id" field.
+func EventSourceInputIDNotNil() predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(sql.FieldNotNull(FieldEventSourceInputID))
+}
+
 // SubjectIDEQ applies the EQ predicate on the "subject_id" field.
 func SubjectIDEQ(v string) predicate.TrackingAttempt {
 	return predicate.TrackingAttempt(sql.FieldEQ(FieldSubjectID, v))
@@ -1217,6 +1252,29 @@ func HasEventSource() predicate.TrackingAttempt {
 func HasEventSourceWith(preds ...predicate.EventSource) predicate.TrackingAttempt {
 	return predicate.TrackingAttempt(func(s *sql.Selector) {
 		step := newEventSourceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEventSourceInput applies the HasEdge predicate on the "event_source_input" edge.
+func HasEventSourceInput() predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, EventSourceInputTable, EventSourceInputColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventSourceInputWith applies the HasEdge predicate on the "event_source_input" edge with a given conditions (other predicates).
+func HasEventSourceInputWith(preds ...predicate.EventSourceInput) predicate.TrackingAttempt {
+	return predicate.TrackingAttempt(func(s *sql.Selector) {
+		step := newEventSourceInputStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -698,6 +698,7 @@ const ATTENTION_SUBJECT_TYPE = {
   integrationProviderRefused: 'integration',
   broadcastHeld: 'broadcast',
   automationCannotSend: 'automation',
+  automationTriggerQuiet: 'automation',
   deliverabilityWarning: null,
   sendCapSpent: null,
   notifyCapReached: null,
@@ -730,7 +731,7 @@ export function attentionItem(
   if (type === 'broadcast' || type === 'integration') {
     subject = { type, id, name, channel: 'email' }
   } else if (type === 'eventSource') {
-    subject = { type, id, platform: 'segment' }
+    subject = { type, id, platform: 'segment', inputId: id, inputName: name || 'Default' }
   } else if (type !== null) {
     subject = { type, id, name }
   }

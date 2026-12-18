@@ -1,0 +1,141 @@
+# A secondary Globex input exercises relinking an input across scoped clients.
+- id: 1
+  event_source_id: 1
+  workspace_id: 2
+  name: Backend
+  is_default: false
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 100 # fixture: EventSourceGlobexSegmentDefault
+  event_source_id: 1
+  workspace_id: 2
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2 # fixture: EventSourceStarkSegmentDefault
+  event_source_id: 2
+  workspace_id: 87
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3 # fixture: EventSourceStarkRudderStackDefault
+  event_source_id: 3
+  workspace_id: 87
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4 # fixture: EventSourceAcmeRudderStackDefault
+  event_source_id: 4
+  workspace_id: 1
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 985000
+  event_source_id: 985000
+  workspace_id: 985000
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974020 # fixture: EventSourceSqExportSourceRudderStackDefault
+  event_source_id: 974020
+  workspace_id: 974020
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 993000 # fixture: EventSourceVisitorNamespacesRudderStackDefault
+  event_source_id: 993000
+  workspace_id: 993000
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1090010 # fixture: EventSourceSqTrackerApartSegmentDefault
+  event_source_id: 1090010
+  workspace_id: 1090010
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904700 # fixture: EventSourceHushedSegmentDefault
+  event_source_id: 904700
+  workspace_id: 904700
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  last_delivered_at: '{{daysAgo 3}}'
+- id: 904701 # fixture: EventSourceHushedRudderStackDefault
+  event_source_id: 904701
+  workspace_id: 904700
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  last_delivered_at: '{{daysAgo 3}}'
+# At the quiet Trigger report's clock (two days before fixture time), Server is quiet.
+- id: 904702 # fixture: EventSourceHushedSegmentServer
+  event_source_id: 904700
+  workspace_id: 904700
+  name: Server
+  is_default: false
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  last_delivered_at: '{{daysAgo 8}}'
+- id: 904703
+  event_source_id: 904700
+  workspace_id: 904700
+  name: Mobile
+  is_default: false
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974030 # fixture: EventSourceSqConfirmerRudderStackDefault
+  event_source_id: 974030
+  workspace_id: 974030
+  name: Default
+  is_default: true
+  enabled: true
+  server_only: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Acme's secondary input holds no Key, so the Audit transaction test can exercise its deletion.
+- id: 19
+  event_source_id: 4
+  workspace_id: 1
+  name: Backend
+  is_default: false
+  enabled: true
+  server_only: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

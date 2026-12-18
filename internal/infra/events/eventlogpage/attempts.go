@@ -11,12 +11,18 @@ import (
 )
 
 // AttemptFilter narrows the tracking attempts ListAttempts returns; a zero field does not filter.
-type AttemptFilter struct{ Source, Outcome, Action, Identifier, Call string }
+type AttemptFilter struct {
+	Source, Outcome, Action, Identifier, Call string
+	InputID                                   int64
+}
 
 func ListAttempts(ctx context.Context, s *ent.Scoped, now time.Time, f AttemptFilter, p pagination.Params) (pagination.Page[*ent.TrackingAttempt], error) {
 	q := s.TrackingAttempt().Query().Where(trackingattempt.CreatedAtGTE(now.Add(-events.AttemptRetention))).Order(ent.Desc(trackingattempt.FieldCreatedAt, trackingattempt.FieldID))
 	if f.Source != "" {
 		q.Where(trackingattempt.Source(f.Source))
+	}
+	if f.InputID != 0 {
+		q.Where(trackingattempt.EventSourceInputID(f.InputID))
 	}
 	if f.Call != "" {
 		q.Where(trackingattempt.CallEQ(trackingattempt.Call(f.Call)))
