@@ -36,18 +36,6 @@ class EventLeafInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the action property value. The Event action counted
-     * @return string|null
-    */
-    public function getAction(): ?string {
-        $val = $this->getBackingStore()->get('action');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'action'");
-    }
-
-    /**
      * Gets the BackingStore property value. Stores model information.
      * @return BackingStore
     */
@@ -62,10 +50,10 @@ class EventLeafInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'action' => fn(ParseNode $n) => $o->setAction($n->getStringValue()),
             'filter' => fn(ParseNode $n) => $o->setFilter($n->getObjectValue([EventFilterInput::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(EventLeafInput_kind::class)),
             'operator' => fn(ParseNode $n) => $o->setOperator($n->getEnumValue(EventCountOperator::class)),
+            'selection' => fn(ParseNode $n) => $o->setSelection($n->getObjectValue([EventCountSelectionInput::class, 'createFromDiscriminatorValue'])),
             'times' => fn(ParseNode $n) => $o->setTimes($n->getIntegerValue()),
             'withinDays' => fn(ParseNode $n) => $o->setWithinDays($n->getIntegerValue()),
         ];
@@ -108,6 +96,18 @@ class EventLeafInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the selection property value. The Event action and applicable Channels counted
+     * @return EventCountSelectionInput|null
+    */
+    public function getSelection(): ?EventCountSelectionInput {
+        $val = $this->getBackingStore()->get('selection');
+        if (is_null($val) || $val instanceof EventCountSelectionInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'selection'");
+    }
+
+    /**
      * Gets the times property value. The bound: atLeast takes 1 or more, atMost 0 or more
      * @return int|null
     */
@@ -136,20 +136,12 @@ class EventLeafInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('action', $this->getAction());
         $writer->writeObjectValue('filter', $this->getFilter());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeEnumValue('operator', $this->getOperator());
+        $writer->writeObjectValue('selection', $this->getSelection());
         $writer->writeIntegerValue('times', $this->getTimes());
         $writer->writeIntegerValue('withinDays', $this->getWithinDays());
-    }
-
-    /**
-     * Sets the action property value. The Event action counted
-     * @param string|null $value Value to set for the action property.
-    */
-    public function setAction(?string $value): void {
-        $this->getBackingStore()->set('action', $value);
     }
 
     /**
@@ -182,6 +174,14 @@ class EventLeafInput implements BackedModel, Parsable
     */
     public function setOperator(?EventCountOperator $value): void {
         $this->getBackingStore()->set('operator', $value);
+    }
+
+    /**
+     * Sets the selection property value. The Event action and applicable Channels counted
+     * @param EventCountSelectionInput|null $value Value to set for the selection property.
+    */
+    public function setSelection(?EventCountSelectionInput $value): void {
+        $this->getBackingStore()->set('selection', $value);
     }
 
     /**

@@ -12,8 +12,10 @@ import {
   namedOperator,
   orderMeasureOf,
   propertyValue,
+  typedPropertyKey,
   propertyValueOf,
 } from './condition.ts'
+import { ErrorLine } from './ErrorLine.tsx'
 import { EventCountEditor } from './EventCountEditor.tsx'
 import { isPresence } from './fieldOperators.ts'
 import { FilterDialog } from './FilterDialog.tsx'
@@ -87,7 +89,10 @@ function OrderEditor(props: MantineValueEditorProps) {
 function PropertyEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const context: ValueEditorContext = props.context ?? {}
-  const { key, value } = propertyValue(props.value)
+  const property = propertyValue(props.value)
+  const fixedKey = typedPropertyKey(props.field)
+  const key = fixedKey ?? property.key
+  const value = property.value
   const keyLabel =
     props.field === elementPropertyField
       ? t(($) => $.conditions.elementPropertyName)
@@ -98,7 +103,9 @@ function PropertyEditor(props: MantineValueEditorProps) {
   const keyError = errors.at('key') ?? (presence ? errors.rest : undefined)
   const keys = context.propertyKeys ?? []
   let keyEditor: ReactNode
-  if (keys.length === 0) {
+  if (fixedKey !== undefined) {
+    keyEditor = <ErrorLine message={keyError} />
+  } else if (keys.length === 0) {
     keyEditor = (
       <TextInput
         aria-label={keyLabel}

@@ -1,0 +1,71 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .channel_state_channel import ChannelStateChannel
+    from .system_event_action import SystemEventAction
+    from .system_webhook_selection_input_kind import SystemWebhookSelectionInput_kind
+
+@dataclass
+class SystemWebhookSelectionInput(BackedModel, Parsable):
+    """
+    A System action, optionally narrowed to specific Channels.
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # The action of an Event that Sphericon records.
+    action: Optional[SystemEventAction] = None
+    # The channels property
+    channels: Optional[list[ChannelStateChannel]] = None
+    # The kind property
+    kind: Optional[SystemWebhookSelectionInput_kind] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> SystemWebhookSelectionInput:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: SystemWebhookSelectionInput
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        return SystemWebhookSelectionInput()
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .channel_state_channel import ChannelStateChannel
+        from .system_event_action import SystemEventAction
+        from .system_webhook_selection_input_kind import SystemWebhookSelectionInput_kind
+
+        from .channel_state_channel import ChannelStateChannel
+        from .system_event_action import SystemEventAction
+        from .system_webhook_selection_input_kind import SystemWebhookSelectionInput_kind
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "action": lambda n : setattr(self, 'action', n.get_enum_value(SystemEventAction)),
+            "channels": lambda n : setattr(self, 'channels', n.get_collection_of_enum_values(ChannelStateChannel)),
+            "kind": lambda n : setattr(self, 'kind', n.get_enum_value(SystemWebhookSelectionInput_kind)),
+        }
+        return fields
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        writer.write_enum_value("action", self.action)
+        writer.write_collection_of_enum_values("channels", self.channels)
+        writer.write_enum_value("kind", self.kind)
+    
+

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // webhookContract is the contract's WebhookEvent union: each type's variant, and the variant of a
@@ -130,6 +131,19 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 		})
 	}
 	require.Equal(t, types, slices.Sorted(maps.Keys(contract.mapping)))
+	selectable := slices.DeleteFunc(slices.Clone(systemevent.Actions), func(action string) bool {
+		capability, known := systemevent.ForAction(action)
+		require.True(t, known)
+		return !capability.Allows(systemevent.UseWebhook, nil) && !slices.ContainsFunc(capability.ApplicableChannels(), func(channel string) bool {
+			return capability.Allows(systemevent.UseWebhook, []string{channel})
+		})
+	})
+	operational := contract.doc.Components.Schemas["WebhookOperationalAction"].Value.Enum
+	for _, action := range operational {
+		selectable = append(selectable, action.(string))
+	}
+	require.ElementsMatch(t, types, selectable, "every selectable action has a registered, conforming payload")
+
 }
 
 func TestTelegramOptOutWebhookNamesTheScopeIndependentlyOfTheOrigin(t *testing.T) {

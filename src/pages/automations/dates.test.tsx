@@ -32,7 +32,7 @@ const anyId = expect.stringMatching(UUID)
 const TAG: AutomationStep = { id: stepId(12), type: 'apply_tag', tag: 'vip' }
 const EVENT: AutomationTrigger = {
   kind: 'event',
-  action: 'order.paid',
+  selection: { kind: 'customer', action: 'order.paid' },
   entryPolicy: 'once',
   cooldownHours: 1,
   enrollmentKey: '',

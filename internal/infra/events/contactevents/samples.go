@@ -1,6 +1,7 @@
 package contactevents
 
 import (
+	"cmp"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -105,21 +106,31 @@ func (e *TelegramResubscribed) WebhookSample(s events.Sample) events.DomainEvent
 
 func (e *ConsentSuperseded) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = ConsentSuperseded{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Phone: events.SamplePhone, Channel: string(channels.Email),
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
 		Observation: events.ObservationStop, Via: events.UnsubscribedByLink, Provenance: "page", IntegrationID: sampleIntegration, ObservedAt: s.At,
 	}
-	return e
+	channel, destination := sampleDestination(s.Channel)
+	return e.On(channel, destination)
 }
 
 // WebhookSample is the sample of contact.opt_outs_carried: a Broadcasts and an Automation opt-out
 // carried to a new address.
 func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = OptOutsCarried{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Channel: string(channels.Email), Email: events.SampleEmail,
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
 		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: sampleAutomation}, {Kind: sendingsource.KindTopic, TopicID: sampleTopic}},
 		Via:     CarriedByAddressChange, ObservedAt: s.At,
 	}
-	return e
+	channel, destination := sampleDestination(s.Channel)
+	return e.On(channel, destination)
+}
+
+func sampleDestination(selected string) (channels.Channel, string) {
+	channel := cmp.Or(channels.Channel(selected), channels.Email)
+	if channel == channels.SMS {
+		return channel, events.SamplePhone
+	}
+	return channel, events.SampleEmail
 }
 
 func (e *EngagementTrackingGranted) WebhookSample(s events.Sample) events.DomainEvent {

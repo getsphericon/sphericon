@@ -37,7 +37,7 @@ export function conditionSubjects(
           subjects.add(node.key)
           break
         case 'event':
-          subjects.add(eventSubject(t, labelOf, node.action))
+          subjects.add(eventSubject(t, labelOf, node.selection.action))
           break
         case 'order':
           subjects.add(orderSubject(t, node.test.measure))

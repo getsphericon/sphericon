@@ -1,6 +1,10 @@
+import { camelCase } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import en from '../locales/en/translation.json' with { type: 'json' }
+import { InstanceActivityAction, WebhookOperationalAction } from './generated/site/types.gen.ts'
+import { systemEventCatalogue } from './generated/systemEvents.ts'
+import { PAGE_VIEW_ACTION } from './utils/systemEvents.ts'
 
 function entries(node: unknown, path: string[] = []): [string, string][] {
   if (typeof node === 'string') {
@@ -18,4 +22,19 @@ test('a count in a string is always written with the number format', () => {
   const bare = entries(en).filter(([, text]) => text.includes('{{count}}'))
 
   expect(bare.map(([key]) => key)).toEqual([])
+})
+
+test('every built-in event choice has a localized label and group', () => {
+  const actions = [
+    ...Object.keys(systemEventCatalogue),
+    ...Object.values(WebhookOperationalAction),
+    ...Object.values(InstanceActivityAction),
+    PAGE_VIEW_ACTION,
+  ]
+  expect(Object.keys(en.eventActions).toSorted()).toEqual(
+    actions.map((action) => camelCase(action)).toSorted(),
+  )
+  for (const { group } of Object.values(systemEventCatalogue)) {
+    expect(en.eventActionGroups[group]).toBeTruthy()
+  }
 })

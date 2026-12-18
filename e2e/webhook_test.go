@@ -6,6 +6,10 @@ import (
 	"encoding/json"
 	"testing"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -41,4 +45,34 @@ func TestATrackedClickReachesAWebhook(t *testing.T) {
 	assert.Equal(t, "email.clicked", body.Type)
 	assert.Equal(t, to, body.Subject)
 	assert.Equal(t, "https://example.com/offer", body.Data.URL)
+}
+
+func TestComplaintSampleInANewWorkspace(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t)
+	hook := w.NewHook(false)
+	selection := testhelper.SiteSystemWebhook(systemevent.EmailComplained)
+	endpoint, err := w.site.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
+		URL: hook.URL, EventTypes: []siteapi.WebhookEventSelectionInput{selection},
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: w.workspaceID})
+	require.NoError(t, err)
+	hook.Secret = endpoint.Secret
+	result, err := w.site.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: selection},
+		siteapi.SiteWebhooksTestParams{WorkspaceId: w.workspaceID, ID: endpoint.ID})
+	require.NoError(t, err)
+	require.True(t, result.Delivered)
+	call := hook.Wait()
+	var payload struct {
+		ID   string `json:"id"`
+		Type string `json:"type"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(call.Body), &payload))
+	assert.Contains(t, payload.ID, "evt_test_")
+	assert.Equal(t, systemevent.EmailComplained, payload.Type)
+
+	history, err := w.site.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceId: w.workspaceID, Action: siteapi.NewOptString(systemevent.EmailComplained),
+	})
+	require.NoError(t, err)
+	assert.Empty(t, history.Items)
 }

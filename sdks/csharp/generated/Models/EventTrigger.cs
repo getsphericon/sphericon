@@ -14,22 +14,6 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EventTrigger : IAdditionalDataHolder, IBackedModel, IParsable
     {
-        /// <summary>The Event action that enrolls (e.g. &quot;contact.created&quot;, &quot;email.opened&quot;, &quot;order.completed&quot;).Any customer action; of the email events only opened, clicked and unsubscribed.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Action
-        {
-            get { return BackingStore?.Get<string?>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#nullable restore
-#else
-        public string Action
-        {
-            get { return BackingStore?.Get<string>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
         {
@@ -88,6 +72,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventTrigger_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
+        /// <summary>The System or customer Event that starts an Automation.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AutomationStartSelection? Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStartSelection?>("selection"); }
+            set { BackingStore?.Set("selection", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AutomationStartSelection Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStartSelection>("selection"); }
+            set { BackingStore?.Set("selection", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.EventTrigger"/> and sets the default values.
         /// </summary>
@@ -114,12 +114,12 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "action", n => { Action = n.GetStringValue(); } },
                 { "cooldownHours", n => { CooldownHours = n.GetIntValue(); } },
                 { "enrollmentKey", n => { EnrollmentKey = n.GetStringValue(); } },
                 { "entryPolicy", n => { EntryPolicy = n.GetEnumValue<global::Sphericon.Generated.Models.EntryPolicy>(); } },
                 { "filter", n => { Filter = n.GetObjectValue<global::Sphericon.Generated.Models.EventFilter>(global::Sphericon.Generated.Models.EventFilter.CreateFromDiscriminatorValue); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.EventTrigger_kind>(); } },
+                { "selection", n => { Selection = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationStartSelection>(global::Sphericon.Generated.Models.AutomationStartSelection.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -129,12 +129,12 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("action", Action);
             writer.WriteIntValue("cooldownHours", CooldownHours);
             writer.WriteStringValue("enrollmentKey", EnrollmentKey);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EntryPolicy>("entryPolicy", EntryPolicy);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EventFilter>("filter", Filter);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EventTrigger_kind>("kind", Kind);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationStartSelection>("selection", Selection);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

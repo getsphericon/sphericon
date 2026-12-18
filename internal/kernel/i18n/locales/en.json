@@ -404,7 +404,7 @@
   "errors.webhook_revision_changed": "the webhook changed since it was opened",
   "errors.webhook_url_invalid": "url must be an absolute http or https URL",
   "errors.webhook_audit_needs_license": "audit.entry needs an Enterprise license",
-  "errors.webhook_event_type_invalid": "the event type must be 1 to 100 characters",
+  "errors.webhook_event_type_invalid": "Choose a valid event and applicable Channels",
   "errors.integration_not_found": "integration not found",
   "errors.integration_revision_changed": "the integration changed since it was opened",
   "errors.integration_default_conflict": "a default provider already exists for this channel",

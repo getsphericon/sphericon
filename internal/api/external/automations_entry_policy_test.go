@@ -22,7 +22,7 @@ func TestExternalEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	trigger := func(hours int32) externalapi.AutomationTriggerInput {
 		return externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
-			Kind: externalapi.EventTriggerInputKindEvent, Action: "order.completed",
+			Kind: externalapi.EventTriggerInputKindEvent, Selection: testhelper.ExternalTrigger("order.completed").OneOf.EventTriggerInput.Selection,
 			EntryPolicy:   externalapi.NewOptEntryPolicy(externalapi.EntryPolicyAgain),
 			CooldownHours: externalapi.NewOptEntryCooldownHours(externalapi.EntryCooldownHours(hours)),
 		})}
@@ -35,7 +35,7 @@ func TestExternalEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	_, refused := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Too often", Trigger: trigger(0)}, externalapi.AutomationsCreateParams{})
 
 	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldownHours":720,"enrollmentKey":""}`, readTrigger)
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"again","cooldownHours":720,"enrollmentKey":""}`, readTrigger)
 	problem := testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Value, "cooldown")
 }

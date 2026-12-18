@@ -11,15 +11,6 @@ module Sphericon
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
-        # The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").Any customer action; of the email events only opened, clicked and unsubscribed.
-        def action
-          @backing_store.get("action")
-        end
-
-        def action=(value)
-          @backing_store.set("action", value)
-        end
-
         # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
         def additional_data
           @backing_store.get("AdditionalData")
@@ -77,6 +68,15 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
+        # The System or customer Event that starts an Automation.
+        def selection
+          @backing_store.get("selection")
+        end
+
+        def selection=(value)
+          @backing_store.set("selection", value)
+        end
+
         # Instantiates a new EventTrigger and sets the default values.
         # @return a void
         def initialize
@@ -97,12 +97,12 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "action" => ->(n) { @backing_store.set("action", n.get_string_value) },
             "cooldownHours" => ->(n) { @backing_store.set("cooldownHours", n.get_number_value) },
             "enrollmentKey" => ->(n) { @backing_store.set("enrollmentKey", n.get_string_value) },
             "entryPolicy" => ->(n) { @backing_store.set("entryPolicy", n.get_enum_value(Sphericon::Generated::Models::EntryPolicy)) },
             "filter" => ->(n) { @backing_store.set("filter", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventFilter.create_from_discriminator_value(pn) })) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::EventTriggerKind)) }
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::EventTriggerKind)) },
+            "selection" => ->(n) { @backing_store.set("selection", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationStartSelection.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -112,12 +112,12 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("action", @backing_store.get("action"))
           writer.write_number_value("cooldownHours", @backing_store.get("cooldownHours"))
           writer.write_string_value("enrollmentKey", @backing_store.get("enrollmentKey"))
           writer.write_enum_value("entryPolicy", @backing_store.get("entryPolicy"))
           writer.write_object_value("filter", @backing_store.get("filter"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_object_value("selection", @backing_store.get("selection"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

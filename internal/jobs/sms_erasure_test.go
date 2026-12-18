@@ -189,9 +189,9 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	trigger := triggerOf(t, env, automationID)
 	// test writes: the entry of the re-imported Contact is the operation under test: its Enrollment is made only now, after the
 	// Erasure, so it texts a number whose opt-out the hash keeps.
-	err = testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, s, automations.OnEventInput{
+	err = testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, s, testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JcSmsID, automations.OnEventInput{
 		ContactID: testhelper.Key(again.Response.ID), Event: automations.Event{Action: trigger, OccurredAt: time.Now()},
-	})
+	}))
 	require.NoError(t, err)
 	runSteps(t, env)
 	inbox := textRecipients(env)

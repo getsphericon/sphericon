@@ -75,7 +75,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
 
   // An event test: how many times, in how many days back, of the Events its filter keeps.
   const event = (leaf: EventLeaf): string => {
-    const subject = eventSubject(t, labelOf, leaf.action)
+    const subject = eventSubject(t, labelOf, leaf.selection.action)
     let text: string
     if (leaf.operator === EventCountOperator.AT_LEAST) {
       text =

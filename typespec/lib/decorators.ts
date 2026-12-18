@@ -293,6 +293,7 @@ const extensions = {
   rateLimited: 'x-rate-limit',
   sunset: 'x-sunset',
   problemStatuses: 'x-statuses',
+  systemEvent: 'x-system-event',
 } as const
 
 type DecoratorName = keyof typeof extensions
@@ -718,6 +719,8 @@ export const $decorators = {
     grantable: $grantable,
     grantedWith: $grantedWith,
     problemStatuses: $problemStatuses,
+    systemEvent: (context: DecoratorContext, target: Model, value: unknown) =>
+      declare(context, target, { decorator: 'systemEvent', value: toJson(context.program, value) }),
     status: $status,
     generic: $generic,
     everyOperationDeclares: $everyOperationDeclares,

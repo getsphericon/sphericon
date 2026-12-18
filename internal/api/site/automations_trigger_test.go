@@ -61,13 +61,13 @@ func TestSiteTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 
-	want := `{"kind":"event","action":"order.completed","filter":` + eventFilterOfEveryTest + `,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`
+	want := `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":` + eventFilterOfEveryTest + `,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`
 	createdTrigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
 	assert.JSONEq(t, want, createdTrigger)
 	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
 	assert.JSONEq(t, want, readTrigger)
 	unfilteredTrigger := testhelper.JSONOf(t, &unfiltered.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.refunded","entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, unfilteredTrigger)
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.refunded"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, unfilteredTrigger)
 }
 
 // A filter says which Event, never which Contact: a test of the Contact has no value in the

@@ -228,6 +228,36 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 	assert.Equal(t, externalapi.EventResultStatusAccepted, ok.Results[2].Status)
 }
 
+func TestExternalEventsRejectReservedNamespacesInLiveAndHistoricalIntake(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+
+	for _, backfill := range []bool{false, true} {
+		occurredAt := externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow))
+		result, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
+			Backfill: externalapi.NewOptBool(backfill),
+			Events: []externalapi.EventInput{
+				{SubjectId: "s-1", Action: "  MeSSage.unknown  ", OccurredAt: occurredAt},
+				{SubjectId: "s-1", Action: "AuDiT.entry", OccurredAt: occurredAt},
+				{SubjectId: "s-1", Action: " Suppression.future ", OccurredAt: occurredAt},
+				{SubjectId: "s-1", Action: "unseen.customer_action", OccurredAt: occurredAt},
+				{SubjectId: "s-1", Action: "page_view", OccurredAt: occurredAt},
+			},
+		}, externalapi.EventsCreateParams{})
+		require.NoError(t, err)
+		require.Equal(t, []externalapi.EventResultStatus{
+			externalapi.EventResultStatusFailed,
+			externalapi.EventResultStatusFailed,
+			externalapi.EventResultStatusFailed,
+			externalapi.EventResultStatusAccepted,
+			externalapi.EventResultStatusAccepted,
+		}, lo.Map(result.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status }))
+		for _, rejected := range result.Results[:3] {
+			assert.Contains(t, rejected.Error.Value.Detail.Or(""), "reserved")
+		}
+	}
+}
+
 // An API client cannot record one of the system's SMS actions.
 func TestExternalEventsRefuseSMSActions(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))

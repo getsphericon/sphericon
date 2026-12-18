@@ -72,8 +72,8 @@ func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatch
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
 	env := job.Args.Envelope
-	d, err := w.registry.WebhookDeliveryOf(env)
-	if err != nil {
+	d, allowed, err := w.registry.LiveWebhookDeliveryOf(env)
+	if err != nil || !allowed {
 		return err
 	}
 	return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)

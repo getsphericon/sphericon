@@ -78,7 +78,7 @@ test('says what each segment condition tests, and every contact for an empty one
         },
         {
           kind: 'event' as const,
-          action: 'viewed_pricing',
+          selection: { kind: 'customer' as const, action: 'viewed_pricing' },
           operator: 'atLeast' as const,
           times: 1,
         },

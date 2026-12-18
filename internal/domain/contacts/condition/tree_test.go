@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The builders of a stored tree (ADR 0181), so a test reads as the Condition it compiles. A leaf or
@@ -69,7 +70,15 @@ func channelState(channel, op string, states ...string) leaf {
 
 // eventLeaf is an event count leaf; withinDays 0 leaves the window out (all time).
 func eventLeaf(action, op string, times, withinDays int) leaf {
-	l := leaf{"kind": "event", "action": action, "operator": op, "times": times}
+	selection := leaf{"kind": "customer", "action": action}
+	if capability, ok := systemevent.ForAction(action); ok {
+		channels := capability.ApplicableChannels()
+		if channels == nil {
+			channels = []string{}
+		}
+		selection = leaf{"kind": "system", "action": action, "channels": channels}
+	}
+	l := leaf{"kind": "event", "selection": selection, "operator": op, "times": times}
 	if withinDays != 0 {
 		l["withinDays"] = withinDays
 	}

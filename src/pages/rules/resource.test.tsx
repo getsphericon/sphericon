@@ -276,7 +276,7 @@ const automation = (id: string, name: string): SiteAutomationResource => ({
     number: 1,
     trigger: {
       kind: 'event',
-      action: 'signed_up',
+      selection: { kind: 'customer', action: 'signed_up' },
       entryPolicy: 'once',
       cooldownHours: 1,
       enrollmentKey: '',
@@ -775,7 +775,12 @@ const WITH_PROPERTY: RuleCondition = {
           attribute: 'email',
           test: { kind: 'text', operator: 'contains', value: '@x' },
         },
-        { kind: 'event', action: 'purchased', operator: 'atMost', times: 0 },
+        {
+          kind: 'event',
+          selection: { kind: 'customer', action: 'purchased' },
+          operator: 'atMost',
+          times: 0,
+        },
       ],
     },
   ],
@@ -890,7 +895,14 @@ test.each([
 ] as const)('saving a Rule that counts %s explains weak opens', async (action, warnings) => {
   const condition: RuleCondition = {
     ...EMPTY_CONDITION,
-    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+    entries: [
+      {
+        kind: 'event',
+        selection: { kind: 'system', action, channels: ['email'] },
+        operator: 'atLeast',
+        times: 1,
+      },
+    ],
   }
   const stored = ruleRead({
     ...STORED,

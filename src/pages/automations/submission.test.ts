@@ -1,15 +1,15 @@
 import { expect, test } from 'vitest'
 
-import type { AutomationStep } from '../../generated/site/types.gen.ts'
+import type { AutomationStep, AutomationVersion } from '../../generated/site/types.gen.ts'
 import { EMPTY_CONDITION, stepId } from '../../test/payloads.ts'
 import { flowOf } from './definition.ts'
 import { automationSubmission } from './submission.ts'
 
-const DRAFT = {
+const DRAFT: AutomationVersion = {
   number: 2,
   trigger: {
     kind: 'event' as const,
-    action: 'email.clicked',
+    selection: { kind: 'system', action: 'email.clicked' },
     entryPolicy: 'once' as const,
     cooldownHours: 1,
     enrollmentKey: '',

@@ -12,7 +12,9 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
 // kindKey is the key that names the type of a tagged JSON object (a condition, a schedule).
@@ -67,8 +69,12 @@ func (w *Workspace) publishAutomation(kind string, in *externalapi.CreateAutomat
 
 // eventTrigger is the Trigger on the Event action, with no filter.
 func eventTrigger(action string) externalapi.AutomationTriggerInput {
+	selection, err := convert.Document[externalapi.AutomationStartSelectionInput](eventmatcher.Matcher{Action: action}.Selection())
+	if err != nil {
+		panic(err)
+	}
 	return externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(
-		externalapi.EventTriggerInput{Kind: externalapi.EventTriggerInputKindEvent, Action: action},
+		externalapi.EventTriggerInput{Kind: externalapi.EventTriggerInputKindEvent, Selection: selection},
 	)}
 }
 
@@ -207,7 +213,7 @@ func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.Entity
 	w.t.Helper()
 	return w.publishAutomation("keyed", &externalapi.CreateAutomationInput{
 		Trigger: externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
-			Kind: externalapi.EventTriggerInputKindEvent, Action: a.TriggerEvent, EnrollmentKey: externalapi.NewOptString(a.Key),
+			Kind: externalapi.EventTriggerInputKindEvent, Selection: eventTrigger(a.TriggerEvent).OneOf.EventTriggerInput.Selection, EnrollmentKey: externalapi.NewOptString(a.Key),
 		})},
 		ExitEvents: []externalapi.AutomationExitMatcherInput{{Action: a.ExitEvent}},
 		Steps: rootPath(

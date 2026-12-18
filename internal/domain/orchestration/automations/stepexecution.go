@@ -166,7 +166,7 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 	if err := m.wakeOnMessage(ctx, s, contactID, ev); err != nil {
 		return err
 	}
-	triggered, err := triggeredBy(ctx, s, ev)
+	triggered, err := triggeredBy(ctx, s, ev, contactID)
 	if err != nil {
 		return err
 	}

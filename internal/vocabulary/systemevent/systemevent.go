@@ -15,6 +15,11 @@ import (
 // InstanceActivityPrefix is reserved for the Events recorded by the Instance activity projection.
 const InstanceActivityPrefix = "instance_activity."
 
+// IsInstanceActivity reports whether the Instance owns this declared activity action.
+func IsInstanceActivity(action string) bool {
+	return slices.Contains(ActivityKinds, ActivityKind(action))
+}
+
 // BounceKindProperty is the property of an email.bounced Event that says which kind of bounce it
 // was, one of the three below. The Suppressions module interprets hard bounces and runs of recipient-side soft bounces.
 // A Sender rejection (ADR 0267) is a bounce in which the receiving side refused the sender or the

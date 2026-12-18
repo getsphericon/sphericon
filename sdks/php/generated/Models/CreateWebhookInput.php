@@ -57,14 +57,14 @@ class CreateWebhookInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-     * @return array<string>|null
+     * Gets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+     * @return array<WebhookEventSelectionInput>|null
     */
     public function getEventTypes(): ?array {
         $val = $this->getBackingStore()->get('eventTypes');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
+            TypeUtils::validateCollectionValues($val, WebhookEventSelectionInput::class);
+            /** @var array<WebhookEventSelectionInput>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'eventTypes'");
@@ -78,14 +78,7 @@ class CreateWebhookInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
-            'eventTypes' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setEventTypes($val);
-            },
+            'eventTypes' => fn(ParseNode $n) => $o->setEventTypes($n->getCollectionOfObjectValues([WebhookEventSelectionInput::class, 'createFromDiscriminatorValue'])),
             'url' => fn(ParseNode $n) => $o->setUrl($n->getStringValue()),
         ];
     }
@@ -108,7 +101,7 @@ class CreateWebhookInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeBooleanValue('enabled', $this->getEnabled());
-        $writer->writeCollectionOfPrimitiveValues('eventTypes', $this->getEventTypes());
+        $writer->writeCollectionOfObjectValues('eventTypes', $this->getEventTypes());
         $writer->writeStringValue('url', $this->getUrl());
     }
 
@@ -129,8 +122,8 @@ class CreateWebhookInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-     * @param array<string>|null $value Value to set for the eventTypes property.
+     * Sets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+     * @param array<WebhookEventSelectionInput>|null $value Value to set for the eventTypes property.
     */
     public function setEventTypes(?array $value): void {
         $this->getBackingStore()->set('eventTypes', $value);

@@ -36,14 +36,6 @@ public class EventLeafInput implements BackedModel, Parsable {
         return new EventLeafInput();
     }
     /**
-     * Gets the action property value. The Event action counted
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getAction() {
-        return this.backingStore.get("action");
-    }
-    /**
      * Gets the backingStore property value. Stores model information.
      * @return a {@link BackingStore}
      */
@@ -58,10 +50,10 @@ public class EventLeafInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("action", (n) -> { this.setAction(n.getStringValue()); });
         deserializerMap.put("filter", (n) -> { this.setFilter(n.getObjectValue(EventFilterInput::createFromDiscriminatorValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(EventLeafInputKind::forValue)); });
         deserializerMap.put("operator", (n) -> { this.setOperator(n.getEnumValue(EventCountOperator::forValue)); });
+        deserializerMap.put("selection", (n) -> { this.setSelection(n.getObjectValue(EventCountSelectionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("times", (n) -> { this.setTimes(n.getIntegerValue()); });
         deserializerMap.put("withinDays", (n) -> { this.setWithinDays(n.getIntegerValue()); });
         return deserializerMap;
@@ -91,6 +83,14 @@ public class EventLeafInput implements BackedModel, Parsable {
         return this.backingStore.get("operator");
     }
     /**
+     * Gets the selection property value. The Event action and applicable Channels counted
+     * @return a {@link EventCountSelectionInput}
+     */
+    @jakarta.annotation.Nullable
+    public EventCountSelectionInput getSelection() {
+        return this.backingStore.get("selection");
+    }
+    /**
      * Gets the times property value. The bound: atLeast takes 1 or more, atMost 0 or more
      * @return a {@link Integer}
      */
@@ -112,19 +112,12 @@ public class EventLeafInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("action", this.getAction());
         writer.writeObjectValue("filter", this.getFilter());
         writer.writeEnumValue("kind", this.getKind());
         writer.writeEnumValue("operator", this.getOperator());
+        writer.writeObjectValue("selection", this.getSelection());
         writer.writeIntegerValue("times", this.getTimes());
         writer.writeIntegerValue("withinDays", this.getWithinDays());
-    }
-    /**
-     * Sets the action property value. The Event action counted
-     * @param value Value to set for the action property.
-     */
-    public void setAction(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("action", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -154,6 +147,13 @@ public class EventLeafInput implements BackedModel, Parsable {
      */
     public void setOperator(@jakarta.annotation.Nullable final EventCountOperator value) {
         this.backingStore.set("operator", value);
+    }
+    /**
+     * Sets the selection property value. The Event action and applicable Channels counted
+     * @param value Value to set for the selection property.
+     */
+    public void setSelection(@jakarta.annotation.Nullable final EventCountSelectionInput value) {
+        this.backingStore.set("selection", value);
     }
     /**
      * Sets the times property value. The bound: atLeast takes 1 or more, atMost 0 or more

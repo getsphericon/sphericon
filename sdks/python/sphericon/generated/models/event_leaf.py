@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .event_count_operator import EventCountOperator
+    from .event_count_selection import EventCountSelection
     from .event_filter import EventFilter
     from .event_leaf_kind import EventLeaf_kind
 
@@ -20,14 +21,14 @@ class EventLeaf(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The Event action counted
-    action: Optional[str] = None
     # Count only the Events whose properties pass these tests, as an Event matcher's filter does;absent, every Event of the action counts. On a message's sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
     filter: Optional[EventFilter] = None
     # The kind property
     kind: Optional[EventLeaf_kind] = None
     # How the count is bounded
     operator: Optional[EventCountOperator] = None
+    # The Event action and applicable Channels counted
+    selection: Optional[EventCountSelection] = None
     # The bound: atLeast takes 1 or more, atMost 0 or more
     times: Optional[int] = None
     # Count only the Events of the last this many days; absent counts all time
@@ -50,18 +51,20 @@ class EventLeaf(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .event_count_operator import EventCountOperator
+        from .event_count_selection import EventCountSelection
         from .event_filter import EventFilter
         from .event_leaf_kind import EventLeaf_kind
 
         from .event_count_operator import EventCountOperator
+        from .event_count_selection import EventCountSelection
         from .event_filter import EventFilter
         from .event_leaf_kind import EventLeaf_kind
 
         fields: dict[str, Callable[[Any], None]] = {
-            "action": lambda n : setattr(self, 'action', n.get_str_value()),
             "filter": lambda n : setattr(self, 'filter', n.get_object_value(EventFilter)),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(EventLeaf_kind)),
             "operator": lambda n : setattr(self, 'operator', n.get_enum_value(EventCountOperator)),
+            "selection": lambda n : setattr(self, 'selection', n.get_object_value(EventCountSelection)),
             "times": lambda n : setattr(self, 'times', n.get_int_value()),
             "withinDays": lambda n : setattr(self, 'within_days', n.get_int_value()),
         }
@@ -75,10 +78,10 @@ class EventLeaf(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("action", self.action)
         writer.write_object_value("filter", self.filter)
         writer.write_enum_value("kind", self.kind)
         writer.write_enum_value("operator", self.operator)
+        writer.write_object_value("selection", self.selection)
         writer.write_int_value("times", self.times)
         writer.write_int_value("withinDays", self.within_days)
         writer.write_additional_data_value(self.additional_data)

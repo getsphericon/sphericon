@@ -40,15 +40,17 @@ func raceThePick(t *testing.T, meanwhile func(ctx context.Context, mod *automati
 	mod := testhelper.Module[*automations.Module](e.env)
 	steps := e.enrollments()
 	probe := e.env.SQLDB
+	// test writes: publish the trigger before holding reads of the Event log.
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, e.env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: fixtures.ContactAliceID,
+		Event:     automations.Event{Action: "hold_demo", OccurredAt: time.Now()},
+	})
 	release := holdEventLog(t, e)
 
 	handled, done := make(chan error, 1), make(chan struct{})
 	go func() {
 		// test writes: the Event handed to the Automations is the entry the Publish is raced against: the test asserts which Enrollments it makes once the Publish lands between the pick and the enroll
-		handled <- steps.OnEvent(ctx, e.scoped, automations.OnEventInput{
-			ContactID: fixtures.ContactAliceID,
-			Event:     automations.Event{Action: "hold_demo", SourceID: "evt-hold-demo-race", OccurredAt: time.Now()},
-		})
+		handled <- steps.OnEvent(ctx, e.scoped, occurrence)
 		close(done)
 	}()
 	require.Eventually(t, func() bool {

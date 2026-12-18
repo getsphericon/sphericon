@@ -37,13 +37,14 @@ import (
 // bus types of the events no Event row records are declared next to their events.
 const NameCollected = "event.collected"
 
-// reservedPrefixes are the namespaces of the actions only the system records: delivery
-// (`email.*`), consent (`marketing.*`), the Contact's lifecycle, Tags and Custom fields
-// (`contact.*`), its Enrollments (`automation.*`), its Telegram Bindings (`telegram.*`) and its SMS
-// (`sms.*`), and the Needs attention changes sent to Webhook endpoints (`needs_attention.*`). Some are evidence (ADR 0013), and
-// an Automation, a Rule or a Segment that names one must be sure the system recorded it, so a
-// customer's own Event never carries one.
-var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.", "needs_attention.", "onsite_form.", systemevent.InstanceActivityPrefix}
+// reservedPrefixes names the namespaces supplied by the system, including explicit Webhook
+// subscriptions and message outcomes. Intake reserves the entire namespace so a customer
+// action cannot impersonate a current or future System event.
+var reservedPrefixes = []string{
+	"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.",
+	"message.", "onsite_form.", "audit.", "needs_attention.", "suppression.",
+	systemevent.InstanceActivityPrefix,
+}
 
 // ReservedAction reports whether action belongs to the system and is refused from a
 // customer's Event.

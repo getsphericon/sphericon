@@ -474,7 +474,9 @@ type Inputs interface {
 	// goverter:ignore Session
 	ContactCsvExportFollow(source siteapi.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput
 
+	// goverter:map EventTypes | webhookEventTypesIn
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
+	// goverter:map EventTypes | webhookEventTypesPatch
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector
@@ -1196,7 +1198,20 @@ func automationTriggerIn(c Inputs, t siteapi.AutomationTriggerInput) (automation
 		if err != nil {
 			return nil, err
 		}
-		return automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: ev.Action, Filter: filter}}, nil
+		matcher := eventmatcher.Matcher{Filter: filter}
+		switch ev.Selection.OneOf.Type {
+		case siteapi.AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
+			selection := ev.Selection.OneOf.AutomationStartSystemSelectionInput
+			matcher.Kind, matcher.Action = "system", string(selection.Action)
+			matcher.Channels = lo.Map(selection.Channels, func(channel siteapi.ChannelStateChannel, _ int) string {
+				return string(channel)
+			})
+		case siteapi.InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
+			matcher.Kind, matcher.Action = "instanceActivity", string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
+		case siteapi.CustomerEventSelectionInputAutomationStartSelectionInputSum:
+			matcher.Kind, matcher.Action = "customer", ev.Selection.OneOf.CustomerEventSelectionInput.Action
+		}
+		return automations.EventTrigger{Matcher: matcher}, nil
 	case siteapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}

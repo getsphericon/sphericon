@@ -18,33 +18,37 @@ import (
 
 // Mutation represents an operation that mutates the AutomationVersion nodes in the graph.
 type Mutation struct {
-	op                  ent.Op
-	typ                 string
-	created_at          *time.Time
-	updated_at          *time.Time
-	version             *int
-	addversion          *int
-	publication_state   *PublicationState
-	steps               *automationstep.Path
-	trigger_action      *string
-	trigger_filter      **conditiontree.EventFilter
-	trigger_date        **datetrigger.Date
-	exits               *[]eventmatcher.Matcher
-	appendexits         []eventmatcher.Matcher
-	goal                **eventmatcher.Matcher
-	entry_policy        *EntryPolicy
-	cooldown_seconds    *int
-	addcooldown_seconds *int
-	enrollment_key      *string
-	clearedFields       map[string]struct{}
-	workspace           *int64
-	clearedworkspace    bool
-	automation          *int64
-	clearedautomation   bool
-	runs                map[int64]struct{}
-	removedruns         map[int64]struct{}
-	clearedruns         bool
-	predicates          []predicate.AutomationVersion
+	op                             ent.Op
+	typ                            string
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	version                        *int
+	addversion                     *int
+	publication_state              *PublicationState
+	steps                          *automationstep.Path
+	trigger_action                 *string
+	trigger_channels               *[]string
+	appendtrigger_channels         []string
+	trigger_channel_snapshot       *[]string
+	appendtrigger_channel_snapshot []string
+	trigger_filter                 **conditiontree.EventFilter
+	trigger_date                   **datetrigger.Date
+	exits                          *[]eventmatcher.Matcher
+	appendexits                    []eventmatcher.Matcher
+	goal                           **eventmatcher.Matcher
+	entry_policy                   *EntryPolicy
+	cooldown_seconds               *int
+	addcooldown_seconds            *int
+	enrollment_key                 *string
+	clearedFields                  map[string]struct{}
+	workspace                      *int64
+	clearedworkspace               bool
+	automation                     *int64
+	clearedautomation              bool
+	runs                           map[int64]struct{}
+	removedruns                    map[int64]struct{}
+	clearedruns                    bool
+	predicates                     []predicate.AutomationVersion
 }
 
 // NewMutation creates a new Mutation for the AutomationVersion entity.
@@ -231,6 +235,102 @@ func (m *Mutation) TriggerAction() (r string, exists bool) {
 // ResetTriggerAction resets all changes to the "trigger_action" field.
 func (m *Mutation) ResetTriggerAction() {
 	m.trigger_action = nil
+}
+
+// SetTriggerChannels sets the "trigger_channels" field.
+func (m *Mutation) SetTriggerChannels(s []string) {
+	m.trigger_channels = &s
+	m.appendtrigger_channels = nil
+}
+
+// TriggerChannels returns the value of the "trigger_channels" field in the mutation.
+func (m *Mutation) TriggerChannels() (r []string, exists bool) {
+	v := m.trigger_channels
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendTriggerChannels adds s to the "trigger_channels" field.
+func (m *Mutation) AppendTriggerChannels(s []string) {
+	m.appendtrigger_channels = append(m.appendtrigger_channels, s...)
+}
+
+// AppendedTriggerChannels returns the list of values that were appended to the "trigger_channels" field in this mutation.
+func (m *Mutation) AppendedTriggerChannels() ([]string, bool) {
+	if len(m.appendtrigger_channels) == 0 {
+		return nil, false
+	}
+	return m.appendtrigger_channels, true
+}
+
+// ClearTriggerChannels clears the value of the "trigger_channels" field.
+func (m *Mutation) ClearTriggerChannels() {
+	m.trigger_channels = nil
+	m.appendtrigger_channels = nil
+	m.clearedFields[FieldTriggerChannels] = struct{}{}
+}
+
+// TriggerChannelsCleared returns if the "trigger_channels" field was cleared in this mutation.
+func (m *Mutation) TriggerChannelsCleared() bool {
+	_, ok := m.clearedFields[FieldTriggerChannels]
+	return ok
+}
+
+// ResetTriggerChannels resets all changes to the "trigger_channels" field.
+func (m *Mutation) ResetTriggerChannels() {
+	m.trigger_channels = nil
+	m.appendtrigger_channels = nil
+	delete(m.clearedFields, FieldTriggerChannels)
+}
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (m *Mutation) SetTriggerChannelSnapshot(s []string) {
+	m.trigger_channel_snapshot = &s
+	m.appendtrigger_channel_snapshot = nil
+}
+
+// TriggerChannelSnapshot returns the value of the "trigger_channel_snapshot" field in the mutation.
+func (m *Mutation) TriggerChannelSnapshot() (r []string, exists bool) {
+	v := m.trigger_channel_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendTriggerChannelSnapshot adds s to the "trigger_channel_snapshot" field.
+func (m *Mutation) AppendTriggerChannelSnapshot(s []string) {
+	m.appendtrigger_channel_snapshot = append(m.appendtrigger_channel_snapshot, s...)
+}
+
+// AppendedTriggerChannelSnapshot returns the list of values that were appended to the "trigger_channel_snapshot" field in this mutation.
+func (m *Mutation) AppendedTriggerChannelSnapshot() ([]string, bool) {
+	if len(m.appendtrigger_channel_snapshot) == 0 {
+		return nil, false
+	}
+	return m.appendtrigger_channel_snapshot, true
+}
+
+// ClearTriggerChannelSnapshot clears the value of the "trigger_channel_snapshot" field.
+func (m *Mutation) ClearTriggerChannelSnapshot() {
+	m.trigger_channel_snapshot = nil
+	m.appendtrigger_channel_snapshot = nil
+	m.clearedFields[FieldTriggerChannelSnapshot] = struct{}{}
+}
+
+// TriggerChannelSnapshotCleared returns if the "trigger_channel_snapshot" field was cleared in this mutation.
+func (m *Mutation) TriggerChannelSnapshotCleared() bool {
+	_, ok := m.clearedFields[FieldTriggerChannelSnapshot]
+	return ok
+}
+
+// ResetTriggerChannelSnapshot resets all changes to the "trigger_channel_snapshot" field.
+func (m *Mutation) ResetTriggerChannelSnapshot() {
+	m.trigger_channel_snapshot = nil
+	m.appendtrigger_channel_snapshot = nil
+	delete(m.clearedFields, FieldTriggerChannelSnapshot)
 }
 
 // SetTriggerFilter sets the "trigger_filter" field.
@@ -595,7 +695,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -619,6 +719,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.trigger_action != nil {
 		fields = append(fields, FieldTriggerAction)
+	}
+	if m.trigger_channels != nil {
+		fields = append(fields, FieldTriggerChannels)
+	}
+	if m.trigger_channel_snapshot != nil {
+		fields = append(fields, FieldTriggerChannelSnapshot)
 	}
 	if m.trigger_filter != nil {
 		fields = append(fields, FieldTriggerFilter)
@@ -665,6 +771,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Steps()
 	case FieldTriggerAction:
 		return m.TriggerAction()
+	case FieldTriggerChannels:
+		return m.TriggerChannels()
+	case FieldTriggerChannelSnapshot:
+		return m.TriggerChannelSnapshot()
 	case FieldTriggerFilter:
 		return m.TriggerFilter()
 	case FieldTriggerDate:
@@ -750,6 +860,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTriggerAction(v)
+		return nil
+	case FieldTriggerChannels:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTriggerChannels(v)
+		return nil
+	case FieldTriggerChannelSnapshot:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTriggerChannelSnapshot(v)
 		return nil
 	case FieldTriggerFilter:
 		v, ok := value.(*conditiontree.EventFilter)
@@ -857,6 +981,12 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldTriggerChannels) {
+		fields = append(fields, FieldTriggerChannels)
+	}
+	if m.FieldCleared(FieldTriggerChannelSnapshot) {
+		fields = append(fields, FieldTriggerChannelSnapshot)
+	}
 	if m.FieldCleared(FieldTriggerFilter) {
 		fields = append(fields, FieldTriggerFilter)
 	}
@@ -883,6 +1013,12 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldTriggerChannels:
+		m.ClearTriggerChannels()
+		return nil
+	case FieldTriggerChannelSnapshot:
+		m.ClearTriggerChannelSnapshot()
+		return nil
 	case FieldTriggerFilter:
 		m.ClearTriggerFilter()
 		return nil
@@ -926,6 +1062,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldTriggerAction:
 		m.ResetTriggerAction()
+		return nil
+	case FieldTriggerChannels:
+		m.ResetTriggerChannels()
+		return nil
+	case FieldTriggerChannelSnapshot:
+		m.ResetTriggerChannelSnapshot()
 		return nil
 	case FieldTriggerFilter:
 		m.ResetTriggerFilter()

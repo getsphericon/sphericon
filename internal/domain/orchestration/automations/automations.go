@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -855,14 +857,81 @@ func eventProblem(action string) string {
 	return ""
 }
 
+// validateSelection checks the structural choice independently of its property filter.
+func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, problem string) {
+	if m.Action == "" {
+		return fieldname.Action, "the event is empty"
+	}
+	capability, system := systemevent.ForAction(m.Action)
+	switch m.Kind {
+	case "", "system":
+		if system {
+			if !capability.Allows(use, m.Channels) {
+				if len(m.Channels) > 0 || slices.ContainsFunc(capability.ApplicableChannels(), func(channel string) bool {
+					return capability.Allows(use, []string{channel})
+				}) {
+					return fieldname.Channels, "the selected Channels do not all allow this action"
+				}
+				return fieldname.Action, "this System action does not permit this Automation use"
+			}
+			return "", ""
+		}
+		if m.Kind == "system" {
+			return fieldname.Action, "the System action is unknown"
+		}
+	case "instanceActivity":
+		if !systemevent.IsInstanceActivity(m.Action) {
+			return fieldname.Action, "the Instance activity action is unknown"
+		}
+		if len(m.Channels) > 0 {
+			return fieldname.Channels, "an Instance activity action takes no Channels"
+		}
+		return "", ""
+	case "customer":
+	default:
+		return fieldname.Kind, "choose a System or customer action"
+	}
+	if m.Kind == "" && systemevent.IsInstanceActivity(m.Action) {
+		return "", ""
+	}
+	if events.ReservedAction(m.Action) {
+		return fieldname.Action, "the event name belongs to the system"
+	}
+	if len(m.Channels) > 0 {
+		return fieldname.Channels, "a customer action takes no Channels"
+	}
+	return "", ""
+}
+
+func validateStartMatcher(m eventmatcher.Matcher) error {
+	if field, problem := validateSelection(m, systemevent.UseStart); problem != "" {
+		return ErrInvalidTrigger.Reason("trigger.selection."+field, problem, "")
+	}
+	if m.Filter == nil {
+		return nil
+	}
+	at := validation.Nested(fieldname.Trigger, fieldname.Filter)
+	if size := m.Filter.Size(); size > rules.MaxConditionNodes {
+		return ErrInvalidTrigger.Reason(at, fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size), "")
+	}
+	_, err := condition.CompileSelectedEventFilter(m.Action, m.Channels, *m.Filter)
+	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return errors.Join(fields.Under(at), ErrInvalidTrigger)
+	}
+	if err != nil {
+		return ErrInvalidTrigger.Reason(at, "the filter: "+err.Error(), "")
+	}
+	return nil
+}
+
 // validateEvents checks each Event matcher of the definition (matcherProblem): its Trigger, its
 // exit events and its goal event. They may share an action (ADR 0133): an Enrollment's triggering
 // Event never ends it, and an Event matching the goal and an exit reaches the goal.
 func validateEvents(def definition) error {
 	switch t := def.trigger.(type) {
 	case EventTrigger:
-		if field, problem := matcherProblem(t.Matcher); problem != "" {
-			return ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, field), problem, "")
+		if err := validateStartMatcher(t.Matcher); err != nil {
+			return err
 		}
 	case DateTrigger:
 	}
@@ -941,14 +1010,14 @@ func sameTrigger(a, b Trigger) bool {
 
 // triggerColumns are the columns of a version that hold the Trigger: an Event Trigger's action and
 // filter, and a date Trigger's date with an empty action.
-func triggerColumns(t Trigger) (action string, filter *conditiontree.EventFilter, date *datetrigger.Date) {
+func triggerColumns(t Trigger) (action string, selectedChannels []string, filter *conditiontree.EventFilter, date *datetrigger.Date) {
 	switch t := t.(type) {
 	case EventTrigger:
-		return t.Matcher.Action, t.Matcher.Filter, nil
+		return t.Matcher.Action, t.Matcher.Channels, t.Matcher.Filter, nil
 	case DateTrigger:
-		return "", nil, &t.Date
+		return "", nil, nil, &t.Date
 	}
-	return "", nil, nil
+	return "", nil, nil, nil
 }
 
 // errDateTriggerEntry is the refusal of an Entry policy, a cooldown or an Enrollment key given with
@@ -982,6 +1051,9 @@ var errDateTriggerRefused = ErrInvalidTrigger.On(fieldname.Trigger)
 // normalizeMatcher turns an Event matcher into its stored form: its action trimmed.
 func normalizeMatcher(m eventmatcher.Matcher) eventmatcher.Matcher {
 	m.Action = strings.TrimSpace(m.Action)
+	m.Channels = slices.Clone(m.Channels)
+	slices.Sort(m.Channels)
+	m.Channels = slices.Compact(m.Channels)
 	return m
 }
 
@@ -1073,7 +1145,7 @@ type entrySettings struct {
 
 // sameMatcher compares the action, exit scope and filter by value (ADR 0169).
 func sameMatcher(a, b eventmatcher.Matcher) bool {
-	return a.Action == b.Action && a.CoversAutomationEmail == b.CoversAutomationEmail && jsonvalue.Same(a.Filter, b.Filter)
+	return a.Action == b.Action && slices.Equal(a.Channels, b.Channels) && a.CoversAutomationEmail == b.CoversAutomationEmail && jsonvalue.Same(a.Filter, b.Filter)
 }
 
 // CreateInput is the data for a new Automation. It is always created inactive: publishing is a
@@ -1503,7 +1575,13 @@ func TriggerOf(v *ent.AutomationVersion) Trigger {
 // eventMatcherOf is the Event matcher of the version's action and filter columns, which a date
 // Trigger leaves empty, so that no Event matches it.
 func eventMatcherOf(v *ent.AutomationVersion) eventmatcher.Matcher {
-	return eventmatcher.Matcher{Action: v.TriggerAction, Filter: v.TriggerFilter}
+	selectedChannels := v.TriggerChannels
+	if len(v.TriggerChannelSnapshot) > 0 {
+		selectedChannels = v.TriggerChannelSnapshot
+	}
+	matcher := eventmatcher.Matcher{Action: v.TriggerAction, Channels: selectedChannels, Filter: v.TriggerFilter}
+	matcher.Kind = matcher.Selection().Kind
+	return matcher
 }
 
 // checkTrigger refuses a Trigger whose catalogue references do not hold: an Event matcher's filter
@@ -1548,12 +1626,13 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	if draft != nil {
 		return draft.ID, rewriteDraft(ctx, l, draft.ID, def)
 	}
-	action, filter, date := triggerColumns(def.trigger)
+	action, selectedChannels, filter, date := triggerColumns(def.trigger)
 	create := l.AutomationVersion().Create().
 		SetAutomationID(id).
 		SetVersion(number).
 		SetPublicationState(automationversion.PublicationStateDraft).
 		SetTriggerAction(action).
+		SetTriggerChannels(selectedChannels).
 		SetEntryPolicy(def.entry.policy).
 		SetCooldownSeconds(def.entry.cooldown).
 		SetNillableEnrollmentKey(def.entry.key).
@@ -1578,9 +1657,10 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 // rewriteDraft replaces the definition of the draft in place, under the Workspace lock: nothing
 // ever stands on a draft.
 func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, def definition) error {
-	action, filter, date := triggerColumns(def.trigger)
+	action, selectedChannels, filter, date := triggerColumns(def.trigger)
 	upd := l.AutomationVersion().UpdateOneID(draftID).
 		SetTriggerAction(action).
+		SetTriggerChannels(selectedChannels).
 		SetEntryPolicy(def.entry.policy).
 		SetCooldownSeconds(def.entry.cooldown).
 		SetExits(def.exits).
@@ -1627,10 +1707,10 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	if err := validateEvents(definitionOf(version)); err != nil {
 		return err
 	}
-	if date, ok := TriggerOf(version).(DateTrigger); ok {
-		if err := v.m.checkDate(ctx, ts, date.Date); err != nil {
-			return err
-		}
+	if err := v.m.checkTrigger(ctx, ts, TriggerOf(version)); err != nil {
+		return err
+	}
+	if _, ok := TriggerOf(version).(DateTrigger); ok {
 		if err := v.m.refuseEnrollers(ctx, l, version.AutomationID); err != nil {
 			return err
 		}
@@ -1765,6 +1845,16 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 // Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
 func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, _ *ent.AutomationVersion, wasActive bool) error {
+	if len(version.TriggerChannels) == 0 && len(version.TriggerChannelSnapshot) == 0 {
+		if c, ok := systemevent.ForAction(version.TriggerAction); ok {
+			if snapshot := c.ApplicableChannels(); len(snapshot) > 0 {
+				if err := l.AutomationVersion().UpdateOneID(version.ID).SetTriggerChannelSnapshot(snapshot).Exec(ctx); err != nil {
+					return err
+				}
+			}
+		}
+	}
+
 	s := l.Scope()
 	now := v.m.now()
 	if _, date := TriggerOf(version).(DateTrigger); date {
@@ -1902,6 +1992,19 @@ func (m *Module) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmat
 		}
 		if !ok {
 			return refusal(fmt.Sprintf("the filter names the Custom field %q, which the Workspace does not have", key))
+		}
+	}
+	for _, form := range named.Forms {
+		id, err := strconv.ParseInt(form, 10, 64)
+		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != form {
+			return refusal("formId must be the id of an On-site form in this Workspace")
+		}
+		ok, err := s.OnsiteForm().Query().Where(onsiteform.ID(id)).Exist(ctx)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return refusal(fmt.Sprintf("the filter names the On-site form %q, which the Workspace does not have", form))
 		}
 	}
 	return nil

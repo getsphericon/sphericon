@@ -151,10 +151,10 @@ func TestExternalAutomationBranchConditionTakesAnOrderTest(t *testing.T) {
 
 // branchOnSender is a Branch whose one path's Condition counts the action's Events sent by the
 // Broadcast id (ADR 0153).
-func branchOnSender(action string, id int64) string {
+func branchOnSender(selection string, id int64) string {
 	return `{"id":"` + branchID + `","type":"branch","paths":[
 		{"condition":{"kind":"group","combinator":"and","entries":[
-			{"kind":"event","action":"` + action + `","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[
+			{"kind":"event","selection":` + selection + `,"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[
 				{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(id, 10) + `"}]}}]},"steps":[]}],
 		"otherwise":{"steps":[]}}`
 }
@@ -167,9 +167,9 @@ func TestExternalAutomationBranchConditionNamesWhatSentAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, known := saveBranch(t, c, branchOnSender("email.clicked", fixtures.BroadcastArchivedID))
-	_, unknown := saveBranch(t, c, branchOnSender("email.clicked", fixtures.BroadcastDunderNewsletterID))
-	_, notAMessage := saveBranch(t, c, branchOnSender("order.completed", fixtures.BroadcastArchivedID))
+	_, known := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"email.clicked","channels":["email"]}`, fixtures.BroadcastArchivedID))
+	_, unknown := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"email.clicked","channels":["email"]}`, fixtures.BroadcastDunderNewsletterID))
+	_, notAMessage := saveBranch(t, c, branchOnSender(`{"kind":"customer","action":"order.completed"}`, fixtures.BroadcastArchivedID))
 
 	require.NoError(t, known)
 	refused := testhelper.ExternalRefusal(t, unknown, http.StatusBadRequest)
@@ -223,7 +223,7 @@ func TestExternalAutomationRefusesABranchOfElevenPaths(t *testing.T) {
 
 // openedOnce is a Branch path's Condition that counts an open, unknown for a Contact whose address
 // is not tracked (ADR 0123).
-const openedOnce = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atLeast","times":1}]}`
+const openedOnce = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":1}]}`
 
 // publishBranch saves the Branch written as doc and publishes it.
 func publishBranch(t *testing.T, env *testhelper.TestEnv, doc string) error {

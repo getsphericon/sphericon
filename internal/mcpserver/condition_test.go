@@ -127,7 +127,7 @@ func unresolvedRefs(doc []byte, defs map[string]map[string]any) []string {
 func TestMCPWritesTheTriggerAsAnEventMatcher(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	const trigger = `{"kind":"event","action":"order.completed","filter":{"kind":"group","combinator":"and","entries":[
+	const trigger = `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":{"kind":"group","combinator":"and","entries":[
 		{"kind":"property","key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
 			{"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}
 		]}}}
@@ -137,11 +137,11 @@ func TestMCPWritesTheTriggerAsAnEventMatcher(t *testing.T) {
 	assert.Contains(t, defs, "ElementFilterNodeInput")
 	var matcher, misplaced, nested map[string]any
 	require.NoError(t, json.Unmarshal([]byte(trigger), &matcher))
-	require.NoError(t, json.Unmarshal([]byte(`{"kind":"event","action":"order.completed","filter":{"kind":"group","combinator":"and","entries":[
+	require.NoError(t, json.Unmarshal([]byte(`{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":{"kind":"group","combinator":"and","entries":[
 		{"kind":"tag","name":"vip","operator":"has"}
 	]}}`), &misplaced))
 
-	require.NoError(t, json.Unmarshal([]byte(`{"kind":"event","action":"order.completed","filter":{"kind":"group","combinator":"and","entries":[
+	require.NoError(t, json.Unmarshal([]byte(`{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":{"kind":"group","combinator":"and","entries":[
 		{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
 			{"kind":"group","combinator":"and","entries":[
 				{"kind":"property","key":"options","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[]}}}
@@ -185,7 +185,7 @@ func TestMCPWritesExitAndGoalEventsAsEventMatchers(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(`{"action":"order.closed","filter":{"kind":"group","combinator":"and","entries":[
 		{"kind":"tag","name":"vip","operator":"has"}
 	]}}`), &misplaced))
-	trigger := map[string]any{"kind": "event", "action": "order.placed"}
+	trigger := map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "order.placed"}}
 
 	created := call(t, s, "automations_create", map[string]any{"name": "Orders", "trigger": trigger, "exitEvents": exitList, "goalEvent": goalMatcher})
 	require.False(t, created.IsError, created.Text)
@@ -208,7 +208,7 @@ func TestMCPStoresAnEventCountWithAListFilter(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
 	const def = `{"kind":"group","combinator":"and","entries":[
-		{"kind":"event","action":"order.completed","operator":"atLeast","times":2,"withinDays":7,
+		{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":2,"withinDays":7,
 		 "filter":{"kind":"group","combinator":"and","entries":[
 			{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
 				{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},

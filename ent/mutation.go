@@ -4546,6 +4546,40 @@ func (m *AutomationVersionMutation) OldTriggerAction(ctx context.Context) (v str
 	return oldValue.TriggerAction, nil
 }
 
+// OldTriggerChannels returns the old "trigger_channels" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldTriggerChannels(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerChannels is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerChannels requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerChannels: %w", err)
+	}
+	return oldValue.TriggerChannels, nil
+}
+
+// OldTriggerChannelSnapshot returns the old "trigger_channel_snapshot" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldTriggerChannelSnapshot(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerChannelSnapshot is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerChannelSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerChannelSnapshot: %w", err)
+	}
+	return oldValue.TriggerChannelSnapshot, nil
+}
+
 // OldTriggerFilter returns the old "trigger_filter" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4686,6 +4720,10 @@ func (m *AutomationVersionMutation) OldField(ctx context.Context, name string) (
 		return m.OldSteps(ctx)
 	case automationversion.FieldTriggerAction:
 		return m.OldTriggerAction(ctx)
+	case automationversion.FieldTriggerChannels:
+		return m.OldTriggerChannels(ctx)
+	case automationversion.FieldTriggerChannelSnapshot:
+		return m.OldTriggerChannelSnapshot(ctx)
 	case automationversion.FieldTriggerFilter:
 		return m.OldTriggerFilter(ctx)
 	case automationversion.FieldTriggerDate:

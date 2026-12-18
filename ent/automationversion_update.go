@@ -98,6 +98,42 @@ func (_u *AutomationVersionUpdate) SetNillableTriggerAction(v *string) *Automati
 	return _u
 }
 
+// SetTriggerChannels sets the "trigger_channels" field.
+func (_u *AutomationVersionUpdate) SetTriggerChannels(v []string) *AutomationVersionUpdate {
+	_u.mutation.SetTriggerChannels(v)
+	return _u
+}
+
+// AppendTriggerChannels appends value to the "trigger_channels" field.
+func (_u *AutomationVersionUpdate) AppendTriggerChannels(v []string) *AutomationVersionUpdate {
+	_u.mutation.AppendTriggerChannels(v)
+	return _u
+}
+
+// ClearTriggerChannels clears the value of the "trigger_channels" field.
+func (_u *AutomationVersionUpdate) ClearTriggerChannels() *AutomationVersionUpdate {
+	_u.mutation.ClearTriggerChannels()
+	return _u
+}
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (_u *AutomationVersionUpdate) SetTriggerChannelSnapshot(v []string) *AutomationVersionUpdate {
+	_u.mutation.SetTriggerChannelSnapshot(v)
+	return _u
+}
+
+// AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
+func (_u *AutomationVersionUpdate) AppendTriggerChannelSnapshot(v []string) *AutomationVersionUpdate {
+	_u.mutation.AppendTriggerChannelSnapshot(v)
+	return _u
+}
+
+// ClearTriggerChannelSnapshot clears the value of the "trigger_channel_snapshot" field.
+func (_u *AutomationVersionUpdate) ClearTriggerChannelSnapshot() *AutomationVersionUpdate {
+	_u.mutation.ClearTriggerChannelSnapshot()
+	return _u
+}
+
 // SetTriggerFilter sets the "trigger_filter" field.
 func (_u *AutomationVersionUpdate) SetTriggerFilter(v *conditiontree.EventFilter) *AutomationVersionUpdate {
 	_u.mutation.SetTriggerFilter(v)
@@ -340,6 +376,28 @@ func (_u *AutomationVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.TriggerAction(); ok {
 		_spec.SetField(automationversion.FieldTriggerAction, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.TriggerChannels(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannels, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedTriggerChannels(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, automationversion.FieldTriggerChannels, value)
+		})
+	}
+	if _u.mutation.TriggerChannelsCleared() {
+		_spec.ClearField(automationversion.FieldTriggerChannels, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.TriggerChannelSnapshot(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannelSnapshot, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedTriggerChannelSnapshot(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, automationversion.FieldTriggerChannelSnapshot, value)
+		})
+	}
+	if _u.mutation.TriggerChannelSnapshotCleared() {
+		_spec.ClearField(automationversion.FieldTriggerChannelSnapshot, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.TriggerFilter(); ok {
 		_spec.SetField(automationversion.FieldTriggerFilter, field.TypeJSON, value)
 	}
@@ -536,6 +594,42 @@ func (_u *AutomationVersionUpdateOne) SetNillableTriggerAction(v *string) *Autom
 	if v != nil {
 		_u.SetTriggerAction(*v)
 	}
+	return _u
+}
+
+// SetTriggerChannels sets the "trigger_channels" field.
+func (_u *AutomationVersionUpdateOne) SetTriggerChannels(v []string) *AutomationVersionUpdateOne {
+	_u.mutation.SetTriggerChannels(v)
+	return _u
+}
+
+// AppendTriggerChannels appends value to the "trigger_channels" field.
+func (_u *AutomationVersionUpdateOne) AppendTriggerChannels(v []string) *AutomationVersionUpdateOne {
+	_u.mutation.AppendTriggerChannels(v)
+	return _u
+}
+
+// ClearTriggerChannels clears the value of the "trigger_channels" field.
+func (_u *AutomationVersionUpdateOne) ClearTriggerChannels() *AutomationVersionUpdateOne {
+	_u.mutation.ClearTriggerChannels()
+	return _u
+}
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (_u *AutomationVersionUpdateOne) SetTriggerChannelSnapshot(v []string) *AutomationVersionUpdateOne {
+	_u.mutation.SetTriggerChannelSnapshot(v)
+	return _u
+}
+
+// AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
+func (_u *AutomationVersionUpdateOne) AppendTriggerChannelSnapshot(v []string) *AutomationVersionUpdateOne {
+	_u.mutation.AppendTriggerChannelSnapshot(v)
+	return _u
+}
+
+// ClearTriggerChannelSnapshot clears the value of the "trigger_channel_snapshot" field.
+func (_u *AutomationVersionUpdateOne) ClearTriggerChannelSnapshot() *AutomationVersionUpdateOne {
+	_u.mutation.ClearTriggerChannelSnapshot()
 	return _u
 }
 
@@ -810,6 +904,28 @@ func (_u *AutomationVersionUpdateOne) sqlSave(ctx context.Context) (_node *Autom
 	}
 	if value, ok := _u.mutation.TriggerAction(); ok {
 		_spec.SetField(automationversion.FieldTriggerAction, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.TriggerChannels(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannels, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedTriggerChannels(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, automationversion.FieldTriggerChannels, value)
+		})
+	}
+	if _u.mutation.TriggerChannelsCleared() {
+		_spec.ClearField(automationversion.FieldTriggerChannels, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.TriggerChannelSnapshot(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannelSnapshot, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedTriggerChannelSnapshot(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, automationversion.FieldTriggerChannelSnapshot, value)
+		})
+	}
+	if _u.mutation.TriggerChannelSnapshotCleared() {
+		_spec.ClearField(automationversion.FieldTriggerChannelSnapshot, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.TriggerFilter(); ok {
 		_spec.SetField(automationversion.FieldTriggerFilter, field.TypeJSON, value)

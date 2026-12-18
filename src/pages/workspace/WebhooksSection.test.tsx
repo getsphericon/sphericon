@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteAuditList,
+  handleSiteEventsActions,
   handleSiteWorkspacesList,
   handleSiteWebhooksCreate,
   handleSiteWebhooksDelete,
@@ -15,7 +16,7 @@ import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import { eventActions, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -48,6 +49,7 @@ const list = (items: SiteWebhookEndpointResource[]) =>
 beforeEach(() => {
   worker.use(
     handleSiteAuditList(() => problem(402)),
+    handleSiteEventsActions({ body: eventActions([]) }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['webhooks:manage'] })] }),
   )
 })
@@ -59,7 +61,10 @@ test('distinguishes all events from the selected events of a disabled endpoint',
       endpoint({
         id: testId(2),
         url: 'https://example.com/b',
-        eventTypes: ['email.opened', 'email.clicked'],
+        eventTypes: [
+          { kind: 'system', action: 'email.opened' },
+          { kind: 'system', action: 'email.clicked' },
+        ],
         enabled: false,
       }),
     ]),
@@ -178,10 +183,33 @@ test('creates an endpoint from the form', async () => {
   await expect.poll(() => bodies).toEqual([{ url: '  https://example.com/new  ', eventTypes: [] }])
 })
 
+test('subscribes to complaints before any events have occurred', async () => {
+  const bodies: unknown[] = []
+  worker.use(list([]), handleSiteWebhooksCreate(recording(bodies, endpoint(), 201)))
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+
+  await screen.getByRole('button', { name: 'Add endpoint' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Endpoint URL/).fill('https://example.com/complaints')
+  await dialog.getByLabelText('Events', { exact: true }).fill('email.complained')
+  await screen.getByRole('option', { name: /email.complained/i }).click()
+  await dialog.getByLabelText(/^Endpoint URL/).click()
+  await dialog.getByRole('button', { name: 'Add endpoint' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        url: 'https://example.com/complaints',
+        eventTypes: [{ kind: 'system', action: 'email.complained' }],
+      },
+    ])
+})
+
 test('toggles an endpoint off', async () => {
   const bodies: unknown[] = []
   worker.use(
-    list([endpoint({ eventTypes: ['email.opened'] })]),
+    list([endpoint({ eventTypes: [{ kind: 'system', action: 'email.opened' }] })]),
     handleSiteWebhooksUpdate(recording(bodies, endpoint({ enabled: false }))),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
@@ -212,10 +240,10 @@ test('regenerates the secret after confirmation', async () => {
   await expect.poll(() => regenerated).toBe(true)
 })
 
-test('sends a test event and shows what the receiver answered', async () => {
+test('sends the subscribed complaint sample and shows what the receiver answered', async () => {
   const bodies: unknown[] = []
   worker.use(
-    list([endpoint()]),
+    list([endpoint({ eventTypes: [{ kind: 'system', action: 'email.complained' }] })]),
     handleSiteWebhooksTest(
       recording(bodies, { delivered: false, kind: 'http_status', status: 410 }),
     ),
@@ -226,7 +254,9 @@ test('sends a test event and shows what the receiver answered', async () => {
   await screen.getByRole('menuitem', { name: 'Send test event' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ eventType: 'contact.created' }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ eventType: { kind: 'system', action: 'email.complained' } }])
   await expect.element(screen.getByText('Not delivered: HTTP 410')).toBeInTheDocument()
   await expectAccessible()
 })

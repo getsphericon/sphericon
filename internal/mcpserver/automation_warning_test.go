@@ -51,7 +51,7 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	// test writes: exercise the MCP draft update and its returned structural warnings.
 	draft := call(t, agent, "automations_update", map[string]any{
 		"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
-		"trigger":    map[string]any{"kind": "event", "action": action},
+		"trigger":    map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": action}},
 		"exitEvents": []any{}, "goalEvent": nil,
 		"steps": map[string]any{"steps": []any{
 			map[string]any{"id": sendID.String(), "type": "email", "subject": "Still shopping?", "doc": []any{
@@ -149,7 +149,7 @@ func TestPurchaseEndingWarningsFollowDraftEdits(t *testing.T) {
 			exits := append([]any{}, tc.exits...)
 			edited := call(t, agent, "automations_update", map[string]any{
 				"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
-				"trigger": map[string]any{"kind": "event", "action": tc.trigger}, "exitEvents": exits, "goalEvent": tc.goal,
+				"trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": tc.trigger}}, "exitEvents": exits, "goalEvent": tc.goal,
 			})
 			require.False(t, edited.IsError, edited.Text)
 			draft := object(t, decode(t, edited.Text), "draft")
@@ -213,7 +213,7 @@ func TestSendBeforeWaitWarningsFollowPaths(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			edited := call(t, agent, "automations_update", map[string]any{
 				"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
-				"trigger":    map[string]any{"kind": "event", "action": tc.action},
+				"trigger":    map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": tc.action}},
 				"exitEvents": []any{map[string]any{"action": "Order Completed"}},
 				"steps":      map[string]any{"steps": tc.steps},
 			})
@@ -257,7 +257,7 @@ func TestRepeatOrderWarningFollowsEntrySettings(t *testing.T) {
 		{"action must be exact", "order completed", nil, []any{send}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			trigger := map[string]any{"kind": "event", "action": tc.action}
+			trigger := map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": tc.action}}
 			maps.Copy(trigger, tc.settings)
 			edited := call(t, agent, "automations_update", map[string]any{
 				"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),

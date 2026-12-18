@@ -38,18 +38,6 @@ class EventTriggerInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the action property value. The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").Any customer action; of the email events only opened, clicked and unsubscribed.
-     * @return string|null
-    */
-    public function getAction(): ?string {
-        $val = $this->getBackingStore()->get('action');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'action'");
-    }
-
-    /**
      * Gets the BackingStore property value. Stores model information.
      * @return BackingStore
     */
@@ -100,12 +88,12 @@ class EventTriggerInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'action' => fn(ParseNode $n) => $o->setAction($n->getStringValue()),
             'cooldownHours' => fn(ParseNode $n) => $o->setCooldownHours($n->getIntegerValue()),
             'enrollmentKey' => fn(ParseNode $n) => $o->setEnrollmentKey($n->getStringValue()),
             'entryPolicy' => fn(ParseNode $n) => $o->setEntryPolicy($n->getEnumValue(EntryPolicy::class)),
             'filter' => fn(ParseNode $n) => $o->setFilter($n->getObjectValue([EventFilterInput::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(EventTriggerInput_kind::class)),
+            'selection' => fn(ParseNode $n) => $o->setSelection($n->getObjectValue([AutomationStartSelectionInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -134,24 +122,28 @@ class EventTriggerInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the selection property value. The selected System or customer Event, as a request writes it.
+     * @return AutomationStartSelectionInput|null
+    */
+    public function getSelection(): ?AutomationStartSelectionInput {
+        $val = $this->getBackingStore()->get('selection');
+        if (is_null($val) || $val instanceof AutomationStartSelectionInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'selection'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('action', $this->getAction());
         $writer->writeIntegerValue('cooldownHours', $this->getCooldownHours());
         $writer->writeStringValue('enrollmentKey', $this->getEnrollmentKey());
         $writer->writeEnumValue('entryPolicy', $this->getEntryPolicy());
         $writer->writeObjectValue('filter', $this->getFilter());
         $writer->writeEnumValue('kind', $this->getKind());
-    }
-
-    /**
-     * Sets the action property value. The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").Any customer action; of the email events only opened, clicked and unsubscribed.
-     * @param string|null $value Value to set for the action property.
-    */
-    public function setAction(?string $value): void {
-        $this->getBackingStore()->set('action', $value);
+        $writer->writeObjectValue('selection', $this->getSelection());
     }
 
     /**
@@ -200,6 +192,14 @@ class EventTriggerInput implements BackedModel, Parsable
     */
     public function setKind(?EventTriggerInput_kind $value): void {
         $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the selection property value. The selected System or customer Event, as a request writes it.
+     * @param AutomationStartSelectionInput|null $value Value to set for the selection property.
+    */
+    public function setSelection(?AutomationStartSelectionInput $value): void {
+        $this->getBackingStore()->set('selection', $value);
     }
 
 }

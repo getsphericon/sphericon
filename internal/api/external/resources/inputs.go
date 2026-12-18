@@ -272,9 +272,11 @@ type Inputs interface {
 	// The Contact a Data export names by its id or its email.
 	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
+	// goverter:map EventTypes | webhookEventTypesIn
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// goverter:map EventTypes | webhookEventTypesPatch
 	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector
@@ -943,7 +945,20 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 		if err != nil {
 			return nil, err
 		}
-		return automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: ev.Action, Filter: filter}}, nil
+		matcher := eventmatcher.Matcher{Filter: filter}
+		switch ev.Selection.OneOf.Type {
+		case externalapi.AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
+			selection := ev.Selection.OneOf.AutomationStartSystemSelectionInput
+			matcher.Kind, matcher.Action = "system", string(selection.Action)
+			matcher.Channels = lo.Map(selection.Channels, func(channel externalapi.ChannelStateChannel, _ int) string {
+				return string(channel)
+			})
+		case externalapi.InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
+			matcher.Kind, matcher.Action = "instanceActivity", string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
+		case externalapi.CustomerEventSelectionInputAutomationStartSelectionInputSum:
+			matcher.Kind, matcher.Action = "customer", ev.Selection.OneOf.CustomerEventSelectionInput.Action
+		}
+		return automations.EventTrigger{Matcher: matcher}, nil
 	case externalapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}

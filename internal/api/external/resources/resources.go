@@ -1235,6 +1235,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map . Failure | webhookFailure
 	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
+	// goverter:map EventTypes EventTypes | webhookSelections
 	WebhookToResource(source *ent.WebhookEndpoint) externalapi.WebhookResource
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
@@ -1872,8 +1873,12 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.Autom
 	case automations.DateTrigger:
 		return externalapi.AutomationTrigger{OneOf: externalapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
+		selection, err := convert.Document[externalapi.AutomationStartSelection](t.Matcher.Selection())
+		if err != nil {
+			return externalapi.AutomationTrigger{}, err
+		}
 		ev := externalapi.EventTrigger{
-			Kind: externalapi.EventTriggerKindEvent, Action: t.Matcher.Action,
+			Kind: externalapi.EventTriggerKindEvent, Selection: selection,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}

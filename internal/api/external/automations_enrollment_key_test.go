@@ -19,7 +19,7 @@ func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeEnrollmentsRead)
 	trigger := externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
-		Kind: externalapi.EventTriggerInputKindEvent, Action: "order.completed", EnrollmentKey: externalapi.NewOptString("order_id"),
+		Kind: externalapi.EventTriggerInputKindEvent, Selection: testhelper.ExternalTrigger("order.completed").OneOf.EventTriggerInput.Selection, EnrollmentKey: externalapi.NewOptString("order_id"),
 	})}
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger}, externalapi.AutomationsCreateParams{})
@@ -33,6 +33,6 @@ func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 
 	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, readTrigger)
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, readTrigger)
 	assert.Equal(t, externalapi.NewOptString("B"), b.KeyValue)
 }

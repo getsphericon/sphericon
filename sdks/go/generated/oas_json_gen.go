@@ -11034,6 +11034,810 @@ func (s *AutomationSplitPathFigures) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes AutomationStartAction as json.
+func (s AutomationStartAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AutomationStartAction from json.
+func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AutomationStartAction(v) {
+	case AutomationStartActionAutomationCompleted:
+		*s = AutomationStartActionAutomationCompleted
+	case AutomationStartActionAutomationEnrolled:
+		*s = AutomationStartActionAutomationEnrolled
+	case AutomationStartActionAutomationExited:
+		*s = AutomationStartActionAutomationExited
+	case AutomationStartActionAutomationGoalReached:
+		*s = AutomationStartActionAutomationGoalReached
+	case AutomationStartActionContactCreated:
+		*s = AutomationStartActionContactCreated
+	case AutomationStartActionContactFieldChanged:
+		*s = AutomationStartActionContactFieldChanged
+	case AutomationStartActionContactTagged:
+		*s = AutomationStartActionContactTagged
+	case AutomationStartActionContactUntagged:
+		*s = AutomationStartActionContactUntagged
+	case AutomationStartActionEmailClicked:
+		*s = AutomationStartActionEmailClicked
+	case AutomationStartActionEmailEngagementTrackingDenied:
+		*s = AutomationStartActionEmailEngagementTrackingDenied
+	case AutomationStartActionEmailEngagementTrackingGranted:
+		*s = AutomationStartActionEmailEngagementTrackingGranted
+	case AutomationStartActionEmailOpened:
+		*s = AutomationStartActionEmailOpened
+	case AutomationStartActionEmailUnsubscribed:
+		*s = AutomationStartActionEmailUnsubscribed
+	case AutomationStartActionMarketingConfirmed:
+		*s = AutomationStartActionMarketingConfirmed
+	case AutomationStartActionOnsiteFormSubmitted:
+		*s = AutomationStartActionOnsiteFormSubmitted
+	case AutomationStartActionSMSClicked:
+		*s = AutomationStartActionSMSClicked
+	case AutomationStartActionSMSConfirmed:
+		*s = AutomationStartActionSMSConfirmed
+	case AutomationStartActionSMSDelivered:
+		*s = AutomationStartActionSMSDelivered
+	case AutomationStartActionSMSEngagementTrackingDenied:
+		*s = AutomationStartActionSMSEngagementTrackingDenied
+	case AutomationStartActionSMSEngagementTrackingGranted:
+		*s = AutomationStartActionSMSEngagementTrackingGranted
+	case AutomationStartActionSMSReceived:
+		*s = AutomationStartActionSMSReceived
+	case AutomationStartActionSMSUndelivered:
+		*s = AutomationStartActionSMSUndelivered
+	case AutomationStartActionSMSUnsubscribed:
+		*s = AutomationStartActionSMSUnsubscribed
+	case AutomationStartActionTelegramBound:
+		*s = AutomationStartActionTelegramBound
+	case AutomationStartActionTelegramClicked:
+		*s = AutomationStartActionTelegramClicked
+	case AutomationStartActionTelegramEngagementTrackingDenied:
+		*s = AutomationStartActionTelegramEngagementTrackingDenied
+	case AutomationStartActionTelegramEngagementTrackingGranted:
+		*s = AutomationStartActionTelegramEngagementTrackingGranted
+	case AutomationStartActionTelegramReceived:
+		*s = AutomationStartActionTelegramReceived
+	case AutomationStartActionTelegramUnbound:
+		*s = AutomationStartActionTelegramUnbound
+	case AutomationStartActionTelegramUnsubscribed:
+		*s = AutomationStartActionTelegramUnsubscribed
+	default:
+		*s = AutomationStartAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationStartAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AutomationStartSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationStartSelection) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfAutomationStartSelection = [0]string{}
+
+// Decode decodes AutomationStartSelection from json.
+func (s *AutomationStartSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSelection to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationStartSelection")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationStartSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AutomationStartSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationStartSelectionInput) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfAutomationStartSelectionInput = [0]string{}
+
+// Decode decodes AutomationStartSelectionInput from json.
+func (s *AutomationStartSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSelectionInput to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationStartSelectionInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationStartSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AutomationStartSelectionInputSum as json.
+func (s AutomationStartSelectionInputSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s AutomationStartSelectionInputSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("system")
+		{
+			s := s.AutomationStartSystemSelectionInput
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+			{
+				if s.Channels != nil {
+					e.FieldStart("channels")
+					e.ArrStart()
+					for _, elem := range s.Channels {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
+				}
+			}
+		}
+	case CustomerEventSelectionInputAutomationStartSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("customer")
+		{
+			s := s.CustomerEventSelectionInput
+			{
+				e.FieldStart("action")
+				e.Str(s.Action)
+			}
+		}
+	case InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("instanceActivity")
+		{
+			s := s.InstanceActivityEventSelectionInput
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes AutomationStartSelectionInputSum from json.
+func (s *AutomationStartSelectionInputSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSelectionInputSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "system":
+					s.Type = AutomationStartSystemSelectionInputAutomationStartSelectionInputSum
+					found = true
+				case "customer":
+					s.Type = CustomerEventSelectionInputAutomationStartSelectionInputSum
+					found = true
+				case "instanceActivity":
+					s.Type = InstanceActivityEventSelectionInputAutomationStartSelectionInputSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
+		if err := s.AutomationStartSystemSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	case CustomerEventSelectionInputAutomationStartSelectionInputSum:
+		if err := s.CustomerEventSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	case InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
+		if err := s.InstanceActivityEventSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationStartSelectionInputSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSelectionInputSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AutomationStartSelectionSum as json.
+func (s AutomationStartSelectionSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s AutomationStartSelectionSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case AutomationStartSystemSelectionAutomationStartSelectionSum:
+		e.FieldStart("kind")
+		e.Str("system")
+		{
+			s := s.AutomationStartSystemSelection
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+			{
+				if s.Channels != nil {
+					e.FieldStart("channels")
+					e.ArrStart()
+					for _, elem := range s.Channels {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
+				}
+			}
+		}
+	case CustomerEventSelectionAutomationStartSelectionSum:
+		e.FieldStart("kind")
+		e.Str("customer")
+		{
+			s := s.CustomerEventSelection
+			{
+				e.FieldStart("action")
+				e.Str(s.Action)
+			}
+		}
+	case InstanceActivityEventSelectionAutomationStartSelectionSum:
+		e.FieldStart("kind")
+		e.Str("instanceActivity")
+		{
+			s := s.InstanceActivityEventSelection
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes AutomationStartSelectionSum from json.
+func (s *AutomationStartSelectionSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSelectionSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "system":
+					s.Type = AutomationStartSystemSelectionAutomationStartSelectionSum
+					found = true
+				case "customer":
+					s.Type = CustomerEventSelectionAutomationStartSelectionSum
+					found = true
+				case "instanceActivity":
+					s.Type = InstanceActivityEventSelectionAutomationStartSelectionSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case AutomationStartSystemSelectionAutomationStartSelectionSum:
+		if err := s.AutomationStartSystemSelection.Decode(d); err != nil {
+			return err
+		}
+	case CustomerEventSelectionAutomationStartSelectionSum:
+		if err := s.CustomerEventSelection.Decode(d); err != nil {
+			return err
+		}
+	case InstanceActivityEventSelectionAutomationStartSelectionSum:
+		if err := s.InstanceActivityEventSelection.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationStartSelectionSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSelectionSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AutomationStartSystemSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationStartSystemSelection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		if s.Channels != nil {
+			e.FieldStart("channels")
+			e.ArrStart()
+			for _, elem := range s.Channels {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+}
+
+var jsonFieldsNameOfAutomationStartSystemSelection = [3]string{
+	0: "kind",
+	1: "action",
+	2: "channels",
+}
+
+// Decode decodes AutomationStartSystemSelection from json.
+func (s *AutomationStartSystemSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSystemSelection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channels":
+			if err := func() error {
+				s.Channels = make([]ChannelStateChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ChannelStateChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Channels = append(s.Channels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channels\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationStartSystemSelection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAutomationStartSystemSelection) {
+					name = jsonFieldsNameOfAutomationStartSystemSelection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationStartSystemSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSystemSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AutomationStartSystemSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationStartSystemSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		if s.Channels != nil {
+			e.FieldStart("channels")
+			e.ArrStart()
+			for _, elem := range s.Channels {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+}
+
+var jsonFieldsNameOfAutomationStartSystemSelectionInput = [3]string{
+	0: "kind",
+	1: "action",
+	2: "channels",
+}
+
+// Decode decodes AutomationStartSystemSelectionInput from json.
+func (s *AutomationStartSystemSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSystemSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channels":
+			if err := func() error {
+				s.Channels = make([]ChannelStateChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ChannelStateChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Channels = append(s.Channels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channels\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationStartSystemSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAutomationStartSystemSelectionInput) {
+					name = jsonFieldsNameOfAutomationStartSystemSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationStartSystemSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSystemSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AutomationStartSystemSelectionInputKind as json.
+func (s AutomationStartSystemSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AutomationStartSystemSelectionInputKind from json.
+func (s *AutomationStartSystemSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSystemSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AutomationStartSystemSelectionInputKind(v) {
+	case AutomationStartSystemSelectionInputKindSystem:
+		*s = AutomationStartSystemSelectionInputKindSystem
+	default:
+		*s = AutomationStartSystemSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationStartSystemSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSystemSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AutomationStartSystemSelectionKind as json.
+func (s AutomationStartSystemSelectionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AutomationStartSystemSelectionKind from json.
+func (s *AutomationStartSystemSelectionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStartSystemSelectionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AutomationStartSystemSelectionKind(v) {
+	case AutomationStartSystemSelectionKindSystem:
+		*s = AutomationStartSystemSelectionKindSystem
+	default:
+		*s = AutomationStartSystemSelectionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationStartSystemSelectionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStartSystemSelectionKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *AutomationStep) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -12972,8 +13776,8 @@ func (s AutomationTriggerInputSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventTriggerInput
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				if s.Filter.Set {
@@ -13110,8 +13914,8 @@ func (s AutomationTriggerSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventTrigger
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				if s.Filter.Set {
@@ -16361,8 +17165,8 @@ func (s BranchConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeafInput
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -16690,8 +17494,8 @@ func (s BranchConditionNodeSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeaf
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -31811,6 +32615,619 @@ func (s *ControlGroupShare) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode implements json.Marshaler.
+func (s *CountCustomerEventSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CountCustomerEventSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		e.Str(s.Action)
+	}
+}
+
+var jsonFieldsNameOfCountCustomerEventSelectionInput = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes CountCustomerEventSelectionInput from json.
+func (s *CountCustomerEventSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CountCustomerEventSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Action = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CountCustomerEventSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCountCustomerEventSelectionInput) {
+					name = jsonFieldsNameOfCountCustomerEventSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CountCustomerEventSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CountCustomerEventSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CountCustomerEventSelectionInputKind as json.
+func (s CountCustomerEventSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CountCustomerEventSelectionInputKind from json.
+func (s *CountCustomerEventSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CountCustomerEventSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CountCustomerEventSelectionInputKind(v) {
+	case CountCustomerEventSelectionInputKindCustomer:
+		*s = CountCustomerEventSelectionInputKindCustomer
+	default:
+		*s = CountCustomerEventSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CountCustomerEventSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CountCustomerEventSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CountSystemEventAction as json.
+func (s CountSystemEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CountSystemEventAction from json.
+func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CountSystemEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CountSystemEventAction(v) {
+	case CountSystemEventActionOnsiteFormSubmitted:
+		*s = CountSystemEventActionOnsiteFormSubmitted
+	case CountSystemEventActionContactCreated:
+		*s = CountSystemEventActionContactCreated
+	case CountSystemEventActionEmailSent:
+		*s = CountSystemEventActionEmailSent
+	case CountSystemEventActionEmailDelivered:
+		*s = CountSystemEventActionEmailDelivered
+	case CountSystemEventActionEmailDelayed:
+		*s = CountSystemEventActionEmailDelayed
+	case CountSystemEventActionEmailDropped:
+		*s = CountSystemEventActionEmailDropped
+	case CountSystemEventActionEmailOpened:
+		*s = CountSystemEventActionEmailOpened
+	case CountSystemEventActionEmailClicked:
+		*s = CountSystemEventActionEmailClicked
+	case CountSystemEventActionEmailUnsubscribed:
+		*s = CountSystemEventActionEmailUnsubscribed
+	case CountSystemEventActionEmailBounced:
+		*s = CountSystemEventActionEmailBounced
+	case CountSystemEventActionEmailComplained:
+		*s = CountSystemEventActionEmailComplained
+	case CountSystemEventActionMarketingConfirmed:
+		*s = CountSystemEventActionMarketingConfirmed
+	case CountSystemEventActionContactTagged:
+		*s = CountSystemEventActionContactTagged
+	case CountSystemEventActionContactUntagged:
+		*s = CountSystemEventActionContactUntagged
+	case CountSystemEventActionContactFieldChanged:
+		*s = CountSystemEventActionContactFieldChanged
+	case CountSystemEventActionAutomationEnrolled:
+		*s = CountSystemEventActionAutomationEnrolled
+	case CountSystemEventActionAutomationCompleted:
+		*s = CountSystemEventActionAutomationCompleted
+	case CountSystemEventActionAutomationGoalReached:
+		*s = CountSystemEventActionAutomationGoalReached
+	case CountSystemEventActionAutomationExited:
+		*s = CountSystemEventActionAutomationExited
+	case CountSystemEventActionTelegramBound:
+		*s = CountSystemEventActionTelegramBound
+	case CountSystemEventActionTelegramUnbound:
+		*s = CountSystemEventActionTelegramUnbound
+	case CountSystemEventActionTelegramReceived:
+		*s = CountSystemEventActionTelegramReceived
+	case CountSystemEventActionTelegramSent:
+		*s = CountSystemEventActionTelegramSent
+	case CountSystemEventActionTelegramClicked:
+		*s = CountSystemEventActionTelegramClicked
+	case CountSystemEventActionTelegramUnsubscribed:
+		*s = CountSystemEventActionTelegramUnsubscribed
+	case CountSystemEventActionTelegramResubscribed:
+		*s = CountSystemEventActionTelegramResubscribed
+	case CountSystemEventActionSMSReceived:
+		*s = CountSystemEventActionSMSReceived
+	case CountSystemEventActionSMSSent:
+		*s = CountSystemEventActionSMSSent
+	case CountSystemEventActionSMSDelivered:
+		*s = CountSystemEventActionSMSDelivered
+	case CountSystemEventActionSMSUndelivered:
+		*s = CountSystemEventActionSMSUndelivered
+	case CountSystemEventActionSMSConfirmed:
+		*s = CountSystemEventActionSMSConfirmed
+	case CountSystemEventActionSMSClicked:
+		*s = CountSystemEventActionSMSClicked
+	case CountSystemEventActionSMSUnsubscribed:
+		*s = CountSystemEventActionSMSUnsubscribed
+	case CountSystemEventActionEmailEngagementTrackingGranted:
+		*s = CountSystemEventActionEmailEngagementTrackingGranted
+	case CountSystemEventActionEmailEngagementTrackingDenied:
+		*s = CountSystemEventActionEmailEngagementTrackingDenied
+	case CountSystemEventActionSMSEngagementTrackingGranted:
+		*s = CountSystemEventActionSMSEngagementTrackingGranted
+	case CountSystemEventActionSMSEngagementTrackingDenied:
+		*s = CountSystemEventActionSMSEngagementTrackingDenied
+	case CountSystemEventActionTelegramEngagementTrackingGranted:
+		*s = CountSystemEventActionTelegramEngagementTrackingGranted
+	case CountSystemEventActionTelegramEngagementTrackingDenied:
+		*s = CountSystemEventActionTelegramEngagementTrackingDenied
+	case CountSystemEventActionEmailResubscribed:
+		*s = CountSystemEventActionEmailResubscribed
+	default:
+		*s = CountSystemEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CountSystemEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CountSystemEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CountSystemEventSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CountSystemEventSelection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channels")
+		e.ArrStart()
+		for _, elem := range s.Channels {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfCountSystemEventSelection = [3]string{
+	0: "kind",
+	1: "action",
+	2: "channels",
+}
+
+// Decode decodes CountSystemEventSelection from json.
+func (s *CountSystemEventSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CountSystemEventSelection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channels":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Channels = make([]ChannelStateChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ChannelStateChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Channels = append(s.Channels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channels\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CountSystemEventSelection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCountSystemEventSelection) {
+					name = jsonFieldsNameOfCountSystemEventSelection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CountSystemEventSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CountSystemEventSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CountSystemEventSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CountSystemEventSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channels")
+		e.ArrStart()
+		for _, elem := range s.Channels {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfCountSystemEventSelectionInput = [3]string{
+	0: "kind",
+	1: "action",
+	2: "channels",
+}
+
+// Decode decodes CountSystemEventSelectionInput from json.
+func (s *CountSystemEventSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CountSystemEventSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channels":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Channels = make([]ChannelStateChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ChannelStateChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Channels = append(s.Channels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channels\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CountSystemEventSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCountSystemEventSelectionInput) {
+					name = jsonFieldsNameOfCountSystemEventSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CountSystemEventSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CountSystemEventSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CountSystemEventSelectionInputKind as json.
+func (s CountSystemEventSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CountSystemEventSelectionInputKind from json.
+func (s *CountSystemEventSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CountSystemEventSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CountSystemEventSelectionInputKind(v) {
+	case CountSystemEventSelectionInputKindSystem:
+		*s = CountSystemEventSelectionInputKindSystem
+	default:
+		*s = CountSystemEventSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CountSystemEventSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CountSystemEventSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CountSystemEventSelectionKind as json.
+func (s CountSystemEventSelectionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CountSystemEventSelectionKind from json.
+func (s *CountSystemEventSelectionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CountSystemEventSelectionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CountSystemEventSelectionKind(v) {
+	case CountSystemEventSelectionKindSystem:
+		*s = CountSystemEventSelectionKindSystem
+	default:
+		*s = CountSystemEventSelectionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CountSystemEventSelectionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CountSystemEventSelectionKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes CountryCode as json.
 func (s CountryCode) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
@@ -36337,7 +37754,7 @@ func (s *CreateWebhookInput) encodeFields(e *jx.Encoder) {
 			e.FieldStart("eventTypes")
 			e.ArrStart()
 			for _, elem := range s.EventTypes {
-				e.Str(elem)
+				elem.Encode(e)
 			}
 			e.ArrEnd()
 		}
@@ -36379,12 +37796,10 @@ func (s *CreateWebhookInput) Decode(d *jx.Decoder) error {
 			}
 		case "eventTypes":
 			if err := func() error {
-				s.EventTypes = make([]string, 0)
+				s.EventTypes = make([]WebhookEventSelectionInput, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
+					var elem WebhookEventSelectionInput
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
 					s.EventTypes = append(s.EventTypes, elem)
@@ -38227,6 +39642,304 @@ func (s *CustomFieldUnreadCount) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *CustomerEventSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CustomerEventSelection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		e.Str(s.Action)
+	}
+}
+
+var jsonFieldsNameOfCustomerEventSelection = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes CustomerEventSelection from json.
+func (s *CustomerEventSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CustomerEventSelection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Action = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CustomerEventSelection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCustomerEventSelection) {
+					name = jsonFieldsNameOfCustomerEventSelection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CustomerEventSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CustomerEventSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CustomerEventSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CustomerEventSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		e.Str(s.Action)
+	}
+}
+
+var jsonFieldsNameOfCustomerEventSelectionInput = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes CustomerEventSelectionInput from json.
+func (s *CustomerEventSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CustomerEventSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Action = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CustomerEventSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCustomerEventSelectionInput) {
+					name = jsonFieldsNameOfCustomerEventSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CustomerEventSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CustomerEventSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CustomerEventSelectionInputKind as json.
+func (s CustomerEventSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CustomerEventSelectionInputKind from json.
+func (s *CustomerEventSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CustomerEventSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CustomerEventSelectionInputKind(v) {
+	case CustomerEventSelectionInputKindCustomer:
+		*s = CustomerEventSelectionInputKindCustomer
+	default:
+		*s = CustomerEventSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CustomerEventSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CustomerEventSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CustomerEventSelectionKind as json.
+func (s CustomerEventSelectionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CustomerEventSelectionKind from json.
+func (s *CustomerEventSelectionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CustomerEventSelectionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CustomerEventSelectionKind(v) {
+	case CustomerEventSelectionKindCustomer:
+		*s = CustomerEventSelectionKindCustomer
+	default:
+		*s = CustomerEventSelectionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CustomerEventSelectionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CustomerEventSelectionKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *CustomerImportField) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -38848,6 +40561,155 @@ func (s *CustomerImportSettings) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CustomerImportSettings) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CustomerWebhookSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CustomerWebhookSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		e.Str(s.Action)
+	}
+}
+
+var jsonFieldsNameOfCustomerWebhookSelectionInput = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes CustomerWebhookSelectionInput from json.
+func (s *CustomerWebhookSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CustomerWebhookSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Action = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CustomerWebhookSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCustomerWebhookSelectionInput) {
+					name = jsonFieldsNameOfCustomerWebhookSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CustomerWebhookSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CustomerWebhookSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CustomerWebhookSelectionInputKind as json.
+func (s CustomerWebhookSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CustomerWebhookSelectionInputKind from json.
+func (s *CustomerWebhookSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CustomerWebhookSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CustomerWebhookSelectionInputKind(v) {
+	case CustomerWebhookSelectionInputKindCustomer:
+		*s = CustomerWebhookSelectionInputKindCustomer
+	default:
+		*s = CustomerWebhookSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CustomerWebhookSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CustomerWebhookSelectionInputKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -48096,6 +49958,360 @@ func (s *EventCountOperator) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *EventCountSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *EventCountSelection) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfEventCountSelection = [0]string{}
+
+// Decode decodes EventCountSelection from json.
+func (s *EventCountSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EventCountSelection to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode EventCountSelection")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *EventCountSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EventCountSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *EventCountSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *EventCountSelectionInput) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfEventCountSelectionInput = [0]string{}
+
+// Decode decodes EventCountSelectionInput from json.
+func (s *EventCountSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EventCountSelectionInput to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode EventCountSelectionInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *EventCountSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EventCountSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EventCountSelectionInputSum as json.
+func (s EventCountSelectionInputSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s EventCountSelectionInputSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case CountSystemEventSelectionInputEventCountSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("system")
+		{
+			s := s.CountSystemEventSelectionInput
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+			{
+				e.FieldStart("channels")
+				e.ArrStart()
+				for _, elem := range s.Channels {
+					elem.Encode(e)
+				}
+				e.ArrEnd()
+			}
+		}
+	case CountCustomerEventSelectionInputEventCountSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("customer")
+		{
+			s := s.CountCustomerEventSelectionInput
+			{
+				e.FieldStart("action")
+				e.Str(s.Action)
+			}
+		}
+	case InstanceActivityEventSelectionInputEventCountSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("instanceActivity")
+		{
+			s := s.InstanceActivityEventSelectionInput
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes EventCountSelectionInputSum from json.
+func (s *EventCountSelectionInputSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EventCountSelectionInputSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "system":
+					s.Type = CountSystemEventSelectionInputEventCountSelectionInputSum
+					found = true
+				case "customer":
+					s.Type = CountCustomerEventSelectionInputEventCountSelectionInputSum
+					found = true
+				case "instanceActivity":
+					s.Type = InstanceActivityEventSelectionInputEventCountSelectionInputSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case CountSystemEventSelectionInputEventCountSelectionInputSum:
+		if err := s.CountSystemEventSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	case CountCustomerEventSelectionInputEventCountSelectionInputSum:
+		if err := s.CountCustomerEventSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	case InstanceActivityEventSelectionInputEventCountSelectionInputSum:
+		if err := s.InstanceActivityEventSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EventCountSelectionInputSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EventCountSelectionInputSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EventCountSelectionSum as json.
+func (s EventCountSelectionSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s EventCountSelectionSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case CountSystemEventSelectionEventCountSelectionSum:
+		e.FieldStart("kind")
+		e.Str("system")
+		{
+			s := s.CountSystemEventSelection
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+			{
+				e.FieldStart("channels")
+				e.ArrStart()
+				for _, elem := range s.Channels {
+					elem.Encode(e)
+				}
+				e.ArrEnd()
+			}
+		}
+	case CustomerEventSelectionEventCountSelectionSum:
+		e.FieldStart("kind")
+		e.Str("customer")
+		{
+			s := s.CustomerEventSelection
+			{
+				e.FieldStart("action")
+				e.Str(s.Action)
+			}
+		}
+	case InstanceActivityEventSelectionEventCountSelectionSum:
+		e.FieldStart("kind")
+		e.Str("instanceActivity")
+		{
+			s := s.InstanceActivityEventSelection
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes EventCountSelectionSum from json.
+func (s *EventCountSelectionSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EventCountSelectionSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "system":
+					s.Type = CountSystemEventSelectionEventCountSelectionSum
+					found = true
+				case "customer":
+					s.Type = CustomerEventSelectionEventCountSelectionSum
+					found = true
+				case "instanceActivity":
+					s.Type = InstanceActivityEventSelectionEventCountSelectionSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case CountSystemEventSelectionEventCountSelectionSum:
+		if err := s.CountSystemEventSelection.Decode(d); err != nil {
+			return err
+		}
+	case CustomerEventSelectionEventCountSelectionSum:
+		if err := s.CustomerEventSelection.Decode(d); err != nil {
+			return err
+		}
+	case InstanceActivityEventSelectionEventCountSelectionSum:
+		if err := s.InstanceActivityEventSelection.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EventCountSelectionSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EventCountSelectionSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *EventFilter) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -49071,8 +51287,8 @@ func (s *EventLeaf) encodeFields(e *jx.Encoder) {
 		s.Kind.Encode(e)
 	}
 	{
-		e.FieldStart("action")
-		e.Str(s.Action)
+		e.FieldStart("selection")
+		s.Selection.Encode(e)
 	}
 	{
 		e.FieldStart("operator")
@@ -49098,7 +51314,7 @@ func (s *EventLeaf) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfEventLeaf = [6]string{
 	0: "kind",
-	1: "action",
+	1: "selection",
 	2: "operator",
 	3: "times",
 	4: "withinDays",
@@ -49124,17 +51340,15 @@ func (s *EventLeaf) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"kind\"")
 			}
-		case "action":
+		case "selection":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Action = string(v)
-				if err != nil {
+				if err := s.Selection.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"action\"")
+				return errors.Wrap(err, "decode field \"selection\"")
 			}
 		case "operator":
 			requiredBitSet[0] |= 1 << 2
@@ -49248,8 +51462,8 @@ func (s *EventLeafInput) encodeFields(e *jx.Encoder) {
 		s.Kind.Encode(e)
 	}
 	{
-		e.FieldStart("action")
-		e.Str(s.Action)
+		e.FieldStart("selection")
+		s.Selection.Encode(e)
 	}
 	{
 		e.FieldStart("operator")
@@ -49275,7 +51489,7 @@ func (s *EventLeafInput) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfEventLeafInput = [6]string{
 	0: "kind",
-	1: "action",
+	1: "selection",
 	2: "operator",
 	3: "times",
 	4: "withinDays",
@@ -49301,17 +51515,15 @@ func (s *EventLeafInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"kind\"")
 			}
-		case "action":
+		case "selection":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Action = string(v)
-				if err != nil {
+				if err := s.Selection.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"action\"")
+				return errors.Wrap(err, "decode field \"selection\"")
 			}
 		case "operator":
 			requiredBitSet[0] |= 1 << 2
@@ -50281,8 +52493,8 @@ func (s *EventTrigger) encodeFields(e *jx.Encoder) {
 		s.Kind.Encode(e)
 	}
 	{
-		e.FieldStart("action")
-		e.Str(s.Action)
+		e.FieldStart("selection")
+		s.Selection.Encode(e)
 	}
 	{
 		if s.Filter.Set {
@@ -50306,7 +52518,7 @@ func (s *EventTrigger) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfEventTrigger = [6]string{
 	0: "kind",
-	1: "action",
+	1: "selection",
 	2: "filter",
 	3: "entryPolicy",
 	4: "cooldownHours",
@@ -50332,17 +52544,15 @@ func (s *EventTrigger) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"kind\"")
 			}
-		case "action":
+		case "selection":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Action = string(v)
-				if err != nil {
+				if err := s.Selection.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"action\"")
+				return errors.Wrap(err, "decode field \"selection\"")
 			}
 		case "filter":
 			if err := func() error {
@@ -50456,8 +52666,8 @@ func (s *EventTriggerInput) encodeFields(e *jx.Encoder) {
 		s.Kind.Encode(e)
 	}
 	{
-		e.FieldStart("action")
-		e.Str(s.Action)
+		e.FieldStart("selection")
+		s.Selection.Encode(e)
 	}
 	{
 		if s.Filter.Set {
@@ -50487,7 +52697,7 @@ func (s *EventTriggerInput) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfEventTriggerInput = [6]string{
 	0: "kind",
-	1: "action",
+	1: "selection",
 	2: "filter",
 	3: "entryPolicy",
 	4: "cooldownHours",
@@ -50514,17 +52724,15 @@ func (s *EventTriggerInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"kind\"")
 			}
-		case "action":
+		case "selection":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Action = string(v)
-				if err != nil {
+				if err := s.Selection.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"action\"")
+				return errors.Wrap(err, "decode field \"selection\"")
 			}
 		case "filter":
 			if err := func() error {
@@ -53906,6 +56114,646 @@ func (s InboxConfigKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *InboxConfigKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes InstanceActivityAction as json.
+func (s InstanceActivityAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes InstanceActivityAction from json.
+func (s *InstanceActivityAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch InstanceActivityAction(v) {
+	case InstanceActivityActionInstanceActivitySignupStarted:
+		*s = InstanceActivityActionInstanceActivitySignupStarted
+	case InstanceActivityActionInstanceActivityEmailConfirmed:
+		*s = InstanceActivityActionInstanceActivityEmailConfirmed
+	case InstanceActivityActionInstanceActivityWorkspaceCreated:
+		*s = InstanceActivityActionInstanceActivityWorkspaceCreated
+	case InstanceActivityActionInstanceActivitySendingDomainVerified:
+		*s = InstanceActivityActionInstanceActivitySendingDomainVerified
+	case InstanceActivityActionInstanceActivityAutomationCreated:
+		*s = InstanceActivityActionInstanceActivityAutomationCreated
+	case InstanceActivityActionInstanceActivityAutomationPublished:
+		*s = InstanceActivityActionInstanceActivityAutomationPublished
+	case InstanceActivityActionInstanceActivityBroadcastCreated:
+		*s = InstanceActivityActionInstanceActivityBroadcastCreated
+	case InstanceActivityActionInstanceActivityBroadcastSendingStarted:
+		*s = InstanceActivityActionInstanceActivityBroadcastSendingStarted
+	default:
+		*s = InstanceActivityAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s InstanceActivityAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *InstanceActivityEventSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *InstanceActivityEventSelection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfInstanceActivityEventSelection = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes InstanceActivityEventSelection from json.
+func (s *InstanceActivityEventSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityEventSelection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode InstanceActivityEventSelection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfInstanceActivityEventSelection) {
+					name = jsonFieldsNameOfInstanceActivityEventSelection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *InstanceActivityEventSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityEventSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *InstanceActivityEventSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *InstanceActivityEventSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfInstanceActivityEventSelectionInput = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes InstanceActivityEventSelectionInput from json.
+func (s *InstanceActivityEventSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityEventSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode InstanceActivityEventSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfInstanceActivityEventSelectionInput) {
+					name = jsonFieldsNameOfInstanceActivityEventSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *InstanceActivityEventSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityEventSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes InstanceActivityEventSelectionInputKind as json.
+func (s InstanceActivityEventSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes InstanceActivityEventSelectionInputKind from json.
+func (s *InstanceActivityEventSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityEventSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch InstanceActivityEventSelectionInputKind(v) {
+	case InstanceActivityEventSelectionInputKindInstanceActivity:
+		*s = InstanceActivityEventSelectionInputKindInstanceActivity
+	default:
+		*s = InstanceActivityEventSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s InstanceActivityEventSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityEventSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes InstanceActivityEventSelectionKind as json.
+func (s InstanceActivityEventSelectionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes InstanceActivityEventSelectionKind from json.
+func (s *InstanceActivityEventSelectionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityEventSelectionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch InstanceActivityEventSelectionKind(v) {
+	case InstanceActivityEventSelectionKindInstanceActivity:
+		*s = InstanceActivityEventSelectionKindInstanceActivity
+	default:
+		*s = InstanceActivityEventSelectionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s InstanceActivityEventSelectionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityEventSelectionKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *InstanceActivityWebhookSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *InstanceActivityWebhookSelection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfInstanceActivityWebhookSelection = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes InstanceActivityWebhookSelection from json.
+func (s *InstanceActivityWebhookSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityWebhookSelection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode InstanceActivityWebhookSelection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfInstanceActivityWebhookSelection) {
+					name = jsonFieldsNameOfInstanceActivityWebhookSelection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *InstanceActivityWebhookSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityWebhookSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *InstanceActivityWebhookSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *InstanceActivityWebhookSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfInstanceActivityWebhookSelectionInput = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes InstanceActivityWebhookSelectionInput from json.
+func (s *InstanceActivityWebhookSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityWebhookSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode InstanceActivityWebhookSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfInstanceActivityWebhookSelectionInput) {
+					name = jsonFieldsNameOfInstanceActivityWebhookSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *InstanceActivityWebhookSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityWebhookSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes InstanceActivityWebhookSelectionInputKind as json.
+func (s InstanceActivityWebhookSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes InstanceActivityWebhookSelectionInputKind from json.
+func (s *InstanceActivityWebhookSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityWebhookSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch InstanceActivityWebhookSelectionInputKind(v) {
+	case InstanceActivityWebhookSelectionInputKindInstanceActivity:
+		*s = InstanceActivityWebhookSelectionInputKindInstanceActivity
+	default:
+		*s = InstanceActivityWebhookSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s InstanceActivityWebhookSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityWebhookSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes InstanceActivityWebhookSelectionKind as json.
+func (s InstanceActivityWebhookSelectionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes InstanceActivityWebhookSelectionKind from json.
+func (s *InstanceActivityWebhookSelectionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InstanceActivityWebhookSelectionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch InstanceActivityWebhookSelectionKind(v) {
+	case InstanceActivityWebhookSelectionKindInstanceActivity:
+		*s = InstanceActivityWebhookSelectionKindInstanceActivity
+	default:
+		*s = InstanceActivityWebhookSelectionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s InstanceActivityWebhookSelectionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InstanceActivityWebhookSelectionKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -64676,6 +67524,300 @@ func (s *OpenRate) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OpenRate) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OperationalWebhookSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OperationalWebhookSelection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfOperationalWebhookSelection = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes OperationalWebhookSelection from json.
+func (s *OperationalWebhookSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OperationalWebhookSelection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OperationalWebhookSelection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOperationalWebhookSelection) {
+					name = jsonFieldsNameOfOperationalWebhookSelection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OperationalWebhookSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OperationalWebhookSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OperationalWebhookSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OperationalWebhookSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfOperationalWebhookSelectionInput = [2]string{
+	0: "kind",
+	1: "action",
+}
+
+// Decode decodes OperationalWebhookSelectionInput from json.
+func (s *OperationalWebhookSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OperationalWebhookSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OperationalWebhookSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOperationalWebhookSelectionInput) {
+					name = jsonFieldsNameOfOperationalWebhookSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OperationalWebhookSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OperationalWebhookSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OperationalWebhookSelectionInputKind as json.
+func (s OperationalWebhookSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OperationalWebhookSelectionInputKind from json.
+func (s *OperationalWebhookSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OperationalWebhookSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OperationalWebhookSelectionInputKind(v) {
+	case OperationalWebhookSelectionInputKindOperational:
+		*s = OperationalWebhookSelectionInputKindOperational
+	default:
+		*s = OperationalWebhookSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OperationalWebhookSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OperationalWebhookSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OperationalWebhookSelectionKind as json.
+func (s OperationalWebhookSelectionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OperationalWebhookSelectionKind from json.
+func (s *OperationalWebhookSelectionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OperationalWebhookSelectionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OperationalWebhookSelectionKind(v) {
+	case OperationalWebhookSelectionKindOperational:
+		*s = OperationalWebhookSelectionKindOperational
+	default:
+		*s = OperationalWebhookSelectionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OperationalWebhookSelectionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OperationalWebhookSelectionKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -81090,8 +84232,8 @@ func (s RuleConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeafInput
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -81398,8 +84540,8 @@ func (s RuleConditionNodeSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeaf
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -84184,8 +87326,8 @@ func (s SegmentConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeafInput
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -84467,8 +87609,8 @@ func (s SegmentConditionNodeSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeaf
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -97966,6 +101108,478 @@ func (s *SuppressionResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SystemEventAction as json.
+func (s SystemEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SystemEventAction from json.
+func (s *SystemEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SystemEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SystemEventAction(v) {
+	case SystemEventActionOnsiteFormSubmitted:
+		*s = SystemEventActionOnsiteFormSubmitted
+	case SystemEventActionContactCreated:
+		*s = SystemEventActionContactCreated
+	case SystemEventActionEmailSent:
+		*s = SystemEventActionEmailSent
+	case SystemEventActionEmailDelivered:
+		*s = SystemEventActionEmailDelivered
+	case SystemEventActionEmailDelayed:
+		*s = SystemEventActionEmailDelayed
+	case SystemEventActionEmailDropped:
+		*s = SystemEventActionEmailDropped
+	case SystemEventActionEmailOpened:
+		*s = SystemEventActionEmailOpened
+	case SystemEventActionEmailClicked:
+		*s = SystemEventActionEmailClicked
+	case SystemEventActionEmailUnsubscribed:
+		*s = SystemEventActionEmailUnsubscribed
+	case SystemEventActionEmailBounced:
+		*s = SystemEventActionEmailBounced
+	case SystemEventActionEmailComplained:
+		*s = SystemEventActionEmailComplained
+	case SystemEventActionMarketingConfirmed:
+		*s = SystemEventActionMarketingConfirmed
+	case SystemEventActionContactTagged:
+		*s = SystemEventActionContactTagged
+	case SystemEventActionContactUntagged:
+		*s = SystemEventActionContactUntagged
+	case SystemEventActionContactFieldChanged:
+		*s = SystemEventActionContactFieldChanged
+	case SystemEventActionAutomationEnrolled:
+		*s = SystemEventActionAutomationEnrolled
+	case SystemEventActionAutomationCompleted:
+		*s = SystemEventActionAutomationCompleted
+	case SystemEventActionAutomationGoalReached:
+		*s = SystemEventActionAutomationGoalReached
+	case SystemEventActionAutomationExited:
+		*s = SystemEventActionAutomationExited
+	case SystemEventActionTelegramBound:
+		*s = SystemEventActionTelegramBound
+	case SystemEventActionTelegramUnbound:
+		*s = SystemEventActionTelegramUnbound
+	case SystemEventActionTelegramReceived:
+		*s = SystemEventActionTelegramReceived
+	case SystemEventActionTelegramSent:
+		*s = SystemEventActionTelegramSent
+	case SystemEventActionTelegramClicked:
+		*s = SystemEventActionTelegramClicked
+	case SystemEventActionTelegramUnsubscribed:
+		*s = SystemEventActionTelegramUnsubscribed
+	case SystemEventActionTelegramResubscribed:
+		*s = SystemEventActionTelegramResubscribed
+	case SystemEventActionSMSReceived:
+		*s = SystemEventActionSMSReceived
+	case SystemEventActionSMSSent:
+		*s = SystemEventActionSMSSent
+	case SystemEventActionSMSDelivered:
+		*s = SystemEventActionSMSDelivered
+	case SystemEventActionSMSUndelivered:
+		*s = SystemEventActionSMSUndelivered
+	case SystemEventActionSMSConfirmed:
+		*s = SystemEventActionSMSConfirmed
+	case SystemEventActionSMSClicked:
+		*s = SystemEventActionSMSClicked
+	case SystemEventActionSMSUnsubscribed:
+		*s = SystemEventActionSMSUnsubscribed
+	case SystemEventActionEmailEngagementTrackingGranted:
+		*s = SystemEventActionEmailEngagementTrackingGranted
+	case SystemEventActionEmailEngagementTrackingDenied:
+		*s = SystemEventActionEmailEngagementTrackingDenied
+	case SystemEventActionSMSEngagementTrackingGranted:
+		*s = SystemEventActionSMSEngagementTrackingGranted
+	case SystemEventActionSMSEngagementTrackingDenied:
+		*s = SystemEventActionSMSEngagementTrackingDenied
+	case SystemEventActionTelegramEngagementTrackingGranted:
+		*s = SystemEventActionTelegramEngagementTrackingGranted
+	case SystemEventActionTelegramEngagementTrackingDenied:
+		*s = SystemEventActionTelegramEngagementTrackingDenied
+	case SystemEventActionEmailResubscribed:
+		*s = SystemEventActionEmailResubscribed
+	case SystemEventActionContactErased:
+		*s = SystemEventActionContactErased
+	case SystemEventActionContactConsentSuperseded:
+		*s = SystemEventActionContactConsentSuperseded
+	case SystemEventActionContactOptOutsCarried:
+		*s = SystemEventActionContactOptOutsCarried
+	default:
+		*s = SystemEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SystemEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SystemEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SystemEventSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SystemEventSelection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		if s.Channels != nil {
+			e.FieldStart("channels")
+			e.ArrStart()
+			for _, elem := range s.Channels {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+}
+
+var jsonFieldsNameOfSystemEventSelection = [3]string{
+	0: "kind",
+	1: "action",
+	2: "channels",
+}
+
+// Decode decodes SystemEventSelection from json.
+func (s *SystemEventSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SystemEventSelection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channels":
+			if err := func() error {
+				s.Channels = make([]ChannelStateChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ChannelStateChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Channels = append(s.Channels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channels\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SystemEventSelection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSystemEventSelection) {
+					name = jsonFieldsNameOfSystemEventSelection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SystemEventSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SystemEventSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SystemEventSelectionKind as json.
+func (s SystemEventSelectionKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SystemEventSelectionKind from json.
+func (s *SystemEventSelectionKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SystemEventSelectionKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SystemEventSelectionKind(v) {
+	case SystemEventSelectionKindSystem:
+		*s = SystemEventSelectionKindSystem
+	default:
+		*s = SystemEventSelectionKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SystemEventSelectionKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SystemEventSelectionKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SystemWebhookSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SystemWebhookSelectionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		if s.Channels != nil {
+			e.FieldStart("channels")
+			e.ArrStart()
+			for _, elem := range s.Channels {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+}
+
+var jsonFieldsNameOfSystemWebhookSelectionInput = [3]string{
+	0: "kind",
+	1: "action",
+	2: "channels",
+}
+
+// Decode decodes SystemWebhookSelectionInput from json.
+func (s *SystemWebhookSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SystemWebhookSelectionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "action":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channels":
+			if err := func() error {
+				s.Channels = make([]ChannelStateChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ChannelStateChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Channels = append(s.Channels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channels\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SystemWebhookSelectionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSystemWebhookSelectionInput) {
+					name = jsonFieldsNameOfSystemWebhookSelectionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SystemWebhookSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SystemWebhookSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SystemWebhookSelectionInputKind as json.
+func (s SystemWebhookSelectionInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SystemWebhookSelectionInputKind from json.
+func (s *SystemWebhookSelectionInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SystemWebhookSelectionInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SystemWebhookSelectionInputKind(v) {
+	case SystemWebhookSelectionInputKindSystem:
+		*s = SystemWebhookSelectionInputKindSystem
+	default:
+		*s = SystemWebhookSelectionInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SystemWebhookSelectionInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SystemWebhookSelectionInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *TagLeaf) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -101698,7 +105312,7 @@ func (s *TestWebhookInput) Encode(e *jx.Encoder) {
 func (s *TestWebhookInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("eventType")
-		e.Str(s.EventType)
+		s.EventType.Encode(e)
 	}
 }
 
@@ -101718,9 +105332,7 @@ func (s *TestWebhookInput) Decode(d *jx.Decoder) error {
 		case "eventType":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.EventType = string(v)
-				if err != nil {
+				if err := s.EventType.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -106564,7 +110176,7 @@ func (s *UpdateWebhookInput) encodeFields(e *jx.Encoder) {
 			e.FieldStart("eventTypes")
 			e.ArrStart()
 			for _, elem := range s.EventTypes {
-				e.Str(elem)
+				elem.Encode(e)
 			}
 			e.ArrEnd()
 		}
@@ -106603,12 +110215,10 @@ func (s *UpdateWebhookInput) Decode(d *jx.Decoder) error {
 			}
 		case "eventTypes":
 			if err := func() error {
-				s.EventTypes = make([]string, 0)
+				s.EventTypes = make([]WebhookEventSelectionInput, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
+					var elem WebhookEventSelectionInput
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
 					s.EventTypes = append(s.EventTypes, elem)
@@ -108327,8 +111937,8 @@ func (s WaitForEventConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeafInput
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -108635,8 +112245,8 @@ func (s WaitForEventConditionNodeSum) encodeFields(e *jx.Encoder) {
 		{
 			s := s.EventLeaf
 			{
-				e.FieldStart("action")
-				e.Str(s.Action)
+				e.FieldStart("selection")
+				s.Selection.Encode(e)
 			}
 			{
 				e.FieldStart("operator")
@@ -111770,6 +115380,398 @@ func (s *WebhookErrorKind) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *WebhookEventSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WebhookEventSelection) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfWebhookEventSelection = [0]string{}
+
+// Decode decodes WebhookEventSelection from json.
+func (s *WebhookEventSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookEventSelection to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode WebhookEventSelection")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WebhookEventSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookEventSelection) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WebhookEventSelectionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WebhookEventSelectionInput) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfWebhookEventSelectionInput = [0]string{}
+
+// Decode decodes WebhookEventSelectionInput from json.
+func (s *WebhookEventSelectionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookEventSelectionInput to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode WebhookEventSelectionInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WebhookEventSelectionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookEventSelectionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WebhookEventSelectionInputSum as json.
+func (s WebhookEventSelectionInputSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s WebhookEventSelectionInputSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case SystemWebhookSelectionInputWebhookEventSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("system")
+		{
+			s := s.SystemWebhookSelectionInput
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+			{
+				if s.Channels != nil {
+					e.FieldStart("channels")
+					e.ArrStart()
+					for _, elem := range s.Channels {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
+				}
+			}
+		}
+	case CustomerWebhookSelectionInputWebhookEventSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("customer")
+		{
+			s := s.CustomerWebhookSelectionInput
+			{
+				e.FieldStart("action")
+				e.Str(s.Action)
+			}
+		}
+	case InstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("instanceActivity")
+		{
+			s := s.InstanceActivityWebhookSelectionInput
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	case OperationalWebhookSelectionInputWebhookEventSelectionInputSum:
+		e.FieldStart("kind")
+		e.Str("operational")
+		{
+			s := s.OperationalWebhookSelectionInput
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes WebhookEventSelectionInputSum from json.
+func (s *WebhookEventSelectionInputSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookEventSelectionInputSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "system":
+					s.Type = SystemWebhookSelectionInputWebhookEventSelectionInputSum
+					found = true
+				case "customer":
+					s.Type = CustomerWebhookSelectionInputWebhookEventSelectionInputSum
+					found = true
+				case "instanceActivity":
+					s.Type = InstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum
+					found = true
+				case "operational":
+					s.Type = OperationalWebhookSelectionInputWebhookEventSelectionInputSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case SystemWebhookSelectionInputWebhookEventSelectionInputSum:
+		if err := s.SystemWebhookSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	case CustomerWebhookSelectionInputWebhookEventSelectionInputSum:
+		if err := s.CustomerWebhookSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	case InstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum:
+		if err := s.InstanceActivityWebhookSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	case OperationalWebhookSelectionInputWebhookEventSelectionInputSum:
+		if err := s.OperationalWebhookSelectionInput.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WebhookEventSelectionInputSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookEventSelectionInputSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WebhookEventSelectionSum as json.
+func (s WebhookEventSelectionSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s WebhookEventSelectionSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case SystemEventSelectionWebhookEventSelectionSum:
+		e.FieldStart("kind")
+		e.Str("system")
+		{
+			s := s.SystemEventSelection
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+			{
+				if s.Channels != nil {
+					e.FieldStart("channels")
+					e.ArrStart()
+					for _, elem := range s.Channels {
+						elem.Encode(e)
+					}
+					e.ArrEnd()
+				}
+			}
+		}
+	case CustomerEventSelectionWebhookEventSelectionSum:
+		e.FieldStart("kind")
+		e.Str("customer")
+		{
+			s := s.CustomerEventSelection
+			{
+				e.FieldStart("action")
+				e.Str(s.Action)
+			}
+		}
+	case InstanceActivityWebhookSelectionWebhookEventSelectionSum:
+		e.FieldStart("kind")
+		e.Str("instanceActivity")
+		{
+			s := s.InstanceActivityWebhookSelection
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	case OperationalWebhookSelectionWebhookEventSelectionSum:
+		e.FieldStart("kind")
+		e.Str("operational")
+		{
+			s := s.OperationalWebhookSelection
+			{
+				e.FieldStart("action")
+				s.Action.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes WebhookEventSelectionSum from json.
+func (s *WebhookEventSelectionSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookEventSelectionSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "system":
+					s.Type = SystemEventSelectionWebhookEventSelectionSum
+					found = true
+				case "customer":
+					s.Type = CustomerEventSelectionWebhookEventSelectionSum
+					found = true
+				case "instanceActivity":
+					s.Type = InstanceActivityWebhookSelectionWebhookEventSelectionSum
+					found = true
+				case "operational":
+					s.Type = OperationalWebhookSelectionWebhookEventSelectionSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case SystemEventSelectionWebhookEventSelectionSum:
+		if err := s.SystemEventSelection.Decode(d); err != nil {
+			return err
+		}
+	case CustomerEventSelectionWebhookEventSelectionSum:
+		if err := s.CustomerEventSelection.Decode(d); err != nil {
+			return err
+		}
+	case InstanceActivityWebhookSelectionWebhookEventSelectionSum:
+		if err := s.InstanceActivityWebhookSelection.Decode(d); err != nil {
+			return err
+		}
+	case OperationalWebhookSelectionWebhookEventSelectionSum:
+		if err := s.OperationalWebhookSelection.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WebhookEventSelectionSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookEventSelectionSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *WebhookFailure) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -112048,6 +116050,48 @@ func (s *WebhookList) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes WebhookOperationalAction as json.
+func (s WebhookOperationalAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WebhookOperationalAction from json.
+func (s *WebhookOperationalAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookOperationalAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WebhookOperationalAction(v) {
+	case WebhookOperationalActionAuditEntry:
+		*s = WebhookOperationalActionAuditEntry
+	case WebhookOperationalActionNeedsAttentionOpened:
+		*s = WebhookOperationalActionNeedsAttentionOpened
+	case WebhookOperationalActionNeedsAttentionResolved:
+		*s = WebhookOperationalActionNeedsAttentionResolved
+	default:
+		*s = WebhookOperationalAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WebhookOperationalAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookOperationalAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *WebhookResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -112069,7 +116113,7 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("eventTypes")
 		e.ArrStart()
 		for _, elem := range s.EventTypes {
-			e.Str(elem)
+			elem.Encode(e)
 		}
 		e.ArrEnd()
 	}
@@ -112161,12 +116205,10 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 		case "eventTypes":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.EventTypes = make([]string, 0)
+				s.EventTypes = make([]WebhookEventSelection, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
+					var elem WebhookEventSelection
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
 					s.EventTypes = append(s.EventTypes, elem)

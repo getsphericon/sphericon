@@ -44,7 +44,9 @@ func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID 
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: at}}
 	// test writes: the order Event is the entry the entry-policy tests assert: each decides from the Contact's earlier Enrollments whether it enrolls, skips or waits out a cooldown
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), in))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, ws, in)
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), occurrence))
 }
 
 // Tess unsubscribes from Automation A by email while enrolled. Both her active Enrollment and

@@ -56,7 +56,7 @@ export function TriggerCell({
     <Group gap="xs" wrap="nowrap">
       <TriggerKindIcon kind={trigger.kind} />
       {trigger.kind === 'event' ? (
-        <EventActionCell action={trigger.action} />
+        <EventActionCell action={trigger.selection.action} />
       ) : (
         <Text span inherit>
           <DateFieldName field={trigger.field} workspaceId={workspaceId} />

@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import Parsable, ParseNode, SerializationW
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .webhook_event_selection_input import WebhookEventSelectionInput
+
 @dataclass
 class CreateWebhookInput(BackedModel, Parsable):
     """
@@ -15,8 +18,8 @@ class CreateWebhookInput(BackedModel, Parsable):
 
     # Whether the endpoint receives deliveries (default true)
     enabled: Optional[bool] = None
-    # Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-    event_types: Optional[list[str]] = None
+    # Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+    event_types: Optional[list[WebhookEventSelectionInput]] = None
     # Destination URL (absolute http or https)
     url: Optional[str] = None
     
@@ -36,9 +39,13 @@ class CreateWebhookInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .webhook_event_selection_input import WebhookEventSelectionInput
+
+        from .webhook_event_selection_input import WebhookEventSelectionInput
+
         fields: dict[str, Callable[[Any], None]] = {
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
-            "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_primitive_values(str)),
+            "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_object_values(WebhookEventSelectionInput)),
             "url": lambda n : setattr(self, 'url', n.get_str_value()),
         }
         return fields
@@ -52,7 +59,7 @@ class CreateWebhookInput(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_bool_value("enabled", self.enabled)
-        writer.write_collection_of_primitive_values("eventTypes", self.event_types)
+        writer.write_collection_of_object_values("eventTypes", self.event_types)
         writer.write_str_value("url", self.url)
     
 

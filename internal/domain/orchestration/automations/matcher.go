@@ -4,20 +4,62 @@ import (
 	"context"
 	"fmt"
 
+	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
+
+func compileSelectedFilter(m eventmatcher.Matcher, filter conditiontree.EventFilter) (condition.Path, error) {
+	if m.Kind != "" {
+		return condition.CompileSelectedEventFilter(m.Action, m.Channels, filter)
+	}
+	return condition.CompileEventFilter(m.Action, filter)
+}
+
+func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action, sourceID string, contactID int64) (bool, error) {
+	if m.Action != action {
+		return false, nil
+	}
+	if _, problem := validateSelection(m, systemevent.UseStart); problem != "" {
+		return false, nil
+	}
+	extra := []predicate.Event{event.ContactID(contactID), events.Live(), events.HumanOnly(), event.SendLocked(false)}
+	if systemevent.IsInstanceActivity(action) {
+		extra = append(extra, event.SourceIDHasPrefix(instanceActivitySourcePrefix(s.WorkspaceID())))
+	}
+	return matchesEvent(ctx, s, m, action, event.SourceID(sourceID), extra...)
+}
+
+func instanceActivitySourcePrefix(workspaceID int64) string {
+	return (events.Envelope{
+		Name: events.NameCollected, DedupKey: events.DedupKey(events.SourceInstance, workspaceID, ""),
+	}).SourceID()
+}
 
 // matching is the predicate that a stored Event matches m (ADR 0133): it is of m's action and its
 // properties pass m's filter, compiled to one SQL/JSON path that Postgres runs on them (ADR 0180).
 // A filter that does not compile is an error: the save refuses one (validateTrigger).
 func matching(m eventmatcher.Matcher, extra ...predicate.Event) (predicate.Event, error) {
 	preds := []predicate.Event{event.Action(m.Action)}
+	if capability, ok := systemevent.ForAction(m.Action); ok && len(capability.ApplicableChannels()) > 1 && len(m.Channels) > 0 {
+		preds = append(preds, func(s *sql.Selector) {
+			values := make([]any, len(m.Channels))
+			for i, channel := range m.Channels {
+				values[i] = channel
+			}
+			s.Where(sqljson.ValueIn(event.FieldProperties, values, sqljson.Path("channel")))
+		})
+	}
 	if m.Filter != nil {
-		path, err := condition.CompileEventFilter(m.Action, *m.Filter)
+		path, err := compileSelectedFilter(m, *m.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -36,7 +78,7 @@ func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, ac
 	if m.Action != action {
 		return false, nil
 	}
-	if m.Filter == nil && len(extra) == 0 {
+	if m.Filter == nil && len(m.Channels) == 0 && len(extra) == 0 {
 		return true, nil
 	}
 	p, err := matching(m, extra...)

@@ -32,6 +32,10 @@ const (
 	FieldSteps = "steps"
 	// FieldTriggerAction holds the string denoting the trigger_action field in the database.
 	FieldTriggerAction = "trigger_action"
+	// FieldTriggerChannels holds the string denoting the trigger_channels field in the database.
+	FieldTriggerChannels = "trigger_channels"
+	// FieldTriggerChannelSnapshot holds the string denoting the trigger_channel_snapshot field in the database.
+	FieldTriggerChannelSnapshot = "trigger_channel_snapshot"
 	// FieldTriggerFilter holds the string denoting the trigger_filter field in the database.
 	FieldTriggerFilter = "trigger_filter"
 	// FieldTriggerDate holds the string denoting the trigger_date field in the database.
@@ -88,6 +92,8 @@ var Columns = []string{
 	FieldPublicationState,
 	FieldSteps,
 	FieldTriggerAction,
+	FieldTriggerChannels,
+	FieldTriggerChannelSnapshot,
 	FieldTriggerFilter,
 	FieldTriggerDate,
 	FieldExits,

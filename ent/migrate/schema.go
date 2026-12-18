@@ -713,6 +713,8 @@ var (
 		{Name: "publication_state", Type: field.TypeEnum, Enums: []string{"draft", "live", "superseded"}},
 		{Name: "steps", Type: field.TypeJSON},
 		{Name: "trigger_action", Type: field.TypeString},
+		{Name: "trigger_channels", Type: field.TypeJSON, Nullable: true},
+		{Name: "trigger_channel_snapshot", Type: field.TypeJSON, Nullable: true},
 		{Name: "trigger_filter", Type: field.TypeJSON, Nullable: true},
 		{Name: "trigger_date", Type: field.TypeJSON, Nullable: true},
 		{Name: "exits", Type: field.TypeJSON, Default: "[]"},
@@ -731,13 +733,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_versions_automations_versions",
-				Columns:    []*schema.Column{AutomationVersionsColumns[14]},
+				Columns:    []*schema.Column{AutomationVersionsColumns[16]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_versions_workspaces_automation_versions",
-				Columns:    []*schema.Column{AutomationVersionsColumns[15]},
+				Columns:    []*schema.Column{AutomationVersionsColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -746,12 +748,12 @@ var (
 			{
 				Name:    "automation_versions_workspace_id_automation_id_version",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14], AutomationVersionsColumns[3]},
+				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16], AutomationVersionsColumns[3]},
 			},
 			{
 				Name:    "automation_versions_one_live",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14]},
+				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live'",
 				},
@@ -759,7 +761,7 @@ var (
 			{
 				Name:    "automation_versions_one_draft",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14]},
+				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'draft'",
 				},
@@ -767,7 +769,7 @@ var (
 			{
 				Name:    "automation_versions_live_trigger_action",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[6]},
+				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live'",
 				},
@@ -775,7 +777,7 @@ var (
 			{
 				Name:    "automation_versions_date_trigger",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14]},
+				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live' AND trigger_date IS NOT NULL",
 				},

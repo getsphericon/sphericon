@@ -47,7 +47,9 @@ func handEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, action st
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: at}}
 	// test writes: OnEvent is the operation under test: every caller asserts whether the Event ended the Enrollment
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, in)
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
 }
 
 // onlyRun is the Contact's one Enrollment in the Automation: the test fails unless exactly one is

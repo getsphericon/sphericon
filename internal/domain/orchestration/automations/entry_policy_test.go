@@ -65,12 +65,12 @@ func TestAgainEnrollsOnceMoreAfterTheEnrollmentEndedAndTheCooldownPassed(t *test
 
 	runs := byOrdinal(t, env, automationID, c.ID)
 	sources := runSources(runs)
-	require.Equal(t, []string{"evt-first", "evt-second"}, sources)
+	require.Equal(t, []string{testStoredSource("evt-first"), testStoredSource("evt-second")}, sources)
 	assert.Equal(t, 1, runs[0].Ordinal)
 	assert.Equal(t, automationrun.ProgressStateExited, runs[0].ProgressState)
 	assert.Equal(t, 2, runs[1].Ordinal)
 	assert.Equal(t, automationrun.ProgressStateActive, runs[1].ProgressState)
-	assert.Equal(t, new("evt-second"), runs[1].TriggerSourceID)
+	assert.Equal(t, new(testStoredSource("evt-second")), runs[1].TriggerSourceID)
 	assert.True(t, second.Equal(runs[1].BeganAt))
 	skipped := skippedOf(t, env, automationID, c.ID)
 	assert.Empty(t, skipped)
@@ -90,12 +90,12 @@ func TestAgainRecordsTheCooldownAndTheActiveEnrollment(t *testing.T) {
 
 	reasons := reasonsBySource(t, env, automationID, c.ID)
 	assert.Equal(t, map[string]automationskippedentry.Reason{
-		"evt-while-active":        automationskippedentry.ReasonActiveEnrollment,
-		"evt-within-the-cooldown": automationskippedentry.ReasonCooldown,
+		testStoredSource("evt-while-active"):        automationskippedentry.ReasonActiveEnrollment,
+		testStoredSource("evt-within-the-cooldown"): automationskippedentry.ReasonCooldown,
 	}, reasons)
 	runs := runsOf(t, env, automationID, c.ID)
 	sources := runSources(runs)
-	assert.Equal(t, []string{"evt-first"}, sources)
+	assert.Equal(t, []string{testStoredSource("evt-first")}, sources)
 }
 
 // A Contact has one active Enrollment in an Automation: an Event that occurred before the active
@@ -110,10 +110,10 @@ func TestAnEventOlderThanTheActiveEnrollmentRecordsActiveEnrollment(t *testing.T
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-backdated", moment(600))
 
 	reasons := reasonsBySource(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationskippedentry.Reason{"evt-backdated": automationskippedentry.ReasonActiveEnrollment}, reasons)
+	assert.Equal(t, map[string]automationskippedentry.Reason{testStoredSource("evt-backdated"): automationskippedentry.ReasonActiveEnrollment}, reasons)
 	runs := runsOf(t, env, automationID, c.ID)
 	sources := runSources(runs)
-	assert.Equal(t, []string{"evt-first"}, sources)
+	assert.Equal(t, []string{testStoredSource("evt-first")}, sources)
 }
 
 // enrollOnFiringResult runs a Rule Firing's Enroll Action for the Contact in the Automation, on an
@@ -186,7 +186,7 @@ func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 	assert.True(t, exited)
 	runs := byOrdinal(t, env, automationID, c.ID)
 	sources := runSources(runs)
-	require.Equal(t, []string{"evt-first", "evt-second", "evt-third"}, sources)
+	require.Equal(t, []string{testStoredSource("evt-first"), testStoredSource("evt-second"), testStoredSource("evt-third")}, sources)
 	statuses := lo.Map(runs, func(r *ent.AutomationRun, _ int) automationrun.ProgressState { return r.ProgressState })
 	assert.Equal(t, []automationrun.ProgressState{automationrun.ProgressStateExited, automationrun.ProgressStateExited, automationrun.ProgressStateExited}, statuses)
 	assert.True(t, firstEnd.Equal(lo.FromPtr(runs[0].EndedAt)), "the first keeps the moment its exit Event occurred")
@@ -279,7 +279,7 @@ func TestTheCooldownCountsFromTheBeginningOfThePreviousEnrollment(t *testing.T) 
 
 	runs := byOrdinal(t, env, automationID, c.ID)
 	sources := runSources(runs)
-	require.Equal(t, []string{"evt-first", "evt-second"}, sources)
+	require.Equal(t, []string{testStoredSource("evt-first"), testStoredSource("evt-second")}, sources)
 	skipped := skippedOf(t, env, automationID, c.ID)
 	assert.Empty(t, skipped)
 }

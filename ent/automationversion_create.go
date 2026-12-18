@@ -91,6 +91,18 @@ func (_c *AutomationVersionCreate) SetTriggerAction(v string) *AutomationVersion
 	return _c
 }
 
+// SetTriggerChannels sets the "trigger_channels" field.
+func (_c *AutomationVersionCreate) SetTriggerChannels(v []string) *AutomationVersionCreate {
+	_c.mutation.SetTriggerChannels(v)
+	return _c
+}
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (_c *AutomationVersionCreate) SetTriggerChannelSnapshot(v []string) *AutomationVersionCreate {
+	_c.mutation.SetTriggerChannelSnapshot(v)
+	return _c
+}
+
 // SetTriggerFilter sets the "trigger_filter" field.
 func (_c *AutomationVersionCreate) SetTriggerFilter(v *conditiontree.EventFilter) *AutomationVersionCreate {
 	_c.mutation.SetTriggerFilter(v)
@@ -332,6 +344,14 @@ func (_c *AutomationVersionCreate) createSpec() (*AutomationVersion, *sqlgraph.C
 	if value, ok := _c.mutation.TriggerAction(); ok {
 		_spec.SetField(automationversion.FieldTriggerAction, field.TypeString, value)
 		_node.TriggerAction = value
+	}
+	if value, ok := _c.mutation.TriggerChannels(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannels, field.TypeJSON, value)
+		_node.TriggerChannels = value
+	}
+	if value, ok := _c.mutation.TriggerChannelSnapshot(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannelSnapshot, field.TypeJSON, value)
+		_node.TriggerChannelSnapshot = value
 	}
 	if value, ok := _c.mutation.TriggerFilter(); ok {
 		_spec.SetField(automationversion.FieldTriggerFilter, field.TypeJSON, value)

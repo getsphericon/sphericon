@@ -38,11 +38,14 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -52,9 +55,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -262,6 +268,9 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 	for i, n := range g.entries {
 		p, err := n.compile(ctx, c)
 		if err != nil {
+			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+				return nil, fields.Under(fieldpath.Index(fieldname.Entries, i))
+			}
 			return nil, fmt.Errorf("entry %d: %w", i, err)
 		}
 		preds = append(preds, p)
@@ -472,8 +481,44 @@ func eventCountOf(op conditiontree.EventCountOperator) (eventCount, error) {
 // of the count is not tracked now (ADR 0123): its Engagement tracking consent, else the
 // Workspace's default; a Contact with no Destination there keeps the count.
 func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Contact, error) {
+	named := filterNames(l)
+	for _, name := range named.Tags {
+		exists, err := tags.New().Stored(ctx, c.s, name)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", errStorage, err)
+		}
+		if !exists {
+			return nil, eventFieldError(fieldname.Filter, fmt.Sprintf("the filter names an unknown Tag %q", name))
+		}
+	}
+	for _, key := range named.CustomFields {
+		if _, err := c.customFieldType(ctx, key); err != nil {
+			if errors.Is(err, errStorage) {
+				return nil, err
+			}
+			return nil, eventFieldError(fieldname.Filter, err.Error())
+		}
+	}
 	preds := []predicate.Event{event.Action(l.action)}
-	channel, engagement := events.EngagementChannel(l.action)
+	if l.instanceActivity {
+		// The Instance's natural ids are always in its own namespace.
+		prefix := events.Envelope{
+			Name:     events.NameCollected,
+			DedupKey: events.DedupKey(events.SourceInstance, c.s.WorkspaceID(), ""),
+		}
+		preds = append(preds, event.SourceIDHasPrefix(prefix.SourceID()))
+	}
+	capability, _ := systemevent.ForAction(l.action)
+	if len(capability.ChannelUses) > 1 {
+		preds = append(preds, func(s *sql.Selector) {
+			selected := make([]*sql.Predicate, 0, len(l.channels))
+			for _, channel := range l.channels {
+				selected = append(selected, sqljson.ValueEQ(event.FieldProperties, channel, sqljson.Path("channel")))
+			}
+			s.Where(sql.Or(selected...))
+		})
+	}
+	engagement := events.IsEngagement(l.action)
 	if engagement {
 		// A machine open or click is in the log and in no count (ADR 0053).
 		preds = append(preds, events.HumanOnly())
@@ -507,7 +552,11 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 	}
 	dflt := ws.EngagementTrackingDefault
 	return predicate.Contact(func(s *sql.Selector) {
-		unknown, holds := engagementtracking.UntrackedOf(s, channel, dflt), counted(s)
+		unknowns := make([]*sql.Predicate, 0, len(l.channels))
+		for _, channel := range l.channels {
+			unknowns = append(unknowns, engagementtracking.UntrackedOf(s, channels.Channel(channel), dflt))
+		}
+		unknown, holds := sql.Or(unknowns...), counted(s)
 		// raw sql: ent has no CASE. The NULL stays inside the leaf, around the count's EXISTS (which
 		// is never NULL), so the tree above carries it by Kleene's rules.
 		s.Where(sql.P(func(b *sql.Builder) {

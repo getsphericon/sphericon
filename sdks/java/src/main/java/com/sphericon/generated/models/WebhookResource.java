@@ -100,11 +100,11 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("enabled");
     }
     /**
-     * Gets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-     * @return a {@link java.util.List<String>}
+     * Gets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+     * @return a {@link java.util.List<WebhookEventSelection>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<String> getEventTypes() {
+    public java.util.List<WebhookEventSelection> getEventTypes() {
         return this.backingStore.get("eventTypes");
     }
     /**
@@ -127,7 +127,7 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("disabledAt", (n) -> { this.setDisabledAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("disabledReason", (n) -> { this.setDisabledReason(n.getEnumValue(WebhookDisabledReason::forValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
-        deserializerMap.put("eventTypes", (n) -> { this.setEventTypes(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("eventTypes", (n) -> { this.setEventTypes(n.getCollectionOfObjectValues(WebhookEventSelection::createFromDiscriminatorValue)); });
         deserializerMap.put("failure", (n) -> { this.setFailure(n.getObjectValue(WebhookFailure::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
@@ -178,7 +178,7 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeOffsetDateTimeValue("disabledAt", this.getDisabledAt());
         writer.writeEnumValue("disabledReason", this.getDisabledReason());
         writer.writeBooleanValue("enabled", this.getEnabled());
-        writer.writeCollectionOfPrimitiveValues("eventTypes", this.getEventTypes());
+        writer.writeCollectionOfObjectValues("eventTypes", this.getEventTypes());
         writer.writeObjectValue("failure", this.getFailure());
         writer.writeStringValue("id", this.getId());
         writer.writeIntegerValue("revision", this.getRevision());
@@ -237,10 +237,10 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("enabled", value);
     }
     /**
-     * Sets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+     * Sets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
      * @param value Value to set for the eventTypes property.
      */
-    public void setEventTypes(@jakarta.annotation.Nullable final java.util.List<String> value) {
+    public void setEventTypes(@jakarta.annotation.Nullable final java.util.List<WebhookEventSelection> value) {
         this.backingStore.set("eventTypes", value);
     }
     /**

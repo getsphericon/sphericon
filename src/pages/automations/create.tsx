@@ -12,6 +12,7 @@ import { zCreateAutomationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { automationStartSelection } from './eventSelection.ts'
 import { DEFAULT_TRIGGER_EVENT } from './triggerEvents.ts'
 
 // What the create asks for: its name, the one field of the create's body a person writes here.
@@ -62,7 +63,10 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
   async function create(value: CreateAutomationValues) {
     await mutation.mutateAsync({
       path: { workspaceId },
-      body: { ...value, trigger: { kind: 'event', action: DEFAULT_TRIGGER_EVENT } },
+      body: {
+        ...value,
+        trigger: { kind: 'event', selection: automationStartSelection(DEFAULT_TRIGGER_EVENT) },
+      },
     })
   }
 

@@ -24,7 +24,7 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	read := call(t, s, "automations_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "automations_update", map[string]any{
-		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "trigger": map[string]any{"kind": "event", "action": "signup_by_agent"},
+		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup_by_agent"}},
 	})
 	require.False(t, edited.IsError, edited.Text)
 

@@ -56,6 +56,7 @@ import {
 import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
+import { countableEventActions, systemEventFilterKinds } from '../../utils/systemEvents.ts'
 import {
   channelStateFieldId,
   customFieldId,
@@ -70,6 +71,7 @@ import {
   sentByFieldId,
   sentByOperator,
   subjectFields,
+  typedPropertyField,
   subjectless,
   testsNothing,
   toDraft,
@@ -89,6 +91,7 @@ import {
   orderBoundOperators,
   orderLastOperators,
   propertyOperators,
+  systemPropertyOperators,
   tagOperators,
   trackingOperators,
 } from './fieldOperators.ts'
@@ -275,6 +278,7 @@ interface ConditionBuilderProps {
   propertyKeys?: readonly string[]
   // Whether propertyKeys are the only keys: a line filter's are, and the key is chosen from them.
   onlyPropertyKeys?: boolean
+  systemPropertyKinds?: Readonly<Record<string, string>>
   // The fields the caller adds after the place's own, built by it and kept stable across renders:
   // an Event filter's what sent a message's System event, a Branch path's what the Enrollment met
   // before the Branch (branchFields.ts). No other place adds any.
@@ -423,6 +427,7 @@ export function ConditionBuilder({
   propertyValues,
   propertyKeys,
   onlyPropertyKeys,
+  systemPropertyKinds,
   extraFields,
   errors: given = NO_REFUSALS,
 }: ConditionBuilderProps) {
@@ -436,7 +441,13 @@ export function ConditionBuilder({
   // hands back none, whatever its combinator. Any other value (the form's start, a reset, a newer
   // Condition read) is loaded as it is.
   const [edited, setEdited] = useState<{ draft: ConditionDraft; query: RuleGroupType }>()
-  const loaded = useMemo(() => toQuery(value, 'root', place === 'elementFilter'), [value, place])
+  let propertyMode: 'plain' | 'element' | 'system' = 'plain'
+  if (place === 'elementFilter') {
+    propertyMode = 'element'
+  } else if (systemPropertyKinds !== undefined) {
+    propertyMode = 'system'
+  }
+  const loaded = useMemo(() => toQuery(value, 'root', propertyMode), [value, propertyMode])
   const echoed =
     edited !== undefined &&
     (isEqual(edited.draft, value) || (testsNothing(edited.draft) && testsNothing(value)))
@@ -473,13 +484,22 @@ export function ConditionBuilder({
       inputType: inputTypeOfField(f),
     }))
     const contact = [...contactFields(t), ...customFields]
-    const placed = [...placeFields[place](t, contact), ...(extraFields ?? [])]
+    const selectionFields = systemPropertyKinds
+      ? Object.entries(systemPropertyKinds).map(([key, kind]) => ({
+          name: typedPropertyField(key),
+          label: key,
+          operators: systemPropertyOperators(t, kind),
+        }))
+      : placeFields[place](t, contact)
+    const placed = [...selectionFields, ...(extraFields ?? [])]
     // A System event reads as its name ("Opened an email"); a customer's action as it was tracked.
     // The events come in the groups of every picker of Event actions (useEventActionGroups),
     // between the Contact's own fields and what the place adds; a place with no event to offer
     // keeps one plain list.
     // A filter place offers no Contact field, so no event, even with the actions in the cache.
-    const actions = testsContact(place) ? (actionsQuery.data?.actions ?? []) : []
+    const actions = testsContact(place)
+      ? countableEventActions(actionsQuery.data?.actions ?? [])
+      : []
     const events = eventGroups(actions).map(({ group, items }) => ({
       label: group,
       options: items.map<Field>(({ value: action, label: words }) => ({
@@ -500,7 +520,15 @@ export function ConditionBuilder({
         ? []
         : [{ label: t(($) => $.conditions.fieldGroups.other), options: added }]),
     ]
-  }, [actionsQuery.data, customFieldsQuery.data, eventGroups, t, place, extraFields])
+  }, [
+    actionsQuery.data,
+    customFieldsQuery.data,
+    eventGroups,
+    t,
+    place,
+    extraFields,
+    systemPropertyKinds,
+  ])
   // What the value editors read: the values and keys a property test is offered, and, where an
   // event test is edited, the Workspace and the editor of its filter.
   const context = useMemo<ValueEditorContext>(
@@ -619,6 +647,7 @@ export function EventFilterBuilder({
   workspaceId,
   label,
   action,
+  channels,
   value,
   onChange,
   errors = NO_REFUSALS,
@@ -628,7 +657,11 @@ export function EventFilterBuilder({
   // when the filter names a sender, which may be archived, so that its name shows.
   const [archived, setArchived] = useState(() => namesSender(value))
   const actions = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
-  const keys = useQuery(siteEventsPropertyKeysOptions({ path: { workspaceId }, query: { action } }))
+  const propertyKinds = systemEventFilterKinds(action, channels)
+  const keys = useQuery({
+    ...siteEventsPropertyKeysOptions({ path: { workspaceId }, query: { action } }),
+    enabled: propertyKinds === undefined,
+  })
   const message = actions.data?.messageActions.includes(action) ?? false
   const tags = useQuery({
     ...tagSuggestionsQuery(workspaceId),
@@ -709,6 +742,7 @@ export function EventFilterBuilder({
         value={value}
         propertyValues={offered}
         propertyKeys={keys.data?.keys ?? NO_KEYS}
+        {...(propertyKinds ? { systemPropertyKinds: propertyKinds } : {})}
         extraFields={senderFields}
         onChange={onChange}
         errors={errors}

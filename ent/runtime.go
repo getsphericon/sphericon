@@ -398,7 +398,7 @@ func init() {
 	// automationversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	automationversion.VersionValidator = automationversionDescVersion.Validators[0].(func(int) error)
 	// automationversionDescExits is the schema descriptor for exits field.
-	automationversionDescExits := automationversionFields[5].Descriptor()
+	automationversionDescExits := automationversionFields[7].Descriptor()
 	// automationversion.DefaultExits holds the default value on creation for the exits field.
 	automationversion.DefaultExits = automationversionDescExits.Default.([]eventmatcher.Matcher)
 	bindingMixin := schema.Binding{}.Mixin()

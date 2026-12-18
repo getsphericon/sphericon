@@ -18,7 +18,7 @@ func TestMCPWritesTheEntryPolicyAndCooldown(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	created := call(t, s, "automations_create", map[string]any{"name": "Post-purchase", "trigger": map[string]any{
-		"kind": "event", "action": "order.completed", "entryPolicy": "again", "cooldownHours": 2,
+		"kind": "event", "selection": map[string]any{"kind": "customer", "action": "order.completed"}, "entryPolicy": "again", "cooldownHours": 2,
 	}})
 
 	require.False(t, created.IsError, created.Text)
@@ -50,7 +50,7 @@ func TestMCPWritesTheEnrollmentKeyAndReadsTheKeyValue(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeEnrollmentsRead))
 
 	created := call(t, s, "automations_create", map[string]any{"name": "Post-purchase", "trigger": map[string]any{
-		"kind": "event", "action": "order.completed", "enrollmentKey": "order_id",
+		"kind": "event", "selection": map[string]any{"kind": "customer", "action": "order.completed"}, "enrollmentKey": "order_id",
 	}})
 	enrollment := call(t, s, "enrollments_get", map[string]any{
 		"automationId": testhelper.ID(fixtures.AutomationOrderSeriesID), "enrollmentId": testhelper.ID(fixtures.AutomationRunOrderSeriesAID),

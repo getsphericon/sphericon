@@ -22,6 +22,7 @@ import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/cont
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { eventsListQuery } from '../../utils/listQueries.ts'
+import { isSystemEvent, systemEventsForUse } from '../../utils/systemEvents.ts'
 
 const LIVE_REFETCH_MS = 5000
 
@@ -80,10 +81,11 @@ export function ActivityPage() {
   const search = activityRoute.useSearch()
   const { action, filters } = useFeedFilters()
   const navigate = activityRoute.useNavigate()
-  // The actions the Workspace has recorded, a System event by its name; the URL's own stays
-  // shown while the list loads or when it names an action not recorded.
+  // System events are available in an empty Workspace. Recorded actions add customer and
+  // Instance activity suggestions. Keep a URL's selection visible while suggestions load.
   const actionsQuery = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
-  const actionNames = actionsQuery.data?.actions ?? []
+  const suggestions = (actionsQuery.data?.actions ?? []).filter((name) => !isSystemEvent(name))
+  const actionNames = [...systemEventsForUse('history'), ...suggestions]
   const actionOptions = sortedEvents(action ? [action, ...actionNames] : actionNames)
 
   return (

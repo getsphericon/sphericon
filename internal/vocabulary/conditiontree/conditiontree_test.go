@@ -15,7 +15,7 @@ import (
 func TestSizeCountsTheTestsOfAnEventFilter(t *testing.T) {
 	var g conditiontree.Group
 	require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[
-		{"kind":"event","action":"order.completed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"or","entries":[
+		{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"or","entries":[
 			{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
 			{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"refunded"}}
 		]}}

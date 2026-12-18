@@ -13,7 +13,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The event name the sample carries, for example `contact.created`
+        # The Event to sample. Select one Channel when narrowing a System sample.
         def event_type
           @backing_store.get("eventType")
         end
@@ -41,7 +41,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "eventType" => ->(n) { @backing_store.set("eventType", n.get_string_value) }
+            "eventType" => ->(n) { @backing_store.set("eventType", n.get_object_value(->(pn) { Sphericon::Generated::Models::WebhookEventSelectionInput.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -51,7 +51,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("eventType", @backing_store.get("eventType"))
+          writer.write_object_value("eventType", @backing_store.get("eventType"))
         end
       end
     end

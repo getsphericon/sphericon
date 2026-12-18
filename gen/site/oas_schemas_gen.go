@@ -3088,6 +3088,90 @@ func NewAutomationTelegramFiguresAutomationChannelFiguresSum(v AutomationTelegra
 	return s
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/AutomationCompletedHistoryEvent
+type AutomationCompletedHistoryEvent struct {
+	Action     AutomationCompletedHistoryEventAction `json:"action"`
+	Channel    struct{}                              `json:"channel"`
+	Properties NilEnrollmentEventProperties          `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationCompletedHistoryEvent) GetAction() AutomationCompletedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationCompletedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *AutomationCompletedHistoryEvent) GetProperties() NilEnrollmentEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *AutomationCompletedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationCompletedHistoryEvent) SetAction(val AutomationCompletedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationCompletedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *AutomationCompletedHistoryEvent) SetProperties(val NilEnrollmentEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *AutomationCompletedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type AutomationCompletedHistoryEventAction string
+
+const (
+	AutomationCompletedHistoryEventActionAutomationCompleted AutomationCompletedHistoryEventAction = "automation.completed"
+)
+
+// AllValues returns all AutomationCompletedHistoryEventAction values.
+func (AutomationCompletedHistoryEventAction) AllValues() []AutomationCompletedHistoryEventAction {
+	return []AutomationCompletedHistoryEventAction{
+		AutomationCompletedHistoryEventActionAutomationCompleted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationCompletedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationCompletedHistoryEventActionAutomationCompleted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationCompletedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch AutomationCompletedHistoryEventAction(data) {
+	case AutomationCompletedHistoryEventActionAutomationCompleted:
+		*s = AutomationCompletedHistoryEventActionAutomationCompleted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
 // last published, and the hosts it reaches. It warns and never blocks.
 // Ref: #/components/schemas/AutomationDraftReview
@@ -3452,6 +3536,90 @@ func (s *AutomationEnrollSkippedCounts) SetDateTrigger(val int32) {
 	s.DateTrigger = val
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/AutomationEnrolledHistoryEvent
+type AutomationEnrolledHistoryEvent struct {
+	Action     AutomationEnrolledHistoryEventAction `json:"action"`
+	Channel    struct{}                             `json:"channel"`
+	Properties NilEnrollmentEventProperties         `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationEnrolledHistoryEvent) GetAction() AutomationEnrolledHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationEnrolledHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *AutomationEnrolledHistoryEvent) GetProperties() NilEnrollmentEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *AutomationEnrolledHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationEnrolledHistoryEvent) SetAction(val AutomationEnrolledHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationEnrolledHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *AutomationEnrolledHistoryEvent) SetProperties(val NilEnrollmentEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *AutomationEnrolledHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type AutomationEnrolledHistoryEventAction string
+
+const (
+	AutomationEnrolledHistoryEventActionAutomationEnrolled AutomationEnrolledHistoryEventAction = "automation.enrolled"
+)
+
+// AllValues returns all AutomationEnrolledHistoryEventAction values.
+func (AutomationEnrolledHistoryEventAction) AllValues() []AutomationEnrolledHistoryEventAction {
+	return []AutomationEnrolledHistoryEventAction{
+		AutomationEnrolledHistoryEventActionAutomationEnrolled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationEnrolledHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationEnrolledHistoryEventActionAutomationEnrolled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationEnrolledHistoryEventAction) UnmarshalText(data []byte) error {
+	switch AutomationEnrolledHistoryEventAction(data) {
+	case AutomationEnrolledHistoryEventActionAutomationEnrolled:
+		*s = AutomationEnrolledHistoryEventActionAutomationEnrolled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // How many Contacts go through an automation, for a row of the list (ADR 0209).
 // Ref: #/components/schemas/AutomationEnrollmentCounts
 type AutomationEnrollmentCounts struct {
@@ -3585,6 +3753,174 @@ func (s *AutomationExitMatcherInput) SetFilter(val OptEventFilterInput) {
 // SetCoversAutomationEmail sets the value of CoversAutomationEmail.
 func (s *AutomationExitMatcherInput) SetCoversAutomationEmail(val OptBool) {
 	s.CoversAutomationEmail = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/AutomationExitedHistoryEvent
+type AutomationExitedHistoryEvent struct {
+	Action     AutomationExitedHistoryEventAction `json:"action"`
+	Channel    struct{}                           `json:"channel"`
+	Properties NilEnrollmentEventProperties       `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationExitedHistoryEvent) GetAction() AutomationExitedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationExitedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *AutomationExitedHistoryEvent) GetProperties() NilEnrollmentEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *AutomationExitedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationExitedHistoryEvent) SetAction(val AutomationExitedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationExitedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *AutomationExitedHistoryEvent) SetProperties(val NilEnrollmentEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *AutomationExitedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type AutomationExitedHistoryEventAction string
+
+const (
+	AutomationExitedHistoryEventActionAutomationExited AutomationExitedHistoryEventAction = "automation.exited"
+)
+
+// AllValues returns all AutomationExitedHistoryEventAction values.
+func (AutomationExitedHistoryEventAction) AllValues() []AutomationExitedHistoryEventAction {
+	return []AutomationExitedHistoryEventAction{
+		AutomationExitedHistoryEventActionAutomationExited,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationExitedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationExitedHistoryEventActionAutomationExited:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationExitedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch AutomationExitedHistoryEventAction(data) {
+	case AutomationExitedHistoryEventActionAutomationExited:
+		*s = AutomationExitedHistoryEventActionAutomationExited
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/AutomationGoalReachedHistoryEvent
+type AutomationGoalReachedHistoryEvent struct {
+	Action     AutomationGoalReachedHistoryEventAction `json:"action"`
+	Channel    struct{}                                `json:"channel"`
+	Properties NilEnrollmentEventProperties            `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationGoalReachedHistoryEvent) GetAction() AutomationGoalReachedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationGoalReachedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *AutomationGoalReachedHistoryEvent) GetProperties() NilEnrollmentEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *AutomationGoalReachedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationGoalReachedHistoryEvent) SetAction(val AutomationGoalReachedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationGoalReachedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *AutomationGoalReachedHistoryEvent) SetProperties(val NilEnrollmentEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *AutomationGoalReachedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type AutomationGoalReachedHistoryEventAction string
+
+const (
+	AutomationGoalReachedHistoryEventActionAutomationGoalReached AutomationGoalReachedHistoryEventAction = "automation.goal_reached"
+)
+
+// AllValues returns all AutomationGoalReachedHistoryEventAction values.
+func (AutomationGoalReachedHistoryEventAction) AllValues() []AutomationGoalReachedHistoryEventAction {
+	return []AutomationGoalReachedHistoryEventAction{
+		AutomationGoalReachedHistoryEventActionAutomationGoalReached,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationGoalReachedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationGoalReachedHistoryEventActionAutomationGoalReached:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationGoalReachedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch AutomationGoalReachedHistoryEventAction(data) {
+	case AutomationGoalReachedHistoryEventActionAutomationGoalReached:
+		*s = AutomationGoalReachedHistoryEventActionAutomationGoalReached
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Closed error kind of an HTTP step's body.
@@ -4944,6 +5280,615 @@ func (s *AutomationSplitPathFigures) SetCounted(val int32) {
 // SetConversions sets the value of Conversions.
 func (s *AutomationSplitPathFigures) SetConversions(val OptInt32) {
 	s.Conversions = val
+}
+
+// System Event actions eligible to start an Automation on at least one Channel.
+// Ref: #/components/schemas/AutomationStartAction
+type AutomationStartAction string
+
+const (
+	AutomationStartActionAutomationCompleted               AutomationStartAction = "automation.completed"
+	AutomationStartActionAutomationEnrolled                AutomationStartAction = "automation.enrolled"
+	AutomationStartActionAutomationExited                  AutomationStartAction = "automation.exited"
+	AutomationStartActionAutomationGoalReached             AutomationStartAction = "automation.goal_reached"
+	AutomationStartActionContactCreated                    AutomationStartAction = "contact.created"
+	AutomationStartActionContactFieldChanged               AutomationStartAction = "contact.field_changed"
+	AutomationStartActionContactTagged                     AutomationStartAction = "contact.tagged"
+	AutomationStartActionContactUntagged                   AutomationStartAction = "contact.untagged"
+	AutomationStartActionEmailClicked                      AutomationStartAction = "email.clicked"
+	AutomationStartActionEmailEngagementTrackingDenied     AutomationStartAction = "email.engagement_tracking_denied"
+	AutomationStartActionEmailEngagementTrackingGranted    AutomationStartAction = "email.engagement_tracking_granted"
+	AutomationStartActionEmailOpened                       AutomationStartAction = "email.opened"
+	AutomationStartActionEmailUnsubscribed                 AutomationStartAction = "email.unsubscribed"
+	AutomationStartActionMarketingConfirmed                AutomationStartAction = "marketing.confirmed"
+	AutomationStartActionOnsiteFormSubmitted               AutomationStartAction = "onsite_form.submitted"
+	AutomationStartActionSMSClicked                        AutomationStartAction = "sms.clicked"
+	AutomationStartActionSMSConfirmed                      AutomationStartAction = "sms.confirmed"
+	AutomationStartActionSMSDelivered                      AutomationStartAction = "sms.delivered"
+	AutomationStartActionSMSEngagementTrackingDenied       AutomationStartAction = "sms.engagement_tracking_denied"
+	AutomationStartActionSMSEngagementTrackingGranted      AutomationStartAction = "sms.engagement_tracking_granted"
+	AutomationStartActionSMSReceived                       AutomationStartAction = "sms.received"
+	AutomationStartActionSMSUndelivered                    AutomationStartAction = "sms.undelivered"
+	AutomationStartActionSMSUnsubscribed                   AutomationStartAction = "sms.unsubscribed"
+	AutomationStartActionTelegramBound                     AutomationStartAction = "telegram.bound"
+	AutomationStartActionTelegramClicked                   AutomationStartAction = "telegram.clicked"
+	AutomationStartActionTelegramEngagementTrackingDenied  AutomationStartAction = "telegram.engagement_tracking_denied"
+	AutomationStartActionTelegramEngagementTrackingGranted AutomationStartAction = "telegram.engagement_tracking_granted"
+	AutomationStartActionTelegramReceived                  AutomationStartAction = "telegram.received"
+	AutomationStartActionTelegramUnbound                   AutomationStartAction = "telegram.unbound"
+	AutomationStartActionTelegramUnsubscribed              AutomationStartAction = "telegram.unsubscribed"
+)
+
+// AllValues returns all AutomationStartAction values.
+func (AutomationStartAction) AllValues() []AutomationStartAction {
+	return []AutomationStartAction{
+		AutomationStartActionAutomationCompleted,
+		AutomationStartActionAutomationEnrolled,
+		AutomationStartActionAutomationExited,
+		AutomationStartActionAutomationGoalReached,
+		AutomationStartActionContactCreated,
+		AutomationStartActionContactFieldChanged,
+		AutomationStartActionContactTagged,
+		AutomationStartActionContactUntagged,
+		AutomationStartActionEmailClicked,
+		AutomationStartActionEmailEngagementTrackingDenied,
+		AutomationStartActionEmailEngagementTrackingGranted,
+		AutomationStartActionEmailOpened,
+		AutomationStartActionEmailUnsubscribed,
+		AutomationStartActionMarketingConfirmed,
+		AutomationStartActionOnsiteFormSubmitted,
+		AutomationStartActionSMSClicked,
+		AutomationStartActionSMSConfirmed,
+		AutomationStartActionSMSDelivered,
+		AutomationStartActionSMSEngagementTrackingDenied,
+		AutomationStartActionSMSEngagementTrackingGranted,
+		AutomationStartActionSMSReceived,
+		AutomationStartActionSMSUndelivered,
+		AutomationStartActionSMSUnsubscribed,
+		AutomationStartActionTelegramBound,
+		AutomationStartActionTelegramClicked,
+		AutomationStartActionTelegramEngagementTrackingDenied,
+		AutomationStartActionTelegramEngagementTrackingGranted,
+		AutomationStartActionTelegramReceived,
+		AutomationStartActionTelegramUnbound,
+		AutomationStartActionTelegramUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationStartAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationStartActionAutomationCompleted:
+		return []byte(s), nil
+	case AutomationStartActionAutomationEnrolled:
+		return []byte(s), nil
+	case AutomationStartActionAutomationExited:
+		return []byte(s), nil
+	case AutomationStartActionAutomationGoalReached:
+		return []byte(s), nil
+	case AutomationStartActionContactCreated:
+		return []byte(s), nil
+	case AutomationStartActionContactFieldChanged:
+		return []byte(s), nil
+	case AutomationStartActionContactTagged:
+		return []byte(s), nil
+	case AutomationStartActionContactUntagged:
+		return []byte(s), nil
+	case AutomationStartActionEmailClicked:
+		return []byte(s), nil
+	case AutomationStartActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationStartActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationStartActionEmailOpened:
+		return []byte(s), nil
+	case AutomationStartActionEmailUnsubscribed:
+		return []byte(s), nil
+	case AutomationStartActionMarketingConfirmed:
+		return []byte(s), nil
+	case AutomationStartActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case AutomationStartActionSMSClicked:
+		return []byte(s), nil
+	case AutomationStartActionSMSConfirmed:
+		return []byte(s), nil
+	case AutomationStartActionSMSDelivered:
+		return []byte(s), nil
+	case AutomationStartActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationStartActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationStartActionSMSReceived:
+		return []byte(s), nil
+	case AutomationStartActionSMSUndelivered:
+		return []byte(s), nil
+	case AutomationStartActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationStartActionTelegramBound:
+		return []byte(s), nil
+	case AutomationStartActionTelegramClicked:
+		return []byte(s), nil
+	case AutomationStartActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationStartActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationStartActionTelegramReceived:
+		return []byte(s), nil
+	case AutomationStartActionTelegramUnbound:
+		return []byte(s), nil
+	case AutomationStartActionTelegramUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationStartAction) UnmarshalText(data []byte) error {
+	switch AutomationStartAction(data) {
+	case AutomationStartActionAutomationCompleted:
+		*s = AutomationStartActionAutomationCompleted
+		return nil
+	case AutomationStartActionAutomationEnrolled:
+		*s = AutomationStartActionAutomationEnrolled
+		return nil
+	case AutomationStartActionAutomationExited:
+		*s = AutomationStartActionAutomationExited
+		return nil
+	case AutomationStartActionAutomationGoalReached:
+		*s = AutomationStartActionAutomationGoalReached
+		return nil
+	case AutomationStartActionContactCreated:
+		*s = AutomationStartActionContactCreated
+		return nil
+	case AutomationStartActionContactFieldChanged:
+		*s = AutomationStartActionContactFieldChanged
+		return nil
+	case AutomationStartActionContactTagged:
+		*s = AutomationStartActionContactTagged
+		return nil
+	case AutomationStartActionContactUntagged:
+		*s = AutomationStartActionContactUntagged
+		return nil
+	case AutomationStartActionEmailClicked:
+		*s = AutomationStartActionEmailClicked
+		return nil
+	case AutomationStartActionEmailEngagementTrackingDenied:
+		*s = AutomationStartActionEmailEngagementTrackingDenied
+		return nil
+	case AutomationStartActionEmailEngagementTrackingGranted:
+		*s = AutomationStartActionEmailEngagementTrackingGranted
+		return nil
+	case AutomationStartActionEmailOpened:
+		*s = AutomationStartActionEmailOpened
+		return nil
+	case AutomationStartActionEmailUnsubscribed:
+		*s = AutomationStartActionEmailUnsubscribed
+		return nil
+	case AutomationStartActionMarketingConfirmed:
+		*s = AutomationStartActionMarketingConfirmed
+		return nil
+	case AutomationStartActionOnsiteFormSubmitted:
+		*s = AutomationStartActionOnsiteFormSubmitted
+		return nil
+	case AutomationStartActionSMSClicked:
+		*s = AutomationStartActionSMSClicked
+		return nil
+	case AutomationStartActionSMSConfirmed:
+		*s = AutomationStartActionSMSConfirmed
+		return nil
+	case AutomationStartActionSMSDelivered:
+		*s = AutomationStartActionSMSDelivered
+		return nil
+	case AutomationStartActionSMSEngagementTrackingDenied:
+		*s = AutomationStartActionSMSEngagementTrackingDenied
+		return nil
+	case AutomationStartActionSMSEngagementTrackingGranted:
+		*s = AutomationStartActionSMSEngagementTrackingGranted
+		return nil
+	case AutomationStartActionSMSReceived:
+		*s = AutomationStartActionSMSReceived
+		return nil
+	case AutomationStartActionSMSUndelivered:
+		*s = AutomationStartActionSMSUndelivered
+		return nil
+	case AutomationStartActionSMSUnsubscribed:
+		*s = AutomationStartActionSMSUnsubscribed
+		return nil
+	case AutomationStartActionTelegramBound:
+		*s = AutomationStartActionTelegramBound
+		return nil
+	case AutomationStartActionTelegramClicked:
+		*s = AutomationStartActionTelegramClicked
+		return nil
+	case AutomationStartActionTelegramEngagementTrackingDenied:
+		*s = AutomationStartActionTelegramEngagementTrackingDenied
+		return nil
+	case AutomationStartActionTelegramEngagementTrackingGranted:
+		*s = AutomationStartActionTelegramEngagementTrackingGranted
+		return nil
+	case AutomationStartActionTelegramReceived:
+		*s = AutomationStartActionTelegramReceived
+		return nil
+	case AutomationStartActionTelegramUnbound:
+		*s = AutomationStartActionTelegramUnbound
+		return nil
+	case AutomationStartActionTelegramUnsubscribed:
+		*s = AutomationStartActionTelegramUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The System or customer Event that starts an Automation.
+// Ref: #/components/schemas/AutomationStartSelection
+type AutomationStartSelection struct {
+	OneOf AutomationStartSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationStartSelection) GetOneOf() AutomationStartSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationStartSelection) SetOneOf(val AutomationStartSelectionSum) {
+	s.OneOf = val
+}
+
+// The selected System or customer Event, as a request writes it.
+// Ref: #/components/schemas/AutomationStartSelectionInput
+type AutomationStartSelectionInput struct {
+	OneOf AutomationStartSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationStartSelectionInput) GetOneOf() AutomationStartSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationStartSelectionInput) SetOneOf(val AutomationStartSelectionInputSum) {
+	s.OneOf = val
+}
+
+// AutomationStartSelectionInputSum represents sum type.
+type AutomationStartSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                AutomationStartSelectionInputSumType
+	AutomationStartSystemSelectionInput AutomationStartSystemSelectionInput
+	CustomerEventSelectionInput         CustomerEventSelectionInput
+	InstanceActivityEventSelectionInput InstanceActivityEventSelectionInput
+}
+
+// AutomationStartSelectionInputSumType is oneOf type of AutomationStartSelectionInputSum.
+type AutomationStartSelectionInputSumType string
+
+// Possible values for AutomationStartSelectionInputSumType.
+const (
+	AutomationStartSystemSelectionInputAutomationStartSelectionInputSum AutomationStartSelectionInputSumType = "system"
+	CustomerEventSelectionInputAutomationStartSelectionInputSum         AutomationStartSelectionInputSumType = "customer"
+	InstanceActivityEventSelectionInputAutomationStartSelectionInputSum AutomationStartSelectionInputSumType = "instanceActivity"
+)
+
+// IsAutomationStartSystemSelectionInput reports whether AutomationStartSelectionInputSum is AutomationStartSystemSelectionInput.
+func (s AutomationStartSelectionInputSum) IsAutomationStartSystemSelectionInput() bool {
+	return s.Type == AutomationStartSystemSelectionInputAutomationStartSelectionInputSum
+}
+
+// IsCustomerEventSelectionInput reports whether AutomationStartSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationStartSelectionInputSum) IsCustomerEventSelectionInput() bool {
+	return s.Type == CustomerEventSelectionInputAutomationStartSelectionInputSum
+}
+
+// IsInstanceActivityEventSelectionInput reports whether AutomationStartSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationStartSelectionInputSum) IsInstanceActivityEventSelectionInput() bool {
+	return s.Type == InstanceActivityEventSelectionInputAutomationStartSelectionInputSum
+}
+
+// SetAutomationStartSystemSelectionInput sets AutomationStartSelectionInputSum to AutomationStartSystemSelectionInput.
+func (s *AutomationStartSelectionInputSum) SetAutomationStartSystemSelectionInput(v AutomationStartSystemSelectionInput) {
+	s.Type = AutomationStartSystemSelectionInputAutomationStartSelectionInputSum
+	s.AutomationStartSystemSelectionInput = v
+}
+
+// GetAutomationStartSystemSelectionInput returns AutomationStartSystemSelectionInput and true boolean if AutomationStartSelectionInputSum is AutomationStartSystemSelectionInput.
+func (s AutomationStartSelectionInputSum) GetAutomationStartSystemSelectionInput() (v AutomationStartSystemSelectionInput, ok bool) {
+	if !s.IsAutomationStartSystemSelectionInput() {
+		return v, false
+	}
+	return s.AutomationStartSystemSelectionInput, true
+}
+
+// NewAutomationStartSystemSelectionInputAutomationStartSelectionInputSum returns new AutomationStartSelectionInputSum from AutomationStartSystemSelectionInput.
+func NewAutomationStartSystemSelectionInputAutomationStartSelectionInputSum(v AutomationStartSystemSelectionInput) AutomationStartSelectionInputSum {
+	var s AutomationStartSelectionInputSum
+	s.SetAutomationStartSystemSelectionInput(v)
+	return s
+}
+
+// SetCustomerEventSelectionInput sets AutomationStartSelectionInputSum to CustomerEventSelectionInput.
+func (s *AutomationStartSelectionInputSum) SetCustomerEventSelectionInput(v CustomerEventSelectionInput) {
+	s.Type = CustomerEventSelectionInputAutomationStartSelectionInputSum
+	s.CustomerEventSelectionInput = v
+}
+
+// GetCustomerEventSelectionInput returns CustomerEventSelectionInput and true boolean if AutomationStartSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationStartSelectionInputSum) GetCustomerEventSelectionInput() (v CustomerEventSelectionInput, ok bool) {
+	if !s.IsCustomerEventSelectionInput() {
+		return v, false
+	}
+	return s.CustomerEventSelectionInput, true
+}
+
+// NewCustomerEventSelectionInputAutomationStartSelectionInputSum returns new AutomationStartSelectionInputSum from CustomerEventSelectionInput.
+func NewCustomerEventSelectionInputAutomationStartSelectionInputSum(v CustomerEventSelectionInput) AutomationStartSelectionInputSum {
+	var s AutomationStartSelectionInputSum
+	s.SetCustomerEventSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityEventSelectionInput sets AutomationStartSelectionInputSum to InstanceActivityEventSelectionInput.
+func (s *AutomationStartSelectionInputSum) SetInstanceActivityEventSelectionInput(v InstanceActivityEventSelectionInput) {
+	s.Type = InstanceActivityEventSelectionInputAutomationStartSelectionInputSum
+	s.InstanceActivityEventSelectionInput = v
+}
+
+// GetInstanceActivityEventSelectionInput returns InstanceActivityEventSelectionInput and true boolean if AutomationStartSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationStartSelectionInputSum) GetInstanceActivityEventSelectionInput() (v InstanceActivityEventSelectionInput, ok bool) {
+	if !s.IsInstanceActivityEventSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelectionInput, true
+}
+
+// NewInstanceActivityEventSelectionInputAutomationStartSelectionInputSum returns new AutomationStartSelectionInputSum from InstanceActivityEventSelectionInput.
+func NewInstanceActivityEventSelectionInputAutomationStartSelectionInputSum(v InstanceActivityEventSelectionInput) AutomationStartSelectionInputSum {
+	var s AutomationStartSelectionInputSum
+	s.SetInstanceActivityEventSelectionInput(v)
+	return s
+}
+
+// AutomationStartSelectionSum represents sum type.
+type AutomationStartSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           AutomationStartSelectionSumType
+	AutomationStartSystemSelection AutomationStartSystemSelection
+	CustomerEventSelection         CustomerEventSelection
+	InstanceActivityEventSelection InstanceActivityEventSelection
+}
+
+// AutomationStartSelectionSumType is oneOf type of AutomationStartSelectionSum.
+type AutomationStartSelectionSumType string
+
+// Possible values for AutomationStartSelectionSumType.
+const (
+	AutomationStartSystemSelectionAutomationStartSelectionSum AutomationStartSelectionSumType = "system"
+	CustomerEventSelectionAutomationStartSelectionSum         AutomationStartSelectionSumType = "customer"
+	InstanceActivityEventSelectionAutomationStartSelectionSum AutomationStartSelectionSumType = "instanceActivity"
+)
+
+// IsAutomationStartSystemSelection reports whether AutomationStartSelectionSum is AutomationStartSystemSelection.
+func (s AutomationStartSelectionSum) IsAutomationStartSystemSelection() bool {
+	return s.Type == AutomationStartSystemSelectionAutomationStartSelectionSum
+}
+
+// IsCustomerEventSelection reports whether AutomationStartSelectionSum is CustomerEventSelection.
+func (s AutomationStartSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionAutomationStartSelectionSum
+}
+
+// IsInstanceActivityEventSelection reports whether AutomationStartSelectionSum is InstanceActivityEventSelection.
+func (s AutomationStartSelectionSum) IsInstanceActivityEventSelection() bool {
+	return s.Type == InstanceActivityEventSelectionAutomationStartSelectionSum
+}
+
+// SetAutomationStartSystemSelection sets AutomationStartSelectionSum to AutomationStartSystemSelection.
+func (s *AutomationStartSelectionSum) SetAutomationStartSystemSelection(v AutomationStartSystemSelection) {
+	s.Type = AutomationStartSystemSelectionAutomationStartSelectionSum
+	s.AutomationStartSystemSelection = v
+}
+
+// GetAutomationStartSystemSelection returns AutomationStartSystemSelection and true boolean if AutomationStartSelectionSum is AutomationStartSystemSelection.
+func (s AutomationStartSelectionSum) GetAutomationStartSystemSelection() (v AutomationStartSystemSelection, ok bool) {
+	if !s.IsAutomationStartSystemSelection() {
+		return v, false
+	}
+	return s.AutomationStartSystemSelection, true
+}
+
+// NewAutomationStartSystemSelectionAutomationStartSelectionSum returns new AutomationStartSelectionSum from AutomationStartSystemSelection.
+func NewAutomationStartSystemSelectionAutomationStartSelectionSum(v AutomationStartSystemSelection) AutomationStartSelectionSum {
+	var s AutomationStartSelectionSum
+	s.SetAutomationStartSystemSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets AutomationStartSelectionSum to CustomerEventSelection.
+func (s *AutomationStartSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionAutomationStartSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if AutomationStartSelectionSum is CustomerEventSelection.
+func (s AutomationStartSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionAutomationStartSelectionSum returns new AutomationStartSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionAutomationStartSelectionSum(v CustomerEventSelection) AutomationStartSelectionSum {
+	var s AutomationStartSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityEventSelection sets AutomationStartSelectionSum to InstanceActivityEventSelection.
+func (s *AutomationStartSelectionSum) SetInstanceActivityEventSelection(v InstanceActivityEventSelection) {
+	s.Type = InstanceActivityEventSelectionAutomationStartSelectionSum
+	s.InstanceActivityEventSelection = v
+}
+
+// GetInstanceActivityEventSelection returns InstanceActivityEventSelection and true boolean if AutomationStartSelectionSum is InstanceActivityEventSelection.
+func (s AutomationStartSelectionSum) GetInstanceActivityEventSelection() (v InstanceActivityEventSelection, ok bool) {
+	if !s.IsInstanceActivityEventSelection() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelection, true
+}
+
+// NewInstanceActivityEventSelectionAutomationStartSelectionSum returns new AutomationStartSelectionSum from InstanceActivityEventSelection.
+func NewInstanceActivityEventSelectionAutomationStartSelectionSum(v InstanceActivityEventSelection) AutomationStartSelectionSum {
+	var s AutomationStartSelectionSum
+	s.SetInstanceActivityEventSelection(v)
+	return s
+}
+
+// A System event selected to start an Automation. All applicable Channels are selected by default.
+// Ref: #/components/schemas/AutomationStartSystemSelection
+type AutomationStartSystemSelection struct {
+	Kind     AutomationStartSystemSelectionKind `json:"kind"`
+	Action   AutomationStartAction              `json:"action"`
+	Channels []ChannelStateChannel              `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationStartSystemSelection) GetKind() AutomationStartSystemSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationStartSystemSelection) GetAction() AutomationStartAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationStartSystemSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationStartSystemSelection) SetKind(val AutomationStartSystemSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationStartSystemSelection) SetAction(val AutomationStartAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationStartSystemSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+// A System event selected to start an Automation. All applicable Channels are selected by default.
+// Ref: #/components/schemas/AutomationStartSystemSelectionInput
+type AutomationStartSystemSelectionInput struct {
+	Kind     AutomationStartSystemSelectionInputKind `json:"kind"`
+	Action   AutomationStartAction                   `json:"action"`
+	Channels []ChannelStateChannel                   `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationStartSystemSelectionInput) GetKind() AutomationStartSystemSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationStartSystemSelectionInput) GetAction() AutomationStartAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationStartSystemSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationStartSystemSelectionInput) SetKind(val AutomationStartSystemSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationStartSystemSelectionInput) SetAction(val AutomationStartAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationStartSystemSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type AutomationStartSystemSelectionInputKind string
+
+const (
+	AutomationStartSystemSelectionInputKindSystem AutomationStartSystemSelectionInputKind = "system"
+)
+
+// AllValues returns all AutomationStartSystemSelectionInputKind values.
+func (AutomationStartSystemSelectionInputKind) AllValues() []AutomationStartSystemSelectionInputKind {
+	return []AutomationStartSystemSelectionInputKind{
+		AutomationStartSystemSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationStartSystemSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationStartSystemSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationStartSystemSelectionInputKind) UnmarshalText(data []byte) error {
+	switch AutomationStartSystemSelectionInputKind(data) {
+	case AutomationStartSystemSelectionInputKindSystem:
+		*s = AutomationStartSystemSelectionInputKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AutomationStartSystemSelectionKind string
+
+const (
+	AutomationStartSystemSelectionKindSystem AutomationStartSystemSelectionKind = "system"
+)
+
+// AllValues returns all AutomationStartSystemSelectionKind values.
+func (AutomationStartSystemSelectionKind) AllValues() []AutomationStartSystemSelectionKind {
+	return []AutomationStartSystemSelectionKind{
+		AutomationStartSystemSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationStartSystemSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationStartSystemSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationStartSystemSelectionKind) UnmarshalText(data []byte) error {
+	switch AutomationStartSystemSelectionKind(data) {
+	case AutomationStartSystemSelectionKindSystem:
+		*s = AutomationStartSystemSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // One Step of an automation, by `type`.
@@ -7105,6 +8050,21 @@ func (s *AwaitedSourceKind) UnmarshalText(data []byte) error {
 }
 
 type BasicAuthUser string
+
+// Ref: #/components/schemas/BindingEventProperties
+type BindingEventProperties struct {
+	IntegrationId int64 `json:"integrationId"`
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *BindingEventProperties) GetIntegrationId() int64 {
+	return s.IntegrationId
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *BindingEventProperties) SetIntegrationId(val int64) {
+	s.IntegrationId = val
+}
 
 // The Contact's date of birth, a date field every Contact has.
 // Ref: #/components/schemas/BirthdayDateField
@@ -9825,6 +10785,183 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/CarriedOptOutSource
+type CarriedOptOutSource struct {
+	Kind         string   `json:"kind"`
+	AutomationId OptInt64 `json:"automationId"`
+	TopicId      OptInt64 `json:"topicId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CarriedOptOutSource) GetKind() string {
+	return s.Kind
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *CarriedOptOutSource) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *CarriedOptOutSource) GetTopicId() OptInt64 {
+	return s.TopicId
+}
+
+// SetKind sets the value of Kind.
+func (s *CarriedOptOutSource) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *CarriedOptOutSource) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *CarriedOptOutSource) SetTopicId(val OptInt64) {
+	s.TopicId = val
+}
+
+// Ref: #/components/schemas/CarriedOptOutsEventProperties
+type CarriedOptOutsEventProperties struct {
+	Channel ChannelStateChannel   `json:"channel"`
+	Via     string                `json:"via"`
+	Sources []CarriedOptOutSource `json:"sources"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *CarriedOptOutsEventProperties) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetVia returns the value of Via.
+func (s *CarriedOptOutsEventProperties) GetVia() string {
+	return s.Via
+}
+
+// GetSources returns the value of Sources.
+func (s *CarriedOptOutsEventProperties) GetSources() []CarriedOptOutSource {
+	return s.Sources
+}
+
+// SetChannel sets the value of Channel.
+func (s *CarriedOptOutsEventProperties) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetVia sets the value of Via.
+func (s *CarriedOptOutsEventProperties) SetVia(val string) {
+	s.Via = val
+}
+
+// SetSources sets the value of Sources.
+func (s *CarriedOptOutsEventProperties) SetSources(val []CarriedOptOutSource) {
+	s.Sources = val
+}
+
+// Ref: #/components/schemas/ChannelClickEventProperties
+type ChannelClickEventProperties struct {
+	BroadcastId       OptInt64  `json:"broadcastId"`
+	AutomationId      OptInt64  `json:"automationId"`
+	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	AutomationVersion OptInt32  `json:"automationVersion"`
+	AutomationStepId  OptString `json:"automationStepId"`
+	URL               string    `json:"url"`
+	Destination       string    `json:"destination"`
+	IntegrationId     OptInt64  `json:"integrationId"`
+	Machine           OptBool   `json:"machine"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *ChannelClickEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *ChannelClickEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetOutboundMessageId returns the value of OutboundMessageId.
+func (s *ChannelClickEventProperties) GetOutboundMessageId() OptInt64 {
+	return s.OutboundMessageId
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *ChannelClickEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepId returns the value of AutomationStepId.
+func (s *ChannelClickEventProperties) GetAutomationStepId() OptString {
+	return s.AutomationStepId
+}
+
+// GetURL returns the value of URL.
+func (s *ChannelClickEventProperties) GetURL() string {
+	return s.URL
+}
+
+// GetDestination returns the value of Destination.
+func (s *ChannelClickEventProperties) GetDestination() string {
+	return s.Destination
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *ChannelClickEventProperties) GetIntegrationId() OptInt64 {
+	return s.IntegrationId
+}
+
+// GetMachine returns the value of Machine.
+func (s *ChannelClickEventProperties) GetMachine() OptBool {
+	return s.Machine
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *ChannelClickEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *ChannelClickEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetOutboundMessageId sets the value of OutboundMessageId.
+func (s *ChannelClickEventProperties) SetOutboundMessageId(val OptInt64) {
+	s.OutboundMessageId = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *ChannelClickEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepId sets the value of AutomationStepId.
+func (s *ChannelClickEventProperties) SetAutomationStepId(val OptString) {
+	s.AutomationStepId = val
+}
+
+// SetURL sets the value of URL.
+func (s *ChannelClickEventProperties) SetURL(val string) {
+	s.URL = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *ChannelClickEventProperties) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *ChannelClickEventProperties) SetIntegrationId(val OptInt64) {
+	s.IntegrationId = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *ChannelClickEventProperties) SetMachine(val OptBool) {
+	s.Machine = val
+}
+
 // A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
 type ChannelConsent struct {
@@ -9942,6 +11079,87 @@ func (s *ChannelConsent) SetEngagementTracking(val []EngagementTrackingConsent) 
 // SetHistory sets the value of History.
 func (s *ChannelConsent) SetHistory(val []DestinationConsentHistory) {
 	s.History = val
+}
+
+// Ref: #/components/schemas/ChannelSentEventProperties
+type ChannelSentEventProperties struct {
+	BroadcastId       OptInt64  `json:"broadcastId"`
+	AutomationId      OptInt64  `json:"automationId"`
+	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	Destination       string    `json:"destination"`
+	IntegrationId     OptInt64  `json:"integrationId"`
+	Surface           OptString `json:"surface"`
+	SendingSource     OptString `json:"sendingSource"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *ChannelSentEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *ChannelSentEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetOutboundMessageId returns the value of OutboundMessageId.
+func (s *ChannelSentEventProperties) GetOutboundMessageId() OptInt64 {
+	return s.OutboundMessageId
+}
+
+// GetDestination returns the value of Destination.
+func (s *ChannelSentEventProperties) GetDestination() string {
+	return s.Destination
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *ChannelSentEventProperties) GetIntegrationId() OptInt64 {
+	return s.IntegrationId
+}
+
+// GetSurface returns the value of Surface.
+func (s *ChannelSentEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *ChannelSentEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *ChannelSentEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *ChannelSentEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetOutboundMessageId sets the value of OutboundMessageId.
+func (s *ChannelSentEventProperties) SetOutboundMessageId(val OptInt64) {
+	s.OutboundMessageId = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *ChannelSentEventProperties) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *ChannelSentEventProperties) SetIntegrationId(val OptInt64) {
+	s.IntegrationId = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *ChannelSentEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *ChannelSentEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
 }
 
 // A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
@@ -10605,6 +11823,54 @@ func (s *ConditionCombinator) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/ConfirmationEventProperties
+type ConfirmationEventProperties struct {
+	Provenance OptString `json:"provenance"`
+	Wording    OptString `json:"wording"`
+	Source     OptString `json:"source"`
+	Brand      OptString `json:"brand"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *ConfirmationEventProperties) GetProvenance() OptString {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *ConfirmationEventProperties) GetWording() OptString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *ConfirmationEventProperties) GetSource() OptString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *ConfirmationEventProperties) GetBrand() OptString {
+	return s.Brand
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *ConfirmationEventProperties) SetProvenance(val OptString) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *ConfirmationEventProperties) SetWording(val OptString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *ConfirmationEventProperties) SetSource(val OptString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *ConfirmationEventProperties) SetBrand(val OptString) {
+	s.Brand = val
 }
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
@@ -12386,6 +13652,174 @@ func (s *ContactConsent) SetTopics(val []ConsentTopic) {
 	s.Topics = val
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactConsentSupersededHistoryEvent
+type ContactConsentSupersededHistoryEvent struct {
+	Action     ContactConsentSupersededHistoryEventAction `json:"action"`
+	Channel    NilChannelStateChannel                     `json:"channel"`
+	Properties NilSupersededConsentEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactConsentSupersededHistoryEvent) GetAction() ContactConsentSupersededHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactConsentSupersededHistoryEvent) GetChannel() NilChannelStateChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactConsentSupersededHistoryEvent) GetProperties() NilSupersededConsentEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactConsentSupersededHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactConsentSupersededHistoryEvent) SetAction(val ContactConsentSupersededHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactConsentSupersededHistoryEvent) SetChannel(val NilChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactConsentSupersededHistoryEvent) SetProperties(val NilSupersededConsentEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactConsentSupersededHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactConsentSupersededHistoryEventAction string
+
+const (
+	ContactConsentSupersededHistoryEventActionContactConsentSuperseded ContactConsentSupersededHistoryEventAction = "contact.consent_superseded"
+)
+
+// AllValues returns all ContactConsentSupersededHistoryEventAction values.
+func (ContactConsentSupersededHistoryEventAction) AllValues() []ContactConsentSupersededHistoryEventAction {
+	return []ContactConsentSupersededHistoryEventAction{
+		ContactConsentSupersededHistoryEventActionContactConsentSuperseded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactConsentSupersededHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactConsentSupersededHistoryEventActionContactConsentSuperseded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactConsentSupersededHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactConsentSupersededHistoryEventAction(data) {
+	case ContactConsentSupersededHistoryEventActionContactConsentSuperseded:
+		*s = ContactConsentSupersededHistoryEventActionContactConsentSuperseded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactCreatedHistoryEvent
+type ContactCreatedHistoryEvent struct {
+	Action     ContactCreatedHistoryEventAction `json:"action"`
+	Channel    struct{}                         `json:"channel"`
+	Properties struct{}                         `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactCreatedHistoryEvent) GetAction() ContactCreatedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactCreatedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactCreatedHistoryEvent) GetProperties() struct{} {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactCreatedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactCreatedHistoryEvent) SetAction(val ContactCreatedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactCreatedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactCreatedHistoryEvent) SetProperties(val struct{}) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactCreatedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactCreatedHistoryEventAction string
+
+const (
+	ContactCreatedHistoryEventActionContactCreated ContactCreatedHistoryEventAction = "contact.created"
+)
+
+// AllValues returns all ContactCreatedHistoryEventAction values.
+func (ContactCreatedHistoryEventAction) AllValues() []ContactCreatedHistoryEventAction {
+	return []ContactCreatedHistoryEventAction{
+		ContactCreatedHistoryEventActionContactCreated,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactCreatedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactCreatedHistoryEventActionContactCreated:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactCreatedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactCreatedHistoryEventAction(data) {
+	case ContactCreatedHistoryEventActionContactCreated:
+		*s = ContactCreatedHistoryEventActionContactCreated
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
 // its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`, in
 // the order of the keys. `tags` is one column holding the contact's tag names as one CSV record. A
@@ -12550,6 +13984,127 @@ func (s *ContactCsvColumn) UnmarshalText(data []byte) error {
 		return nil
 	case ContactCsvColumnTelegramChannel:
 		*s = ContactCsvColumnTelegramChannel
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ContactErasedEventProperties
+type ContactErasedEventProperties struct {
+	IdentifierKind string `json:"identifierKind"`
+	RequesterKind  string `json:"requesterKind"`
+	RequesterId    int64  `json:"requesterId"`
+}
+
+// GetIdentifierKind returns the value of IdentifierKind.
+func (s *ContactErasedEventProperties) GetIdentifierKind() string {
+	return s.IdentifierKind
+}
+
+// GetRequesterKind returns the value of RequesterKind.
+func (s *ContactErasedEventProperties) GetRequesterKind() string {
+	return s.RequesterKind
+}
+
+// GetRequesterId returns the value of RequesterId.
+func (s *ContactErasedEventProperties) GetRequesterId() int64 {
+	return s.RequesterId
+}
+
+// SetIdentifierKind sets the value of IdentifierKind.
+func (s *ContactErasedEventProperties) SetIdentifierKind(val string) {
+	s.IdentifierKind = val
+}
+
+// SetRequesterKind sets the value of RequesterKind.
+func (s *ContactErasedEventProperties) SetRequesterKind(val string) {
+	s.RequesterKind = val
+}
+
+// SetRequesterId sets the value of RequesterId.
+func (s *ContactErasedEventProperties) SetRequesterId(val int64) {
+	s.RequesterId = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactErasedHistoryEvent
+type ContactErasedHistoryEvent struct {
+	Action     ContactErasedHistoryEventAction `json:"action"`
+	Channel    struct{}                        `json:"channel"`
+	Properties NilContactErasedEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactErasedHistoryEvent) GetAction() ContactErasedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactErasedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactErasedHistoryEvent) GetProperties() NilContactErasedEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactErasedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactErasedHistoryEvent) SetAction(val ContactErasedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactErasedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactErasedHistoryEvent) SetProperties(val NilContactErasedEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactErasedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactErasedHistoryEventAction string
+
+const (
+	ContactErasedHistoryEventActionContactErased ContactErasedHistoryEventAction = "contact.erased"
+)
+
+// AllValues returns all ContactErasedHistoryEventAction values.
+func (ContactErasedHistoryEventAction) AllValues() []ContactErasedHistoryEventAction {
+	return []ContactErasedHistoryEventAction{
+		ContactErasedHistoryEventActionContactErased,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactErasedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactErasedHistoryEventActionContactErased:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactErasedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactErasedHistoryEventAction(data) {
+	case ContactErasedHistoryEventActionContactErased:
+		*s = ContactErasedHistoryEventActionContactErased
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -13919,6 +15474,116 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactFieldChangedHistoryEvent
+type ContactFieldChangedHistoryEvent struct {
+	Action     ContactFieldChangedHistoryEventAction `json:"action"`
+	Channel    struct{}                              `json:"channel"`
+	Properties NilContactFieldEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactFieldChangedHistoryEvent) GetAction() ContactFieldChangedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactFieldChangedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactFieldChangedHistoryEvent) GetProperties() NilContactFieldEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactFieldChangedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactFieldChangedHistoryEvent) SetAction(val ContactFieldChangedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactFieldChangedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactFieldChangedHistoryEvent) SetProperties(val NilContactFieldEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactFieldChangedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactFieldChangedHistoryEventAction string
+
+const (
+	ContactFieldChangedHistoryEventActionContactFieldChanged ContactFieldChangedHistoryEventAction = "contact.field_changed"
+)
+
+// AllValues returns all ContactFieldChangedHistoryEventAction values.
+func (ContactFieldChangedHistoryEventAction) AllValues() []ContactFieldChangedHistoryEventAction {
+	return []ContactFieldChangedHistoryEventAction{
+		ContactFieldChangedHistoryEventActionContactFieldChanged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactFieldChangedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactFieldChangedHistoryEventActionContactFieldChanged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactFieldChangedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactFieldChangedHistoryEventAction(data) {
+	case ContactFieldChangedHistoryEventActionContactFieldChanged:
+		*s = ContactFieldChangedHistoryEventActionContactFieldChanged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ContactFieldEventProperties
+type ContactFieldEventProperties struct {
+	Key   string `json:"key"`
+	Value jx.Raw `json:"value"`
+}
+
+// GetKey returns the value of Key.
+func (s *ContactFieldEventProperties) GetKey() string {
+	return s.Key
+}
+
+// GetValue returns the value of Value.
+func (s *ContactFieldEventProperties) GetValue() jx.Raw {
+	return s.Value
+}
+
+// SetKey sets the value of Key.
+func (s *ContactFieldEventProperties) SetKey(val string) {
+	s.Key = val
+}
+
+// SetValue sets the value of Value.
+func (s *ContactFieldEventProperties) SetValue(val jx.Raw) {
+	s.Value = val
 }
 
 // A core attribute a column of an import writes, by the contract's name (ADR 0072).
@@ -17550,6 +19215,314 @@ func (s *ContactOptOutInput) SetSendingSource(val SendingSourceInput) {
 	s.SendingSource = val
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactOptOutsCarriedHistoryEvent
+type ContactOptOutsCarriedHistoryEvent struct {
+	Action     ContactOptOutsCarriedHistoryEventAction  `json:"action"`
+	Channel    ContactOptOutsCarriedHistoryEventChannel `json:"channel"`
+	Properties NilCarriedOptOutsEventProperties         `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactOptOutsCarriedHistoryEvent) GetAction() ContactOptOutsCarriedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactOptOutsCarriedHistoryEvent) GetChannel() ContactOptOutsCarriedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactOptOutsCarriedHistoryEvent) GetProperties() NilCarriedOptOutsEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactOptOutsCarriedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactOptOutsCarriedHistoryEvent) SetAction(val ContactOptOutsCarriedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactOptOutsCarriedHistoryEvent) SetChannel(val ContactOptOutsCarriedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactOptOutsCarriedHistoryEvent) SetProperties(val NilCarriedOptOutsEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactOptOutsCarriedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactOptOutsCarriedHistoryEventAction string
+
+const (
+	ContactOptOutsCarriedHistoryEventActionContactOptOutsCarried ContactOptOutsCarriedHistoryEventAction = "contact.opt_outs_carried"
+)
+
+// AllValues returns all ContactOptOutsCarriedHistoryEventAction values.
+func (ContactOptOutsCarriedHistoryEventAction) AllValues() []ContactOptOutsCarriedHistoryEventAction {
+	return []ContactOptOutsCarriedHistoryEventAction{
+		ContactOptOutsCarriedHistoryEventActionContactOptOutsCarried,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactOptOutsCarriedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactOptOutsCarriedHistoryEventActionContactOptOutsCarried:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactOptOutsCarriedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactOptOutsCarriedHistoryEventAction(data) {
+	case ContactOptOutsCarriedHistoryEventActionContactOptOutsCarried:
+		*s = ContactOptOutsCarriedHistoryEventActionContactOptOutsCarried
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ContactOptOutsCarriedHistoryEventChannel string
+
+const (
+	ContactOptOutsCarriedHistoryEventChannelEmail ContactOptOutsCarriedHistoryEventChannel = "email"
+	ContactOptOutsCarriedHistoryEventChannelSMS   ContactOptOutsCarriedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all ContactOptOutsCarriedHistoryEventChannel values.
+func (ContactOptOutsCarriedHistoryEventChannel) AllValues() []ContactOptOutsCarriedHistoryEventChannel {
+	return []ContactOptOutsCarriedHistoryEventChannel{
+		ContactOptOutsCarriedHistoryEventChannelEmail,
+		ContactOptOutsCarriedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactOptOutsCarriedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactOptOutsCarriedHistoryEventChannelEmail:
+		return []byte(s), nil
+	case ContactOptOutsCarriedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactOptOutsCarriedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch ContactOptOutsCarriedHistoryEventChannel(data) {
+	case ContactOptOutsCarriedHistoryEventChannelEmail:
+		*s = ContactOptOutsCarriedHistoryEventChannelEmail
+		return nil
+	case ContactOptOutsCarriedHistoryEventChannelSMS:
+		*s = ContactOptOutsCarriedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ContactTagEventProperties
+type ContactTagEventProperties struct {
+	Tag string `json:"tag"`
+}
+
+// GetTag returns the value of Tag.
+func (s *ContactTagEventProperties) GetTag() string {
+	return s.Tag
+}
+
+// SetTag sets the value of Tag.
+func (s *ContactTagEventProperties) SetTag(val string) {
+	s.Tag = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactTaggedHistoryEvent
+type ContactTaggedHistoryEvent struct {
+	Action     ContactTaggedHistoryEventAction `json:"action"`
+	Channel    struct{}                        `json:"channel"`
+	Properties NilContactTagEventProperties    `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactTaggedHistoryEvent) GetAction() ContactTaggedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactTaggedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactTaggedHistoryEvent) GetProperties() NilContactTagEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactTaggedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactTaggedHistoryEvent) SetAction(val ContactTaggedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactTaggedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactTaggedHistoryEvent) SetProperties(val NilContactTagEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactTaggedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactTaggedHistoryEventAction string
+
+const (
+	ContactTaggedHistoryEventActionContactTagged ContactTaggedHistoryEventAction = "contact.tagged"
+)
+
+// AllValues returns all ContactTaggedHistoryEventAction values.
+func (ContactTaggedHistoryEventAction) AllValues() []ContactTaggedHistoryEventAction {
+	return []ContactTaggedHistoryEventAction{
+		ContactTaggedHistoryEventActionContactTagged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactTaggedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactTaggedHistoryEventActionContactTagged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactTaggedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactTaggedHistoryEventAction(data) {
+	case ContactTaggedHistoryEventActionContactTagged:
+		*s = ContactTaggedHistoryEventActionContactTagged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactUntaggedHistoryEvent
+type ContactUntaggedHistoryEvent struct {
+	Action     ContactUntaggedHistoryEventAction `json:"action"`
+	Channel    struct{}                          `json:"channel"`
+	Properties NilContactTagEventProperties      `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactUntaggedHistoryEvent) GetAction() ContactUntaggedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactUntaggedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactUntaggedHistoryEvent) GetProperties() NilContactTagEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactUntaggedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactUntaggedHistoryEvent) SetAction(val ContactUntaggedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactUntaggedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactUntaggedHistoryEvent) SetProperties(val NilContactTagEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactUntaggedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactUntaggedHistoryEventAction string
+
+const (
+	ContactUntaggedHistoryEventActionContactUntagged ContactUntaggedHistoryEventAction = "contact.untagged"
+)
+
+// AllValues returns all ContactUntaggedHistoryEventAction values.
+func (ContactUntaggedHistoryEventAction) AllValues() []ContactUntaggedHistoryEventAction {
+	return []ContactUntaggedHistoryEventAction{
+		ContactUntaggedHistoryEventActionContactUntagged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactUntaggedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactUntaggedHistoryEventActionContactUntagged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactUntaggedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactUntaggedHistoryEventAction(data) {
+	case ContactUntaggedHistoryEventActionContactUntagged:
+		*s = ContactUntaggedHistoryEventActionContactUntagged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One figure of a Control group period, for the Control group and for the rest of the Contacts: the
 // difference is the rest's minus the Control group's, which is what the marketing adds, with its 95%
 // confidence interval.
@@ -17757,6 +19730,522 @@ func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
 }
 
 type ControlGroupShare int32
+
+// A customer action in a customer-owned namespace.
+// Ref: #/components/schemas/CountCustomerEventSelectionInput
+type CountCustomerEventSelectionInput struct {
+	Kind   CountCustomerEventSelectionInputKind `json:"kind"`
+	Action string                               `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CountCustomerEventSelectionInput) GetKind() CountCustomerEventSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *CountCustomerEventSelectionInput) GetAction() string {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *CountCustomerEventSelectionInput) SetKind(val CountCustomerEventSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *CountCustomerEventSelectionInput) SetAction(val string) {
+	s.Action = val
+}
+
+type CountCustomerEventSelectionInputKind string
+
+const (
+	CountCustomerEventSelectionInputKindCustomer CountCustomerEventSelectionInputKind = "customer"
+)
+
+// AllValues returns all CountCustomerEventSelectionInputKind values.
+func (CountCustomerEventSelectionInputKind) AllValues() []CountCustomerEventSelectionInputKind {
+	return []CountCustomerEventSelectionInputKind{
+		CountCustomerEventSelectionInputKindCustomer,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CountCustomerEventSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CountCustomerEventSelectionInputKindCustomer:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CountCustomerEventSelectionInputKind) UnmarshalText(data []byte) error {
+	switch CountCustomerEventSelectionInputKind(data) {
+	case CountCustomerEventSelectionInputKindCustomer:
+		*s = CountCustomerEventSelectionInputKindCustomer
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A System action whose occurrences can be counted by a Condition.
+// Ref: #/components/schemas/CountSystemEventAction
+type CountSystemEventAction string
+
+const (
+	CountSystemEventActionOnsiteFormSubmitted               CountSystemEventAction = "onsite_form.submitted"
+	CountSystemEventActionContactCreated                    CountSystemEventAction = "contact.created"
+	CountSystemEventActionEmailSent                         CountSystemEventAction = "email.sent"
+	CountSystemEventActionEmailDelivered                    CountSystemEventAction = "email.delivered"
+	CountSystemEventActionEmailDelayed                      CountSystemEventAction = "email.delayed"
+	CountSystemEventActionEmailDropped                      CountSystemEventAction = "email.dropped"
+	CountSystemEventActionEmailOpened                       CountSystemEventAction = "email.opened"
+	CountSystemEventActionEmailClicked                      CountSystemEventAction = "email.clicked"
+	CountSystemEventActionEmailUnsubscribed                 CountSystemEventAction = "email.unsubscribed"
+	CountSystemEventActionEmailBounced                      CountSystemEventAction = "email.bounced"
+	CountSystemEventActionEmailComplained                   CountSystemEventAction = "email.complained"
+	CountSystemEventActionMarketingConfirmed                CountSystemEventAction = "marketing.confirmed"
+	CountSystemEventActionContactTagged                     CountSystemEventAction = "contact.tagged"
+	CountSystemEventActionContactUntagged                   CountSystemEventAction = "contact.untagged"
+	CountSystemEventActionContactFieldChanged               CountSystemEventAction = "contact.field_changed"
+	CountSystemEventActionAutomationEnrolled                CountSystemEventAction = "automation.enrolled"
+	CountSystemEventActionAutomationCompleted               CountSystemEventAction = "automation.completed"
+	CountSystemEventActionAutomationGoalReached             CountSystemEventAction = "automation.goal_reached"
+	CountSystemEventActionAutomationExited                  CountSystemEventAction = "automation.exited"
+	CountSystemEventActionTelegramBound                     CountSystemEventAction = "telegram.bound"
+	CountSystemEventActionTelegramUnbound                   CountSystemEventAction = "telegram.unbound"
+	CountSystemEventActionTelegramReceived                  CountSystemEventAction = "telegram.received"
+	CountSystemEventActionTelegramSent                      CountSystemEventAction = "telegram.sent"
+	CountSystemEventActionTelegramClicked                   CountSystemEventAction = "telegram.clicked"
+	CountSystemEventActionTelegramUnsubscribed              CountSystemEventAction = "telegram.unsubscribed"
+	CountSystemEventActionTelegramResubscribed              CountSystemEventAction = "telegram.resubscribed"
+	CountSystemEventActionSMSReceived                       CountSystemEventAction = "sms.received"
+	CountSystemEventActionSMSSent                           CountSystemEventAction = "sms.sent"
+	CountSystemEventActionSMSDelivered                      CountSystemEventAction = "sms.delivered"
+	CountSystemEventActionSMSUndelivered                    CountSystemEventAction = "sms.undelivered"
+	CountSystemEventActionSMSConfirmed                      CountSystemEventAction = "sms.confirmed"
+	CountSystemEventActionSMSClicked                        CountSystemEventAction = "sms.clicked"
+	CountSystemEventActionSMSUnsubscribed                   CountSystemEventAction = "sms.unsubscribed"
+	CountSystemEventActionEmailEngagementTrackingGranted    CountSystemEventAction = "email.engagement_tracking_granted"
+	CountSystemEventActionEmailEngagementTrackingDenied     CountSystemEventAction = "email.engagement_tracking_denied"
+	CountSystemEventActionSMSEngagementTrackingGranted      CountSystemEventAction = "sms.engagement_tracking_granted"
+	CountSystemEventActionSMSEngagementTrackingDenied       CountSystemEventAction = "sms.engagement_tracking_denied"
+	CountSystemEventActionTelegramEngagementTrackingGranted CountSystemEventAction = "telegram.engagement_tracking_granted"
+	CountSystemEventActionTelegramEngagementTrackingDenied  CountSystemEventAction = "telegram.engagement_tracking_denied"
+	CountSystemEventActionEmailResubscribed                 CountSystemEventAction = "email.resubscribed"
+)
+
+// AllValues returns all CountSystemEventAction values.
+func (CountSystemEventAction) AllValues() []CountSystemEventAction {
+	return []CountSystemEventAction{
+		CountSystemEventActionOnsiteFormSubmitted,
+		CountSystemEventActionContactCreated,
+		CountSystemEventActionEmailSent,
+		CountSystemEventActionEmailDelivered,
+		CountSystemEventActionEmailDelayed,
+		CountSystemEventActionEmailDropped,
+		CountSystemEventActionEmailOpened,
+		CountSystemEventActionEmailClicked,
+		CountSystemEventActionEmailUnsubscribed,
+		CountSystemEventActionEmailBounced,
+		CountSystemEventActionEmailComplained,
+		CountSystemEventActionMarketingConfirmed,
+		CountSystemEventActionContactTagged,
+		CountSystemEventActionContactUntagged,
+		CountSystemEventActionContactFieldChanged,
+		CountSystemEventActionAutomationEnrolled,
+		CountSystemEventActionAutomationCompleted,
+		CountSystemEventActionAutomationGoalReached,
+		CountSystemEventActionAutomationExited,
+		CountSystemEventActionTelegramBound,
+		CountSystemEventActionTelegramUnbound,
+		CountSystemEventActionTelegramReceived,
+		CountSystemEventActionTelegramSent,
+		CountSystemEventActionTelegramClicked,
+		CountSystemEventActionTelegramUnsubscribed,
+		CountSystemEventActionTelegramResubscribed,
+		CountSystemEventActionSMSReceived,
+		CountSystemEventActionSMSSent,
+		CountSystemEventActionSMSDelivered,
+		CountSystemEventActionSMSUndelivered,
+		CountSystemEventActionSMSConfirmed,
+		CountSystemEventActionSMSClicked,
+		CountSystemEventActionSMSUnsubscribed,
+		CountSystemEventActionEmailEngagementTrackingGranted,
+		CountSystemEventActionEmailEngagementTrackingDenied,
+		CountSystemEventActionSMSEngagementTrackingGranted,
+		CountSystemEventActionSMSEngagementTrackingDenied,
+		CountSystemEventActionTelegramEngagementTrackingGranted,
+		CountSystemEventActionTelegramEngagementTrackingDenied,
+		CountSystemEventActionEmailResubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CountSystemEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case CountSystemEventActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case CountSystemEventActionContactCreated:
+		return []byte(s), nil
+	case CountSystemEventActionEmailSent:
+		return []byte(s), nil
+	case CountSystemEventActionEmailDelivered:
+		return []byte(s), nil
+	case CountSystemEventActionEmailDelayed:
+		return []byte(s), nil
+	case CountSystemEventActionEmailDropped:
+		return []byte(s), nil
+	case CountSystemEventActionEmailOpened:
+		return []byte(s), nil
+	case CountSystemEventActionEmailClicked:
+		return []byte(s), nil
+	case CountSystemEventActionEmailUnsubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionEmailBounced:
+		return []byte(s), nil
+	case CountSystemEventActionEmailComplained:
+		return []byte(s), nil
+	case CountSystemEventActionMarketingConfirmed:
+		return []byte(s), nil
+	case CountSystemEventActionContactTagged:
+		return []byte(s), nil
+	case CountSystemEventActionContactUntagged:
+		return []byte(s), nil
+	case CountSystemEventActionContactFieldChanged:
+		return []byte(s), nil
+	case CountSystemEventActionAutomationEnrolled:
+		return []byte(s), nil
+	case CountSystemEventActionAutomationCompleted:
+		return []byte(s), nil
+	case CountSystemEventActionAutomationGoalReached:
+		return []byte(s), nil
+	case CountSystemEventActionAutomationExited:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramBound:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramUnbound:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramReceived:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramSent:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramClicked:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramUnsubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramResubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionSMSReceived:
+		return []byte(s), nil
+	case CountSystemEventActionSMSSent:
+		return []byte(s), nil
+	case CountSystemEventActionSMSDelivered:
+		return []byte(s), nil
+	case CountSystemEventActionSMSUndelivered:
+		return []byte(s), nil
+	case CountSystemEventActionSMSConfirmed:
+		return []byte(s), nil
+	case CountSystemEventActionSMSClicked:
+		return []byte(s), nil
+	case CountSystemEventActionSMSUnsubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case CountSystemEventActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case CountSystemEventActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case CountSystemEventActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case CountSystemEventActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	case CountSystemEventActionEmailResubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
+	switch CountSystemEventAction(data) {
+	case CountSystemEventActionOnsiteFormSubmitted:
+		*s = CountSystemEventActionOnsiteFormSubmitted
+		return nil
+	case CountSystemEventActionContactCreated:
+		*s = CountSystemEventActionContactCreated
+		return nil
+	case CountSystemEventActionEmailSent:
+		*s = CountSystemEventActionEmailSent
+		return nil
+	case CountSystemEventActionEmailDelivered:
+		*s = CountSystemEventActionEmailDelivered
+		return nil
+	case CountSystemEventActionEmailDelayed:
+		*s = CountSystemEventActionEmailDelayed
+		return nil
+	case CountSystemEventActionEmailDropped:
+		*s = CountSystemEventActionEmailDropped
+		return nil
+	case CountSystemEventActionEmailOpened:
+		*s = CountSystemEventActionEmailOpened
+		return nil
+	case CountSystemEventActionEmailClicked:
+		*s = CountSystemEventActionEmailClicked
+		return nil
+	case CountSystemEventActionEmailUnsubscribed:
+		*s = CountSystemEventActionEmailUnsubscribed
+		return nil
+	case CountSystemEventActionEmailBounced:
+		*s = CountSystemEventActionEmailBounced
+		return nil
+	case CountSystemEventActionEmailComplained:
+		*s = CountSystemEventActionEmailComplained
+		return nil
+	case CountSystemEventActionMarketingConfirmed:
+		*s = CountSystemEventActionMarketingConfirmed
+		return nil
+	case CountSystemEventActionContactTagged:
+		*s = CountSystemEventActionContactTagged
+		return nil
+	case CountSystemEventActionContactUntagged:
+		*s = CountSystemEventActionContactUntagged
+		return nil
+	case CountSystemEventActionContactFieldChanged:
+		*s = CountSystemEventActionContactFieldChanged
+		return nil
+	case CountSystemEventActionAutomationEnrolled:
+		*s = CountSystemEventActionAutomationEnrolled
+		return nil
+	case CountSystemEventActionAutomationCompleted:
+		*s = CountSystemEventActionAutomationCompleted
+		return nil
+	case CountSystemEventActionAutomationGoalReached:
+		*s = CountSystemEventActionAutomationGoalReached
+		return nil
+	case CountSystemEventActionAutomationExited:
+		*s = CountSystemEventActionAutomationExited
+		return nil
+	case CountSystemEventActionTelegramBound:
+		*s = CountSystemEventActionTelegramBound
+		return nil
+	case CountSystemEventActionTelegramUnbound:
+		*s = CountSystemEventActionTelegramUnbound
+		return nil
+	case CountSystemEventActionTelegramReceived:
+		*s = CountSystemEventActionTelegramReceived
+		return nil
+	case CountSystemEventActionTelegramSent:
+		*s = CountSystemEventActionTelegramSent
+		return nil
+	case CountSystemEventActionTelegramClicked:
+		*s = CountSystemEventActionTelegramClicked
+		return nil
+	case CountSystemEventActionTelegramUnsubscribed:
+		*s = CountSystemEventActionTelegramUnsubscribed
+		return nil
+	case CountSystemEventActionTelegramResubscribed:
+		*s = CountSystemEventActionTelegramResubscribed
+		return nil
+	case CountSystemEventActionSMSReceived:
+		*s = CountSystemEventActionSMSReceived
+		return nil
+	case CountSystemEventActionSMSSent:
+		*s = CountSystemEventActionSMSSent
+		return nil
+	case CountSystemEventActionSMSDelivered:
+		*s = CountSystemEventActionSMSDelivered
+		return nil
+	case CountSystemEventActionSMSUndelivered:
+		*s = CountSystemEventActionSMSUndelivered
+		return nil
+	case CountSystemEventActionSMSConfirmed:
+		*s = CountSystemEventActionSMSConfirmed
+		return nil
+	case CountSystemEventActionSMSClicked:
+		*s = CountSystemEventActionSMSClicked
+		return nil
+	case CountSystemEventActionSMSUnsubscribed:
+		*s = CountSystemEventActionSMSUnsubscribed
+		return nil
+	case CountSystemEventActionEmailEngagementTrackingGranted:
+		*s = CountSystemEventActionEmailEngagementTrackingGranted
+		return nil
+	case CountSystemEventActionEmailEngagementTrackingDenied:
+		*s = CountSystemEventActionEmailEngagementTrackingDenied
+		return nil
+	case CountSystemEventActionSMSEngagementTrackingGranted:
+		*s = CountSystemEventActionSMSEngagementTrackingGranted
+		return nil
+	case CountSystemEventActionSMSEngagementTrackingDenied:
+		*s = CountSystemEventActionSMSEngagementTrackingDenied
+		return nil
+	case CountSystemEventActionTelegramEngagementTrackingGranted:
+		*s = CountSystemEventActionTelegramEngagementTrackingGranted
+		return nil
+	case CountSystemEventActionTelegramEngagementTrackingDenied:
+		*s = CountSystemEventActionTelegramEngagementTrackingDenied
+		return nil
+	case CountSystemEventActionEmailResubscribed:
+		*s = CountSystemEventActionEmailResubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A System action and the explicit set of Channels to count. An action without a Channel takes an
+// empty set.
+// Ref: #/components/schemas/CountSystemEventSelection
+type CountSystemEventSelection struct {
+	Kind     CountSystemEventSelectionKind `json:"kind"`
+	Action   CountSystemEventAction        `json:"action"`
+	Channels []ChannelStateChannel         `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CountSystemEventSelection) GetKind() CountSystemEventSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *CountSystemEventSelection) GetAction() CountSystemEventAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *CountSystemEventSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *CountSystemEventSelection) SetKind(val CountSystemEventSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *CountSystemEventSelection) SetAction(val CountSystemEventAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *CountSystemEventSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+// A System action and the explicit set of Channels to count. An action without a Channel takes an
+// empty set.
+// Ref: #/components/schemas/CountSystemEventSelectionInput
+type CountSystemEventSelectionInput struct {
+	Kind     CountSystemEventSelectionInputKind `json:"kind"`
+	Action   CountSystemEventAction             `json:"action"`
+	Channels []ChannelStateChannel              `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CountSystemEventSelectionInput) GetKind() CountSystemEventSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *CountSystemEventSelectionInput) GetAction() CountSystemEventAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *CountSystemEventSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *CountSystemEventSelectionInput) SetKind(val CountSystemEventSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *CountSystemEventSelectionInput) SetAction(val CountSystemEventAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *CountSystemEventSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type CountSystemEventSelectionInputKind string
+
+const (
+	CountSystemEventSelectionInputKindSystem CountSystemEventSelectionInputKind = "system"
+)
+
+// AllValues returns all CountSystemEventSelectionInputKind values.
+func (CountSystemEventSelectionInputKind) AllValues() []CountSystemEventSelectionInputKind {
+	return []CountSystemEventSelectionInputKind{
+		CountSystemEventSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CountSystemEventSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CountSystemEventSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CountSystemEventSelectionInputKind) UnmarshalText(data []byte) error {
+	switch CountSystemEventSelectionInputKind(data) {
+	case CountSystemEventSelectionInputKindSystem:
+		*s = CountSystemEventSelectionInputKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type CountSystemEventSelectionKind string
+
+const (
+	CountSystemEventSelectionKindSystem CountSystemEventSelectionKind = "system"
+)
+
+// AllValues returns all CountSystemEventSelectionKind values.
+func (CountSystemEventSelectionKind) AllValues() []CountSystemEventSelectionKind {
+	return []CountSystemEventSelectionKind{
+		CountSystemEventSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CountSystemEventSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CountSystemEventSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CountSystemEventSelectionKind) UnmarshalText(data []byte) error {
+	switch CountSystemEventSelectionKind(data) {
+	case CountSystemEventSelectionKindSystem:
+		*s = CountSystemEventSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 type CountryCode string
 
@@ -17985,9 +20474,9 @@ func (s *CreateTopicInput) SetName(val Name) {
 type CreateWebhookInput struct {
 	// Destination URL (absolute http or https).
 	URL string `json:"url"`
-	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
-	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-	EventTypes []string `json:"eventTypes"`
+	// Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events
+	// always require explicit selection.
+	EventTypes []WebhookEventSelectionInput `json:"eventTypes"`
 	// Whether the endpoint receives deliveries (default true).
 	Enabled OptBool `json:"enabled"`
 }
@@ -17998,7 +20487,7 @@ func (s *CreateWebhookInput) GetURL() string {
 }
 
 // GetEventTypes returns the value of EventTypes.
-func (s *CreateWebhookInput) GetEventTypes() []string {
+func (s *CreateWebhookInput) GetEventTypes() []WebhookEventSelectionInput {
 	return s.EventTypes
 }
 
@@ -18013,7 +20502,7 @@ func (s *CreateWebhookInput) SetURL(val string) {
 }
 
 // SetEventTypes sets the value of EventTypes.
-func (s *CreateWebhookInput) SetEventTypes(val []string) {
+func (s *CreateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput) {
 	s.EventTypes = val
 }
 
@@ -18776,6 +21265,128 @@ func (s *CustomFieldUnreadCount) SetCount(val int32) {
 	s.Count = val
 }
 
+// A customer action in a customer-owned namespace.
+// Ref: #/components/schemas/CustomerEventSelection
+type CustomerEventSelection struct {
+	Kind   CustomerEventSelectionKind `json:"kind"`
+	Action string                     `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CustomerEventSelection) GetKind() CustomerEventSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *CustomerEventSelection) GetAction() string {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *CustomerEventSelection) SetKind(val CustomerEventSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *CustomerEventSelection) SetAction(val string) {
+	s.Action = val
+}
+
+// A customer action in a customer-owned namespace.
+// Ref: #/components/schemas/CustomerEventSelectionInput
+type CustomerEventSelectionInput struct {
+	Kind   CustomerEventSelectionInputKind `json:"kind"`
+	Action string                          `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CustomerEventSelectionInput) GetKind() CustomerEventSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *CustomerEventSelectionInput) GetAction() string {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *CustomerEventSelectionInput) SetKind(val CustomerEventSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *CustomerEventSelectionInput) SetAction(val string) {
+	s.Action = val
+}
+
+type CustomerEventSelectionInputKind string
+
+const (
+	CustomerEventSelectionInputKindCustomer CustomerEventSelectionInputKind = "customer"
+)
+
+// AllValues returns all CustomerEventSelectionInputKind values.
+func (CustomerEventSelectionInputKind) AllValues() []CustomerEventSelectionInputKind {
+	return []CustomerEventSelectionInputKind{
+		CustomerEventSelectionInputKindCustomer,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CustomerEventSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CustomerEventSelectionInputKindCustomer:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CustomerEventSelectionInputKind) UnmarshalText(data []byte) error {
+	switch CustomerEventSelectionInputKind(data) {
+	case CustomerEventSelectionInputKindCustomer:
+		*s = CustomerEventSelectionInputKindCustomer
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type CustomerEventSelectionKind string
+
+const (
+	CustomerEventSelectionKindCustomer CustomerEventSelectionKind = "customer"
+)
+
+// AllValues returns all CustomerEventSelectionKind values.
+func (CustomerEventSelectionKind) AllValues() []CustomerEventSelectionKind {
+	return []CustomerEventSelectionKind{
+		CustomerEventSelectionKindCustomer,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CustomerEventSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CustomerEventSelectionKindCustomer:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CustomerEventSelectionKind) UnmarshalText(data []byte) error {
+	switch CustomerEventSelectionKind(data) {
+	case CustomerEventSelectionKindCustomer:
+		*s = CustomerEventSelectionKindCustomer
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/CustomerImportField
 type CustomerImportField struct {
 	Key     string `json:"key"`
@@ -18977,6 +21588,67 @@ func (s *CustomerImportSettings) SetMode(val CustomerImportMode) {
 // SetFields sets the value of Fields.
 func (s *CustomerImportSettings) SetFields(val []string) {
 	s.Fields = val
+}
+
+// A customer action in a customer-owned namespace.
+// Ref: #/components/schemas/CustomerWebhookSelectionInput
+type CustomerWebhookSelectionInput struct {
+	Kind   CustomerWebhookSelectionInputKind `json:"kind"`
+	Action string                            `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CustomerWebhookSelectionInput) GetKind() CustomerWebhookSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *CustomerWebhookSelectionInput) GetAction() string {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *CustomerWebhookSelectionInput) SetKind(val CustomerWebhookSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *CustomerWebhookSelectionInput) SetAction(val string) {
+	s.Action = val
+}
+
+type CustomerWebhookSelectionInputKind string
+
+const (
+	CustomerWebhookSelectionInputKindCustomer CustomerWebhookSelectionInputKind = "customer"
+)
+
+// AllValues returns all CustomerWebhookSelectionInputKind values.
+func (CustomerWebhookSelectionInputKind) AllValues() []CustomerWebhookSelectionInputKind {
+	return []CustomerWebhookSelectionInputKind{
+		CustomerWebhookSelectionInputKindCustomer,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CustomerWebhookSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CustomerWebhookSelectionInputKindCustomer:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CustomerWebhookSelectionInputKind) UnmarshalText(data []byte) error {
+	switch CustomerWebhookSelectionInputKind(data) {
+	case CustomerWebhookSelectionInputKindCustomer:
+		*s = CustomerWebhookSelectionInputKindCustomer
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field.
@@ -20329,6 +23001,124 @@ func (s *EmailBlock) init() EmailBlock {
 	return m
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailBouncedHistoryEvent
+type EmailBouncedHistoryEvent struct {
+	Action     EmailBouncedHistoryEventAction  `json:"action"`
+	Channel    EmailBouncedHistoryEventChannel `json:"channel"`
+	Properties NilEmailDeliveryEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailBouncedHistoryEvent) GetAction() EmailBouncedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailBouncedHistoryEvent) GetChannel() EmailBouncedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailBouncedHistoryEvent) GetProperties() NilEmailDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailBouncedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailBouncedHistoryEvent) SetAction(val EmailBouncedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailBouncedHistoryEvent) SetChannel(val EmailBouncedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailBouncedHistoryEvent) SetProperties(val NilEmailDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailBouncedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailBouncedHistoryEventAction string
+
+const (
+	EmailBouncedHistoryEventActionEmailBounced EmailBouncedHistoryEventAction = "email.bounced"
+)
+
+// AllValues returns all EmailBouncedHistoryEventAction values.
+func (EmailBouncedHistoryEventAction) AllValues() []EmailBouncedHistoryEventAction {
+	return []EmailBouncedHistoryEventAction{
+		EmailBouncedHistoryEventActionEmailBounced,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBouncedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBouncedHistoryEventActionEmailBounced:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBouncedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailBouncedHistoryEventAction(data) {
+	case EmailBouncedHistoryEventActionEmailBounced:
+		*s = EmailBouncedHistoryEventActionEmailBounced
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailBouncedHistoryEventChannel string
+
+const (
+	EmailBouncedHistoryEventChannelEmail EmailBouncedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailBouncedHistoryEventChannel values.
+func (EmailBouncedHistoryEventChannel) AllValues() []EmailBouncedHistoryEventChannel {
+	return []EmailBouncedHistoryEventChannel{
+		EmailBouncedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBouncedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBouncedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBouncedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailBouncedHistoryEventChannel(data) {
+	case EmailBouncedHistoryEventChannelEmail:
+		*s = EmailBouncedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on update
 // an omitted field keeps its value and null clears it.
 // Ref: #/components/schemas/EmailBroadcastContentInput
@@ -20455,6 +23245,1668 @@ func (s *EmailBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 	switch EmailBroadcastContentInputChannel(data) {
 	case EmailBroadcastContentInputChannelEmail:
 		*s = EmailBroadcastContentInputChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailClickedHistoryEvent
+type EmailClickedHistoryEvent struct {
+	Action     EmailClickedHistoryEventAction    `json:"action"`
+	Channel    EmailClickedHistoryEventChannel   `json:"channel"`
+	Properties NilEmailEngagementEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailClickedHistoryEvent) GetAction() EmailClickedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailClickedHistoryEvent) GetChannel() EmailClickedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailClickedHistoryEvent) GetProperties() NilEmailEngagementEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailClickedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailClickedHistoryEvent) SetAction(val EmailClickedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailClickedHistoryEvent) SetChannel(val EmailClickedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailClickedHistoryEvent) SetProperties(val NilEmailEngagementEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailClickedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailClickedHistoryEventAction string
+
+const (
+	EmailClickedHistoryEventActionEmailClicked EmailClickedHistoryEventAction = "email.clicked"
+)
+
+// AllValues returns all EmailClickedHistoryEventAction values.
+func (EmailClickedHistoryEventAction) AllValues() []EmailClickedHistoryEventAction {
+	return []EmailClickedHistoryEventAction{
+		EmailClickedHistoryEventActionEmailClicked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailClickedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailClickedHistoryEventActionEmailClicked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailClickedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailClickedHistoryEventAction(data) {
+	case EmailClickedHistoryEventActionEmailClicked:
+		*s = EmailClickedHistoryEventActionEmailClicked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailClickedHistoryEventChannel string
+
+const (
+	EmailClickedHistoryEventChannelEmail EmailClickedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailClickedHistoryEventChannel values.
+func (EmailClickedHistoryEventChannel) AllValues() []EmailClickedHistoryEventChannel {
+	return []EmailClickedHistoryEventChannel{
+		EmailClickedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailClickedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailClickedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailClickedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailClickedHistoryEventChannel(data) {
+	case EmailClickedHistoryEventChannelEmail:
+		*s = EmailClickedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailComplainedHistoryEvent
+type EmailComplainedHistoryEvent struct {
+	Action     EmailComplainedHistoryEventAction  `json:"action"`
+	Channel    EmailComplainedHistoryEventChannel `json:"channel"`
+	Properties NilEmailDeliveryEventProperties    `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailComplainedHistoryEvent) GetAction() EmailComplainedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailComplainedHistoryEvent) GetChannel() EmailComplainedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailComplainedHistoryEvent) GetProperties() NilEmailDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailComplainedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailComplainedHistoryEvent) SetAction(val EmailComplainedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailComplainedHistoryEvent) SetChannel(val EmailComplainedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailComplainedHistoryEvent) SetProperties(val NilEmailDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailComplainedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailComplainedHistoryEventAction string
+
+const (
+	EmailComplainedHistoryEventActionEmailComplained EmailComplainedHistoryEventAction = "email.complained"
+)
+
+// AllValues returns all EmailComplainedHistoryEventAction values.
+func (EmailComplainedHistoryEventAction) AllValues() []EmailComplainedHistoryEventAction {
+	return []EmailComplainedHistoryEventAction{
+		EmailComplainedHistoryEventActionEmailComplained,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailComplainedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailComplainedHistoryEventActionEmailComplained:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailComplainedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailComplainedHistoryEventAction(data) {
+	case EmailComplainedHistoryEventActionEmailComplained:
+		*s = EmailComplainedHistoryEventActionEmailComplained
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailComplainedHistoryEventChannel string
+
+const (
+	EmailComplainedHistoryEventChannelEmail EmailComplainedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailComplainedHistoryEventChannel values.
+func (EmailComplainedHistoryEventChannel) AllValues() []EmailComplainedHistoryEventChannel {
+	return []EmailComplainedHistoryEventChannel{
+		EmailComplainedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailComplainedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailComplainedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailComplainedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailComplainedHistoryEventChannel(data) {
+	case EmailComplainedHistoryEventChannelEmail:
+		*s = EmailComplainedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EmailConfirmationEventProperties
+type EmailConfirmationEventProperties struct {
+	Provenance OptString `json:"provenance"`
+	Wording    OptString `json:"wording"`
+	Source     OptString `json:"source"`
+	Brand      OptString `json:"brand"`
+	IP         OptString `json:"ip"`
+	Via        OptString `json:"via"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *EmailConfirmationEventProperties) GetProvenance() OptString {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *EmailConfirmationEventProperties) GetWording() OptString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *EmailConfirmationEventProperties) GetSource() OptString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *EmailConfirmationEventProperties) GetBrand() OptString {
+	return s.Brand
+}
+
+// GetIP returns the value of IP.
+func (s *EmailConfirmationEventProperties) GetIP() OptString {
+	return s.IP
+}
+
+// GetVia returns the value of Via.
+func (s *EmailConfirmationEventProperties) GetVia() OptString {
+	return s.Via
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *EmailConfirmationEventProperties) SetProvenance(val OptString) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *EmailConfirmationEventProperties) SetWording(val OptString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *EmailConfirmationEventProperties) SetSource(val OptString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *EmailConfirmationEventProperties) SetBrand(val OptString) {
+	s.Brand = val
+}
+
+// SetIP sets the value of IP.
+func (s *EmailConfirmationEventProperties) SetIP(val OptString) {
+	s.IP = val
+}
+
+// SetVia sets the value of Via.
+func (s *EmailConfirmationEventProperties) SetVia(val OptString) {
+	s.Via = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailDelayedHistoryEvent
+type EmailDelayedHistoryEvent struct {
+	Action     EmailDelayedHistoryEventAction  `json:"action"`
+	Channel    EmailDelayedHistoryEventChannel `json:"channel"`
+	Properties NilEmailDeliveryEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailDelayedHistoryEvent) GetAction() EmailDelayedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailDelayedHistoryEvent) GetChannel() EmailDelayedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailDelayedHistoryEvent) GetProperties() NilEmailDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailDelayedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailDelayedHistoryEvent) SetAction(val EmailDelayedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailDelayedHistoryEvent) SetChannel(val EmailDelayedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailDelayedHistoryEvent) SetProperties(val NilEmailDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailDelayedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailDelayedHistoryEventAction string
+
+const (
+	EmailDelayedHistoryEventActionEmailDelayed EmailDelayedHistoryEventAction = "email.delayed"
+)
+
+// AllValues returns all EmailDelayedHistoryEventAction values.
+func (EmailDelayedHistoryEventAction) AllValues() []EmailDelayedHistoryEventAction {
+	return []EmailDelayedHistoryEventAction{
+		EmailDelayedHistoryEventActionEmailDelayed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDelayedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDelayedHistoryEventActionEmailDelayed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDelayedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailDelayedHistoryEventAction(data) {
+	case EmailDelayedHistoryEventActionEmailDelayed:
+		*s = EmailDelayedHistoryEventActionEmailDelayed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailDelayedHistoryEventChannel string
+
+const (
+	EmailDelayedHistoryEventChannelEmail EmailDelayedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailDelayedHistoryEventChannel values.
+func (EmailDelayedHistoryEventChannel) AllValues() []EmailDelayedHistoryEventChannel {
+	return []EmailDelayedHistoryEventChannel{
+		EmailDelayedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDelayedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDelayedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDelayedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailDelayedHistoryEventChannel(data) {
+	case EmailDelayedHistoryEventChannelEmail:
+		*s = EmailDelayedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailDeliveredHistoryEvent
+type EmailDeliveredHistoryEvent struct {
+	Action     EmailDeliveredHistoryEventAction  `json:"action"`
+	Channel    EmailDeliveredHistoryEventChannel `json:"channel"`
+	Properties NilEmailDeliveryEventProperties   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailDeliveredHistoryEvent) GetAction() EmailDeliveredHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailDeliveredHistoryEvent) GetChannel() EmailDeliveredHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailDeliveredHistoryEvent) GetProperties() NilEmailDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailDeliveredHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailDeliveredHistoryEvent) SetAction(val EmailDeliveredHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailDeliveredHistoryEvent) SetChannel(val EmailDeliveredHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailDeliveredHistoryEvent) SetProperties(val NilEmailDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailDeliveredHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailDeliveredHistoryEventAction string
+
+const (
+	EmailDeliveredHistoryEventActionEmailDelivered EmailDeliveredHistoryEventAction = "email.delivered"
+)
+
+// AllValues returns all EmailDeliveredHistoryEventAction values.
+func (EmailDeliveredHistoryEventAction) AllValues() []EmailDeliveredHistoryEventAction {
+	return []EmailDeliveredHistoryEventAction{
+		EmailDeliveredHistoryEventActionEmailDelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDeliveredHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDeliveredHistoryEventActionEmailDelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDeliveredHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailDeliveredHistoryEventAction(data) {
+	case EmailDeliveredHistoryEventActionEmailDelivered:
+		*s = EmailDeliveredHistoryEventActionEmailDelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailDeliveredHistoryEventChannel string
+
+const (
+	EmailDeliveredHistoryEventChannelEmail EmailDeliveredHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailDeliveredHistoryEventChannel values.
+func (EmailDeliveredHistoryEventChannel) AllValues() []EmailDeliveredHistoryEventChannel {
+	return []EmailDeliveredHistoryEventChannel{
+		EmailDeliveredHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDeliveredHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDeliveredHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailDeliveredHistoryEventChannel(data) {
+	case EmailDeliveredHistoryEventChannelEmail:
+		*s = EmailDeliveredHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EmailDeliveryEventProperties
+type EmailDeliveryEventProperties struct {
+	BroadcastId       OptInt64  `json:"broadcastId"`
+	AutomationId      OptInt64  `json:"automationId"`
+	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	BounceKind        OptString `json:"bounceKind"`
+	StatusCode        OptString `json:"statusCode"`
+	Provider          OptString `json:"provider"`
+	SendingDomain     OptString `json:"sendingDomain"`
+	Reason            OptString `json:"reason"`
+	ProviderMessageId OptString `json:"providerMessageId"`
+	Surface           OptString `json:"surface"`
+	SendingSource     OptString `json:"sendingSource"`
+	Captured          OptBool   `json:"captured"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *EmailDeliveryEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EmailDeliveryEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetOutboundMessageId returns the value of OutboundMessageId.
+func (s *EmailDeliveryEventProperties) GetOutboundMessageId() OptInt64 {
+	return s.OutboundMessageId
+}
+
+// GetBounceKind returns the value of BounceKind.
+func (s *EmailDeliveryEventProperties) GetBounceKind() OptString {
+	return s.BounceKind
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *EmailDeliveryEventProperties) GetStatusCode() OptString {
+	return s.StatusCode
+}
+
+// GetProvider returns the value of Provider.
+func (s *EmailDeliveryEventProperties) GetProvider() OptString {
+	return s.Provider
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *EmailDeliveryEventProperties) GetSendingDomain() OptString {
+	return s.SendingDomain
+}
+
+// GetReason returns the value of Reason.
+func (s *EmailDeliveryEventProperties) GetReason() OptString {
+	return s.Reason
+}
+
+// GetProviderMessageId returns the value of ProviderMessageId.
+func (s *EmailDeliveryEventProperties) GetProviderMessageId() OptString {
+	return s.ProviderMessageId
+}
+
+// GetSurface returns the value of Surface.
+func (s *EmailDeliveryEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *EmailDeliveryEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// GetCaptured returns the value of Captured.
+func (s *EmailDeliveryEventProperties) GetCaptured() OptBool {
+	return s.Captured
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *EmailDeliveryEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EmailDeliveryEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetOutboundMessageId sets the value of OutboundMessageId.
+func (s *EmailDeliveryEventProperties) SetOutboundMessageId(val OptInt64) {
+	s.OutboundMessageId = val
+}
+
+// SetBounceKind sets the value of BounceKind.
+func (s *EmailDeliveryEventProperties) SetBounceKind(val OptString) {
+	s.BounceKind = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *EmailDeliveryEventProperties) SetStatusCode(val OptString) {
+	s.StatusCode = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *EmailDeliveryEventProperties) SetProvider(val OptString) {
+	s.Provider = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *EmailDeliveryEventProperties) SetSendingDomain(val OptString) {
+	s.SendingDomain = val
+}
+
+// SetReason sets the value of Reason.
+func (s *EmailDeliveryEventProperties) SetReason(val OptString) {
+	s.Reason = val
+}
+
+// SetProviderMessageId sets the value of ProviderMessageId.
+func (s *EmailDeliveryEventProperties) SetProviderMessageId(val OptString) {
+	s.ProviderMessageId = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *EmailDeliveryEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *EmailDeliveryEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *EmailDeliveryEventProperties) SetCaptured(val OptBool) {
+	s.Captured = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailDroppedHistoryEvent
+type EmailDroppedHistoryEvent struct {
+	Action     EmailDroppedHistoryEventAction  `json:"action"`
+	Channel    EmailDroppedHistoryEventChannel `json:"channel"`
+	Properties NilEmailDeliveryEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailDroppedHistoryEvent) GetAction() EmailDroppedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailDroppedHistoryEvent) GetChannel() EmailDroppedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailDroppedHistoryEvent) GetProperties() NilEmailDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailDroppedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailDroppedHistoryEvent) SetAction(val EmailDroppedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailDroppedHistoryEvent) SetChannel(val EmailDroppedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailDroppedHistoryEvent) SetProperties(val NilEmailDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailDroppedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailDroppedHistoryEventAction string
+
+const (
+	EmailDroppedHistoryEventActionEmailDropped EmailDroppedHistoryEventAction = "email.dropped"
+)
+
+// AllValues returns all EmailDroppedHistoryEventAction values.
+func (EmailDroppedHistoryEventAction) AllValues() []EmailDroppedHistoryEventAction {
+	return []EmailDroppedHistoryEventAction{
+		EmailDroppedHistoryEventActionEmailDropped,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDroppedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDroppedHistoryEventActionEmailDropped:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDroppedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailDroppedHistoryEventAction(data) {
+	case EmailDroppedHistoryEventActionEmailDropped:
+		*s = EmailDroppedHistoryEventActionEmailDropped
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailDroppedHistoryEventChannel string
+
+const (
+	EmailDroppedHistoryEventChannelEmail EmailDroppedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailDroppedHistoryEventChannel values.
+func (EmailDroppedHistoryEventChannel) AllValues() []EmailDroppedHistoryEventChannel {
+	return []EmailDroppedHistoryEventChannel{
+		EmailDroppedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDroppedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDroppedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDroppedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailDroppedHistoryEventChannel(data) {
+	case EmailDroppedHistoryEventChannelEmail:
+		*s = EmailDroppedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EmailEngagementEventProperties
+type EmailEngagementEventProperties struct {
+	BroadcastId       OptInt64  `json:"broadcastId"`
+	AutomationId      OptInt64  `json:"automationId"`
+	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	AutomationVersion OptInt32  `json:"automationVersion"`
+	AutomationStepId  OptString `json:"automationStepId"`
+	URL               OptString `json:"url"`
+	Surface           OptString `json:"surface"`
+	SendingSource     OptString `json:"sendingSource"`
+	SendingDomain     OptString `json:"sendingDomain"`
+	ProviderMessageId OptString `json:"providerMessageId"`
+	Captured          OptBool   `json:"captured"`
+	Machine           OptBool   `json:"machine"`
+	Via               OptString `json:"via"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *EmailEngagementEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EmailEngagementEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetOutboundMessageId returns the value of OutboundMessageId.
+func (s *EmailEngagementEventProperties) GetOutboundMessageId() OptInt64 {
+	return s.OutboundMessageId
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *EmailEngagementEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepId returns the value of AutomationStepId.
+func (s *EmailEngagementEventProperties) GetAutomationStepId() OptString {
+	return s.AutomationStepId
+}
+
+// GetURL returns the value of URL.
+func (s *EmailEngagementEventProperties) GetURL() OptString {
+	return s.URL
+}
+
+// GetSurface returns the value of Surface.
+func (s *EmailEngagementEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *EmailEngagementEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *EmailEngagementEventProperties) GetSendingDomain() OptString {
+	return s.SendingDomain
+}
+
+// GetProviderMessageId returns the value of ProviderMessageId.
+func (s *EmailEngagementEventProperties) GetProviderMessageId() OptString {
+	return s.ProviderMessageId
+}
+
+// GetCaptured returns the value of Captured.
+func (s *EmailEngagementEventProperties) GetCaptured() OptBool {
+	return s.Captured
+}
+
+// GetMachine returns the value of Machine.
+func (s *EmailEngagementEventProperties) GetMachine() OptBool {
+	return s.Machine
+}
+
+// GetVia returns the value of Via.
+func (s *EmailEngagementEventProperties) GetVia() OptString {
+	return s.Via
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *EmailEngagementEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EmailEngagementEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetOutboundMessageId sets the value of OutboundMessageId.
+func (s *EmailEngagementEventProperties) SetOutboundMessageId(val OptInt64) {
+	s.OutboundMessageId = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *EmailEngagementEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepId sets the value of AutomationStepId.
+func (s *EmailEngagementEventProperties) SetAutomationStepId(val OptString) {
+	s.AutomationStepId = val
+}
+
+// SetURL sets the value of URL.
+func (s *EmailEngagementEventProperties) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *EmailEngagementEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *EmailEngagementEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *EmailEngagementEventProperties) SetSendingDomain(val OptString) {
+	s.SendingDomain = val
+}
+
+// SetProviderMessageId sets the value of ProviderMessageId.
+func (s *EmailEngagementEventProperties) SetProviderMessageId(val OptString) {
+	s.ProviderMessageId = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *EmailEngagementEventProperties) SetCaptured(val OptBool) {
+	s.Captured = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *EmailEngagementEventProperties) SetMachine(val OptBool) {
+	s.Machine = val
+}
+
+// SetVia sets the value of Via.
+func (s *EmailEngagementEventProperties) SetVia(val OptString) {
+	s.Via = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailEngagementTrackingDeniedHistoryEvent
+type EmailEngagementTrackingDeniedHistoryEvent struct {
+	Action     EmailEngagementTrackingDeniedHistoryEventAction  `json:"action"`
+	Channel    EmailEngagementTrackingDeniedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties               `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) GetAction() EmailEngagementTrackingDeniedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) GetChannel() EmailEngagementTrackingDeniedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) SetAction(val EmailEngagementTrackingDeniedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) SetChannel(val EmailEngagementTrackingDeniedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailEngagementTrackingDeniedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailEngagementTrackingDeniedHistoryEventAction string
+
+const (
+	EmailEngagementTrackingDeniedHistoryEventActionEmailEngagementTrackingDenied EmailEngagementTrackingDeniedHistoryEventAction = "email.engagement_tracking_denied"
+)
+
+// AllValues returns all EmailEngagementTrackingDeniedHistoryEventAction values.
+func (EmailEngagementTrackingDeniedHistoryEventAction) AllValues() []EmailEngagementTrackingDeniedHistoryEventAction {
+	return []EmailEngagementTrackingDeniedHistoryEventAction{
+		EmailEngagementTrackingDeniedHistoryEventActionEmailEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailEngagementTrackingDeniedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailEngagementTrackingDeniedHistoryEventActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailEngagementTrackingDeniedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailEngagementTrackingDeniedHistoryEventAction(data) {
+	case EmailEngagementTrackingDeniedHistoryEventActionEmailEngagementTrackingDenied:
+		*s = EmailEngagementTrackingDeniedHistoryEventActionEmailEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailEngagementTrackingDeniedHistoryEventChannel string
+
+const (
+	EmailEngagementTrackingDeniedHistoryEventChannelEmail EmailEngagementTrackingDeniedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailEngagementTrackingDeniedHistoryEventChannel values.
+func (EmailEngagementTrackingDeniedHistoryEventChannel) AllValues() []EmailEngagementTrackingDeniedHistoryEventChannel {
+	return []EmailEngagementTrackingDeniedHistoryEventChannel{
+		EmailEngagementTrackingDeniedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailEngagementTrackingDeniedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailEngagementTrackingDeniedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailEngagementTrackingDeniedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailEngagementTrackingDeniedHistoryEventChannel(data) {
+	case EmailEngagementTrackingDeniedHistoryEventChannelEmail:
+		*s = EmailEngagementTrackingDeniedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailEngagementTrackingGrantedHistoryEvent
+type EmailEngagementTrackingGrantedHistoryEvent struct {
+	Action     EmailEngagementTrackingGrantedHistoryEventAction  `json:"action"`
+	Channel    EmailEngagementTrackingGrantedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties                `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) GetAction() EmailEngagementTrackingGrantedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) GetChannel() EmailEngagementTrackingGrantedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) SetAction(val EmailEngagementTrackingGrantedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) SetChannel(val EmailEngagementTrackingGrantedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailEngagementTrackingGrantedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailEngagementTrackingGrantedHistoryEventAction string
+
+const (
+	EmailEngagementTrackingGrantedHistoryEventActionEmailEngagementTrackingGranted EmailEngagementTrackingGrantedHistoryEventAction = "email.engagement_tracking_granted"
+)
+
+// AllValues returns all EmailEngagementTrackingGrantedHistoryEventAction values.
+func (EmailEngagementTrackingGrantedHistoryEventAction) AllValues() []EmailEngagementTrackingGrantedHistoryEventAction {
+	return []EmailEngagementTrackingGrantedHistoryEventAction{
+		EmailEngagementTrackingGrantedHistoryEventActionEmailEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailEngagementTrackingGrantedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailEngagementTrackingGrantedHistoryEventActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailEngagementTrackingGrantedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailEngagementTrackingGrantedHistoryEventAction(data) {
+	case EmailEngagementTrackingGrantedHistoryEventActionEmailEngagementTrackingGranted:
+		*s = EmailEngagementTrackingGrantedHistoryEventActionEmailEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailEngagementTrackingGrantedHistoryEventChannel string
+
+const (
+	EmailEngagementTrackingGrantedHistoryEventChannelEmail EmailEngagementTrackingGrantedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailEngagementTrackingGrantedHistoryEventChannel values.
+func (EmailEngagementTrackingGrantedHistoryEventChannel) AllValues() []EmailEngagementTrackingGrantedHistoryEventChannel {
+	return []EmailEngagementTrackingGrantedHistoryEventChannel{
+		EmailEngagementTrackingGrantedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailEngagementTrackingGrantedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailEngagementTrackingGrantedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailEngagementTrackingGrantedHistoryEventChannel(data) {
+	case EmailEngagementTrackingGrantedHistoryEventChannelEmail:
+		*s = EmailEngagementTrackingGrantedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailOpenedHistoryEvent
+type EmailOpenedHistoryEvent struct {
+	Action     EmailOpenedHistoryEventAction     `json:"action"`
+	Channel    EmailOpenedHistoryEventChannel    `json:"channel"`
+	Properties NilEmailEngagementEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailOpenedHistoryEvent) GetAction() EmailOpenedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailOpenedHistoryEvent) GetChannel() EmailOpenedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailOpenedHistoryEvent) GetProperties() NilEmailEngagementEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailOpenedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailOpenedHistoryEvent) SetAction(val EmailOpenedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailOpenedHistoryEvent) SetChannel(val EmailOpenedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailOpenedHistoryEvent) SetProperties(val NilEmailEngagementEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailOpenedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailOpenedHistoryEventAction string
+
+const (
+	EmailOpenedHistoryEventActionEmailOpened EmailOpenedHistoryEventAction = "email.opened"
+)
+
+// AllValues returns all EmailOpenedHistoryEventAction values.
+func (EmailOpenedHistoryEventAction) AllValues() []EmailOpenedHistoryEventAction {
+	return []EmailOpenedHistoryEventAction{
+		EmailOpenedHistoryEventActionEmailOpened,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailOpenedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailOpenedHistoryEventActionEmailOpened:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailOpenedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailOpenedHistoryEventAction(data) {
+	case EmailOpenedHistoryEventActionEmailOpened:
+		*s = EmailOpenedHistoryEventActionEmailOpened
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailOpenedHistoryEventChannel string
+
+const (
+	EmailOpenedHistoryEventChannelEmail EmailOpenedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailOpenedHistoryEventChannel values.
+func (EmailOpenedHistoryEventChannel) AllValues() []EmailOpenedHistoryEventChannel {
+	return []EmailOpenedHistoryEventChannel{
+		EmailOpenedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailOpenedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailOpenedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailOpenedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailOpenedHistoryEventChannel(data) {
+	case EmailOpenedHistoryEventChannelEmail:
+		*s = EmailOpenedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EmailOptOutEventProperties
+type EmailOptOutEventProperties struct {
+	BroadcastId       OptInt64  `json:"broadcastId"`
+	AutomationId      OptInt64  `json:"automationId"`
+	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	Scope             OptString `json:"scope"`
+	SendingSource     OptString `json:"sendingSource"`
+	TopicId           OptInt64  `json:"topicId"`
+	Via               OptString `json:"via"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *EmailOptOutEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EmailOptOutEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetOutboundMessageId returns the value of OutboundMessageId.
+func (s *EmailOptOutEventProperties) GetOutboundMessageId() OptInt64 {
+	return s.OutboundMessageId
+}
+
+// GetScope returns the value of Scope.
+func (s *EmailOptOutEventProperties) GetScope() OptString {
+	return s.Scope
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *EmailOptOutEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *EmailOptOutEventProperties) GetTopicId() OptInt64 {
+	return s.TopicId
+}
+
+// GetVia returns the value of Via.
+func (s *EmailOptOutEventProperties) GetVia() OptString {
+	return s.Via
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *EmailOptOutEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EmailOptOutEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetOutboundMessageId sets the value of OutboundMessageId.
+func (s *EmailOptOutEventProperties) SetOutboundMessageId(val OptInt64) {
+	s.OutboundMessageId = val
+}
+
+// SetScope sets the value of Scope.
+func (s *EmailOptOutEventProperties) SetScope(val OptString) {
+	s.Scope = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *EmailOptOutEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *EmailOptOutEventProperties) SetTopicId(val OptInt64) {
+	s.TopicId = val
+}
+
+// SetVia sets the value of Via.
+func (s *EmailOptOutEventProperties) SetVia(val OptString) {
+	s.Via = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailResubscribedHistoryEvent
+type EmailResubscribedHistoryEvent struct {
+	Action     EmailResubscribedHistoryEventAction  `json:"action"`
+	Channel    EmailResubscribedHistoryEventChannel `json:"channel"`
+	Properties NilEmailReturnEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailResubscribedHistoryEvent) GetAction() EmailResubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailResubscribedHistoryEvent) GetChannel() EmailResubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailResubscribedHistoryEvent) GetProperties() NilEmailReturnEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailResubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailResubscribedHistoryEvent) SetAction(val EmailResubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailResubscribedHistoryEvent) SetChannel(val EmailResubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailResubscribedHistoryEvent) SetProperties(val NilEmailReturnEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailResubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailResubscribedHistoryEventAction string
+
+const (
+	EmailResubscribedHistoryEventActionEmailResubscribed EmailResubscribedHistoryEventAction = "email.resubscribed"
+)
+
+// AllValues returns all EmailResubscribedHistoryEventAction values.
+func (EmailResubscribedHistoryEventAction) AllValues() []EmailResubscribedHistoryEventAction {
+	return []EmailResubscribedHistoryEventAction{
+		EmailResubscribedHistoryEventActionEmailResubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailResubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailResubscribedHistoryEventActionEmailResubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailResubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailResubscribedHistoryEventAction(data) {
+	case EmailResubscribedHistoryEventActionEmailResubscribed:
+		*s = EmailResubscribedHistoryEventActionEmailResubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailResubscribedHistoryEventChannel string
+
+const (
+	EmailResubscribedHistoryEventChannelEmail EmailResubscribedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailResubscribedHistoryEventChannel values.
+func (EmailResubscribedHistoryEventChannel) AllValues() []EmailResubscribedHistoryEventChannel {
+	return []EmailResubscribedHistoryEventChannel{
+		EmailResubscribedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailResubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailResubscribedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailResubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailResubscribedHistoryEventChannel(data) {
+	case EmailResubscribedHistoryEventChannelEmail:
+		*s = EmailResubscribedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EmailReturnEventProperties
+type EmailReturnEventProperties struct {
+	Source       string   `json:"source"`
+	Via          string   `json:"via"`
+	TopicId      OptInt64 `json:"topicId"`
+	AutomationId OptInt64 `json:"automationId"`
+}
+
+// GetSource returns the value of Source.
+func (s *EmailReturnEventProperties) GetSource() string {
+	return s.Source
+}
+
+// GetVia returns the value of Via.
+func (s *EmailReturnEventProperties) GetVia() string {
+	return s.Via
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *EmailReturnEventProperties) GetTopicId() OptInt64 {
+	return s.TopicId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EmailReturnEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// SetSource sets the value of Source.
+func (s *EmailReturnEventProperties) SetSource(val string) {
+	s.Source = val
+}
+
+// SetVia sets the value of Via.
+func (s *EmailReturnEventProperties) SetVia(val string) {
+	s.Via = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *EmailReturnEventProperties) SetTopicId(val OptInt64) {
+	s.TopicId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EmailReturnEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailSentHistoryEvent
+type EmailSentHistoryEvent struct {
+	Action     EmailSentHistoryEventAction       `json:"action"`
+	Channel    EmailSentHistoryEventChannel      `json:"channel"`
+	Properties NilEmailEngagementEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailSentHistoryEvent) GetAction() EmailSentHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailSentHistoryEvent) GetChannel() EmailSentHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailSentHistoryEvent) GetProperties() NilEmailEngagementEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailSentHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailSentHistoryEvent) SetAction(val EmailSentHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailSentHistoryEvent) SetChannel(val EmailSentHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailSentHistoryEvent) SetProperties(val NilEmailEngagementEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailSentHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailSentHistoryEventAction string
+
+const (
+	EmailSentHistoryEventActionEmailSent EmailSentHistoryEventAction = "email.sent"
+)
+
+// AllValues returns all EmailSentHistoryEventAction values.
+func (EmailSentHistoryEventAction) AllValues() []EmailSentHistoryEventAction {
+	return []EmailSentHistoryEventAction{
+		EmailSentHistoryEventActionEmailSent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailSentHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailSentHistoryEventActionEmailSent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailSentHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailSentHistoryEventAction(data) {
+	case EmailSentHistoryEventActionEmailSent:
+		*s = EmailSentHistoryEventActionEmailSent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailSentHistoryEventChannel string
+
+const (
+	EmailSentHistoryEventChannelEmail EmailSentHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailSentHistoryEventChannel values.
+func (EmailSentHistoryEventChannel) AllValues() []EmailSentHistoryEventChannel {
+	return []EmailSentHistoryEventChannel{
+		EmailSentHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailSentHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailSentHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailSentHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailSentHistoryEventChannel(data) {
+	case EmailSentHistoryEventChannelEmail:
+		*s = EmailSentHistoryEventChannelEmail
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -20721,6 +25173,124 @@ func (s *EmailStepType) UnmarshalText(data []byte) error {
 	switch EmailStepType(data) {
 	case EmailStepTypeEmail:
 		*s = EmailStepTypeEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/EmailUnsubscribedHistoryEvent
+type EmailUnsubscribedHistoryEvent struct {
+	Action     EmailUnsubscribedHistoryEventAction  `json:"action"`
+	Channel    EmailUnsubscribedHistoryEventChannel `json:"channel"`
+	Properties NilEmailOptOutEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *EmailUnsubscribedHistoryEvent) GetAction() EmailUnsubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailUnsubscribedHistoryEvent) GetChannel() EmailUnsubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *EmailUnsubscribedHistoryEvent) GetProperties() NilEmailOptOutEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *EmailUnsubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *EmailUnsubscribedHistoryEvent) SetAction(val EmailUnsubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailUnsubscribedHistoryEvent) SetChannel(val EmailUnsubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EmailUnsubscribedHistoryEvent) SetProperties(val NilEmailOptOutEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *EmailUnsubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type EmailUnsubscribedHistoryEventAction string
+
+const (
+	EmailUnsubscribedHistoryEventActionEmailUnsubscribed EmailUnsubscribedHistoryEventAction = "email.unsubscribed"
+)
+
+// AllValues returns all EmailUnsubscribedHistoryEventAction values.
+func (EmailUnsubscribedHistoryEventAction) AllValues() []EmailUnsubscribedHistoryEventAction {
+	return []EmailUnsubscribedHistoryEventAction{
+		EmailUnsubscribedHistoryEventActionEmailUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailUnsubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailUnsubscribedHistoryEventActionEmailUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailUnsubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch EmailUnsubscribedHistoryEventAction(data) {
+	case EmailUnsubscribedHistoryEventActionEmailUnsubscribed:
+		*s = EmailUnsubscribedHistoryEventActionEmailUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EmailUnsubscribedHistoryEventChannel string
+
+const (
+	EmailUnsubscribedHistoryEventChannelEmail EmailUnsubscribedHistoryEventChannel = "email"
+)
+
+// AllValues returns all EmailUnsubscribedHistoryEventChannel values.
+func (EmailUnsubscribedHistoryEventChannel) AllValues() []EmailUnsubscribedHistoryEventChannel {
+	return []EmailUnsubscribedHistoryEventChannel{
+		EmailUnsubscribedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailUnsubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailUnsubscribedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch EmailUnsubscribedHistoryEventChannel(data) {
+	case EmailUnsubscribedHistoryEventChannelEmail:
+		*s = EmailUnsubscribedHistoryEventChannelEmail
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21888,6 +26458,21 @@ func (s *EnrollStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/EnrollmentEventProperties
+type EnrollmentEventProperties struct {
+	AutomationId int64 `json:"automationId"`
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EnrollmentEventProperties) GetAutomationId() int64 {
+	return s.AutomationId
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EnrollmentEventProperties) SetAutomationId(val int64) {
+	s.AutomationId = val
+}
+
 // What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
 // Ref: #/components/schemas/EnrollmentFailure
 type EnrollmentFailure struct {
@@ -22711,6 +27296,231 @@ func (s *EventCountOperator) UnmarshalText(data []byte) error {
 	}
 }
 
+// A System action or a customer action to count.
+// Ref: #/components/schemas/EventCountSelection
+type EventCountSelection struct {
+	OneOf EventCountSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *EventCountSelection) GetOneOf() EventCountSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *EventCountSelection) SetOneOf(val EventCountSelectionSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/EventCountSelectionInput
+type EventCountSelectionInput struct {
+	OneOf EventCountSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *EventCountSelectionInput) GetOneOf() EventCountSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *EventCountSelectionInput) SetOneOf(val EventCountSelectionInputSum) {
+	s.OneOf = val
+}
+
+// EventCountSelectionInputSum represents sum type.
+type EventCountSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                EventCountSelectionInputSumType
+	CountSystemEventSelectionInput      CountSystemEventSelectionInput
+	CountCustomerEventSelectionInput    CountCustomerEventSelectionInput
+	InstanceActivityEventSelectionInput InstanceActivityEventSelectionInput
+}
+
+// EventCountSelectionInputSumType is oneOf type of EventCountSelectionInputSum.
+type EventCountSelectionInputSumType string
+
+// Possible values for EventCountSelectionInputSumType.
+const (
+	CountSystemEventSelectionInputEventCountSelectionInputSum      EventCountSelectionInputSumType = "system"
+	CountCustomerEventSelectionInputEventCountSelectionInputSum    EventCountSelectionInputSumType = "customer"
+	InstanceActivityEventSelectionInputEventCountSelectionInputSum EventCountSelectionInputSumType = "instanceActivity"
+)
+
+// IsCountSystemEventSelectionInput reports whether EventCountSelectionInputSum is CountSystemEventSelectionInput.
+func (s EventCountSelectionInputSum) IsCountSystemEventSelectionInput() bool {
+	return s.Type == CountSystemEventSelectionInputEventCountSelectionInputSum
+}
+
+// IsCountCustomerEventSelectionInput reports whether EventCountSelectionInputSum is CountCustomerEventSelectionInput.
+func (s EventCountSelectionInputSum) IsCountCustomerEventSelectionInput() bool {
+	return s.Type == CountCustomerEventSelectionInputEventCountSelectionInputSum
+}
+
+// IsInstanceActivityEventSelectionInput reports whether EventCountSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s EventCountSelectionInputSum) IsInstanceActivityEventSelectionInput() bool {
+	return s.Type == InstanceActivityEventSelectionInputEventCountSelectionInputSum
+}
+
+// SetCountSystemEventSelectionInput sets EventCountSelectionInputSum to CountSystemEventSelectionInput.
+func (s *EventCountSelectionInputSum) SetCountSystemEventSelectionInput(v CountSystemEventSelectionInput) {
+	s.Type = CountSystemEventSelectionInputEventCountSelectionInputSum
+	s.CountSystemEventSelectionInput = v
+}
+
+// GetCountSystemEventSelectionInput returns CountSystemEventSelectionInput and true boolean if EventCountSelectionInputSum is CountSystemEventSelectionInput.
+func (s EventCountSelectionInputSum) GetCountSystemEventSelectionInput() (v CountSystemEventSelectionInput, ok bool) {
+	if !s.IsCountSystemEventSelectionInput() {
+		return v, false
+	}
+	return s.CountSystemEventSelectionInput, true
+}
+
+// NewCountSystemEventSelectionInputEventCountSelectionInputSum returns new EventCountSelectionInputSum from CountSystemEventSelectionInput.
+func NewCountSystemEventSelectionInputEventCountSelectionInputSum(v CountSystemEventSelectionInput) EventCountSelectionInputSum {
+	var s EventCountSelectionInputSum
+	s.SetCountSystemEventSelectionInput(v)
+	return s
+}
+
+// SetCountCustomerEventSelectionInput sets EventCountSelectionInputSum to CountCustomerEventSelectionInput.
+func (s *EventCountSelectionInputSum) SetCountCustomerEventSelectionInput(v CountCustomerEventSelectionInput) {
+	s.Type = CountCustomerEventSelectionInputEventCountSelectionInputSum
+	s.CountCustomerEventSelectionInput = v
+}
+
+// GetCountCustomerEventSelectionInput returns CountCustomerEventSelectionInput and true boolean if EventCountSelectionInputSum is CountCustomerEventSelectionInput.
+func (s EventCountSelectionInputSum) GetCountCustomerEventSelectionInput() (v CountCustomerEventSelectionInput, ok bool) {
+	if !s.IsCountCustomerEventSelectionInput() {
+		return v, false
+	}
+	return s.CountCustomerEventSelectionInput, true
+}
+
+// NewCountCustomerEventSelectionInputEventCountSelectionInputSum returns new EventCountSelectionInputSum from CountCustomerEventSelectionInput.
+func NewCountCustomerEventSelectionInputEventCountSelectionInputSum(v CountCustomerEventSelectionInput) EventCountSelectionInputSum {
+	var s EventCountSelectionInputSum
+	s.SetCountCustomerEventSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityEventSelectionInput sets EventCountSelectionInputSum to InstanceActivityEventSelectionInput.
+func (s *EventCountSelectionInputSum) SetInstanceActivityEventSelectionInput(v InstanceActivityEventSelectionInput) {
+	s.Type = InstanceActivityEventSelectionInputEventCountSelectionInputSum
+	s.InstanceActivityEventSelectionInput = v
+}
+
+// GetInstanceActivityEventSelectionInput returns InstanceActivityEventSelectionInput and true boolean if EventCountSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s EventCountSelectionInputSum) GetInstanceActivityEventSelectionInput() (v InstanceActivityEventSelectionInput, ok bool) {
+	if !s.IsInstanceActivityEventSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelectionInput, true
+}
+
+// NewInstanceActivityEventSelectionInputEventCountSelectionInputSum returns new EventCountSelectionInputSum from InstanceActivityEventSelectionInput.
+func NewInstanceActivityEventSelectionInputEventCountSelectionInputSum(v InstanceActivityEventSelectionInput) EventCountSelectionInputSum {
+	var s EventCountSelectionInputSum
+	s.SetInstanceActivityEventSelectionInput(v)
+	return s
+}
+
+// EventCountSelectionSum represents sum type.
+type EventCountSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           EventCountSelectionSumType
+	CountSystemEventSelection      CountSystemEventSelection
+	CustomerEventSelection         CustomerEventSelection
+	InstanceActivityEventSelection InstanceActivityEventSelection
+}
+
+// EventCountSelectionSumType is oneOf type of EventCountSelectionSum.
+type EventCountSelectionSumType string
+
+// Possible values for EventCountSelectionSumType.
+const (
+	CountSystemEventSelectionEventCountSelectionSum      EventCountSelectionSumType = "system"
+	CustomerEventSelectionEventCountSelectionSum         EventCountSelectionSumType = "customer"
+	InstanceActivityEventSelectionEventCountSelectionSum EventCountSelectionSumType = "instanceActivity"
+)
+
+// IsCountSystemEventSelection reports whether EventCountSelectionSum is CountSystemEventSelection.
+func (s EventCountSelectionSum) IsCountSystemEventSelection() bool {
+	return s.Type == CountSystemEventSelectionEventCountSelectionSum
+}
+
+// IsCustomerEventSelection reports whether EventCountSelectionSum is CustomerEventSelection.
+func (s EventCountSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionEventCountSelectionSum
+}
+
+// IsInstanceActivityEventSelection reports whether EventCountSelectionSum is InstanceActivityEventSelection.
+func (s EventCountSelectionSum) IsInstanceActivityEventSelection() bool {
+	return s.Type == InstanceActivityEventSelectionEventCountSelectionSum
+}
+
+// SetCountSystemEventSelection sets EventCountSelectionSum to CountSystemEventSelection.
+func (s *EventCountSelectionSum) SetCountSystemEventSelection(v CountSystemEventSelection) {
+	s.Type = CountSystemEventSelectionEventCountSelectionSum
+	s.CountSystemEventSelection = v
+}
+
+// GetCountSystemEventSelection returns CountSystemEventSelection and true boolean if EventCountSelectionSum is CountSystemEventSelection.
+func (s EventCountSelectionSum) GetCountSystemEventSelection() (v CountSystemEventSelection, ok bool) {
+	if !s.IsCountSystemEventSelection() {
+		return v, false
+	}
+	return s.CountSystemEventSelection, true
+}
+
+// NewCountSystemEventSelectionEventCountSelectionSum returns new EventCountSelectionSum from CountSystemEventSelection.
+func NewCountSystemEventSelectionEventCountSelectionSum(v CountSystemEventSelection) EventCountSelectionSum {
+	var s EventCountSelectionSum
+	s.SetCountSystemEventSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets EventCountSelectionSum to CustomerEventSelection.
+func (s *EventCountSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionEventCountSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if EventCountSelectionSum is CustomerEventSelection.
+func (s EventCountSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionEventCountSelectionSum returns new EventCountSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionEventCountSelectionSum(v CustomerEventSelection) EventCountSelectionSum {
+	var s EventCountSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityEventSelection sets EventCountSelectionSum to InstanceActivityEventSelection.
+func (s *EventCountSelectionSum) SetInstanceActivityEventSelection(v InstanceActivityEventSelection) {
+	s.Type = InstanceActivityEventSelectionEventCountSelectionSum
+	s.InstanceActivityEventSelection = v
+}
+
+// GetInstanceActivityEventSelection returns InstanceActivityEventSelection and true boolean if EventCountSelectionSum is InstanceActivityEventSelection.
+func (s EventCountSelectionSum) GetInstanceActivityEventSelection() (v InstanceActivityEventSelection, ok bool) {
+	if !s.IsInstanceActivityEventSelection() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelection, true
+}
+
+// NewInstanceActivityEventSelectionEventCountSelectionSum returns new EventCountSelectionSum from InstanceActivityEventSelection.
+func NewInstanceActivityEventSelectionEventCountSelectionSum(v InstanceActivityEventSelection) EventCountSelectionSum {
+	var s EventCountSelectionSum
+	s.SetInstanceActivityEventSelection(v)
+	return s
+}
+
 // An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. A property
 // the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
 // Ref: #/components/schemas/EventFilter
@@ -23118,8 +27928,8 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 // Ref: #/components/schemas/EventLeaf
 type EventLeaf struct {
 	Kind EventLeafKind `json:"kind"`
-	// The Event action counted.
-	Action string `json:"action"`
+	// The Event action and applicable Channels counted.
+	Selection EventCountSelection `json:"selection"`
 	// How the count is bounded.
 	Operator EventCountOperator `json:"operator"`
 	// The bound: atLeast takes 1 or more, atMost 0 or more.
@@ -23139,9 +27949,9 @@ func (s *EventLeaf) GetKind() EventLeafKind {
 	return s.Kind
 }
 
-// GetAction returns the value of Action.
-func (s *EventLeaf) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *EventLeaf) GetSelection() EventCountSelection {
+	return s.Selection
 }
 
 // GetOperator returns the value of Operator.
@@ -23169,9 +27979,9 @@ func (s *EventLeaf) SetKind(val EventLeafKind) {
 	s.Kind = val
 }
 
-// SetAction sets the value of Action.
-func (s *EventLeaf) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *EventLeaf) SetSelection(val EventCountSelection) {
+	s.Selection = val
 }
 
 // SetOperator sets the value of Operator.
@@ -23201,8 +28011,8 @@ func (s *EventLeaf) SetFilter(val OptEventFilter) {
 // Ref: #/components/schemas/EventLeafInput
 type EventLeafInput struct {
 	Kind EventLeafInputKind `json:"kind"`
-	// The Event action counted.
-	Action string `json:"action"`
+	// The Event action and applicable Channels counted.
+	Selection EventCountSelectionInput `json:"selection"`
 	// How the count is bounded.
 	Operator EventCountOperator `json:"operator"`
 	// The bound: atLeast takes 1 or more, atMost 0 or more.
@@ -23222,9 +28032,9 @@ func (s *EventLeafInput) GetKind() EventLeafInputKind {
 	return s.Kind
 }
 
-// GetAction returns the value of Action.
-func (s *EventLeafInput) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *EventLeafInput) GetSelection() EventCountSelectionInput {
+	return s.Selection
 }
 
 // GetOperator returns the value of Operator.
@@ -23252,9 +28062,9 @@ func (s *EventLeafInput) SetKind(val EventLeafInputKind) {
 	s.Kind = val
 }
 
-// SetAction sets the value of Action.
-func (s *EventLeafInput) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *EventLeafInput) SetSelection(val EventCountSelectionInput) {
+	s.Selection = val
 }
 
 // SetOperator sets the value of Operator.
@@ -23698,10 +28508,8 @@ type EventSourceInputLabel string
 // Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
 // Ref: #/components/schemas/EventTrigger
 type EventTrigger struct {
-	Kind EventTriggerKind `json:"kind"`
-	// The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed"). Any
-	// customer action; of the email events only opened, clicked and unsubscribed.
-	Action string `json:"action"`
+	Kind      EventTriggerKind         `json:"kind"`
+	Selection AutomationStartSelection `json:"selection"`
 	// The tests of the Event's own properties it must pass; absent, every Event of the action enrolls. The
 	// `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or
 	// neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and engagement
@@ -23727,9 +28535,9 @@ func (s *EventTrigger) GetKind() EventTriggerKind {
 	return s.Kind
 }
 
-// GetAction returns the value of Action.
-func (s *EventTrigger) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *EventTrigger) GetSelection() AutomationStartSelection {
+	return s.Selection
 }
 
 // GetFilter returns the value of Filter.
@@ -23757,9 +28565,9 @@ func (s *EventTrigger) SetKind(val EventTriggerKind) {
 	s.Kind = val
 }
 
-// SetAction sets the value of Action.
-func (s *EventTrigger) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *EventTrigger) SetSelection(val AutomationStartSelection) {
+	s.Selection = val
 }
 
 // SetFilter sets the value of Filter.
@@ -23785,10 +28593,8 @@ func (s *EventTrigger) SetEnrollmentKey(val string) {
 // A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it.
 // Ref: #/components/schemas/EventTriggerInput
 type EventTriggerInput struct {
-	Kind EventTriggerInputKind `json:"kind"`
-	// The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed"). Any
-	// customer action; of the email events only opened, clicked and unsubscribed.
-	Action string `json:"action"`
+	Kind      EventTriggerInputKind         `json:"kind"`
+	Selection AutomationStartSelectionInput `json:"selection"`
 	// The tests of the Event's own properties it must pass; omitted, every Event of the action enrolls.
 	// The `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by
 	// eq or neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and
@@ -23811,9 +28617,9 @@ func (s *EventTriggerInput) GetKind() EventTriggerInputKind {
 	return s.Kind
 }
 
-// GetAction returns the value of Action.
-func (s *EventTriggerInput) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *EventTriggerInput) GetSelection() AutomationStartSelectionInput {
+	return s.Selection
 }
 
 // GetFilter returns the value of Filter.
@@ -23841,9 +28647,9 @@ func (s *EventTriggerInput) SetKind(val EventTriggerInputKind) {
 	s.Kind = val
 }
 
-// SetAction sets the value of Action.
-func (s *EventTriggerInput) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *EventTriggerInput) SetSelection(val AutomationStartSelectionInput) {
+	s.Selection = val
 }
 
 // SetFilter sets the value of Filter.
@@ -25439,6 +30245,32 @@ func (s *InboundAdapterName) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/InboundEventProperties
+type InboundEventProperties struct {
+	IntegrationId int64  `json:"integrationId"`
+	Text          string `json:"text"`
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *InboundEventProperties) GetIntegrationId() int64 {
+	return s.IntegrationId
+}
+
+// GetText returns the value of Text.
+func (s *InboundEventProperties) GetText() string {
+	return s.Text
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *InboundEventProperties) SetIntegrationId(val int64) {
+	s.IntegrationId = val
+}
+
+// SetText sets the value of Text.
+func (s *InboundEventProperties) SetText(val string) {
+	s.Text = val
+}
+
 // The Test inbox has no settings.
 // Ref: #/components/schemas/InboxConfig
 type InboxConfig struct {
@@ -25533,6 +30365,335 @@ func (s *InboxConfigKind) UnmarshalText(data []byte) error {
 	switch InboxConfigKind(data) {
 	case InboxConfigKindInbox:
 		*s = InboxConfigKindInbox
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Instance activity actions recorded in the Workspace selected by Staff. Only the Instance can write
+// these actions. They enter the Activity Workspace as ordinary Events and pass through its usual Rule,
+// Automation and Webhook checks.
+// Ref: #/components/schemas/InstanceActivityAction
+type InstanceActivityAction string
+
+const (
+	InstanceActivityActionInstanceActivitySignupStarted           InstanceActivityAction = "instance_activity.signup_started"
+	InstanceActivityActionInstanceActivityEmailConfirmed          InstanceActivityAction = "instance_activity.email_confirmed"
+	InstanceActivityActionInstanceActivityWorkspaceCreated        InstanceActivityAction = "instance_activity.workspace_created"
+	InstanceActivityActionInstanceActivitySendingDomainVerified   InstanceActivityAction = "instance_activity.sending_domain_verified"
+	InstanceActivityActionInstanceActivityAutomationCreated       InstanceActivityAction = "instance_activity.automation_created"
+	InstanceActivityActionInstanceActivityAutomationPublished     InstanceActivityAction = "instance_activity.automation_published"
+	InstanceActivityActionInstanceActivityBroadcastCreated        InstanceActivityAction = "instance_activity.broadcast_created"
+	InstanceActivityActionInstanceActivityBroadcastSendingStarted InstanceActivityAction = "instance_activity.broadcast_sending_started"
+)
+
+// AllValues returns all InstanceActivityAction values.
+func (InstanceActivityAction) AllValues() []InstanceActivityAction {
+	return []InstanceActivityAction{
+		InstanceActivityActionInstanceActivitySignupStarted,
+		InstanceActivityActionInstanceActivityEmailConfirmed,
+		InstanceActivityActionInstanceActivityWorkspaceCreated,
+		InstanceActivityActionInstanceActivitySendingDomainVerified,
+		InstanceActivityActionInstanceActivityAutomationCreated,
+		InstanceActivityActionInstanceActivityAutomationPublished,
+		InstanceActivityActionInstanceActivityBroadcastCreated,
+		InstanceActivityActionInstanceActivityBroadcastSendingStarted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s InstanceActivityAction) MarshalText() ([]byte, error) {
+	switch s {
+	case InstanceActivityActionInstanceActivitySignupStarted:
+		return []byte(s), nil
+	case InstanceActivityActionInstanceActivityEmailConfirmed:
+		return []byte(s), nil
+	case InstanceActivityActionInstanceActivityWorkspaceCreated:
+		return []byte(s), nil
+	case InstanceActivityActionInstanceActivitySendingDomainVerified:
+		return []byte(s), nil
+	case InstanceActivityActionInstanceActivityAutomationCreated:
+		return []byte(s), nil
+	case InstanceActivityActionInstanceActivityAutomationPublished:
+		return []byte(s), nil
+	case InstanceActivityActionInstanceActivityBroadcastCreated:
+		return []byte(s), nil
+	case InstanceActivityActionInstanceActivityBroadcastSendingStarted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *InstanceActivityAction) UnmarshalText(data []byte) error {
+	switch InstanceActivityAction(data) {
+	case InstanceActivityActionInstanceActivitySignupStarted:
+		*s = InstanceActivityActionInstanceActivitySignupStarted
+		return nil
+	case InstanceActivityActionInstanceActivityEmailConfirmed:
+		*s = InstanceActivityActionInstanceActivityEmailConfirmed
+		return nil
+	case InstanceActivityActionInstanceActivityWorkspaceCreated:
+		*s = InstanceActivityActionInstanceActivityWorkspaceCreated
+		return nil
+	case InstanceActivityActionInstanceActivitySendingDomainVerified:
+		*s = InstanceActivityActionInstanceActivitySendingDomainVerified
+		return nil
+	case InstanceActivityActionInstanceActivityAutomationCreated:
+		*s = InstanceActivityActionInstanceActivityAutomationCreated
+		return nil
+	case InstanceActivityActionInstanceActivityAutomationPublished:
+		*s = InstanceActivityActionInstanceActivityAutomationPublished
+		return nil
+	case InstanceActivityActionInstanceActivityBroadcastCreated:
+		*s = InstanceActivityActionInstanceActivityBroadcastCreated
+		return nil
+	case InstanceActivityActionInstanceActivityBroadcastSendingStarted:
+		*s = InstanceActivityActionInstanceActivityBroadcastSendingStarted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A trusted activity Event written by the Instance.
+// Ref: #/components/schemas/InstanceActivityEventSelection
+type InstanceActivityEventSelection struct {
+	Kind   InstanceActivityEventSelectionKind `json:"kind"`
+	Action InstanceActivityAction             `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *InstanceActivityEventSelection) GetKind() InstanceActivityEventSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *InstanceActivityEventSelection) GetAction() InstanceActivityAction {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *InstanceActivityEventSelection) SetKind(val InstanceActivityEventSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *InstanceActivityEventSelection) SetAction(val InstanceActivityAction) {
+	s.Action = val
+}
+
+// A trusted activity Event written by the Instance.
+// Ref: #/components/schemas/InstanceActivityEventSelectionInput
+type InstanceActivityEventSelectionInput struct {
+	Kind   InstanceActivityEventSelectionInputKind `json:"kind"`
+	Action InstanceActivityAction                  `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *InstanceActivityEventSelectionInput) GetKind() InstanceActivityEventSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *InstanceActivityEventSelectionInput) GetAction() InstanceActivityAction {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *InstanceActivityEventSelectionInput) SetKind(val InstanceActivityEventSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *InstanceActivityEventSelectionInput) SetAction(val InstanceActivityAction) {
+	s.Action = val
+}
+
+type InstanceActivityEventSelectionInputKind string
+
+const (
+	InstanceActivityEventSelectionInputKindInstanceActivity InstanceActivityEventSelectionInputKind = "instanceActivity"
+)
+
+// AllValues returns all InstanceActivityEventSelectionInputKind values.
+func (InstanceActivityEventSelectionInputKind) AllValues() []InstanceActivityEventSelectionInputKind {
+	return []InstanceActivityEventSelectionInputKind{
+		InstanceActivityEventSelectionInputKindInstanceActivity,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s InstanceActivityEventSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case InstanceActivityEventSelectionInputKindInstanceActivity:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *InstanceActivityEventSelectionInputKind) UnmarshalText(data []byte) error {
+	switch InstanceActivityEventSelectionInputKind(data) {
+	case InstanceActivityEventSelectionInputKindInstanceActivity:
+		*s = InstanceActivityEventSelectionInputKindInstanceActivity
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type InstanceActivityEventSelectionKind string
+
+const (
+	InstanceActivityEventSelectionKindInstanceActivity InstanceActivityEventSelectionKind = "instanceActivity"
+)
+
+// AllValues returns all InstanceActivityEventSelectionKind values.
+func (InstanceActivityEventSelectionKind) AllValues() []InstanceActivityEventSelectionKind {
+	return []InstanceActivityEventSelectionKind{
+		InstanceActivityEventSelectionKindInstanceActivity,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s InstanceActivityEventSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case InstanceActivityEventSelectionKindInstanceActivity:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *InstanceActivityEventSelectionKind) UnmarshalText(data []byte) error {
+	switch InstanceActivityEventSelectionKind(data) {
+	case InstanceActivityEventSelectionKindInstanceActivity:
+		*s = InstanceActivityEventSelectionKindInstanceActivity
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/InstanceActivityWebhookSelection
+type InstanceActivityWebhookSelection struct {
+	Kind   InstanceActivityWebhookSelectionKind `json:"kind"`
+	Action InstanceActivityAction               `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *InstanceActivityWebhookSelection) GetKind() InstanceActivityWebhookSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *InstanceActivityWebhookSelection) GetAction() InstanceActivityAction {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *InstanceActivityWebhookSelection) SetKind(val InstanceActivityWebhookSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *InstanceActivityWebhookSelection) SetAction(val InstanceActivityAction) {
+	s.Action = val
+}
+
+// Ref: #/components/schemas/InstanceActivityWebhookSelectionInput
+type InstanceActivityWebhookSelectionInput struct {
+	Kind   InstanceActivityWebhookSelectionInputKind `json:"kind"`
+	Action InstanceActivityAction                    `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *InstanceActivityWebhookSelectionInput) GetKind() InstanceActivityWebhookSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *InstanceActivityWebhookSelectionInput) GetAction() InstanceActivityAction {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *InstanceActivityWebhookSelectionInput) SetKind(val InstanceActivityWebhookSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *InstanceActivityWebhookSelectionInput) SetAction(val InstanceActivityAction) {
+	s.Action = val
+}
+
+type InstanceActivityWebhookSelectionInputKind string
+
+const (
+	InstanceActivityWebhookSelectionInputKindInstanceActivity InstanceActivityWebhookSelectionInputKind = "instanceActivity"
+)
+
+// AllValues returns all InstanceActivityWebhookSelectionInputKind values.
+func (InstanceActivityWebhookSelectionInputKind) AllValues() []InstanceActivityWebhookSelectionInputKind {
+	return []InstanceActivityWebhookSelectionInputKind{
+		InstanceActivityWebhookSelectionInputKindInstanceActivity,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s InstanceActivityWebhookSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case InstanceActivityWebhookSelectionInputKindInstanceActivity:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *InstanceActivityWebhookSelectionInputKind) UnmarshalText(data []byte) error {
+	switch InstanceActivityWebhookSelectionInputKind(data) {
+	case InstanceActivityWebhookSelectionInputKindInstanceActivity:
+		*s = InstanceActivityWebhookSelectionInputKindInstanceActivity
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type InstanceActivityWebhookSelectionKind string
+
+const (
+	InstanceActivityWebhookSelectionKindInstanceActivity InstanceActivityWebhookSelectionKind = "instanceActivity"
+)
+
+// AllValues returns all InstanceActivityWebhookSelectionKind values.
+func (InstanceActivityWebhookSelectionKind) AllValues() []InstanceActivityWebhookSelectionKind {
+	return []InstanceActivityWebhookSelectionKind{
+		InstanceActivityWebhookSelectionKindInstanceActivity,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s InstanceActivityWebhookSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case InstanceActivityWebhookSelectionKindInstanceActivity:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *InstanceActivityWebhookSelectionKind) UnmarshalText(data []byte) error {
+	switch InstanceActivityWebhookSelectionKind(data) {
+	case InstanceActivityWebhookSelectionKindInstanceActivity:
+		*s = InstanceActivityWebhookSelectionKindInstanceActivity
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -27251,6 +32412,124 @@ func (s *MailgunSecret) UnmarshalText(data []byte) error {
 	}
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/MarketingConfirmedHistoryEvent
+type MarketingConfirmedHistoryEvent struct {
+	Action     MarketingConfirmedHistoryEventAction  `json:"action"`
+	Channel    MarketingConfirmedHistoryEventChannel `json:"channel"`
+	Properties NilEmailConfirmationEventProperties   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *MarketingConfirmedHistoryEvent) GetAction() MarketingConfirmedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *MarketingConfirmedHistoryEvent) GetChannel() MarketingConfirmedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *MarketingConfirmedHistoryEvent) GetProperties() NilEmailConfirmationEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *MarketingConfirmedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *MarketingConfirmedHistoryEvent) SetAction(val MarketingConfirmedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MarketingConfirmedHistoryEvent) SetChannel(val MarketingConfirmedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *MarketingConfirmedHistoryEvent) SetProperties(val NilEmailConfirmationEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *MarketingConfirmedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type MarketingConfirmedHistoryEventAction string
+
+const (
+	MarketingConfirmedHistoryEventActionMarketingConfirmed MarketingConfirmedHistoryEventAction = "marketing.confirmed"
+)
+
+// AllValues returns all MarketingConfirmedHistoryEventAction values.
+func (MarketingConfirmedHistoryEventAction) AllValues() []MarketingConfirmedHistoryEventAction {
+	return []MarketingConfirmedHistoryEventAction{
+		MarketingConfirmedHistoryEventActionMarketingConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MarketingConfirmedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case MarketingConfirmedHistoryEventActionMarketingConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MarketingConfirmedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch MarketingConfirmedHistoryEventAction(data) {
+	case MarketingConfirmedHistoryEventActionMarketingConfirmed:
+		*s = MarketingConfirmedHistoryEventActionMarketingConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type MarketingConfirmedHistoryEventChannel string
+
+const (
+	MarketingConfirmedHistoryEventChannelEmail MarketingConfirmedHistoryEventChannel = "email"
+)
+
+// AllValues returns all MarketingConfirmedHistoryEventChannel values.
+func (MarketingConfirmedHistoryEventChannel) AllValues() []MarketingConfirmedHistoryEventChannel {
+	return []MarketingConfirmedHistoryEventChannel{
+		MarketingConfirmedHistoryEventChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MarketingConfirmedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case MarketingConfirmedHistoryEventChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MarketingConfirmedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch MarketingConfirmedHistoryEventChannel(data) {
+	case MarketingConfirmedHistoryEventChannelEmail:
+		*s = MarketingConfirmedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type MaxPerDay int32
 
 type MaxPerSecond int32
@@ -28204,6 +33483,72 @@ func (o NilAutomationVersion) Ptr() *AutomationVersion {
 	return &v
 }
 
+// NewNilBindingEventProperties returns new NilBindingEventProperties with value set to v.
+func NewNilBindingEventProperties(v BindingEventProperties) NilBindingEventProperties {
+	return NilBindingEventProperties{
+		Value: v,
+	}
+}
+
+// NilBindingEventProperties is nullable BindingEventProperties.
+type NilBindingEventProperties struct {
+	Value BindingEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBindingEventProperties) SetTo(v BindingEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBindingEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBindingEventProperties) SetToNull() {
+	o.Null = true
+	var v BindingEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBindingEventProperties) Get() (v BindingEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBindingEventProperties) Or(d BindingEventProperties) BindingEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBindingEventPropertiesFromPtr returns new NilBindingEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilBindingEventPropertiesFromPtr(v *BindingEventProperties) NilBindingEventProperties {
+	if v == nil {
+		return NilBindingEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilBindingEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBindingEventProperties) Ptr() *BindingEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilBool returns new NilBool with value set to v.
 func NewNilBool(v bool) NilBool {
 	return NilBool{
@@ -28336,6 +33681,336 @@ func (o NilBroadcastSchedule) Ptr() *BroadcastSchedule {
 	return &v
 }
 
+// NewNilCarriedOptOutsEventProperties returns new NilCarriedOptOutsEventProperties with value set to v.
+func NewNilCarriedOptOutsEventProperties(v CarriedOptOutsEventProperties) NilCarriedOptOutsEventProperties {
+	return NilCarriedOptOutsEventProperties{
+		Value: v,
+	}
+}
+
+// NilCarriedOptOutsEventProperties is nullable CarriedOptOutsEventProperties.
+type NilCarriedOptOutsEventProperties struct {
+	Value CarriedOptOutsEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCarriedOptOutsEventProperties) SetTo(v CarriedOptOutsEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCarriedOptOutsEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCarriedOptOutsEventProperties) SetToNull() {
+	o.Null = true
+	var v CarriedOptOutsEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCarriedOptOutsEventProperties) Get() (v CarriedOptOutsEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCarriedOptOutsEventProperties) Or(d CarriedOptOutsEventProperties) CarriedOptOutsEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilCarriedOptOutsEventPropertiesFromPtr returns new NilCarriedOptOutsEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilCarriedOptOutsEventPropertiesFromPtr(v *CarriedOptOutsEventProperties) NilCarriedOptOutsEventProperties {
+	if v == nil {
+		return NilCarriedOptOutsEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilCarriedOptOutsEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilCarriedOptOutsEventProperties) Ptr() *CarriedOptOutsEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilChannelClickEventProperties returns new NilChannelClickEventProperties with value set to v.
+func NewNilChannelClickEventProperties(v ChannelClickEventProperties) NilChannelClickEventProperties {
+	return NilChannelClickEventProperties{
+		Value: v,
+	}
+}
+
+// NilChannelClickEventProperties is nullable ChannelClickEventProperties.
+type NilChannelClickEventProperties struct {
+	Value ChannelClickEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilChannelClickEventProperties) SetTo(v ChannelClickEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilChannelClickEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilChannelClickEventProperties) SetToNull() {
+	o.Null = true
+	var v ChannelClickEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilChannelClickEventProperties) Get() (v ChannelClickEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilChannelClickEventProperties) Or(d ChannelClickEventProperties) ChannelClickEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilChannelClickEventPropertiesFromPtr returns new NilChannelClickEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilChannelClickEventPropertiesFromPtr(v *ChannelClickEventProperties) NilChannelClickEventProperties {
+	if v == nil {
+		return NilChannelClickEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilChannelClickEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilChannelClickEventProperties) Ptr() *ChannelClickEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilChannelSentEventProperties returns new NilChannelSentEventProperties with value set to v.
+func NewNilChannelSentEventProperties(v ChannelSentEventProperties) NilChannelSentEventProperties {
+	return NilChannelSentEventProperties{
+		Value: v,
+	}
+}
+
+// NilChannelSentEventProperties is nullable ChannelSentEventProperties.
+type NilChannelSentEventProperties struct {
+	Value ChannelSentEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilChannelSentEventProperties) SetTo(v ChannelSentEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilChannelSentEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilChannelSentEventProperties) SetToNull() {
+	o.Null = true
+	var v ChannelSentEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilChannelSentEventProperties) Get() (v ChannelSentEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilChannelSentEventProperties) Or(d ChannelSentEventProperties) ChannelSentEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilChannelSentEventPropertiesFromPtr returns new NilChannelSentEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilChannelSentEventPropertiesFromPtr(v *ChannelSentEventProperties) NilChannelSentEventProperties {
+	if v == nil {
+		return NilChannelSentEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilChannelSentEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilChannelSentEventProperties) Ptr() *ChannelSentEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilChannelStateChannel returns new NilChannelStateChannel with value set to v.
+func NewNilChannelStateChannel(v ChannelStateChannel) NilChannelStateChannel {
+	return NilChannelStateChannel{
+		Value: v,
+	}
+}
+
+// NilChannelStateChannel is nullable ChannelStateChannel.
+type NilChannelStateChannel struct {
+	Value ChannelStateChannel
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilChannelStateChannel) SetTo(v ChannelStateChannel) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilChannelStateChannel) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilChannelStateChannel) SetToNull() {
+	o.Null = true
+	var v ChannelStateChannel
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilChannelStateChannel) Get() (v ChannelStateChannel, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilChannelStateChannel) Or(d ChannelStateChannel) ChannelStateChannel {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilChannelStateChannelFromPtr returns new NilChannelStateChannel with value set to *v.
+//
+// A nil v is null.
+func NewNilChannelStateChannelFromPtr(v *ChannelStateChannel) NilChannelStateChannel {
+	if v == nil {
+		return NilChannelStateChannel{
+			Null: true,
+		}
+	}
+	return NewNilChannelStateChannel(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilChannelStateChannel) Ptr() *ChannelStateChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilConfirmationEventProperties returns new NilConfirmationEventProperties with value set to v.
+func NewNilConfirmationEventProperties(v ConfirmationEventProperties) NilConfirmationEventProperties {
+	return NilConfirmationEventProperties{
+		Value: v,
+	}
+}
+
+// NilConfirmationEventProperties is nullable ConfirmationEventProperties.
+type NilConfirmationEventProperties struct {
+	Value ConfirmationEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConfirmationEventProperties) SetTo(v ConfirmationEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConfirmationEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConfirmationEventProperties) SetToNull() {
+	o.Null = true
+	var v ConfirmationEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConfirmationEventProperties) Get() (v ConfirmationEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConfirmationEventProperties) Or(d ConfirmationEventProperties) ConfirmationEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConfirmationEventPropertiesFromPtr returns new NilConfirmationEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilConfirmationEventPropertiesFromPtr(v *ConfirmationEventProperties) NilConfirmationEventProperties {
+	if v == nil {
+		return NilConfirmationEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilConfirmationEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConfirmationEventProperties) Ptr() *ConfirmationEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilConfirmationProvenance returns new NilConfirmationProvenance with value set to v.
 func NewNilConfirmationProvenance(v ConfirmationProvenance) NilConfirmationProvenance {
 	return NilConfirmationProvenance{
@@ -28395,6 +34070,138 @@ func NewNilConfirmationProvenanceFromPtr(v *ConfirmationProvenance) NilConfirmat
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilConfirmationProvenance) Ptr() *ConfirmationProvenance {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactErasedEventProperties returns new NilContactErasedEventProperties with value set to v.
+func NewNilContactErasedEventProperties(v ContactErasedEventProperties) NilContactErasedEventProperties {
+	return NilContactErasedEventProperties{
+		Value: v,
+	}
+}
+
+// NilContactErasedEventProperties is nullable ContactErasedEventProperties.
+type NilContactErasedEventProperties struct {
+	Value ContactErasedEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactErasedEventProperties) SetTo(v ContactErasedEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactErasedEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactErasedEventProperties) SetToNull() {
+	o.Null = true
+	var v ContactErasedEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactErasedEventProperties) Get() (v ContactErasedEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactErasedEventProperties) Or(d ContactErasedEventProperties) ContactErasedEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactErasedEventPropertiesFromPtr returns new NilContactErasedEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilContactErasedEventPropertiesFromPtr(v *ContactErasedEventProperties) NilContactErasedEventProperties {
+	if v == nil {
+		return NilContactErasedEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilContactErasedEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactErasedEventProperties) Ptr() *ContactErasedEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactFieldEventProperties returns new NilContactFieldEventProperties with value set to v.
+func NewNilContactFieldEventProperties(v ContactFieldEventProperties) NilContactFieldEventProperties {
+	return NilContactFieldEventProperties{
+		Value: v,
+	}
+}
+
+// NilContactFieldEventProperties is nullable ContactFieldEventProperties.
+type NilContactFieldEventProperties struct {
+	Value ContactFieldEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactFieldEventProperties) SetTo(v ContactFieldEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactFieldEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactFieldEventProperties) SetToNull() {
+	o.Null = true
+	var v ContactFieldEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactFieldEventProperties) Get() (v ContactFieldEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactFieldEventProperties) Or(d ContactFieldEventProperties) ContactFieldEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactFieldEventPropertiesFromPtr returns new NilContactFieldEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilContactFieldEventPropertiesFromPtr(v *ContactFieldEventProperties) NilContactFieldEventProperties {
+	if v == nil {
+		return NilContactFieldEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilContactFieldEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactFieldEventProperties) Ptr() *ContactFieldEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -28527,6 +34334,72 @@ func NewNilContactImportIssueFromPtr(v *ContactImportIssue) NilContactImportIssu
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilContactImportIssue) Ptr() *ContactImportIssue {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactTagEventProperties returns new NilContactTagEventProperties with value set to v.
+func NewNilContactTagEventProperties(v ContactTagEventProperties) NilContactTagEventProperties {
+	return NilContactTagEventProperties{
+		Value: v,
+	}
+}
+
+// NilContactTagEventProperties is nullable ContactTagEventProperties.
+type NilContactTagEventProperties struct {
+	Value ContactTagEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactTagEventProperties) SetTo(v ContactTagEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactTagEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactTagEventProperties) SetToNull() {
+	o.Null = true
+	var v ContactTagEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactTagEventProperties) Get() (v ContactTagEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactTagEventProperties) Or(d ContactTagEventProperties) ContactTagEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactTagEventPropertiesFromPtr returns new NilContactTagEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilContactTagEventPropertiesFromPtr(v *ContactTagEventProperties) NilContactTagEventProperties {
+	if v == nil {
+		return NilContactTagEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilContactTagEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactTagEventProperties) Ptr() *ContactTagEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -28930,6 +34803,336 @@ func (o NilEmailAddress) Ptr() *EmailAddress {
 	return &v
 }
 
+// NewNilEmailConfirmationEventProperties returns new NilEmailConfirmationEventProperties with value set to v.
+func NewNilEmailConfirmationEventProperties(v EmailConfirmationEventProperties) NilEmailConfirmationEventProperties {
+	return NilEmailConfirmationEventProperties{
+		Value: v,
+	}
+}
+
+// NilEmailConfirmationEventProperties is nullable EmailConfirmationEventProperties.
+type NilEmailConfirmationEventProperties struct {
+	Value EmailConfirmationEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailConfirmationEventProperties) SetTo(v EmailConfirmationEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailConfirmationEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailConfirmationEventProperties) SetToNull() {
+	o.Null = true
+	var v EmailConfirmationEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailConfirmationEventProperties) Get() (v EmailConfirmationEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailConfirmationEventProperties) Or(d EmailConfirmationEventProperties) EmailConfirmationEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailConfirmationEventPropertiesFromPtr returns new NilEmailConfirmationEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailConfirmationEventPropertiesFromPtr(v *EmailConfirmationEventProperties) NilEmailConfirmationEventProperties {
+	if v == nil {
+		return NilEmailConfirmationEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilEmailConfirmationEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailConfirmationEventProperties) Ptr() *EmailConfirmationEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEmailDeliveryEventProperties returns new NilEmailDeliveryEventProperties with value set to v.
+func NewNilEmailDeliveryEventProperties(v EmailDeliveryEventProperties) NilEmailDeliveryEventProperties {
+	return NilEmailDeliveryEventProperties{
+		Value: v,
+	}
+}
+
+// NilEmailDeliveryEventProperties is nullable EmailDeliveryEventProperties.
+type NilEmailDeliveryEventProperties struct {
+	Value EmailDeliveryEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailDeliveryEventProperties) SetTo(v EmailDeliveryEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailDeliveryEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailDeliveryEventProperties) SetToNull() {
+	o.Null = true
+	var v EmailDeliveryEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailDeliveryEventProperties) Get() (v EmailDeliveryEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailDeliveryEventProperties) Or(d EmailDeliveryEventProperties) EmailDeliveryEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailDeliveryEventPropertiesFromPtr returns new NilEmailDeliveryEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailDeliveryEventPropertiesFromPtr(v *EmailDeliveryEventProperties) NilEmailDeliveryEventProperties {
+	if v == nil {
+		return NilEmailDeliveryEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilEmailDeliveryEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailDeliveryEventProperties) Ptr() *EmailDeliveryEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEmailEngagementEventProperties returns new NilEmailEngagementEventProperties with value set to v.
+func NewNilEmailEngagementEventProperties(v EmailEngagementEventProperties) NilEmailEngagementEventProperties {
+	return NilEmailEngagementEventProperties{
+		Value: v,
+	}
+}
+
+// NilEmailEngagementEventProperties is nullable EmailEngagementEventProperties.
+type NilEmailEngagementEventProperties struct {
+	Value EmailEngagementEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailEngagementEventProperties) SetTo(v EmailEngagementEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailEngagementEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailEngagementEventProperties) SetToNull() {
+	o.Null = true
+	var v EmailEngagementEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailEngagementEventProperties) Get() (v EmailEngagementEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailEngagementEventProperties) Or(d EmailEngagementEventProperties) EmailEngagementEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailEngagementEventPropertiesFromPtr returns new NilEmailEngagementEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailEngagementEventPropertiesFromPtr(v *EmailEngagementEventProperties) NilEmailEngagementEventProperties {
+	if v == nil {
+		return NilEmailEngagementEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilEmailEngagementEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailEngagementEventProperties) Ptr() *EmailEngagementEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEmailOptOutEventProperties returns new NilEmailOptOutEventProperties with value set to v.
+func NewNilEmailOptOutEventProperties(v EmailOptOutEventProperties) NilEmailOptOutEventProperties {
+	return NilEmailOptOutEventProperties{
+		Value: v,
+	}
+}
+
+// NilEmailOptOutEventProperties is nullable EmailOptOutEventProperties.
+type NilEmailOptOutEventProperties struct {
+	Value EmailOptOutEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailOptOutEventProperties) SetTo(v EmailOptOutEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailOptOutEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailOptOutEventProperties) SetToNull() {
+	o.Null = true
+	var v EmailOptOutEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailOptOutEventProperties) Get() (v EmailOptOutEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailOptOutEventProperties) Or(d EmailOptOutEventProperties) EmailOptOutEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailOptOutEventPropertiesFromPtr returns new NilEmailOptOutEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailOptOutEventPropertiesFromPtr(v *EmailOptOutEventProperties) NilEmailOptOutEventProperties {
+	if v == nil {
+		return NilEmailOptOutEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilEmailOptOutEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailOptOutEventProperties) Ptr() *EmailOptOutEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEmailReturnEventProperties returns new NilEmailReturnEventProperties with value set to v.
+func NewNilEmailReturnEventProperties(v EmailReturnEventProperties) NilEmailReturnEventProperties {
+	return NilEmailReturnEventProperties{
+		Value: v,
+	}
+}
+
+// NilEmailReturnEventProperties is nullable EmailReturnEventProperties.
+type NilEmailReturnEventProperties struct {
+	Value EmailReturnEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailReturnEventProperties) SetTo(v EmailReturnEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailReturnEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailReturnEventProperties) SetToNull() {
+	o.Null = true
+	var v EmailReturnEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailReturnEventProperties) Get() (v EmailReturnEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailReturnEventProperties) Or(d EmailReturnEventProperties) EmailReturnEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailReturnEventPropertiesFromPtr returns new NilEmailReturnEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailReturnEventPropertiesFromPtr(v *EmailReturnEventProperties) NilEmailReturnEventProperties {
+	if v == nil {
+		return NilEmailReturnEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilEmailReturnEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailReturnEventProperties) Ptr() *EmailReturnEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilEngagementTrackingProvenance returns new NilEngagementTrackingProvenance with value set to v.
 func NewNilEngagementTrackingProvenance(v EngagementTrackingProvenance) NilEngagementTrackingProvenance {
 	return NilEngagementTrackingProvenance{
@@ -28989,6 +35192,72 @@ func NewNilEngagementTrackingProvenanceFromPtr(v *EngagementTrackingProvenance) 
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilEngagementTrackingProvenance) Ptr() *EngagementTrackingProvenance {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEnrollmentEventProperties returns new NilEnrollmentEventProperties with value set to v.
+func NewNilEnrollmentEventProperties(v EnrollmentEventProperties) NilEnrollmentEventProperties {
+	return NilEnrollmentEventProperties{
+		Value: v,
+	}
+}
+
+// NilEnrollmentEventProperties is nullable EnrollmentEventProperties.
+type NilEnrollmentEventProperties struct {
+	Value EnrollmentEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEnrollmentEventProperties) SetTo(v EnrollmentEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEnrollmentEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEnrollmentEventProperties) SetToNull() {
+	o.Null = true
+	var v EnrollmentEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEnrollmentEventProperties) Get() (v EnrollmentEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEnrollmentEventProperties) Or(d EnrollmentEventProperties) EnrollmentEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEnrollmentEventPropertiesFromPtr returns new NilEnrollmentEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilEnrollmentEventPropertiesFromPtr(v *EnrollmentEventProperties) NilEnrollmentEventProperties {
+	if v == nil {
+		return NilEnrollmentEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilEnrollmentEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEnrollmentEventProperties) Ptr() *EnrollmentEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -29392,6 +35661,72 @@ func (o NilHoldReason) Ptr() *HoldReason {
 	return &v
 }
 
+// NewNilInboundEventProperties returns new NilInboundEventProperties with value set to v.
+func NewNilInboundEventProperties(v InboundEventProperties) NilInboundEventProperties {
+	return NilInboundEventProperties{
+		Value: v,
+	}
+}
+
+// NilInboundEventProperties is nullable InboundEventProperties.
+type NilInboundEventProperties struct {
+	Value InboundEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilInboundEventProperties) SetTo(v InboundEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilInboundEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilInboundEventProperties) SetToNull() {
+	o.Null = true
+	var v InboundEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilInboundEventProperties) Get() (v InboundEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilInboundEventProperties) Or(d InboundEventProperties) InboundEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilInboundEventPropertiesFromPtr returns new NilInboundEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilInboundEventPropertiesFromPtr(v *InboundEventProperties) NilInboundEventProperties {
+	if v == nil {
+		return NilInboundEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilInboundEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilInboundEventProperties) Ptr() *InboundEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilInt32 returns new NilInt32 with value set to v.
 func NewNilInt32(v int32) NilInt32 {
 	return NilInt32{
@@ -29715,6 +36050,72 @@ func NewNilNameFromPtr(v *Name) NilName {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilOnsiteFormEventProperties returns new NilOnsiteFormEventProperties with value set to v.
+func NewNilOnsiteFormEventProperties(v OnsiteFormEventProperties) NilOnsiteFormEventProperties {
+	return NilOnsiteFormEventProperties{
+		Value: v,
+	}
+}
+
+// NilOnsiteFormEventProperties is nullable OnsiteFormEventProperties.
+type NilOnsiteFormEventProperties struct {
+	Value OnsiteFormEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOnsiteFormEventProperties) SetTo(v OnsiteFormEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOnsiteFormEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOnsiteFormEventProperties) SetToNull() {
+	o.Null = true
+	var v OnsiteFormEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOnsiteFormEventProperties) Get() (v OnsiteFormEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOnsiteFormEventProperties) Or(d OnsiteFormEventProperties) OnsiteFormEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOnsiteFormEventPropertiesFromPtr returns new NilOnsiteFormEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilOnsiteFormEventPropertiesFromPtr(v *OnsiteFormEventProperties) NilOnsiteFormEventProperties {
+	if v == nil {
+		return NilOnsiteFormEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilOnsiteFormEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOnsiteFormEventProperties) Ptr() *OnsiteFormEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -31042,6 +37443,72 @@ func (o NilSmsConfirmation) Ptr() *SmsConfirmation {
 	return &v
 }
 
+// NewNilSmsDeliveryEventProperties returns new NilSmsDeliveryEventProperties with value set to v.
+func NewNilSmsDeliveryEventProperties(v SmsDeliveryEventProperties) NilSmsDeliveryEventProperties {
+	return NilSmsDeliveryEventProperties{
+		Value: v,
+	}
+}
+
+// NilSmsDeliveryEventProperties is nullable SmsDeliveryEventProperties.
+type NilSmsDeliveryEventProperties struct {
+	Value SmsDeliveryEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSmsDeliveryEventProperties) SetTo(v SmsDeliveryEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSmsDeliveryEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSmsDeliveryEventProperties) SetToNull() {
+	o.Null = true
+	var v SmsDeliveryEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSmsDeliveryEventProperties) Get() (v SmsDeliveryEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSmsDeliveryEventProperties) Or(d SmsDeliveryEventProperties) SmsDeliveryEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSmsDeliveryEventPropertiesFromPtr returns new NilSmsDeliveryEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilSmsDeliveryEventPropertiesFromPtr(v *SmsDeliveryEventProperties) NilSmsDeliveryEventProperties {
+	if v == nil {
+		return NilSmsDeliveryEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilSmsDeliveryEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSmsDeliveryEventProperties) Ptr() *SmsDeliveryEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSmsOptOut returns new NilSmsOptOut with value set to v.
 func NewNilSmsOptOut(v SmsOptOut) NilSmsOptOut {
 	return NilSmsOptOut{
@@ -31101,6 +37568,72 @@ func NewNilSmsOptOutFromPtr(v *SmsOptOut) NilSmsOptOut {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSmsOptOut) Ptr() *SmsOptOut {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSmsOptOutEventProperties returns new NilSmsOptOutEventProperties with value set to v.
+func NewNilSmsOptOutEventProperties(v SmsOptOutEventProperties) NilSmsOptOutEventProperties {
+	return NilSmsOptOutEventProperties{
+		Value: v,
+	}
+}
+
+// NilSmsOptOutEventProperties is nullable SmsOptOutEventProperties.
+type NilSmsOptOutEventProperties struct {
+	Value SmsOptOutEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSmsOptOutEventProperties) SetTo(v SmsOptOutEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSmsOptOutEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSmsOptOutEventProperties) SetToNull() {
+	o.Null = true
+	var v SmsOptOutEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSmsOptOutEventProperties) Get() (v SmsOptOutEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSmsOptOutEventProperties) Or(d SmsOptOutEventProperties) SmsOptOutEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSmsOptOutEventPropertiesFromPtr returns new NilSmsOptOutEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilSmsOptOutEventPropertiesFromPtr(v *SmsOptOutEventProperties) NilSmsOptOutEventProperties {
+	if v == nil {
+		return NilSmsOptOutEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilSmsOptOutEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSmsOptOutEventProperties) Ptr() *SmsOptOutEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -31306,6 +37839,72 @@ func (o NilString) Ptr() *string {
 	return &v
 }
 
+// NewNilSupersededConsentEventProperties returns new NilSupersededConsentEventProperties with value set to v.
+func NewNilSupersededConsentEventProperties(v SupersededConsentEventProperties) NilSupersededConsentEventProperties {
+	return NilSupersededConsentEventProperties{
+		Value: v,
+	}
+}
+
+// NilSupersededConsentEventProperties is nullable SupersededConsentEventProperties.
+type NilSupersededConsentEventProperties struct {
+	Value SupersededConsentEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSupersededConsentEventProperties) SetTo(v SupersededConsentEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSupersededConsentEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSupersededConsentEventProperties) SetToNull() {
+	o.Null = true
+	var v SupersededConsentEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSupersededConsentEventProperties) Get() (v SupersededConsentEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSupersededConsentEventProperties) Or(d SupersededConsentEventProperties) SupersededConsentEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSupersededConsentEventPropertiesFromPtr returns new NilSupersededConsentEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilSupersededConsentEventPropertiesFromPtr(v *SupersededConsentEventProperties) NilSupersededConsentEventProperties {
+	if v == nil {
+		return NilSupersededConsentEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilSupersededConsentEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSupersededConsentEventProperties) Ptr() *SupersededConsentEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSuppressionReason returns new NilSuppressionReason with value set to v.
 func NewNilSuppressionReason(v SuppressionReason) NilSuppressionReason {
 	return NilSuppressionReason{
@@ -31365,6 +37964,138 @@ func NewNilSuppressionReasonFromPtr(v *SuppressionReason) NilSuppressionReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSuppressionReason) Ptr() *SuppressionReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilTelegramOptOutEventProperties returns new NilTelegramOptOutEventProperties with value set to v.
+func NewNilTelegramOptOutEventProperties(v TelegramOptOutEventProperties) NilTelegramOptOutEventProperties {
+	return NilTelegramOptOutEventProperties{
+		Value: v,
+	}
+}
+
+// NilTelegramOptOutEventProperties is nullable TelegramOptOutEventProperties.
+type NilTelegramOptOutEventProperties struct {
+	Value TelegramOptOutEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTelegramOptOutEventProperties) SetTo(v TelegramOptOutEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTelegramOptOutEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTelegramOptOutEventProperties) SetToNull() {
+	o.Null = true
+	var v TelegramOptOutEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTelegramOptOutEventProperties) Get() (v TelegramOptOutEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTelegramOptOutEventProperties) Or(d TelegramOptOutEventProperties) TelegramOptOutEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTelegramOptOutEventPropertiesFromPtr returns new NilTelegramOptOutEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilTelegramOptOutEventPropertiesFromPtr(v *TelegramOptOutEventProperties) NilTelegramOptOutEventProperties {
+	if v == nil {
+		return NilTelegramOptOutEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilTelegramOptOutEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTelegramOptOutEventProperties) Ptr() *TelegramOptOutEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilTelegramReturnEventProperties returns new NilTelegramReturnEventProperties with value set to v.
+func NewNilTelegramReturnEventProperties(v TelegramReturnEventProperties) NilTelegramReturnEventProperties {
+	return NilTelegramReturnEventProperties{
+		Value: v,
+	}
+}
+
+// NilTelegramReturnEventProperties is nullable TelegramReturnEventProperties.
+type NilTelegramReturnEventProperties struct {
+	Value TelegramReturnEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTelegramReturnEventProperties) SetTo(v TelegramReturnEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTelegramReturnEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTelegramReturnEventProperties) SetToNull() {
+	o.Null = true
+	var v TelegramReturnEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTelegramReturnEventProperties) Get() (v TelegramReturnEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTelegramReturnEventProperties) Or(d TelegramReturnEventProperties) TelegramReturnEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTelegramReturnEventPropertiesFromPtr returns new NilTelegramReturnEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilTelegramReturnEventPropertiesFromPtr(v *TelegramReturnEventProperties) NilTelegramReturnEventProperties {
+	if v == nil {
+		return NilTelegramReturnEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilTelegramReturnEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTelegramReturnEventProperties) Ptr() *TelegramReturnEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -31497,6 +38228,72 @@ func NewNilTimestampFromPtr(v *Timestamp) NilTimestamp {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilTrackingDecisionEventProperties returns new NilTrackingDecisionEventProperties with value set to v.
+func NewNilTrackingDecisionEventProperties(v TrackingDecisionEventProperties) NilTrackingDecisionEventProperties {
+	return NilTrackingDecisionEventProperties{
+		Value: v,
+	}
+}
+
+// NilTrackingDecisionEventProperties is nullable TrackingDecisionEventProperties.
+type NilTrackingDecisionEventProperties struct {
+	Value TrackingDecisionEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTrackingDecisionEventProperties) SetTo(v TrackingDecisionEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTrackingDecisionEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTrackingDecisionEventProperties) SetToNull() {
+	o.Null = true
+	var v TrackingDecisionEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTrackingDecisionEventProperties) Get() (v TrackingDecisionEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTrackingDecisionEventProperties) Or(d TrackingDecisionEventProperties) TrackingDecisionEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTrackingDecisionEventPropertiesFromPtr returns new NilTrackingDecisionEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilTrackingDecisionEventPropertiesFromPtr(v *TrackingDecisionEventProperties) NilTrackingDecisionEventProperties {
+	if v == nil {
+		return NilTrackingDecisionEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilTrackingDecisionEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTrackingDecisionEventProperties) Ptr() *TrackingDecisionEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -31945,211 +38742,114 @@ func (s *OnceEnrollmentOccurrenceRecurrence) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/OnsiteFormFigures
-type OnsiteFormFigures struct {
-	Views  int64 `json:"views"`
-	Closes int64 `json:"closes"`
-	// Clicks on URL buttons, across capture and success.
-	Clicks int64 `json:"clicks"`
-	// Submits divided by recorded views, or null when there are no recorded views.
-	SubmitRate  NilFloat64 `json:"submitRate"`
-	Submits     int64      `json:"submits"`
-	NewContacts int64      `json:"newContacts"`
-	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
-	EmailConfirmations int64 `json:"emailConfirmations"`
+// Ref: #/components/schemas/OnsiteFormEventProperties
+type OnsiteFormEventProperties struct {
+	FormId    EntityId `json:"formId"`
+	VersionId EntityId `json:"versionId"`
 }
 
-// GetViews returns the value of Views.
-func (s *OnsiteFormFigures) GetViews() int64 {
-	return s.Views
+// GetFormId returns the value of FormId.
+func (s *OnsiteFormEventProperties) GetFormId() EntityId {
+	return s.FormId
 }
 
-// GetCloses returns the value of Closes.
-func (s *OnsiteFormFigures) GetCloses() int64 {
-	return s.Closes
+// GetVersionId returns the value of VersionId.
+func (s *OnsiteFormEventProperties) GetVersionId() EntityId {
+	return s.VersionId
 }
 
-// GetClicks returns the value of Clicks.
-func (s *OnsiteFormFigures) GetClicks() int64 {
-	return s.Clicks
+// SetFormId sets the value of FormId.
+func (s *OnsiteFormEventProperties) SetFormId(val EntityId) {
+	s.FormId = val
 }
 
-// GetSubmitRate returns the value of SubmitRate.
-func (s *OnsiteFormFigures) GetSubmitRate() NilFloat64 {
-	return s.SubmitRate
+// SetVersionId sets the value of VersionId.
+func (s *OnsiteFormEventProperties) SetVersionId(val EntityId) {
+	s.VersionId = val
 }
 
-// GetSubmits returns the value of Submits.
-func (s *OnsiteFormFigures) GetSubmits() int64 {
-	return s.Submits
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/OnsiteFormSubmittedHistoryEvent
+type OnsiteFormSubmittedHistoryEvent struct {
+	Action     OnsiteFormSubmittedHistoryEventAction `json:"action"`
+	Channel    struct{}                              `json:"channel"`
+	Properties NilOnsiteFormEventProperties          `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
 }
 
-// GetNewContacts returns the value of NewContacts.
-func (s *OnsiteFormFigures) GetNewContacts() int64 {
-	return s.NewContacts
+// GetAction returns the value of Action.
+func (s *OnsiteFormSubmittedHistoryEvent) GetAction() OnsiteFormSubmittedHistoryEventAction {
+	return s.Action
 }
 
-// GetEmailConfirmations returns the value of EmailConfirmations.
-func (s *OnsiteFormFigures) GetEmailConfirmations() int64 {
-	return s.EmailConfirmations
+// GetChannel returns the value of Channel.
+func (s *OnsiteFormSubmittedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
 }
 
-// SetViews sets the value of Views.
-func (s *OnsiteFormFigures) SetViews(val int64) {
-	s.Views = val
+// GetProperties returns the value of Properties.
+func (s *OnsiteFormSubmittedHistoryEvent) GetProperties() NilOnsiteFormEventProperties {
+	return s.Properties
 }
 
-// SetCloses sets the value of Closes.
-func (s *OnsiteFormFigures) SetCloses(val int64) {
-	s.Closes = val
+// GetRedacted returns the value of Redacted.
+func (s *OnsiteFormSubmittedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
 }
 
-// SetClicks sets the value of Clicks.
-func (s *OnsiteFormFigures) SetClicks(val int64) {
-	s.Clicks = val
+// SetAction sets the value of Action.
+func (s *OnsiteFormSubmittedHistoryEvent) SetAction(val OnsiteFormSubmittedHistoryEventAction) {
+	s.Action = val
 }
 
-// SetSubmitRate sets the value of SubmitRate.
-func (s *OnsiteFormFigures) SetSubmitRate(val NilFloat64) {
-	s.SubmitRate = val
+// SetChannel sets the value of Channel.
+func (s *OnsiteFormSubmittedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
 }
 
-// SetSubmits sets the value of Submits.
-func (s *OnsiteFormFigures) SetSubmits(val int64) {
-	s.Submits = val
+// SetProperties sets the value of Properties.
+func (s *OnsiteFormSubmittedHistoryEvent) SetProperties(val NilOnsiteFormEventProperties) {
+	s.Properties = val
 }
 
-// SetNewContacts sets the value of NewContacts.
-func (s *OnsiteFormFigures) SetNewContacts(val int64) {
-	s.NewContacts = val
+// SetRedacted sets the value of Redacted.
+func (s *OnsiteFormSubmittedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
 }
 
-// SetEmailConfirmations sets the value of EmailConfirmations.
-func (s *OnsiteFormFigures) SetEmailConfirmations(val int64) {
-	s.EmailConfirmations = val
+type OnsiteFormSubmittedHistoryEventAction string
+
+const (
+	OnsiteFormSubmittedHistoryEventActionOnsiteFormSubmitted OnsiteFormSubmittedHistoryEventAction = "onsite_form.submitted"
+)
+
+// AllValues returns all OnsiteFormSubmittedHistoryEventAction values.
+func (OnsiteFormSubmittedHistoryEventAction) AllValues() []OnsiteFormSubmittedHistoryEventAction {
+	return []OnsiteFormSubmittedHistoryEventAction{
+		OnsiteFormSubmittedHistoryEventActionOnsiteFormSubmitted,
+	}
 }
 
-// Ref: #/components/schemas/OnsiteFormReport
-type OnsiteFormReport struct {
-	Totals OnsiteFormFigures `json:"totals"`
-	// The last 30 Report days across all form versions and devices, oldest first.
-	Daily []OnsiteFormReportDay `json:"daily"`
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormSubmittedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormSubmittedHistoryEventActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
 }
 
-// GetTotals returns the value of Totals.
-func (s *OnsiteFormReport) GetTotals() OnsiteFormFigures {
-	return s.Totals
-}
-
-// GetDaily returns the value of Daily.
-func (s *OnsiteFormReport) GetDaily() []OnsiteFormReportDay {
-	return s.Daily
-}
-
-// SetTotals sets the value of Totals.
-func (s *OnsiteFormReport) SetTotals(val OnsiteFormFigures) {
-	s.Totals = val
-}
-
-// SetDaily sets the value of Daily.
-func (s *OnsiteFormReport) SetDaily(val []OnsiteFormReportDay) {
-	s.Daily = val
-}
-
-// Ref: #/components/schemas/OnsiteFormReportDay
-type OnsiteFormReportDay struct {
-	Views  int64 `json:"views"`
-	Closes int64 `json:"closes"`
-	// Clicks on URL buttons, across capture and success.
-	Clicks int64 `json:"clicks"`
-	// Submits divided by recorded views, or null when there are no recorded views.
-	SubmitRate  NilFloat64 `json:"submitRate"`
-	Submits     int64      `json:"submits"`
-	NewContacts int64      `json:"newContacts"`
-	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
-	EmailConfirmations int64 `json:"emailConfirmations"`
-	// The Report day, YYYY-MM-DD in the Workspace time zone.
-	Day string `json:"day"`
-}
-
-// GetViews returns the value of Views.
-func (s *OnsiteFormReportDay) GetViews() int64 {
-	return s.Views
-}
-
-// GetCloses returns the value of Closes.
-func (s *OnsiteFormReportDay) GetCloses() int64 {
-	return s.Closes
-}
-
-// GetClicks returns the value of Clicks.
-func (s *OnsiteFormReportDay) GetClicks() int64 {
-	return s.Clicks
-}
-
-// GetSubmitRate returns the value of SubmitRate.
-func (s *OnsiteFormReportDay) GetSubmitRate() NilFloat64 {
-	return s.SubmitRate
-}
-
-// GetSubmits returns the value of Submits.
-func (s *OnsiteFormReportDay) GetSubmits() int64 {
-	return s.Submits
-}
-
-// GetNewContacts returns the value of NewContacts.
-func (s *OnsiteFormReportDay) GetNewContacts() int64 {
-	return s.NewContacts
-}
-
-// GetEmailConfirmations returns the value of EmailConfirmations.
-func (s *OnsiteFormReportDay) GetEmailConfirmations() int64 {
-	return s.EmailConfirmations
-}
-
-// GetDay returns the value of Day.
-func (s *OnsiteFormReportDay) GetDay() string {
-	return s.Day
-}
-
-// SetViews sets the value of Views.
-func (s *OnsiteFormReportDay) SetViews(val int64) {
-	s.Views = val
-}
-
-// SetCloses sets the value of Closes.
-func (s *OnsiteFormReportDay) SetCloses(val int64) {
-	s.Closes = val
-}
-
-// SetClicks sets the value of Clicks.
-func (s *OnsiteFormReportDay) SetClicks(val int64) {
-	s.Clicks = val
-}
-
-// SetSubmitRate sets the value of SubmitRate.
-func (s *OnsiteFormReportDay) SetSubmitRate(val NilFloat64) {
-	s.SubmitRate = val
-}
-
-// SetSubmits sets the value of Submits.
-func (s *OnsiteFormReportDay) SetSubmits(val int64) {
-	s.Submits = val
-}
-
-// SetNewContacts sets the value of NewContacts.
-func (s *OnsiteFormReportDay) SetNewContacts(val int64) {
-	s.NewContacts = val
-}
-
-// SetEmailConfirmations sets the value of EmailConfirmations.
-func (s *OnsiteFormReportDay) SetEmailConfirmations(val int64) {
-	s.EmailConfirmations = val
-}
-
-// SetDay sets the value of Day.
-func (s *OnsiteFormReportDay) SetDay(val string) {
-	s.Day = val
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormSubmittedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch OnsiteFormSubmittedHistoryEventAction(data) {
+	case OnsiteFormSubmittedHistoryEventActionOnsiteFormSubmitted:
+		*s = OnsiteFormSubmittedHistoryEventActionOnsiteFormSubmitted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // An open count and the confidence in its signal.
@@ -32204,6 +38904,126 @@ func (s *OpenRate) SetValue(val float32) {
 // SetConfidence sets the value of Confidence.
 func (s *OpenRate) SetConfidence(val FigureConfidence) {
 	s.Confidence = val
+}
+
+// Ref: #/components/schemas/OperationalWebhookSelection
+type OperationalWebhookSelection struct {
+	Kind   OperationalWebhookSelectionKind `json:"kind"`
+	Action WebhookOperationalAction        `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *OperationalWebhookSelection) GetKind() OperationalWebhookSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *OperationalWebhookSelection) GetAction() WebhookOperationalAction {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *OperationalWebhookSelection) SetKind(val OperationalWebhookSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *OperationalWebhookSelection) SetAction(val WebhookOperationalAction) {
+	s.Action = val
+}
+
+// Ref: #/components/schemas/OperationalWebhookSelectionInput
+type OperationalWebhookSelectionInput struct {
+	Kind   OperationalWebhookSelectionInputKind `json:"kind"`
+	Action WebhookOperationalAction             `json:"action"`
+}
+
+// GetKind returns the value of Kind.
+func (s *OperationalWebhookSelectionInput) GetKind() OperationalWebhookSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *OperationalWebhookSelectionInput) GetAction() WebhookOperationalAction {
+	return s.Action
+}
+
+// SetKind sets the value of Kind.
+func (s *OperationalWebhookSelectionInput) SetKind(val OperationalWebhookSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *OperationalWebhookSelectionInput) SetAction(val WebhookOperationalAction) {
+	s.Action = val
+}
+
+type OperationalWebhookSelectionInputKind string
+
+const (
+	OperationalWebhookSelectionInputKindOperational OperationalWebhookSelectionInputKind = "operational"
+)
+
+// AllValues returns all OperationalWebhookSelectionInputKind values.
+func (OperationalWebhookSelectionInputKind) AllValues() []OperationalWebhookSelectionInputKind {
+	return []OperationalWebhookSelectionInputKind{
+		OperationalWebhookSelectionInputKindOperational,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OperationalWebhookSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case OperationalWebhookSelectionInputKindOperational:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OperationalWebhookSelectionInputKind) UnmarshalText(data []byte) error {
+	switch OperationalWebhookSelectionInputKind(data) {
+	case OperationalWebhookSelectionInputKindOperational:
+		*s = OperationalWebhookSelectionInputKindOperational
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type OperationalWebhookSelectionKind string
+
+const (
+	OperationalWebhookSelectionKindOperational OperationalWebhookSelectionKind = "operational"
+)
+
+// AllValues returns all OperationalWebhookSelectionKind values.
+func (OperationalWebhookSelectionKind) AllValues() []OperationalWebhookSelectionKind {
+	return []OperationalWebhookSelectionKind{
+		OperationalWebhookSelectionKindOperational,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OperationalWebhookSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case OperationalWebhookSelectionKindOperational:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OperationalWebhookSelectionKind) UnmarshalText(data []byte) error {
+	switch OperationalWebhookSelectionKind(data) {
+	case OperationalWebhookSelectionKindOperational:
+		*s = OperationalWebhookSelectionKindOperational
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // NewOptAttentionContentRefusals returns new OptAttentionContentRefusals with value set to v.
@@ -34994,6 +41814,71 @@ func NewOptInt32FromPtr(v *int32) OptInt32 {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptInt32) Ptr() *int32 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptInt64 returns new OptInt64 with value set to v.
+func NewOptInt64(v int64) OptInt64 {
+	return OptInt64{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptInt64 is optional int64.
+type OptInt64 struct {
+	Value int64
+	Set   bool
+}
+
+// IsSet returns true if OptInt64 was set.
+func (o OptInt64) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptInt64) Reset() {
+	var v int64
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptInt64) SetTo(v int64) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptInt64) Get() (v int64, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptInt64FromPtr returns new OptInt64 with value set to *v.
+//
+// A nil v is not set.
+func NewOptInt64FromPtr(v *int64) OptInt64 {
+	if v == nil {
+		return OptInt64{}
+	}
+	return NewOptInt64(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptInt64) Ptr() *int64 {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -38693,71 +45578,6 @@ func (o OptSiteOnsiteFormDevice) Ptr() *SiteOnsiteFormDevice {
 	return &v
 }
 
-// NewOptSiteOnsiteFormEditableDefinition returns new OptSiteOnsiteFormEditableDefinition with value set to v.
-func NewOptSiteOnsiteFormEditableDefinition(v SiteOnsiteFormEditableDefinition) OptSiteOnsiteFormEditableDefinition {
-	return OptSiteOnsiteFormEditableDefinition{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteOnsiteFormEditableDefinition is optional SiteOnsiteFormEditableDefinition.
-type OptSiteOnsiteFormEditableDefinition struct {
-	Value SiteOnsiteFormEditableDefinition
-	Set   bool
-}
-
-// IsSet returns true if OptSiteOnsiteFormEditableDefinition was set.
-func (o OptSiteOnsiteFormEditableDefinition) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteOnsiteFormEditableDefinition) Reset() {
-	var v SiteOnsiteFormEditableDefinition
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteOnsiteFormEditableDefinition) SetTo(v SiteOnsiteFormEditableDefinition) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteOnsiteFormEditableDefinition) Get() (v SiteOnsiteFormEditableDefinition, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteOnsiteFormEditableDefinition) Or(d SiteOnsiteFormEditableDefinition) SiteOnsiteFormEditableDefinition {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteOnsiteFormEditableDefinitionFromPtr returns new OptSiteOnsiteFormEditableDefinition with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteOnsiteFormEditableDefinitionFromPtr(v *SiteOnsiteFormEditableDefinition) OptSiteOnsiteFormEditableDefinition {
-	if v == nil {
-		return OptSiteOnsiteFormEditableDefinition{}
-	}
-	return NewOptSiteOnsiteFormEditableDefinition(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteOnsiteFormEditableDefinition) Ptr() *SiteOnsiteFormEditableDefinition {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSiteOnsiteFormFormat returns new OptSiteOnsiteFormFormat with value set to v.
 func NewOptSiteOnsiteFormFormat(v SiteOnsiteFormFormat) OptSiteOnsiteFormFormat {
 	return OptSiteOnsiteFormFormat{
@@ -38881,201 +45701,6 @@ func NewOptSiteOnsiteFormPriorityFromPtr(v *SiteOnsiteFormPriority) OptSiteOnsit
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteOnsiteFormPriority) Ptr() *SiteOnsiteFormPriority {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteOnsiteFormReadEntryCampaign returns new OptSiteOnsiteFormReadEntryCampaign with value set to v.
-func NewOptSiteOnsiteFormReadEntryCampaign(v SiteOnsiteFormReadEntryCampaign) OptSiteOnsiteFormReadEntryCampaign {
-	return OptSiteOnsiteFormReadEntryCampaign{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteOnsiteFormReadEntryCampaign is optional SiteOnsiteFormReadEntryCampaign.
-type OptSiteOnsiteFormReadEntryCampaign struct {
-	Value SiteOnsiteFormReadEntryCampaign
-	Set   bool
-}
-
-// IsSet returns true if OptSiteOnsiteFormReadEntryCampaign was set.
-func (o OptSiteOnsiteFormReadEntryCampaign) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteOnsiteFormReadEntryCampaign) Reset() {
-	var v SiteOnsiteFormReadEntryCampaign
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteOnsiteFormReadEntryCampaign) SetTo(v SiteOnsiteFormReadEntryCampaign) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteOnsiteFormReadEntryCampaign) Get() (v SiteOnsiteFormReadEntryCampaign, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteOnsiteFormReadEntryCampaign) Or(d SiteOnsiteFormReadEntryCampaign) SiteOnsiteFormReadEntryCampaign {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteOnsiteFormReadEntryCampaignFromPtr returns new OptSiteOnsiteFormReadEntryCampaign with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteOnsiteFormReadEntryCampaignFromPtr(v *SiteOnsiteFormReadEntryCampaign) OptSiteOnsiteFormReadEntryCampaign {
-	if v == nil {
-		return OptSiteOnsiteFormReadEntryCampaign{}
-	}
-	return NewOptSiteOnsiteFormReadEntryCampaign(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteOnsiteFormReadEntryCampaign) Ptr() *SiteOnsiteFormReadEntryCampaign {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteOnsiteFormReadSchedule returns new OptSiteOnsiteFormReadSchedule with value set to v.
-func NewOptSiteOnsiteFormReadSchedule(v SiteOnsiteFormReadSchedule) OptSiteOnsiteFormReadSchedule {
-	return OptSiteOnsiteFormReadSchedule{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteOnsiteFormReadSchedule is optional SiteOnsiteFormReadSchedule.
-type OptSiteOnsiteFormReadSchedule struct {
-	Value SiteOnsiteFormReadSchedule
-	Set   bool
-}
-
-// IsSet returns true if OptSiteOnsiteFormReadSchedule was set.
-func (o OptSiteOnsiteFormReadSchedule) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteOnsiteFormReadSchedule) Reset() {
-	var v SiteOnsiteFormReadSchedule
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteOnsiteFormReadSchedule) SetTo(v SiteOnsiteFormReadSchedule) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteOnsiteFormReadSchedule) Get() (v SiteOnsiteFormReadSchedule, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteOnsiteFormReadSchedule) Or(d SiteOnsiteFormReadSchedule) SiteOnsiteFormReadSchedule {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteOnsiteFormReadScheduleFromPtr returns new OptSiteOnsiteFormReadSchedule with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteOnsiteFormReadScheduleFromPtr(v *SiteOnsiteFormReadSchedule) OptSiteOnsiteFormReadSchedule {
-	if v == nil {
-		return OptSiteOnsiteFormReadSchedule{}
-	}
-	return NewOptSiteOnsiteFormReadSchedule(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteOnsiteFormReadSchedule) Ptr() *SiteOnsiteFormReadSchedule {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteOnsiteFormReadURLRule returns new OptSiteOnsiteFormReadURLRule with value set to v.
-func NewOptSiteOnsiteFormReadURLRule(v SiteOnsiteFormReadURLRule) OptSiteOnsiteFormReadURLRule {
-	return OptSiteOnsiteFormReadURLRule{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteOnsiteFormReadURLRule is optional SiteOnsiteFormReadURLRule.
-type OptSiteOnsiteFormReadURLRule struct {
-	Value SiteOnsiteFormReadURLRule
-	Set   bool
-}
-
-// IsSet returns true if OptSiteOnsiteFormReadURLRule was set.
-func (o OptSiteOnsiteFormReadURLRule) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteOnsiteFormReadURLRule) Reset() {
-	var v SiteOnsiteFormReadURLRule
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteOnsiteFormReadURLRule) SetTo(v SiteOnsiteFormReadURLRule) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteOnsiteFormReadURLRule) Get() (v SiteOnsiteFormReadURLRule, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteOnsiteFormReadURLRule) Or(d SiteOnsiteFormReadURLRule) SiteOnsiteFormReadURLRule {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteOnsiteFormReadURLRuleFromPtr returns new OptSiteOnsiteFormReadURLRule with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteOnsiteFormReadURLRuleFromPtr(v *SiteOnsiteFormReadURLRule) OptSiteOnsiteFormReadURLRule {
-	if v == nil {
-		return OptSiteOnsiteFormReadURLRule{}
-	}
-	return NewOptSiteOnsiteFormReadURLRule(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteOnsiteFormReadURLRule) Ptr() *SiteOnsiteFormReadURLRule {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -40571,6 +47196,71 @@ func NewOptSuppressionChannelFromPtr(v *SuppressionChannel) OptSuppressionChanne
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSuppressionChannel) Ptr() *SuppressionChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSystemHistoryEvent returns new OptSystemHistoryEvent with value set to v.
+func NewOptSystemHistoryEvent(v SystemHistoryEvent) OptSystemHistoryEvent {
+	return OptSystemHistoryEvent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSystemHistoryEvent is optional SystemHistoryEvent.
+type OptSystemHistoryEvent struct {
+	Value SystemHistoryEvent
+	Set   bool
+}
+
+// IsSet returns true if OptSystemHistoryEvent was set.
+func (o OptSystemHistoryEvent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSystemHistoryEvent) Reset() {
+	var v SystemHistoryEvent
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSystemHistoryEvent) SetTo(v SystemHistoryEvent) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSystemHistoryEvent) Get() (v SystemHistoryEvent, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSystemHistoryEvent) Or(d SystemHistoryEvent) SystemHistoryEvent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSystemHistoryEventFromPtr returns new OptSystemHistoryEvent with value set to *v.
+//
+// A nil v is not set.
+func NewOptSystemHistoryEventFromPtr(v *SystemHistoryEvent) OptSystemHistoryEvent {
+	if v == nil {
+		return OptSystemHistoryEvent{}
+	}
+	return NewOptSystemHistoryEvent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSystemHistoryEvent) Ptr() *SystemHistoryEvent {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -62308,7 +68998,11 @@ type SiteEventResource struct {
 	// Event action: a System event (`SystemEventAction`), an Instance activity Event
 	// (`InstanceActivityAction`), or the customer's own.
 	Action string `json:"action"`
-	// Arbitrary event properties.
+	// The applicable sending Channel of a System event, when known.
+	Channel OptChannelStateChannel `json:"channel"`
+	// Typed details for a System event. An Event can retain only its anonymous evidence after Erasure.
+	System OptSystemHistoryEvent `json:"system"`
+	// Event properties, including open properties of customer and Instance activity actions.
 	Properties NilJsonObject `json:"properties"`
 	// The subject the Contact received on the email the event is about, merge tags filled; null for an
 	// event that is about no email, or whose email kept no subject (erased with the Contact).
@@ -62357,6 +69051,16 @@ func (s *SiteEventResource) GetEmail() NilString {
 // GetAction returns the value of Action.
 func (s *SiteEventResource) GetAction() string {
 	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteEventResource) GetChannel() OptChannelStateChannel {
+	return s.Channel
+}
+
+// GetSystem returns the value of System.
+func (s *SiteEventResource) GetSystem() OptSystemHistoryEvent {
+	return s.System
 }
 
 // GetProperties returns the value of Properties.
@@ -62427,6 +69131,16 @@ func (s *SiteEventResource) SetEmail(val NilString) {
 // SetAction sets the value of Action.
 func (s *SiteEventResource) SetAction(val string) {
 	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteEventResource) SetChannel(val OptChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetSystem sets the value of System.
+func (s *SiteEventResource) SetSystem(val OptSystemHistoryEvent) {
+	s.System = val
 }
 
 // SetProperties sets the value of Properties.
@@ -65914,49 +72628,6 @@ func (s *SiteOAuthDecisionResult) SetRedirectUrl(val string) {
 	s.RedirectUrl = val
 }
 
-// Whether an On-site form can be displayed.
-// Ref: #/components/schemas/SiteOnsiteFormActivityState
-type SiteOnsiteFormActivityState string
-
-const (
-	SiteOnsiteFormActivityStateActive   SiteOnsiteFormActivityState = "active"
-	SiteOnsiteFormActivityStateInactive SiteOnsiteFormActivityState = "inactive"
-)
-
-// AllValues returns all SiteOnsiteFormActivityState values.
-func (SiteOnsiteFormActivityState) AllValues() []SiteOnsiteFormActivityState {
-	return []SiteOnsiteFormActivityState{
-		SiteOnsiteFormActivityStateActive,
-		SiteOnsiteFormActivityStateInactive,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteOnsiteFormActivityState) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteOnsiteFormActivityStateActive:
-		return []byte(s), nil
-	case SiteOnsiteFormActivityStateInactive:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteOnsiteFormActivityState) UnmarshalText(data []byte) error {
-	switch SiteOnsiteFormActivityState(data) {
-	case SiteOnsiteFormActivityStateActive:
-		*s = SiteOnsiteFormActivityStateActive
-		return nil
-	case SiteOnsiteFormActivityStateInactive:
-		*s = SiteOnsiteFormActivityStateInactive
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Who can see the On-site form.
 // Ref: #/components/schemas/SiteOnsiteFormAudience
 type SiteOnsiteFormAudience string
@@ -66136,18 +72807,24 @@ func (s *SiteOnsiteFormCreateInput) SetRevision(val jx.Raw) {
 // The material and local rules a draft will use when published.
 // Ref: #/components/schemas/SiteOnsiteFormDefinition
 type SiteOnsiteFormDefinition struct {
-	// The ordered capture and success blocks and copied theme in Puck Data.
-	Content  jx.Raw                 `json:"content"`
-	Audience SiteOnsiteFormAudience `json:"audience"`
+	Title       string                 `json:"title"`
+	Description string                 `json:"description"`
+	Audience    SiteOnsiteFormAudience `json:"audience"`
 	// The Segment selected for a membership or exclusion audience.
-	SegmentId     OptEntityId              `json:"segmentId"`
-	DelaySeconds  OptInt32                 `json:"delaySeconds"`
-	UrlInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	UrlExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
-	Device        OptSiteOnsiteFormDevice  `json:"device"`
-	Visitor       OptFormVisitKind         `json:"visitor"`
-	EntryCampaign OptFormEntryCampaign     `json:"entryCampaign"`
-	EntryReferrer OptSiteOnsiteFormURLRule `json:"entryReferrer"`
+	SegmentId OptEntityId `json:"segmentId"`
+	// Include a required email field.
+	Email OptBool `json:"email"`
+	// Include a first-name field mapped to the Contact's first name.
+	FirstName OptBool `json:"firstName"`
+	// Optional text displayed next to the visitor's unchecked permission checkbox.
+	PermissionStatement OptString                `json:"permissionStatement"`
+	DelaySeconds        OptInt32                 `json:"delaySeconds"`
+	UrlInclude          OptSiteOnsiteFormURLRule `json:"urlInclude"`
+	UrlExclude          OptSiteOnsiteFormURLRule `json:"urlExclude"`
+	Device              OptSiteOnsiteFormDevice  `json:"device"`
+	Visitor             OptFormVisitKind         `json:"visitor"`
+	EntryCampaign       OptFormEntryCampaign     `json:"entryCampaign"`
+	EntryReferrer       OptSiteOnsiteFormURLRule `json:"entryReferrer"`
 	// Wait for an explicit site request to show the form.
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
@@ -66167,9 +72844,14 @@ type SiteOnsiteFormDefinition struct {
 	Schedule OptFormScheduleInput `json:"schedule"`
 }
 
-// GetContent returns the value of Content.
-func (s *SiteOnsiteFormDefinition) GetContent() jx.Raw {
-	return s.Content
+// GetTitle returns the value of Title.
+func (s *SiteOnsiteFormDefinition) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *SiteOnsiteFormDefinition) GetDescription() string {
+	return s.Description
 }
 
 // GetAudience returns the value of Audience.
@@ -66180,6 +72862,21 @@ func (s *SiteOnsiteFormDefinition) GetAudience() SiteOnsiteFormAudience {
 // GetSegmentId returns the value of SegmentId.
 func (s *SiteOnsiteFormDefinition) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteOnsiteFormDefinition) GetEmail() OptBool {
+	return s.Email
+}
+
+// GetFirstName returns the value of FirstName.
+func (s *SiteOnsiteFormDefinition) GetFirstName() OptBool {
+	return s.FirstName
+}
+
+// GetPermissionStatement returns the value of PermissionStatement.
+func (s *SiteOnsiteFormDefinition) GetPermissionStatement() OptString {
+	return s.PermissionStatement
 }
 
 // GetDelaySeconds returns the value of DelaySeconds.
@@ -66277,9 +72974,14 @@ func (s *SiteOnsiteFormDefinition) GetSchedule() OptFormScheduleInput {
 	return s.Schedule
 }
 
-// SetContent sets the value of Content.
-func (s *SiteOnsiteFormDefinition) SetContent(val jx.Raw) {
-	s.Content = val
+// SetTitle sets the value of Title.
+func (s *SiteOnsiteFormDefinition) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *SiteOnsiteFormDefinition) SetDescription(val string) {
+	s.Description = val
 }
 
 // SetAudience sets the value of Audience.
@@ -66290,6 +72992,21 @@ func (s *SiteOnsiteFormDefinition) SetAudience(val SiteOnsiteFormAudience) {
 // SetSegmentId sets the value of SegmentId.
 func (s *SiteOnsiteFormDefinition) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteOnsiteFormDefinition) SetEmail(val OptBool) {
+	s.Email = val
+}
+
+// SetFirstName sets the value of FirstName.
+func (s *SiteOnsiteFormDefinition) SetFirstName(val OptBool) {
+	s.FirstName = val
+}
+
+// SetPermissionStatement sets the value of PermissionStatement.
+func (s *SiteOnsiteFormDefinition) SetPermissionStatement(val OptString) {
+	s.PermissionStatement = val
 }
 
 // SetDelaySeconds sets the value of DelaySeconds.
@@ -66387,113 +73104,6 @@ func (s *SiteOnsiteFormDefinition) SetSchedule(val OptFormScheduleInput) {
 	s.Schedule = val
 }
 
-// Publication status and the draft definition, or the live definition when no draft exists.
-// Ref: #/components/schemas/SiteOnsiteFormDetail
-type SiteOnsiteFormDetail struct {
-	ID            EntityId                    `json:"id"`
-	Name          string                      `json:"name"`
-	Format        SiteOnsiteFormFormat        `json:"format"`
-	Revision      Revision                    `json:"revision"`
-	ActivityState SiteOnsiteFormActivityState `json:"activityState"`
-	// When the form was archived, or null while kept.
-	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The published version number, or null before the first publication.
-	LiveVersion NilInt32 `json:"liveVersion"`
-	// The unpublished version number, or null when there are no draft changes.
-	DraftVersion NilInt32                            `json:"draftVersion"`
-	Definition   OptSiteOnsiteFormEditableDefinition `json:"definition"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteOnsiteFormDetail) GetID() EntityId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteOnsiteFormDetail) GetName() string {
-	return s.Name
-}
-
-// GetFormat returns the value of Format.
-func (s *SiteOnsiteFormDetail) GetFormat() SiteOnsiteFormFormat {
-	return s.Format
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteOnsiteFormDetail) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetActivityState returns the value of ActivityState.
-func (s *SiteOnsiteFormDetail) GetActivityState() SiteOnsiteFormActivityState {
-	return s.ActivityState
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteOnsiteFormDetail) GetArchivedAt() NilTimestamp {
-	return s.ArchivedAt
-}
-
-// GetLiveVersion returns the value of LiveVersion.
-func (s *SiteOnsiteFormDetail) GetLiveVersion() NilInt32 {
-	return s.LiveVersion
-}
-
-// GetDraftVersion returns the value of DraftVersion.
-func (s *SiteOnsiteFormDetail) GetDraftVersion() NilInt32 {
-	return s.DraftVersion
-}
-
-// GetDefinition returns the value of Definition.
-func (s *SiteOnsiteFormDetail) GetDefinition() OptSiteOnsiteFormEditableDefinition {
-	return s.Definition
-}
-
-// SetID sets the value of ID.
-func (s *SiteOnsiteFormDetail) SetID(val EntityId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteOnsiteFormDetail) SetName(val string) {
-	s.Name = val
-}
-
-// SetFormat sets the value of Format.
-func (s *SiteOnsiteFormDetail) SetFormat(val SiteOnsiteFormFormat) {
-	s.Format = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteOnsiteFormDetail) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetActivityState sets the value of ActivityState.
-func (s *SiteOnsiteFormDetail) SetActivityState(val SiteOnsiteFormActivityState) {
-	s.ActivityState = val
-}
-
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteOnsiteFormDetail) SetArchivedAt(val NilTimestamp) {
-	s.ArchivedAt = val
-}
-
-// SetLiveVersion sets the value of LiveVersion.
-func (s *SiteOnsiteFormDetail) SetLiveVersion(val NilInt32) {
-	s.LiveVersion = val
-}
-
-// SetDraftVersion sets the value of DraftVersion.
-func (s *SiteOnsiteFormDetail) SetDraftVersion(val NilInt32) {
-	s.DraftVersion = val
-}
-
-// SetDefinition sets the value of Definition.
-func (s *SiteOnsiteFormDetail) SetDefinition(val OptSiteOnsiteFormEditableDefinition) {
-	s.Definition = val
-}
-
 // The device type determined by the browser's primary pointer.
 // Ref: #/components/schemas/SiteOnsiteFormDevice
 type SiteOnsiteFormDevice string
@@ -66535,259 +73145,6 @@ func (s *SiteOnsiteFormDevice) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Ref: #/components/schemas/SiteOnsiteFormEditableDefinition
-type SiteOnsiteFormEditableDefinition struct {
-	// The ordered capture and success blocks and copied theme in Puck Data.
-	Content  jx.Raw                 `json:"content"`
-	Audience SiteOnsiteFormAudience `json:"audience"`
-	// The Segment selected for a membership or exclusion audience.
-	SegmentId     OptEntityId                        `json:"segmentId"`
-	DelaySeconds  OptInt32                           `json:"delaySeconds"`
-	UrlInclude    OptSiteOnsiteFormReadURLRule       `json:"urlInclude"`
-	UrlExclude    OptSiteOnsiteFormReadURLRule       `json:"urlExclude"`
-	Device        OptSiteOnsiteFormDevice            `json:"device"`
-	Visitor       OptFormVisitKind                   `json:"visitor"`
-	EntryCampaign OptSiteOnsiteFormReadEntryCampaign `json:"entryCampaign"`
-	EntryReferrer OptSiteOnsiteFormReadURLRule       `json:"entryReferrer"`
-	// Wait for an explicit site request to show the form.
-	Manual OptBool `json:"manual"`
-	// Open a popup directly on touch devices. The default shows its teaser first.
-	ShowPopupDirectly OptBool   `json:"showPopupDirectly"`
-	ScrollPercent     OptInt32  `json:"scrollPercent"`
-	ExitIntent        OptBool   `json:"exitIntent"`
-	ClickSelector     OptString `json:"clickSelector"`
-	MinPages          OptInt32  `json:"minPages"`
-	Event             OptString `json:"event"`
-	// The data-sphericon-placement name reserved by the site for an embedded form.
-	Placement      OptString                       `json:"placement"`
-	Priority       OptSiteOnsiteFormPriority       `json:"priority"`
-	CloseFrequency OptSiteOnsiteFormCloseFrequency `json:"closeFrequency"`
-	// Days to wait when closeFrequency is afterDays. Defaults to seven days.
-	CloseFrequencyDays OptInt32 `json:"closeFrequencyDays"`
-	// Start and end of display. ISO dates or times without an offset use the Workspace zone.
-	Schedule OptSiteOnsiteFormReadSchedule `json:"schedule"`
-}
-
-// GetContent returns the value of Content.
-func (s *SiteOnsiteFormEditableDefinition) GetContent() jx.Raw {
-	return s.Content
-}
-
-// GetAudience returns the value of Audience.
-func (s *SiteOnsiteFormEditableDefinition) GetAudience() SiteOnsiteFormAudience {
-	return s.Audience
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteOnsiteFormEditableDefinition) GetSegmentId() OptEntityId {
-	return s.SegmentId
-}
-
-// GetDelaySeconds returns the value of DelaySeconds.
-func (s *SiteOnsiteFormEditableDefinition) GetDelaySeconds() OptInt32 {
-	return s.DelaySeconds
-}
-
-// GetUrlInclude returns the value of UrlInclude.
-func (s *SiteOnsiteFormEditableDefinition) GetUrlInclude() OptSiteOnsiteFormReadURLRule {
-	return s.UrlInclude
-}
-
-// GetUrlExclude returns the value of UrlExclude.
-func (s *SiteOnsiteFormEditableDefinition) GetUrlExclude() OptSiteOnsiteFormReadURLRule {
-	return s.UrlExclude
-}
-
-// GetDevice returns the value of Device.
-func (s *SiteOnsiteFormEditableDefinition) GetDevice() OptSiteOnsiteFormDevice {
-	return s.Device
-}
-
-// GetVisitor returns the value of Visitor.
-func (s *SiteOnsiteFormEditableDefinition) GetVisitor() OptFormVisitKind {
-	return s.Visitor
-}
-
-// GetEntryCampaign returns the value of EntryCampaign.
-func (s *SiteOnsiteFormEditableDefinition) GetEntryCampaign() OptSiteOnsiteFormReadEntryCampaign {
-	return s.EntryCampaign
-}
-
-// GetEntryReferrer returns the value of EntryReferrer.
-func (s *SiteOnsiteFormEditableDefinition) GetEntryReferrer() OptSiteOnsiteFormReadURLRule {
-	return s.EntryReferrer
-}
-
-// GetManual returns the value of Manual.
-func (s *SiteOnsiteFormEditableDefinition) GetManual() OptBool {
-	return s.Manual
-}
-
-// GetShowPopupDirectly returns the value of ShowPopupDirectly.
-func (s *SiteOnsiteFormEditableDefinition) GetShowPopupDirectly() OptBool {
-	return s.ShowPopupDirectly
-}
-
-// GetScrollPercent returns the value of ScrollPercent.
-func (s *SiteOnsiteFormEditableDefinition) GetScrollPercent() OptInt32 {
-	return s.ScrollPercent
-}
-
-// GetExitIntent returns the value of ExitIntent.
-func (s *SiteOnsiteFormEditableDefinition) GetExitIntent() OptBool {
-	return s.ExitIntent
-}
-
-// GetClickSelector returns the value of ClickSelector.
-func (s *SiteOnsiteFormEditableDefinition) GetClickSelector() OptString {
-	return s.ClickSelector
-}
-
-// GetMinPages returns the value of MinPages.
-func (s *SiteOnsiteFormEditableDefinition) GetMinPages() OptInt32 {
-	return s.MinPages
-}
-
-// GetEvent returns the value of Event.
-func (s *SiteOnsiteFormEditableDefinition) GetEvent() OptString {
-	return s.Event
-}
-
-// GetPlacement returns the value of Placement.
-func (s *SiteOnsiteFormEditableDefinition) GetPlacement() OptString {
-	return s.Placement
-}
-
-// GetPriority returns the value of Priority.
-func (s *SiteOnsiteFormEditableDefinition) GetPriority() OptSiteOnsiteFormPriority {
-	return s.Priority
-}
-
-// GetCloseFrequency returns the value of CloseFrequency.
-func (s *SiteOnsiteFormEditableDefinition) GetCloseFrequency() OptSiteOnsiteFormCloseFrequency {
-	return s.CloseFrequency
-}
-
-// GetCloseFrequencyDays returns the value of CloseFrequencyDays.
-func (s *SiteOnsiteFormEditableDefinition) GetCloseFrequencyDays() OptInt32 {
-	return s.CloseFrequencyDays
-}
-
-// GetSchedule returns the value of Schedule.
-func (s *SiteOnsiteFormEditableDefinition) GetSchedule() OptSiteOnsiteFormReadSchedule {
-	return s.Schedule
-}
-
-// SetContent sets the value of Content.
-func (s *SiteOnsiteFormEditableDefinition) SetContent(val jx.Raw) {
-	s.Content = val
-}
-
-// SetAudience sets the value of Audience.
-func (s *SiteOnsiteFormEditableDefinition) SetAudience(val SiteOnsiteFormAudience) {
-	s.Audience = val
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteOnsiteFormEditableDefinition) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
-}
-
-// SetDelaySeconds sets the value of DelaySeconds.
-func (s *SiteOnsiteFormEditableDefinition) SetDelaySeconds(val OptInt32) {
-	s.DelaySeconds = val
-}
-
-// SetUrlInclude sets the value of UrlInclude.
-func (s *SiteOnsiteFormEditableDefinition) SetUrlInclude(val OptSiteOnsiteFormReadURLRule) {
-	s.UrlInclude = val
-}
-
-// SetUrlExclude sets the value of UrlExclude.
-func (s *SiteOnsiteFormEditableDefinition) SetUrlExclude(val OptSiteOnsiteFormReadURLRule) {
-	s.UrlExclude = val
-}
-
-// SetDevice sets the value of Device.
-func (s *SiteOnsiteFormEditableDefinition) SetDevice(val OptSiteOnsiteFormDevice) {
-	s.Device = val
-}
-
-// SetVisitor sets the value of Visitor.
-func (s *SiteOnsiteFormEditableDefinition) SetVisitor(val OptFormVisitKind) {
-	s.Visitor = val
-}
-
-// SetEntryCampaign sets the value of EntryCampaign.
-func (s *SiteOnsiteFormEditableDefinition) SetEntryCampaign(val OptSiteOnsiteFormReadEntryCampaign) {
-	s.EntryCampaign = val
-}
-
-// SetEntryReferrer sets the value of EntryReferrer.
-func (s *SiteOnsiteFormEditableDefinition) SetEntryReferrer(val OptSiteOnsiteFormReadURLRule) {
-	s.EntryReferrer = val
-}
-
-// SetManual sets the value of Manual.
-func (s *SiteOnsiteFormEditableDefinition) SetManual(val OptBool) {
-	s.Manual = val
-}
-
-// SetShowPopupDirectly sets the value of ShowPopupDirectly.
-func (s *SiteOnsiteFormEditableDefinition) SetShowPopupDirectly(val OptBool) {
-	s.ShowPopupDirectly = val
-}
-
-// SetScrollPercent sets the value of ScrollPercent.
-func (s *SiteOnsiteFormEditableDefinition) SetScrollPercent(val OptInt32) {
-	s.ScrollPercent = val
-}
-
-// SetExitIntent sets the value of ExitIntent.
-func (s *SiteOnsiteFormEditableDefinition) SetExitIntent(val OptBool) {
-	s.ExitIntent = val
-}
-
-// SetClickSelector sets the value of ClickSelector.
-func (s *SiteOnsiteFormEditableDefinition) SetClickSelector(val OptString) {
-	s.ClickSelector = val
-}
-
-// SetMinPages sets the value of MinPages.
-func (s *SiteOnsiteFormEditableDefinition) SetMinPages(val OptInt32) {
-	s.MinPages = val
-}
-
-// SetEvent sets the value of Event.
-func (s *SiteOnsiteFormEditableDefinition) SetEvent(val OptString) {
-	s.Event = val
-}
-
-// SetPlacement sets the value of Placement.
-func (s *SiteOnsiteFormEditableDefinition) SetPlacement(val OptString) {
-	s.Placement = val
-}
-
-// SetPriority sets the value of Priority.
-func (s *SiteOnsiteFormEditableDefinition) SetPriority(val OptSiteOnsiteFormPriority) {
-	s.Priority = val
-}
-
-// SetCloseFrequency sets the value of CloseFrequency.
-func (s *SiteOnsiteFormEditableDefinition) SetCloseFrequency(val OptSiteOnsiteFormCloseFrequency) {
-	s.CloseFrequency = val
-}
-
-// SetCloseFrequencyDays sets the value of CloseFrequencyDays.
-func (s *SiteOnsiteFormEditableDefinition) SetCloseFrequencyDays(val OptInt32) {
-	s.CloseFrequencyDays = val
-}
-
-// SetSchedule sets the value of Schedule.
-func (s *SiteOnsiteFormEditableDefinition) SetSchedule(val OptSiteOnsiteFormReadSchedule) {
-	s.Schedule = val
 }
 
 // How the On-site form occupies the page, fixed at creation.
@@ -66910,153 +73267,6 @@ func (s *SiteOnsiteFormInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// Ref: #/components/schemas/SiteOnsiteFormListItem
-type SiteOnsiteFormListItem struct {
-	ID            EntityId                    `json:"id"`
-	Name          string                      `json:"name"`
-	Format        SiteOnsiteFormFormat        `json:"format"`
-	Revision      Revision                    `json:"revision"`
-	ActivityState SiteOnsiteFormActivityState `json:"activityState"`
-	// When the form was archived, or null while kept.
-	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The published version number, or null before the first publication.
-	LiveVersion NilInt32 `json:"liveVersion"`
-	// The unpublished version number, or null when there are no draft changes.
-	DraftVersion NilInt32 `json:"draftVersion"`
-	// Recorded views over the last 30 Report days.
-	Views int64 `json:"views"`
-	// Period submits divided by period views, or null when there are no recorded views.
-	SubmitRate NilFloat64 `json:"submitRate"`
-	// New Contacts created by this form over the last 30 Report days.
-	NewContacts int64 `json:"newContacts"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteOnsiteFormListItem) GetID() EntityId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteOnsiteFormListItem) GetName() string {
-	return s.Name
-}
-
-// GetFormat returns the value of Format.
-func (s *SiteOnsiteFormListItem) GetFormat() SiteOnsiteFormFormat {
-	return s.Format
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteOnsiteFormListItem) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetActivityState returns the value of ActivityState.
-func (s *SiteOnsiteFormListItem) GetActivityState() SiteOnsiteFormActivityState {
-	return s.ActivityState
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteOnsiteFormListItem) GetArchivedAt() NilTimestamp {
-	return s.ArchivedAt
-}
-
-// GetLiveVersion returns the value of LiveVersion.
-func (s *SiteOnsiteFormListItem) GetLiveVersion() NilInt32 {
-	return s.LiveVersion
-}
-
-// GetDraftVersion returns the value of DraftVersion.
-func (s *SiteOnsiteFormListItem) GetDraftVersion() NilInt32 {
-	return s.DraftVersion
-}
-
-// GetViews returns the value of Views.
-func (s *SiteOnsiteFormListItem) GetViews() int64 {
-	return s.Views
-}
-
-// GetSubmitRate returns the value of SubmitRate.
-func (s *SiteOnsiteFormListItem) GetSubmitRate() NilFloat64 {
-	return s.SubmitRate
-}
-
-// GetNewContacts returns the value of NewContacts.
-func (s *SiteOnsiteFormListItem) GetNewContacts() int64 {
-	return s.NewContacts
-}
-
-// SetID sets the value of ID.
-func (s *SiteOnsiteFormListItem) SetID(val EntityId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteOnsiteFormListItem) SetName(val string) {
-	s.Name = val
-}
-
-// SetFormat sets the value of Format.
-func (s *SiteOnsiteFormListItem) SetFormat(val SiteOnsiteFormFormat) {
-	s.Format = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteOnsiteFormListItem) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetActivityState sets the value of ActivityState.
-func (s *SiteOnsiteFormListItem) SetActivityState(val SiteOnsiteFormActivityState) {
-	s.ActivityState = val
-}
-
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteOnsiteFormListItem) SetArchivedAt(val NilTimestamp) {
-	s.ArchivedAt = val
-}
-
-// SetLiveVersion sets the value of LiveVersion.
-func (s *SiteOnsiteFormListItem) SetLiveVersion(val NilInt32) {
-	s.LiveVersion = val
-}
-
-// SetDraftVersion sets the value of DraftVersion.
-func (s *SiteOnsiteFormListItem) SetDraftVersion(val NilInt32) {
-	s.DraftVersion = val
-}
-
-// SetViews sets the value of Views.
-func (s *SiteOnsiteFormListItem) SetViews(val int64) {
-	s.Views = val
-}
-
-// SetSubmitRate sets the value of SubmitRate.
-func (s *SiteOnsiteFormListItem) SetSubmitRate(val NilFloat64) {
-	s.SubmitRate = val
-}
-
-// SetNewContacts sets the value of NewContacts.
-func (s *SiteOnsiteFormListItem) SetNewContacts(val int64) {
-	s.NewContacts = val
-}
-
-// A temporary reference to a saved On-site form draft.
-// Ref: #/components/schemas/SiteOnsiteFormPreview
-type SiteOnsiteFormPreview struct {
-	Token string `json:"token"`
-}
-
-// GetToken returns the value of Token.
-func (s *SiteOnsiteFormPreview) GetToken() string {
-	return s.Token
-}
-
-// SetToken sets the value of Token.
-func (s *SiteOnsiteFormPreview) SetToken(val string) {
-	s.Token = val
-}
-
 // Which of the qualifying On-site forms takes precedence. Defaults to normal.
 // Ref: #/components/schemas/SiteOnsiteFormPriority
 type SiteOnsiteFormPriority string
@@ -67107,118 +73317,6 @@ func (s *SiteOnsiteFormPriority) UnmarshalText(data []byte) error {
 	}
 }
 
-// UTM values from the start of the visit. Configured values must all match.
-// Ref: #/components/schemas/SiteOnsiteFormReadEntryCampaign
-type SiteOnsiteFormReadEntryCampaign struct {
-	Source   OptString `json:"source"`
-	Medium   OptString `json:"medium"`
-	Campaign OptString `json:"campaign"`
-	Term     OptString `json:"term"`
-	Content  OptString `json:"content"`
-}
-
-// GetSource returns the value of Source.
-func (s *SiteOnsiteFormReadEntryCampaign) GetSource() OptString {
-	return s.Source
-}
-
-// GetMedium returns the value of Medium.
-func (s *SiteOnsiteFormReadEntryCampaign) GetMedium() OptString {
-	return s.Medium
-}
-
-// GetCampaign returns the value of Campaign.
-func (s *SiteOnsiteFormReadEntryCampaign) GetCampaign() OptString {
-	return s.Campaign
-}
-
-// GetTerm returns the value of Term.
-func (s *SiteOnsiteFormReadEntryCampaign) GetTerm() OptString {
-	return s.Term
-}
-
-// GetContent returns the value of Content.
-func (s *SiteOnsiteFormReadEntryCampaign) GetContent() OptString {
-	return s.Content
-}
-
-// SetSource sets the value of Source.
-func (s *SiteOnsiteFormReadEntryCampaign) SetSource(val OptString) {
-	s.Source = val
-}
-
-// SetMedium sets the value of Medium.
-func (s *SiteOnsiteFormReadEntryCampaign) SetMedium(val OptString) {
-	s.Medium = val
-}
-
-// SetCampaign sets the value of Campaign.
-func (s *SiteOnsiteFormReadEntryCampaign) SetCampaign(val OptString) {
-	s.Campaign = val
-}
-
-// SetTerm sets the value of Term.
-func (s *SiteOnsiteFormReadEntryCampaign) SetTerm(val OptString) {
-	s.Term = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteOnsiteFormReadEntryCampaign) SetContent(val OptString) {
-	s.Content = val
-}
-
-// Ref: #/components/schemas/SiteOnsiteFormReadSchedule
-type SiteOnsiteFormReadSchedule struct {
-	StartsAt string `json:"startsAt"`
-	EndsAt   string `json:"endsAt"`
-}
-
-// GetStartsAt returns the value of StartsAt.
-func (s *SiteOnsiteFormReadSchedule) GetStartsAt() string {
-	return s.StartsAt
-}
-
-// GetEndsAt returns the value of EndsAt.
-func (s *SiteOnsiteFormReadSchedule) GetEndsAt() string {
-	return s.EndsAt
-}
-
-// SetStartsAt sets the value of StartsAt.
-func (s *SiteOnsiteFormReadSchedule) SetStartsAt(val string) {
-	s.StartsAt = val
-}
-
-// SetEndsAt sets the value of EndsAt.
-func (s *SiteOnsiteFormReadSchedule) SetEndsAt(val string) {
-	s.EndsAt = val
-}
-
-// Ref: #/components/schemas/SiteOnsiteFormReadURLRule
-type SiteOnsiteFormReadURLRule struct {
-	Operator SiteOnsiteFormURLMatch `json:"operator"`
-	Value    string                 `json:"value"`
-}
-
-// GetOperator returns the value of Operator.
-func (s *SiteOnsiteFormReadURLRule) GetOperator() SiteOnsiteFormURLMatch {
-	return s.Operator
-}
-
-// GetValue returns the value of Value.
-func (s *SiteOnsiteFormReadURLRule) GetValue() string {
-	return s.Value
-}
-
-// SetOperator sets the value of Operator.
-func (s *SiteOnsiteFormReadURLRule) SetOperator(val SiteOnsiteFormURLMatch) {
-	s.Operator = val
-}
-
-// SetValue sets the value of Value.
-func (s *SiteOnsiteFormReadURLRule) SetValue(val string) {
-	s.Value = val
-}
-
 // An On-site form and the revision a Publish approves.
 // Ref: #/components/schemas/SiteOnsiteFormResource
 type SiteOnsiteFormResource struct {
@@ -67266,47 +73364,6 @@ func (s *SiteOnsiteFormResource) SetFormat(val SiteOnsiteFormFormat) {
 // SetRevision sets the value of Revision.
 func (s *SiteOnsiteFormResource) SetRevision(val Revision) {
 	s.Revision = val
-}
-
-// What Publish would approve for the saved form.
-// Ref: #/components/schemas/SiteOnsiteFormReview
-type SiteOnsiteFormReview struct {
-	// The revision the publisher must name when approving this review.
-	Revision Revision `json:"revision"`
-	// The draft's unapproved authors, earliest first.
-	Authors []Author `json:"authors"`
-	// Hosts reached by the version under review, with unfamiliar hosts marked new.
-	Hosts []ReviewHost `json:"hosts"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteOnsiteFormReview) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetAuthors returns the value of Authors.
-func (s *SiteOnsiteFormReview) GetAuthors() []Author {
-	return s.Authors
-}
-
-// GetHosts returns the value of Hosts.
-func (s *SiteOnsiteFormReview) GetHosts() []ReviewHost {
-	return s.Hosts
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteOnsiteFormReview) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetAuthors sets the value of Authors.
-func (s *SiteOnsiteFormReview) SetAuthors(val []Author) {
-	s.Authors = val
-}
-
-// SetHosts sets the value of Hosts.
-func (s *SiteOnsiteFormReview) SetHosts(val []ReviewHost) {
-	s.Hosts = val
 }
 
 // How a page URL is compared with a rule value.
@@ -67390,70 +73447,6 @@ func (s *SiteOnsiteFormURLRule) SetOperator(val SiteOnsiteFormURLMatch) {
 // SetValue sets the value of Value.
 func (s *SiteOnsiteFormURLRule) SetValue(val string) {
 	s.Value = val
-}
-
-// Paginated response.
-type SiteOnsiteFormsListOK struct {
-	// List of items.
-	Items []SiteOnsiteFormListItem `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *SiteOnsiteFormsListOK) GetItems() []SiteOnsiteFormListItem {
-	return s.Items
-}
-
-// GetPage returns the value of Page.
-func (s *SiteOnsiteFormsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *SiteOnsiteFormsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *SiteOnsiteFormsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SiteOnsiteFormsListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *SiteOnsiteFormsListOK) SetItems(val []SiteOnsiteFormListItem) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *SiteOnsiteFormsListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *SiteOnsiteFormsListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *SiteOnsiteFormsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *SiteOnsiteFormsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
 }
 
 // An optional consent in effect, with the User's current answer to it (ADR 0062).
@@ -83257,9 +89250,9 @@ func (s *SiteUpdateTopicInput) SetUpdatedAt(val jx.Raw) {
 type SiteUpdateWebhookInput struct {
 	// Destination URL (absolute http or https).
 	URL OptString `json:"url"`
-	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
-	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-	EventTypes []string `json:"eventTypes"`
+	// Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events
+	// always require explicit selection.
+	EventTypes []WebhookEventSelectionInput `json:"eventTypes"`
 	// Whether the endpoint receives deliveries.
 	Enabled OptBool `json:"enabled"`
 	// The resource's `id` as read: taken and ignored.
@@ -83288,7 +89281,7 @@ func (s *SiteUpdateWebhookInput) GetURL() OptString {
 }
 
 // GetEventTypes returns the value of EventTypes.
-func (s *SiteUpdateWebhookInput) GetEventTypes() []string {
+func (s *SiteUpdateWebhookInput) GetEventTypes() []WebhookEventSelectionInput {
 	return s.EventTypes
 }
 
@@ -83348,7 +89341,7 @@ func (s *SiteUpdateWebhookInput) SetURL(val OptString) {
 }
 
 // SetEventTypes sets the value of EventTypes.
-func (s *SiteUpdateWebhookInput) SetEventTypes(val []string) {
+func (s *SiteUpdateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput) {
 	s.EventTypes = val
 }
 
@@ -84196,9 +90189,9 @@ type SiteWebhookEndpointResource struct {
 	// HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature
 	// headers, the Standard Webhooks scheme).
 	Secret string `json:"secret"`
-	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
-	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-	EventTypes []string `json:"eventTypes"`
+	// Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events
+	// always require explicit selection.
+	EventTypes []WebhookEventSelection `json:"eventTypes"`
 	// Whether the endpoint receives deliveries: true while it has no `disabledAt`.
 	Enabled bool `json:"enabled"`
 	// When the endpoint was turned off; absent while it is enabled.
@@ -84234,7 +90227,7 @@ func (s *SiteWebhookEndpointResource) GetSecret() string {
 }
 
 // GetEventTypes returns the value of EventTypes.
-func (s *SiteWebhookEndpointResource) GetEventTypes() []string {
+func (s *SiteWebhookEndpointResource) GetEventTypes() []WebhookEventSelection {
 	return s.EventTypes
 }
 
@@ -84294,7 +90287,7 @@ func (s *SiteWebhookEndpointResource) SetSecret(val string) {
 }
 
 // SetEventTypes sets the value of EventTypes.
-func (s *SiteWebhookEndpointResource) SetEventTypes(val []string) {
+func (s *SiteWebhookEndpointResource) SetEventTypes(val []WebhookEventSelection) {
 	s.EventTypes = val
 }
 
@@ -85825,6 +91818,124 @@ func (s *SmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsClickedHistoryEvent
+type SmsClickedHistoryEvent struct {
+	Action     SmsClickedHistoryEventAction   `json:"action"`
+	Channel    SmsClickedHistoryEventChannel  `json:"channel"`
+	Properties NilChannelClickEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsClickedHistoryEvent) GetAction() SmsClickedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsClickedHistoryEvent) GetChannel() SmsClickedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsClickedHistoryEvent) GetProperties() NilChannelClickEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsClickedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsClickedHistoryEvent) SetAction(val SmsClickedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsClickedHistoryEvent) SetChannel(val SmsClickedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsClickedHistoryEvent) SetProperties(val NilChannelClickEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsClickedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsClickedHistoryEventAction string
+
+const (
+	SmsClickedHistoryEventActionSMSClicked SmsClickedHistoryEventAction = "sms.clicked"
+)
+
+// AllValues returns all SmsClickedHistoryEventAction values.
+func (SmsClickedHistoryEventAction) AllValues() []SmsClickedHistoryEventAction {
+	return []SmsClickedHistoryEventAction{
+		SmsClickedHistoryEventActionSMSClicked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsClickedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsClickedHistoryEventActionSMSClicked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsClickedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsClickedHistoryEventAction(data) {
+	case SmsClickedHistoryEventActionSMSClicked:
+		*s = SmsClickedHistoryEventActionSMSClicked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsClickedHistoryEventChannel string
+
+const (
+	SmsClickedHistoryEventChannelSMS SmsClickedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsClickedHistoryEventChannel values.
+func (SmsClickedHistoryEventChannel) AllValues() []SmsClickedHistoryEventChannel {
+	return []SmsClickedHistoryEventChannel{
+		SmsClickedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsClickedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsClickedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsClickedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsClickedHistoryEventChannel(data) {
+	case SmsClickedHistoryEventChannelSMS:
+		*s = SmsClickedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it
 // carries.
 // Ref: #/components/schemas/SmsConfirmation
@@ -85891,6 +92002,124 @@ func (s *SmsConfirmation) SetConfirmedAt(val Timestamp) {
 	s.ConfirmedAt = val
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsConfirmedHistoryEvent
+type SmsConfirmedHistoryEvent struct {
+	Action     SmsConfirmedHistoryEventAction  `json:"action"`
+	Channel    SmsConfirmedHistoryEventChannel `json:"channel"`
+	Properties NilConfirmationEventProperties  `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsConfirmedHistoryEvent) GetAction() SmsConfirmedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsConfirmedHistoryEvent) GetChannel() SmsConfirmedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsConfirmedHistoryEvent) GetProperties() NilConfirmationEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsConfirmedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsConfirmedHistoryEvent) SetAction(val SmsConfirmedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsConfirmedHistoryEvent) SetChannel(val SmsConfirmedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsConfirmedHistoryEvent) SetProperties(val NilConfirmationEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsConfirmedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsConfirmedHistoryEventAction string
+
+const (
+	SmsConfirmedHistoryEventActionSMSConfirmed SmsConfirmedHistoryEventAction = "sms.confirmed"
+)
+
+// AllValues returns all SmsConfirmedHistoryEventAction values.
+func (SmsConfirmedHistoryEventAction) AllValues() []SmsConfirmedHistoryEventAction {
+	return []SmsConfirmedHistoryEventAction{
+		SmsConfirmedHistoryEventActionSMSConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsConfirmedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsConfirmedHistoryEventActionSMSConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsConfirmedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsConfirmedHistoryEventAction(data) {
+	case SmsConfirmedHistoryEventActionSMSConfirmed:
+		*s = SmsConfirmedHistoryEventActionSMSConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsConfirmedHistoryEventChannel string
+
+const (
+	SmsConfirmedHistoryEventChannelSMS SmsConfirmedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsConfirmedHistoryEventChannel values.
+func (SmsConfirmedHistoryEventChannel) AllValues() []SmsConfirmedHistoryEventChannel {
+	return []SmsConfirmedHistoryEventChannel{
+		SmsConfirmedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsConfirmedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsConfirmedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsConfirmedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsConfirmedHistoryEventChannel(data) {
+	case SmsConfirmedHistoryEventChannelSMS:
+		*s = SmsConfirmedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both
 // keyed by the number.
 // Ref: #/components/schemas/SmsConsent
@@ -85931,6 +92160,452 @@ func (s *SmsConsent) SetConfirmation(val NilSmsConfirmation) {
 // SetOptOut sets the value of OptOut.
 func (s *SmsConsent) SetOptOut(val NilSmsOptOut) {
 	s.OptOut = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsDeliveredHistoryEvent
+type SmsDeliveredHistoryEvent struct {
+	Action     SmsDeliveredHistoryEventAction  `json:"action"`
+	Channel    SmsDeliveredHistoryEventChannel `json:"channel"`
+	Properties NilSmsDeliveryEventProperties   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsDeliveredHistoryEvent) GetAction() SmsDeliveredHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsDeliveredHistoryEvent) GetChannel() SmsDeliveredHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsDeliveredHistoryEvent) GetProperties() NilSmsDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsDeliveredHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsDeliveredHistoryEvent) SetAction(val SmsDeliveredHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsDeliveredHistoryEvent) SetChannel(val SmsDeliveredHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsDeliveredHistoryEvent) SetProperties(val NilSmsDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsDeliveredHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsDeliveredHistoryEventAction string
+
+const (
+	SmsDeliveredHistoryEventActionSMSDelivered SmsDeliveredHistoryEventAction = "sms.delivered"
+)
+
+// AllValues returns all SmsDeliveredHistoryEventAction values.
+func (SmsDeliveredHistoryEventAction) AllValues() []SmsDeliveredHistoryEventAction {
+	return []SmsDeliveredHistoryEventAction{
+		SmsDeliveredHistoryEventActionSMSDelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsDeliveredHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsDeliveredHistoryEventActionSMSDelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsDeliveredHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsDeliveredHistoryEventAction(data) {
+	case SmsDeliveredHistoryEventActionSMSDelivered:
+		*s = SmsDeliveredHistoryEventActionSMSDelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsDeliveredHistoryEventChannel string
+
+const (
+	SmsDeliveredHistoryEventChannelSMS SmsDeliveredHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsDeliveredHistoryEventChannel values.
+func (SmsDeliveredHistoryEventChannel) AllValues() []SmsDeliveredHistoryEventChannel {
+	return []SmsDeliveredHistoryEventChannel{
+		SmsDeliveredHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsDeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsDeliveredHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsDeliveredHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsDeliveredHistoryEventChannel(data) {
+	case SmsDeliveredHistoryEventChannelSMS:
+		*s = SmsDeliveredHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SmsDeliveryEventProperties
+type SmsDeliveryEventProperties struct {
+	BroadcastId       OptInt64  `json:"broadcastId"`
+	AutomationId      OptInt64  `json:"automationId"`
+	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	Destination       string    `json:"destination"`
+	IntegrationId     OptInt64  `json:"integrationId"`
+	Surface           OptString `json:"surface"`
+	SendingSource     OptString `json:"sendingSource"`
+	ErrorCode         OptString `json:"errorCode"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *SmsDeliveryEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SmsDeliveryEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetOutboundMessageId returns the value of OutboundMessageId.
+func (s *SmsDeliveryEventProperties) GetOutboundMessageId() OptInt64 {
+	return s.OutboundMessageId
+}
+
+// GetDestination returns the value of Destination.
+func (s *SmsDeliveryEventProperties) GetDestination() string {
+	return s.Destination
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SmsDeliveryEventProperties) GetIntegrationId() OptInt64 {
+	return s.IntegrationId
+}
+
+// GetSurface returns the value of Surface.
+func (s *SmsDeliveryEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *SmsDeliveryEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *SmsDeliveryEventProperties) GetErrorCode() OptString {
+	return s.ErrorCode
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *SmsDeliveryEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SmsDeliveryEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetOutboundMessageId sets the value of OutboundMessageId.
+func (s *SmsDeliveryEventProperties) SetOutboundMessageId(val OptInt64) {
+	s.OutboundMessageId = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *SmsDeliveryEventProperties) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SmsDeliveryEventProperties) SetIntegrationId(val OptInt64) {
+	s.IntegrationId = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *SmsDeliveryEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *SmsDeliveryEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *SmsDeliveryEventProperties) SetErrorCode(val OptString) {
+	s.ErrorCode = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsEngagementTrackingDeniedHistoryEvent
+type SmsEngagementTrackingDeniedHistoryEvent struct {
+	Action     SmsEngagementTrackingDeniedHistoryEventAction  `json:"action"`
+	Channel    SmsEngagementTrackingDeniedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties             `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) GetAction() SmsEngagementTrackingDeniedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) GetChannel() SmsEngagementTrackingDeniedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) SetAction(val SmsEngagementTrackingDeniedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) SetChannel(val SmsEngagementTrackingDeniedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsEngagementTrackingDeniedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsEngagementTrackingDeniedHistoryEventAction string
+
+const (
+	SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied SmsEngagementTrackingDeniedHistoryEventAction = "sms.engagement_tracking_denied"
+)
+
+// AllValues returns all SmsEngagementTrackingDeniedHistoryEventAction values.
+func (SmsEngagementTrackingDeniedHistoryEventAction) AllValues() []SmsEngagementTrackingDeniedHistoryEventAction {
+	return []SmsEngagementTrackingDeniedHistoryEventAction{
+		SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsEngagementTrackingDeniedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsEngagementTrackingDeniedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsEngagementTrackingDeniedHistoryEventAction(data) {
+	case SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied:
+		*s = SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsEngagementTrackingDeniedHistoryEventChannel string
+
+const (
+	SmsEngagementTrackingDeniedHistoryEventChannelSMS SmsEngagementTrackingDeniedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsEngagementTrackingDeniedHistoryEventChannel values.
+func (SmsEngagementTrackingDeniedHistoryEventChannel) AllValues() []SmsEngagementTrackingDeniedHistoryEventChannel {
+	return []SmsEngagementTrackingDeniedHistoryEventChannel{
+		SmsEngagementTrackingDeniedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsEngagementTrackingDeniedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsEngagementTrackingDeniedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsEngagementTrackingDeniedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsEngagementTrackingDeniedHistoryEventChannel(data) {
+	case SmsEngagementTrackingDeniedHistoryEventChannelSMS:
+		*s = SmsEngagementTrackingDeniedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsEngagementTrackingGrantedHistoryEvent
+type SmsEngagementTrackingGrantedHistoryEvent struct {
+	Action     SmsEngagementTrackingGrantedHistoryEventAction  `json:"action"`
+	Channel    SmsEngagementTrackingGrantedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties              `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) GetAction() SmsEngagementTrackingGrantedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) GetChannel() SmsEngagementTrackingGrantedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) SetAction(val SmsEngagementTrackingGrantedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) SetChannel(val SmsEngagementTrackingGrantedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsEngagementTrackingGrantedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsEngagementTrackingGrantedHistoryEventAction string
+
+const (
+	SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted SmsEngagementTrackingGrantedHistoryEventAction = "sms.engagement_tracking_granted"
+)
+
+// AllValues returns all SmsEngagementTrackingGrantedHistoryEventAction values.
+func (SmsEngagementTrackingGrantedHistoryEventAction) AllValues() []SmsEngagementTrackingGrantedHistoryEventAction {
+	return []SmsEngagementTrackingGrantedHistoryEventAction{
+		SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsEngagementTrackingGrantedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsEngagementTrackingGrantedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsEngagementTrackingGrantedHistoryEventAction(data) {
+	case SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted:
+		*s = SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsEngagementTrackingGrantedHistoryEventChannel string
+
+const (
+	SmsEngagementTrackingGrantedHistoryEventChannelSMS SmsEngagementTrackingGrantedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsEngagementTrackingGrantedHistoryEventChannel values.
+func (SmsEngagementTrackingGrantedHistoryEventChannel) AllValues() []SmsEngagementTrackingGrantedHistoryEventChannel {
+	return []SmsEngagementTrackingGrantedHistoryEventChannel{
+		SmsEngagementTrackingGrantedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsEngagementTrackingGrantedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsEngagementTrackingGrantedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsEngagementTrackingGrantedHistoryEventChannel(data) {
+	case SmsEngagementTrackingGrantedHistoryEventChannelSMS:
+		*s = SmsEngagementTrackingGrantedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What an SMS integration's messages go out from.
@@ -86015,7 +92690,280 @@ func (s *SmsOptOut) SetOptedOutAt(val Timestamp) {
 	s.OptedOutAt = val
 }
 
+// Ref: #/components/schemas/SmsOptOutEventProperties
+type SmsOptOutEventProperties struct {
+	BroadcastId  OptInt64 `json:"broadcastId"`
+	AutomationId OptInt64 `json:"automationId"`
+	Via          string   `json:"via"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *SmsOptOutEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SmsOptOutEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetVia returns the value of Via.
+func (s *SmsOptOutEventProperties) GetVia() string {
+	return s.Via
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *SmsOptOutEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SmsOptOutEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetVia sets the value of Via.
+func (s *SmsOptOutEventProperties) SetVia(val string) {
+	s.Via = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsReceivedHistoryEvent
+type SmsReceivedHistoryEvent struct {
+	Action     SmsReceivedHistoryEventAction  `json:"action"`
+	Channel    SmsReceivedHistoryEventChannel `json:"channel"`
+	Properties NilInboundEventProperties      `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsReceivedHistoryEvent) GetAction() SmsReceivedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsReceivedHistoryEvent) GetChannel() SmsReceivedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsReceivedHistoryEvent) GetProperties() NilInboundEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsReceivedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsReceivedHistoryEvent) SetAction(val SmsReceivedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsReceivedHistoryEvent) SetChannel(val SmsReceivedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsReceivedHistoryEvent) SetProperties(val NilInboundEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsReceivedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsReceivedHistoryEventAction string
+
+const (
+	SmsReceivedHistoryEventActionSMSReceived SmsReceivedHistoryEventAction = "sms.received"
+)
+
+// AllValues returns all SmsReceivedHistoryEventAction values.
+func (SmsReceivedHistoryEventAction) AllValues() []SmsReceivedHistoryEventAction {
+	return []SmsReceivedHistoryEventAction{
+		SmsReceivedHistoryEventActionSMSReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsReceivedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsReceivedHistoryEventActionSMSReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsReceivedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsReceivedHistoryEventAction(data) {
+	case SmsReceivedHistoryEventActionSMSReceived:
+		*s = SmsReceivedHistoryEventActionSMSReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsReceivedHistoryEventChannel string
+
+const (
+	SmsReceivedHistoryEventChannelSMS SmsReceivedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsReceivedHistoryEventChannel values.
+func (SmsReceivedHistoryEventChannel) AllValues() []SmsReceivedHistoryEventChannel {
+	return []SmsReceivedHistoryEventChannel{
+		SmsReceivedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsReceivedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsReceivedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsReceivedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsReceivedHistoryEventChannel(data) {
+	case SmsReceivedHistoryEventChannelSMS:
+		*s = SmsReceivedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type SmsSender string
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsSentHistoryEvent
+type SmsSentHistoryEvent struct {
+	Action     SmsSentHistoryEventAction     `json:"action"`
+	Channel    SmsSentHistoryEventChannel    `json:"channel"`
+	Properties NilChannelSentEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsSentHistoryEvent) GetAction() SmsSentHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsSentHistoryEvent) GetChannel() SmsSentHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsSentHistoryEvent) GetProperties() NilChannelSentEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsSentHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsSentHistoryEvent) SetAction(val SmsSentHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsSentHistoryEvent) SetChannel(val SmsSentHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsSentHistoryEvent) SetProperties(val NilChannelSentEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsSentHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsSentHistoryEventAction string
+
+const (
+	SmsSentHistoryEventActionSMSSent SmsSentHistoryEventAction = "sms.sent"
+)
+
+// AllValues returns all SmsSentHistoryEventAction values.
+func (SmsSentHistoryEventAction) AllValues() []SmsSentHistoryEventAction {
+	return []SmsSentHistoryEventAction{
+		SmsSentHistoryEventActionSMSSent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsSentHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsSentHistoryEventActionSMSSent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsSentHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsSentHistoryEventAction(data) {
+	case SmsSentHistoryEventActionSMSSent:
+		*s = SmsSentHistoryEventActionSMSSent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsSentHistoryEventChannel string
+
+const (
+	SmsSentHistoryEventChannelSMS SmsSentHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsSentHistoryEventChannel values.
+func (SmsSentHistoryEventChannel) AllValues() []SmsSentHistoryEventChannel {
+	return []SmsSentHistoryEventChannel{
+		SmsSentHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsSentHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsSentHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsSentHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsSentHistoryEventChannel(data) {
+	case SmsSentHistoryEventChannelSMS:
+		*s = SmsSentHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep
@@ -86212,6 +93160,242 @@ func (s *SmsStepType) UnmarshalText(data []byte) error {
 	switch SmsStepType(data) {
 	case SmsStepTypeSMS:
 		*s = SmsStepTypeSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsUndeliveredHistoryEvent
+type SmsUndeliveredHistoryEvent struct {
+	Action     SmsUndeliveredHistoryEventAction  `json:"action"`
+	Channel    SmsUndeliveredHistoryEventChannel `json:"channel"`
+	Properties NilSmsDeliveryEventProperties     `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsUndeliveredHistoryEvent) GetAction() SmsUndeliveredHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsUndeliveredHistoryEvent) GetChannel() SmsUndeliveredHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsUndeliveredHistoryEvent) GetProperties() NilSmsDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsUndeliveredHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsUndeliveredHistoryEvent) SetAction(val SmsUndeliveredHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsUndeliveredHistoryEvent) SetChannel(val SmsUndeliveredHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsUndeliveredHistoryEvent) SetProperties(val NilSmsDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsUndeliveredHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsUndeliveredHistoryEventAction string
+
+const (
+	SmsUndeliveredHistoryEventActionSMSUndelivered SmsUndeliveredHistoryEventAction = "sms.undelivered"
+)
+
+// AllValues returns all SmsUndeliveredHistoryEventAction values.
+func (SmsUndeliveredHistoryEventAction) AllValues() []SmsUndeliveredHistoryEventAction {
+	return []SmsUndeliveredHistoryEventAction{
+		SmsUndeliveredHistoryEventActionSMSUndelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsUndeliveredHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsUndeliveredHistoryEventActionSMSUndelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsUndeliveredHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsUndeliveredHistoryEventAction(data) {
+	case SmsUndeliveredHistoryEventActionSMSUndelivered:
+		*s = SmsUndeliveredHistoryEventActionSMSUndelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsUndeliveredHistoryEventChannel string
+
+const (
+	SmsUndeliveredHistoryEventChannelSMS SmsUndeliveredHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsUndeliveredHistoryEventChannel values.
+func (SmsUndeliveredHistoryEventChannel) AllValues() []SmsUndeliveredHistoryEventChannel {
+	return []SmsUndeliveredHistoryEventChannel{
+		SmsUndeliveredHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsUndeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsUndeliveredHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsUndeliveredHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsUndeliveredHistoryEventChannel(data) {
+	case SmsUndeliveredHistoryEventChannelSMS:
+		*s = SmsUndeliveredHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsUnsubscribedHistoryEvent
+type SmsUnsubscribedHistoryEvent struct {
+	Action     SmsUnsubscribedHistoryEventAction  `json:"action"`
+	Channel    SmsUnsubscribedHistoryEventChannel `json:"channel"`
+	Properties NilSmsOptOutEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SmsUnsubscribedHistoryEvent) GetAction() SmsUnsubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsUnsubscribedHistoryEvent) GetChannel() SmsUnsubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SmsUnsubscribedHistoryEvent) GetProperties() NilSmsOptOutEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SmsUnsubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SmsUnsubscribedHistoryEvent) SetAction(val SmsUnsubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SmsUnsubscribedHistoryEvent) SetChannel(val SmsUnsubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SmsUnsubscribedHistoryEvent) SetProperties(val NilSmsOptOutEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SmsUnsubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SmsUnsubscribedHistoryEventAction string
+
+const (
+	SmsUnsubscribedHistoryEventActionSMSUnsubscribed SmsUnsubscribedHistoryEventAction = "sms.unsubscribed"
+)
+
+// AllValues returns all SmsUnsubscribedHistoryEventAction values.
+func (SmsUnsubscribedHistoryEventAction) AllValues() []SmsUnsubscribedHistoryEventAction {
+	return []SmsUnsubscribedHistoryEventAction{
+		SmsUnsubscribedHistoryEventActionSMSUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsUnsubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsUnsubscribedHistoryEventActionSMSUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsUnsubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SmsUnsubscribedHistoryEventAction(data) {
+	case SmsUnsubscribedHistoryEventActionSMSUnsubscribed:
+		*s = SmsUnsubscribedHistoryEventActionSMSUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SmsUnsubscribedHistoryEventChannel string
+
+const (
+	SmsUnsubscribedHistoryEventChannelSMS SmsUnsubscribedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SmsUnsubscribedHistoryEventChannel values.
+func (SmsUnsubscribedHistoryEventChannel) AllValues() []SmsUnsubscribedHistoryEventChannel {
+	return []SmsUnsubscribedHistoryEventChannel{
+		SmsUnsubscribedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsUnsubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsUnsubscribedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SmsUnsubscribedHistoryEventChannel(data) {
+	case SmsUnsubscribedHistoryEventChannelSMS:
+		*s = SmsUnsubscribedHistoryEventChannelSMS
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -88308,6 +95492,76 @@ func (s *StoreOrderEventOutcome) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SupersededConsentEventProperties
+type SupersededConsentEventProperties struct {
+	Channel       ChannelStateChannel `json:"channel"`
+	Observation   string              `json:"observation"`
+	Via           OptString           `json:"via"`
+	Provenance    OptString           `json:"provenance"`
+	IntegrationId OptInt64            `json:"integrationId"`
+	Scope         OptString           `json:"scope"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SupersededConsentEventProperties) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetObservation returns the value of Observation.
+func (s *SupersededConsentEventProperties) GetObservation() string {
+	return s.Observation
+}
+
+// GetVia returns the value of Via.
+func (s *SupersededConsentEventProperties) GetVia() OptString {
+	return s.Via
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *SupersededConsentEventProperties) GetProvenance() OptString {
+	return s.Provenance
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SupersededConsentEventProperties) GetIntegrationId() OptInt64 {
+	return s.IntegrationId
+}
+
+// GetScope returns the value of Scope.
+func (s *SupersededConsentEventProperties) GetScope() OptString {
+	return s.Scope
+}
+
+// SetChannel sets the value of Channel.
+func (s *SupersededConsentEventProperties) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetObservation sets the value of Observation.
+func (s *SupersededConsentEventProperties) SetObservation(val string) {
+	s.Observation = val
+}
+
+// SetVia sets the value of Via.
+func (s *SupersededConsentEventProperties) SetVia(val OptString) {
+	s.Via = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *SupersededConsentEventProperties) SetProvenance(val OptString) {
+	s.Provenance = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SupersededConsentEventProperties) SetIntegrationId(val OptInt64) {
+	s.IntegrationId = val
+}
+
+// SetScope sets the value of Scope.
+func (s *SupersededConsentEventProperties) SetScope(val OptString) {
+	s.Scope = val
+}
+
 // A Channel a destination can be suppressed on.
 // Ref: #/components/schemas/SuppressionChannel
 type SuppressionChannel string
@@ -88410,6 +95664,1713 @@ func (s *SuppressionReason) UnmarshalText(data []byte) error {
 		return nil
 	case SuppressionReasonManual:
 		*s = SuppressionReasonManual
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The action of an Event that Sphericon records.
+// Ref: #/components/schemas/SystemEventAction
+type SystemEventAction string
+
+const (
+	SystemEventActionOnsiteFormSubmitted               SystemEventAction = "onsite_form.submitted"
+	SystemEventActionContactCreated                    SystemEventAction = "contact.created"
+	SystemEventActionEmailSent                         SystemEventAction = "email.sent"
+	SystemEventActionEmailDelivered                    SystemEventAction = "email.delivered"
+	SystemEventActionEmailDelayed                      SystemEventAction = "email.delayed"
+	SystemEventActionEmailDropped                      SystemEventAction = "email.dropped"
+	SystemEventActionEmailOpened                       SystemEventAction = "email.opened"
+	SystemEventActionEmailClicked                      SystemEventAction = "email.clicked"
+	SystemEventActionEmailUnsubscribed                 SystemEventAction = "email.unsubscribed"
+	SystemEventActionEmailBounced                      SystemEventAction = "email.bounced"
+	SystemEventActionEmailComplained                   SystemEventAction = "email.complained"
+	SystemEventActionMarketingConfirmed                SystemEventAction = "marketing.confirmed"
+	SystemEventActionContactTagged                     SystemEventAction = "contact.tagged"
+	SystemEventActionContactUntagged                   SystemEventAction = "contact.untagged"
+	SystemEventActionContactFieldChanged               SystemEventAction = "contact.field_changed"
+	SystemEventActionAutomationEnrolled                SystemEventAction = "automation.enrolled"
+	SystemEventActionAutomationCompleted               SystemEventAction = "automation.completed"
+	SystemEventActionAutomationGoalReached             SystemEventAction = "automation.goal_reached"
+	SystemEventActionAutomationExited                  SystemEventAction = "automation.exited"
+	SystemEventActionTelegramBound                     SystemEventAction = "telegram.bound"
+	SystemEventActionTelegramUnbound                   SystemEventAction = "telegram.unbound"
+	SystemEventActionTelegramReceived                  SystemEventAction = "telegram.received"
+	SystemEventActionTelegramSent                      SystemEventAction = "telegram.sent"
+	SystemEventActionTelegramClicked                   SystemEventAction = "telegram.clicked"
+	SystemEventActionTelegramUnsubscribed              SystemEventAction = "telegram.unsubscribed"
+	SystemEventActionTelegramResubscribed              SystemEventAction = "telegram.resubscribed"
+	SystemEventActionSMSReceived                       SystemEventAction = "sms.received"
+	SystemEventActionSMSSent                           SystemEventAction = "sms.sent"
+	SystemEventActionSMSDelivered                      SystemEventAction = "sms.delivered"
+	SystemEventActionSMSUndelivered                    SystemEventAction = "sms.undelivered"
+	SystemEventActionSMSConfirmed                      SystemEventAction = "sms.confirmed"
+	SystemEventActionSMSClicked                        SystemEventAction = "sms.clicked"
+	SystemEventActionSMSUnsubscribed                   SystemEventAction = "sms.unsubscribed"
+	SystemEventActionEmailEngagementTrackingGranted    SystemEventAction = "email.engagement_tracking_granted"
+	SystemEventActionEmailEngagementTrackingDenied     SystemEventAction = "email.engagement_tracking_denied"
+	SystemEventActionSMSEngagementTrackingGranted      SystemEventAction = "sms.engagement_tracking_granted"
+	SystemEventActionSMSEngagementTrackingDenied       SystemEventAction = "sms.engagement_tracking_denied"
+	SystemEventActionTelegramEngagementTrackingGranted SystemEventAction = "telegram.engagement_tracking_granted"
+	SystemEventActionTelegramEngagementTrackingDenied  SystemEventAction = "telegram.engagement_tracking_denied"
+	SystemEventActionEmailResubscribed                 SystemEventAction = "email.resubscribed"
+	SystemEventActionContactErased                     SystemEventAction = "contact.erased"
+	SystemEventActionContactConsentSuperseded          SystemEventAction = "contact.consent_superseded"
+	SystemEventActionContactOptOutsCarried             SystemEventAction = "contact.opt_outs_carried"
+)
+
+// AllValues returns all SystemEventAction values.
+func (SystemEventAction) AllValues() []SystemEventAction {
+	return []SystemEventAction{
+		SystemEventActionOnsiteFormSubmitted,
+		SystemEventActionContactCreated,
+		SystemEventActionEmailSent,
+		SystemEventActionEmailDelivered,
+		SystemEventActionEmailDelayed,
+		SystemEventActionEmailDropped,
+		SystemEventActionEmailOpened,
+		SystemEventActionEmailClicked,
+		SystemEventActionEmailUnsubscribed,
+		SystemEventActionEmailBounced,
+		SystemEventActionEmailComplained,
+		SystemEventActionMarketingConfirmed,
+		SystemEventActionContactTagged,
+		SystemEventActionContactUntagged,
+		SystemEventActionContactFieldChanged,
+		SystemEventActionAutomationEnrolled,
+		SystemEventActionAutomationCompleted,
+		SystemEventActionAutomationGoalReached,
+		SystemEventActionAutomationExited,
+		SystemEventActionTelegramBound,
+		SystemEventActionTelegramUnbound,
+		SystemEventActionTelegramReceived,
+		SystemEventActionTelegramSent,
+		SystemEventActionTelegramClicked,
+		SystemEventActionTelegramUnsubscribed,
+		SystemEventActionTelegramResubscribed,
+		SystemEventActionSMSReceived,
+		SystemEventActionSMSSent,
+		SystemEventActionSMSDelivered,
+		SystemEventActionSMSUndelivered,
+		SystemEventActionSMSConfirmed,
+		SystemEventActionSMSClicked,
+		SystemEventActionSMSUnsubscribed,
+		SystemEventActionEmailEngagementTrackingGranted,
+		SystemEventActionEmailEngagementTrackingDenied,
+		SystemEventActionSMSEngagementTrackingGranted,
+		SystemEventActionSMSEngagementTrackingDenied,
+		SystemEventActionTelegramEngagementTrackingGranted,
+		SystemEventActionTelegramEngagementTrackingDenied,
+		SystemEventActionEmailResubscribed,
+		SystemEventActionContactErased,
+		SystemEventActionContactConsentSuperseded,
+		SystemEventActionContactOptOutsCarried,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SystemEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SystemEventActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case SystemEventActionContactCreated:
+		return []byte(s), nil
+	case SystemEventActionEmailSent:
+		return []byte(s), nil
+	case SystemEventActionEmailDelivered:
+		return []byte(s), nil
+	case SystemEventActionEmailDelayed:
+		return []byte(s), nil
+	case SystemEventActionEmailDropped:
+		return []byte(s), nil
+	case SystemEventActionEmailOpened:
+		return []byte(s), nil
+	case SystemEventActionEmailClicked:
+		return []byte(s), nil
+	case SystemEventActionEmailUnsubscribed:
+		return []byte(s), nil
+	case SystemEventActionEmailBounced:
+		return []byte(s), nil
+	case SystemEventActionEmailComplained:
+		return []byte(s), nil
+	case SystemEventActionMarketingConfirmed:
+		return []byte(s), nil
+	case SystemEventActionContactTagged:
+		return []byte(s), nil
+	case SystemEventActionContactUntagged:
+		return []byte(s), nil
+	case SystemEventActionContactFieldChanged:
+		return []byte(s), nil
+	case SystemEventActionAutomationEnrolled:
+		return []byte(s), nil
+	case SystemEventActionAutomationCompleted:
+		return []byte(s), nil
+	case SystemEventActionAutomationGoalReached:
+		return []byte(s), nil
+	case SystemEventActionAutomationExited:
+		return []byte(s), nil
+	case SystemEventActionTelegramBound:
+		return []byte(s), nil
+	case SystemEventActionTelegramUnbound:
+		return []byte(s), nil
+	case SystemEventActionTelegramReceived:
+		return []byte(s), nil
+	case SystemEventActionTelegramSent:
+		return []byte(s), nil
+	case SystemEventActionTelegramClicked:
+		return []byte(s), nil
+	case SystemEventActionTelegramUnsubscribed:
+		return []byte(s), nil
+	case SystemEventActionTelegramResubscribed:
+		return []byte(s), nil
+	case SystemEventActionSMSReceived:
+		return []byte(s), nil
+	case SystemEventActionSMSSent:
+		return []byte(s), nil
+	case SystemEventActionSMSDelivered:
+		return []byte(s), nil
+	case SystemEventActionSMSUndelivered:
+		return []byte(s), nil
+	case SystemEventActionSMSConfirmed:
+		return []byte(s), nil
+	case SystemEventActionSMSClicked:
+		return []byte(s), nil
+	case SystemEventActionSMSUnsubscribed:
+		return []byte(s), nil
+	case SystemEventActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case SystemEventActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case SystemEventActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case SystemEventActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case SystemEventActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case SystemEventActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	case SystemEventActionEmailResubscribed:
+		return []byte(s), nil
+	case SystemEventActionContactErased:
+		return []byte(s), nil
+	case SystemEventActionContactConsentSuperseded:
+		return []byte(s), nil
+	case SystemEventActionContactOptOutsCarried:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SystemEventAction) UnmarshalText(data []byte) error {
+	switch SystemEventAction(data) {
+	case SystemEventActionOnsiteFormSubmitted:
+		*s = SystemEventActionOnsiteFormSubmitted
+		return nil
+	case SystemEventActionContactCreated:
+		*s = SystemEventActionContactCreated
+		return nil
+	case SystemEventActionEmailSent:
+		*s = SystemEventActionEmailSent
+		return nil
+	case SystemEventActionEmailDelivered:
+		*s = SystemEventActionEmailDelivered
+		return nil
+	case SystemEventActionEmailDelayed:
+		*s = SystemEventActionEmailDelayed
+		return nil
+	case SystemEventActionEmailDropped:
+		*s = SystemEventActionEmailDropped
+		return nil
+	case SystemEventActionEmailOpened:
+		*s = SystemEventActionEmailOpened
+		return nil
+	case SystemEventActionEmailClicked:
+		*s = SystemEventActionEmailClicked
+		return nil
+	case SystemEventActionEmailUnsubscribed:
+		*s = SystemEventActionEmailUnsubscribed
+		return nil
+	case SystemEventActionEmailBounced:
+		*s = SystemEventActionEmailBounced
+		return nil
+	case SystemEventActionEmailComplained:
+		*s = SystemEventActionEmailComplained
+		return nil
+	case SystemEventActionMarketingConfirmed:
+		*s = SystemEventActionMarketingConfirmed
+		return nil
+	case SystemEventActionContactTagged:
+		*s = SystemEventActionContactTagged
+		return nil
+	case SystemEventActionContactUntagged:
+		*s = SystemEventActionContactUntagged
+		return nil
+	case SystemEventActionContactFieldChanged:
+		*s = SystemEventActionContactFieldChanged
+		return nil
+	case SystemEventActionAutomationEnrolled:
+		*s = SystemEventActionAutomationEnrolled
+		return nil
+	case SystemEventActionAutomationCompleted:
+		*s = SystemEventActionAutomationCompleted
+		return nil
+	case SystemEventActionAutomationGoalReached:
+		*s = SystemEventActionAutomationGoalReached
+		return nil
+	case SystemEventActionAutomationExited:
+		*s = SystemEventActionAutomationExited
+		return nil
+	case SystemEventActionTelegramBound:
+		*s = SystemEventActionTelegramBound
+		return nil
+	case SystemEventActionTelegramUnbound:
+		*s = SystemEventActionTelegramUnbound
+		return nil
+	case SystemEventActionTelegramReceived:
+		*s = SystemEventActionTelegramReceived
+		return nil
+	case SystemEventActionTelegramSent:
+		*s = SystemEventActionTelegramSent
+		return nil
+	case SystemEventActionTelegramClicked:
+		*s = SystemEventActionTelegramClicked
+		return nil
+	case SystemEventActionTelegramUnsubscribed:
+		*s = SystemEventActionTelegramUnsubscribed
+		return nil
+	case SystemEventActionTelegramResubscribed:
+		*s = SystemEventActionTelegramResubscribed
+		return nil
+	case SystemEventActionSMSReceived:
+		*s = SystemEventActionSMSReceived
+		return nil
+	case SystemEventActionSMSSent:
+		*s = SystemEventActionSMSSent
+		return nil
+	case SystemEventActionSMSDelivered:
+		*s = SystemEventActionSMSDelivered
+		return nil
+	case SystemEventActionSMSUndelivered:
+		*s = SystemEventActionSMSUndelivered
+		return nil
+	case SystemEventActionSMSConfirmed:
+		*s = SystemEventActionSMSConfirmed
+		return nil
+	case SystemEventActionSMSClicked:
+		*s = SystemEventActionSMSClicked
+		return nil
+	case SystemEventActionSMSUnsubscribed:
+		*s = SystemEventActionSMSUnsubscribed
+		return nil
+	case SystemEventActionEmailEngagementTrackingGranted:
+		*s = SystemEventActionEmailEngagementTrackingGranted
+		return nil
+	case SystemEventActionEmailEngagementTrackingDenied:
+		*s = SystemEventActionEmailEngagementTrackingDenied
+		return nil
+	case SystemEventActionSMSEngagementTrackingGranted:
+		*s = SystemEventActionSMSEngagementTrackingGranted
+		return nil
+	case SystemEventActionSMSEngagementTrackingDenied:
+		*s = SystemEventActionSMSEngagementTrackingDenied
+		return nil
+	case SystemEventActionTelegramEngagementTrackingGranted:
+		*s = SystemEventActionTelegramEngagementTrackingGranted
+		return nil
+	case SystemEventActionTelegramEngagementTrackingDenied:
+		*s = SystemEventActionTelegramEngagementTrackingDenied
+		return nil
+	case SystemEventActionEmailResubscribed:
+		*s = SystemEventActionEmailResubscribed
+		return nil
+	case SystemEventActionContactErased:
+		*s = SystemEventActionContactErased
+		return nil
+	case SystemEventActionContactConsentSuperseded:
+		*s = SystemEventActionContactConsentSuperseded
+		return nil
+	case SystemEventActionContactOptOutsCarried:
+		*s = SystemEventActionContactOptOutsCarried
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A System action, optionally narrowed to specific Channels.
+// Ref: #/components/schemas/SystemEventSelection
+type SystemEventSelection struct {
+	Kind     SystemEventSelectionKind `json:"kind"`
+	Action   SystemEventAction        `json:"action"`
+	Channels []ChannelStateChannel    `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SystemEventSelection) GetKind() SystemEventSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *SystemEventSelection) GetAction() SystemEventAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *SystemEventSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *SystemEventSelection) SetKind(val SystemEventSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *SystemEventSelection) SetAction(val SystemEventAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *SystemEventSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type SystemEventSelectionKind string
+
+const (
+	SystemEventSelectionKindSystem SystemEventSelectionKind = "system"
+)
+
+// AllValues returns all SystemEventSelectionKind values.
+func (SystemEventSelectionKind) AllValues() []SystemEventSelectionKind {
+	return []SystemEventSelectionKind{
+		SystemEventSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SystemEventSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SystemEventSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SystemEventSelectionKind) UnmarshalText(data []byte) error {
+	switch SystemEventSelectionKind(data) {
+	case SystemEventSelectionKindSystem:
+		*s = SystemEventSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// System events projected by an available producer.
+// Ref: #/components/schemas/SystemHistoryEvent
+type SystemHistoryEvent struct {
+	OneOf SystemHistoryEventSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SystemHistoryEvent) GetOneOf() SystemHistoryEventSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SystemHistoryEvent) SetOneOf(val SystemHistoryEventSum) {
+	s.OneOf = val
+}
+
+// SystemHistoryEventSum represents sum type.
+type SystemHistoryEventSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                          SystemHistoryEventSumType
+	OnsiteFormSubmittedHistoryEvent               OnsiteFormSubmittedHistoryEvent
+	ContactCreatedHistoryEvent                    ContactCreatedHistoryEvent
+	ContactErasedHistoryEvent                     ContactErasedHistoryEvent
+	EmailSentHistoryEvent                         EmailSentHistoryEvent
+	EmailDeliveredHistoryEvent                    EmailDeliveredHistoryEvent
+	EmailDelayedHistoryEvent                      EmailDelayedHistoryEvent
+	EmailDroppedHistoryEvent                      EmailDroppedHistoryEvent
+	EmailOpenedHistoryEvent                       EmailOpenedHistoryEvent
+	EmailClickedHistoryEvent                      EmailClickedHistoryEvent
+	EmailUnsubscribedHistoryEvent                 EmailUnsubscribedHistoryEvent
+	EmailBouncedHistoryEvent                      EmailBouncedHistoryEvent
+	EmailComplainedHistoryEvent                   EmailComplainedHistoryEvent
+	MarketingConfirmedHistoryEvent                MarketingConfirmedHistoryEvent
+	ContactTaggedHistoryEvent                     ContactTaggedHistoryEvent
+	ContactUntaggedHistoryEvent                   ContactUntaggedHistoryEvent
+	ContactFieldChangedHistoryEvent               ContactFieldChangedHistoryEvent
+	AutomationEnrolledHistoryEvent                AutomationEnrolledHistoryEvent
+	AutomationCompletedHistoryEvent               AutomationCompletedHistoryEvent
+	AutomationGoalReachedHistoryEvent             AutomationGoalReachedHistoryEvent
+	AutomationExitedHistoryEvent                  AutomationExitedHistoryEvent
+	TelegramBoundHistoryEvent                     TelegramBoundHistoryEvent
+	TelegramUnboundHistoryEvent                   TelegramUnboundHistoryEvent
+	TelegramReceivedHistoryEvent                  TelegramReceivedHistoryEvent
+	TelegramSentHistoryEvent                      TelegramSentHistoryEvent
+	TelegramClickedHistoryEvent                   TelegramClickedHistoryEvent
+	TelegramUnsubscribedHistoryEvent              TelegramUnsubscribedHistoryEvent
+	TelegramResubscribedHistoryEvent              TelegramResubscribedHistoryEvent
+	SmsReceivedHistoryEvent                       SmsReceivedHistoryEvent
+	SmsSentHistoryEvent                           SmsSentHistoryEvent
+	SmsDeliveredHistoryEvent                      SmsDeliveredHistoryEvent
+	SmsUndeliveredHistoryEvent                    SmsUndeliveredHistoryEvent
+	SmsConfirmedHistoryEvent                      SmsConfirmedHistoryEvent
+	SmsClickedHistoryEvent                        SmsClickedHistoryEvent
+	SmsUnsubscribedHistoryEvent                   SmsUnsubscribedHistoryEvent
+	EmailEngagementTrackingGrantedHistoryEvent    EmailEngagementTrackingGrantedHistoryEvent
+	EmailEngagementTrackingDeniedHistoryEvent     EmailEngagementTrackingDeniedHistoryEvent
+	SmsEngagementTrackingGrantedHistoryEvent      SmsEngagementTrackingGrantedHistoryEvent
+	SmsEngagementTrackingDeniedHistoryEvent       SmsEngagementTrackingDeniedHistoryEvent
+	TelegramEngagementTrackingGrantedHistoryEvent TelegramEngagementTrackingGrantedHistoryEvent
+	TelegramEngagementTrackingDeniedHistoryEvent  TelegramEngagementTrackingDeniedHistoryEvent
+	EmailResubscribedHistoryEvent                 EmailResubscribedHistoryEvent
+	ContactConsentSupersededHistoryEvent          ContactConsentSupersededHistoryEvent
+	ContactOptOutsCarriedHistoryEvent             ContactOptOutsCarriedHistoryEvent
+}
+
+// SystemHistoryEventSumType is oneOf type of SystemHistoryEventSum.
+type SystemHistoryEventSumType string
+
+// Possible values for SystemHistoryEventSumType.
+const (
+	OnsiteFormSubmittedHistoryEventSystemHistoryEventSum               SystemHistoryEventSumType = "onsite_form.submitted"
+	ContactCreatedHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "contact.created"
+	ContactErasedHistoryEventSystemHistoryEventSum                     SystemHistoryEventSumType = "contact.erased"
+	EmailSentHistoryEventSystemHistoryEventSum                         SystemHistoryEventSumType = "email.sent"
+	EmailDeliveredHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "email.delivered"
+	EmailDelayedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "email.delayed"
+	EmailDroppedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "email.dropped"
+	EmailOpenedHistoryEventSystemHistoryEventSum                       SystemHistoryEventSumType = "email.opened"
+	EmailClickedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "email.clicked"
+	EmailUnsubscribedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "email.unsubscribed"
+	EmailBouncedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "email.bounced"
+	EmailComplainedHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "email.complained"
+	MarketingConfirmedHistoryEventSystemHistoryEventSum                SystemHistoryEventSumType = "marketing.confirmed"
+	ContactTaggedHistoryEventSystemHistoryEventSum                     SystemHistoryEventSumType = "contact.tagged"
+	ContactUntaggedHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "contact.untagged"
+	ContactFieldChangedHistoryEventSystemHistoryEventSum               SystemHistoryEventSumType = "contact.field_changed"
+	AutomationEnrolledHistoryEventSystemHistoryEventSum                SystemHistoryEventSumType = "automation.enrolled"
+	AutomationCompletedHistoryEventSystemHistoryEventSum               SystemHistoryEventSumType = "automation.completed"
+	AutomationGoalReachedHistoryEventSystemHistoryEventSum             SystemHistoryEventSumType = "automation.goal_reached"
+	AutomationExitedHistoryEventSystemHistoryEventSum                  SystemHistoryEventSumType = "automation.exited"
+	TelegramBoundHistoryEventSystemHistoryEventSum                     SystemHistoryEventSumType = "telegram.bound"
+	TelegramUnboundHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "telegram.unbound"
+	TelegramReceivedHistoryEventSystemHistoryEventSum                  SystemHistoryEventSumType = "telegram.received"
+	TelegramSentHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "telegram.sent"
+	TelegramClickedHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "telegram.clicked"
+	TelegramUnsubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "telegram.unsubscribed"
+	TelegramResubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "telegram.resubscribed"
+	SmsReceivedHistoryEventSystemHistoryEventSum                       SystemHistoryEventSumType = "sms.received"
+	SmsSentHistoryEventSystemHistoryEventSum                           SystemHistoryEventSumType = "sms.sent"
+	SmsDeliveredHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "sms.delivered"
+	SmsUndeliveredHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "sms.undelivered"
+	SmsConfirmedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "sms.confirmed"
+	SmsClickedHistoryEventSystemHistoryEventSum                        SystemHistoryEventSumType = "sms.clicked"
+	SmsUnsubscribedHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "sms.unsubscribed"
+	EmailEngagementTrackingGrantedHistoryEventSystemHistoryEventSum    SystemHistoryEventSumType = "email.engagement_tracking_granted"
+	EmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum     SystemHistoryEventSumType = "email.engagement_tracking_denied"
+	SmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum      SystemHistoryEventSumType = "sms.engagement_tracking_granted"
+	SmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum       SystemHistoryEventSumType = "sms.engagement_tracking_denied"
+	TelegramEngagementTrackingGrantedHistoryEventSystemHistoryEventSum SystemHistoryEventSumType = "telegram.engagement_tracking_granted"
+	TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum  SystemHistoryEventSumType = "telegram.engagement_tracking_denied"
+	EmailResubscribedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "email.resubscribed"
+	ContactConsentSupersededHistoryEventSystemHistoryEventSum          SystemHistoryEventSumType = "contact.consent_superseded"
+	ContactOptOutsCarriedHistoryEventSystemHistoryEventSum             SystemHistoryEventSumType = "contact.opt_outs_carried"
+)
+
+// IsOnsiteFormSubmittedHistoryEvent reports whether SystemHistoryEventSum is OnsiteFormSubmittedHistoryEvent.
+func (s SystemHistoryEventSum) IsOnsiteFormSubmittedHistoryEvent() bool {
+	return s.Type == OnsiteFormSubmittedHistoryEventSystemHistoryEventSum
+}
+
+// IsContactCreatedHistoryEvent reports whether SystemHistoryEventSum is ContactCreatedHistoryEvent.
+func (s SystemHistoryEventSum) IsContactCreatedHistoryEvent() bool {
+	return s.Type == ContactCreatedHistoryEventSystemHistoryEventSum
+}
+
+// IsContactErasedHistoryEvent reports whether SystemHistoryEventSum is ContactErasedHistoryEvent.
+func (s SystemHistoryEventSum) IsContactErasedHistoryEvent() bool {
+	return s.Type == ContactErasedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailSentHistoryEvent reports whether SystemHistoryEventSum is EmailSentHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailSentHistoryEvent() bool {
+	return s.Type == EmailSentHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailDeliveredHistoryEvent reports whether SystemHistoryEventSum is EmailDeliveredHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailDeliveredHistoryEvent() bool {
+	return s.Type == EmailDeliveredHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailDelayedHistoryEvent reports whether SystemHistoryEventSum is EmailDelayedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailDelayedHistoryEvent() bool {
+	return s.Type == EmailDelayedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailDroppedHistoryEvent reports whether SystemHistoryEventSum is EmailDroppedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailDroppedHistoryEvent() bool {
+	return s.Type == EmailDroppedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailOpenedHistoryEvent reports whether SystemHistoryEventSum is EmailOpenedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailOpenedHistoryEvent() bool {
+	return s.Type == EmailOpenedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailClickedHistoryEvent reports whether SystemHistoryEventSum is EmailClickedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailClickedHistoryEvent() bool {
+	return s.Type == EmailClickedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailUnsubscribedHistoryEvent reports whether SystemHistoryEventSum is EmailUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailUnsubscribedHistoryEvent() bool {
+	return s.Type == EmailUnsubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailBouncedHistoryEvent reports whether SystemHistoryEventSum is EmailBouncedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailBouncedHistoryEvent() bool {
+	return s.Type == EmailBouncedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailComplainedHistoryEvent reports whether SystemHistoryEventSum is EmailComplainedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailComplainedHistoryEvent() bool {
+	return s.Type == EmailComplainedHistoryEventSystemHistoryEventSum
+}
+
+// IsMarketingConfirmedHistoryEvent reports whether SystemHistoryEventSum is MarketingConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) IsMarketingConfirmedHistoryEvent() bool {
+	return s.Type == MarketingConfirmedHistoryEventSystemHistoryEventSum
+}
+
+// IsContactTaggedHistoryEvent reports whether SystemHistoryEventSum is ContactTaggedHistoryEvent.
+func (s SystemHistoryEventSum) IsContactTaggedHistoryEvent() bool {
+	return s.Type == ContactTaggedHistoryEventSystemHistoryEventSum
+}
+
+// IsContactUntaggedHistoryEvent reports whether SystemHistoryEventSum is ContactUntaggedHistoryEvent.
+func (s SystemHistoryEventSum) IsContactUntaggedHistoryEvent() bool {
+	return s.Type == ContactUntaggedHistoryEventSystemHistoryEventSum
+}
+
+// IsContactFieldChangedHistoryEvent reports whether SystemHistoryEventSum is ContactFieldChangedHistoryEvent.
+func (s SystemHistoryEventSum) IsContactFieldChangedHistoryEvent() bool {
+	return s.Type == ContactFieldChangedHistoryEventSystemHistoryEventSum
+}
+
+// IsAutomationEnrolledHistoryEvent reports whether SystemHistoryEventSum is AutomationEnrolledHistoryEvent.
+func (s SystemHistoryEventSum) IsAutomationEnrolledHistoryEvent() bool {
+	return s.Type == AutomationEnrolledHistoryEventSystemHistoryEventSum
+}
+
+// IsAutomationCompletedHistoryEvent reports whether SystemHistoryEventSum is AutomationCompletedHistoryEvent.
+func (s SystemHistoryEventSum) IsAutomationCompletedHistoryEvent() bool {
+	return s.Type == AutomationCompletedHistoryEventSystemHistoryEventSum
+}
+
+// IsAutomationGoalReachedHistoryEvent reports whether SystemHistoryEventSum is AutomationGoalReachedHistoryEvent.
+func (s SystemHistoryEventSum) IsAutomationGoalReachedHistoryEvent() bool {
+	return s.Type == AutomationGoalReachedHistoryEventSystemHistoryEventSum
+}
+
+// IsAutomationExitedHistoryEvent reports whether SystemHistoryEventSum is AutomationExitedHistoryEvent.
+func (s SystemHistoryEventSum) IsAutomationExitedHistoryEvent() bool {
+	return s.Type == AutomationExitedHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramBoundHistoryEvent reports whether SystemHistoryEventSum is TelegramBoundHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramBoundHistoryEvent() bool {
+	return s.Type == TelegramBoundHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramUnboundHistoryEvent reports whether SystemHistoryEventSum is TelegramUnboundHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramUnboundHistoryEvent() bool {
+	return s.Type == TelegramUnboundHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramReceivedHistoryEvent reports whether SystemHistoryEventSum is TelegramReceivedHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramReceivedHistoryEvent() bool {
+	return s.Type == TelegramReceivedHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramSentHistoryEvent reports whether SystemHistoryEventSum is TelegramSentHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramSentHistoryEvent() bool {
+	return s.Type == TelegramSentHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramClickedHistoryEvent reports whether SystemHistoryEventSum is TelegramClickedHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramClickedHistoryEvent() bool {
+	return s.Type == TelegramClickedHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramUnsubscribedHistoryEvent reports whether SystemHistoryEventSum is TelegramUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramUnsubscribedHistoryEvent() bool {
+	return s.Type == TelegramUnsubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramResubscribedHistoryEvent reports whether SystemHistoryEventSum is TelegramResubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramResubscribedHistoryEvent() bool {
+	return s.Type == TelegramResubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsReceivedHistoryEvent reports whether SystemHistoryEventSum is SmsReceivedHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsReceivedHistoryEvent() bool {
+	return s.Type == SmsReceivedHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsSentHistoryEvent reports whether SystemHistoryEventSum is SmsSentHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsSentHistoryEvent() bool {
+	return s.Type == SmsSentHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsDeliveredHistoryEvent reports whether SystemHistoryEventSum is SmsDeliveredHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsDeliveredHistoryEvent() bool {
+	return s.Type == SmsDeliveredHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsUndeliveredHistoryEvent reports whether SystemHistoryEventSum is SmsUndeliveredHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsUndeliveredHistoryEvent() bool {
+	return s.Type == SmsUndeliveredHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsConfirmedHistoryEvent reports whether SystemHistoryEventSum is SmsConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsConfirmedHistoryEvent() bool {
+	return s.Type == SmsConfirmedHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsClickedHistoryEvent reports whether SystemHistoryEventSum is SmsClickedHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsClickedHistoryEvent() bool {
+	return s.Type == SmsClickedHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsUnsubscribedHistoryEvent reports whether SystemHistoryEventSum is SmsUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsUnsubscribedHistoryEvent() bool {
+	return s.Type == SmsUnsubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is EmailEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailEngagementTrackingGrantedHistoryEvent() bool {
+	return s.Type == EmailEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailEngagementTrackingDeniedHistoryEvent reports whether SystemHistoryEventSum is EmailEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailEngagementTrackingDeniedHistoryEvent() bool {
+	return s.Type == EmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is SmsEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsEngagementTrackingGrantedHistoryEvent() bool {
+	return s.Type == SmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+}
+
+// IsSmsEngagementTrackingDeniedHistoryEvent reports whether SystemHistoryEventSum is SmsEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) IsSmsEngagementTrackingDeniedHistoryEvent() bool {
+	return s.Type == SmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is TelegramEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramEngagementTrackingGrantedHistoryEvent() bool {
+	return s.Type == TelegramEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+}
+
+// IsTelegramEngagementTrackingDeniedHistoryEvent reports whether SystemHistoryEventSum is TelegramEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) IsTelegramEngagementTrackingDeniedHistoryEvent() bool {
+	return s.Type == TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+}
+
+// IsEmailResubscribedHistoryEvent reports whether SystemHistoryEventSum is EmailResubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsEmailResubscribedHistoryEvent() bool {
+	return s.Type == EmailResubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsContactConsentSupersededHistoryEvent reports whether SystemHistoryEventSum is ContactConsentSupersededHistoryEvent.
+func (s SystemHistoryEventSum) IsContactConsentSupersededHistoryEvent() bool {
+	return s.Type == ContactConsentSupersededHistoryEventSystemHistoryEventSum
+}
+
+// IsContactOptOutsCarriedHistoryEvent reports whether SystemHistoryEventSum is ContactOptOutsCarriedHistoryEvent.
+func (s SystemHistoryEventSum) IsContactOptOutsCarriedHistoryEvent() bool {
+	return s.Type == ContactOptOutsCarriedHistoryEventSystemHistoryEventSum
+}
+
+// SetOnsiteFormSubmittedHistoryEvent sets SystemHistoryEventSum to OnsiteFormSubmittedHistoryEvent.
+func (s *SystemHistoryEventSum) SetOnsiteFormSubmittedHistoryEvent(v OnsiteFormSubmittedHistoryEvent) {
+	s.Type = OnsiteFormSubmittedHistoryEventSystemHistoryEventSum
+	s.OnsiteFormSubmittedHistoryEvent = v
+}
+
+// GetOnsiteFormSubmittedHistoryEvent returns OnsiteFormSubmittedHistoryEvent and true boolean if SystemHistoryEventSum is OnsiteFormSubmittedHistoryEvent.
+func (s SystemHistoryEventSum) GetOnsiteFormSubmittedHistoryEvent() (v OnsiteFormSubmittedHistoryEvent, ok bool) {
+	if !s.IsOnsiteFormSubmittedHistoryEvent() {
+		return v, false
+	}
+	return s.OnsiteFormSubmittedHistoryEvent, true
+}
+
+// NewOnsiteFormSubmittedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from OnsiteFormSubmittedHistoryEvent.
+func NewOnsiteFormSubmittedHistoryEventSystemHistoryEventSum(v OnsiteFormSubmittedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetOnsiteFormSubmittedHistoryEvent(v)
+	return s
+}
+
+// SetContactCreatedHistoryEvent sets SystemHistoryEventSum to ContactCreatedHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactCreatedHistoryEvent(v ContactCreatedHistoryEvent) {
+	s.Type = ContactCreatedHistoryEventSystemHistoryEventSum
+	s.ContactCreatedHistoryEvent = v
+}
+
+// GetContactCreatedHistoryEvent returns ContactCreatedHistoryEvent and true boolean if SystemHistoryEventSum is ContactCreatedHistoryEvent.
+func (s SystemHistoryEventSum) GetContactCreatedHistoryEvent() (v ContactCreatedHistoryEvent, ok bool) {
+	if !s.IsContactCreatedHistoryEvent() {
+		return v, false
+	}
+	return s.ContactCreatedHistoryEvent, true
+}
+
+// NewContactCreatedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactCreatedHistoryEvent.
+func NewContactCreatedHistoryEventSystemHistoryEventSum(v ContactCreatedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactCreatedHistoryEvent(v)
+	return s
+}
+
+// SetContactErasedHistoryEvent sets SystemHistoryEventSum to ContactErasedHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactErasedHistoryEvent(v ContactErasedHistoryEvent) {
+	s.Type = ContactErasedHistoryEventSystemHistoryEventSum
+	s.ContactErasedHistoryEvent = v
+}
+
+// GetContactErasedHistoryEvent returns ContactErasedHistoryEvent and true boolean if SystemHistoryEventSum is ContactErasedHistoryEvent.
+func (s SystemHistoryEventSum) GetContactErasedHistoryEvent() (v ContactErasedHistoryEvent, ok bool) {
+	if !s.IsContactErasedHistoryEvent() {
+		return v, false
+	}
+	return s.ContactErasedHistoryEvent, true
+}
+
+// NewContactErasedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactErasedHistoryEvent.
+func NewContactErasedHistoryEventSystemHistoryEventSum(v ContactErasedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactErasedHistoryEvent(v)
+	return s
+}
+
+// SetEmailSentHistoryEvent sets SystemHistoryEventSum to EmailSentHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailSentHistoryEvent(v EmailSentHistoryEvent) {
+	s.Type = EmailSentHistoryEventSystemHistoryEventSum
+	s.EmailSentHistoryEvent = v
+}
+
+// GetEmailSentHistoryEvent returns EmailSentHistoryEvent and true boolean if SystemHistoryEventSum is EmailSentHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailSentHistoryEvent() (v EmailSentHistoryEvent, ok bool) {
+	if !s.IsEmailSentHistoryEvent() {
+		return v, false
+	}
+	return s.EmailSentHistoryEvent, true
+}
+
+// NewEmailSentHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailSentHistoryEvent.
+func NewEmailSentHistoryEventSystemHistoryEventSum(v EmailSentHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailSentHistoryEvent(v)
+	return s
+}
+
+// SetEmailDeliveredHistoryEvent sets SystemHistoryEventSum to EmailDeliveredHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailDeliveredHistoryEvent(v EmailDeliveredHistoryEvent) {
+	s.Type = EmailDeliveredHistoryEventSystemHistoryEventSum
+	s.EmailDeliveredHistoryEvent = v
+}
+
+// GetEmailDeliveredHistoryEvent returns EmailDeliveredHistoryEvent and true boolean if SystemHistoryEventSum is EmailDeliveredHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailDeliveredHistoryEvent() (v EmailDeliveredHistoryEvent, ok bool) {
+	if !s.IsEmailDeliveredHistoryEvent() {
+		return v, false
+	}
+	return s.EmailDeliveredHistoryEvent, true
+}
+
+// NewEmailDeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailDeliveredHistoryEvent.
+func NewEmailDeliveredHistoryEventSystemHistoryEventSum(v EmailDeliveredHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailDeliveredHistoryEvent(v)
+	return s
+}
+
+// SetEmailDelayedHistoryEvent sets SystemHistoryEventSum to EmailDelayedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailDelayedHistoryEvent(v EmailDelayedHistoryEvent) {
+	s.Type = EmailDelayedHistoryEventSystemHistoryEventSum
+	s.EmailDelayedHistoryEvent = v
+}
+
+// GetEmailDelayedHistoryEvent returns EmailDelayedHistoryEvent and true boolean if SystemHistoryEventSum is EmailDelayedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailDelayedHistoryEvent() (v EmailDelayedHistoryEvent, ok bool) {
+	if !s.IsEmailDelayedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailDelayedHistoryEvent, true
+}
+
+// NewEmailDelayedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailDelayedHistoryEvent.
+func NewEmailDelayedHistoryEventSystemHistoryEventSum(v EmailDelayedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailDelayedHistoryEvent(v)
+	return s
+}
+
+// SetEmailDroppedHistoryEvent sets SystemHistoryEventSum to EmailDroppedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailDroppedHistoryEvent(v EmailDroppedHistoryEvent) {
+	s.Type = EmailDroppedHistoryEventSystemHistoryEventSum
+	s.EmailDroppedHistoryEvent = v
+}
+
+// GetEmailDroppedHistoryEvent returns EmailDroppedHistoryEvent and true boolean if SystemHistoryEventSum is EmailDroppedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailDroppedHistoryEvent() (v EmailDroppedHistoryEvent, ok bool) {
+	if !s.IsEmailDroppedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailDroppedHistoryEvent, true
+}
+
+// NewEmailDroppedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailDroppedHistoryEvent.
+func NewEmailDroppedHistoryEventSystemHistoryEventSum(v EmailDroppedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailDroppedHistoryEvent(v)
+	return s
+}
+
+// SetEmailOpenedHistoryEvent sets SystemHistoryEventSum to EmailOpenedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailOpenedHistoryEvent(v EmailOpenedHistoryEvent) {
+	s.Type = EmailOpenedHistoryEventSystemHistoryEventSum
+	s.EmailOpenedHistoryEvent = v
+}
+
+// GetEmailOpenedHistoryEvent returns EmailOpenedHistoryEvent and true boolean if SystemHistoryEventSum is EmailOpenedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailOpenedHistoryEvent() (v EmailOpenedHistoryEvent, ok bool) {
+	if !s.IsEmailOpenedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailOpenedHistoryEvent, true
+}
+
+// NewEmailOpenedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailOpenedHistoryEvent.
+func NewEmailOpenedHistoryEventSystemHistoryEventSum(v EmailOpenedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailOpenedHistoryEvent(v)
+	return s
+}
+
+// SetEmailClickedHistoryEvent sets SystemHistoryEventSum to EmailClickedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailClickedHistoryEvent(v EmailClickedHistoryEvent) {
+	s.Type = EmailClickedHistoryEventSystemHistoryEventSum
+	s.EmailClickedHistoryEvent = v
+}
+
+// GetEmailClickedHistoryEvent returns EmailClickedHistoryEvent and true boolean if SystemHistoryEventSum is EmailClickedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailClickedHistoryEvent() (v EmailClickedHistoryEvent, ok bool) {
+	if !s.IsEmailClickedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailClickedHistoryEvent, true
+}
+
+// NewEmailClickedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailClickedHistoryEvent.
+func NewEmailClickedHistoryEventSystemHistoryEventSum(v EmailClickedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailClickedHistoryEvent(v)
+	return s
+}
+
+// SetEmailUnsubscribedHistoryEvent sets SystemHistoryEventSum to EmailUnsubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailUnsubscribedHistoryEvent(v EmailUnsubscribedHistoryEvent) {
+	s.Type = EmailUnsubscribedHistoryEventSystemHistoryEventSum
+	s.EmailUnsubscribedHistoryEvent = v
+}
+
+// GetEmailUnsubscribedHistoryEvent returns EmailUnsubscribedHistoryEvent and true boolean if SystemHistoryEventSum is EmailUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailUnsubscribedHistoryEvent() (v EmailUnsubscribedHistoryEvent, ok bool) {
+	if !s.IsEmailUnsubscribedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailUnsubscribedHistoryEvent, true
+}
+
+// NewEmailUnsubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailUnsubscribedHistoryEvent.
+func NewEmailUnsubscribedHistoryEventSystemHistoryEventSum(v EmailUnsubscribedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailUnsubscribedHistoryEvent(v)
+	return s
+}
+
+// SetEmailBouncedHistoryEvent sets SystemHistoryEventSum to EmailBouncedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailBouncedHistoryEvent(v EmailBouncedHistoryEvent) {
+	s.Type = EmailBouncedHistoryEventSystemHistoryEventSum
+	s.EmailBouncedHistoryEvent = v
+}
+
+// GetEmailBouncedHistoryEvent returns EmailBouncedHistoryEvent and true boolean if SystemHistoryEventSum is EmailBouncedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailBouncedHistoryEvent() (v EmailBouncedHistoryEvent, ok bool) {
+	if !s.IsEmailBouncedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailBouncedHistoryEvent, true
+}
+
+// NewEmailBouncedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailBouncedHistoryEvent.
+func NewEmailBouncedHistoryEventSystemHistoryEventSum(v EmailBouncedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailBouncedHistoryEvent(v)
+	return s
+}
+
+// SetEmailComplainedHistoryEvent sets SystemHistoryEventSum to EmailComplainedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailComplainedHistoryEvent(v EmailComplainedHistoryEvent) {
+	s.Type = EmailComplainedHistoryEventSystemHistoryEventSum
+	s.EmailComplainedHistoryEvent = v
+}
+
+// GetEmailComplainedHistoryEvent returns EmailComplainedHistoryEvent and true boolean if SystemHistoryEventSum is EmailComplainedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailComplainedHistoryEvent() (v EmailComplainedHistoryEvent, ok bool) {
+	if !s.IsEmailComplainedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailComplainedHistoryEvent, true
+}
+
+// NewEmailComplainedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailComplainedHistoryEvent.
+func NewEmailComplainedHistoryEventSystemHistoryEventSum(v EmailComplainedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailComplainedHistoryEvent(v)
+	return s
+}
+
+// SetMarketingConfirmedHistoryEvent sets SystemHistoryEventSum to MarketingConfirmedHistoryEvent.
+func (s *SystemHistoryEventSum) SetMarketingConfirmedHistoryEvent(v MarketingConfirmedHistoryEvent) {
+	s.Type = MarketingConfirmedHistoryEventSystemHistoryEventSum
+	s.MarketingConfirmedHistoryEvent = v
+}
+
+// GetMarketingConfirmedHistoryEvent returns MarketingConfirmedHistoryEvent and true boolean if SystemHistoryEventSum is MarketingConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) GetMarketingConfirmedHistoryEvent() (v MarketingConfirmedHistoryEvent, ok bool) {
+	if !s.IsMarketingConfirmedHistoryEvent() {
+		return v, false
+	}
+	return s.MarketingConfirmedHistoryEvent, true
+}
+
+// NewMarketingConfirmedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from MarketingConfirmedHistoryEvent.
+func NewMarketingConfirmedHistoryEventSystemHistoryEventSum(v MarketingConfirmedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetMarketingConfirmedHistoryEvent(v)
+	return s
+}
+
+// SetContactTaggedHistoryEvent sets SystemHistoryEventSum to ContactTaggedHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactTaggedHistoryEvent(v ContactTaggedHistoryEvent) {
+	s.Type = ContactTaggedHistoryEventSystemHistoryEventSum
+	s.ContactTaggedHistoryEvent = v
+}
+
+// GetContactTaggedHistoryEvent returns ContactTaggedHistoryEvent and true boolean if SystemHistoryEventSum is ContactTaggedHistoryEvent.
+func (s SystemHistoryEventSum) GetContactTaggedHistoryEvent() (v ContactTaggedHistoryEvent, ok bool) {
+	if !s.IsContactTaggedHistoryEvent() {
+		return v, false
+	}
+	return s.ContactTaggedHistoryEvent, true
+}
+
+// NewContactTaggedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactTaggedHistoryEvent.
+func NewContactTaggedHistoryEventSystemHistoryEventSum(v ContactTaggedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactTaggedHistoryEvent(v)
+	return s
+}
+
+// SetContactUntaggedHistoryEvent sets SystemHistoryEventSum to ContactUntaggedHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactUntaggedHistoryEvent(v ContactUntaggedHistoryEvent) {
+	s.Type = ContactUntaggedHistoryEventSystemHistoryEventSum
+	s.ContactUntaggedHistoryEvent = v
+}
+
+// GetContactUntaggedHistoryEvent returns ContactUntaggedHistoryEvent and true boolean if SystemHistoryEventSum is ContactUntaggedHistoryEvent.
+func (s SystemHistoryEventSum) GetContactUntaggedHistoryEvent() (v ContactUntaggedHistoryEvent, ok bool) {
+	if !s.IsContactUntaggedHistoryEvent() {
+		return v, false
+	}
+	return s.ContactUntaggedHistoryEvent, true
+}
+
+// NewContactUntaggedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactUntaggedHistoryEvent.
+func NewContactUntaggedHistoryEventSystemHistoryEventSum(v ContactUntaggedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactUntaggedHistoryEvent(v)
+	return s
+}
+
+// SetContactFieldChangedHistoryEvent sets SystemHistoryEventSum to ContactFieldChangedHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactFieldChangedHistoryEvent(v ContactFieldChangedHistoryEvent) {
+	s.Type = ContactFieldChangedHistoryEventSystemHistoryEventSum
+	s.ContactFieldChangedHistoryEvent = v
+}
+
+// GetContactFieldChangedHistoryEvent returns ContactFieldChangedHistoryEvent and true boolean if SystemHistoryEventSum is ContactFieldChangedHistoryEvent.
+func (s SystemHistoryEventSum) GetContactFieldChangedHistoryEvent() (v ContactFieldChangedHistoryEvent, ok bool) {
+	if !s.IsContactFieldChangedHistoryEvent() {
+		return v, false
+	}
+	return s.ContactFieldChangedHistoryEvent, true
+}
+
+// NewContactFieldChangedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactFieldChangedHistoryEvent.
+func NewContactFieldChangedHistoryEventSystemHistoryEventSum(v ContactFieldChangedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactFieldChangedHistoryEvent(v)
+	return s
+}
+
+// SetAutomationEnrolledHistoryEvent sets SystemHistoryEventSum to AutomationEnrolledHistoryEvent.
+func (s *SystemHistoryEventSum) SetAutomationEnrolledHistoryEvent(v AutomationEnrolledHistoryEvent) {
+	s.Type = AutomationEnrolledHistoryEventSystemHistoryEventSum
+	s.AutomationEnrolledHistoryEvent = v
+}
+
+// GetAutomationEnrolledHistoryEvent returns AutomationEnrolledHistoryEvent and true boolean if SystemHistoryEventSum is AutomationEnrolledHistoryEvent.
+func (s SystemHistoryEventSum) GetAutomationEnrolledHistoryEvent() (v AutomationEnrolledHistoryEvent, ok bool) {
+	if !s.IsAutomationEnrolledHistoryEvent() {
+		return v, false
+	}
+	return s.AutomationEnrolledHistoryEvent, true
+}
+
+// NewAutomationEnrolledHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from AutomationEnrolledHistoryEvent.
+func NewAutomationEnrolledHistoryEventSystemHistoryEventSum(v AutomationEnrolledHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetAutomationEnrolledHistoryEvent(v)
+	return s
+}
+
+// SetAutomationCompletedHistoryEvent sets SystemHistoryEventSum to AutomationCompletedHistoryEvent.
+func (s *SystemHistoryEventSum) SetAutomationCompletedHistoryEvent(v AutomationCompletedHistoryEvent) {
+	s.Type = AutomationCompletedHistoryEventSystemHistoryEventSum
+	s.AutomationCompletedHistoryEvent = v
+}
+
+// GetAutomationCompletedHistoryEvent returns AutomationCompletedHistoryEvent and true boolean if SystemHistoryEventSum is AutomationCompletedHistoryEvent.
+func (s SystemHistoryEventSum) GetAutomationCompletedHistoryEvent() (v AutomationCompletedHistoryEvent, ok bool) {
+	if !s.IsAutomationCompletedHistoryEvent() {
+		return v, false
+	}
+	return s.AutomationCompletedHistoryEvent, true
+}
+
+// NewAutomationCompletedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from AutomationCompletedHistoryEvent.
+func NewAutomationCompletedHistoryEventSystemHistoryEventSum(v AutomationCompletedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetAutomationCompletedHistoryEvent(v)
+	return s
+}
+
+// SetAutomationGoalReachedHistoryEvent sets SystemHistoryEventSum to AutomationGoalReachedHistoryEvent.
+func (s *SystemHistoryEventSum) SetAutomationGoalReachedHistoryEvent(v AutomationGoalReachedHistoryEvent) {
+	s.Type = AutomationGoalReachedHistoryEventSystemHistoryEventSum
+	s.AutomationGoalReachedHistoryEvent = v
+}
+
+// GetAutomationGoalReachedHistoryEvent returns AutomationGoalReachedHistoryEvent and true boolean if SystemHistoryEventSum is AutomationGoalReachedHistoryEvent.
+func (s SystemHistoryEventSum) GetAutomationGoalReachedHistoryEvent() (v AutomationGoalReachedHistoryEvent, ok bool) {
+	if !s.IsAutomationGoalReachedHistoryEvent() {
+		return v, false
+	}
+	return s.AutomationGoalReachedHistoryEvent, true
+}
+
+// NewAutomationGoalReachedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from AutomationGoalReachedHistoryEvent.
+func NewAutomationGoalReachedHistoryEventSystemHistoryEventSum(v AutomationGoalReachedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetAutomationGoalReachedHistoryEvent(v)
+	return s
+}
+
+// SetAutomationExitedHistoryEvent sets SystemHistoryEventSum to AutomationExitedHistoryEvent.
+func (s *SystemHistoryEventSum) SetAutomationExitedHistoryEvent(v AutomationExitedHistoryEvent) {
+	s.Type = AutomationExitedHistoryEventSystemHistoryEventSum
+	s.AutomationExitedHistoryEvent = v
+}
+
+// GetAutomationExitedHistoryEvent returns AutomationExitedHistoryEvent and true boolean if SystemHistoryEventSum is AutomationExitedHistoryEvent.
+func (s SystemHistoryEventSum) GetAutomationExitedHistoryEvent() (v AutomationExitedHistoryEvent, ok bool) {
+	if !s.IsAutomationExitedHistoryEvent() {
+		return v, false
+	}
+	return s.AutomationExitedHistoryEvent, true
+}
+
+// NewAutomationExitedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from AutomationExitedHistoryEvent.
+func NewAutomationExitedHistoryEventSystemHistoryEventSum(v AutomationExitedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetAutomationExitedHistoryEvent(v)
+	return s
+}
+
+// SetTelegramBoundHistoryEvent sets SystemHistoryEventSum to TelegramBoundHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramBoundHistoryEvent(v TelegramBoundHistoryEvent) {
+	s.Type = TelegramBoundHistoryEventSystemHistoryEventSum
+	s.TelegramBoundHistoryEvent = v
+}
+
+// GetTelegramBoundHistoryEvent returns TelegramBoundHistoryEvent and true boolean if SystemHistoryEventSum is TelegramBoundHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramBoundHistoryEvent() (v TelegramBoundHistoryEvent, ok bool) {
+	if !s.IsTelegramBoundHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramBoundHistoryEvent, true
+}
+
+// NewTelegramBoundHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramBoundHistoryEvent.
+func NewTelegramBoundHistoryEventSystemHistoryEventSum(v TelegramBoundHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramBoundHistoryEvent(v)
+	return s
+}
+
+// SetTelegramUnboundHistoryEvent sets SystemHistoryEventSum to TelegramUnboundHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramUnboundHistoryEvent(v TelegramUnboundHistoryEvent) {
+	s.Type = TelegramUnboundHistoryEventSystemHistoryEventSum
+	s.TelegramUnboundHistoryEvent = v
+}
+
+// GetTelegramUnboundHistoryEvent returns TelegramUnboundHistoryEvent and true boolean if SystemHistoryEventSum is TelegramUnboundHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramUnboundHistoryEvent() (v TelegramUnboundHistoryEvent, ok bool) {
+	if !s.IsTelegramUnboundHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramUnboundHistoryEvent, true
+}
+
+// NewTelegramUnboundHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramUnboundHistoryEvent.
+func NewTelegramUnboundHistoryEventSystemHistoryEventSum(v TelegramUnboundHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramUnboundHistoryEvent(v)
+	return s
+}
+
+// SetTelegramReceivedHistoryEvent sets SystemHistoryEventSum to TelegramReceivedHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramReceivedHistoryEvent(v TelegramReceivedHistoryEvent) {
+	s.Type = TelegramReceivedHistoryEventSystemHistoryEventSum
+	s.TelegramReceivedHistoryEvent = v
+}
+
+// GetTelegramReceivedHistoryEvent returns TelegramReceivedHistoryEvent and true boolean if SystemHistoryEventSum is TelegramReceivedHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramReceivedHistoryEvent() (v TelegramReceivedHistoryEvent, ok bool) {
+	if !s.IsTelegramReceivedHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramReceivedHistoryEvent, true
+}
+
+// NewTelegramReceivedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramReceivedHistoryEvent.
+func NewTelegramReceivedHistoryEventSystemHistoryEventSum(v TelegramReceivedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramReceivedHistoryEvent(v)
+	return s
+}
+
+// SetTelegramSentHistoryEvent sets SystemHistoryEventSum to TelegramSentHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramSentHistoryEvent(v TelegramSentHistoryEvent) {
+	s.Type = TelegramSentHistoryEventSystemHistoryEventSum
+	s.TelegramSentHistoryEvent = v
+}
+
+// GetTelegramSentHistoryEvent returns TelegramSentHistoryEvent and true boolean if SystemHistoryEventSum is TelegramSentHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramSentHistoryEvent() (v TelegramSentHistoryEvent, ok bool) {
+	if !s.IsTelegramSentHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramSentHistoryEvent, true
+}
+
+// NewTelegramSentHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramSentHistoryEvent.
+func NewTelegramSentHistoryEventSystemHistoryEventSum(v TelegramSentHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramSentHistoryEvent(v)
+	return s
+}
+
+// SetTelegramClickedHistoryEvent sets SystemHistoryEventSum to TelegramClickedHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramClickedHistoryEvent(v TelegramClickedHistoryEvent) {
+	s.Type = TelegramClickedHistoryEventSystemHistoryEventSum
+	s.TelegramClickedHistoryEvent = v
+}
+
+// GetTelegramClickedHistoryEvent returns TelegramClickedHistoryEvent and true boolean if SystemHistoryEventSum is TelegramClickedHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramClickedHistoryEvent() (v TelegramClickedHistoryEvent, ok bool) {
+	if !s.IsTelegramClickedHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramClickedHistoryEvent, true
+}
+
+// NewTelegramClickedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramClickedHistoryEvent.
+func NewTelegramClickedHistoryEventSystemHistoryEventSum(v TelegramClickedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramClickedHistoryEvent(v)
+	return s
+}
+
+// SetTelegramUnsubscribedHistoryEvent sets SystemHistoryEventSum to TelegramUnsubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramUnsubscribedHistoryEvent(v TelegramUnsubscribedHistoryEvent) {
+	s.Type = TelegramUnsubscribedHistoryEventSystemHistoryEventSum
+	s.TelegramUnsubscribedHistoryEvent = v
+}
+
+// GetTelegramUnsubscribedHistoryEvent returns TelegramUnsubscribedHistoryEvent and true boolean if SystemHistoryEventSum is TelegramUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramUnsubscribedHistoryEvent() (v TelegramUnsubscribedHistoryEvent, ok bool) {
+	if !s.IsTelegramUnsubscribedHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramUnsubscribedHistoryEvent, true
+}
+
+// NewTelegramUnsubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramUnsubscribedHistoryEvent.
+func NewTelegramUnsubscribedHistoryEventSystemHistoryEventSum(v TelegramUnsubscribedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramUnsubscribedHistoryEvent(v)
+	return s
+}
+
+// SetTelegramResubscribedHistoryEvent sets SystemHistoryEventSum to TelegramResubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramResubscribedHistoryEvent(v TelegramResubscribedHistoryEvent) {
+	s.Type = TelegramResubscribedHistoryEventSystemHistoryEventSum
+	s.TelegramResubscribedHistoryEvent = v
+}
+
+// GetTelegramResubscribedHistoryEvent returns TelegramResubscribedHistoryEvent and true boolean if SystemHistoryEventSum is TelegramResubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramResubscribedHistoryEvent() (v TelegramResubscribedHistoryEvent, ok bool) {
+	if !s.IsTelegramResubscribedHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramResubscribedHistoryEvent, true
+}
+
+// NewTelegramResubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramResubscribedHistoryEvent.
+func NewTelegramResubscribedHistoryEventSystemHistoryEventSum(v TelegramResubscribedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramResubscribedHistoryEvent(v)
+	return s
+}
+
+// SetSmsReceivedHistoryEvent sets SystemHistoryEventSum to SmsReceivedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsReceivedHistoryEvent(v SmsReceivedHistoryEvent) {
+	s.Type = SmsReceivedHistoryEventSystemHistoryEventSum
+	s.SmsReceivedHistoryEvent = v
+}
+
+// GetSmsReceivedHistoryEvent returns SmsReceivedHistoryEvent and true boolean if SystemHistoryEventSum is SmsReceivedHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsReceivedHistoryEvent() (v SmsReceivedHistoryEvent, ok bool) {
+	if !s.IsSmsReceivedHistoryEvent() {
+		return v, false
+	}
+	return s.SmsReceivedHistoryEvent, true
+}
+
+// NewSmsReceivedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsReceivedHistoryEvent.
+func NewSmsReceivedHistoryEventSystemHistoryEventSum(v SmsReceivedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsReceivedHistoryEvent(v)
+	return s
+}
+
+// SetSmsSentHistoryEvent sets SystemHistoryEventSum to SmsSentHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsSentHistoryEvent(v SmsSentHistoryEvent) {
+	s.Type = SmsSentHistoryEventSystemHistoryEventSum
+	s.SmsSentHistoryEvent = v
+}
+
+// GetSmsSentHistoryEvent returns SmsSentHistoryEvent and true boolean if SystemHistoryEventSum is SmsSentHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsSentHistoryEvent() (v SmsSentHistoryEvent, ok bool) {
+	if !s.IsSmsSentHistoryEvent() {
+		return v, false
+	}
+	return s.SmsSentHistoryEvent, true
+}
+
+// NewSmsSentHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsSentHistoryEvent.
+func NewSmsSentHistoryEventSystemHistoryEventSum(v SmsSentHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsSentHistoryEvent(v)
+	return s
+}
+
+// SetSmsDeliveredHistoryEvent sets SystemHistoryEventSum to SmsDeliveredHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsDeliveredHistoryEvent(v SmsDeliveredHistoryEvent) {
+	s.Type = SmsDeliveredHistoryEventSystemHistoryEventSum
+	s.SmsDeliveredHistoryEvent = v
+}
+
+// GetSmsDeliveredHistoryEvent returns SmsDeliveredHistoryEvent and true boolean if SystemHistoryEventSum is SmsDeliveredHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsDeliveredHistoryEvent() (v SmsDeliveredHistoryEvent, ok bool) {
+	if !s.IsSmsDeliveredHistoryEvent() {
+		return v, false
+	}
+	return s.SmsDeliveredHistoryEvent, true
+}
+
+// NewSmsDeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsDeliveredHistoryEvent.
+func NewSmsDeliveredHistoryEventSystemHistoryEventSum(v SmsDeliveredHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsDeliveredHistoryEvent(v)
+	return s
+}
+
+// SetSmsUndeliveredHistoryEvent sets SystemHistoryEventSum to SmsUndeliveredHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsUndeliveredHistoryEvent(v SmsUndeliveredHistoryEvent) {
+	s.Type = SmsUndeliveredHistoryEventSystemHistoryEventSum
+	s.SmsUndeliveredHistoryEvent = v
+}
+
+// GetSmsUndeliveredHistoryEvent returns SmsUndeliveredHistoryEvent and true boolean if SystemHistoryEventSum is SmsUndeliveredHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsUndeliveredHistoryEvent() (v SmsUndeliveredHistoryEvent, ok bool) {
+	if !s.IsSmsUndeliveredHistoryEvent() {
+		return v, false
+	}
+	return s.SmsUndeliveredHistoryEvent, true
+}
+
+// NewSmsUndeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsUndeliveredHistoryEvent.
+func NewSmsUndeliveredHistoryEventSystemHistoryEventSum(v SmsUndeliveredHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsUndeliveredHistoryEvent(v)
+	return s
+}
+
+// SetSmsConfirmedHistoryEvent sets SystemHistoryEventSum to SmsConfirmedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsConfirmedHistoryEvent(v SmsConfirmedHistoryEvent) {
+	s.Type = SmsConfirmedHistoryEventSystemHistoryEventSum
+	s.SmsConfirmedHistoryEvent = v
+}
+
+// GetSmsConfirmedHistoryEvent returns SmsConfirmedHistoryEvent and true boolean if SystemHistoryEventSum is SmsConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsConfirmedHistoryEvent() (v SmsConfirmedHistoryEvent, ok bool) {
+	if !s.IsSmsConfirmedHistoryEvent() {
+		return v, false
+	}
+	return s.SmsConfirmedHistoryEvent, true
+}
+
+// NewSmsConfirmedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsConfirmedHistoryEvent.
+func NewSmsConfirmedHistoryEventSystemHistoryEventSum(v SmsConfirmedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsConfirmedHistoryEvent(v)
+	return s
+}
+
+// SetSmsClickedHistoryEvent sets SystemHistoryEventSum to SmsClickedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsClickedHistoryEvent(v SmsClickedHistoryEvent) {
+	s.Type = SmsClickedHistoryEventSystemHistoryEventSum
+	s.SmsClickedHistoryEvent = v
+}
+
+// GetSmsClickedHistoryEvent returns SmsClickedHistoryEvent and true boolean if SystemHistoryEventSum is SmsClickedHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsClickedHistoryEvent() (v SmsClickedHistoryEvent, ok bool) {
+	if !s.IsSmsClickedHistoryEvent() {
+		return v, false
+	}
+	return s.SmsClickedHistoryEvent, true
+}
+
+// NewSmsClickedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsClickedHistoryEvent.
+func NewSmsClickedHistoryEventSystemHistoryEventSum(v SmsClickedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsClickedHistoryEvent(v)
+	return s
+}
+
+// SetSmsUnsubscribedHistoryEvent sets SystemHistoryEventSum to SmsUnsubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsUnsubscribedHistoryEvent(v SmsUnsubscribedHistoryEvent) {
+	s.Type = SmsUnsubscribedHistoryEventSystemHistoryEventSum
+	s.SmsUnsubscribedHistoryEvent = v
+}
+
+// GetSmsUnsubscribedHistoryEvent returns SmsUnsubscribedHistoryEvent and true boolean if SystemHistoryEventSum is SmsUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsUnsubscribedHistoryEvent() (v SmsUnsubscribedHistoryEvent, ok bool) {
+	if !s.IsSmsUnsubscribedHistoryEvent() {
+		return v, false
+	}
+	return s.SmsUnsubscribedHistoryEvent, true
+}
+
+// NewSmsUnsubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsUnsubscribedHistoryEvent.
+func NewSmsUnsubscribedHistoryEventSystemHistoryEventSum(v SmsUnsubscribedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsUnsubscribedHistoryEvent(v)
+	return s
+}
+
+// SetEmailEngagementTrackingGrantedHistoryEvent sets SystemHistoryEventSum to EmailEngagementTrackingGrantedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailEngagementTrackingGrantedHistoryEvent(v EmailEngagementTrackingGrantedHistoryEvent) {
+	s.Type = EmailEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+	s.EmailEngagementTrackingGrantedHistoryEvent = v
+}
+
+// GetEmailEngagementTrackingGrantedHistoryEvent returns EmailEngagementTrackingGrantedHistoryEvent and true boolean if SystemHistoryEventSum is EmailEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailEngagementTrackingGrantedHistoryEvent() (v EmailEngagementTrackingGrantedHistoryEvent, ok bool) {
+	if !s.IsEmailEngagementTrackingGrantedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailEngagementTrackingGrantedHistoryEvent, true
+}
+
+// NewEmailEngagementTrackingGrantedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailEngagementTrackingGrantedHistoryEvent.
+func NewEmailEngagementTrackingGrantedHistoryEventSystemHistoryEventSum(v EmailEngagementTrackingGrantedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailEngagementTrackingGrantedHistoryEvent(v)
+	return s
+}
+
+// SetEmailEngagementTrackingDeniedHistoryEvent sets SystemHistoryEventSum to EmailEngagementTrackingDeniedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailEngagementTrackingDeniedHistoryEvent(v EmailEngagementTrackingDeniedHistoryEvent) {
+	s.Type = EmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+	s.EmailEngagementTrackingDeniedHistoryEvent = v
+}
+
+// GetEmailEngagementTrackingDeniedHistoryEvent returns EmailEngagementTrackingDeniedHistoryEvent and true boolean if SystemHistoryEventSum is EmailEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailEngagementTrackingDeniedHistoryEvent() (v EmailEngagementTrackingDeniedHistoryEvent, ok bool) {
+	if !s.IsEmailEngagementTrackingDeniedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailEngagementTrackingDeniedHistoryEvent, true
+}
+
+// NewEmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailEngagementTrackingDeniedHistoryEvent.
+func NewEmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v EmailEngagementTrackingDeniedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailEngagementTrackingDeniedHistoryEvent(v)
+	return s
+}
+
+// SetSmsEngagementTrackingGrantedHistoryEvent sets SystemHistoryEventSum to SmsEngagementTrackingGrantedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsEngagementTrackingGrantedHistoryEvent(v SmsEngagementTrackingGrantedHistoryEvent) {
+	s.Type = SmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+	s.SmsEngagementTrackingGrantedHistoryEvent = v
+}
+
+// GetSmsEngagementTrackingGrantedHistoryEvent returns SmsEngagementTrackingGrantedHistoryEvent and true boolean if SystemHistoryEventSum is SmsEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsEngagementTrackingGrantedHistoryEvent() (v SmsEngagementTrackingGrantedHistoryEvent, ok bool) {
+	if !s.IsSmsEngagementTrackingGrantedHistoryEvent() {
+		return v, false
+	}
+	return s.SmsEngagementTrackingGrantedHistoryEvent, true
+}
+
+// NewSmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsEngagementTrackingGrantedHistoryEvent.
+func NewSmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum(v SmsEngagementTrackingGrantedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsEngagementTrackingGrantedHistoryEvent(v)
+	return s
+}
+
+// SetSmsEngagementTrackingDeniedHistoryEvent sets SystemHistoryEventSum to SmsEngagementTrackingDeniedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSmsEngagementTrackingDeniedHistoryEvent(v SmsEngagementTrackingDeniedHistoryEvent) {
+	s.Type = SmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+	s.SmsEngagementTrackingDeniedHistoryEvent = v
+}
+
+// GetSmsEngagementTrackingDeniedHistoryEvent returns SmsEngagementTrackingDeniedHistoryEvent and true boolean if SystemHistoryEventSum is SmsEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) GetSmsEngagementTrackingDeniedHistoryEvent() (v SmsEngagementTrackingDeniedHistoryEvent, ok bool) {
+	if !s.IsSmsEngagementTrackingDeniedHistoryEvent() {
+		return v, false
+	}
+	return s.SmsEngagementTrackingDeniedHistoryEvent, true
+}
+
+// NewSmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsEngagementTrackingDeniedHistoryEvent.
+func NewSmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v SmsEngagementTrackingDeniedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetSmsEngagementTrackingDeniedHistoryEvent(v)
+	return s
+}
+
+// SetTelegramEngagementTrackingGrantedHistoryEvent sets SystemHistoryEventSum to TelegramEngagementTrackingGrantedHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramEngagementTrackingGrantedHistoryEvent(v TelegramEngagementTrackingGrantedHistoryEvent) {
+	s.Type = TelegramEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+	s.TelegramEngagementTrackingGrantedHistoryEvent = v
+}
+
+// GetTelegramEngagementTrackingGrantedHistoryEvent returns TelegramEngagementTrackingGrantedHistoryEvent and true boolean if SystemHistoryEventSum is TelegramEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramEngagementTrackingGrantedHistoryEvent() (v TelegramEngagementTrackingGrantedHistoryEvent, ok bool) {
+	if !s.IsTelegramEngagementTrackingGrantedHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramEngagementTrackingGrantedHistoryEvent, true
+}
+
+// NewTelegramEngagementTrackingGrantedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramEngagementTrackingGrantedHistoryEvent.
+func NewTelegramEngagementTrackingGrantedHistoryEventSystemHistoryEventSum(v TelegramEngagementTrackingGrantedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramEngagementTrackingGrantedHistoryEvent(v)
+	return s
+}
+
+// SetTelegramEngagementTrackingDeniedHistoryEvent sets SystemHistoryEventSum to TelegramEngagementTrackingDeniedHistoryEvent.
+func (s *SystemHistoryEventSum) SetTelegramEngagementTrackingDeniedHistoryEvent(v TelegramEngagementTrackingDeniedHistoryEvent) {
+	s.Type = TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+	s.TelegramEngagementTrackingDeniedHistoryEvent = v
+}
+
+// GetTelegramEngagementTrackingDeniedHistoryEvent returns TelegramEngagementTrackingDeniedHistoryEvent and true boolean if SystemHistoryEventSum is TelegramEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) GetTelegramEngagementTrackingDeniedHistoryEvent() (v TelegramEngagementTrackingDeniedHistoryEvent, ok bool) {
+	if !s.IsTelegramEngagementTrackingDeniedHistoryEvent() {
+		return v, false
+	}
+	return s.TelegramEngagementTrackingDeniedHistoryEvent, true
+}
+
+// NewTelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from TelegramEngagementTrackingDeniedHistoryEvent.
+func NewTelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v TelegramEngagementTrackingDeniedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetTelegramEngagementTrackingDeniedHistoryEvent(v)
+	return s
+}
+
+// SetEmailResubscribedHistoryEvent sets SystemHistoryEventSum to EmailResubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetEmailResubscribedHistoryEvent(v EmailResubscribedHistoryEvent) {
+	s.Type = EmailResubscribedHistoryEventSystemHistoryEventSum
+	s.EmailResubscribedHistoryEvent = v
+}
+
+// GetEmailResubscribedHistoryEvent returns EmailResubscribedHistoryEvent and true boolean if SystemHistoryEventSum is EmailResubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetEmailResubscribedHistoryEvent() (v EmailResubscribedHistoryEvent, ok bool) {
+	if !s.IsEmailResubscribedHistoryEvent() {
+		return v, false
+	}
+	return s.EmailResubscribedHistoryEvent, true
+}
+
+// NewEmailResubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailResubscribedHistoryEvent.
+func NewEmailResubscribedHistoryEventSystemHistoryEventSum(v EmailResubscribedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetEmailResubscribedHistoryEvent(v)
+	return s
+}
+
+// SetContactConsentSupersededHistoryEvent sets SystemHistoryEventSum to ContactConsentSupersededHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactConsentSupersededHistoryEvent(v ContactConsentSupersededHistoryEvent) {
+	s.Type = ContactConsentSupersededHistoryEventSystemHistoryEventSum
+	s.ContactConsentSupersededHistoryEvent = v
+}
+
+// GetContactConsentSupersededHistoryEvent returns ContactConsentSupersededHistoryEvent and true boolean if SystemHistoryEventSum is ContactConsentSupersededHistoryEvent.
+func (s SystemHistoryEventSum) GetContactConsentSupersededHistoryEvent() (v ContactConsentSupersededHistoryEvent, ok bool) {
+	if !s.IsContactConsentSupersededHistoryEvent() {
+		return v, false
+	}
+	return s.ContactConsentSupersededHistoryEvent, true
+}
+
+// NewContactConsentSupersededHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactConsentSupersededHistoryEvent.
+func NewContactConsentSupersededHistoryEventSystemHistoryEventSum(v ContactConsentSupersededHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactConsentSupersededHistoryEvent(v)
+	return s
+}
+
+// SetContactOptOutsCarriedHistoryEvent sets SystemHistoryEventSum to ContactOptOutsCarriedHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactOptOutsCarriedHistoryEvent(v ContactOptOutsCarriedHistoryEvent) {
+	s.Type = ContactOptOutsCarriedHistoryEventSystemHistoryEventSum
+	s.ContactOptOutsCarriedHistoryEvent = v
+}
+
+// GetContactOptOutsCarriedHistoryEvent returns ContactOptOutsCarriedHistoryEvent and true boolean if SystemHistoryEventSum is ContactOptOutsCarriedHistoryEvent.
+func (s SystemHistoryEventSum) GetContactOptOutsCarriedHistoryEvent() (v ContactOptOutsCarriedHistoryEvent, ok bool) {
+	if !s.IsContactOptOutsCarriedHistoryEvent() {
+		return v, false
+	}
+	return s.ContactOptOutsCarriedHistoryEvent, true
+}
+
+// NewContactOptOutsCarriedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactOptOutsCarriedHistoryEvent.
+func NewContactOptOutsCarriedHistoryEventSystemHistoryEventSum(v ContactOptOutsCarriedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactOptOutsCarriedHistoryEvent(v)
+	return s
+}
+
+// A System action, optionally narrowed to specific Channels.
+// Ref: #/components/schemas/SystemWebhookSelectionInput
+type SystemWebhookSelectionInput struct {
+	Kind     SystemWebhookSelectionInputKind `json:"kind"`
+	Action   SystemEventAction               `json:"action"`
+	Channels []ChannelStateChannel           `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SystemWebhookSelectionInput) GetKind() SystemWebhookSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *SystemWebhookSelectionInput) GetAction() SystemEventAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *SystemWebhookSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *SystemWebhookSelectionInput) SetKind(val SystemWebhookSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *SystemWebhookSelectionInput) SetAction(val SystemEventAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *SystemWebhookSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type SystemWebhookSelectionInputKind string
+
+const (
+	SystemWebhookSelectionInputKindSystem SystemWebhookSelectionInputKind = "system"
+)
+
+// AllValues returns all SystemWebhookSelectionInputKind values.
+func (SystemWebhookSelectionInputKind) AllValues() []SystemWebhookSelectionInputKind {
+	return []SystemWebhookSelectionInputKind{
+		SystemWebhookSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SystemWebhookSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SystemWebhookSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SystemWebhookSelectionInputKind) UnmarshalText(data []byte) error {
+	switch SystemWebhookSelectionInputKind(data) {
+	case SystemWebhookSelectionInputKindSystem:
+		*s = SystemWebhookSelectionInputKindSystem
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -88558,6 +97519,124 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	switch TagLeafKind(data) {
 	case TagLeafKindTag:
 		*s = TagLeafKindTag
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramBoundHistoryEvent
+type TelegramBoundHistoryEvent struct {
+	Action     TelegramBoundHistoryEventAction  `json:"action"`
+	Channel    TelegramBoundHistoryEventChannel `json:"channel"`
+	Properties NilBindingEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramBoundHistoryEvent) GetAction() TelegramBoundHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramBoundHistoryEvent) GetChannel() TelegramBoundHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramBoundHistoryEvent) GetProperties() NilBindingEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramBoundHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramBoundHistoryEvent) SetAction(val TelegramBoundHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramBoundHistoryEvent) SetChannel(val TelegramBoundHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramBoundHistoryEvent) SetProperties(val NilBindingEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramBoundHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramBoundHistoryEventAction string
+
+const (
+	TelegramBoundHistoryEventActionTelegramBound TelegramBoundHistoryEventAction = "telegram.bound"
+)
+
+// AllValues returns all TelegramBoundHistoryEventAction values.
+func (TelegramBoundHistoryEventAction) AllValues() []TelegramBoundHistoryEventAction {
+	return []TelegramBoundHistoryEventAction{
+		TelegramBoundHistoryEventActionTelegramBound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBoundHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBoundHistoryEventActionTelegramBound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBoundHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramBoundHistoryEventAction(data) {
+	case TelegramBoundHistoryEventActionTelegramBound:
+		*s = TelegramBoundHistoryEventActionTelegramBound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramBoundHistoryEventChannel string
+
+const (
+	TelegramBoundHistoryEventChannelTelegram TelegramBoundHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramBoundHistoryEventChannel values.
+func (TelegramBoundHistoryEventChannel) AllValues() []TelegramBoundHistoryEventChannel {
+	return []TelegramBoundHistoryEventChannel{
+		TelegramBoundHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBoundHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBoundHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBoundHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramBoundHistoryEventChannel(data) {
+	case TelegramBoundHistoryEventChannelTelegram:
+		*s = TelegramBoundHistoryEventChannelTelegram
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -88738,6 +97817,843 @@ func (s *TelegramButtonInput) SetLabel(val string) {
 // SetURL sets the value of URL.
 func (s *TelegramButtonInput) SetURL(val string) {
 	s.URL = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramClickedHistoryEvent
+type TelegramClickedHistoryEvent struct {
+	Action     TelegramClickedHistoryEventAction  `json:"action"`
+	Channel    TelegramClickedHistoryEventChannel `json:"channel"`
+	Properties NilChannelClickEventProperties     `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramClickedHistoryEvent) GetAction() TelegramClickedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramClickedHistoryEvent) GetChannel() TelegramClickedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramClickedHistoryEvent) GetProperties() NilChannelClickEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramClickedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramClickedHistoryEvent) SetAction(val TelegramClickedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramClickedHistoryEvent) SetChannel(val TelegramClickedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramClickedHistoryEvent) SetProperties(val NilChannelClickEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramClickedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramClickedHistoryEventAction string
+
+const (
+	TelegramClickedHistoryEventActionTelegramClicked TelegramClickedHistoryEventAction = "telegram.clicked"
+)
+
+// AllValues returns all TelegramClickedHistoryEventAction values.
+func (TelegramClickedHistoryEventAction) AllValues() []TelegramClickedHistoryEventAction {
+	return []TelegramClickedHistoryEventAction{
+		TelegramClickedHistoryEventActionTelegramClicked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramClickedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramClickedHistoryEventActionTelegramClicked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramClickedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramClickedHistoryEventAction(data) {
+	case TelegramClickedHistoryEventActionTelegramClicked:
+		*s = TelegramClickedHistoryEventActionTelegramClicked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramClickedHistoryEventChannel string
+
+const (
+	TelegramClickedHistoryEventChannelTelegram TelegramClickedHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramClickedHistoryEventChannel values.
+func (TelegramClickedHistoryEventChannel) AllValues() []TelegramClickedHistoryEventChannel {
+	return []TelegramClickedHistoryEventChannel{
+		TelegramClickedHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramClickedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramClickedHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramClickedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramClickedHistoryEventChannel(data) {
+	case TelegramClickedHistoryEventChannelTelegram:
+		*s = TelegramClickedHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent
+type TelegramEngagementTrackingDeniedHistoryEvent struct {
+	Action     TelegramEngagementTrackingDeniedHistoryEventAction  `json:"action"`
+	Channel    TelegramEngagementTrackingDeniedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties                  `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) GetAction() TelegramEngagementTrackingDeniedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) GetChannel() TelegramEngagementTrackingDeniedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) SetAction(val TelegramEngagementTrackingDeniedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) SetChannel(val TelegramEngagementTrackingDeniedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramEngagementTrackingDeniedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramEngagementTrackingDeniedHistoryEventAction string
+
+const (
+	TelegramEngagementTrackingDeniedHistoryEventActionTelegramEngagementTrackingDenied TelegramEngagementTrackingDeniedHistoryEventAction = "telegram.engagement_tracking_denied"
+)
+
+// AllValues returns all TelegramEngagementTrackingDeniedHistoryEventAction values.
+func (TelegramEngagementTrackingDeniedHistoryEventAction) AllValues() []TelegramEngagementTrackingDeniedHistoryEventAction {
+	return []TelegramEngagementTrackingDeniedHistoryEventAction{
+		TelegramEngagementTrackingDeniedHistoryEventActionTelegramEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramEngagementTrackingDeniedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramEngagementTrackingDeniedHistoryEventActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramEngagementTrackingDeniedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramEngagementTrackingDeniedHistoryEventAction(data) {
+	case TelegramEngagementTrackingDeniedHistoryEventActionTelegramEngagementTrackingDenied:
+		*s = TelegramEngagementTrackingDeniedHistoryEventActionTelegramEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramEngagementTrackingDeniedHistoryEventChannel string
+
+const (
+	TelegramEngagementTrackingDeniedHistoryEventChannelTelegram TelegramEngagementTrackingDeniedHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramEngagementTrackingDeniedHistoryEventChannel values.
+func (TelegramEngagementTrackingDeniedHistoryEventChannel) AllValues() []TelegramEngagementTrackingDeniedHistoryEventChannel {
+	return []TelegramEngagementTrackingDeniedHistoryEventChannel{
+		TelegramEngagementTrackingDeniedHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramEngagementTrackingDeniedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramEngagementTrackingDeniedHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramEngagementTrackingDeniedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramEngagementTrackingDeniedHistoryEventChannel(data) {
+	case TelegramEngagementTrackingDeniedHistoryEventChannelTelegram:
+		*s = TelegramEngagementTrackingDeniedHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramEngagementTrackingGrantedHistoryEvent
+type TelegramEngagementTrackingGrantedHistoryEvent struct {
+	Action     TelegramEngagementTrackingGrantedHistoryEventAction  `json:"action"`
+	Channel    TelegramEngagementTrackingGrantedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties                   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) GetAction() TelegramEngagementTrackingGrantedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) GetChannel() TelegramEngagementTrackingGrantedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) SetAction(val TelegramEngagementTrackingGrantedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) SetChannel(val TelegramEngagementTrackingGrantedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramEngagementTrackingGrantedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramEngagementTrackingGrantedHistoryEventAction string
+
+const (
+	TelegramEngagementTrackingGrantedHistoryEventActionTelegramEngagementTrackingGranted TelegramEngagementTrackingGrantedHistoryEventAction = "telegram.engagement_tracking_granted"
+)
+
+// AllValues returns all TelegramEngagementTrackingGrantedHistoryEventAction values.
+func (TelegramEngagementTrackingGrantedHistoryEventAction) AllValues() []TelegramEngagementTrackingGrantedHistoryEventAction {
+	return []TelegramEngagementTrackingGrantedHistoryEventAction{
+		TelegramEngagementTrackingGrantedHistoryEventActionTelegramEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramEngagementTrackingGrantedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramEngagementTrackingGrantedHistoryEventActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramEngagementTrackingGrantedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramEngagementTrackingGrantedHistoryEventAction(data) {
+	case TelegramEngagementTrackingGrantedHistoryEventActionTelegramEngagementTrackingGranted:
+		*s = TelegramEngagementTrackingGrantedHistoryEventActionTelegramEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramEngagementTrackingGrantedHistoryEventChannel string
+
+const (
+	TelegramEngagementTrackingGrantedHistoryEventChannelTelegram TelegramEngagementTrackingGrantedHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramEngagementTrackingGrantedHistoryEventChannel values.
+func (TelegramEngagementTrackingGrantedHistoryEventChannel) AllValues() []TelegramEngagementTrackingGrantedHistoryEventChannel {
+	return []TelegramEngagementTrackingGrantedHistoryEventChannel{
+		TelegramEngagementTrackingGrantedHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramEngagementTrackingGrantedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramEngagementTrackingGrantedHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramEngagementTrackingGrantedHistoryEventChannel(data) {
+	case TelegramEngagementTrackingGrantedHistoryEventChannelTelegram:
+		*s = TelegramEngagementTrackingGrantedHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/TelegramOptOutEventProperties
+type TelegramOptOutEventProperties struct {
+	BroadcastId   OptInt64  `json:"broadcastId"`
+	AutomationId  OptInt64  `json:"automationId"`
+	Via           string    `json:"via"`
+	Destination   string    `json:"destination"`
+	IntegrationId OptInt64  `json:"integrationId"`
+	Scope         OptString `json:"scope"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *TelegramOptOutEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *TelegramOptOutEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetVia returns the value of Via.
+func (s *TelegramOptOutEventProperties) GetVia() string {
+	return s.Via
+}
+
+// GetDestination returns the value of Destination.
+func (s *TelegramOptOutEventProperties) GetDestination() string {
+	return s.Destination
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *TelegramOptOutEventProperties) GetIntegrationId() OptInt64 {
+	return s.IntegrationId
+}
+
+// GetScope returns the value of Scope.
+func (s *TelegramOptOutEventProperties) GetScope() OptString {
+	return s.Scope
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *TelegramOptOutEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *TelegramOptOutEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetVia sets the value of Via.
+func (s *TelegramOptOutEventProperties) SetVia(val string) {
+	s.Via = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *TelegramOptOutEventProperties) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *TelegramOptOutEventProperties) SetIntegrationId(val OptInt64) {
+	s.IntegrationId = val
+}
+
+// SetScope sets the value of Scope.
+func (s *TelegramOptOutEventProperties) SetScope(val OptString) {
+	s.Scope = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramReceivedHistoryEvent
+type TelegramReceivedHistoryEvent struct {
+	Action     TelegramReceivedHistoryEventAction  `json:"action"`
+	Channel    TelegramReceivedHistoryEventChannel `json:"channel"`
+	Properties NilInboundEventProperties           `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramReceivedHistoryEvent) GetAction() TelegramReceivedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramReceivedHistoryEvent) GetChannel() TelegramReceivedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramReceivedHistoryEvent) GetProperties() NilInboundEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramReceivedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramReceivedHistoryEvent) SetAction(val TelegramReceivedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramReceivedHistoryEvent) SetChannel(val TelegramReceivedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramReceivedHistoryEvent) SetProperties(val NilInboundEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramReceivedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramReceivedHistoryEventAction string
+
+const (
+	TelegramReceivedHistoryEventActionTelegramReceived TelegramReceivedHistoryEventAction = "telegram.received"
+)
+
+// AllValues returns all TelegramReceivedHistoryEventAction values.
+func (TelegramReceivedHistoryEventAction) AllValues() []TelegramReceivedHistoryEventAction {
+	return []TelegramReceivedHistoryEventAction{
+		TelegramReceivedHistoryEventActionTelegramReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramReceivedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramReceivedHistoryEventActionTelegramReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramReceivedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramReceivedHistoryEventAction(data) {
+	case TelegramReceivedHistoryEventActionTelegramReceived:
+		*s = TelegramReceivedHistoryEventActionTelegramReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramReceivedHistoryEventChannel string
+
+const (
+	TelegramReceivedHistoryEventChannelTelegram TelegramReceivedHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramReceivedHistoryEventChannel values.
+func (TelegramReceivedHistoryEventChannel) AllValues() []TelegramReceivedHistoryEventChannel {
+	return []TelegramReceivedHistoryEventChannel{
+		TelegramReceivedHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramReceivedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramReceivedHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramReceivedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramReceivedHistoryEventChannel(data) {
+	case TelegramReceivedHistoryEventChannelTelegram:
+		*s = TelegramReceivedHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramResubscribedHistoryEvent
+type TelegramResubscribedHistoryEvent struct {
+	Action     TelegramResubscribedHistoryEventAction  `json:"action"`
+	Channel    TelegramResubscribedHistoryEventChannel `json:"channel"`
+	Properties NilTelegramReturnEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramResubscribedHistoryEvent) GetAction() TelegramResubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramResubscribedHistoryEvent) GetChannel() TelegramResubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramResubscribedHistoryEvent) GetProperties() NilTelegramReturnEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramResubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramResubscribedHistoryEvent) SetAction(val TelegramResubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramResubscribedHistoryEvent) SetChannel(val TelegramResubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramResubscribedHistoryEvent) SetProperties(val NilTelegramReturnEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramResubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramResubscribedHistoryEventAction string
+
+const (
+	TelegramResubscribedHistoryEventActionTelegramResubscribed TelegramResubscribedHistoryEventAction = "telegram.resubscribed"
+)
+
+// AllValues returns all TelegramResubscribedHistoryEventAction values.
+func (TelegramResubscribedHistoryEventAction) AllValues() []TelegramResubscribedHistoryEventAction {
+	return []TelegramResubscribedHistoryEventAction{
+		TelegramResubscribedHistoryEventActionTelegramResubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramResubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramResubscribedHistoryEventActionTelegramResubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramResubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramResubscribedHistoryEventAction(data) {
+	case TelegramResubscribedHistoryEventActionTelegramResubscribed:
+		*s = TelegramResubscribedHistoryEventActionTelegramResubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramResubscribedHistoryEventChannel string
+
+const (
+	TelegramResubscribedHistoryEventChannelTelegram TelegramResubscribedHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramResubscribedHistoryEventChannel values.
+func (TelegramResubscribedHistoryEventChannel) AllValues() []TelegramResubscribedHistoryEventChannel {
+	return []TelegramResubscribedHistoryEventChannel{
+		TelegramResubscribedHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramResubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramResubscribedHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramResubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramResubscribedHistoryEventChannel(data) {
+	case TelegramResubscribedHistoryEventChannelTelegram:
+		*s = TelegramResubscribedHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/TelegramReturnEventProperties
+type TelegramReturnEventProperties struct {
+	Source        string    `json:"source"`
+	Via           OptString `json:"via"`
+	IntegrationId OptInt64  `json:"integrationId"`
+	Destination   string    `json:"destination"`
+	TopicId       OptInt64  `json:"topicId"`
+}
+
+// GetSource returns the value of Source.
+func (s *TelegramReturnEventProperties) GetSource() string {
+	return s.Source
+}
+
+// GetVia returns the value of Via.
+func (s *TelegramReturnEventProperties) GetVia() OptString {
+	return s.Via
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *TelegramReturnEventProperties) GetIntegrationId() OptInt64 {
+	return s.IntegrationId
+}
+
+// GetDestination returns the value of Destination.
+func (s *TelegramReturnEventProperties) GetDestination() string {
+	return s.Destination
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *TelegramReturnEventProperties) GetTopicId() OptInt64 {
+	return s.TopicId
+}
+
+// SetSource sets the value of Source.
+func (s *TelegramReturnEventProperties) SetSource(val string) {
+	s.Source = val
+}
+
+// SetVia sets the value of Via.
+func (s *TelegramReturnEventProperties) SetVia(val OptString) {
+	s.Via = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *TelegramReturnEventProperties) SetIntegrationId(val OptInt64) {
+	s.IntegrationId = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *TelegramReturnEventProperties) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *TelegramReturnEventProperties) SetTopicId(val OptInt64) {
+	s.TopicId = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramSentHistoryEvent
+type TelegramSentHistoryEvent struct {
+	Action     TelegramSentHistoryEventAction  `json:"action"`
+	Channel    TelegramSentHistoryEventChannel `json:"channel"`
+	Properties NilChannelSentEventProperties   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramSentHistoryEvent) GetAction() TelegramSentHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramSentHistoryEvent) GetChannel() TelegramSentHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramSentHistoryEvent) GetProperties() NilChannelSentEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramSentHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramSentHistoryEvent) SetAction(val TelegramSentHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramSentHistoryEvent) SetChannel(val TelegramSentHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramSentHistoryEvent) SetProperties(val NilChannelSentEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramSentHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramSentHistoryEventAction string
+
+const (
+	TelegramSentHistoryEventActionTelegramSent TelegramSentHistoryEventAction = "telegram.sent"
+)
+
+// AllValues returns all TelegramSentHistoryEventAction values.
+func (TelegramSentHistoryEventAction) AllValues() []TelegramSentHistoryEventAction {
+	return []TelegramSentHistoryEventAction{
+		TelegramSentHistoryEventActionTelegramSent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramSentHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramSentHistoryEventActionTelegramSent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramSentHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramSentHistoryEventAction(data) {
+	case TelegramSentHistoryEventActionTelegramSent:
+		*s = TelegramSentHistoryEventActionTelegramSent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramSentHistoryEventChannel string
+
+const (
+	TelegramSentHistoryEventChannelTelegram TelegramSentHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramSentHistoryEventChannel values.
+func (TelegramSentHistoryEventChannel) AllValues() []TelegramSentHistoryEventChannel {
+	return []TelegramSentHistoryEventChannel{
+		TelegramSentHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramSentHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramSentHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramSentHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramSentHistoryEventChannel(data) {
+	case TelegramSentHistoryEventChannelTelegram:
+		*s = TelegramSentHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A Telegram start link: the person who opens it and presses Start binds their chat to the contact it
@@ -89045,6 +98961,242 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramUnboundHistoryEvent
+type TelegramUnboundHistoryEvent struct {
+	Action     TelegramUnboundHistoryEventAction  `json:"action"`
+	Channel    TelegramUnboundHistoryEventChannel `json:"channel"`
+	Properties NilBindingEventProperties          `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramUnboundHistoryEvent) GetAction() TelegramUnboundHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramUnboundHistoryEvent) GetChannel() TelegramUnboundHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramUnboundHistoryEvent) GetProperties() NilBindingEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramUnboundHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramUnboundHistoryEvent) SetAction(val TelegramUnboundHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramUnboundHistoryEvent) SetChannel(val TelegramUnboundHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramUnboundHistoryEvent) SetProperties(val NilBindingEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramUnboundHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramUnboundHistoryEventAction string
+
+const (
+	TelegramUnboundHistoryEventActionTelegramUnbound TelegramUnboundHistoryEventAction = "telegram.unbound"
+)
+
+// AllValues returns all TelegramUnboundHistoryEventAction values.
+func (TelegramUnboundHistoryEventAction) AllValues() []TelegramUnboundHistoryEventAction {
+	return []TelegramUnboundHistoryEventAction{
+		TelegramUnboundHistoryEventActionTelegramUnbound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnboundHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnboundHistoryEventActionTelegramUnbound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnboundHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramUnboundHistoryEventAction(data) {
+	case TelegramUnboundHistoryEventActionTelegramUnbound:
+		*s = TelegramUnboundHistoryEventActionTelegramUnbound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramUnboundHistoryEventChannel string
+
+const (
+	TelegramUnboundHistoryEventChannelTelegram TelegramUnboundHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramUnboundHistoryEventChannel values.
+func (TelegramUnboundHistoryEventChannel) AllValues() []TelegramUnboundHistoryEventChannel {
+	return []TelegramUnboundHistoryEventChannel{
+		TelegramUnboundHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnboundHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnboundHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnboundHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramUnboundHistoryEventChannel(data) {
+	case TelegramUnboundHistoryEventChannelTelegram:
+		*s = TelegramUnboundHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/TelegramUnsubscribedHistoryEvent
+type TelegramUnsubscribedHistoryEvent struct {
+	Action     TelegramUnsubscribedHistoryEventAction  `json:"action"`
+	Channel    TelegramUnsubscribedHistoryEventChannel `json:"channel"`
+	Properties NilTelegramOptOutEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *TelegramUnsubscribedHistoryEvent) GetAction() TelegramUnsubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramUnsubscribedHistoryEvent) GetChannel() TelegramUnsubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *TelegramUnsubscribedHistoryEvent) GetProperties() NilTelegramOptOutEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *TelegramUnsubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *TelegramUnsubscribedHistoryEvent) SetAction(val TelegramUnsubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramUnsubscribedHistoryEvent) SetChannel(val TelegramUnsubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *TelegramUnsubscribedHistoryEvent) SetProperties(val NilTelegramOptOutEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *TelegramUnsubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type TelegramUnsubscribedHistoryEventAction string
+
+const (
+	TelegramUnsubscribedHistoryEventActionTelegramUnsubscribed TelegramUnsubscribedHistoryEventAction = "telegram.unsubscribed"
+)
+
+// AllValues returns all TelegramUnsubscribedHistoryEventAction values.
+func (TelegramUnsubscribedHistoryEventAction) AllValues() []TelegramUnsubscribedHistoryEventAction {
+	return []TelegramUnsubscribedHistoryEventAction{
+		TelegramUnsubscribedHistoryEventActionTelegramUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnsubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnsubscribedHistoryEventActionTelegramUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnsubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch TelegramUnsubscribedHistoryEventAction(data) {
+	case TelegramUnsubscribedHistoryEventActionTelegramUnsubscribed:
+		*s = TelegramUnsubscribedHistoryEventActionTelegramUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TelegramUnsubscribedHistoryEventChannel string
+
+const (
+	TelegramUnsubscribedHistoryEventChannelTelegram TelegramUnsubscribedHistoryEventChannel = "telegram"
+)
+
+// AllValues returns all TelegramUnsubscribedHistoryEventChannel values.
+func (TelegramUnsubscribedHistoryEventChannel) AllValues() []TelegramUnsubscribedHistoryEventChannel {
+	return []TelegramUnsubscribedHistoryEventChannel{
+		TelegramUnsubscribedHistoryEventChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnsubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnsubscribedHistoryEventChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch TelegramUnsubscribedHistoryEventChannel(data) {
+	case TelegramUnsubscribedHistoryEventChannelTelegram:
+		*s = TelegramUnsubscribedHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What an email Template is for, chosen when it is created and never changed (ADR 0255).
 // Ref: #/components/schemas/TemplatePurpose
 type TemplatePurpose string
@@ -89179,17 +99331,17 @@ func (s *TestSendSender) UnmarshalText(data []byte) error {
 // Request body for sending a sample event to a webhook endpoint.
 // Ref: #/components/schemas/TestWebhookInput
 type TestWebhookInput struct {
-	// The event name the sample carries, for example `contact.created`.
-	EventType string `json:"eventType"`
+	// The Event to sample. Select one Channel when narrowing a System sample.
+	EventType WebhookEventSelectionInput `json:"eventType"`
 }
 
 // GetEventType returns the value of EventType.
-func (s *TestWebhookInput) GetEventType() string {
+func (s *TestWebhookInput) GetEventType() WebhookEventSelectionInput {
 	return s.EventType
 }
 
 // SetEventType sets the value of EventType.
-func (s *TestWebhookInput) SetEventType(val string) {
+func (s *TestWebhookInput) SetEventType(val WebhookEventSelectionInput) {
 	s.EventType = val
 }
 
@@ -89405,6 +99557,21 @@ func (s *TextTestKind) UnmarshalText(data []byte) error {
 type TimeZoneName string
 
 type Timestamp time.Time
+
+// Ref: #/components/schemas/TrackingDecisionEventProperties
+type TrackingDecisionEventProperties struct {
+	Provenance string `json:"provenance"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *TrackingDecisionEventProperties) GetProvenance() string {
+	return s.Provenance
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *TrackingDecisionEventProperties) SetProvenance(val string) {
+	s.Provenance = val
+}
 
 // A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and
 // the first-party tracker are served.
@@ -92528,6 +102695,287 @@ func (s *WebhookErrorKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// An ordinary System or customer Event, or a named operational Event.
+// Ref: #/components/schemas/WebhookEventSelection
+type WebhookEventSelection struct {
+	OneOf WebhookEventSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *WebhookEventSelection) GetOneOf() WebhookEventSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *WebhookEventSelection) SetOneOf(val WebhookEventSelectionSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/WebhookEventSelectionInput
+type WebhookEventSelectionInput struct {
+	OneOf WebhookEventSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *WebhookEventSelectionInput) GetOneOf() WebhookEventSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *WebhookEventSelectionInput) SetOneOf(val WebhookEventSelectionInputSum) {
+	s.OneOf = val
+}
+
+// WebhookEventSelectionInputSum represents sum type.
+type WebhookEventSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                  WebhookEventSelectionInputSumType
+	SystemWebhookSelectionInput           SystemWebhookSelectionInput
+	CustomerWebhookSelectionInput         CustomerWebhookSelectionInput
+	InstanceActivityWebhookSelectionInput InstanceActivityWebhookSelectionInput
+	OperationalWebhookSelectionInput      OperationalWebhookSelectionInput
+}
+
+// WebhookEventSelectionInputSumType is oneOf type of WebhookEventSelectionInputSum.
+type WebhookEventSelectionInputSumType string
+
+// Possible values for WebhookEventSelectionInputSumType.
+const (
+	SystemWebhookSelectionInputWebhookEventSelectionInputSum           WebhookEventSelectionInputSumType = "system"
+	CustomerWebhookSelectionInputWebhookEventSelectionInputSum         WebhookEventSelectionInputSumType = "customer"
+	InstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum WebhookEventSelectionInputSumType = "instanceActivity"
+	OperationalWebhookSelectionInputWebhookEventSelectionInputSum      WebhookEventSelectionInputSumType = "operational"
+)
+
+// IsSystemWebhookSelectionInput reports whether WebhookEventSelectionInputSum is SystemWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) IsSystemWebhookSelectionInput() bool {
+	return s.Type == SystemWebhookSelectionInputWebhookEventSelectionInputSum
+}
+
+// IsCustomerWebhookSelectionInput reports whether WebhookEventSelectionInputSum is CustomerWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) IsCustomerWebhookSelectionInput() bool {
+	return s.Type == CustomerWebhookSelectionInputWebhookEventSelectionInputSum
+}
+
+// IsInstanceActivityWebhookSelectionInput reports whether WebhookEventSelectionInputSum is InstanceActivityWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) IsInstanceActivityWebhookSelectionInput() bool {
+	return s.Type == InstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum
+}
+
+// IsOperationalWebhookSelectionInput reports whether WebhookEventSelectionInputSum is OperationalWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) IsOperationalWebhookSelectionInput() bool {
+	return s.Type == OperationalWebhookSelectionInputWebhookEventSelectionInputSum
+}
+
+// SetSystemWebhookSelectionInput sets WebhookEventSelectionInputSum to SystemWebhookSelectionInput.
+func (s *WebhookEventSelectionInputSum) SetSystemWebhookSelectionInput(v SystemWebhookSelectionInput) {
+	s.Type = SystemWebhookSelectionInputWebhookEventSelectionInputSum
+	s.SystemWebhookSelectionInput = v
+}
+
+// GetSystemWebhookSelectionInput returns SystemWebhookSelectionInput and true boolean if WebhookEventSelectionInputSum is SystemWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) GetSystemWebhookSelectionInput() (v SystemWebhookSelectionInput, ok bool) {
+	if !s.IsSystemWebhookSelectionInput() {
+		return v, false
+	}
+	return s.SystemWebhookSelectionInput, true
+}
+
+// NewSystemWebhookSelectionInputWebhookEventSelectionInputSum returns new WebhookEventSelectionInputSum from SystemWebhookSelectionInput.
+func NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(v SystemWebhookSelectionInput) WebhookEventSelectionInputSum {
+	var s WebhookEventSelectionInputSum
+	s.SetSystemWebhookSelectionInput(v)
+	return s
+}
+
+// SetCustomerWebhookSelectionInput sets WebhookEventSelectionInputSum to CustomerWebhookSelectionInput.
+func (s *WebhookEventSelectionInputSum) SetCustomerWebhookSelectionInput(v CustomerWebhookSelectionInput) {
+	s.Type = CustomerWebhookSelectionInputWebhookEventSelectionInputSum
+	s.CustomerWebhookSelectionInput = v
+}
+
+// GetCustomerWebhookSelectionInput returns CustomerWebhookSelectionInput and true boolean if WebhookEventSelectionInputSum is CustomerWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) GetCustomerWebhookSelectionInput() (v CustomerWebhookSelectionInput, ok bool) {
+	if !s.IsCustomerWebhookSelectionInput() {
+		return v, false
+	}
+	return s.CustomerWebhookSelectionInput, true
+}
+
+// NewCustomerWebhookSelectionInputWebhookEventSelectionInputSum returns new WebhookEventSelectionInputSum from CustomerWebhookSelectionInput.
+func NewCustomerWebhookSelectionInputWebhookEventSelectionInputSum(v CustomerWebhookSelectionInput) WebhookEventSelectionInputSum {
+	var s WebhookEventSelectionInputSum
+	s.SetCustomerWebhookSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityWebhookSelectionInput sets WebhookEventSelectionInputSum to InstanceActivityWebhookSelectionInput.
+func (s *WebhookEventSelectionInputSum) SetInstanceActivityWebhookSelectionInput(v InstanceActivityWebhookSelectionInput) {
+	s.Type = InstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum
+	s.InstanceActivityWebhookSelectionInput = v
+}
+
+// GetInstanceActivityWebhookSelectionInput returns InstanceActivityWebhookSelectionInput and true boolean if WebhookEventSelectionInputSum is InstanceActivityWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) GetInstanceActivityWebhookSelectionInput() (v InstanceActivityWebhookSelectionInput, ok bool) {
+	if !s.IsInstanceActivityWebhookSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityWebhookSelectionInput, true
+}
+
+// NewInstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum returns new WebhookEventSelectionInputSum from InstanceActivityWebhookSelectionInput.
+func NewInstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum(v InstanceActivityWebhookSelectionInput) WebhookEventSelectionInputSum {
+	var s WebhookEventSelectionInputSum
+	s.SetInstanceActivityWebhookSelectionInput(v)
+	return s
+}
+
+// SetOperationalWebhookSelectionInput sets WebhookEventSelectionInputSum to OperationalWebhookSelectionInput.
+func (s *WebhookEventSelectionInputSum) SetOperationalWebhookSelectionInput(v OperationalWebhookSelectionInput) {
+	s.Type = OperationalWebhookSelectionInputWebhookEventSelectionInputSum
+	s.OperationalWebhookSelectionInput = v
+}
+
+// GetOperationalWebhookSelectionInput returns OperationalWebhookSelectionInput and true boolean if WebhookEventSelectionInputSum is OperationalWebhookSelectionInput.
+func (s WebhookEventSelectionInputSum) GetOperationalWebhookSelectionInput() (v OperationalWebhookSelectionInput, ok bool) {
+	if !s.IsOperationalWebhookSelectionInput() {
+		return v, false
+	}
+	return s.OperationalWebhookSelectionInput, true
+}
+
+// NewOperationalWebhookSelectionInputWebhookEventSelectionInputSum returns new WebhookEventSelectionInputSum from OperationalWebhookSelectionInput.
+func NewOperationalWebhookSelectionInputWebhookEventSelectionInputSum(v OperationalWebhookSelectionInput) WebhookEventSelectionInputSum {
+	var s WebhookEventSelectionInputSum
+	s.SetOperationalWebhookSelectionInput(v)
+	return s
+}
+
+// WebhookEventSelectionSum represents sum type.
+type WebhookEventSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                             WebhookEventSelectionSumType
+	SystemEventSelection             SystemEventSelection
+	CustomerEventSelection           CustomerEventSelection
+	InstanceActivityWebhookSelection InstanceActivityWebhookSelection
+	OperationalWebhookSelection      OperationalWebhookSelection
+}
+
+// WebhookEventSelectionSumType is oneOf type of WebhookEventSelectionSum.
+type WebhookEventSelectionSumType string
+
+// Possible values for WebhookEventSelectionSumType.
+const (
+	SystemEventSelectionWebhookEventSelectionSum             WebhookEventSelectionSumType = "system"
+	CustomerEventSelectionWebhookEventSelectionSum           WebhookEventSelectionSumType = "customer"
+	InstanceActivityWebhookSelectionWebhookEventSelectionSum WebhookEventSelectionSumType = "instanceActivity"
+	OperationalWebhookSelectionWebhookEventSelectionSum      WebhookEventSelectionSumType = "operational"
+)
+
+// IsSystemEventSelection reports whether WebhookEventSelectionSum is SystemEventSelection.
+func (s WebhookEventSelectionSum) IsSystemEventSelection() bool {
+	return s.Type == SystemEventSelectionWebhookEventSelectionSum
+}
+
+// IsCustomerEventSelection reports whether WebhookEventSelectionSum is CustomerEventSelection.
+func (s WebhookEventSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionWebhookEventSelectionSum
+}
+
+// IsInstanceActivityWebhookSelection reports whether WebhookEventSelectionSum is InstanceActivityWebhookSelection.
+func (s WebhookEventSelectionSum) IsInstanceActivityWebhookSelection() bool {
+	return s.Type == InstanceActivityWebhookSelectionWebhookEventSelectionSum
+}
+
+// IsOperationalWebhookSelection reports whether WebhookEventSelectionSum is OperationalWebhookSelection.
+func (s WebhookEventSelectionSum) IsOperationalWebhookSelection() bool {
+	return s.Type == OperationalWebhookSelectionWebhookEventSelectionSum
+}
+
+// SetSystemEventSelection sets WebhookEventSelectionSum to SystemEventSelection.
+func (s *WebhookEventSelectionSum) SetSystemEventSelection(v SystemEventSelection) {
+	s.Type = SystemEventSelectionWebhookEventSelectionSum
+	s.SystemEventSelection = v
+}
+
+// GetSystemEventSelection returns SystemEventSelection and true boolean if WebhookEventSelectionSum is SystemEventSelection.
+func (s WebhookEventSelectionSum) GetSystemEventSelection() (v SystemEventSelection, ok bool) {
+	if !s.IsSystemEventSelection() {
+		return v, false
+	}
+	return s.SystemEventSelection, true
+}
+
+// NewSystemEventSelectionWebhookEventSelectionSum returns new WebhookEventSelectionSum from SystemEventSelection.
+func NewSystemEventSelectionWebhookEventSelectionSum(v SystemEventSelection) WebhookEventSelectionSum {
+	var s WebhookEventSelectionSum
+	s.SetSystemEventSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets WebhookEventSelectionSum to CustomerEventSelection.
+func (s *WebhookEventSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionWebhookEventSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if WebhookEventSelectionSum is CustomerEventSelection.
+func (s WebhookEventSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionWebhookEventSelectionSum returns new WebhookEventSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionWebhookEventSelectionSum(v CustomerEventSelection) WebhookEventSelectionSum {
+	var s WebhookEventSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityWebhookSelection sets WebhookEventSelectionSum to InstanceActivityWebhookSelection.
+func (s *WebhookEventSelectionSum) SetInstanceActivityWebhookSelection(v InstanceActivityWebhookSelection) {
+	s.Type = InstanceActivityWebhookSelectionWebhookEventSelectionSum
+	s.InstanceActivityWebhookSelection = v
+}
+
+// GetInstanceActivityWebhookSelection returns InstanceActivityWebhookSelection and true boolean if WebhookEventSelectionSum is InstanceActivityWebhookSelection.
+func (s WebhookEventSelectionSum) GetInstanceActivityWebhookSelection() (v InstanceActivityWebhookSelection, ok bool) {
+	if !s.IsInstanceActivityWebhookSelection() {
+		return v, false
+	}
+	return s.InstanceActivityWebhookSelection, true
+}
+
+// NewInstanceActivityWebhookSelectionWebhookEventSelectionSum returns new WebhookEventSelectionSum from InstanceActivityWebhookSelection.
+func NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(v InstanceActivityWebhookSelection) WebhookEventSelectionSum {
+	var s WebhookEventSelectionSum
+	s.SetInstanceActivityWebhookSelection(v)
+	return s
+}
+
+// SetOperationalWebhookSelection sets WebhookEventSelectionSum to OperationalWebhookSelection.
+func (s *WebhookEventSelectionSum) SetOperationalWebhookSelection(v OperationalWebhookSelection) {
+	s.Type = OperationalWebhookSelectionWebhookEventSelectionSum
+	s.OperationalWebhookSelection = v
+}
+
+// GetOperationalWebhookSelection returns OperationalWebhookSelection and true boolean if WebhookEventSelectionSum is OperationalWebhookSelection.
+func (s WebhookEventSelectionSum) GetOperationalWebhookSelection() (v OperationalWebhookSelection, ok bool) {
+	if !s.IsOperationalWebhookSelection() {
+		return v, false
+	}
+	return s.OperationalWebhookSelection, true
+}
+
+// NewOperationalWebhookSelectionWebhookEventSelectionSum returns new WebhookEventSelectionSum from OperationalWebhookSelection.
+func NewOperationalWebhookSelectionWebhookEventSelectionSum(v OperationalWebhookSelection) WebhookEventSelectionSum {
+	var s WebhookEventSelectionSum
+	s.SetOperationalWebhookSelection(v)
+	return s
+}
+
 // The failure state of an endpoint that is currently failing; absent while it is healthy.
 // Ref: #/components/schemas/WebhookFailure
 type WebhookFailure struct {
@@ -92591,6 +103039,56 @@ func (s *WebhookFailure) SetKind(val WebhookErrorKind) {
 // SetStatus sets the value of Status.
 func (s *WebhookFailure) SetStatus(val OptInt32) {
 	s.Status = val
+}
+
+// Operational Events available by explicit subscription.
+// Ref: #/components/schemas/WebhookOperationalAction
+type WebhookOperationalAction string
+
+const (
+	WebhookOperationalActionAuditEntry             WebhookOperationalAction = "audit.entry"
+	WebhookOperationalActionNeedsAttentionOpened   WebhookOperationalAction = "needs_attention.opened"
+	WebhookOperationalActionNeedsAttentionResolved WebhookOperationalAction = "needs_attention.resolved"
+)
+
+// AllValues returns all WebhookOperationalAction values.
+func (WebhookOperationalAction) AllValues() []WebhookOperationalAction {
+	return []WebhookOperationalAction{
+		WebhookOperationalActionAuditEntry,
+		WebhookOperationalActionNeedsAttentionOpened,
+		WebhookOperationalActionNeedsAttentionResolved,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookOperationalAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookOperationalActionAuditEntry:
+		return []byte(s), nil
+	case WebhookOperationalActionNeedsAttentionOpened:
+		return []byte(s), nil
+	case WebhookOperationalActionNeedsAttentionResolved:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookOperationalAction) UnmarshalText(data []byte) error {
+	switch WebhookOperationalAction(data) {
+	case WebhookOperationalActionAuditEntry:
+		*s = WebhookOperationalActionAuditEntry
+		return nil
+	case WebhookOperationalActionNeedsAttentionOpened:
+		*s = WebhookOperationalActionNeedsAttentionOpened
+		return nil
+	case WebhookOperationalActionNeedsAttentionResolved:
+		*s = WebhookOperationalActionNeedsAttentionResolved
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.

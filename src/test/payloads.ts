@@ -40,6 +40,7 @@ import type {
 import { InboundAdapterName } from '../generated/site/types.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
+import { automationStartSelection } from '../pages/automations/eventSelection.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
@@ -763,7 +764,13 @@ export function staffMe(
 }
 // An Event trigger that enrolls a Contact once, then not again for an hour.
 export function eventTrigger(action: string): Extract<AutomationTrigger, { kind: 'event' }> {
-  return { kind: 'event', action, entryPolicy: 'once', cooldownHours: 1, enrollmentKey: '' }
+  return {
+    kind: 'event',
+    selection: automationStartSelection(action),
+    entryPolicy: 'once',
+    cooldownHours: 1,
+    enrollmentKey: '',
+  }
 }
 
 // A live Automation as /site reads it: "Welcome series", Active, its one version live over no steps

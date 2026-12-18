@@ -2322,12 +2322,7 @@ func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpo
 	var webhookendpointsCreateInput webhookendpoints.CreateInput
 	if source != nil {
 		webhookendpointsCreateInput.URL = (*source).URL
-		if (*source).EventTypes != nil {
-			webhookendpointsCreateInput.EventTypes = make([]string, len((*source).EventTypes))
-			for i := 0; i < len((*source).EventTypes); i++ {
-				webhookendpointsCreateInput.EventTypes[i] = (*source).EventTypes[i]
-			}
-		}
+		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn((*source).EventTypes)
 		webhookendpointsCreateInput.Enabled = boolPtrIn((*source).Enabled)
 	}
 	return webhookendpointsCreateInput
@@ -2337,7 +2332,7 @@ func (c *InputsImpl) WebhookUpdate(source *site.SiteUpdateWebhookInput) webhooke
 	if source != nil {
 		webhookendpointsUpdateInput.Revision = noRevision((*source).Revision)
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
-		webhookendpointsUpdateInput.EventTypes = listPatch((*source).EventTypes)
+		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch((*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
 	}
 	return webhookendpointsUpdateInput

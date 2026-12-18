@@ -52,7 +52,13 @@ const STEP_INPUTS = [
 function version(steps: AutomationStep[], action = 'email.opened'): AutomationVersion {
   return {
     number: 1,
-    trigger: { kind: 'event', action, entryPolicy: 'once', cooldownHours: 1, enrollmentKey: '' },
+    trigger: {
+      kind: 'event',
+      selection: { kind: 'customer', action },
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: ROOT, steps },
@@ -70,7 +76,7 @@ test('a stored version round-trips through the flow, each Step and the path keep
     trigger: {
       sends: {
         kind: 'event',
-        action: 'email.clicked',
+        selection: { kind: 'system', action: 'email.clicked' },
         entryPolicy: 'once',
         cooldownHours: 1,
         enrollmentKey: '',
@@ -169,7 +175,13 @@ test("a Branch path's stored Condition of every leaf kind is saved back as read"
     combinator: 'or',
     not: true,
     entries: [
-      { kind: 'event', action: 'email.opened', operator: 'atMost', times: 2, withinDays: 7 },
+      {
+        kind: 'event',
+        selection: { kind: 'system', action: 'email.opened', channels: ['email'] },
+        operator: 'atMost',
+        times: 2,
+        withinDays: 7,
+      },
       { kind: 'birthday', test: { kind: 'withinLast', days: 3 } },
       {
         kind: 'customField',
@@ -625,7 +637,7 @@ test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip
     ...version([], 'order.completed'),
     trigger: {
       kind: 'event',
-      action: 'order.completed',
+      selection: { kind: 'customer', action: 'order.completed' },
       filter: PAID,
       entryPolicy: 'again',
       cooldownHours: 2,
@@ -651,7 +663,12 @@ test('a Trigger with no filter or a blank cooldown leaves them to the server', (
   )
 
   expect(trigger).toEqual({
-    sends: { kind: 'event', action: 'paid', entryPolicy: 'once', enrollmentKey: '  ' },
+    sends: {
+      kind: 'event',
+      selection: { kind: 'customer', action: 'paid' },
+      entryPolicy: 'once',
+      enrollmentKey: '  ',
+    },
   })
 })
 
@@ -662,7 +679,7 @@ test('a filter still being typed is flagged and left out of the saved Trigger', 
   expect(saved.trigger).toEqual({
     sends: {
       kind: 'event',
-      action: 'paid',
+      selection: { kind: 'customer', action: 'paid' },
       entryPolicy: 'once',
       cooldownHours: 1,
       enrollmentKey: '',

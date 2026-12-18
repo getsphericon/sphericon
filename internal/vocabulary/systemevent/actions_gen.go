@@ -12,7 +12,6 @@ const (
 	OnsiteFormClicked                 = "onsite_form.clicked"
 	OnsiteFormSubmitted               = "onsite_form.submitted"
 	ContactCreated                    = "contact.created"
-	ContactErased                     = "contact.erased"
 	EmailSent                         = "email.sent"
 	EmailDelivered                    = "email.delivered"
 	EmailDelayed                      = "email.delayed"
@@ -51,6 +50,7 @@ const (
 	TelegramEngagementTrackingGranted = "telegram.engagement_tracking_granted"
 	TelegramEngagementTrackingDenied  = "telegram.engagement_tracking_denied"
 	EmailResubscribed                 = "email.resubscribed"
+	ContactErased                     = "contact.erased"
 	ContactConsentSuperseded          = "contact.consent_superseded"
 	ContactOptOutsCarried             = "contact.opt_outs_carried"
 )
@@ -62,7 +62,6 @@ var Actions = []string{
 	OnsiteFormClicked,
 	OnsiteFormSubmitted,
 	ContactCreated,
-	ContactErased,
 	EmailSent,
 	EmailDelivered,
 	EmailDelayed,
@@ -101,6 +100,7 @@ var Actions = []string{
 	TelegramEngagementTrackingGranted,
 	TelegramEngagementTrackingDenied,
 	EmailResubscribed,
+	ContactErased,
 	ContactConsentSuperseded,
 	ContactOptOutsCarried,
 }

@@ -75,7 +75,7 @@ type CreateInput struct {
 }
 
 // UpdateInput is a patch of an endpoint: a field that keeps is left alone. None of the fields can
-// be cleared; an empty EventTypes receives every event.
+// be cleared; an empty EventTypes receives ordinary live Events.
 type UpdateInput struct {
 	// Revision is the endpoint's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
@@ -110,8 +110,10 @@ type TestResult struct {
 	Kind      webhookerror.Kind
 }
 
-// ErrInvalidEventType means the event type to send a sample of is blank or too long.
-var ErrInvalidEventType = validation.RefuseField(fieldname.EventType, "webhooks: the event type must be 1 to 100 characters", i18n.ErrorsWebhookEventTypeInvalid)
+// ErrInvalidEventType means a sample selection is invalid.
+var ErrInvalidEventType = validation.RefuseField(fieldname.EventType, "webhooks: invalid event selection", i18n.ErrorsWebhookEventTypeInvalid)
+
+var errInvalidEventTypes = validation.RefuseField(fieldname.EventTypes, "webhooks: invalid event selection", i18n.ErrorsWebhookEventTypeInvalid)
 
 // RegenerateSecret replaces the signing secret at once: the old one stops verifying
 // with the next delivery. The row update is audited by the scoped client
@@ -133,16 +135,24 @@ func (m *Module) RegenerateSecret(ctx context.Context, s *ent.Scoped, id int64) 
 // disabled endpoint and never touches the failure state. Its delivery is also
 // recorded as an explicit Audit entry (webhook_endpoint.test).
 func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventType string) (TestResult, error) {
-	eventType = strings.TrimSpace(eventType)
-	if eventType == "" || len(eventType) > 100 {
+	selection := SelectionOf(eventType)
+	if !selection.valid() || len(selection.Channels) > 1 {
 		return TestResult{}, ErrInvalidEventType
+	}
+	if selection.Action == events.NameAuditEntry && (m.lic == nil || !m.lic.Licensed()) {
+		return TestResult{}, validation.RefuseField(fieldname.EventType, "webhooks: audit.entry needs an Enterprise license", i18n.ErrorsWebhookAuditNeedsLicense)
 	}
 	e, err := m.Get(ctx, s, id)
 	if err != nil {
 		return TestResult{}, err
 	}
 	deliveryID := "evt_test_" + strings.ToLower(rand.Text())
-	sample, err := m.bus.Registry().SampleWebhook(s.WorkspaceID(), deliveryID, eventType, m.now().UTC())
+	var channel string
+	if len(selection.Channels) == 1 {
+		channel = selection.Channels[0]
+	}
+	sample, err := m.bus.Registry().SampleWebhookFor(s.WorkspaceID(), deliveryID, selection.Action, channel, m.now().UTC())
+	eventType = selection.Action
 	if err != nil {
 		return TestResult{}, err
 	}
@@ -256,6 +266,11 @@ func (m *Module) open(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint
 }
 
 func (m *Module) checkTypes(types []string) error {
+	for _, name := range types {
+		if !SelectionOf(name).valid() {
+			return errInvalidEventTypes
+		}
+	}
 	if slices.Contains(types, events.NameAuditEntry) && (m.lic == nil || !m.lic.Licensed()) {
 		return ErrAuditNeedsLicense
 	}

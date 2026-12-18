@@ -426,7 +426,10 @@ export function createAutomationInputExample() {
     name: 'Welcome',
     trigger: {
       kind: 'event',
-      action: 'contact.created'
+      selection: {
+        kind: 'system',
+        action: 'contact.created'
+      }
     },
     steps: {
       steps: [
@@ -536,7 +539,10 @@ export function createWebhookInputExample() {
   return {
     url: 'https://example.com/hooks/sphericon',
     eventTypes: [
-      'contact.created'
+      {
+        kind: 'system',
+        action: 'contact.created'
+      }
     ],
     enabled: true
   };
@@ -826,7 +832,10 @@ export function testSendEmailBroadcastResultExample() {
 
 export function testWebhookInputExample() {
   return {
-    eventType: 'contact.created'
+    eventType: {
+      kind: 'system',
+      action: 'email.complained'
+    }
   };
 }
 

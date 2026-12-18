@@ -28,10 +28,10 @@ import (
 func enrollOnItsTrigger(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, automationID, contactID int64) int64 {
 	t.Helper()
 	// test writes: the trigger Event at the clock's moment is the entry its callers assert: the Wait until computes its due moment as the Enrollment reaches it
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.JeNewYorkID), automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.JeNewYorkID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JeNewYorkID, automations.OnEventInput{
 		ContactID: contactID,
 		Event:     automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: clock.Now()},
-	})
+	}))
 	require.NoError(t, err)
 	return enrollmentOf(t, env, automationID, contactID)
 }

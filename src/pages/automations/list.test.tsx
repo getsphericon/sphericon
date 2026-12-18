@@ -66,7 +66,7 @@ const WELCOME: SiteAutomationResource = {
     number: 1,
     trigger: {
       kind: 'event',
-      action: 'contact.created',
+      selection: { kind: 'system', action: 'contact.created' },
       entryPolicy: 'once',
       cooldownHours: 1,
       enrollmentKey: '',
@@ -93,7 +93,7 @@ const NURTURE: SiteAutomationResource = {
     number: 1,
     trigger: {
       kind: 'event',
-      action: 'email.opened',
+      selection: { kind: 'system', action: 'email.opened' },
       entryPolicy: 'once',
       cooldownHours: 1,
       enrollmentKey: '',
@@ -333,7 +333,7 @@ test('Publish from the row menu shows the Content checks beside the review', asy
       number: 1,
       trigger: {
         kind: 'event',
-        action: 'email.opened',
+        selection: { kind: 'system', action: 'email.opened' },
         entryPolicy: 'once',
         cooldownHours: 1,
         enrollmentKey: '',

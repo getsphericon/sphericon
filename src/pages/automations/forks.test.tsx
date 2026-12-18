@@ -36,7 +36,14 @@ const VIP: BranchCondition = {
 const OPENED: BranchCondition = {
   kind: 'group',
   combinator: 'and',
-  entries: [{ kind: 'event', action: 'email.opened', operator: 'atLeast', times: 1 }],
+  entries: [
+    {
+      kind: 'event',
+      selection: { kind: 'system', action: 'email.opened', channels: ['email'] },
+      operator: 'atLeast',
+      times: 1,
+    },
+  ],
 }
 
 // A property test of the Event the Enrollment began with, as the builder writes it.
@@ -533,7 +540,14 @@ test('retyping the count of an open test keeps the unknown path as it is', async
   const openedTwice: BranchCondition = {
     kind: 'group',
     combinator: 'and',
-    entries: [{ kind: 'event', action: 'email.opened', operator: 'atLeast', times: 2 }],
+    entries: [
+      {
+        kind: 'event',
+        selection: { kind: 'system', action: 'email.opened', channels: ['email'] },
+        operator: 'atLeast',
+        times: 2,
+      },
+    ],
   }
   const branch: AutomationStep = {
     id: stepId(20),

@@ -30,7 +30,7 @@ func unknownPathOf(t *testing.T, conditions ...string) bool {
 }
 
 const (
-	openedOnceCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atLeast","times":1}]}`
+	openedOnceCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":1}]}`
 	vipTagCondition     = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`
 	ownMessageCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"and","not":true,"entries":[{"kind":"stepMessage","step":"5a0f6d2e-8b1c-4e3a-9f7d-000000000002","engagement":"opened"}]}]}`
 	orderCondition      = `{"kind":"group","combinator":"and","entries":[{"kind":"property","of":{"kind":"trigger"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}`

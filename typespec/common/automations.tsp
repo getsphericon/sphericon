@@ -1027,15 +1027,72 @@ enum EntryPolicy {
 @maxValue(596523)
 scalar EntryCooldownHours extends int32;
 
+/** System Event actions eligible to start an Automation on at least one Channel. */
+enum AutomationStartAction {
+  `automation.completed`,
+  `automation.enrolled`,
+  `automation.exited`,
+  `automation.goal_reached`,
+  `contact.created`,
+  `contact.field_changed`,
+  `contact.tagged`,
+  `contact.untagged`,
+  `email.clicked`,
+  `email.engagement_tracking_denied`,
+  `email.engagement_tracking_granted`,
+  `email.opened`,
+  `email.unsubscribed`,
+  `marketing.confirmed`,
+  `onsite_form.submitted`,
+  `sms.clicked`,
+  `sms.confirmed`,
+  `sms.delivered`,
+  `sms.engagement_tracking_denied`,
+  `sms.engagement_tracking_granted`,
+  `sms.received`,
+  `sms.undelivered`,
+  `sms.unsubscribed`,
+  `telegram.bound`,
+  `telegram.clicked`,
+  `telegram.engagement_tracking_denied`,
+  `telegram.engagement_tracking_granted`,
+  `telegram.received`,
+  `telegram.unbound`,
+  `telegram.unsubscribed`,
+}
+
+/** A System event selected to start an Automation. All applicable Channels are selected by default. */
+model AutomationStartSystemSelection {
+  kind: "system";
+  action: AutomationStartAction;
+  channels?: ChannelStateChannel[];
+}
+
+/** The System or customer Event that starts an Automation. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationStartSelection {
+  system: AutomationStartSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+/** The selected System or customer Event, as a request writes it. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationStartSelectionInput {
+  system: AutomationStartSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+model AutomationStartSystemSelectionInput is AutomationStartSystemSelection;
+model CustomerEventSelectionInput is CustomerEventSelection;
+
 /** A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
  * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry. */
 model EventTrigger {
   kind: "event";
-
-  /** The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").
-   * Any customer action; of the email events only opened, clicked and unsubscribed. */
-  action: string;
+  selection: AutomationStartSelection;
 
   /** The tests of the Event's own properties it must pass; absent, every Event of the action
    * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
@@ -1064,10 +1121,7 @@ model EventTrigger {
 /** A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it */
 model EventTriggerInput {
   kind: "event";
-
-  /** The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").
-   * Any customer action; of the email events only opened, clicked and unsubscribed. */
-  action: string;
+  selection: AutomationStartSelectionInput;
 
   /** The tests of the Event's own properties it must pass; omitted, every Event of the action
    * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
@@ -1226,7 +1280,13 @@ model AutomationVersion {
 /** Request body for creating an automation (always created inactive) */
 @example(#{
   name: "Welcome",
-  trigger: #{ kind: "event", action: "contact.created" },
+  trigger: #{
+    kind: "event",
+    selection: #{
+      kind: "system",
+      action: AutomationStartAction.`contact.created`,
+    },
+  },
   steps: #{
     steps: #[
       #{ type: "wait", seconds: 3600 },
@@ -1954,7 +2014,10 @@ const automationVersionExample: AutomationVersion = #{
   number: 1,
   trigger: #{
     kind: "event",
-    action: "contact.created",
+    selection: #{
+      kind: "system",
+      action: AutomationStartAction.`contact.created`,
+    },
     entryPolicy: EntryPolicy.once,
     cooldownHours: 1,
     enrollmentKey: "",

@@ -340,6 +340,26 @@ func TriggerActionContainsFold(v string) predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldContainsFold(FieldTriggerAction, v))
 }
 
+// TriggerChannelsIsNil applies the IsNil predicate on the "trigger_channels" field.
+func TriggerChannelsIsNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIsNull(FieldTriggerChannels))
+}
+
+// TriggerChannelsNotNil applies the NotNil predicate on the "trigger_channels" field.
+func TriggerChannelsNotNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerChannels))
+}
+
+// TriggerChannelSnapshotIsNil applies the IsNil predicate on the "trigger_channel_snapshot" field.
+func TriggerChannelSnapshotIsNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIsNull(FieldTriggerChannelSnapshot))
+}
+
+// TriggerChannelSnapshotNotNil applies the NotNil predicate on the "trigger_channel_snapshot" field.
+func TriggerChannelSnapshotNotNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerChannelSnapshot))
+}
+
 // TriggerFilterIsNil applies the IsNil predicate on the "trigger_filter" field.
 func TriggerFilterIsNil() predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldIsNull(FieldTriggerFilter))

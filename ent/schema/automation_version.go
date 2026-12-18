@@ -61,6 +61,11 @@ func (AutomationVersion) Fields() []ent.Field {
 		// A date Trigger (ADR 0126) leaves the action empty and stores the date in trigger_date.
 		field.String("trigger_action").
 			Annotations(Authored{}),
+		field.JSON("trigger_channels", []string{}).
+			Annotations(Authored{}).
+			Optional(),
+		// Publication freezes the implicit all-Channels selection separately from the authored draft.
+		field.JSON("trigger_channel_snapshot", []string{}).Optional(),
 		field.JSON("trigger_filter", &conditiontree.EventFilter{}).
 			Annotations(Authored{}).
 			Optional(),

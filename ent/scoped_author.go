@@ -148,6 +148,7 @@ func authoredAutomationVersion(before, after *AutomationVersion) bool {
 	}
 	return !reflect.DeepEqual(before.Steps, after.Steps) ||
 		!reflect.DeepEqual(before.TriggerAction, after.TriggerAction) ||
+		!reflect.DeepEqual(before.TriggerChannels, after.TriggerChannels) ||
 		!reflect.DeepEqual(before.TriggerFilter, after.TriggerFilter) ||
 		!reflect.DeepEqual(before.TriggerDate, after.TriggerDate) ||
 		!reflect.DeepEqual(before.Exits, after.Exits) ||

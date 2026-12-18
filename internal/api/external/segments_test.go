@@ -127,13 +127,13 @@ func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 		return res, nil
 	}
 
-	three, err := preview(`{"kind":"event","action":"rule_url","operator":"atLeast","times":3,"withinDays":7}`)
+	three, err := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atLeast","times":3,"withinDays":7}`)
 	require.NoError(t, err)
-	four, err := preview(`{"kind":"event","action":"rule_url","operator":"atLeast","times":4}`)
+	four, err := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atLeast","times":4}`)
 	require.NoError(t, err)
-	_, negative := preview(`{"kind":"event","action":"rule_url","operator":"atMost","times":-1}`)
-	_, noWindow := preview(`{"kind":"event","action":"rule_url","operator":"atMost","times":1,"withinDays":0}`)
-	_, atLeastNone := preview(`{"kind":"event","action":"rule_url","operator":"atLeast","times":0}`)
+	_, negative := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atMost","times":-1}`)
+	_, noWindow := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atMost","times":1,"withinDays":0}`)
+	_, atLeastNone := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atLeast","times":0}`)
 
 	assert.Equal(t, &externalapi.PreviewSegmentResult{Count: 1}, three)
 	assert.Equal(t, &externalapi.PreviewSegmentResult{Count: 0}, four, "with no window it counts every Event, all kept (ADR 0215)")
@@ -147,7 +147,7 @@ func TestExternalSegmentsStoreAnEventCount(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
-	sent := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"pricing_viewed","operator":"atMost","times":0,"withinDays":30}]}`)
+	sent := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"customer","action":"pricing_viewed"},"operator":"atMost","times":0,"withinDays":30}]}`)
 
 	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Never priced", Condition: sent}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
@@ -162,7 +162,7 @@ func TestExternalSegmentsStoreAnEventCountWithAListFilter(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	const def = `{"kind":"group","combinator":"and","entries":[
-		{"kind":"event","action":"order.completed","operator":"atLeast","times":2,"withinDays":7,
+		{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":2,"withinDays":7,
 		 "filter":{"kind":"group","combinator":"and","entries":[
 			{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
 				{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},
@@ -307,7 +307,7 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	preview := func(not bool) *externalapi.PreviewSegmentResult {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","not":` + lo.Ternary(not, "true", "false") +
-			`,"entries":[{"kind":"event","action":"email.clicked","operator":"atMost","times":0,"withinDays":90}]}`
+			`,"entries":[{"kind":"event","selection":{"kind":"system","action":"email.clicked","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
 		res, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
 			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
 		})
@@ -336,7 +336,7 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 func TestExternalSegmentsSaveATestOfAnOpen(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
-	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atLeast","times":1}]}`
+	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":1}]}`
 
 	created, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{Name: "Openers", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, condition)}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)

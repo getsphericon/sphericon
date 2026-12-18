@@ -86,6 +86,22 @@ export function propertyOperators(t: TFunction, { event = false, plain = false }
     : operators
 }
 
+export function systemPropertyOperators(t: TFunction, kind: string): Operator[] {
+  switch (kind) {
+    case 'string':
+      return operatorsOfTests(t, ['text', 'presence'], false)
+    case 'integer':
+    case 'number':
+      return operatorsOfTests(t, ['number'])
+    case 'array':
+      return [{ name: listOperator, label: t(($) => $.conditions.listOperator) }]
+    case 'json':
+      return propertyOperators(t, { event: true })
+    default:
+      return []
+  }
+}
+
 // An Engagement tracking consent is granted or denied, or none is recorded: it is or is not a state
 // picked as the value (its text test takes the contract's StateOperator only), or it is set or not.
 const stateComparisons = new Set<string>(Object.values(StateOperator))

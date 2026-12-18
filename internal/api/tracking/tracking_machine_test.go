@@ -203,7 +203,7 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 	matching := func(action string) int32 {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","entries":[` + alice +
-			`,{"kind":"event","action":"` + action + `","operator":"atLeast","times":1}]}`
+			`,{"kind":"event","selection":{"kind":"system","action":"` + action + `","channels":["email"]},"operator":"atLeast","times":1}]}`
 		// test writes: the Segment preview is a read over POST that stores nothing; its count of matches is what the test asserts
 		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),

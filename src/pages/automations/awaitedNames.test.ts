@@ -15,7 +15,7 @@ function rootOf(steps: AutomationStep[]) {
     number: 1,
     trigger: {
       kind: 'event',
-      action: 'signed_up',
+      selection: { kind: 'customer', action: 'signed_up' },
       entryPolicy: 'once',
       cooldownHours: 1,
       enrollmentKey: '',

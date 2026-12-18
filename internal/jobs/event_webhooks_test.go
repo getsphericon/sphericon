@@ -2,6 +2,9 @@ package jobs_test
 
 import (
 	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"testing"
 	"time"
@@ -11,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/workspace"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -18,6 +22,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -28,7 +34,7 @@ import (
 var registry = app.EventRegistry()
 
 func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.T) {
-	live := events.PublishedOf(events.Envelope{}, &events.CollectedEvent{})
+	live := events.PublishedOf(events.Envelope{}, &events.CollectedEvent{Action: "purchase"})
 	consumers := lo.Filter(jobs.EventConsumers(), func(c events.Consumer, _ int) bool { return c.Wants(live) })
 	webhooks, ok := lo.Find(consumers, func(c events.Consumer) bool {
 		args, err := c.Job(live)
@@ -38,7 +44,11 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 	require.True(t, ok, "the webhooks consumer is registered")
 
 	for _, name := range registry.Names() {
-		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(`{"action":"` + name + `"}`)}
+		action := webhookFixtureAction(name)
+		// Grant and refusal event types derive their action from the Channel in the event data.
+		data, err := json.Marshal(map[string]string{"action": action, "channel": systemevent.ChannelOf(action, nil)})
+		require.NoError(t, err)
+		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: data}
 		ev, err := registry.Decode(env)
 		require.NoError(t, err, name)
 		reachesEndpoints := !registry.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, orchestrationevents.NameAttentionOpened, orchestrationevents.NameAttentionResolved}, name)
@@ -220,4 +230,65 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 		map[string]any{"kind": "workspaceSuspended", "object": object, "bounces": nil, "startedAt": start.Format(time.RFC3339), "resolvedAt": nil},
 		map[string]any{"kind": "workspaceSuspended", "object": object, "bounces": nil, "startedAt": reopened.Format(time.RFC3339), "resolvedAt": nil},
 	}, byName["needs_attention.opened"])
+}
+
+func TestWebhookWorkerDeliversOnlyTheSelectedChannel(t *testing.T) {
+	payloads := make(chan []byte, 3)
+	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		body, err := io.ReadAll(req.Body)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		payloads <- body
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(receiver.Close)
+	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	selection := siteapi.SystemWebhookSelectionInput{
+		Kind:     siteapi.SystemWebhookSelectionInputKindSystem,
+		Action:   siteapi.SystemEventActionContactOptOutsCarried,
+		Channels: []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS},
+	}
+	// test writes: the endpoint whose Channel selection controls which delivery reaches the receiver.
+	_, err := owner.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
+		URL: "https://example.com/sms-only",
+		EventTypes: []siteapi.WebhookEventSelectionInput{
+			{OneOf: siteapi.NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(selection)},
+		},
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	require.NoError(t, err)
+
+	for channel, destination := range map[channels.Channel]string{
+		channels.Email: fixtures.ContactAliceEmail,
+		channels.SMS:   "+15555550100",
+	} {
+		// test writes: these consent facts check the delivery policy at the job boundary.
+		publishEvent(t, env, (&contactevents.OptOutsCarried{
+			WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+			ObservedAt: env.FixturesNow(), Via: contactevents.CarriedByAddressChange,
+			Sources: []contactevents.CarriedSource{{Kind: sendingsource.KindBroadcasts}},
+		}).On(channel, destination))
+	}
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+
+	require.NotEmpty(t, payloads)
+	var payload struct {
+		Type string `json:"type"`
+		Data struct {
+			Channel string `json:"channel"`
+		} `json:"data"`
+	}
+	require.NoError(t, json.Unmarshal(<-payloads, &payload))
+	assert.Equal(t, systemevent.ContactOptOutsCarried, payload.Type)
+	assert.Equal(t, "sms", payload.Data.Channel)
+	assert.Empty(t, payloads)
+}
+
+func webhookFixtureAction(name string) string {
+	if name == events.NameCollected {
+		return "purchase"
+	}
+	return name
 }

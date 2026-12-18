@@ -136,6 +136,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
@@ -550,6 +551,8 @@ type Converter interface {
 	// goverter:autoMap Event
 	// goverter:map Event.ContactID ContactId | nilEntityID
 	// goverter:map Event Properties | eventProperties
+	// goverter:map Event Channel | eventChannel
+	// goverter:map Event System | eventSystem
 	EventLogEntryToResource(source eventlog.Entry) siteapi.SiteEventResource
 	EventReferenceToResource(source eventlog.Reference) siteapi.SiteEventReference
 	EventBroadcastReferenceToResource(source eventlog.BroadcastReference) siteapi.SiteEventBroadcastReference
@@ -1487,6 +1490,7 @@ type Converter interface {
 	// goverter:map WebhookEndpoint RecentAttempts | recentAttempts
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
+	// goverter:map WebhookEndpoint EventTypes | webhookSelections
 	WebhookEndpointToResource(source webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointResource
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
@@ -1936,13 +1940,57 @@ func emailContentChannel(channels.Channel) siteapi.SiteEmailBroadcastContentChan
 	return siteapi.SiteEmailBroadcastContentChannelEmail
 }
 
-// jsonObject renders a stored JSON object (custom fields, event properties): absent when it has
-// no keys.
+// eventChannel is the Channel a recorded System event applies to.
+func eventChannel(e *ent.Event) siteapi.OptChannelStateChannel {
+	channel := siteapi.ChannelStateChannel(systemevent.ChannelOf(e.Action, e.Properties["channel"]))
+	return siteapi.NewOptChannelStateChannelFromPtr(lo.EmptyableToPtr(channel))
+}
+
+// eventSystem decodes the stored public projection into the generated action variant. The
+// Event row remains the canonical source of the identity, time and references in the response.
+func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
+	capability, known := systemevent.ForAction(e.Action)
+	if !known {
+		return siteapi.OptSystemHistoryEvent{}
+	}
+	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
+	// Publication stamps a source ID. Erasure clears it with every identity reference.
+	redacted := capability.Erasure == "anonymize" && e.SourceID == nil && e.ContactID == nil &&
+		e.SubjectID == "" && e.Email == nil && e.Phone == nil && e.VisitorID == nil
+	details := struct {
+		Action     string         `json:"action"`
+		Channel    *string        `json:"channel"`
+		Properties map[string]any `json:"properties"`
+		Redacted   bool           `json:"redacted,omitempty"`
+	}{
+		Action: e.Action, Channel: lo.EmptyableToPtr(channel),
+		Properties: lo.Ternary(len(e.Properties) == 0, nil, e.Properties),
+		Redacted:   redacted,
+	}
+	var system siteapi.OptSystemHistoryEvent
+	data, err := json.Marshal(details)
+	if err == nil && system.Value.UnmarshalJSON(data) == nil {
+		system.Set = true
+		return system
+	}
+
+	// Keep the action and Channel when an older projection used a different property shape.
+	// The ordinary properties field still carries that record's original properties.
+	details.Properties = nil
+	system = siteapi.OptSystemHistoryEvent{}
+	data, err = json.Marshal(details)
+	if err == nil && system.Value.UnmarshalJSON(data) == nil {
+		system.Set = true
+	}
+	return system
+}
+
 // eventProperties is an Event's properties as a client sees them.
 func eventProperties(e *ent.Event) siteapi.NilJsonObject {
 	return jsonObject(e.Properties)
 }
 
+// jsonObject renders a stored JSON object, null when it has no keys.
 func jsonObject(m map[string]any) siteapi.NilJsonObject {
 	return convert.NilObject[siteapi.NilJsonObject](convert.RawObject[siteapi.JsonObject](m))
 }
@@ -2376,8 +2424,12 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.Automatio
 	case automations.DateTrigger:
 		return siteapi.AutomationTrigger{OneOf: siteapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
+		selection, err := convert.Document[siteapi.AutomationStartSelection](t.Matcher.Selection())
+		if err != nil {
+			return siteapi.AutomationTrigger{}, err
+		}
 		ev := siteapi.EventTrigger{
-			Kind: siteapi.EventTriggerKindEvent, Action: t.Matcher.Action,
+			Kind: siteapi.EventTriggerKindEvent, Selection: selection,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}

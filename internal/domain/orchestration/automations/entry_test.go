@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -21,10 +22,18 @@ import (
 // at, to the Automations, as its trigger job does.
 func handSourcedEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, action, sourceID string, at time.Time) {
 	t.Helper()
-	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, SourceID: sourceID, OccurredAt: at}}
+	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, SourceID: testStoredSource(sourceID), OccurredAt: at}}
 	workspaceID := env.Unscoped.Contact.GetX(t.Context(), contactID).WorkspaceID
+	// test writes: persist the live Event the evaluation receives, as publication does before enqueue.
+	require.NoError(t, env.Publisher().Publish(t.Context(), &events.CollectedEvent{
+		WorkspaceID: workspaceID, ContactID: contactID, Action: action, DedupID: sourceID, OccurredAt: at,
+	}))
 	// test writes: the hand-over of the Event is what every caller exercises: the Entry policy decides on the history of those handed, and the caller asserts what it enrolled, exited or skipped
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(workspaceID), in))
+}
+
+func testStoredSource(upstreamID string) string {
+	return (events.Envelope{Name: events.NameCollected, DedupKey: upstreamID}).SourceID()
 }
 
 // skippedOf is the Contact's skipped entries into the Automation, read through the module.
@@ -76,13 +85,13 @@ func TestASecondTriggerAfterTheEnrollmentEndedRecordsOnce(t *testing.T) {
 
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	sources := runSources(runs)
-	require.Equal(t, []string{"evt-first"}, sources)
+	require.Equal(t, []string{testStoredSource("evt-first")}, sources)
 	assert.Equal(t, automationrun.ProgressStateExited, runs[0].ProgressState)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	skippedFrom := skippedSources(skipped)
-	require.Equal(t, []string{"evt-second"}, skippedFrom)
+	require.Equal(t, []string{testStoredSource("evt-second")}, skippedFrom)
 	assert.Equal(t, automationskippedentry.ReasonOnce, skipped[0].Reason)
-	assert.Equal(t, new("evt-second"), skipped[0].SourceID)
+	assert.Equal(t, new(testStoredSource("evt-second")), skipped[0].SourceID)
 	assert.True(t, second.Equal(skipped[0].OccurredAt))
 }
 
@@ -106,14 +115,14 @@ func TestATriggerThatOccurredWhileAnEnrollmentWasActiveRecordsActiveEnrollment(t
 		return lo.FromPtr(e.SourceID), e.Reason
 	})
 	assert.Equal(t, map[string]automationskippedentry.Reason{
-		"evt-during":           automationskippedentry.ReasonActiveEnrollment,
-		"evt-at-the-beginning": automationskippedentry.ReasonActiveEnrollment,
-		"evt-at-the-end":       automationskippedentry.ReasonOnce,
-		"evt-before":           automationskippedentry.ReasonOnce,
+		testStoredSource("evt-during"):           automationskippedentry.ReasonActiveEnrollment,
+		testStoredSource("evt-at-the-beginning"): automationskippedentry.ReasonActiveEnrollment,
+		testStoredSource("evt-at-the-end"):       automationskippedentry.ReasonOnce,
+		testStoredSource("evt-before"):           automationskippedentry.ReasonOnce,
 	}, reasons)
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	sources := runSources(runs)
-	assert.Equal(t, []string{"evt-first"}, sources)
+	assert.Equal(t, []string{testStoredSource("evt-first")}, sources)
 }
 
 // The same Event handled twice makes one Enrollment and no skipped entry, and an Event skipped once
@@ -130,10 +139,10 @@ func TestTheSameEventHandledTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *t
 
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	sources := runSources(runs)
-	require.Equal(t, []string{"evt-first"}, sources)
+	require.Equal(t, []string{testStoredSource("evt-first")}, sources)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	skippedFrom := skippedSources(skipped)
-	require.Equal(t, []string{"evt-second"}, skippedFrom)
+	require.Equal(t, []string{testStoredSource("evt-second")}, skippedFrom)
 	assert.Equal(t, automationskippedentry.ReasonActiveEnrollment, skipped[0].Reason)
 }
 

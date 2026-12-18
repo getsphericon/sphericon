@@ -23,7 +23,7 @@ func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params external
 // WebhooksTest sends a sample event to the endpoint and returns what the receiver
 // answered; the endpoint's failure state is not touched.
 func (h *Handlers) WebhooksTest(ctx context.Context, req *externalapi.TestWebhookInput, params externalapi.WebhooksTestParams) (*externalapi.WebhookTestResult, error) {
-	res, err := h.Webhooks.TestSend(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), req.EventType)
+	res, err := h.Webhooks.TestSend(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), resources.WebhookEventType(req.EventType))
 	if err != nil {
 		return nil, err
 	}

@@ -12524,6 +12524,22 @@ func (x *AutomationVersionScopedCreate) SetTriggerAction(v string) *AutomationVe
 
 const RoleOf_AutomationVersionScopedCreate_SetTriggerAction = RoleStep
 
+// SetTriggerChannels sets the "trigger_channels" field.
+func (x *AutomationVersionScopedCreate) SetTriggerChannels(v []string) *AutomationVersionScopedCreate {
+	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerChannels(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetTriggerChannels = RoleStep
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (x *AutomationVersionScopedCreate) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedCreate {
+	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetTriggerChannelSnapshot = RoleStep
+
 // SetTriggerFilter sets the "trigger_filter" field.
 func (x *AutomationVersionScopedCreate) SetTriggerFilter(v *conditiontree.EventFilter) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerFilter(v) })
@@ -12815,6 +12831,54 @@ func (x *AutomationVersionScopedUpdateOne) SetNillableTriggerAction(v *string) *
 }
 
 const RoleOf_AutomationVersionScopedUpdateOne_SetNillableTriggerAction = RoleStep
+
+// SetTriggerChannels sets the "trigger_channels" field.
+func (x *AutomationVersionScopedUpdateOne) SetTriggerChannels(v []string) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerChannels(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerChannels = RoleStep
+
+// AppendTriggerChannels appends value to the "trigger_channels" field.
+func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannels(v []string) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.AppendTriggerChannels(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_AppendTriggerChannels = RoleStep
+
+// ClearTriggerChannels clears the value of the "trigger_channels" field.
+func (x *AutomationVersionScopedUpdateOne) ClearTriggerChannels() *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.ClearTriggerChannels() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerChannels = RoleStep
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (x *AutomationVersionScopedUpdateOne) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerChannelSnapshot = RoleStep
+
+// AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
+func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.AppendTriggerChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_AppendTriggerChannelSnapshot = RoleStep
+
+// ClearTriggerChannelSnapshot clears the value of the "trigger_channel_snapshot" field.
+func (x *AutomationVersionScopedUpdateOne) ClearTriggerChannelSnapshot() *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.ClearTriggerChannelSnapshot() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerChannelSnapshot = RoleStep
 
 // SetTriggerFilter sets the "trigger_filter" field.
 func (x *AutomationVersionScopedUpdateOne) SetTriggerFilter(v *conditiontree.EventFilter) *AutomationVersionScopedUpdateOne {
@@ -13171,6 +13235,54 @@ func (x *AutomationVersionScopedUpdate) SetNillableTriggerAction(v *string) *Aut
 }
 
 const RoleOf_AutomationVersionScopedUpdate_SetNillableTriggerAction = RoleStep
+
+// SetTriggerChannels sets the "trigger_channels" field.
+func (x *AutomationVersionScopedUpdate) SetTriggerChannels(v []string) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerChannels(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetTriggerChannels = RoleStep
+
+// AppendTriggerChannels appends value to the "trigger_channels" field.
+func (x *AutomationVersionScopedUpdate) AppendTriggerChannels(v []string) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.AppendTriggerChannels(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_AppendTriggerChannels = RoleStep
+
+// ClearTriggerChannels clears the value of the "trigger_channels" field.
+func (x *AutomationVersionScopedUpdate) ClearTriggerChannels() *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.ClearTriggerChannels() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_ClearTriggerChannels = RoleStep
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (x *AutomationVersionScopedUpdate) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetTriggerChannelSnapshot = RoleStep
+
+// AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
+func (x *AutomationVersionScopedUpdate) AppendTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.AppendTriggerChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_AppendTriggerChannelSnapshot = RoleStep
+
+// ClearTriggerChannelSnapshot clears the value of the "trigger_channel_snapshot" field.
+func (x *AutomationVersionScopedUpdate) ClearTriggerChannelSnapshot() *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.ClearTriggerChannelSnapshot() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_ClearTriggerChannelSnapshot = RoleStep
 
 // SetTriggerFilter sets the "trigger_filter" field.
 func (x *AutomationVersionScopedUpdate) SetTriggerFilter(v *conditiontree.EventFilter) *AutomationVersionScopedUpdate {

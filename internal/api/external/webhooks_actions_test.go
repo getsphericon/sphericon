@@ -48,7 +48,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	before, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	params := externalapi.WebhooksTestParams{ID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
-	input := &externalapi.TestWebhookInput{EventType: systemevent.ContactCreated}
+	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhooksTest(ctx, input, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -72,7 +72,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, before.Edges.Health.ConsecutiveFailures, after.Edges.Health.ConsecutiveFailures, "a test never touches the failure state")
 
-	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: " "}, params)
+	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, params)
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -84,7 +84,7 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 
 	_, err := c.WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{ID: id})
 	require.NoError(t, err)
-	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: systemevent.ContactCreated}, externalapi.WebhooksTestParams{ID: id})
+	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksTestParams{ID: id})
 	require.NoError(t, err)
 
 	actions := map[string]*events.AuditEntry{}

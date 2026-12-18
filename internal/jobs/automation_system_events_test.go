@@ -57,7 +57,12 @@ func TestAnEnrollmentRecordsReachingItsGoalAndLeaving(t *testing.T) {
 	on := func(contactID int64, action string) {
 		t.Helper()
 		// test writes: each Event the helper hands the engine is the input under test: the test asserts the goal and the exit are recorded as the Enrollment reaches them
-		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: time.Now()}}))
+		occurrence := testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.AcmeID, automations.OnEventInput{
+			ContactID: contactID,
+			Event:     automations.Event{Action: action, OccurredAt: time.Now()},
+		})
+		// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, occurrence))
 	}
 
 	on(fixtures.ContactAliceID, "payment_failed")

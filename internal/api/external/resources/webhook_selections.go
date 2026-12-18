@@ -1,0 +1,75 @@
+package resources
+
+import (
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+)
+
+// WebhookEventType converts a wire selection to its stored form. An invalid
+// selection is passed as empty so the endpoint reports the refusal on its field.
+func WebhookEventType(input externalapi.WebhookEventSelectionInput) string {
+	if system, ok := input.OneOf.GetSystemWebhookSelectionInput(); ok {
+		channels := make([]string, 0, len(system.Channels))
+		for _, channel := range system.Channels {
+			channels = append(channels, string(channel))
+		}
+		return (webhookendpoints.Selection{Kind: "system", Action: string(system.Action), Channels: channels}).EventType()
+	}
+	if customer, ok := input.OneOf.GetCustomerWebhookSelectionInput(); ok {
+		return (webhookendpoints.Selection{Kind: "customer", Action: customer.Action}).EventType()
+	}
+	if operational, ok := input.OneOf.GetOperationalWebhookSelectionInput(); ok {
+		return (webhookendpoints.Selection{Kind: "operational", Action: string(operational.Action)}).EventType()
+	}
+	if activity, ok := input.OneOf.GetInstanceActivityWebhookSelectionInput(); ok {
+		return (webhookendpoints.Selection{Kind: "instanceActivity", Action: string(activity.Action)}).EventType()
+	}
+	return ""
+}
+
+func webhookEventTypesIn(inputs []externalapi.WebhookEventSelectionInput) []string {
+	if inputs == nil {
+		return nil
+	}
+	names := make([]string, len(inputs))
+	for i, input := range inputs {
+		names[i] = WebhookEventType(input)
+	}
+	return names
+}
+
+func webhookEventTypesPatch(inputs []externalapi.WebhookEventSelectionInput) patch.Field[[]string] {
+	return convert.ListPatch(webhookEventTypesIn(inputs))
+}
+
+func webhookSelections(names []string) []externalapi.WebhookEventSelection {
+	selections := make([]externalapi.WebhookEventSelection, len(names))
+	for i, name := range names {
+		s := webhookendpoints.SelectionOf(name)
+		switch s.Kind {
+		case "system":
+			var channels []externalapi.ChannelStateChannel
+			for _, channel := range s.Channels {
+				channels = append(channels, externalapi.ChannelStateChannel(channel))
+			}
+			selections[i].OneOf = externalapi.NewSystemEventSelectionWebhookEventSelectionSum(externalapi.SystemEventSelection{
+				Kind: externalapi.SystemEventSelectionKindSystem, Action: externalapi.SystemEventAction(s.Action), Channels: channels,
+			})
+		case "operational":
+			selections[i].OneOf = externalapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(externalapi.OperationalWebhookSelection{
+				Kind: externalapi.OperationalWebhookSelectionKindOperational, Action: externalapi.WebhookOperationalAction(s.Action),
+			})
+		case "instanceActivity":
+			selections[i].OneOf = externalapi.NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(externalapi.InstanceActivityWebhookSelection{
+				Kind: externalapi.InstanceActivityWebhookSelectionKindInstanceActivity, Action: externalapi.InstanceActivityAction(s.Action),
+			})
+		default:
+			selections[i].OneOf = externalapi.NewCustomerEventSelectionWebhookEventSelectionSum(externalapi.CustomerEventSelection{
+				Kind: externalapi.CustomerEventSelectionKindCustomer, Action: s.Action,
+			})
+		}
+	}
+	return selections
+}

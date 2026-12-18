@@ -1072,6 +1072,12 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetPublicationState(src.PublicationState)
 				b.SetSteps(src.Steps)
 				b.SetTriggerAction(src.TriggerAction)
+				if !reflect.ValueOf(src.TriggerChannels).IsZero() {
+					b.SetTriggerChannels(src.TriggerChannels)
+				}
+				if !reflect.ValueOf(src.TriggerChannelSnapshot).IsZero() {
+					b.SetTriggerChannelSnapshot(src.TriggerChannelSnapshot)
+				}
 				if !reflect.ValueOf(src.TriggerFilter).IsZero() {
 					b.SetTriggerFilter(src.TriggerFilter)
 				}

@@ -14,22 +14,6 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EventLeafInput : IBackedModel, IParsable
     {
-        /// <summary>The Event action counted</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Action
-        {
-            get { return BackingStore?.Get<string?>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#nullable restore
-#else
-        public string Action
-        {
-            get { return BackingStore?.Get<string>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Count only the Events whose properties pass these tests, as an Event matcher&apos;s filter does;absent, every Event of the action counts. On a message&apos;s sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.</summary>
@@ -60,6 +44,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventCountOperator?>("operator"); }
             set { BackingStore?.Set("operator", value); }
         }
+        /// <summary>The Event action and applicable Channels counted</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EventCountSelectionInput? Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventCountSelectionInput?>("selection"); }
+            set { BackingStore?.Set("selection", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EventCountSelectionInput Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventCountSelectionInput>("selection"); }
+            set { BackingStore?.Set("selection", value); }
+        }
+#endif
         /// <summary>The bound: atLeast takes 1 or more, atMost 0 or more</summary>
         public int? Times
         {
@@ -97,10 +97,10 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "action", n => { Action = n.GetStringValue(); } },
                 { "filter", n => { Filter = n.GetObjectValue<global::Sphericon.Generated.Models.EventFilterInput>(global::Sphericon.Generated.Models.EventFilterInput.CreateFromDiscriminatorValue); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.EventLeafInput_kind>(); } },
                 { "operator", n => { Operator = n.GetEnumValue<global::Sphericon.Generated.Models.EventCountOperator>(); } },
+                { "selection", n => { Selection = n.GetObjectValue<global::Sphericon.Generated.Models.EventCountSelectionInput>(global::Sphericon.Generated.Models.EventCountSelectionInput.CreateFromDiscriminatorValue); } },
                 { "times", n => { Times = n.GetIntValue(); } },
                 { "withinDays", n => { WithinDays = n.GetIntValue(); } },
             };
@@ -112,10 +112,10 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("action", Action);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EventFilterInput>("filter", Filter);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EventLeafInput_kind>("kind", Kind);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EventCountOperator>("operator", Operator);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EventCountSelectionInput>("selection", Selection);
             writer.WriteIntValue("times", Times);
             writer.WriteIntValue("withinDays", WithinDays);
         }

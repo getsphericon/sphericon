@@ -108,11 +108,14 @@ test("a refusal of the Trigger as a whole lands on the Trigger's node, and one o
 // An Event Trigger's controls are no form's fields, but they take a message by the name of their
 // part of the body, as do its exit events and its goal, which the body holds beside the Trigger.
 test("a refusal of an Event Trigger's part, an exit or the goal lands under the control of that part", () => {
-  const sent = { ...SENT, trigger: { kind: 'event', action: 'paid' } }
+  const sent = {
+    ...SENT,
+    trigger: { kind: 'event', selection: { kind: 'customer', action: 'paid' } },
+  }
   const nodes = refusedNodes(
     refusal({
       'trigger.cooldownHours': ['too long'],
-      'trigger.action': ['the event is empty'],
+      'trigger.selection.action': ['the event is empty'],
       'exitEvents[1].action': ['infrastructure'],
       'goalEvent.filter': ['the filter: no key'],
     }),
@@ -127,7 +130,7 @@ test("a refusal of an Event Trigger's part, an exit or the goal lands under the 
       null,
       {
         cooldownHours: ['too long'],
-        action: ['the event is empty'],
+        'selection.action': ['the event is empty'],
         'exitEvents[1].action': ['infrastructure'],
         'goalEvent.filter': ['the filter: no key'],
       },

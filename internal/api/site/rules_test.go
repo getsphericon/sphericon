@@ -233,8 +233,8 @@ func TestSiteRuleConditionCountsEvents(t *testing.T) {
 		return err
 	}
 
-	counted := create(`{"kind":"event","action":"pricing_viewed","operator":"atLeast","times":2,"withinDays":7}`)
-	atLeastNone := create(`{"kind":"event","action":"pricing_viewed","operator":"atLeast","times":0}`)
+	counted := create(`{"kind":"event","selection":{"kind":"customer","action":"pricing_viewed"},"operator":"atLeast","times":2,"withinDays":7}`)
+	atLeastNone := create(`{"kind":"event","selection":{"kind":"customer","action":"pricing_viewed"},"operator":"atLeast","times":0}`)
 
 	require.NoError(t, counted)
 	testhelper.SiteRefusal(t, atLeastNone, http.StatusBadRequest)

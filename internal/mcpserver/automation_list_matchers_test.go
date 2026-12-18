@@ -14,7 +14,7 @@ import (
 func TestMCPKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	const document = `{"name":"Purchase matchers","trigger":{"kind":"event","action":"order.placed"},
+	const document = `{"name":"Purchase matchers","trigger":{"kind":"event","selection":{"kind":"customer","action":"order.placed"}},
 		"exitEvents":[{"action":"order.cancelled","filter":` + productsFilter + `}],
 		"goalEvent":{"action":"order.paid","filter":` + productsFilter + `},
 		"steps":{"steps":[{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,

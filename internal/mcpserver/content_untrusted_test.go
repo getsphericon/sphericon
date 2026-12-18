@@ -136,7 +136,7 @@ func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 	}}
 
 	res := call(t, s, "automations_create", map[string]any{
-		"name": "Drafted by another agent", "trigger": map[string]any{"kind": "event", "action": "signed_up"}, "steps": steps,
+		"name": "Drafted by another agent", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signed_up"}}, "steps": steps,
 	})
 
 	require.False(t, res.IsError, res.Text)

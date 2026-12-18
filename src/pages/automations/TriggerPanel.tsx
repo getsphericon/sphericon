@@ -79,11 +79,17 @@ export function TriggerPanel({
         <>
           <TriggerControl
             value={trigger.action}
-            error={errorOf('action')}
-            onChange={(action) => change('action', { action })}
+            channels={trigger.channels}
+            channelsError={errorOf('selection.channels')}
+            error={errorOf('selection.action')}
+            onChange={(action) => change('selection', { action, channels: undefined })}
+            onChannelsChange={(channels) =>
+              change('selection', { channels: channels.length > 0 ? channels : undefined })
+            }
           />
           <TriggerFilterControl
             action={trigger.action}
+            channels={trigger.channels}
             value={trigger.filter}
             onChange={(filter) => change('filter', { filter })}
           />

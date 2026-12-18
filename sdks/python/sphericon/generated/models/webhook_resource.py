@@ -9,6 +9,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .api_version import ApiVersion
     from .webhook_disabled_reason import WebhookDisabledReason
+    from .webhook_event_selection import WebhookEventSelection
     from .webhook_failure import WebhookFailure
 
 @dataclass
@@ -31,8 +32,8 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
     disabled_reason: Optional[WebhookDisabledReason] = None
     # Whether the endpoint receives deliveries: true while it has no `disabledAt`
     enabled: Optional[bool] = None
-    # Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-    event_types: Optional[list[str]] = None
+    # Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+    event_types: Optional[list[WebhookEventSelection]] = None
     # Present while deliveries are failing; cleared by the next 2xx
     failure: Optional[WebhookFailure] = None
     # Unique identifier
@@ -62,10 +63,12 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .api_version import ApiVersion
         from .webhook_disabled_reason import WebhookDisabledReason
+        from .webhook_event_selection import WebhookEventSelection
         from .webhook_failure import WebhookFailure
 
         from .api_version import ApiVersion
         from .webhook_disabled_reason import WebhookDisabledReason
+        from .webhook_event_selection import WebhookEventSelection
         from .webhook_failure import WebhookFailure
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -74,7 +77,7 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
             "disabledAt": lambda n : setattr(self, 'disabled_at', n.get_datetime_value()),
             "disabledReason": lambda n : setattr(self, 'disabled_reason', n.get_enum_value(WebhookDisabledReason)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
-            "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_primitive_values(str)),
+            "eventTypes": lambda n : setattr(self, 'event_types', n.get_collection_of_object_values(WebhookEventSelection)),
             "failure": lambda n : setattr(self, 'failure', n.get_object_value(WebhookFailure)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
@@ -96,7 +99,7 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_datetime_value("disabledAt", self.disabled_at)
         writer.write_enum_value("disabledReason", self.disabled_reason)
         writer.write_bool_value("enabled", self.enabled)
-        writer.write_collection_of_primitive_values("eventTypes", self.event_types)
+        writer.write_collection_of_object_values("eventTypes", self.event_types)
         writer.write_object_value("failure", self.failure)
         writer.write_str_value("id", self.id)
         writer.write_int_value("revision", self.revision)

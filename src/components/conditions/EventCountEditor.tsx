@@ -1,8 +1,10 @@
-import { Group, NumberInput, Stack, Text } from '@mantine/core'
+import { Group, MultiSelect, NumberInput, Stack, Text } from '@mantine/core'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import { useTranslation } from 'react-i18next'
 
+import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
 import { zEventLeafInput } from '../../generated/site/zod.gen.ts'
+import { isCountSystemEvent, systemEventChannels } from '../../utils/systemEvents.ts'
 import {
   emptyGroup,
   eventCount,
@@ -31,8 +33,10 @@ export function EventCountEditor(props: MantineValueEditorProps) {
   const context: ValueEditorContext = props.context ?? {}
   const action = eventActionOf(props.field)
   const count = eventCount(props.value)
+  const available = isCountSystemEvent(action) ? systemEventChannels(action, 'count') : []
+  const channels = count.channels ?? available
   const change = (times?: number, withinDays?: number, filter?: ConditionDraft) =>
-    props.handleOnChange(eventCountOf(times, withinDays, filter))
+    props.handleOnChange(eventCountOf({ times, withinDays, filter, channels: count.channels }))
   // The editor of the Events' filter and the Workspace it reads, where the builder offers one.
   const filterEditing =
     context.eventFilterEditor === undefined || context.workspaceId === undefined
@@ -42,6 +46,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
   const errors = ruleErrors(props.validation, [
     ...(counts ? ['times'] : []),
     'withinDays',
+    'selection',
     ...(filterEditing ? ['filter'] : []),
   ])
   const tests = count.filter?.entries.length ?? 0
@@ -76,6 +81,27 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           error={errors.at('withinDays')}
           onChange={(days) => change(count.times, days, count.filter)}
         />
+        {available.length > 1 ? (
+          <MultiSelect
+            aria-label={t(($) => $.segments.eventCountChannels)}
+            data={available.map((channel) => ({
+              value: channel,
+              label: t(($) => $.analytics.channels[channel]),
+            }))}
+            value={channels}
+            error={errors.at('selection')}
+            onChange={(picked) =>
+              props.handleOnChange(
+                eventCountOf({
+                  ...count,
+                  channels: picked.filter((channel): channel is ChannelStateChannel =>
+                    available.some((choice) => choice === channel),
+                  ),
+                }),
+              )
+            }
+          />
+        ) : null}
         {filterEditing ? (
           <FilterDialog
             buttonLabel={
@@ -90,6 +116,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
               workspaceId={filterEditing.workspaceId}
               label={filterTitle}
               action={action}
+              channels={channels}
               value={count.filter ?? emptyGroup}
               onChange={(filter) => change(count.times, count.withinDays, filter)}
               errors={errors.under('filter')}

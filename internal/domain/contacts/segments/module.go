@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -100,6 +101,9 @@ func (s *Module) Validate(ctx context.Context, ws *ent.Scoped, cond conditiontre
 // refused is ErrInvalidCondition for a Condition that does not compile (condition.ErrInvalid), with
 // its refusal; a failure to read stays what it is.
 func refused(err error) error {
+	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return fields.Under(fieldname.Condition)
+	}
 	if errors.Is(err, condition.ErrInvalid) {
 		return ErrInvalidCondition.With(err.Error())
 	}

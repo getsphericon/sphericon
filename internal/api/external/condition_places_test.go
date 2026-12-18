@@ -31,7 +31,7 @@ const (
 			{"kind":"customField","key":"plan","test":{"kind":"presence","operator":"set"}},
 			{"kind":"birthday","test":{"kind":"withinLast","days":30}}
 		]},
-		{"kind":"event","action":"order.placed","operator":"atLeast","times":2,"withinDays":7},
+		{"kind":"event","selection":{"kind":"customer","action":"order.placed"},"operator":"atLeast","times":2,"withinDays":7},
 		{"kind":"order","test":{"measure":"count","operator":"atMost","times":0,"withinDays":90}},
 		{"kind":"order","test":{"measure":"last","when":{"kind":"moment","operator":"before","day":"2000-01-02"}}},
 		{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":30}}}
@@ -111,7 +111,7 @@ func TestExternalConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T)
 		},
 		{
 			"a property test of the awaited Event in an Event filter",
-			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
+			`{"kind":"event","selection":{"kind":"customer","action":"order.created"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`,
 			"/condition/entries/1/entries/1/filter/entries/0/of",
 		},
@@ -122,7 +122,7 @@ func TestExternalConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T)
 		},
 		{
 			"a property test of an HTTP step's response in an Event filter",
-			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
+			`{"kind":"event","selection":{"kind":"customer","action":"order.created"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}` + `]}}`,
 			"/condition/entries/1/entries/1/filter/entries/0/of",
 		},

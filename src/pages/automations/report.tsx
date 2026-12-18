@@ -65,7 +65,7 @@ function AutomationVersionSummary({
         </Text>
         {version.trigger.kind === 'event' ? (
           <>
-            <EventActionBadge action={version.trigger.action} color="gray" />
+            <EventActionBadge action={version.trigger.selection.action} color="gray" />
             {version.trigger.filter ? (
               <Text size="sm">{t(($) => $.automations.triggerFiltered)}</Text>
             ) : null}

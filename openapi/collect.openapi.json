@@ -561,6 +561,52 @@
           }
         }
       },
+      "CountSystemEventAction": {
+        "type": "string",
+        "enum": [
+          "onsite_form.submitted",
+          "contact.created",
+          "email.sent",
+          "email.delivered",
+          "email.delayed",
+          "email.dropped",
+          "email.opened",
+          "email.clicked",
+          "email.unsubscribed",
+          "email.bounced",
+          "email.complained",
+          "marketing.confirmed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
+          "telegram.bound",
+          "telegram.unbound",
+          "telegram.received",
+          "telegram.sent",
+          "telegram.clicked",
+          "telegram.unsubscribed",
+          "telegram.resubscribed",
+          "sms.received",
+          "sms.sent",
+          "sms.delivered",
+          "sms.undelivered",
+          "sms.confirmed",
+          "sms.clicked",
+          "sms.unsubscribed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied",
+          "email.resubscribed"
+        ],
+        "description": "A System action whose occurrences can be counted by a Condition."
+      },
       "CountryCode": {
         "type": "string",
         "pattern": "^[A-Z]{2}$",
@@ -1079,7 +1125,6 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "contact.created",
-          "contact.erased",
           "email.sent",
           "email.delivered",
           "email.delayed",
@@ -1118,10 +1163,11 @@
           "telegram.engagement_tracking_granted",
           "telegram.engagement_tracking_denied",
           "email.resubscribed",
+          "contact.erased",
           "contact.consent_superseded",
           "contact.opt_outs_carried"
         ],
-        "description": "The action of a System event: an Event sphericon itself records, never a customer. An Event's\n`action`, an Automation's trigger and a condition carry one of these or a customer's own action,\nwhich may not take a System event's namespace; a webhook's event types may also name the Audit\nlog's `audit.entry`."
+        "description": "The action of an Event that Sphericon records."
       },
       "TimeZoneName": {
         "type": "string"

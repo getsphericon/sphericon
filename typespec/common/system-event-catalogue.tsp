@@ -1,0 +1,951 @@
+namespace Sphericon;
+
+/** What makes a public Event eligible for a particular consumer. */
+alias SystemEventUses = {
+  history: boolean;
+  count: boolean;
+  rule: boolean;
+  start: boolean;
+  exit: boolean;
+  goal: boolean;
+  wait: boolean;
+  webhook: boolean;
+};
+
+const reactionUses: SystemEventUses = #{
+  history: true,
+  count: true,
+  rule: true,
+  start: true,
+  exit: true,
+  goal: true,
+  wait: true,
+  webhook: true,
+};
+const ruleUses: SystemEventUses = #{
+  history: true,
+  count: true,
+  rule: true,
+  start: false,
+  exit: false,
+  goal: false,
+  wait: false,
+  webhook: true,
+};
+const countUses: SystemEventUses = #{
+  history: true,
+  count: true,
+  rule: false,
+  start: false,
+  exit: false,
+  goal: false,
+  wait: false,
+  webhook: true,
+};
+const historyOnlyUses: SystemEventUses = #{
+  history: true,
+  count: false,
+  rule: false,
+  start: false,
+  exit: false,
+  goal: false,
+  wait: false,
+  webhook: true,
+};
+
+/** How readers and consumers may use an Event projected by the system. */
+extern dec systemEvent(
+  target: Reflection.Model,
+  policy: valueof {
+    group: "automation" | "contact" | "email" | "sms" | "telegram" | "website",
+    identity: "linked" | "optional" | "anonymous",
+    erasure: "delete" | "anonymize" | "accountability",
+    anonymousProperties: string[],
+    filterKeys: string[],
+    filterChannels?: {
+      key: string,
+      channels: ChannelStateChannel[],
+    }[],
+    uses?: SystemEventUses,
+    channelUses?: {
+      channel: ChannelStateChannel,
+      uses: SystemEventUses,
+    }[],
+  }
+);
+
+/** The public details of a System event. The containing history row supplies identity and time. */
+model SystemEventOf<Action extends SystemEventAction, Channel, Properties> {
+  action: Action;
+  channel: Channel;
+  properties: Properties;
+
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+model ContactTagEventProperties {
+  tag: string;
+}
+
+model ContactFieldEventProperties {
+  key: string;
+  value?: unknown;
+}
+
+model ContactErasedEventProperties {
+  identifierKind: string;
+  requesterKind: string;
+  requesterId: int64;
+}
+
+model ConfirmationEventProperties {
+  provenance?: string;
+  wording?: string;
+  source?: string;
+  brand?: string;
+}
+
+model EmailConfirmationEventProperties {
+  ...ConfirmationEventProperties;
+  ip?: string;
+  via?: string;
+}
+
+model EnrollmentEventProperties {
+  automationId: int64;
+}
+
+model BindingEventProperties {
+  integrationId: int64;
+}
+
+model InboundEventProperties {
+  integrationId: int64;
+  text: string;
+}
+
+model MessageReferenceEventProperties {
+  broadcastId?: int64;
+  automationId?: int64;
+  outboundMessageId?: int64;
+}
+
+model AutomationMessageEventProperties {
+  automationVersion?: int32;
+  automationStepId?: string;
+}
+
+model EmailEngagementEventProperties {
+  ...MessageReferenceEventProperties;
+  ...AutomationMessageEventProperties;
+  url?: string;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  captured?: boolean;
+  machine?: boolean;
+  via?: string;
+}
+
+model EmailDeliveryEventProperties {
+  ...MessageReferenceEventProperties;
+  bounceKind?: string;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  reason?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+}
+
+model EmailOptOutEventProperties {
+  ...MessageReferenceEventProperties;
+  scope?: string;
+  sendingSource?: string;
+  topicId?: int64;
+  via?: string;
+}
+
+model ChannelSentEventProperties {
+  ...MessageReferenceEventProperties;
+  destination: string;
+  integrationId?: int64;
+  surface?: string;
+  sendingSource?: string;
+}
+
+model SmsDeliveryEventProperties {
+  ...ChannelSentEventProperties;
+  errorCode?: string;
+}
+
+model ChannelClickEventProperties {
+  ...MessageReferenceEventProperties;
+  ...AutomationMessageEventProperties;
+  url: string;
+  destination: string;
+  integrationId?: int64;
+  machine?: boolean;
+}
+
+model SmsOptOutEventProperties {
+  broadcastId?: int64;
+  automationId?: int64;
+  via: string;
+}
+
+model TelegramOptOutEventProperties {
+  ...SmsOptOutEventProperties;
+  destination: string;
+  integrationId?: int64;
+  scope?: string;
+}
+
+model EmailReturnEventProperties {
+  source: string;
+  via: string;
+  topicId?: int64;
+  automationId?: int64;
+}
+
+model TelegramReturnEventProperties {
+  source: string;
+  via?: string;
+  integrationId?: int64;
+  destination: string;
+  topicId?: int64;
+}
+
+model TrackingDecisionEventProperties {
+  provenance: string;
+}
+
+model SupersededConsentEventProperties {
+  channel: ChannelStateChannel;
+  observation: string;
+  via?: string;
+  provenance?: string;
+  integrationId?: int64;
+  scope?: string;
+}
+
+model CarriedOptOutSource {
+  kind: string;
+  automationId?: int64;
+  topicId?: int64;
+}
+
+model CarriedOptOutsEventProperties {
+  channel: ChannelStateChannel;
+  via: string;
+  sources: CarriedOptOutSource[];
+}
+
+model OnsiteFormEventProperties {
+  formId: EntityId;
+  versionId: EntityId;
+}
+
+@systemEvent(#{
+  group: "website",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["formId", "versionId"],
+  uses: reactionUses,
+})
+model OnsiteFormSubmittedHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormSubmitted,
+  null,
+  OnsiteFormEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  uses: reactionUses,
+})
+model ContactCreatedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactCreated,
+  null,
+  null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "anonymous",
+  erasure: "accountability",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  uses: historyOnlyUses,
+})
+model ContactErasedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactErased,
+  null,
+  ContactErasedEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain"],
+  filterKeys: #["url", "via", "automationStepId"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
+})
+model EmailSentHistoryEvent is SystemEventOf<
+  SystemEventAction.emailSent,
+  "email",
+  EmailEngagementEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain", "bounceKind"],
+  filterKeys: #[],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
+})
+model EmailDeliveredHistoryEvent is SystemEventOf<
+  SystemEventAction.emailDelivered,
+  "email",
+  EmailDeliveryEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain", "bounceKind"],
+  filterKeys: #[],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
+})
+model EmailDelayedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailDelayed,
+  "email",
+  EmailDeliveryEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain", "bounceKind"],
+  filterKeys: #[],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
+})
+model EmailDroppedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailDropped,
+  "email",
+  EmailDeliveryEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain"],
+  filterKeys: #["url", "via", "automationStepId"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
+})
+model EmailOpenedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailOpened,
+  "email",
+  EmailEngagementEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain"],
+  filterKeys: #["url", "via", "automationStepId"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
+})
+model EmailClickedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailClicked,
+  "email",
+  EmailEngagementEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["scope", "topicId", "via"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
+})
+model EmailUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailUnsubscribed,
+  "email",
+  EmailOptOutEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain", "bounceKind"],
+  filterKeys: #[],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
+})
+model EmailBouncedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailBounced,
+  "email",
+  EmailDeliveryEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["sendingDomain", "bounceKind"],
+  filterKeys: #[],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
+})
+model EmailComplainedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailComplained,
+  "email",
+  EmailDeliveryEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["provenance", "via"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
+})
+model MarketingConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.marketingConfirmed,
+  "email",
+  EmailConfirmationEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["tag"],
+  uses: reactionUses,
+})
+model ContactTaggedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactTagged,
+  null,
+  ContactTagEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["tag"],
+  uses: reactionUses,
+})
+model ContactUntaggedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactUntagged,
+  null,
+  ContactTagEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["key", "value"],
+  uses: reactionUses,
+})
+model ContactFieldChangedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactFieldChanged,
+  null,
+  ContactFieldEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "automation",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["automationId"],
+  uses: reactionUses,
+})
+model AutomationEnrolledHistoryEvent is SystemEventOf<
+  SystemEventAction.automationEnrolled,
+  null,
+  EnrollmentEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "automation",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["automationId"],
+  uses: reactionUses,
+})
+model AutomationCompletedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationCompleted,
+  null,
+  EnrollmentEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "automation",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["automationId"],
+  uses: reactionUses,
+})
+model AutomationGoalReachedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationGoalReached,
+  null,
+  EnrollmentEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "automation",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["automationId"],
+  uses: reactionUses,
+})
+model AutomationExitedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationExited,
+  null,
+  EnrollmentEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model TelegramBoundHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramBound,
+  "telegram",
+  BindingEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model TelegramUnboundHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramUnbound,
+  "telegram",
+  BindingEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId", "text"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model TelegramReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramReceived,
+  "telegram",
+  InboundEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  channelUses: #[#{ channel: ChannelStateChannel.telegram, uses: countUses }],
+})
+model TelegramSentHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramSent,
+  "telegram",
+  ChannelSentEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["url", "integrationId", "automationStepId"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model TelegramClickedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramClicked,
+  "telegram",
+  ChannelClickEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["via", "scope", "integrationId"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model TelegramUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramUnsubscribed,
+  "telegram",
+  TelegramOptOutEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["source", "via", "integrationId", "topicId"],
+  channelUses: #[#{ channel: ChannelStateChannel.telegram, uses: ruleUses }],
+})
+model TelegramResubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramResubscribed,
+  "telegram",
+  TelegramReturnEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId", "text"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsReceived,
+  "sms",
+  InboundEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: countUses }],
+})
+model SmsSentHistoryEvent is SystemEventOf<
+  SystemEventAction.smsSent,
+  "sms",
+  ChannelSentEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId", "errorCode"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsDeliveredHistoryEvent is SystemEventOf<
+  SystemEventAction.smsDelivered,
+  "sms",
+  SmsDeliveryEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId", "errorCode"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsUndeliveredHistoryEvent is SystemEventOf<
+  SystemEventAction.smsUndelivered,
+  "sms",
+  SmsDeliveryEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsConfirmed,
+  "sms",
+  ConfirmationEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["url", "integrationId", "automationStepId"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsClickedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsClicked,
+  "sms",
+  ChannelClickEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["via"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsUnsubscribed,
+  "sms",
+  SmsOptOutEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
+})
+model EmailEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailEngagementTrackingGranted,
+  "email",
+  TrackingDecisionEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
+})
+model EmailEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailEngagementTrackingDenied,
+  "email",
+  TrackingDecisionEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsEngagementTrackingGranted,
+  "sms",
+  TrackingDecisionEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "sms",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model SmsEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.smsEngagementTrackingDenied,
+  "sms",
+  TrackingDecisionEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model TelegramEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramEngagementTrackingGranted,
+  "telegram",
+  TrackingDecisionEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "telegram",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model TelegramEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.telegramEngagementTrackingDenied,
+  "telegram",
+  TrackingDecisionEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "email",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["source", "via", "topicId", "automationId"],
+  channelUses: #[#{ channel: ChannelStateChannel.email, uses: ruleUses }],
+})
+model EmailResubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailResubscribed,
+  "email",
+  EmailReturnEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: historyOnlyUses },
+    #{ channel: ChannelStateChannel.sms, uses: historyOnlyUses },
+    #{ channel: ChannelStateChannel.telegram, uses: historyOnlyUses }
+  ],
+})
+model ContactConsentSupersededHistoryEvent is SystemEventOf<
+  SystemEventAction.contactConsentSuperseded,
+  ChannelStateChannel | null,
+  SupersededConsentEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "contact",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: historyOnlyUses },
+    #{ channel: ChannelStateChannel.sms, uses: historyOnlyUses }
+  ],
+})
+model ContactOptOutsCarriedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactOptOutsCarried,
+  "email" | "sms",
+  CarriedOptOutsEventProperties | null
+>;
+
+/** System events projected by an available producer. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "action" })
+union SystemHistoryEvent {
+  `onsite_form.submitted`: OnsiteFormSubmittedHistoryEvent,
+  `contact.created`: ContactCreatedHistoryEvent,
+  `contact.erased`: ContactErasedHistoryEvent,
+  `email.sent`: EmailSentHistoryEvent,
+  `email.delivered`: EmailDeliveredHistoryEvent,
+  `email.delayed`: EmailDelayedHistoryEvent,
+  `email.dropped`: EmailDroppedHistoryEvent,
+  `email.opened`: EmailOpenedHistoryEvent,
+  `email.clicked`: EmailClickedHistoryEvent,
+  `email.unsubscribed`: EmailUnsubscribedHistoryEvent,
+  `email.bounced`: EmailBouncedHistoryEvent,
+  `email.complained`: EmailComplainedHistoryEvent,
+  `marketing.confirmed`: MarketingConfirmedHistoryEvent,
+  `contact.tagged`: ContactTaggedHistoryEvent,
+  `contact.untagged`: ContactUntaggedHistoryEvent,
+  `contact.field_changed`: ContactFieldChangedHistoryEvent,
+  `automation.enrolled`: AutomationEnrolledHistoryEvent,
+  `automation.completed`: AutomationCompletedHistoryEvent,
+  `automation.goal_reached`: AutomationGoalReachedHistoryEvent,
+  `automation.exited`: AutomationExitedHistoryEvent,
+  `telegram.bound`: TelegramBoundHistoryEvent,
+  `telegram.unbound`: TelegramUnboundHistoryEvent,
+  `telegram.received`: TelegramReceivedHistoryEvent,
+  `telegram.sent`: TelegramSentHistoryEvent,
+  `telegram.clicked`: TelegramClickedHistoryEvent,
+  `telegram.unsubscribed`: TelegramUnsubscribedHistoryEvent,
+  `telegram.resubscribed`: TelegramResubscribedHistoryEvent,
+  `sms.received`: SmsReceivedHistoryEvent,
+  `sms.sent`: SmsSentHistoryEvent,
+  `sms.delivered`: SmsDeliveredHistoryEvent,
+  `sms.undelivered`: SmsUndeliveredHistoryEvent,
+  `sms.confirmed`: SmsConfirmedHistoryEvent,
+  `sms.clicked`: SmsClickedHistoryEvent,
+  `sms.unsubscribed`: SmsUnsubscribedHistoryEvent,
+  `email.engagement_tracking_granted`: EmailEngagementTrackingGrantedHistoryEvent,
+  `email.engagement_tracking_denied`: EmailEngagementTrackingDeniedHistoryEvent,
+  `sms.engagement_tracking_granted`: SmsEngagementTrackingGrantedHistoryEvent,
+  `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
+  `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
+  `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `email.resubscribed`: EmailResubscribedHistoryEvent,
+  `contact.consent_superseded`: ContactConsentSupersededHistoryEvent,
+  `contact.opt_outs_carried`: ContactOptOutsCarriedHistoryEvent,
+}
+
+/** A System action, optionally narrowed to specific Channels. */
+model SystemEventSelection {
+  kind: "system";
+  action: SystemEventAction;
+  channels?: ChannelStateChannel[];
+}
+
+/** A customer action in a customer-owned namespace. */
+model CustomerEventSelection {
+  kind: "customer";
+  action: string;
+}
+
+/** A trusted activity Event written by the Instance. */
+model InstanceActivityEventSelection {
+  kind: "instanceActivity";
+  action: InstanceActivityAction;
+}
+
+model InstanceActivityEventSelectionInput is InstanceActivityEventSelection;
+
+/** A deliberate choice of Event action. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EventActionSelection {
+  system: SystemEventSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}

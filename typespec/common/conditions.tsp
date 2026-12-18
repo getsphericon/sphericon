@@ -351,16 +351,41 @@ enum EventCountOperator {
   atMost,
 }
 
+/** A System action and the explicit set of Channels to count. An action without a Channel takes an empty set. */
+model CountSystemEventSelection {
+  kind: "system";
+  action: CountSystemEventAction;
+  channels: ChannelStateChannel[];
+}
+
+/** A System action or a customer action to count. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EventCountSelection {
+  system: CountSystemEventSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+model CountSystemEventSelectionInput is CountSystemEventSelection;
+model CountCustomerEventSelectionInput is CustomerEventSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EventCountSelectionInput {
+  system: CountSystemEventSelectionInput,
+  customer: CountCustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
 /** A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
  * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
  * (ADR 0215). */
-model EventLeafOf<Filter> {
+model EventLeafOf<Filter, Selection> {
   kind: "event";
 
-  /** The Event action counted */
-  action: string;
+  /** The Event action and applicable Channels counted */
+  selection: Selection;
 
   /** How the count is bounded */
   operator: EventCountOperator;
@@ -590,8 +615,8 @@ model EngagementTrackingLeafInput
   is EngagementTrackingLeafOf<EngagementTrackingTestInput>;
 model CustomFieldLeaf is CustomFieldLeafOf<CustomFieldTest>;
 model CustomFieldLeafInput is CustomFieldLeafOf<CustomFieldTestInput>;
-model EventLeaf is EventLeafOf<EventFilter>;
-model EventLeafInput is EventLeafOf<EventFilterInput>;
+model EventLeaf is EventLeafOf<EventFilter, EventCountSelection>;
+model EventLeafInput is EventLeafOf<EventFilterInput, EventCountSelectionInput>;
 
 /** A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
  * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which

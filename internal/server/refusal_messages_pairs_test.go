@@ -139,24 +139,24 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "webhook url", want: "url must be an absolute http or https URL",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site create of a webhook with "not a url" is refused with "url must be an absolute http or https URL"
-				return refusalOf(c.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{URL: "not a url", EventTypes: []string{systemevent.ContactCreated}},
+				return refusalOf(c.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{URL: "not a url", EventTypes: []siteapi.WebhookEventSelectionInput{testhelper.SiteSystemWebhook(systemevent.ContactCreated)}},
 					siteapi.SiteWebhooksCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API create of a webhook with "not a url" is refused with "url must be an absolute http or https URL"
-				return refusalOf(c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: "not a url", EventTypes: []string{systemevent.ContactCreated}}, externalapi.WebhooksCreateParams{}))
+				return refusalOf(c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: "not a url", EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}}, externalapi.WebhooksCreateParams{}))
 			},
 		},
 		{
-			name: "webhook event type", want: "the event type must be 1 to 100 characters",
+			name: "webhook event type", want: "Choose a valid event and applicable Channels",
 			site: func(c *siteapi.Client) error {
-				// test writes: the site test of a webhook with a blank event type is refused with "the event type must be 1 to 100 characters"
-				return refusalOf(c.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: " "},
+				// test writes: the site test of a webhook with a blank event type is refused with "Choose a valid event and applicable Channels"
+				return refusalOf(c.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: testhelper.SiteCustomerWebhook(" ")},
 					siteapi.SiteWebhooksTestParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the API test of a webhook with a blank event type is refused with "the event type must be 1 to 100 characters"
-				return refusalOf(c.WebhooksTest(t.Context(), &externalapi.TestWebhookInput{EventType: " "}, externalapi.WebhooksTestParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				// test writes: the API test of a webhook with a blank event type is refused with "Choose a valid event and applicable Channels"
+				return refusalOf(c.WebhooksTest(t.Context(), &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, externalapi.WebhooksTestParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
 			},
 		},
 		{

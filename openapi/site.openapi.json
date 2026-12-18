@@ -112,9 +112,6 @@
       "name": "Site Automations"
     },
     {
-      "name": "Site On-site forms"
-    },
-    {
       "name": "Site Rules"
     },
     {
@@ -158,6 +155,9 @@
     },
     {
       "name": "Site Templates"
+    },
+    {
+      "name": "Site On-site forms"
     },
     {
       "name": "Site Webhooks"
@@ -17511,106 +17511,6 @@
       }
     },
     "/workspaces/{workspaceId}/onsite-forms": {
-      "get": {
-        "operationId": "SiteOnsiteForms_list",
-        "description": "List a Workspace's kept or archived On-site forms.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceParentKey"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.page"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.pageSize"
-          },
-          {
-            "$ref": "#/components/parameters/ArchivedFilter"
-          },
-          {
-            "$ref": "#/components/parameters/SiteListSearch"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/SiteOnsiteFormListItem"
-                      },
-                      "description": "List of items"
-                    },
-                    "page": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Page number (1-based)"
-                    },
-                    "pageSize": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Page size"
-                    },
-                    "totalItems": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Total number of elements"
-                    },
-                    "totalPages": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Total number of pages"
-                    }
-                  },
-                  "description": "Paginated response"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site On-site forms"],
-        "x-required-permissions": []
-      },
       "post": {
         "operationId": "SiteOnsiteForms_create",
         "description": "Create an inactive form with a draft.",
@@ -17680,66 +17580,6 @@
       }
     },
     "/workspaces/{workspaceId}/onsite-forms/{id}": {
-      "get": {
-        "operationId": "SiteOnsiteForms_get",
-        "description": "Read the form's activity and editable definition, including for archived forms.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteOnsiteFormDetail"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site On-site forms"],
-        "x-required-permissions": []
-      },
       "put": {
         "operationId": "SiteOnsiteForms_update",
         "description": "Save the next draft.",
@@ -17757,7 +17597,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteOnsiteFormDetail"
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
                 }
               }
             }
@@ -17935,78 +17775,6 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/preview": {
-      "post": {
-        "operationId": "SiteOnsiteForms_preview",
-        "description": "Issue a temporary preview of the saved revision.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteOnsiteFormPreview"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site On-site forms"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
     "/workspaces/{workspaceId}/onsite-forms/{id}/publish": {
       "post": {
         "operationId": "SiteOnsiteForms_publish",
@@ -18077,211 +17845,6 @@
           }
         },
         "x-required-permissions": ["onsite_forms:publish"]
-      }
-    },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/report": {
-      "get": {
-        "operationId": "SiteOnsiteFormReports_get",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OnsiteFormReport"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site On-site forms"],
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/revert": {
-      "post": {
-        "operationId": "SiteOnsiteForms_revert",
-        "description": "Drop the named draft and its approvals while keeping the live version.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site On-site forms"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/onsite-forms/{id}/review": {
-      "get": {
-        "operationId": "SiteOnsiteForms_review",
-        "description": "Review a saved draft or the live version that would be reactivated.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteOnsiteFormReview"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site On-site forms"],
-        "x-required-permissions": []
       }
     },
     "/workspaces/{workspaceId}/onsite-forms/{id}/unarchive": {
@@ -25858,6 +25421,51 @@
         },
         "description": "One Channel's delivery and engagement figures."
       },
+      "AutomationCompletedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["automation.completed"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "automation",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["automationId"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
       "AutomationDraftReview": {
         "type": "object",
         "required": ["revision", "authors", "hosts"],
@@ -26070,6 +25678,51 @@
         },
         "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target."
       },
+      "AutomationEnrolledHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["automation.enrolled"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "automation",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["automationId"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
       "AutomationEnrollmentCounts": {
         "type": "object",
         "required": ["inProgress", "entered", "failed"],
@@ -26131,6 +25784,96 @@
         "description": "An Automation exit matcher as a request writes it.",
         "additionalProperties": false
       },
+      "AutomationExitedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["automation.exited"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "automation",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["automationId"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
+      "AutomationGoalReachedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["automation.goal_reached"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "automation",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["automationId"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
       "AutomationHttpErrorKind": {
         "type": "string",
         "enum": ["invalid_body"],
@@ -26166,6 +25909,18 @@
         },
         "description": "One request header of an HTTP step, as a request writes it",
         "additionalProperties": false
+      },
+      "AutomationMessageEventProperties": {
+        "type": "object",
+        "properties": {
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          }
+        }
       },
       "AutomationNotifyFigures": {
         "type": "object",
@@ -26932,6 +26687,129 @@
         },
         "description": "One path of a Split over the version read"
       },
+      "AutomationStartAction": {
+        "type": "string",
+        "enum": [
+          "automation.completed",
+          "automation.enrolled",
+          "automation.exited",
+          "automation.goal_reached",
+          "contact.created",
+          "contact.field_changed",
+          "contact.tagged",
+          "contact.untagged",
+          "email.clicked",
+          "email.engagement_tracking_denied",
+          "email.engagement_tracking_granted",
+          "email.opened",
+          "email.unsubscribed",
+          "marketing.confirmed",
+          "onsite_form.submitted",
+          "sms.clicked",
+          "sms.confirmed",
+          "sms.delivered",
+          "sms.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.received",
+          "sms.undelivered",
+          "sms.unsubscribed",
+          "telegram.bound",
+          "telegram.clicked",
+          "telegram.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.received",
+          "telegram.unbound",
+          "telegram.unsubscribed"
+        ],
+        "description": "System Event actions eligible to start an Automation on at least one Channel."
+      },
+      "AutomationStartSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationStartSystemSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationStartSystemSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        },
+        "description": "The System or customer Event that starts an Automation."
+      },
+      "AutomationStartSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationStartSystemSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationStartSystemSelectionInput",
+            "customer": "#/components/schemas/CustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        },
+        "description": "The selected System or customer Event, as a request writes it."
+      },
+      "AutomationStartSystemSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationStartAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System event selected to start an Automation. All applicable Channels are selected by default."
+      },
+      "AutomationStartSystemSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationStartAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System event selected to start an Automation. All applicable Channels are selected by default.",
+        "additionalProperties": false
+      },
       "AutomationStep": {
         "type": "object",
         "oneOf": [
@@ -27511,6 +27389,16 @@
         "type": "string",
         "minLength": 1,
         "description": "The user name an HTTP basic auth callback is posted with"
+      },
+      "BindingEventProperties": {
+        "type": "object",
+        "required": ["integrationId"],
+        "properties": {
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "BirthdayDateField": {
         "type": "object",
@@ -28413,6 +28301,79 @@
         "enum": ["broadcast", "automation", "transactional", "confirmation", "test"],
         "description": "The surface that asked for the send a Captured message belongs to"
       },
+      "CarriedOptOutSource": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "topicId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CarriedOptOutsEventProperties": {
+        "type": "object",
+        "required": ["channel", "via", "sources"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel"
+          },
+          "via": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarriedOptOutSource"
+            }
+          }
+        }
+      },
+      "ChannelClickEventProperties": {
+        "type": "object",
+        "required": ["url", "destination"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "machine": {
+            "type": "boolean"
+          }
+        }
+      },
       "ChannelConsent": {
         "type": "object",
         "required": [
@@ -28502,6 +28463,37 @@
           }
         },
         "description": "A Contact's consent on one Channel it has, or had, a Destination on"
+      },
+      "ChannelSentEventProperties": {
+        "type": "object",
+        "required": ["destination"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          }
+        }
       },
       "ChannelState": {
         "type": "string",
@@ -28638,6 +28630,23 @@
         "type": "string",
         "enum": ["and", "or"],
         "description": "How a condition group combines its entries"
+      },
+      "ConfirmationEventProperties": {
+        "type": "object",
+        "properties": {
+          "provenance": {
+            "type": "string"
+          },
+          "wording": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          }
+        }
       },
       "ConfirmationProvenance": {
         "type": "string",
@@ -29538,6 +29547,127 @@
           }
         ]
       },
+      "ContactConsentSupersededHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.consent_superseded"]
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupersededConsentEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "ContactCreatedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.created"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "type": "null"
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
       "ContactCsvColumn": {
         "type": "string",
         "enum": [
@@ -29562,6 +29692,67 @@
           "telegramChannel"
         ],
         "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
+      },
+      "ContactErasedEventProperties": {
+        "type": "object",
+        "required": ["identifierKind", "requesterKind", "requesterId"],
+        "properties": {
+          "identifierKind": {
+            "type": "string"
+          },
+          "requesterKind": {
+            "type": "string"
+          },
+          "requesterId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ContactErasedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.erased"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactErasedEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "anonymous",
+          "erasure": "accountability",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "uses": {
+            "history": true,
+            "count": false,
+            "rule": false,
+            "start": false,
+            "exit": false,
+            "goal": false,
+            "wait": false,
+            "webhook": true
+          }
+        }
       },
       "ContactExportBroadcastRecipient": {
         "type": "object",
@@ -30514,6 +30705,61 @@
           }
         },
         "description": "An anonymous device (visitor) bound to the contact"
+      },
+      "ContactFieldChangedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.field_changed"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactFieldEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["key", "value"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
+      "ContactFieldEventProperties": {
+        "type": "object",
+        "required": ["key"],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {}
+        }
       },
       "ContactImportAttribute": {
         "type": "string",
@@ -31634,6 +31880,169 @@
         "description": "An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page",
         "additionalProperties": false
       },
+      "ContactOptOutsCarriedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.opt_outs_carried"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email", "sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CarriedOptOutsEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "ContactTagEventProperties": {
+        "type": "object",
+        "required": ["tag"],
+        "properties": {
+          "tag": {
+            "type": "string"
+          }
+        }
+      },
+      "ContactTaggedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.tagged"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactTagEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["tag"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
+      "ContactUntaggedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.untagged"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactTagEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["tag"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
+          }
+        }
+      },
       "ControlGroupComparison": {
         "type": "object",
         "required": ["controlGroup", "rest", "difference", "lower", "upper"],
@@ -31805,6 +32214,108 @@
         "maximum": 20,
         "description": "The percentage of a Workspace's Contacts in its Control group: 1 to 20"
       },
+      "CountCustomerEventSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["customer"]
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "description": "A customer action in a customer-owned namespace.",
+        "additionalProperties": false
+      },
+      "CountSystemEventAction": {
+        "type": "string",
+        "enum": [
+          "onsite_form.submitted",
+          "contact.created",
+          "email.sent",
+          "email.delivered",
+          "email.delayed",
+          "email.dropped",
+          "email.opened",
+          "email.clicked",
+          "email.unsubscribed",
+          "email.bounced",
+          "email.complained",
+          "marketing.confirmed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
+          "telegram.bound",
+          "telegram.unbound",
+          "telegram.received",
+          "telegram.sent",
+          "telegram.clicked",
+          "telegram.unsubscribed",
+          "telegram.resubscribed",
+          "sms.received",
+          "sms.sent",
+          "sms.delivered",
+          "sms.undelivered",
+          "sms.confirmed",
+          "sms.clicked",
+          "sms.unsubscribed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied",
+          "email.resubscribed"
+        ],
+        "description": "A System action whose occurrences can be counted by a Condition."
+      },
+      "CountSystemEventSelection": {
+        "type": "object",
+        "required": ["kind", "action", "channels"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/CountSystemEventAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System action and the explicit set of Channels to count. An action without a Channel takes an empty set."
+      },
+      "CountSystemEventSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action", "channels"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/CountSystemEventAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System action and the explicit set of Channels to count. An action without a Channel takes an empty set.",
+        "additionalProperties": false
+      },
       "CountryCode": {
         "type": "string",
         "pattern": "^[A-Z]{2}$",
@@ -31865,7 +32376,10 @@
             "name": "Welcome",
             "trigger": {
               "kind": "event",
-              "action": "contact.created"
+              "selection": {
+                "kind": "system",
+                "action": "contact.created"
+              }
             },
             "steps": {
               "steps": [
@@ -32463,9 +32977,9 @@
           "eventTypes": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WebhookEventSelectionInput"
             },
-            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
+            "description": "Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection."
           },
           "enabled": {
             "type": "boolean",
@@ -32476,7 +32990,12 @@
         "examples": [
           {
             "url": "https://example.com/hooks/sphericon",
-            "eventTypes": ["contact.created"],
+            "eventTypes": [
+              {
+                "kind": "system",
+                "action": "contact.created"
+              }
+            ],
             "enabled": true
           }
         ],
@@ -32680,6 +33199,35 @@
           }
         ]
       },
+      "CustomerEventSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["customer"]
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "description": "A customer action in a customer-owned namespace."
+      },
+      "CustomerEventSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["customer"]
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "description": "A customer action in a customer-owned namespace.",
+        "additionalProperties": false
+      },
       "CustomerImportField": {
         "type": "object",
         "required": ["key", "example"],
@@ -32786,6 +33334,21 @@
           }
         },
         "description": "The saved customer import configuration for a store Connection."
+      },
+      "CustomerWebhookSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["customer"]
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "description": "A customer action in a customer-owned namespace.",
+        "additionalProperties": false
       },
       "DateField": {
         "type": "object",
@@ -33320,6 +33883,57 @@
         "additionalProperties": {},
         "description": "One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,\n`{ id, type, props, content, children }`, which the server checks against the schema of the Email\nblocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks\nin order, BlockNote's `Block[]` stored as the editor gives it."
       },
+      "EmailBouncedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.bounced"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain", "bounceKind"],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "EmailBroadcastContent": {
         "type": "object",
         "required": [
@@ -33452,6 +34066,681 @@
         "description": "Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on\nupdate an omitted field keeps its value and null clears it.",
         "additionalProperties": false
       },
+      "EmailClickedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.clicked"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailEngagementEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain"],
+          "filterKeys": ["url", "via", "automationStepId"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailComplainedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.complained"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain", "bounceKind"],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailConfirmationEventProperties": {
+        "type": "object",
+        "properties": {
+          "provenance": {
+            "type": "string"
+          },
+          "wording": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          }
+        }
+      },
+      "EmailDelayedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.delayed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain", "bounceKind"],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailDeliveredHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.delivered"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain", "bounceKind"],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailDeliveryEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmailDroppedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.dropped"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain", "bounceKind"],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailEngagementEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "machine": {
+            "type": "boolean"
+          },
+          "via": {
+            "type": "string"
+          }
+        }
+      },
+      "EmailEngagementTrackingDeniedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.engagement_tracking_denied"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailEngagementTrackingGrantedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.engagement_tracking_granted"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailOpenedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.opened"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailEngagementEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain"],
+          "filterKeys": ["url", "via", "automationStepId"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailOptOutEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "via": {
+            "type": "string"
+          }
+        }
+      },
+      "EmailResubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.resubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailReturnEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["source", "via", "topicId", "automationId"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailReturnEventProperties": {
+        "type": "object",
+        "required": ["source", "via"],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "EmailSentHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.sent"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailEngagementEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["sendingDomain"],
+          "filterKeys": ["url", "via", "automationStepId"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "EmailStep": {
         "type": "object",
         "required": [
@@ -33573,6 +34862,57 @@
         },
         "description": "A Step that sends an email, as a request writes it",
         "additionalProperties": false
+      },
+      "EmailUnsubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.unsubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailOptOutEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "email",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["scope", "topicId", "via"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
       },
       "EndStep": {
         "type": "object",
@@ -33880,6 +35220,16 @@
         "description": "A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived.",
         "additionalProperties": false
       },
+      "EnrollmentEventProperties": {
+        "type": "object",
+        "required": ["automationId"],
+        "properties": {
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "EnrollmentFailure": {
         "type": "object",
         "required": ["kind"],
@@ -34170,10 +35520,78 @@
         "enum": ["once", "again"],
         "description": "Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,\never; `again` enrolls it again once its previous enrollment ended, however it ended, and the\ncooldown from that enrollment's beginning passed. Either way a contact has at most one active\nenrollment in an automation, or one per value of its Enrollment key, by which the policy and the\ncooldown then count."
       },
+      "EventActionSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SystemEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/SystemEventSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        },
+        "description": "A deliberate choice of Event action."
+      },
       "EventCountOperator": {
         "type": "string",
         "enum": ["atLeast", "atMost"],
         "description": "How an event count is bounded: at least `times`, or at most `times`"
+      },
+      "EventCountSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CountSystemEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/CountSystemEventSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        },
+        "description": "A System action or a customer action to count."
+      },
+      "EventCountSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CountSystemEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CountCustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/CountSystemEventSelectionInput",
+            "customer": "#/components/schemas/CountCustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        }
       },
       "EventFilter": {
         "type": "object",
@@ -34276,15 +35694,15 @@
       },
       "EventLeaf": {
         "type": "object",
-        "required": ["kind", "action", "operator", "times"],
+        "required": ["kind", "selection", "operator", "times"],
         "properties": {
           "kind": {
             "type": "string",
             "enum": ["event"]
           },
-          "action": {
-            "type": "string",
-            "description": "The Event action counted"
+          "selection": {
+            "$ref": "#/components/schemas/EventCountSelection",
+            "description": "The Event action and applicable Channels counted"
           },
           "operator": {
             "$ref": "#/components/schemas/EventCountOperator",
@@ -34311,15 +35729,15 @@
       },
       "EventLeafInput": {
         "type": "object",
-        "required": ["kind", "action", "operator", "times"],
+        "required": ["kind", "selection", "operator", "times"],
         "properties": {
           "kind": {
             "type": "string",
             "enum": ["event"]
           },
-          "action": {
-            "type": "string",
-            "description": "The Event action counted"
+          "selection": {
+            "$ref": "#/components/schemas/EventCountSelectionInput",
+            "description": "The Event action and applicable Channels counted"
           },
           "operator": {
             "$ref": "#/components/schemas/EventCountOperator",
@@ -34438,15 +35856,14 @@
       },
       "EventTrigger": {
         "type": "object",
-        "required": ["kind", "action", "entryPolicy", "cooldownHours", "enrollmentKey"],
+        "required": ["kind", "selection", "entryPolicy", "cooldownHours", "enrollmentKey"],
         "properties": {
           "kind": {
             "type": "string",
             "enum": ["event"]
           },
-          "action": {
-            "type": "string",
-            "description": "The Event action that enrolls (e.g. \"contact.created\", \"email.opened\", \"order.completed\").\nAny customer action; of the email events only opened, clicked and unsubscribed."
+          "selection": {
+            "$ref": "#/components/schemas/AutomationStartSelection"
           },
           "filter": {
             "$ref": "#/components/schemas/EventFilter",
@@ -34469,15 +35886,14 @@
       },
       "EventTriggerInput": {
         "type": "object",
-        "required": ["kind", "action"],
+        "required": ["kind", "selection"],
         "properties": {
           "kind": {
             "type": "string",
             "enum": ["event"]
           },
-          "action": {
-            "type": "string",
-            "description": "The Event action that enrolls (e.g. \"contact.created\", \"email.opened\", \"order.completed\").\nAny customer action; of the email events only opened, clicked and unsubscribed."
+          "selection": {
+            "$ref": "#/components/schemas/AutomationStartSelectionInput"
           },
           "filter": {
             "$ref": "#/components/schemas/EventFilterInput",
@@ -34570,6 +35986,80 @@
         "pattern": "^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$",
         "description": "A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206)."
       },
+      "FormDisplayRules": {
+        "type": "object",
+        "properties": {
+          "delaySeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "urlInclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "urlExclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
+          },
+          "visitor": {
+            "$ref": "#/components/schemas/FormVisitKind"
+          },
+          "entryCampaign": {
+            "$ref": "#/components/schemas/FormEntryCampaign"
+          },
+          "entryReferrer": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "Wait for an explicit site request to show the form."
+          },
+          "showPopupDirectly": {
+            "type": "boolean",
+            "description": "Open a popup directly on touch devices. The default shows its teaser first."
+          },
+          "scrollPercent": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "exitIntent": {
+            "type": "boolean"
+          },
+          "clickSelector": {
+            "type": "string"
+          },
+          "minPages": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "event": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string",
+            "description": "The data-sphericon-placement name reserved by the site for an embedded form."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPriority"
+          },
+          "closeFrequency": {
+            "$ref": "#/components/schemas/SiteOnsiteFormCloseFrequency"
+          },
+          "closeFrequencyDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
+          }
+        },
+        "description": "Public display rules. Conditions from Segments and Visitor attributes stay private."
+      },
       "FormEntryCampaign": {
         "type": "object",
         "properties": {
@@ -34591,22 +36081,6 @@
         },
         "description": "UTM values from the start of the visit. Configured values must all match.",
         "additionalProperties": false
-      },
-      "FormResponseContext": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "string",
-            "maxLength": 2048
-          },
-          "entryReferrer": {
-            "type": "string",
-            "maxLength": 2048
-          },
-          "entryCampaign": {
-            "$ref": "#/components/schemas/FormEntryCampaign"
-          }
-        }
       },
       "FormScheduleInput": {
         "type": "object",
@@ -35097,6 +36571,19 @@
         "enum": ["ses", "postmark", "mailgun", "twilio", "telegram"],
         "description": "The Inbound adapter names, as an Integration's provider lists the ones it takes"
       },
+      "InboundEventProperties": {
+        "type": "object",
+        "required": ["integrationId", "text"],
+        "properties": {
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "InboundInput": {
         "type": "object",
         "oneOf": [
@@ -35194,7 +36681,63 @@
           "instance_activity.broadcast_created",
           "instance_activity.broadcast_sending_started"
         ],
-        "description": "Instance activity actions recorded in the Workspace selected by Staff.\nThese actions are available for Event reads. They cannot be submitted as Events and do not\nrun Rules or Automations or send Webhooks."
+        "description": "Instance activity actions recorded in the Workspace selected by Staff.\nOnly the Instance can write these actions. They enter the Activity Workspace as ordinary\nEvents and pass through its usual Rule, Automation and Webhook checks."
+      },
+      "InstanceActivityEventSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["instanceActivity"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/InstanceActivityAction"
+          }
+        },
+        "description": "A trusted activity Event written by the Instance."
+      },
+      "InstanceActivityEventSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["instanceActivity"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/InstanceActivityAction"
+          }
+        },
+        "description": "A trusted activity Event written by the Instance.",
+        "additionalProperties": false
+      },
+      "InstanceActivityWebhookSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["instanceActivity"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/InstanceActivityAction"
+          }
+        }
+      },
+      "InstanceActivityWebhookSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["instanceActivity"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/InstanceActivityAction"
+          }
+        },
+        "additionalProperties": false
       },
       "IntegrationChannel": {
         "type": "string",
@@ -35827,6 +37370,57 @@
         "enum": ["signingKey"],
         "description": "The name of a secret setting of the Mailgun adapter"
       },
+      "MarketingConfirmedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["marketing.confirmed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailConfirmationEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance", "via"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "MaxPerDay": {
         "type": "integer",
         "format": "int32",
@@ -35845,6 +37439,23 @@
         "type": "string",
         "enum": ["opened", "clicked"],
         "description": "What a test of an Enrollment's own message asks of it: that it was opened (an email Step's\nmessage only) or clicked"
+      },
+      "MessageReferenceEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "MessageRevenue": {
         "type": "object",
@@ -36232,128 +37843,60 @@
         },
         "description": "The occurrence of a once date Trigger an Enrollment was made for: the one it has"
       },
-      "OnsiteFormFigures": {
+      "OnsiteFormEventProperties": {
         "type": "object",
-        "required": [
-          "views",
-          "closes",
-          "clicks",
-          "submitRate",
-          "submits",
-          "newContacts",
-          "emailConfirmations"
-        ],
+        "required": ["formId", "versionId"],
         "properties": {
-          "views": {
-            "type": "integer",
-            "format": "int64"
+          "formId": {
+            "$ref": "#/components/schemas/EntityId"
           },
-          "closes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "clicks": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Clicks on URL buttons, across capture and success."
-          },
-          "submitRate": {
-            "anyOf": [
-              {
-                "type": "number",
-                "format": "double"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Submits divided by recorded views, or null when there are no recorded views."
-          },
-          "submits": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "newContacts": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "emailConfirmations": {
-            "type": "integer",
-            "format": "int64",
-            "description": "New double opt-in Confirmations from this form, counted on the day the email was confirmed."
+          "versionId": {
+            "$ref": "#/components/schemas/EntityId"
           }
         }
       },
-      "OnsiteFormReport": {
+      "OnsiteFormSubmittedHistoryEvent": {
         "type": "object",
-        "required": ["totals", "daily"],
+        "required": ["action", "channel", "properties"],
         "properties": {
-          "totals": {
-            "$ref": "#/components/schemas/OnsiteFormFigures"
-          },
-          "daily": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OnsiteFormReportDay"
-            },
-            "description": "The last 30 Report days across all form versions and devices, oldest first."
-          }
-        }
-      },
-      "OnsiteFormReportDay": {
-        "type": "object",
-        "required": [
-          "views",
-          "closes",
-          "clicks",
-          "submitRate",
-          "submits",
-          "newContacts",
-          "emailConfirmations",
-          "day"
-        ],
-        "properties": {
-          "views": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "closes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "clicks": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Clicks on URL buttons, across capture and success."
-          },
-          "submitRate": {
-            "anyOf": [
-              {
-                "type": "number",
-                "format": "double"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Submits divided by recorded views, or null when there are no recorded views."
-          },
-          "submits": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "newContacts": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "emailConfirmations": {
-            "type": "integer",
-            "format": "int64",
-            "description": "New double opt-in Confirmations from this form, counted on the day the email was confirmed."
-          },
-          "day": {
+          "action": {
             "type": "string",
-            "description": "The Report day, YYYY-MM-DD in the Workspace time zone."
+            "enum": ["onsite_form.submitted"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnsiteFormEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "website",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["formId", "versionId"],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": true,
+            "start": true,
+            "exit": true,
+            "goal": true,
+            "wait": true,
+            "webhook": true
           }
         }
       },
@@ -36384,6 +37927,33 @@
           }
         },
         "description": "An open rate and the confidence in its signal"
+      },
+      "OperationalWebhookSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["operational"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/WebhookOperationalAction"
+          }
+        }
+      },
+      "OperationalWebhookSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["operational"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/WebhookOperationalAction"
+          }
+        },
+        "additionalProperties": false
       },
       "OptOutMessage": {
         "type": "object",
@@ -45825,6 +47395,14 @@
             "type": "string",
             "description": "Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own"
           },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The applicable sending Channel of a System event, when known."
+          },
+          "system": {
+            "$ref": "#/components/schemas/SystemHistoryEvent",
+            "description": "Typed details for a System event. An Event can retain only its anonymous evidence after Erasure."
+          },
           "properties": {
             "anyOf": [
               {
@@ -45834,7 +47412,7 @@
                 "type": "null"
               }
             ],
-            "description": "Arbitrary event properties"
+            "description": "Event properties, including open properties of customer and Instance activity actions."
           },
           "emailSubject": {
             "anyOf": [
@@ -47115,11 +48693,6 @@
         },
         "description": "Where to send the user's browser next (back to the client, with a code or an error)"
       },
-      "SiteOnsiteFormActivityState": {
-        "type": "string",
-        "enum": ["active", "inactive"],
-        "description": "Whether an On-site form can be displayed."
-      },
       "SiteOnsiteFormAudience": {
         "type": "string",
         "enum": ["everyone", "anonymous", "known", "inSegment", "notInSegment"],
@@ -47155,10 +48728,16 @@
       },
       "SiteOnsiteFormDefinition": {
         "type": "object",
-        "required": ["content", "audience"],
+        "required": ["title", "description", "audience"],
         "properties": {
-          "content": {
-            "description": "The ordered capture and success blocks and copied theme in Puck Data."
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
           },
           "audience": {
             "$ref": "#/components/schemas/SiteOnsiteFormAudience"
@@ -47166,6 +48745,19 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Segment selected for a membership or exclusion audience."
+          },
+          "email": {
+            "type": "boolean",
+            "description": "Include a required email field."
+          },
+          "firstName": {
+            "type": "boolean",
+            "description": "Include a first-name field mapped to the Contact's first name."
+          },
+          "permissionStatement": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional text displayed next to the visitor's unchecked permission checkbox."
           },
           "delaySeconds": {
             "type": "integer",
@@ -47243,167 +48835,10 @@
         "description": "The material and local rules a draft will use when published.",
         "additionalProperties": false
       },
-      "SiteOnsiteFormDetail": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "format",
-          "revision",
-          "activityState",
-          "archivedAt",
-          "liveVersion",
-          "draftVersion"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "name": {
-            "type": "string"
-          },
-          "format": {
-            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
-          },
-          "revision": {
-            "$ref": "#/components/schemas/Revision"
-          },
-          "activityState": {
-            "$ref": "#/components/schemas/SiteOnsiteFormActivityState"
-          },
-          "archivedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the form was archived, or null while kept."
-          },
-          "liveVersion": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "format": "int32"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The published version number, or null before the first publication."
-          },
-          "draftVersion": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "format": "int32"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The unpublished version number, or null when there are no draft changes."
-          },
-          "definition": {
-            "$ref": "#/components/schemas/SiteOnsiteFormEditableDefinition"
-          }
-        },
-        "description": "Publication status and the draft definition, or the live definition when no draft exists."
-      },
       "SiteOnsiteFormDevice": {
         "type": "string",
         "enum": ["desktop", "mobile"],
         "description": "The device type determined by the browser's primary pointer."
-      },
-      "SiteOnsiteFormEditableDefinition": {
-        "type": "object",
-        "required": ["content", "audience"],
-        "properties": {
-          "content": {
-            "description": "The ordered capture and success blocks and copied theme in Puck Data."
-          },
-          "audience": {
-            "$ref": "#/components/schemas/SiteOnsiteFormAudience"
-          },
-          "segmentId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Segment selected for a membership or exclusion audience."
-          },
-          "delaySeconds": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0,
-            "maximum": 86400
-          },
-          "urlInclude": {
-            "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule"
-          },
-          "urlExclude": {
-            "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule"
-          },
-          "device": {
-            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
-          },
-          "visitor": {
-            "$ref": "#/components/schemas/FormVisitKind"
-          },
-          "entryCampaign": {
-            "$ref": "#/components/schemas/SiteOnsiteFormReadEntryCampaign"
-          },
-          "entryReferrer": {
-            "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule"
-          },
-          "manual": {
-            "type": "boolean",
-            "description": "Wait for an explicit site request to show the form."
-          },
-          "showPopupDirectly": {
-            "type": "boolean",
-            "description": "Open a popup directly on touch devices. The default shows its teaser first."
-          },
-          "scrollPercent": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "exitIntent": {
-            "type": "boolean"
-          },
-          "clickSelector": {
-            "type": "string"
-          },
-          "minPages": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "event": {
-            "type": "string"
-          },
-          "placement": {
-            "type": "string",
-            "description": "The data-sphericon-placement name reserved by the site for an embedded form."
-          },
-          "priority": {
-            "$ref": "#/components/schemas/SiteOnsiteFormPriority"
-          },
-          "closeFrequency": {
-            "$ref": "#/components/schemas/SiteOnsiteFormCloseFrequency"
-          },
-          "closeFrequencyDays": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 1,
-            "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
-          },
-          "schedule": {
-            "$ref": "#/components/schemas/SiteOnsiteFormReadSchedule",
-            "description": "Start and end of display. ISO dates or times without an offset use the Workspace zone."
-          }
-        }
       },
       "SiteOnsiteFormFormat": {
         "type": "string",
@@ -47433,155 +48868,10 @@
         "description": "A write replaces the draft of an On-site form.",
         "additionalProperties": false
       },
-      "SiteOnsiteFormListItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "format",
-          "revision",
-          "activityState",
-          "archivedAt",
-          "liveVersion",
-          "draftVersion",
-          "views",
-          "submitRate",
-          "newContacts"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "name": {
-            "type": "string"
-          },
-          "format": {
-            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
-          },
-          "revision": {
-            "$ref": "#/components/schemas/Revision"
-          },
-          "activityState": {
-            "$ref": "#/components/schemas/SiteOnsiteFormActivityState"
-          },
-          "archivedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the form was archived, or null while kept."
-          },
-          "liveVersion": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "format": "int32"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The published version number, or null before the first publication."
-          },
-          "draftVersion": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "format": "int32"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The unpublished version number, or null when there are no draft changes."
-          },
-          "views": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Recorded views over the last 30 Report days."
-          },
-          "submitRate": {
-            "anyOf": [
-              {
-                "type": "number",
-                "format": "double"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Period submits divided by period views, or null when there are no recorded views."
-          },
-          "newContacts": {
-            "type": "integer",
-            "format": "int64",
-            "description": "New Contacts created by this form over the last 30 Report days."
-          }
-        }
-      },
-      "SiteOnsiteFormPreview": {
-        "type": "object",
-        "required": ["token"],
-        "properties": {
-          "token": {
-            "type": "string"
-          }
-        },
-        "description": "A temporary reference to a saved On-site form draft."
-      },
       "SiteOnsiteFormPriority": {
         "type": "string",
         "enum": ["high", "normal", "low"],
         "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
-      },
-      "SiteOnsiteFormReadEntryCampaign": {
-        "type": "object",
-        "properties": {
-          "source": {
-            "type": "string"
-          },
-          "medium": {
-            "type": "string"
-          },
-          "campaign": {
-            "type": "string"
-          },
-          "term": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          }
-        },
-        "description": "UTM values from the start of the visit. Configured values must all match."
-      },
-      "SiteOnsiteFormReadSchedule": {
-        "type": "object",
-        "required": ["startsAt", "endsAt"],
-        "properties": {
-          "startsAt": {
-            "type": "string"
-          },
-          "endsAt": {
-            "type": "string"
-          }
-        }
-      },
-      "SiteOnsiteFormReadURLRule": {
-        "type": "object",
-        "required": ["operator", "value"],
-        "properties": {
-          "operator": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLMatch"
-          },
-          "value": {
-            "type": "string"
-          }
-        }
       },
       "SiteOnsiteFormResource": {
         "type": "object",
@@ -47601,97 +48891,6 @@
           }
         },
         "description": "An On-site form and the revision a Publish approves."
-      },
-      "SiteOnsiteFormReview": {
-        "type": "object",
-        "required": ["revision", "authors", "hosts"],
-        "properties": {
-          "revision": {
-            "$ref": "#/components/schemas/Revision",
-            "description": "The revision the publisher must name when approving this review."
-          },
-          "authors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Author"
-            },
-            "description": "The draft's unapproved authors, earliest first."
-          },
-          "hosts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReviewHost"
-            },
-            "description": "Hosts reached by the version under review, with unfamiliar hosts marked new."
-          }
-        },
-        "description": "What Publish would approve for the saved form."
-      },
-      "SiteOnsiteFormStatus": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "format",
-          "revision",
-          "activityState",
-          "archivedAt",
-          "liveVersion",
-          "draftVersion"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "name": {
-            "type": "string"
-          },
-          "format": {
-            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
-          },
-          "revision": {
-            "$ref": "#/components/schemas/Revision"
-          },
-          "activityState": {
-            "$ref": "#/components/schemas/SiteOnsiteFormActivityState"
-          },
-          "archivedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the form was archived, or null while kept."
-          },
-          "liveVersion": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "format": "int32"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The published version number, or null before the first publication."
-          },
-          "draftVersion": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "format": "int32"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The unpublished version number, or null when there are no draft changes."
-          }
-        },
-        "description": "Publication state without the versioned definitions."
       },
       "SiteOnsiteFormURLMatch": {
         "type": "string",
@@ -53953,9 +55152,9 @@
           "eventTypes": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WebhookEventSelectionInput"
             },
-            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
+            "description": "Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection."
           },
           "enabled": {
             "type": "boolean",
@@ -54266,9 +55465,9 @@
           "eventTypes": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WebhookEventSelection"
             },
-            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
+            "description": "Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection."
           },
           "enabled": {
             "type": "boolean",
@@ -54867,6 +56066,57 @@
         "description": "SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an\nomitted field takes its default (an empty text, link tracking on); on update an omitted field\nkeeps its value.",
         "additionalProperties": false
       },
+      "SmsClickedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.clicked"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelClickEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["url", "integrationId", "automationStepId"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "SmsConfirmation": {
         "type": "object",
         "required": ["provenance", "wording", "source", "brand", "confirmedAt"],
@@ -54915,6 +56165,57 @@
         },
         "description": "The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it carries"
       },
+      "SmsConfirmedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.confirmed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmationEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "SmsConsent": {
         "type": "object",
         "required": ["phone", "confirmation", "optOut"],
@@ -54955,6 +56256,193 @@
         },
         "description": "Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number"
       },
+      "SmsDeliveredHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.delivered"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SmsDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["integrationId", "errorCode"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "SmsDeliveryEventProperties": {
+        "type": "object",
+        "required": ["destination"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      },
+      "SmsEngagementTrackingDeniedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.engagement_tracking_denied"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "SmsEngagementTrackingGrantedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.engagement_tracking_granted"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "SmsFromKind": {
         "type": "string",
         "enum": ["number", "alphanumeric", "messagingService"],
@@ -54975,11 +56463,130 @@
         },
         "description": "The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped"
       },
+      "SmsOptOutEventProperties": {
+        "type": "object",
+        "required": ["via"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "via": {
+            "type": "string"
+          }
+        }
+      },
+      "SmsReceivedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.received"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboundEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["integrationId", "text"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "SmsSender": {
         "type": "string",
         "minLength": 1,
         "maxLength": 256,
         "description": "The sender identifier declared by the SMS Provider."
+      },
+      "SmsSentHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.sent"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelSentEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
       },
       "SmsStep": {
         "type": "object",
@@ -55050,6 +56657,108 @@
         },
         "description": "A Step that sends an SMS, as a request writes it",
         "additionalProperties": false
+      },
+      "SmsUndeliveredHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.undelivered"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SmsDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["integrationId", "errorCode"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "SmsUnsubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sms.unsubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SmsOptOutEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "sms",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["via"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
       },
       "SmtpConfig": {
         "type": "object",
@@ -55594,6 +57303,31 @@
         "enum": ["pending", "applied", "conflict", "invalid", "failed"],
         "description": "Outcome of one verified store order delivery."
       },
+      "SupersededConsentEventProperties": {
+        "type": "object",
+        "required": ["channel", "observation"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel"
+          },
+          "observation": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
       "SuppressionChannel": {
         "type": "string",
         "enum": ["email", "telegram", "sms"],
@@ -55607,12 +57341,8 @@
       "SystemEventAction": {
         "type": "string",
         "enum": [
-          "onsite_form.shown",
-          "onsite_form.closed",
-          "onsite_form.clicked",
           "onsite_form.submitted",
           "contact.created",
-          "contact.erased",
           "email.sent",
           "email.delivered",
           "email.delayed",
@@ -55651,10 +57381,235 @@
           "telegram.engagement_tracking_granted",
           "telegram.engagement_tracking_denied",
           "email.resubscribed",
+          "contact.erased",
           "contact.consent_superseded",
           "contact.opt_outs_carried"
         ],
-        "description": "The action of a System event: an Event sphericon itself records, never a customer. An Event's\n`action`, an Automation's trigger and a condition carry one of these or a customer's own action,\nwhich may not take a System event's namespace; a webhook's event types may also name the Audit\nlog's `audit.entry`."
+        "description": "The action of an Event that Sphericon records."
+      },
+      "SystemEventSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/SystemEventAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System action, optionally narrowed to specific Channels."
+      },
+      "SystemHistoryEvent": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OnsiteFormSubmittedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactCreatedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactErasedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailSentHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailDeliveredHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailDelayedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailDroppedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailOpenedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailClickedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailUnsubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailBouncedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailComplainedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/MarketingConfirmedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactTaggedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactUntaggedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactFieldChangedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationEnrolledHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationCompletedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationGoalReachedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationExitedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramBoundHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramUnboundHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramReceivedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramSentHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramClickedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramUnsubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramResubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsReceivedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsSentHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsDeliveredHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsUndeliveredHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsConfirmedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsClickedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsUnsubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailEngagementTrackingGrantedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailEngagementTrackingDeniedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsEngagementTrackingGrantedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SmsEngagementTrackingDeniedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramEngagementTrackingGrantedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailResubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactConsentSupersededHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactOptOutsCarriedHistoryEvent"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "action",
+          "mapping": {
+            "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedHistoryEvent",
+            "contact.created": "#/components/schemas/ContactCreatedHistoryEvent",
+            "contact.erased": "#/components/schemas/ContactErasedHistoryEvent",
+            "email.sent": "#/components/schemas/EmailSentHistoryEvent",
+            "email.delivered": "#/components/schemas/EmailDeliveredHistoryEvent",
+            "email.delayed": "#/components/schemas/EmailDelayedHistoryEvent",
+            "email.dropped": "#/components/schemas/EmailDroppedHistoryEvent",
+            "email.opened": "#/components/schemas/EmailOpenedHistoryEvent",
+            "email.clicked": "#/components/schemas/EmailClickedHistoryEvent",
+            "email.unsubscribed": "#/components/schemas/EmailUnsubscribedHistoryEvent",
+            "email.bounced": "#/components/schemas/EmailBouncedHistoryEvent",
+            "email.complained": "#/components/schemas/EmailComplainedHistoryEvent",
+            "marketing.confirmed": "#/components/schemas/MarketingConfirmedHistoryEvent",
+            "contact.tagged": "#/components/schemas/ContactTaggedHistoryEvent",
+            "contact.untagged": "#/components/schemas/ContactUntaggedHistoryEvent",
+            "contact.field_changed": "#/components/schemas/ContactFieldChangedHistoryEvent",
+            "automation.enrolled": "#/components/schemas/AutomationEnrolledHistoryEvent",
+            "automation.completed": "#/components/schemas/AutomationCompletedHistoryEvent",
+            "automation.goal_reached": "#/components/schemas/AutomationGoalReachedHistoryEvent",
+            "automation.exited": "#/components/schemas/AutomationExitedHistoryEvent",
+            "telegram.bound": "#/components/schemas/TelegramBoundHistoryEvent",
+            "telegram.unbound": "#/components/schemas/TelegramUnboundHistoryEvent",
+            "telegram.received": "#/components/schemas/TelegramReceivedHistoryEvent",
+            "telegram.sent": "#/components/schemas/TelegramSentHistoryEvent",
+            "telegram.clicked": "#/components/schemas/TelegramClickedHistoryEvent",
+            "telegram.unsubscribed": "#/components/schemas/TelegramUnsubscribedHistoryEvent",
+            "telegram.resubscribed": "#/components/schemas/TelegramResubscribedHistoryEvent",
+            "sms.received": "#/components/schemas/SmsReceivedHistoryEvent",
+            "sms.sent": "#/components/schemas/SmsSentHistoryEvent",
+            "sms.delivered": "#/components/schemas/SmsDeliveredHistoryEvent",
+            "sms.undelivered": "#/components/schemas/SmsUndeliveredHistoryEvent",
+            "sms.confirmed": "#/components/schemas/SmsConfirmedHistoryEvent",
+            "sms.clicked": "#/components/schemas/SmsClickedHistoryEvent",
+            "sms.unsubscribed": "#/components/schemas/SmsUnsubscribedHistoryEvent",
+            "email.engagement_tracking_granted": "#/components/schemas/EmailEngagementTrackingGrantedHistoryEvent",
+            "email.engagement_tracking_denied": "#/components/schemas/EmailEngagementTrackingDeniedHistoryEvent",
+            "sms.engagement_tracking_granted": "#/components/schemas/SmsEngagementTrackingGrantedHistoryEvent",
+            "sms.engagement_tracking_denied": "#/components/schemas/SmsEngagementTrackingDeniedHistoryEvent",
+            "telegram.engagement_tracking_granted": "#/components/schemas/TelegramEngagementTrackingGrantedHistoryEvent",
+            "telegram.engagement_tracking_denied": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent",
+            "email.resubscribed": "#/components/schemas/EmailResubscribedHistoryEvent",
+            "contact.consent_superseded": "#/components/schemas/ContactConsentSupersededHistoryEvent",
+            "contact.opt_outs_carried": "#/components/schemas/ContactOptOutsCarriedHistoryEvent"
+          }
+        },
+        "description": "System events projected by an available producer."
+      },
+      "SystemWebhookSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/SystemEventAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System action, optionally narrowed to specific Channels.",
+        "additionalProperties": false
       },
       "TagLeaf": {
         "type": "object",
@@ -55694,6 +57649,57 @@
         },
         "description": "A test of whether a Contact has the Tag called `name`",
         "additionalProperties": false
+      },
+      "TelegramBoundHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.bound"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BindingEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["integrationId"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
       },
       "TelegramBroadcastContent": {
         "type": "object",
@@ -55820,6 +57826,57 @@
         "description": "A link button under a Telegram message: an inline URL button on a row of its own",
         "additionalProperties": false
       },
+      "TelegramClickedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.clicked"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelClickEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["url", "integrationId", "automationStepId"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "TelegramConfig": {
         "type": "object",
         "required": ["kind", "botId", "username"],
@@ -55839,6 +57896,108 @@
           }
         },
         "description": "A Telegram bot without its token: who it is, as Telegram said when it was connected"
+      },
+      "TelegramEngagementTrackingDeniedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.engagement_tracking_denied"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "TelegramEngagementTrackingGrantedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.engagement_tracking_granted"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
       },
       "TelegramInboundInput": {
         "type": "object",
@@ -55861,6 +58020,209 @@
           }
         },
         "description": "Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown"
+      },
+      "TelegramOptOutEventProperties": {
+        "type": "object",
+        "required": ["via", "destination"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "via": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "TelegramReceivedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.received"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboundEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["integrationId", "text"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "TelegramResubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.resubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TelegramReturnEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["source", "via", "integrationId", "topicId"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "TelegramReturnEventProperties": {
+        "type": "object",
+        "required": ["source", "destination"],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TelegramSentHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.sent"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelSentEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
       },
       "TelegramStartLinkResource": {
         "type": "object",
@@ -55996,6 +58358,108 @@
         "description": "A Step that sends a Telegram message, as a request writes it",
         "additionalProperties": false
       },
+      "TelegramUnboundHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.unbound"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BindingEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["integrationId"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "TelegramUnsubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["telegram.unsubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TelegramOptOutEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "telegram",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["via", "scope", "integrationId"],
+          "channelUses": [
+            {
+              "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
       "TemplatePurpose": {
         "type": "string",
         "enum": ["marketing", "transactional"],
@@ -56037,14 +58501,17 @@
         "required": ["eventType"],
         "properties": {
           "eventType": {
-            "type": "string",
-            "description": "The event name the sample carries, for example `contact.created`"
+            "$ref": "#/components/schemas/WebhookEventSelectionInput",
+            "description": "The Event to sample. Select one Channel when narrowing a System sample."
           }
         },
         "description": "Request body for sending a sample event to a webhook endpoint",
         "examples": [
           {
-            "eventType": "contact.created"
+            "eventType": {
+              "kind": "system",
+              "action": "email.complained"
+            }
           }
         ],
         "additionalProperties": false
@@ -56111,6 +58578,15 @@
           "audit:read"
         ],
         "description": "Scopes only an API token can hold, never an OAuth grant"
+      },
+      "TrackingDecisionEventProperties": {
+        "type": "object",
+        "required": ["provenance"],
+        "properties": {
+          "provenance": {
+            "type": "string"
+          }
+        }
       },
       "TrackingDomainResource": {
         "type": "object",
@@ -56802,9 +59278,9 @@
           "eventTypes": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WebhookEventSelectionInput"
             },
-            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
+            "description": "Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection."
           },
           "enabled": {
             "type": "boolean",
@@ -57442,6 +59918,59 @@
         "enum": ["timeout", "blocked_address", "http_status", "network"],
         "description": "Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`) and `network` (any other transport\nfailure)."
       },
+      "WebhookEventSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SystemEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityWebhookSelection"
+          },
+          {
+            "$ref": "#/components/schemas/OperationalWebhookSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/SystemEventSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityWebhookSelection",
+            "operational": "#/components/schemas/OperationalWebhookSelection"
+          }
+        },
+        "description": "An ordinary System or customer Event, or a named operational Event."
+      },
+      "WebhookEventSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SystemWebhookSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerWebhookSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityWebhookSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/OperationalWebhookSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/SystemWebhookSelectionInput",
+            "customer": "#/components/schemas/CustomerWebhookSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityWebhookSelectionInput",
+            "operational": "#/components/schemas/OperationalWebhookSelectionInput"
+          }
+        }
+      },
       "WebhookFailure": {
         "type": "object",
         "required": ["consecutiveFailures", "since", "lastFailureAt", "kind"],
@@ -57470,6 +59999,11 @@
           }
         },
         "description": "The failure state of an endpoint that is currently failing; absent while it is healthy."
+      },
+      "WebhookOperationalAction": {
+        "type": "string",
+        "enum": ["audit.entry", "needs_attention.opened", "needs_attention.resolved"],
+        "description": "Operational Events available by explicit subscription."
       },
       "WebhookTestResult": {
         "type": "object",

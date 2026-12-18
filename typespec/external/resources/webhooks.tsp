@@ -8,7 +8,7 @@ namespace Sphericon;
 const ExampleWebhook: WebhookResource = #{
   id: "7201",
   url: "https://example.com/hooks/sphericon",
-  eventTypes: #["contact.created"],
+  eventTypes: #[#{ kind: "system", action: SystemEventAction.contactCreated }],
   enabled: true,
   apiVersion: ApiVersion.`2026-12-10`,
   revision: 1,
@@ -31,9 +31,8 @@ model WebhookResource {
   /** Destination URL events are POSTed to */
   url: string;
 
-  /** Event names to receive. An empty filter receives all Workspace Events.
-   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. */
-  eventTypes: string[];
+  /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
+  eventTypes: WebhookEventSelection[];
 
   /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
   enabled: boolean;

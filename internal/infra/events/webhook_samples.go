@@ -15,7 +15,12 @@ import (
 // (the contract's <Type>WebhookEvent), with placeholder values, under the delivery id given. A type
 // no System event, Audit entry or Needs attention change has is a customer's own action.
 func (r *Registry) SampleWebhook(workspaceID int64, id, eventType string, at time.Time) (WebhookDelivery, error) {
-	ev := r.sampleEvent(workspaceID, eventType, at)
+	return r.SampleWebhookFor(workspaceID, id, eventType, "", at)
+}
+
+// SampleWebhookFor delivers a test sample with its selected Channel, if one was chosen.
+func (r *Registry) SampleWebhookFor(workspaceID int64, id, eventType, channel string, at time.Time) (WebhookDelivery, error) {
+	ev := r.sampleEvent(workspaceID, eventType, channel, at)
 	data, err := json.Marshal(ev)
 	if err != nil {
 		return WebhookDelivery{}, fmt.Errorf("events: marshal sample %q: %w", eventType, err)
@@ -40,6 +45,7 @@ const (
 type Sample struct {
 	WorkspaceID int64
 	Name        string
+	Channel     string
 	At          time.Time
 	Step        *automationstep.Sent
 }
@@ -52,7 +58,7 @@ type WebhookSampled interface {
 }
 
 // sampleEvent is an event of the type name with every field set, the way the type sets it.
-func (r *Registry) sampleEvent(ws int64, name string, at time.Time) DomainEvent {
+func (r *Registry) sampleEvent(ws int64, name, channel string, at time.Time) DomainEvent {
 	newEvent, known := r.lookup(name)
 	if !known {
 		return &CollectedEvent{
@@ -65,7 +71,7 @@ func (r *Registry) sampleEvent(ws int64, name string, at time.Time) DomainEvent 
 	step.VersionID, step.StepID = 1, automationstep.NewID()
 	sampled := newEvent()
 	if own, ok := sampled.(WebhookSampled); ok {
-		return own.WebhookSample(Sample{WorkspaceID: ws, Name: name, At: at, Step: step})
+		return own.WebhookSample(Sample{WorkspaceID: ws, Name: name, Channel: channel, At: at, Step: step})
 	}
 	return &CollectedEvent{WorkspaceID: ws, ContactID: SampleContactID, Action: name, Properties: map[string]any{}, OccurredAt: at}
 }

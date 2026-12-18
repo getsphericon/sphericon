@@ -211,7 +211,7 @@ test('a refusal of the Trigger event, an exit and the goal shows at their contro
       goalEvent: { action: 'purchase' },
     }),
     refusing({
-      'trigger.action': ['the event is empty'],
+      'trigger.selection.action': ['the event is empty'],
       'exitEvents[1].action': ['"paid" is recorded in the Contact\'s history'],
       'goalEvent.filter': ['the filter: a property test needs a key'],
     }),

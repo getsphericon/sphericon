@@ -103,7 +103,7 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 		TriggerEvents: []string{systemevent.EmailClicked},
 		Actions:       []externalapi.RuleActionInput{applyTagAction("keen")},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.clicked","operator":"atLeast","times":2,"withinDays":7}]}`)),
+			`{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.clicked","channels":["email"]},"operator":"atLeast","times":2,"withinDays":7}]}`)),
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 

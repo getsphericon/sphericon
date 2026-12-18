@@ -9,6 +9,9 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // SitePath is a root path of Steps for a site API write, with no id: the server gives it one. Each
@@ -121,9 +124,29 @@ func ExternalStep(st any) externalapi.AutomationStepInput {
 	}
 }
 
+// triggerSelection uses the open customer arm for a disallowed System action that a refusal test
+// deliberately sends. The typed client cannot write that action through the closed System arm.
+func triggerSelection(action string) eventmatcher.Selection {
+	matcher := eventmatcher.Matcher{Action: action}
+	if c, ok := systemevent.ForAction(action); ok {
+		available := c.Allows(systemevent.UseStart, nil)
+		for _, channel := range c.ApplicableChannels() {
+			available = available || c.Allows(systemevent.UseStart, []string{channel})
+		}
+		if !available {
+			matcher.Kind = "customer"
+		}
+	}
+	return matcher.Selection()
+}
+
 // SiteTrigger is a site API Trigger on the Event action, with the filter given or none.
 func SiteTrigger(action string, filter ...siteapi.EventFilterInput) siteapi.AutomationTriggerInput {
-	ev := siteapi.EventTriggerInput{Kind: siteapi.EventTriggerInputKindEvent, Action: action}
+	selection, err := convert.Document[siteapi.AutomationStartSelectionInput](triggerSelection(action))
+	if err != nil {
+		panic(err)
+	}
+	ev := siteapi.EventTriggerInput{Kind: siteapi.EventTriggerInputKindEvent, Selection: selection}
 	if len(filter) > 0 {
 		ev.Filter = siteapi.NewOptEventFilterInput(filter[0])
 	}
@@ -132,7 +155,11 @@ func SiteTrigger(action string, filter ...siteapi.EventFilterInput) siteapi.Auto
 
 // ExternalTrigger is SiteTrigger for the /api surface.
 func ExternalTrigger(action string, filter ...externalapi.EventFilterInput) externalapi.AutomationTriggerInput {
-	ev := externalapi.EventTriggerInput{Kind: externalapi.EventTriggerInputKindEvent, Action: action}
+	selection, err := convert.Document[externalapi.AutomationStartSelectionInput](triggerSelection(action))
+	if err != nil {
+		panic(err)
+	}
+	ev := externalapi.EventTriggerInput{Kind: externalapi.EventTriggerInputKindEvent, Selection: selection}
 	if len(filter) > 0 {
 		ev.Filter = externalapi.NewOptEventFilterInput(filter[0])
 	}

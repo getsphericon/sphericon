@@ -23,7 +23,7 @@ func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params site
 // answered, at once.
 func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhookInput, params siteapi.SiteWebhooksTestParams) (*siteapi.WebhookTestResult, error) {
 	scoped := workspaceScope(ctx)
-	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), req.EventType)
+	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), resources.WebhookEventType(req.EventType))
 	if err != nil {
 		return nil, err
 	}

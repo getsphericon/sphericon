@@ -37,10 +37,10 @@ func waitUntilEnv(t *testing.T, at time.Time) (*testhelper.TestEnv, *testhelper.
 func enrollInWaitUntil(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) int64 {
 	t.Helper()
 	// test writes: the trigger Event at the clock's moment is the entry into the Wait until that its one test asserts
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
 		ContactID: contactID,
 		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJobsWaitUntilID), OccurredAt: clock.Now()},
-	})
+	}))
 	require.NoError(t, err)
 	return enrollmentOf(t, env, fixtures.AutomationJobsWaitUntilID, contactID)
 }
@@ -106,10 +106,10 @@ func TestAWaitUntilOfAContactWithNoZoneReadsTheWorkspaceTimeZone(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, berlin))
 	ctx := t.Context()
 	// test writes: the entry is the operation under test: the Wait until computes its due moment in the zone of the Workspace as the Enrollment reaches it.
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeBerlinID), automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeBerlinID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JeBerlinID, automations.OnEventInput{
 		ContactID: fixtures.ContactJeBerlinBeaID,
 		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJeBerlinWaitUntilID), OccurredAt: clock.Now()},
-	})
+	}))
 	require.NoError(t, err)
 	runID := enrollmentOf(t, env, fixtures.AutomationJeBerlinWaitUntilID, fixtures.ContactJeBerlinBeaID)
 

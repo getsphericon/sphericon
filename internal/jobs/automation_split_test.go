@@ -50,7 +50,9 @@ func enterSplitAt(t *testing.T, env *testhelper.TestEnv, contactID int64, at tim
 	for _, id := range automationIDs {
 		in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, id), OccurredAt: at}}
 		// test writes: the trigger Event, occurring at the given time, is the entry under test: each Split Automation must draw a path for the Contact on it
-		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+		occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, in)
+		// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
 	}
 }
 

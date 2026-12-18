@@ -46,7 +46,7 @@ func TestCreateRefusesAWindowOfNoDays(t *testing.T) {
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
 	def := `{"kind":"group","combinator":"and","entries":[` +
-		`{"kind":"event","action":"signup","operator":"atLeast","times":1,"withinDays":0}]}`
+		`{"kind":"event","selection":{"kind":"customer","action":"signup"},"operator":"atLeast","times":1,"withinDays":0}]}`
 
 	// test writes: the refused Create is the operation under test
 	_, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "No days", Condition: new(testhelper.SegmentCondition(t, def))})

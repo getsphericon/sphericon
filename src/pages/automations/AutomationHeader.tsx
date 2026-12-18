@@ -20,7 +20,7 @@ function LiveVersionLine({ version }: { version: AutomationVersion }) {
         <Text size="sm">
           {t(($) => $.automations.report.enrollsOn)}{' '}
           <StatusLineValue>
-            <EventActionName action={version.trigger.action} />
+            <EventActionName action={version.trigger.selection.action} />
           </StatusLineValue>
         </Text>
       ) : (

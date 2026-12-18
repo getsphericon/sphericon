@@ -37,7 +37,7 @@ function version(steps: AutomationStep[]): AutomationVersion {
     number: 1,
     trigger: {
       kind: 'event',
-      action: 'paid',
+      selection: { kind: 'customer', action: 'paid' },
       entryPolicy: 'once',
       cooldownHours: 1,
       enrollmentKey: '',

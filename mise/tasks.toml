@@ -650,8 +650,12 @@ depends = [
 ]
 
 ["generate:openapi"]
-description = "OpenAPI -> TS clients (site, staff and staffee clients, collect types, one config)"
-run = ["pnpm exec openapi-ts -f openapi-ts.config.ts", "node mise/scripts/generate-form-paths.ts"]
+description = "OpenAPI -> TS clients, Channel capabilities for System events, and form paths"
+run = [
+  "pnpm exec openapi-ts -f openapi-ts.config.ts",
+  "node mise/scripts/generate-form-paths.ts",
+  "node mise/scripts/generate-system-events.ts",
+]
 
 ["generate:routes"]
 description = "src/routes -> src/routeTree.gen.ts (TanStack Router file-based route tree)"

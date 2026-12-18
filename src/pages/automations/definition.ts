@@ -46,6 +46,7 @@ import {
   zWaitUntilTimeOfDayInput,
 } from '../../generated/site/zod.gen.ts'
 import { fieldNameOfPath } from '../../utils/apiErrors.ts'
+import { automationStartSelection } from './eventSelection.ts'
 
 // The editor's model is the version's Step tree (ADR 0122): the Trigger with its exit and goal
 // events, and the root path of Steps, each Step with the id it keeps across versions. The canvas
@@ -267,6 +268,7 @@ export type EndingDraft = Pick<AutomationExitMatcherInput, 'action' | 'coversAut
 export interface TriggerDraft {
   kind: AutomationTriggerInput['kind']
   action: string
+  channels?: ChannelStateChannel[] | undefined
   filter: EventFilterDraft
   entryPolicy: EntryPolicy
   cooldownHours: number | null
@@ -535,7 +537,8 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
   }
   return {
     kind: 'event',
-    action: trigger.action,
+    action: trigger.selection.action,
+    channels: trigger.selection.kind === 'system' ? trigger.selection.channels : undefined,
     filter: trigger.filter ?? emptyGroup,
     entryPolicy: trigger.entryPolicy,
     cooldownHours: trigger.cooldownHours,
@@ -768,7 +771,8 @@ function triggerOf(draft: TriggerDraft): {
   const { matcher, incomplete } = matcherOf(draft.action, draft.filter)
   const trigger: AutomationTriggerInput = {
     kind: 'event',
-    ...matcher,
+    selection: automationStartSelection(matcher.action, draft.channels),
+    ...(matcher.filter !== undefined && { filter: matcher.filter }),
     entryPolicy: draft.entryPolicy,
     enrollmentKey: draft.enrollmentKey,
     ...(draft.cooldownHours !== null && { cooldownHours: draft.cooldownHours }),
