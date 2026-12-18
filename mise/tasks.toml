@@ -7,8 +7,9 @@
 # --- setup & dev stack ----------------------------------------------------------
 
 [install]
-description = "Install the agent skills, frontend and Go dependencies"
-depends = ["skills"]
+# No `skills` step: it costs 20-50 s, and a worktree without .claude/skills loads the primary
+# checkout's skills; `mise run skills` copies them when a worktree needs its own.
+description = "Install the frontend and Go dependencies and the Playwright browser"
 run = ["pnpm install", "go mod download", "pnpm exec playwright install chromium"]
 
 ["skills"]
