@@ -23,9 +23,24 @@ const GSM7_BASIC = new Set(
 )
 const GSM7_EXTENSION = new Set('\f^{}\\[~]|€')
 
-// How many parts n characters take: one up to single, else n split into parts of each.
-function parts(n: number, single: number, each: number): number {
-  return n <= single ? Math.min(n, 1) : Math.ceil(n / each)
+// A GSM-7 escape and its character, or a UTF-16 surrogate pair, must fit in the same part.
+function parts(text: string, units: number, encoding: SmsEncoding): number {
+  const gsm = encoding === 'GSM-7'
+  if (units <= (gsm ? 160 : 70)) {
+    return Math.min(units, 1)
+  }
+  const capacity = gsm ? 153 : 67
+  let count = 1
+  let used = 0
+  for (const char of text) {
+    const width = gsm && GSM7_EXTENSION.has(char) ? 2 : char.length
+    if (used + width > capacity) {
+      count++
+      used = 0
+    }
+    used += width
+  }
+  return count
 }
 
 // The longest text the SMS provider sends, in characters of each encoding as measureSms counts
@@ -131,8 +146,12 @@ export function measureSms(written: string, linkLength = 0): SmsSize {
     } else if (GSM7_EXTENSION.has(char)) {
       septets += 2
     } else {
-      return { encoding: 'UCS-2', characters: text.length, parts: parts(text.length, 70, 67) }
+      return {
+        encoding: 'UCS-2',
+        characters: text.length,
+        parts: parts(text, text.length, 'UCS-2'),
+      }
     }
   }
-  return { encoding: 'GSM-7', characters: septets, parts: parts(septets, 160, 153) }
+  return { encoding: 'GSM-7', characters: septets, parts: parts(text, septets, 'GSM-7') }
 }

@@ -33,12 +33,14 @@ func TestDKIMRecordHost(t *testing.T) {
 	require.Equalf(t, "v=DKIM1; k=rsa; p=abc", value, "value = %q", value)
 }
 
-const (
-	dkimZone = "sphericon._domainkey.mail.acme.com."
-	dkimPub  = "v=DKIM1; k=rsa; p=MIIBIjANBgkqABC"
-)
+const dkimZone = "sphericon._domainkey.mail.acme.com."
 
 func TestVerifyDKIM(t *testing.T) {
+	_, dkimPub, err := sendingdomains.GenerateKeypair()
+	require.NoError(t, err)
+	_, other, err := sendingdomains.GenerateKeypair()
+	require.NoError(t, err)
+	folded := dkimPub[:64] + " " + dkimPub[64:]
 	tests := []struct {
 		name  string
 		zones map[string]mockdns.Zone
@@ -56,12 +58,17 @@ func TestVerifyDKIM(t *testing.T) {
 		},
 		{
 			name:  "match despite interior whitespace in p=",
-			zones: map[string]mockdns.Zone{dkimZone: {TXT: []string{"v=DKIM1; k=rsa; p=MIIBIjANBg kqABC"}}},
+			zones: map[string]mockdns.Zone{dkimZone: {TXT: []string{folded}}},
 			want:  true,
 		},
 		{
+			name:  "a duplicate public key tag invalidates a matching record",
+			zones: map[string]mockdns.Zone{dkimZone: {TXT: []string{dkimPub + "; p="}}},
+			want:  false,
+		},
+		{
 			name:  "wrong key",
-			zones: map[string]mockdns.Zone{dkimZone: {TXT: []string{"v=DKIM1; k=rsa; p=DIFFERENT"}}},
+			zones: map[string]mockdns.Zone{dkimZone: {TXT: []string{other}}},
 			want:  false,
 		},
 		{
@@ -84,6 +91,8 @@ func TestVerifyDKIM(t *testing.T) {
 // A resolver failure is not "no record": it surfaces, so the check is retried rather than
 // the domain reported unverified.
 func TestVerifyDKIMSurfacesAResolverFailure(t *testing.T) {
+	_, dkimPub, err := sendingdomains.GenerateKeypair()
+	require.NoError(t, err)
 	lookup := dnstest.Resolver(t, map[string]mockdns.Zone{dkimZone: {Err: errors.New("server misbehaving")}}).LookupTXT
 
 	got, err := sendingdomains.NewDNS(lookup).VerifyDKIM(t.Context(), &ent.SendingDomain{DkimSelector: "sphericon", Domain: "mail.acme.com", DkimPublicKey: dkimPub})
