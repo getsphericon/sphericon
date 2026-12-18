@@ -192,13 +192,18 @@ The rest of this file is for maintainers and the agents they run: how work lands
   rebase origin/main && git push origin HEAD:main`. Verify the push with
   `git ls-remote origin refs/heads/main`. Use a pull request for larger changes and for changes to
   contracts, schemas or paths requiring owner review.
+  The `pre-push` hook (`hk.pkl`, `mise/scripts/check-push-scope.ts`) enforces this scope: a push to
+  `main` that touches `typespec/`, `ent/schema/` or a `CODEOWNERS` path, or changes more than one
+  file that is not Markdown, is refused; a push to any other ref passes.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
   `origin/main`, the checks CI runs on the title, the body and the rebased branch (`check:upgrade`:
-  a breaking change's `Upgrade:` line; `check:adr`; `check:i18n`), push of the worktree's branch and
-  `gh pr create` (an open pull request of the branch is updated instead). It runs neither `check`
-  nor `test`: run the ones that cover the change first ("Run only what the change touches"), CI runs
-  the rest. On a pull request
+  a breaking change's `Upgrade:` line; `check:adr`; `check:i18n`), the cheap checks that cover the
+  diff (`check:vet` and `check:be` on the changed Go packages when Go files changed, `check:copies`
+  when its inputs changed), push of the worktree's branch and `gh pr create` (an open pull request
+  of the branch is updated instead). It does not run `check:fe`, the full `check` or any `test`: run
+  the ones that cover the change first ("Run only what the change touches"), CI runs the rest. On a
+  pull request
   the ruleset enforces the CI checks and, for the paths in `CODEOWNERS`, the owner's review.
   `--no-verify` only moves a failure to CI, where the same checks are required.
 - **Land every change from its worktree, then clean up.** When the user says to land or finish

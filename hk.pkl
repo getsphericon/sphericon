@@ -61,4 +61,13 @@ hooks {
             }
         }
     }
+    // A direct push to main is for docs and one-file fixes (AGENTS.md); the script reads the pushed
+    // refs from stdin and passes a push to any other ref, so `land` and `pr:wait` are untouched.
+    ["pre-push"] {
+        steps {
+            ["push_scope"] {
+                check = "node mise/scripts/check-push-scope.ts"
+            }
+        }
+    }
 }
