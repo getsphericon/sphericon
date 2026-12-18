@@ -51,7 +51,7 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: created.ID, From: "Example"},
+			siteapi.ConnectedSmsConfigInput{ConnectionId: created.ID, Settings: siteapi.SmsSenderSettings{"from": "Example"}},
 		)},
 		Enabled: siteapi.NewOptBool(true),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
@@ -192,7 +192,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	// test writes: the credential update must preserve the Connection and the sender that depends on it.
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: id, From: "Example"},
+			siteapi.ConnectedSmsConfigInput{ConnectionId: id, Settings: siteapi.SmsSenderSettings{"from": "Example"}},
 		)},
 		Enabled: siteapi.NewOptBool(true),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
@@ -200,7 +200,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 
 	second, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: id, From: "Updates"},
+			siteapi.ConnectedSmsConfigInput{ConnectionId: id, Settings: siteapi.SmsSenderSettings{"from": "Updates"}},
 		)},
 		Enabled: siteapi.NewOptBool(false),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})

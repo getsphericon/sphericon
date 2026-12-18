@@ -32,7 +32,7 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 			require.NoError(t, registry.Register(vonage.New(server.Client(), server.URL)))
 			router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{})
 			require.NoError(t, err)
-			built, err := smsroute.Descriptor().Build([]byte(`{"from":"Example"}`), messaging.Deps{
+			built, err := smsroute.Descriptor().Build([]byte(`{"settings":{"from":"Example"}}`), messaging.Deps{
 				ProviderExecutor: router,
 				SMSAuthorization: messaging.SMSAuthorization{
 					Provider: vonage.ID, SettingsVersion: 1,

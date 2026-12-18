@@ -56,18 +56,6 @@ class ConnectedSmsConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the dependencies property value. The upstream settings that determine the available resources.
-     * @return IntegrationOptionDependencies|null
-    */
-    public function getDependencies(): ?IntegrationOptionDependencies {
-        $val = $this->getBackingStore()->get('dependencies');
-        if (is_null($val) || $val instanceof IntegrationOptionDependencies) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'dependencies'");
-    }
-
-    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -75,22 +63,9 @@ class ConnectedSmsConfigInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'connectionId' => fn(ParseNode $n) => $o->setConnectionId($n->getStringValue()),
-            'dependencies' => fn(ParseNode $n) => $o->setDependencies($n->getObjectValue([IntegrationOptionDependencies::class, 'createFromDiscriminatorValue'])),
-            'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(ConnectedSmsConfigInput_kind::class)),
+            'settings' => fn(ParseNode $n) => $o->setSettings($n->getObjectValue([SmsSenderSettings::class, 'createFromDiscriminatorValue'])),
         ];
-    }
-
-    /**
-     * Gets the from property value. The sender identifier declared by the SMS Provider.
-     * @return string|null
-    */
-    public function getFrom(): ?string {
-        $val = $this->getBackingStore()->get('from');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'from'");
     }
 
     /**
@@ -106,14 +81,25 @@ class ConnectedSmsConfigInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the settings property value. An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
+     * @return SmsSenderSettings|null
+    */
+    public function getSettings(): ?SmsSenderSettings {
+        $val = $this->getBackingStore()->get('settings');
+        if (is_null($val) || $val instanceof SmsSenderSettings) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'settings'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('connectionId', $this->getConnectionId());
-        $writer->writeObjectValue('dependencies', $this->getDependencies());
-        $writer->writeStringValue('from', $this->getFrom());
         $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeObjectValue('settings', $this->getSettings());
     }
 
     /**
@@ -133,27 +119,19 @@ class ConnectedSmsConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the dependencies property value. The upstream settings that determine the available resources.
-     * @param IntegrationOptionDependencies|null $value Value to set for the dependencies property.
-    */
-    public function setDependencies(?IntegrationOptionDependencies $value): void {
-        $this->getBackingStore()->set('dependencies', $value);
-    }
-
-    /**
-     * Sets the from property value. The sender identifier declared by the SMS Provider.
-     * @param string|null $value Value to set for the from property.
-    */
-    public function setFrom(?string $value): void {
-        $this->getBackingStore()->set('from', $value);
-    }
-
-    /**
      * Sets the kind property value. The kind property
      * @param ConnectedSmsConfigInput_kind|null $value Value to set for the kind property.
     */
     public function setKind(?ConnectedSmsConfigInput_kind $value): void {
         $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the settings property value. An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
+     * @param SmsSenderSettings|null $value Value to set for the settings property.
+    */
+    public function setSettings(?SmsSenderSettings $value): void {
+        $this->getBackingStore()->set('settings', $value);
     }
 
 }

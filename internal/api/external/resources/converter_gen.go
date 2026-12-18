@@ -3832,8 +3832,7 @@ func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) exter
 	var externalapiConnectedSmsConfig external.ConnectedSmsConfig
 	externalapiConnectedSmsConfig.Kind = smsConfigKind(source)
 	externalapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSmsConfig.From = external.SmsSender(source.From)
-	externalapiConnectedSmsConfig.Dependencies = smsDependencies(source.Dependencies)
+	externalapiConnectedSmsConfig.Settings = c.mapStringStringToExternalapiSmsSenderSettings(source.Settings)
 	externalapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
 	return externalapiConnectedSmsConfig
 }
@@ -5556,6 +5555,16 @@ func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.
 	externalapiLinkClicks.URL = source.URL
 	externalapiLinkClicks.Clicks = count(source.Clicks)
 	return externalapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToExternalapiSmsSenderSettings(source map[string]string) external.SmsSenderSettings {
+	var externalapiSmsSenderSettings external.SmsSenderSettings
+	if source != nil {
+		externalapiSmsSenderSettings = make(external.SmsSenderSettings, len(source))
+		for key, value := range source {
+			externalapiSmsSenderSettings[key] = value
+		}
+	}
+	return externalapiSmsSenderSettings
 }
 func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
 	var externalapiTimestamp external.Timestamp

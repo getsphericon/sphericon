@@ -1066,6 +1066,7 @@ module Sphericon
       autoload :SmsBroadcastContent, ::File.expand_path("sms_broadcast_content", __dir__)
       autoload :SmsBroadcastContentInput, ::File.expand_path("sms_broadcast_content_input", __dir__)
       autoload :SmsBroadcastResource, ::File.expand_path("sms_broadcast_resource", __dir__)
+      autoload :SmsSenderSettings, ::File.expand_path("sms_sender_settings", __dir__)
       autoload :SmsStep, ::File.expand_path("sms_step", __dir__)
       autoload :SmsStepInput, ::File.expand_path("sms_step_input", __dir__)
       autoload :SmtpConfig, ::File.expand_path("smtp_config", __dir__)

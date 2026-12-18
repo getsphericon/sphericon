@@ -65,7 +65,7 @@ func managedVonageCommand(env string) *cli.Command {
 				Account: connections.ManagedVonageInput{
 					Name:          cmd.StringArg(flagConnectionName),
 					Authorization: authorization,
-					Sender:        connections.SMSSenderOptions{From: cmd.StringArg(flagSender)},
+					Sender:        connections.SMSSenderOptions{Settings: map[string]string{"from": cmd.StringArg(flagSender)}},
 					Controls: connections.MemberControls{
 						ChangeAuthorization: cmd.Bool(flagAllowRotation),
 						SetPause:            cmd.Bool(flagAllowPause),

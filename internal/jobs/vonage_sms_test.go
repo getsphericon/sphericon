@@ -314,7 +314,7 @@ func setVonageAutomationAccountPause(t *testing.T, actor *siteapi.Client, worksp
 	}
 }
 
-func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.EntityId, primary, override siteapi.SmsSender) (defaultRoute, explicitRoute *siteapi.SiteIntegrationResource) {
+func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.EntityId, primary, override string) (defaultRoute, explicitRoute *siteapi.SiteIntegrationResource) {
 	t.Helper()
 	ctx := t.Context()
 	// test writes: authorize one account and set up its two independent send routes.
@@ -324,17 +324,17 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
-	create := func(from siteapi.SmsSender, isDefault bool) *siteapi.SiteIntegrationResource {
+	create := func(from string, isDefault bool) *siteapi.SiteIntegrationResource {
 		// test writes: configure the two competing send routes each worker selects from.
 		route, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: connection.ID, From: from},
+				siteapi.ConnectedSmsConfigInput{ConnectionId: connection.ID, Settings: siteapi.SmsSenderSettings{"from": from}},
 			)},
 			IsDefault: siteapi.NewOptBool(isDefault),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 		require.NoError(t, err)
 		require.Equal(t, connection.ID, route.Config.OneOf.ConnectedSmsConfig.ConnectionId)
-		assert.Equal(t, from, route.Config.OneOf.ConnectedSmsConfig.From)
+		assert.Equal(t, from, route.Config.OneOf.ConnectedSmsConfig.Settings["from"])
 		return route
 	}
 	return create(primary, true), create(override, false)

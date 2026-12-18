@@ -95,7 +95,7 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, From: "Globex"},
+			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": "Globex"}},
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)

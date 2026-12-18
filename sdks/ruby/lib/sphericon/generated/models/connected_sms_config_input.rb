@@ -22,24 +22,6 @@ module Sphericon
           @backing_store.set("connectionId", value)
         end
 
-        # The upstream settings that determine the available resources.
-        def dependencies
-          @backing_store.get("dependencies")
-        end
-
-        def dependencies=(value)
-          @backing_store.set("dependencies", value)
-        end
-
-        # The sender identifier declared by the SMS Provider.
-        def from
-          @backing_store.get("from")
-        end
-
-        def from=(value)
-          @backing_store.set("from", value)
-        end
-
         # The kind property
         def kind
           @backing_store.get("kind")
@@ -47,6 +29,15 @@ module Sphericon
 
         def kind=(value)
           @backing_store.set("kind", value)
+        end
+
+        # An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
+        def settings
+          @backing_store.get("settings")
+        end
+
+        def settings=(value)
+          @backing_store.set("settings", value)
         end
 
         # Instantiates a new ConnectedSmsConfigInput and sets the default values.
@@ -69,9 +60,8 @@ module Sphericon
         def get_field_deserializers
           {
             "connectionId" => ->(n) { @backing_store.set("connectionId", n.get_string_value) },
-            "dependencies" => ->(n) { @backing_store.set("dependencies", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationOptionDependencies.create_from_discriminator_value(pn) })) },
-            "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::ConnectedSmsConfigInputKind)) }
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::ConnectedSmsConfigInputKind)) },
+            "settings" => ->(n) { @backing_store.set("settings", n.get_object_value(->(pn) { Sphericon::Generated::Models::SmsSenderSettings.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -82,9 +72,8 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("connectionId", @backing_store.get("connectionId"))
-          writer.write_object_value("dependencies", @backing_store.get("dependencies"))
-          writer.write_string_value("from", @backing_store.get("from"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_object_value("settings", @backing_store.get("settings"))
         end
       end
     end

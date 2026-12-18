@@ -63,12 +63,12 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				},
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 			require.NoError(t, err)
-			routeFor := func(from siteapi.SmsSender) *siteapi.SiteIntegrationResource {
+			routeFor := func(from string) *siteapi.SiteIntegrationResource {
 				t.Helper()
 				// test writes: use this route to check callback correlation to the Sending integration
 				route, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 					Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-						siteapi.ConnectedSmsConfigInput{ConnectionId: connection.ID, From: from},
+						siteapi.ConnectedSmsConfigInput{ConnectionId: connection.ID, Settings: siteapi.SmsSenderSettings{"from": from}},
 					)},
 				}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 				require.NoError(t, err)

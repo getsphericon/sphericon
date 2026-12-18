@@ -52,33 +52,16 @@ public class ConnectedSmsConfigInput implements BackedModel, Parsable {
         return this.backingStore.get("connectionId");
     }
     /**
-     * Gets the dependencies property value. The upstream settings that determine the available resources.
-     * @return a {@link IntegrationOptionDependencies}
-     */
-    @jakarta.annotation.Nullable
-    public IntegrationOptionDependencies getDependencies() {
-        return this.backingStore.get("dependencies");
-    }
-    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("connectionId", (n) -> { this.setConnectionId(n.getStringValue()); });
-        deserializerMap.put("dependencies", (n) -> { this.setDependencies(n.getObjectValue(IntegrationOptionDependencies::createFromDiscriminatorValue)); });
-        deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(ConnectedSmsConfigInputKind::forValue)); });
+        deserializerMap.put("settings", (n) -> { this.setSettings(n.getObjectValue(SmsSenderSettings::createFromDiscriminatorValue)); });
         return deserializerMap;
-    }
-    /**
-     * Gets the from property value. The sender identifier declared by the SMS Provider.
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getFrom() {
-        return this.backingStore.get("from");
     }
     /**
      * Gets the kind property value. The kind property
@@ -89,15 +72,22 @@ public class ConnectedSmsConfigInput implements BackedModel, Parsable {
         return this.backingStore.get("kind");
     }
     /**
+     * Gets the settings property value. An SMS sender&apos;s settings: the object the Provider&apos;s SMS use schema describes (`from` and the fields it depends on).
+     * @return a {@link SmsSenderSettings}
+     */
+    @jakarta.annotation.Nullable
+    public SmsSenderSettings getSettings() {
+        return this.backingStore.get("settings");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeStringValue("connectionId", this.getConnectionId());
-        writer.writeObjectValue("dependencies", this.getDependencies());
-        writer.writeStringValue("from", this.getFrom());
         writer.writeEnumValue("kind", this.getKind());
+        writer.writeObjectValue("settings", this.getSettings());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -115,24 +105,17 @@ public class ConnectedSmsConfigInput implements BackedModel, Parsable {
         this.backingStore.set("connectionId", value);
     }
     /**
-     * Sets the dependencies property value. The upstream settings that determine the available resources.
-     * @param value Value to set for the dependencies property.
-     */
-    public void setDependencies(@jakarta.annotation.Nullable final IntegrationOptionDependencies value) {
-        this.backingStore.set("dependencies", value);
-    }
-    /**
-     * Sets the from property value. The sender identifier declared by the SMS Provider.
-     * @param value Value to set for the from property.
-     */
-    public void setFrom(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("from", value);
-    }
-    /**
      * Sets the kind property value. The kind property
      * @param value Value to set for the kind property.
      */
     public void setKind(@jakarta.annotation.Nullable final ConnectedSmsConfigInputKind value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the settings property value. An SMS sender&apos;s settings: the object the Provider&apos;s SMS use schema describes (`from` and the fields it depends on).
+     * @param value Value to set for the settings property.
+     */
+    public void setSettings(@jakarta.annotation.Nullable final SmsSenderSettings value) {
+        this.backingStore.set("settings", value);
     }
 }

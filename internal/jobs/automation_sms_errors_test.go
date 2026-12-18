@@ -154,8 +154,8 @@ func saveJcSmsKeySender(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the save lifts the provider hold, as the caller verifies by sending the held step.
 	_, err := env.SiteActor(t, fixtures.JcSmsOwnerEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteIntegrationConfigInputSum(siteapi.ConnectedSmsConfigInput{
-			ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID), From: testhelper.JcSmsKeyNumber,
-			Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"senderKind": "number"}),
+			ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID),
+			Settings:     siteapi.SmsSenderSettings{"from": testhelper.JcSmsKeyNumber, "senderKind": "number"},
 		})},
 	}, siteapi.SiteIntegrationsSaveCredentialsParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationJcSmsKeyID),

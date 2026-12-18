@@ -3252,8 +3252,7 @@ export type ConnectedSesConfigInput = {
 export type ConnectedSmsConfig = {
   kind: 'connectedSms';
   connectionId: EntityId;
-  from: SmsSender;
-  dependencies?: IntegrationOptionDependencies;
+  settings: SmsSenderSettings;
   callbacksSet: boolean;
 };
 
@@ -3263,8 +3262,7 @@ export type ConnectedSmsConfig = {
 export type ConnectedSmsConfigInput = {
   kind: 'connectedSms';
   connectionId: EntityId;
-  from: SmsSender;
-  dependencies?: IntegrationOptionDependencies;
+  settings: SmsSenderSettings;
 };
 
 /**
@@ -23377,9 +23375,11 @@ export type SmsReceivedHistoryEvent = {
 };
 
 /**
- * The sender identifier declared by the SMS Provider.
+ * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
  */
-export type SmsSender = string;
+export type SmsSenderSettings = {
+  [key: string]: string;
+};
 
 /**
  * A Step that sends an SMS through the Integration it names

@@ -986,7 +986,6 @@ type Converter interface {
 	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
 	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
-	// goverter:map Dependencies Dependencies | smsDependencies
 	SMSConfigToResource(source integrations.SMSConfig) siteapi.ConnectedSmsConfig
 
 	OptionPageToResource(source providercatalog.OptionsPage) siteapi.ConnectionOptionsPage
@@ -2800,13 +2799,6 @@ func sesCompatibleConfigKind(integrations.RedactedSES) siteapi.SiteSesCompatible
 // siteSesConfigurationSet is an SES Integration's configuration set, ” when it names none.
 func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
 	return siteapi.SiteSesConfigurationSet(s)
-}
-
-func smsDependencies(values map[string]string) siteapi.OptIntegrationOptionDependencies {
-	if len(values) == 0 {
-		return siteapi.OptIntegrationOptionDependencies{}
-	}
-	return siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies(values))
 }
 
 func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {

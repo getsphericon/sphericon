@@ -25045,7 +25045,7 @@
       },
       "ConnectedSmsConfig": {
         "type": "object",
-        "required": ["kind", "connectionId", "from", "callbacksSet"],
+        "required": ["kind", "connectionId", "settings", "callbacksSet"],
         "properties": {
           "kind": {
             "type": "string",
@@ -25054,11 +25054,8 @@
           "connectionId": {
             "$ref": "#/components/schemas/EntityId"
           },
-          "from": {
-            "$ref": "#/components/schemas/SmsSender"
-          },
-          "dependencies": {
-            "$ref": "#/components/schemas/IntegrationOptionDependencies"
+          "settings": {
+            "$ref": "#/components/schemas/SmsSenderSettings"
           },
           "callbacksSet": {
             "type": "boolean"
@@ -25068,7 +25065,7 @@
       },
       "ConnectedSmsConfigInput": {
         "type": "object",
-        "required": ["kind", "connectionId", "from"],
+        "required": ["kind", "connectionId", "settings"],
         "properties": {
           "kind": {
             "type": "string",
@@ -25077,11 +25074,8 @@
           "connectionId": {
             "$ref": "#/components/schemas/EntityId"
           },
-          "from": {
-            "$ref": "#/components/schemas/SmsSender"
-          },
-          "dependencies": {
-            "$ref": "#/components/schemas/IntegrationOptionDependencies"
+          "settings": {
+            "$ref": "#/components/schemas/SmsSenderSettings"
           }
         },
         "description": "The Connection and sender selected for an SMS integration.",
@@ -44995,11 +44989,12 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
-      "SmsSender": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 256,
-        "description": "The sender identifier declared by the SMS Provider."
+      "SmsSenderSettings": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on)."
       },
       "SmsStep": {
         "type": "object",

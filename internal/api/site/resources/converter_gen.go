@@ -6017,8 +6017,7 @@ func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) site.
 	var siteapiConnectedSmsConfig site.ConnectedSmsConfig
 	siteapiConnectedSmsConfig.Kind = smsConfigKind(source)
 	siteapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiConnectedSmsConfig.From = site.SmsSender(source.From)
-	siteapiConnectedSmsConfig.Dependencies = smsDependencies(source.Dependencies)
+	siteapiConnectedSmsConfig.Settings = c.mapStringStringToSiteapiSmsSenderSettings(source.Settings)
 	siteapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
 	return siteapiConnectedSmsConfig
 }
@@ -8529,6 +8528,16 @@ func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clic
 	siteapiLinkClicks.URL = source.URL
 	siteapiLinkClicks.Clicks = count(source.Clicks)
 	return siteapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToSiteapiSmsSenderSettings(source map[string]string) site.SmsSenderSettings {
+	var siteapiSmsSenderSettings site.SmsSenderSettings
+	if source != nil {
+		siteapiSmsSenderSettings = make(site.SmsSenderSettings, len(source))
+		for key, value := range source {
+			siteapiSmsSenderSettings[key] = value
+		}
+	}
+	return siteapiSmsSenderSettings
 }
 func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(source needsattentionreport.Item) site.SiteAttentionItem {
 	var siteapiSiteAttentionItem site.SiteAttentionItem

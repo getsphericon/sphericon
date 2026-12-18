@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"errors"
 	"maps"
 	"slices"
 	"strings"
@@ -10,15 +11,16 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 var errSenderOption = validation.Unprocessable("sender option unavailable for connection", i18n.ErrorsProviderSettingsInvalid)
 
+// SMSSenderOptions is a sender as the Provider's SMS use schema describes it: `from` and the fields it depends on.
 type SMSSenderOptions struct {
-	From         string
-	Dependencies map[string]string
+	Settings map[string]string
 }
 
 // ValidateSender verifies the selected resource again during create or edit.
@@ -32,19 +34,20 @@ func (m *Module) ValidateSender(ctx context.Context, scope *ent.Scoped, id int64
 
 func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, settings SMSSenderOptions) error {
 	setup := account.Setup
-	if _, exists := settings.Dependencies["from"]; exists {
-		return errSenderOption
+	values := make(map[string]string, len(settings.Settings))
+	for name, value := range settings.Settings {
+		values[name] = strings.TrimSpace(value)
 	}
-	values := make(map[string]string, len(settings.Dependencies)+1)
-	maps.Copy(values, settings.Dependencies)
-	values["from"] = strings.TrimSpace(settings.From)
 	if err := setup.SMS.Validate(values); err != nil {
+		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+			return form.Under(fieldname.Settings).Under(fieldname.Config)
+		}
 		return err
 	}
 	if setup.SMS.Properties["from"].Options == nil {
 		return nil
 	}
-	page, err := m.senderOptions(ctx, account, settings.Dependencies, "", "", values["from"])
+	page, err := m.senderOptions(ctx, account, withoutFrom(values), "", "", values["from"])
 	if err != nil {
 		return err
 	}
@@ -54,6 +57,13 @@ func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, sett
 		return errSenderOption
 	}
 	return nil
+}
+
+// withoutFrom is the settings a sender option lookup depends on: every one but the sender it looks up.
+func withoutFrom(values map[string]string) map[string]string {
+	dependencies := maps.Clone(values)
+	delete(dependencies, "from")
+	return dependencies
 }
 
 type SenderOptionsInput struct {

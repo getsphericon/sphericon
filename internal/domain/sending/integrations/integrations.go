@@ -541,14 +541,14 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, kind p
 	if provider != row.Provider {
 		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
-	if err := m.validate(provider, plaintext); err != nil {
-		return nil, err
-	}
 	if route := cfg.SMS; route != nil {
-		options := connections.SMSSenderOptions{From: route.From, Dependencies: route.Dependencies}
-		if err := m.accounts.ValidateSender(ctx, scope, route.ConnectionID, options); err != nil {
+		// The sender's own refusal names its field, so it comes before the general check.
+		if err := m.accounts.ValidateSender(ctx, scope, route.ConnectionID, connections.SMSSenderOptions{Settings: route.Settings}); err != nil {
 			return nil, err
 		}
+	}
+	if err := m.validate(provider, plaintext); err != nil {
+		return nil, err
 	}
 	if plaintext, err = m.senderConfig(ctx, kind, *cfg, plaintext); err != nil {
 		return nil, err
@@ -754,11 +754,7 @@ func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (pr
 	case in.Inbox != nil:
 		return providers.Inbox, providers.Inbox.Channel(), []byte("{}"), nil
 	case in.SMS != nil:
-		from := strings.TrimSpace(in.SMS.From)
-		if from == "" {
-			return "", "", nil, refuse(validation.Nested(fieldname.Config, fieldname.From), i18n.ErrorsIntegrationSmsFrom, nil)
-		}
-		plaintext, err := json.Marshal(smsroute.Config{From: from, Dependencies: in.SMS.Dependencies})
+		plaintext, err := json.Marshal(smsroute.Config{Settings: trimmed(in.SMS.Settings)})
 		return providers.SMS, providers.SMS.Channel(), plaintext, err
 	case in.Telegram != nil:
 		return providers.Telegram, providers.Telegram.Channel(), []byte("{}"), nil
@@ -843,7 +839,7 @@ func defaultName(c RedactedConfig) string {
 	case c.Telegram != nil:
 		return "Telegram bot"
 	case c.SMS != nil:
-		return "SMS (" + c.SMS.From + ")"
+		return "SMS (" + c.SMS.Settings["from"] + ")"
 	}
 	return ""
 }
@@ -1098,7 +1094,7 @@ func (m *Module) validateNewSender(ctx context.Context, s *ent.Scoped, config Co
 	if cfg == nil || managed != nil {
 		return nil
 	}
-	return m.accounts.ValidateSender(ctx, s, cfg.ConnectionID, connections.SMSSenderOptions{From: cfg.From, Dependencies: cfg.Dependencies})
+	return m.accounts.ValidateSender(ctx, s, cfg.ConnectionID, connections.SMSSenderOptions{Settings: cfg.Settings})
 }
 
 func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate, kind providerKind) (*ent.Integration, error) {
@@ -1120,4 +1116,13 @@ func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationS
 	row.Edges.ProviderState = state
 
 	return row, nil
+}
+
+// trimmed is settings with the space around each value dropped.
+func trimmed(settings map[string]string) map[string]string {
+	out := make(map[string]string, len(settings))
+	for name, value := range settings {
+		out[name] = strings.TrimSpace(value)
+	}
+	return out
 }

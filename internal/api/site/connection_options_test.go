@@ -8,6 +8,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -63,17 +64,75 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, page.Options)
 
-	create := func(dependencies siteapi.OptIntegrationOptionDependencies) (*siteapi.SiteIntegrationResource, error) {
+	create := func(settings siteapi.SmsSenderSettings) (*siteapi.SiteIntegrationResource, error) {
 		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, From: "EastShop", Dependencies: dependencies},
+				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: settings},
 			)},
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	}
-	_, err = create(west)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = create(siteapi.SmsSenderSettings{"region": "west", "from": "EastShop"})
+	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	require.Empty(t, problem.Errors)
 	// test writes: save the sender once the account and dependency authorize it.
-	sender, err := create(east)
+	sender, err := create(siteapi.SmsSenderSettings{"region": "east", "from": "EastShop"})
 	require.NoError(t, err)
-	require.Equal(t, east, sender.Config.OneOf.ConnectedSmsConfig.Dependencies)
+	require.Equal(t, siteapi.SmsSenderSettings{"region": "east", "from": "EastShop"}, sender.Config.OneOf.ConnectedSmsConfig.Settings)
+}
+
+func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(senderOptionProvider{}))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	// test writes: configure an account for the dependent sender setup.
+	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId: "vonage", Name: "Options fixture",
+		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}
+	lookup := func(dependencies siteapi.IntegrationOptionDependencies) error {
+		_, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{
+			Dependencies: siteapi.NewOptIntegrationOptionDependencies(dependencies),
+		}, params)
+		return err
+	}
+	// A dependency outside its list, one missing, and the looked-up field itself are refused.
+	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "north"}), http.StatusBadRequest)
+	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{}), http.StatusBadRequest)
+	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east", "from": "EastShop"}), http.StatusUnprocessableEntity)
+	require.NoError(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east"}))
+}
+
+func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
+	env := testhelper.Setup(t)
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	// test writes: configure a Vonage account for its sender.
+	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId: "vonage", Name: "Sender fixture",
+		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	create := func(settings siteapi.SmsSenderSettings) (*siteapi.SiteIntegrationResource, error) {
+		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
+				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: settings},
+			)},
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}
+	// test writes: a sender the schema refuses, then one it takes.
+	_, err = create(siteapi.SmsSenderSettings{"from": "has!"})
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/settings/from")
+	_, err = create(siteapi.SmsSenderSettings{})
+	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/settings/from")
+	sender, err := create(siteapi.SmsSenderSettings{"from": "Globex"})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SmsSenderSettings{"from": "Globex"}, sender.Config.OneOf.ConnectedSmsConfig.Settings)
 }

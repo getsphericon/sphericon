@@ -202,9 +202,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	if err != nil {
 		return providerexecutor.SettingsIncompatible
 	}
-	settings := make(map[string]string, len(config.Dependencies)+1)
-	maps.Copy(settings, config.Dependencies)
-	settings["from"] = config.From
+	settings := config.Settings
 	selected, issue := check.translate(ctx, from, v1.Capability_CAPABILITY_SMS_SEND, settings)
 	if issue != "" {
 		return issue
@@ -218,9 +216,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	if from == check.setup.Version {
 		return ""
 	}
-	config.From = selected["from"]
-	config.Dependencies = maps.Clone(selected)
-	delete(config.Dependencies, "from")
+	config.Settings = maps.Clone(selected)
 	sealed, err := secrets.SealJSON(c.cipher, config)
 	if err != nil {
 		return providerexecutor.Unavailable

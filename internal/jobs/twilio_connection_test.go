@@ -87,13 +87,13 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 				require.NoError(t, err)
 				return row.ID
 			}
-			createSender := func(actor *siteapi.Client, scope, account siteapi.EntityId, kind string, from siteapi.SmsSender) (*siteapi.SiteIntegrationResource, error) {
+			createSender := func(actor *siteapi.Client, scope, account siteapi.EntityId, kind string, from string) (*siteapi.SiteIntegrationResource, error) {
 				t.Helper()
 				// test writes: assert which senders can claim this Twilio address across Workspaces.
 				return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 					Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-						siteapi.ConnectedSmsConfigInput{ConnectionId: account, From: from,
-							Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"senderKind": kind})},
+						siteapi.ConnectedSmsConfigInput{ConnectionId: account,
+							Settings: siteapi.SmsSenderSettings{"from": from, "senderKind": kind}},
 					)},
 				}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: scope})
 			}
@@ -102,7 +102,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			account := createConnection(actor, workspace)
 			route, err := createSender(actor, workspace, account, "number", sender)
 			require.NoError(t, err)
-			serviceRoute, err := createSender(actor, workspace, account, "service", siteapi.SmsSender(serviceID))
+			serviceRoute, err := createSender(actor, workspace, account, "service", serviceID)
 			require.NoError(t, err)
 
 			for _, saved := range []*siteapi.SiteIntegrationResource{route, serviceRoute} {
