@@ -1,4 +1,4 @@
-namespace Sphericon;
+namespace Fixture;
 
 enum Reason {
   /** Documented, with a comma, in the text */
@@ -8,7 +8,7 @@ enum Reason {
   four,
 }
 
-// A full copy, in another order and with an extra member.
+// A full copy in another order, with an extra member.
 enum CopyWithExtra {
   three,
   two: "2",
@@ -17,7 +17,7 @@ enum CopyWithExtra {
   one,
 }
 
-// The same members as Reason under another name.
+// The same members as Reason under another name: the later declaration is the copy.
 enum Twin {
   one,
   two: "2",

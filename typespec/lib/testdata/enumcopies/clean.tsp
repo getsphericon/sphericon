@@ -1,4 +1,4 @@
-namespace Sphericon;
+namespace Fixture;
 
 enum Reason {
   one,
@@ -9,6 +9,18 @@ enum Reason {
 
 // A spread.
 enum Spread {
+  ...Reason,
+  extra,
+}
+
+// A spread of a spread, with a member of its own.
+enum SpreadTwice {
+  ...Spread,
+  more,
+}
+
+// The spread enum is a superset of the one it spreads: not a copy of it.
+enum Wide {
   ...Reason,
   extra,
 }
@@ -28,8 +40,6 @@ enum Differs {
   four,
 }
 
-/* a block comment mentioning enum Reason { one, two } is no enum */
-// enum Ghost { one, two: "2", three }
 // Fewer members than a copy needs.
 enum Triple {
   one,

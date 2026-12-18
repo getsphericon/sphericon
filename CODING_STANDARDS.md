@@ -170,10 +170,11 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   above). Typed Go `const` blocks are domain vocabulary and are not read. Tests use the generated constants
   (`externalapi.ApiTokenScope…`, `tokenscope.…`) or the generated zod (`zSiteMembershipRole.options`), not
   string lists.
-  It also reads the TypeSpec itself (`typespec/**/*.tsp`, `CheckTypeSpec`, since the generated OpenAPI
-  cannot tell a spread from a copy): an `enum` that lists every member of another enum of four or more
-  (the same names, and the same values where one is explicit; a spread enum is resolved) is a finding on
-  the later one, and `...Other` belongs there. A closed pair or triple that happens to agree is no copy.
+  It also compiles the TypeSpec itself (`typespec/lib/enumcopies.ts`, since the generated OpenAPI
+  cannot tell a spread from a copy): the compiler records the member a spread came from, and an `enum`
+  whose hand-written members (those with no such record) repeat every member of another enum of four
+  or more, with the same names and values, is a finding on the later one; `...Other` belongs there. A
+  closed pair or triple that happens to agree is no copy.
 - **Rule 5, `foreignrefusal` (analyzer, ADR 0107).** A module refuses in its own words: a reference
   to another package's refusal sentinel (a package-level `*validation.RefusalError`) outside
   `errors.Is` is a finding, the kernel's `validation` sentinels included, since an owner calls the
