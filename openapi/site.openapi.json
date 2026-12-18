@@ -23138,7 +23138,7 @@
         "name": "sort",
         "in": "query",
         "required": false,
-        "description": "What the list is ordered by; the default is createdAt",
+        "description": "What the list is ordered by; the default is updatedAt, the last change",
         "schema": {
           "$ref": "#/components/schemas/SiteAutomationsSort"
         },
@@ -24849,6 +24849,28 @@
           }
         },
         "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target."
+      },
+      "AutomationEnrollmentCounts": {
+        "type": "object",
+        "required": ["inProgress", "entered", "failed"],
+        "properties": {
+          "inProgress": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments active now"
+          },
+          "entered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments that began in the last 7 days"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an archived automation (ADR 0099)"
+          }
+        },
+        "description": "How many Contacts go through an automation, for a row of the list (ADR 0209)"
       },
       "AutomationExitMatcher": {
         "type": "object",
@@ -40594,6 +40616,8 @@
           "live",
           "draft",
           "archivedAt",
+          "counts",
+          "holdReason",
           "revision",
           "createdAt",
           "updatedAt"
@@ -40673,6 +40697,28 @@
             },
             "description": "Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the\nsteps that have any, in no particular order. Set on the single read and on the response of a\nsave; they never block a save or Publish"
           },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationEnrollmentCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version"
+          },
+          "holdReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on\nthe list for an active, kept automation whose first held send step would be held for a reason of\nits own source; null on any other answer and for any other automation"
+          },
           "revision": {
             "$ref": "#/components/schemas/Revision",
             "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)"
@@ -40700,7 +40746,7 @@
       },
       "SiteAutomationsSort": {
         "type": "string",
-        "enum": ["name", "createdAt"],
+        "enum": ["name", "createdAt", "updatedAt"],
         "description": "What the automation list is ordered by"
       },
       "SiteBindingResource": {
@@ -50972,6 +51018,12 @@
           },
           "warnings": {
             "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "counts": {
+            "description": "The resource's `counts` as read: taken and ignored"
+          },
+          "holdReason": {
+            "description": "The resource's `holdReason` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"

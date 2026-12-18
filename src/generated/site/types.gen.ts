@@ -847,6 +847,24 @@ export type AutomationEnrollSkippedCounts = {
 };
 
 /**
+ * How many Contacts go through an automation, for a row of the list (ADR 0209)
+ */
+export type AutomationEnrollmentCounts = {
+  /**
+   * Enrollments active now
+   */
+  inProgress: number;
+  /**
+   * Enrollments that began in the last 7 days
+   */
+  entered: number;
+  /**
+   * Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an archived automation (ADR 0099)
+   */
+  failed: number;
+};
+
+/**
  * An Event matcher that exits an Automation Enrollment.
  */
 export type AutomationExitMatcher = {
@@ -11997,6 +12015,16 @@ export type SiteAutomationResource = {
    */
   warnings?: Array<AutomationStepWarnings>;
   /**
+   * The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version
+   */
+  counts: AutomationEnrollmentCounts | null;
+  /**
+   * Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on
+   * the list for an active, kept automation whose first held send step would be held for a reason of
+   * its own source; null on any other answer and for any other automation
+   */
+  holdReason: HoldReason | null;
+  /**
    * The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
@@ -12033,7 +12061,11 @@ export type SiteAutomationState = typeof SiteAutomationState[keyof typeof SiteAu
 /**
  * What the automation list is ordered by
  */
-export const SiteAutomationsSort = { NAME: 'name', CREATED_AT: 'createdAt' } as const;
+export const SiteAutomationsSort = {
+  NAME: 'name',
+  CREATED_AT: 'createdAt',
+  UPDATED_AT: 'updatedAt'
+} as const;
 
 /**
  * What the automation list is ordered by
@@ -19331,6 +19363,14 @@ export type SiteUpdateAutomationInput = {
    */
   warnings?: unknown;
   /**
+   * The resource's `counts` as read: taken and ignored
+   */
+  counts?: unknown;
+  /**
+   * The resource's `holdReason` as read: taken and ignored
+   */
+  holdReason?: unknown;
+  /**
    * The resource's `revision` as read: taken and ignored
    */
   revision?: unknown;
@@ -23198,7 +23238,7 @@ export type SiteAutomationsListFilterSearch = string;
 export type SiteAutomationsListFilterSendsEmail = boolean;
 
 /**
- * What the list is ordered by; the default is createdAt
+ * What the list is ordered by; the default is updatedAt, the last change
  */
 export type SiteAutomationsListFilterSort = SiteAutomationsSort;
 
@@ -26549,7 +26589,7 @@ export type SiteAutomationsListData = {
      */
     sendsEmail?: boolean;
     /**
-     * What the list is ordered by; the default is createdAt
+     * What the list is ordered by; the default is updatedAt, the last change
      */
     sort?: SiteAutomationsSort;
     /**

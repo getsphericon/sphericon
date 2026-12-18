@@ -22750,6 +22750,24 @@ func (s *SiteAutomationResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.HoldReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -22824,6 +22842,8 @@ func (s SiteAutomationsSort) Validate() error {
 	case "name":
 		return nil
 	case "createdAt":
+		return nil
+	case "updatedAt":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

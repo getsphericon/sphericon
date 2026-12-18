@@ -91,6 +91,7 @@ const (
 	ConversionWindowDays                          = "conversionWindowDays"
 	CooldownHours                                 = "cooldownHours"
 	Country                                       = "country"
+	Counts                                        = "counts"
 	CoversAutomationEmail                         = "coversAutomationEmail"
 	CreatedAt                                     = "createdAt"
 	Credential                                    = "credential"

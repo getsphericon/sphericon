@@ -11,6 +11,18 @@ model SiteUpdateAutomationInput {
   ...OmitProperties<UpdateAutomationInput, "revision">;
 }
 
+/** How many Contacts go through an automation, for a row of the list (ADR 0209) */
+model AutomationEnrollmentCounts {
+  /** Enrollments active now */
+  inProgress: int32;
+
+  /** Enrollments that began in the last 7 days */
+  entered: int32;
+
+  /** Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an archived automation (ADR 0099) */
+  failed: int32;
+}
+
 /** Automation resource used by the site UI */
 @resource("automations")
 @segment("automations")
@@ -48,6 +60,16 @@ model SiteAutomationResource {
    */
   warnings?: AutomationStepWarnings[];
 
+  /** The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version */
+  counts: AutomationEnrollmentCounts | null;
+
+  /**
+   * Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on
+   * the list for an active, kept automation whose first held send step would be held for a reason of
+   * its own source; null on any other answer and for any other automation
+   */
+  holdReason: HoldReason | null;
+
   /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
@@ -82,6 +104,7 @@ enum SiteAutomationState {
 enum SiteAutomationsSort {
   name,
   createdAt,
+  updatedAt,
 }
 
 /** Filter and order of the automation list */
@@ -98,7 +121,7 @@ model SiteAutomationsListFilter {
   /** true keeps the automations whose live version has an email step, in any of its paths */
   @query sendsEmail?: boolean;
 
-  /** What the list is ordered by; the default is createdAt */
+  /** What the list is ordered by; the default is updatedAt, the last change */
   @query sort?: SiteAutomationsSort;
 
   /** The direction of the order; the default is desc, the newest first, or asc when sorted by name */

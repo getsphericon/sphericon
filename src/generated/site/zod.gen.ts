@@ -377,6 +377,15 @@ export const zAutomationEnrollSkippedCounts = z.object({
 });
 
 /**
+ * How many Contacts go through an automation, for a row of the list (ADR 0209)
+ */
+export const zAutomationEnrollmentCounts = z.object({
+  inProgress: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  entered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  failed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const zAutomationHttpErrorKind = z.enum(['invalid_body']);
@@ -4014,7 +4023,11 @@ export const zSiteAutomationState = z.enum([
 /**
  * What the automation list is ordered by
  */
-export const zSiteAutomationsSort = z.enum(['name', 'createdAt']);
+export const zSiteAutomationsSort = z.enum([
+  'name',
+  'createdAt',
+  'updatedAt'
+]);
 
 /**
  * The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)
@@ -11842,6 +11855,8 @@ export const zSiteAutomationResource = z.object({
   draft: zAutomationVersion.nullable(),
   archivedAt: zTimestamp.nullable(),
   warnings: z.array(zAutomationStepWarnings).exactOptional(),
+  counts: zAutomationEnrollmentCounts.nullable(),
+  holdReason: zHoldReason.nullable(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp,
@@ -11959,6 +11974,8 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   draft: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
+  counts: z.unknown().exactOptional(),
+  holdReason: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional(),
@@ -12519,7 +12536,7 @@ export const zSiteAutomationsListFilterSearch = z.string();
 export const zSiteAutomationsListFilterSendsEmail = z.boolean();
 
 /**
- * What the list is ordered by; the default is createdAt
+ * What the list is ordered by; the default is updatedAt, the last change
  */
 export const zSiteAutomationsListFilterSort = zSiteAutomationsSort;
 

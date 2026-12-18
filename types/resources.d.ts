@@ -536,6 +536,7 @@ export default interface Resources {
         "title": "A step this one reads from may be skipped"
       },
       "bounced": "Bounced",
+      "cannotSend": "Can't send",
       "captured": "Captured, not delivered",
       "clicks": "Clicks",
       "closePanel": "Close panel",
@@ -568,7 +569,6 @@ export default interface Resources {
       "cooldownLabel": "Cooldown, hours",
       "copyStep": "Duplicate step",
       "createTitle": "New automation",
-      "createdLabel": "Created",
       "date": {
         "birthday": "Birthday",
         "birthdayYearly": "A birthday comes every year, so it can only repeat every year",
@@ -633,6 +633,7 @@ export default interface Resources {
       },
       "enrollmentTimeline": "Enrollment timeline",
       "enrollmentsTitle": "Enrollments",
+      "enteredColumn": "Entered (7 days)",
       "entryPolicy": {
         "again": "Again after each enrollment ends",
         "once": "Once"
@@ -645,6 +646,7 @@ export default interface Resources {
       "exitEventNumbered": "Exit event {{number}}",
       "exitEventsHint": "Any of these events ends a contact's enrollment early. Leave empty for none.",
       "exitEventsLabel": "Exit events",
+      "failedCount": "{{count, number}} failed" | "{{count, number}} failed",
       "failedEnrollmentContact": "Contact",
       "failedEnrollmentReason": "Reason",
       "failedEnrollmentResponse": "Response",
@@ -664,6 +666,17 @@ export default interface Resources {
       "goalEventAdd": "Add goal event",
       "goalEventHint": "This event ends a contact's enrollment as having reached the goal, even if it also matches an exit event",
       "goalEventLabel": "Goal event",
+      "holdDetails": {
+        "content_refused": "The provider refused its content.",
+        "high_bounces": "Too many of its messages bounced.",
+        "no_integration": "No integration can send it: the one it uses is disabled or archived, or there is no default.",
+        "provider_refused": "The provider refused the integration's credentials or account.",
+        "provider_stopped": "Your email provider has stopped sending from your account.",
+        "staff_hold": "Outbound email is on hold for this workspace.",
+        "unverified_domain": "The sending domain is not verified.",
+        "workspace_pending_deletion": "This workspace waits to be erased, so nothing is sent.",
+        "workspace_suspended": "Sending is suspended for this workspace."
+      },
       "httpBodyHint": "JSON. It sees the contact's fields, event.action and event.properties of the event that started the enrollment, and awaited.<name> of the event each Wait for event before it arrived on. Merge tags like {{mergeTag}} are escaped for you, so write them inside quotes: the body must be valid JSON when they are empty.",
       "httpBodyLabel": "JSON body",
       "httpDryRun": "Dry run",
@@ -681,6 +694,7 @@ export default interface Resources {
       "httpSecretLabel": "Signing secret",
       "httpUrlHint": "https://hooks.example.com/... (leave empty to keep the saved URL)",
       "httpUrlLabel": "URL",
+      "inProgressColumn": "In progress",
       "insertStepAtEnd": "Add a step at the end",
       "insertStepAtEndOf": "Add a step at the end of {{path}}",
       "insertStepBefore": "Add a step before {{step}}",
@@ -947,6 +961,7 @@ export default interface Resources {
       "triggerOnDate": "On a date the contact holds",
       "unsubscribed": "Unsubscribed",
       "unsubscribedOn": "{{channel}}: {{n}}",
+      "updatedLabel": "Updated",
       "waitForEvent": {
         "conditionHint": "Optional. An awaited event counts only while the contact matches it; leave it empty to count every one.",
         "conditionIncomplete": "Finish every test of the condition: each needs a value",

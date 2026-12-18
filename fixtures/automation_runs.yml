@@ -4467,3 +4467,95 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Duff: the Enrollments the list counts per row. Beta (live): two active (one began 2 days ago, one
+# 10), a completed and a failed one that began inside the week, a failed one that ended inside the
+# week though it began 9 days ago, and a failed one that ended 10 days ago. Delta (archived): one
+# active and one failed.
+- id: 7700 # fixture: AutomationRunDuffBetaActiveRecent
+  automation_id: 7701
+  version_id: 7701
+  contact_id: 7700
+  ordinal: 1
+  workspace_id: 94
+  progress_state: active
+  current_step_id: 'e05a2262-8e23-5bd2-b67d-50ccf21b506a'
+  began_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 7701 # fixture: AutomationRunDuffBetaActiveOld
+  automation_id: 7701
+  version_id: 7701
+  contact_id: 7701
+  ordinal: 1
+  workspace_id: 94
+  progress_state: active
+  current_step_id: 'e05a2262-8e23-5bd2-b67d-50ccf21b506a'
+  began_at: '{{daysAgo 10}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 7702 # fixture: AutomationRunDuffBetaCompleted
+  automation_id: 7701
+  version_id: 7701
+  contact_id: 7700
+  ordinal: 2
+  workspace_id: 94
+  progress_state: completed
+  began_at: '{{daysAgo 3}}'
+  ended_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7703 # fixture: AutomationRunDuffBetaFailedRecent
+  automation_id: 7701
+  version_id: 7701
+  contact_id: 7700
+  ordinal: 3
+  workspace_id: 94
+  progress_state: failed
+  began_at: '{{daysAgo 3}}'
+  ended_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7704 # fixture: AutomationRunDuffBetaFailedLate
+  automation_id: 7701
+  version_id: 7701
+  contact_id: 7701
+  ordinal: 2
+  workspace_id: 94
+  progress_state: failed
+  began_at: '{{daysAgo 9}}'
+  ended_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 7705 # fixture: AutomationRunDuffBetaFailedStale
+  automation_id: 7701
+  version_id: 7701
+  contact_id: 7701
+  ordinal: 3
+  workspace_id: 94
+  progress_state: failed
+  began_at: '{{daysAgo 20}}'
+  ended_at: '{{daysAgo 10}}'
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 7706 # fixture: AutomationRunDuffDeltaActive
+  automation_id: 7703
+  version_id: 7703
+  contact_id: 7702
+  ordinal: 1
+  workspace_id: 94
+  progress_state: active
+  current_step_id: '8c1e0a42-9d4b-5e0c-a7b3-6f2e1d9c3b55'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7707 # fixture: AutomationRunDuffDeltaFailed
+  automation_id: 7703
+  version_id: 7703
+  contact_id: 7702
+  ordinal: 2
+  workspace_id: 94
+  progress_state: failed
+  began_at: '{{daysAgo 3}}'
+  ended_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 1}}'

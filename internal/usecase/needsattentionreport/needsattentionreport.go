@@ -54,7 +54,7 @@ const (
 var severities = []Severity{SeverityBlocked, SeverityDegraded, SeverityNotice}
 
 // recent is how far back a failure that is not retried stays an item.
-const recent = 7 * 24 * time.Hour
+const recent = automations.RecentWindow
 
 // ObjectType identifies the resource referred to by a report item.
 type ObjectType string

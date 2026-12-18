@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
@@ -99,4 +100,19 @@ func TestTheFailedRunsOfAKeptAutomationAreCountedFromTheMomentAsked(t *testing.T
 	assert.Equal(t, 3, longer[fixtures.AutomationMeridianWelcomeID].Count)
 	assert.Equal(t, fixtures.AutomationMeridianWelcomeName, week[fixtures.AutomationMeridianWelcomeID].Automation.Name)
 	assert.NotContains(t, week, int64(fixtures.AutomationMeridianArchivedID), "an archived Automation asks for no attention")
+}
+
+// The list reads the hold of a row as Needs attention does: the reason CannotSend gives.
+func TestListGivesTheHoldCannotSendGives(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.LapsedID)
+
+	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), s, pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
+
+	require.NoError(t, err)
+	whole := cannotSend(t, env, fixtures.LapsedID)
+	got := lo.FilterMap(page.Items, func(l automations.Listed, _ int) (lo.Entry[int64, holdreason.Reason], bool) {
+		return lo.Entry[int64, holdreason.Reason]{Key: l.Automation.ID, Value: lo.FromPtr(l.Hold)}, l.Hold != nil
+	})
+	assert.Equal(t, whole, lo.FromEntries(got))
 }

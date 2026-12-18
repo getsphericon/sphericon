@@ -140,17 +140,17 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 	assert.Equal(t, stepsBefore, stepsAfter, "a refused update leaves the steps as they were")
 }
 
-func TestListIsNewestFirstWithinTheWorkspace(t *testing.T) {
+func TestListIsLastChangedFirstWithinTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
 	require.NoError(t, err)
 	// weak assert: Acme is shared, so its total is not pinned (rule 11); two items are what the order is checked over
 	require.Greater(t, page.TotalItems, 1)
 	for _, a := range page.Items {
-		assert.EqualValues(t, fixtures.AcmeID, a.WorkspaceID, "another tenant's automation leaked")
+		assert.EqualValues(t, fixtures.AcmeID, a.Automation.WorkspaceID, "another tenant's automation leaked")
 	}
-	ids := lo.Map(page.Items, func(a *ent.Automation, _ int) int64 { return a.ID })
-	assert.IsDecreasing(t, ids, "newest first")
+	changed := lo.Map(page.Items, func(a automations.Listed, _ int) int64 { return a.Automation.UpdatedAt.UnixNano() })
+	assert.IsNonIncreasing(t, changed, "the last changed first")
 }
 
 func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {

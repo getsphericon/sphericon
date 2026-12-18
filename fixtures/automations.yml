@@ -677,6 +677,17 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 
+# Duff: an archived Automation with a live version, one active and one failed Enrollment, for the
+# counts of the list (an archived row has no failed count, ADR 0099).
+- id: 7703 # fixture: AutomationDuffArchived
+  revision: 1
+  name: List probe Delta
+  activity_state: inactive
+  archived_at: '{{daysAgo 1}}'
+  workspace_id: 94
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 1}}'
+
 # Quahog (workspace 92): an HTTP step to the receiver (the Authorization header sealed, signed
 # unless the name says otherwise), then a tag step. They differ in the body. Inactive, so no Event
 # enrolls anyone; each has one Enrollment in automation_runs.yml, standing on the HTTP step.
