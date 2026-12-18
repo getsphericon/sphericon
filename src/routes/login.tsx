@@ -1,8 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { i18n } from '../i18n.ts'
 import { signinErrorParam } from '../searchSchemas.ts'
 import { isSignedIn } from '../signedIn.ts'
+import { pageHead } from '../utils/pageHead.ts'
 import { zReturnPath } from '../utils/returnPath.ts'
 import { Route as rootRoute } from './__root.tsx'
 
@@ -26,4 +28,9 @@ export const Route = createFileRoute('/login')({
     }
     throw redirect({ to: rootRoute.to })
   },
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.login.title),
+    ),
 })

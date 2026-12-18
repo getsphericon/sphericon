@@ -1,3 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/console/_authed/invitations')()
+import { i18n } from '../../../i18n.ts'
+import { pageHead } from '../../../utils/pageHead.ts'
+
+export const Route = createFileRoute('/console/_authed/invitations')({
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.console.invitations.title),
+    ),
+})

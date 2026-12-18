@@ -1,8 +1,10 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { i18n } from '../../../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
 import { skippedEntriesListQuery } from '../../../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute(
@@ -24,4 +26,9 @@ export const Route = createFileRoute(
       skippedEntriesListQuery(params.workspaceId, params.automationId, deps),
     )
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.automations.skippedEntriesTitle),
+    ),
 })

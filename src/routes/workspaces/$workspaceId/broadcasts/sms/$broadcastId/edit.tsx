@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { siteSmsBroadcastsGetOptions } from '../../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { i18n } from '../../../../../../i18n.ts'
+import { workspacePageHead } from '../../../../../../utils/pageHead.ts'
 import { preloadFound } from '../../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit')({
@@ -13,4 +15,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/sms/$b
       }),
     )
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.broadcasts.editTitle),
+    ),
 })

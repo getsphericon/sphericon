@@ -3,8 +3,10 @@ import { omit } from 'es-toolkit'
 import { z } from 'zod'
 
 import { zChannelState, zCountryCode } from '../../../../generated/site/zod.gen.ts'
+import { i18n } from '../../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { contactsListQuery } from '../../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
@@ -29,4 +31,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
   loader: async ({ context, params, deps }) => {
     await preload(context.queryClient, contactsListQuery(params.workspaceId, deps))
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.nav.contacts),
+    ),
 })

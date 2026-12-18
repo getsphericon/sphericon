@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { siteAnalyticsSubscribedPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site/types.gen.ts'
@@ -22,10 +23,14 @@ function signed(net: number) {
 // SubscribedPeoplePage is the Subscribed people report: a section per Channel, its current number
 // beside its daily flow, and no number of the people reachable on any Channel (ADR 0211).
 export function SubscribedPeoplePage() {
+  const { t } = useTranslation()
   return (
-    <ReportBoundary>
-      <SubscribedPeopleReport />
-    </ReportBoundary>
+    <>
+      <PageHeader title={t(($) => $.analytics.nav.subscribedPeople)} />
+      <ReportBoundary>
+        <SubscribedPeopleReport />
+      </ReportBoundary>
+    </>
   )
 }
 

@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { siteAnalyticsNewPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
@@ -15,10 +16,14 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 
 // NewPeoplePage is the New people report: the Contacts created per Report day, by Contact source.
 export function NewPeoplePage() {
+  const { t } = useTranslation()
   return (
-    <ReportBoundary>
-      <NewPeopleReport />
-    </ReportBoundary>
+    <>
+      <PageHeader title={t(($) => $.analytics.nav.newPeople)} />
+      <ReportBoundary>
+        <NewPeopleReport />
+      </ReportBoundary>
+    </>
   )
 }
 

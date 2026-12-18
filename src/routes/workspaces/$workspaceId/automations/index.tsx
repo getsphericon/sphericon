@@ -7,8 +7,10 @@ import {
   zSiteAutomationsSort,
   zSortDirection,
 } from '../../../../generated/site/zod.gen.ts'
+import { i18n } from '../../../../i18n.ts'
 import { archivableSearch, PAGED_DEFAULTS, listTextSearch } from '../../../../searchSchemas.ts'
 import { automationsListQuery } from '../../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/automations/')({
@@ -30,4 +32,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations/')({
   loader: async ({ context, params, deps }) => {
     await preload(context.queryClient, automationsListQuery(params.workspaceId, deps))
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.nav.automations),
+    ),
 })

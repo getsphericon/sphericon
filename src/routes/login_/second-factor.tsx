@@ -1,6 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { i18n } from '../../i18n.ts'
+import { pageHead } from '../../utils/pageHead.ts'
 import { zReturnPath } from '../../utils/returnPath.ts'
 import { Route as loginRoute } from '../login.tsx'
 
@@ -22,4 +24,9 @@ export const Route = createFileRoute('/login_/second-factor')({
       throw redirect({ to: loginRoute.to, search: { redirect: search.redirect }, replace: true })
     }
   },
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.login.secondStepTitle),
+    ),
 })

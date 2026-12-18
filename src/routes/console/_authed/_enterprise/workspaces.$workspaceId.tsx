@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { i18n } from '../../../../i18n.ts'
+import { pageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/console/_authed/_enterprise/workspaces/$workspaceId')({
@@ -14,4 +16,9 @@ export const Route = createFileRoute('/console/_authed/_enterprise/workspaces/$w
       staffWorkspacesGetOptions({ path: { workspaceId: params.workspaceId } }),
     )
   },
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.pageTitles.workspace),
+    ),
 })

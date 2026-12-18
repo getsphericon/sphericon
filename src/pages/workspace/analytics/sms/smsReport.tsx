@@ -2,6 +2,7 @@ import { SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { siteAnalyticsSmsReportOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsSmsPeriod } from '../../../../generated/site/types.gen.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
@@ -16,10 +17,16 @@ import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
 // SmsReportPage is the SMS report (ADR 0211): what the Workspace's texts did over the window, with
 // the period before it under every figure. SMS has no opens and no bounces, so it shows none.
 export function SmsReportPage() {
+  const { t } = useTranslation()
   return (
-    <ReportBoundary>
-      <SmsReport />
-    </ReportBoundary>
+    <>
+      <PageHeader
+        title={t(($) => $.analytics.report.title, { channel: t(($) => $.analytics.channels.sms) })}
+      />
+      <ReportBoundary>
+        <SmsReport />
+      </ReportBoundary>
+    </>
   )
 }
 

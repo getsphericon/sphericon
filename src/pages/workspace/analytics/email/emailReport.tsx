@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { hasOpens } from '../../../../components/openFigure/hasOpens.ts'
 import { MachineOpensLine } from '../../../../components/openFigure/MachineOpensLine.tsx'
 import { EmailEngagementChart } from '../../../../components/openFigure/OpenFigureChart.tsx'
+import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { AnchorLink } from '../../../../components/RouterLink.tsx'
 import { siteAnalyticsEmailReportOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
@@ -19,10 +20,18 @@ import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
 // EmailReportPage is the email report (ADR 0211): what the Workspace's emails did over the window,
 // with the period before it under every figure. Opens by hour and Deliverability are its pages.
 export function EmailReportPage() {
+  const { t } = useTranslation()
   return (
-    <ReportBoundary>
-      <EmailReport />
-    </ReportBoundary>
+    <>
+      <PageHeader
+        title={t(($) => $.analytics.report.title, {
+          channel: t(($) => $.analytics.channels.email),
+        })}
+      />
+      <ReportBoundary>
+        <EmailReport />
+      </ReportBoundary>
+    </>
   )
 }
 

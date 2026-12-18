@@ -1,7 +1,9 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
+import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, archivableSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { segmentsListQuery } from '../../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/segments/')({
@@ -14,4 +16,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/segments/')({
   loader: async ({ context, params, deps }) => {
     await preload(context.queryClient, segmentsListQuery(params.workspaceId, deps))
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.nav.segments),
+    ),
 })

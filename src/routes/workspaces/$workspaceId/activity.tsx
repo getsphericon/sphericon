@@ -1,8 +1,10 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { i18n } from '../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
 import { eventsListQuery } from '../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
 
 // The feed's filters and page, so a filtered feed is linkable: the Events report links to an
@@ -22,4 +24,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/activity')({
   loader: async ({ context, params, deps }) => {
     await preload(context.queryClient, eventsListQuery(params.workspaceId, deps))
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.nav.activity),
+    ),
 })
