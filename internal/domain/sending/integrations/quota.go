@@ -83,9 +83,18 @@ func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, integ *ent.Int
 
 	now := m.now()
 	if lookupErr != nil {
-		slog.WarnContext(ctx, "provider send quota unavailable",
-			"integration_id", integ.ID, "workspace_id", integ.WorkspaceID, "err", lookupErr)
-		return recordQuotaUnavailable(ctx, s, integ.ID, now)
+		started, err := recordQuotaUnavailable(ctx, s, integ.ID, now)
+		if err != nil {
+			return err
+		}
+		// The operator is told once, when the lookups start failing: the hourly job retries an
+		// Integration whose credentials stay wrong, and its recorded failure keeps the UI's
+		// warning up until a lookup succeeds.
+		if started {
+			slog.WarnContext(ctx, "provider send quota unavailable",
+				"integration_id", integ.ID, "workspace_id", integ.WorkspaceID, "err", lookupErr)
+		}
+		return nil
 	}
 	return recordQuota(ctx, s, integ.ID, quota, now)
 }
@@ -122,10 +131,11 @@ func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 
 // recordQuotaUnavailable stores that the lookup for the Integration id failed: the moment it was
 // checked, and the moment the lookup first failed, which a second failure keeps. The last known
-// provider values and standing stay.
-func recordQuotaUnavailable(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
+// provider values and standing stay. started is true when this failure is the first since the
+// last success.
+func recordQuotaUnavailable(ctx context.Context, s *ent.Scoped, id int64, at time.Time) (started bool, err error) {
 	if err := wroteState(stateOf(s, id).SetProviderQuotaCheckedAt(at).Save(ctx)); err != nil {
-		return err
+		return false, err
 	}
 	return markQuotaFailed(ctx, s, id, at)
 }
@@ -155,13 +165,13 @@ func recordQuota(ctx context.Context, s *ent.Scoped, id int64, quota messaging.Q
 }
 
 // markQuotaFailed records the moment the lookup first failed: it writes only while no failure is
-// recorded, so a second failed lookup keeps the first moment.
-func markQuotaFailed(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	_, err := stateOf(s, id).
+// recorded, so a second failed lookup keeps the first moment. marked is whether it wrote.
+func markQuotaFailed(ctx context.Context, s *ent.Scoped, id int64, at time.Time) (marked bool, err error) {
+	n, err := stateOf(s, id).
 		Where(integrationproviderstate.ProviderQuotaFailedAtIsNil()).
 		SetProviderQuotaFailedAt(at).
 		Save(ctx)
-	return err
+	return n > 0, err
 }
 
 // clearQuotaFailed ends a failure after a successful lookup; it writes only while one is recorded.

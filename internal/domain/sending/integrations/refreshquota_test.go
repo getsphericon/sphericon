@@ -3,6 +3,7 @@ package integrations_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -88,6 +89,7 @@ func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
 	ses := env.SES
 	ses.SetQuotaErr(errors.New("AccessDenied"))
 	module := testhelper.Module[*integrations.Module](env)
+	logs := testhelper.CaptureLogs(t)
 	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesID)
 	first := reload(t, s, fixtures.IntegrationAcmeSesID)
 
@@ -96,6 +98,14 @@ func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
 	second := reload(t, s, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, first.Edges.ProviderState.ProviderQuotaFailedAt, second.Edges.ProviderState.ProviderQuotaFailedAt, "a further failure keeps the first moment")
 	assert.True(t, second.Edges.ProviderState.ProviderQuotaCheckedAt.After(*first.Edges.ProviderState.ProviderQuotaCheckedAt), "the last check still moves")
+	assert.Equal(t, 1, strings.Count(logs.String(), "provider send quota unavailable"), "the operator is told once, when the lookups start failing, not on every retry")
+
+	// A success ends the failure, so the next failure is told again.
+	ses.SetQuota(messaging.Quota{PerSecond: new(1)})
+	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesID)
+	ses.SetQuotaErr(errors.New("AccessDenied"))
+	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesID)
+	assert.Equal(t, 2, strings.Count(logs.String(), "provider send quota unavailable"))
 }
 
 func TestRefreshQuotaSuccessAfterFailureClearsTheWarning(t *testing.T) {
