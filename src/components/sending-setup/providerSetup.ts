@@ -107,9 +107,57 @@ export function usesConnectionSettings(setup: ProviderSetup) {
   return senderSetups.has(setup)
 }
 
+// The Channel of a Provider the app cannot set up (its manifest's setup is one the server refused,
+// ADR 0307), which the catalog still shows with the reason: set by what the Provider sends.
+export function unsupportedSenderChannel(provider: SiteProviderCatalogEntry) {
+  if (provider.setup !== 'unsupportedProvider') {
+    return undefined
+  }
+  const channels: [ProviderCapability, IntegrationChannel][] = [
+    ['emailSend', 'email'],
+    ['smsSend', 'sms'],
+    ['telegramBot', 'telegram'],
+  ]
+  return channels.find(([capability]) => provider.capabilities.includes(capability))?.[1]
+}
+
 export function sendingProviderTile(provider: SiteProviderCatalogEntry) {
   const setup = senderSetups.get(provider.setup)
   return setup && provider.capabilities.includes(setup.capability) ? setup.tile : undefined
+}
+
+// The account fields up front and the ones under Advanced settings, by the one rule for every
+// Provider: required with no default is up front. Only `required` and `default` are read: what the
+// fields are is for the schema's form (ADR 0307).
+const accountManifest = z.object({
+  required: z.array(z.string()).default([]),
+  properties: z
+    .record(z.string(), z.object({ default: z.unknown().optional() }).loose())
+    .default({}),
+})
+
+export function accountFieldSections(raw: string) {
+  const { required, properties } = accountManifest.parse(raw === '' ? {} : JSON.parse(raw))
+  const names = Object.entries(properties)
+  const isMain = ([name, field]: (typeof names)[number]) =>
+    required.includes(name) && field.default === undefined
+  return {
+    main: names.filter((entry) => isMain(entry)).map(([name]) => name),
+    advanced: names.filter((entry) => !isMain(entry)).map(([name]) => name),
+  }
+}
+
+// A field's description from the manifest, for a form that asks for the value by a field of its
+// own (a store's address is the `account` of the write, not a key of an `authorization`).
+export function fieldDescription(raw: string, name: string) {
+  const described = z.object({
+    properties: z.record(z.string(), z.object({ description: z.string().optional() }).loose()),
+  })
+  try {
+    return described.safeParse(JSON.parse(raw)).data?.properties[name]?.description
+  } catch {
+    return undefined
+  }
 }
 
 export type SetupField = z.output<typeof property>
@@ -138,7 +186,7 @@ export function setupText(item: z.output<typeof localized>, language: string) {
 }
 
 // setupChoice is the name a person reads for a value the manifest lists.
-export function setupChoice(field: SetupField, value: string) {
+function setupChoice(field: SetupField, value: string) {
   return field['x-labels']?.[value] ?? value
 }
 
@@ -211,11 +259,4 @@ export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
       }
     },
   }
-}
-
-// A new account starts from the values its manifest suggests.
-export function setupDefaults(fields: [string, SetupField][]): Record<string, string> {
-  return Object.fromEntries(
-    fields.flatMap(([name, field]) => (field.default === undefined ? [] : [[name, field.default]])),
-  )
 }

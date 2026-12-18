@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3146]
+build: [3146, 3147]
 ---
 
 # A Provider's setup is standard JSON Schema, drawn by RJSF and checked by a validator
@@ -43,10 +43,11 @@ other way: a ready-made library draws a dynamic schema.
   `7.0.0-beta.5` for `@rjsf/core`, `@rjsf/utils`, `@rjsf/mantine` and `@rjsf/validator-ajv8`, pinned
   exactly. 6.x is not an option: its Select and Password widgets drop a field's `description`, where a
   setup field says where to find the value (fixed in 7 by rjsf-team/react-jsonschema-form#5320, never
-  backported). The validator is the 2020-12 entry point of `@rjsf/validator-ajv8` (it bundles
-  `ajv-formats`); the root entry fails every validation on a 2020-12 schema. A pnpm `overrides` entry
-  beside the BlockNote ones widens the theme's Mantine peer ranges (`>=9.6.3` excludes the Mantine 10
-  prerelease the console uses), with its drop condition: Mantine 10 stable, or
+  backported). The validator is the 2020-12 entry point of `@rjsf/validator-ajv8`
+  (`@rjsf/validator-ajv8/2020`, which bundles `ajv-formats`); the root entry fails every validation on
+  a 2020-12 schema. A pnpm `overrides` entry beside the BlockNote ones widens the theme's Mantine peer
+  ranges (`>=9.6.3` excludes the Mantine 10 prerelease the console uses) for `@mantine/core`,
+  `@mantine/hooks` and also `@mantine/dates`, which the theme takes as a peer too, with its drop condition: Mantine 10 stable, or
   rjsf-team/react-jsonschema-form#6243 released. Each `@rjsf/*` bump reads that beta's changelog
   first, since v7 is a beta that breaks between betas.
 - **The RJSF form is embedded in the step's TanStack form** as the value of one field (`authorization`
@@ -54,12 +55,23 @@ other way: a ready-made library draws a dynamic schema.
   instead of a nested `form`, `formData` and `onChange` bound to the field, the field's submit
   validator calling RJSF's `validateForm`, RJSF's error list off, server refusals passed in as
   `extraErrors`. The rest of the step stays a TanStack form (ADR 0205). Validation timing follows ADR
-  0228: RJSF's `liveValidate` is off until the step's first submit, then `'onChange'`, set by the
-  shared form setup. How a refusal of the whole object is drawn is confirmed when the form is built:
-  the Mantine theme's object template may already show it.
+  0228: RJSF's `liveValidate` is off until the step's first submit, then `'onChange'`, set once in the
+  component the shared form setup binds (`SchemaField`). What the library does, checked in the page
+  tests, differs from the plan in four places. The Mantine theme's object template already draws a
+  refusal of the whole object, so none is drawn by hand. In 7.0.0-beta.5 `extraErrors` block a
+  submit until cleared, and the field's own validator runs before the form has dropped the last
+  refusal, so a second submit of unchanged values would never reach the server: the refusals are
+  passed as warnings (`extraErrorsAreWarnings`), which show the same and block nothing. RJSF fills
+  defaults in without calling `onChange`, so a new form's field starts from the schema's defaults,
+  and an editing form drops them. And a submit stops at the fields of the step's own schema before
+  it asks the field's validator, so the component has RJSF validate on each submit it counts.
+  Fields shown up front and fields under Advanced settings (ADR 0299) are two RJSF forms of the
+  same schema over the same field.
 - **The uiSchema is generated from the schema, never written per Provider**: `writeOnly` gives the
   password widget (RJSF does not read `writeOnly`), `examples` gives our known-values widget,
-  `x-options` gives our options widget, and RJSF's submit button is hidden.
+  `x-options` gives our options widget, and RJSF's submit button is hidden. Until those two widgets
+  are built, RJSF draws `examples` as a browser `datalist` and the SMS sender's fields still use the
+  console's own reader of the use schema.
 - **Two widgets of our own, each for what RJSF cannot meet.** Known values: a Mantine `Autocomplete`
   over `examples`, named by `x-labels`, taking any other value; RJSF's theme draws `examples` as a
   browser `datalist` without names. Options: the searchable, paged list loaded from the saved
@@ -71,7 +83,8 @@ other way: a ready-made library draws a dynamic schema.
 - **An editing form keeps stored secrets**: they start blank and not required, and a blank field is
   not sent. A render that throws is caught by an error boundary and shown as the setup failing. The
   console no longer decides whether a schema is supported: it draws the form for a Provider whose
-  setup status is a setup flow and shows the existing message for `unsupportedProvider`.
+  setup status is a setup flow. A Provider with `unsupportedProvider` stays in the picker with the
+  reason, and its page says so and shows no form.
 
 ## Consequences
 
@@ -80,8 +93,8 @@ other way: a ready-made library draws a dynamic schema.
 - The Provider's text is English, the manifest's; translating it is out of scope.
 - Fields of a type other than string, nested objects and arrays stay unsupported: storage and the
   executors take strings.
-- The console's own parser keeps drawing the fields until the console moves to RJSF; it ignores
-  `oneOf`, so a closed list is a text field in between.
+- The console's reader of the use schema, which still draws an SMS sender's fields, ignores `oneOf`
+  until the sender moves to the schema's form.
 
 ## Considered options
 

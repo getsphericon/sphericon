@@ -219,6 +219,121 @@ test('keeps a required field that has a default, even an empty one, under Advanc
   await expect.element(screen.getByRole('textbox', { name: 'Realm' })).toBeVisible()
 })
 
+const described: SiteProviderCatalogEntry = {
+  ...smtp,
+  accountSchema: JSON.stringify({
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    type: 'object',
+    required: ['host', 'region', 'token'],
+    properties: {
+      host: { type: 'string', title: 'Server host', description: 'The name of your relay.' },
+      region: {
+        type: 'string',
+        title: 'Region',
+        description: 'Where the account lives.',
+        oneOf: [
+          { const: 'eu-central-1', title: 'Frankfurt' },
+          { const: 'us-east-1', title: 'N. Virginia' },
+        ],
+      },
+      token: {
+        type: 'string',
+        title: 'Access token',
+        description: 'Found under Security.',
+        writeOnly: true,
+      },
+    },
+  }),
+}
+
+test('shows a description on a text field, a closed list and a secret, and sends the value chosen from the list', async () => {
+  const accounts: unknown[] = []
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({ body: [described] }),
+      handleSiteConnectionsCreate(async ({ request }) => {
+        accounts.push(await request.json())
+        return HttpResponse.json(relay, { status: 201 })
+      }),
+      handleSiteIntegrationsCreate({ body: sender, status: 201 }),
+    ],
+  )
+  await expect.element(screen.getByText('The name of your relay.')).toBeVisible()
+  await expect.element(screen.getByText('Where the account lives.')).toBeVisible()
+  await expect.element(screen.getByText('Found under Security.')).toBeVisible()
+  await expect.element(screen.getByLabelText(/^Access token/)).toHaveAttribute('type', 'password')
+  await screen.getByRole('combobox', { name: 'Region' }).click()
+  await expect.element(screen.getByRole('option', { name: 'Frankfurt' })).toBeVisible()
+  await screen.getByRole('option', { name: 'N. Virginia' }).click()
+  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await screen.getByLabelText(/^Access token/).fill('secret')
+  await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect
+    .poll(() => accounts)
+    .toMatchObject([
+      { authorization: { host: 'relay.example.com', region: 'us-east-1', token: 'secret' } },
+    ])
+})
+
+test('shows no error before the first submit, then one that clears as the value is fixed', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsCatalog({ body: [described] })],
+  )
+  await expect.element(screen.getByText(/must have required property/)).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect.element(screen.getByText("must have required property 'Server host'")).toBeVisible()
+  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await expect
+    .element(screen.getByText("must have required property 'Server host'"))
+    .not.toBeInTheDocument()
+})
+
+test('shows a refusal of the whole account on the form, and one of a field under it', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({ body: [described] }),
+      handleSiteConnectionsCreate(() => {
+        return problem(400, {
+          detail: 'Refused.',
+          errors: {
+            'authorization.host': 'No such host.',
+            authorization: 'The account is not usable.',
+          },
+        })
+      }),
+    ],
+  )
+  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await screen.getByRole('combobox', { name: 'Region' }).click()
+  await screen.getByRole('option', { name: 'Frankfurt' }).click()
+  await screen.getByLabelText(/^Access token/).fill('secret')
+  await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect.element(screen.getByText('No such host.')).toBeVisible()
+  await expect.element(screen.getByText('The account is not usable.')).toBeVisible()
+  // A second try, with nothing changed, still reaches the server.
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect.element(screen.getByText('No such host.')).toBeVisible()
+  await screen.getByRole('textbox', { name: 'Server host' }).fill('other.example.com')
+  await expect.element(screen.getByText('No such host.')).not.toBeInTheDocument()
+})
+
+test('shows a Provider whose setup the app cannot take as one that cannot be set up, with no form', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsCatalog({ body: [{ ...smtp, setup: 'unsupportedProvider' }] })],
+  )
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'SMTP' })).toBeVisible()
+  await expect.element(screen.getByText(/cannot be set up here/)).toBeVisible()
+  await expect.element(screen.getByRole('textbox', { name: 'Server host' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Connect' })).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
 test('names the account after the Provider unless the Workspace has one of that name', async () => {
   const bodies: unknown[] = []
   const { screen } = await mount(

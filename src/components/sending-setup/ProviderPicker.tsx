@@ -58,7 +58,10 @@ export function ProviderPicker({
         const choice = {
           logo: <SendingProviderLogo provider={provider} workspaceId={workspaceId} />,
           name: provider.displayName,
-          description: provider.description,
+          description:
+            provider.setup === 'unsupportedProvider'
+              ? t(($) => $.settings.providerCatalog.unsupported)
+              : provider.description,
         }
         return (
           <ChoiceLink

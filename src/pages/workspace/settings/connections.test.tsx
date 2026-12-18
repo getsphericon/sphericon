@@ -85,6 +85,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
           smsSendSchema: '',
           logoHash: '',
           accountSchema: JSON.stringify({
+            $schema: 'https://json-schema.org/draft/2020-12/schema',
             type: 'object',
             required: ['apiKey', 'apiSecret', 'region'],
             properties: {
@@ -93,8 +94,11 @@ test('validates the manifest fields and connects the account, its sender chosen 
               region: {
                 type: 'string',
                 title: 'Account region',
-                'x-i18n': { en: { description: 'The region of the account.' } },
-                enum: ['eu', 'us'],
+                description: 'The region of the account.',
+                oneOf: [
+                  { const: 'eu', title: 'Europe' },
+                  { const: 'us', title: 'US' },
+                ],
               },
             },
           }),
@@ -150,13 +154,13 @@ test('validates the manifest fields and connects the account, its sender chosen 
   await key.fill(authorization.apiKey)
   await dialog.getByLabelText(/^API secret/).fill(authorization.apiSecret)
   await dialog.getByRole('button', { name: 'Connect' }).click()
-  await expect.element(dialog.getByText('Check this setting')).toBeInTheDocument()
+  await expect.element(dialog.getByText(/must have required property/).first()).toBeVisible()
   expect(requested).toEqual([])
 
   const region = dialog.getByRole('combobox', { name: 'Account region' })
   await expect.element(dialog.getByText('The region of the account.')).toBeVisible()
   await region.click()
-  await screen.getByRole('option', { name: 'eu' }).click()
+  await screen.getByRole('option', { name: 'Europe' }).click()
   await dialog.getByRole('button', { name: 'Connect' }).click()
   await expect
     .poll(() => requested)
@@ -264,6 +268,8 @@ test('edits an account from the list', async () => {
   await screen.getByRole('menuitem', { name: 'Edit connection' }).click()
   const edit = screen.getByRole('dialog', { name: 'Edit connection' })
   await expect.element(edit.getByLabelText(/^API key/)).toHaveValue('')
+  // A stored secret is never shown, and a blank one is not sent.
+  await expect.element(edit.getByText(/Leave blank to keep/)).toBeVisible()
   await expect
     .element(edit.getByText(/To use a different account, create a new connection/))
     .toBeVisible()
@@ -273,7 +279,7 @@ test('edits an account from the list', async () => {
   await expect.element(screen.getByText('Renamed account')).toBeVisible()
 })
 
-test('offers known values by name, takes another one and links to the setup guide', async () => {
+test('offers a closed list by name, takes any value for known ones and links to the setup guide', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const requested: unknown[] = []
   worker.use(
@@ -300,17 +306,15 @@ test('offers known values by name, takes another one and links to the setup guid
                 type: 'string',
                 title: 'Region',
                 examples: ['eu-central-1', 'us-east-1'],
-                'x-labels': {
-                  'eu-central-1': 'Europe (Frankfurt)',
-                  'us-east-1': 'US East (N. Virginia)',
-                },
               },
               port: {
                 type: 'string',
                 title: 'Port',
                 default: '587',
-                enum: ['587', '465'],
-                'x-labels': { '587': '587 (STARTTLS)', '465': '465 (TLS from the start)' },
+                oneOf: [
+                  { const: '587', title: '587 (STARTTLS)' },
+                  { const: '465', title: '465 (TLS from the start)' },
+                ],
               },
             },
           }),
@@ -351,11 +355,10 @@ test('offers known values by name, takes another one and links to the setup guid
   await dialog.getByLabelText(/^Account name/).fill('Newsletters')
   await expect.element(dialog.getByRole('combobox', { name: 'Port' })).toHaveValue('587 (STARTTLS)')
 
+  // `examples` stay as the form library draws them until the known-values widget: a text field.
+  await dialog.getByRole('combobox', { name: 'Port' }).click()
+  await screen.getByRole('option', { name: '465 (TLS from the start)' }).click()
   const region = dialog.getByRole('combobox', { name: 'Region' })
-  await region.fill('frankfurt')
-  await expect.element(screen.getByRole('option', { name: /N. Virginia/ })).not.toBeInTheDocument()
-  await screen.getByRole('option', { name: /Europe \(Frankfurt\)/ }).click()
-  await expect.element(region).toHaveValue('eu-central-1')
   await expectAccessible()
   await dialog.getByRole('textbox', { name: 'From address' }).fill('hi@example.com')
   await region.fill('custom-region-9')
@@ -366,7 +369,7 @@ test('offers known values by name, takes another one and links to the setup guid
       {
         name: 'Newsletters',
         providerId: 'ses',
-        authorization: { region: 'custom-region-9', port: '587' },
+        authorization: { region: 'custom-region-9', port: '465' },
       },
     ])
 })

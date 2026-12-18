@@ -3,7 +3,7 @@ import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
-import { readSetup, setupText } from '../../../components/sending-setup/providerSetup.ts'
+import { fieldDescription } from '../../../components/sending-setup/providerSetup.ts'
 import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -28,8 +28,7 @@ export function OAuthConnectionForm({
   providerId: string
   accountSchema: string
 }) {
-  const { i18n, t } = useTranslation()
-  const shop = readSetup(accountSchema)?.properties.shop
+  const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: draft?.name ?? '', account: draft?.account ?? '', providerId },
     validators: {
@@ -70,9 +69,7 @@ export function OAuthConnectionForm({
               <field.TextField
                 required
                 label={t(($) => $.settings.connectionOAuth.account)}
-                description={
-                  shop && setupText(shop, i18n.resolvedLanguage ?? i18n.language).description
-                }
+                description={fieldDescription(accountSchema, 'shop')}
                 placeholder="example.myshopify.com"
               />
             )}

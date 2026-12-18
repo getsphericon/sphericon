@@ -4366,8 +4366,9 @@ export default interface Resources {
         "deliveryCallbacks": "Delivery reports",
         "emailSend": "Send email",
         "loadError": "Could not load installed providers",
+        "setupFailed": "The setup form of this provider failed to show",
         "smsSend": "Send SMS",
-        "upgradeRequired": "This provider requires a newer version of Sphericon."
+        "unsupported": "This provider cannot be set up here: its setup is described in a way this version of Sphericon cannot take"
       },
       "revenue": {
         "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",

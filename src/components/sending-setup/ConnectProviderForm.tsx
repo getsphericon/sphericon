@@ -1,13 +1,14 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { omit } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import { placeRefusals } from '../../forms/refusals.ts'
+import { placeRefusals, refusalsAt } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
+import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteConnectionsCreateMutation,
@@ -26,12 +27,10 @@ import {
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
-import { AccountFieldInput } from './AccountFieldInput.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
 import {
+  accountFieldSections,
   readSetup,
-  setupDefaults,
-  setupText,
   unsavedAccountConfig,
   validSetupValue,
 } from './providerSetup.ts'
@@ -94,25 +93,20 @@ export function ConnectProviderForm({
   onSaved: (account: ConnectionResource, next: 'account' | 'sender') => void
   onUnconfirmedSave: () => void
 }) {
-  const { i18n, t } = useTranslation()
+  const { t } = useTranslation()
   const notify = useNotify()
-  const language = i18n.resolvedLanguage ?? i18n.language
-  const schema = readSetup(provider.accountSchema)
-  const fields = Object.entries(schema?.properties ?? {})
+  const setup = useSchemaParts()
+  const sections = accountFieldSections(provider.accountSchema)
   const smsFields =
     tile === 'connectedSms' ? readSetup(provider.smsSendSchema)?.properties : undefined
   const bot = tile === 'connectedTelegram'
   const deferred = senderChosenAfterAccount(tile, smsFields?.from)
-  const isMain = (name: string, field: SetupField) =>
-    (schema?.required.includes(name) ?? false) && field.default === undefined
   const sender = zSiteCreateIntegrationInput.shape
-  const main = fields.filter(([name, field]) => isMain(name, field))
-  const advanced = fields.filter(([name, field]) => !isMain(name, field))
 
   const defaultValues: ConnectValues = {
     ...omit(blankSender(tile, ''), ['name']),
     name: accountNameFor(provider.displayName, accountNames),
-    authorization: setupDefaults(fields),
+    authorization: schemaDefaults(provider.accountSchema),
     [SENDER_NAME]: '',
   }
   const form = useAppForm({
@@ -137,16 +131,6 @@ export function ConnectProviderForm({
           }),
         })
         .superRefine((value, ctx) => {
-          for (const [name, field] of fields) {
-            const required = schema?.required.includes(name) ?? false
-            if (!validSetupValue(field, value.authorization[name] ?? '', required)) {
-              ctx.addIssue({
-                code: 'custom',
-                path: ['authorization', name],
-                message: t(($) => $.settings.connections.invalidSetting),
-              })
-            }
-          }
           // Tokens for the same bot share the numeric prefix, even after rotation. Catch a
           // known duplicate before writing an unused account. The server still owns the claim.
           if (bot) {
@@ -232,25 +216,11 @@ export function ConnectProviderForm({
   const pending = createAccount.isPending || createSender.isPending
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  if (!schema) {
-    return <Alert>{t(($) => $.settings.providerCatalog.upgradeRequired)}</Alert>
-  }
-  const intro = setupText(schema, language)
-  const accountField = ([name, definition]: [string, SetupField]) => {
-    const text = setupText(definition, language)
-    return (
-      <form.AppField key={name} name={`authorization.${name}`}>
-        {() => (
-          <AccountFieldInput
-            definition={definition}
-            label={text.title ?? name}
-            description={text.description}
-            withAsterisk={schema.required.includes(name)}
-          />
-        )}
-      </form.AppField>
-    )
-  }
+  const accountRefusedInAdvanced = useSelector(form.store, (state) =>
+    refusalsAt(state.fieldMeta, 'authorization').some(({ path }) =>
+      sections.advanced.includes(path),
+    ),
+  )
   const senderProps = {
     form,
     fields: FORM_SENDER_FIELDS,
@@ -261,7 +231,6 @@ export function ConnectProviderForm({
   }
   const advancedNames = [
     ...(bot ? [] : ['name']),
-    ...advanced.map(([name]) => `authorization.${name}`),
     ...(deferred
       ? []
       : advancedSenderFields(tile, hasActive).map((name) =>
@@ -273,12 +242,6 @@ export function ConnectProviderForm({
     <>
       <SaveForm form={form} pending={pending}>
         <Stack>
-          {intro.title && <Text fw={500}>{intro.title}</Text>}
-          {intro.description && (
-            <Text variant="description" size="sm" c="dimmed">
-              {intro.description}
-            </Text>
-          )}
           {bot && (
             <form.AppField name="name">
               {(field) => (
@@ -286,9 +249,17 @@ export function ConnectProviderForm({
               )}
             </form.AppField>
           )}
-          {main.map((field) => accountField(field))}
+          <form.AppField name="authorization" validators={setup.validators}>
+            {(field) => (
+              <field.SchemaField
+                schema={provider.accountSchema}
+                parts={setup.parts}
+                names={sections.main}
+              />
+            )}
+          </form.AppField>
           {!deferred && <SenderFields {...senderProps} section="required" />}
-          <AdvancedSettings form={form} fields={advancedNames}>
+          <AdvancedSettings form={form} fields={advancedNames} refused={accountRefusedInAdvanced}>
             {!bot && (
               <form.AppField name="name">
                 {(field) => (
@@ -300,7 +271,18 @@ export function ConnectProviderForm({
                 )}
               </form.AppField>
             )}
-            {advanced.map((field) => accountField(field))}
+            {sections.advanced.length > 0 && (
+              <form.AppField name="authorization" validators={setup.validators}>
+                {(field) => (
+                  <field.SchemaField
+                    schema={provider.accountSchema}
+                    parts={setup.parts}
+                    names={sections.advanced}
+                    whole={false}
+                  />
+                )}
+              </form.AppField>
+            )}
             {!deferred && <SenderFields {...senderProps} section="advanced" />}
           </AdvancedSettings>
           <Group justify="end">
