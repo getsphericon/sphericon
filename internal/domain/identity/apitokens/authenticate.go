@@ -2,7 +2,6 @@ package apitokens
 
 import (
 	"context"
-	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
@@ -10,12 +9,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // ErrInvalidToken: the presented token is malformed, unknown, of a Workspace that is not live,
-// revoked, expired, or its secret does not match. A surface answers it as an unauthenticated
-// request.
-var ErrInvalidToken = errors.New("apitokens: the token is not valid")
+// revoked, expired, or its secret does not match: an unauthenticated request.
+var ErrInvalidToken = validation.Unauthorized("apitokens: invalid token", i18n.ErrorsTokenInvalid)
 
 // Authenticated is a token Authenticate accepted: its row, with its Membership (its User and
 // Workspace) and its OAuth client loaded, and who acts with it.

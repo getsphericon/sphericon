@@ -7,8 +7,8 @@
 // action, a picked Winner.
 //
 // It writes the rows of four owners, each through the owner's function: the Outbound messages
-// (outboundmessages), the Events (eventsunchecked), the Step records that keep a copy (automations)
-// and the Orders (orders). It is the one definition two use cases run, so that they reach the same
+// (outboundmessagesunchecked's withdrawal and outboundmessages' ForgetEngagement), the Events
+// (eventsunchecked), the Step records that keep a copy (automations) and the Orders (orders). It is the one definition two use cases run, so that they reach the same
 // outcome whichever runs first (ADR 0113): the refusal's own (internal/usecase/trackingwithdrawal),
 // a transaction per batch, and a Contact's Erasure (internal/usecase/contacterasure), which runs it
 // in its one transaction before it blanks the Destination the messages are found by. No one of

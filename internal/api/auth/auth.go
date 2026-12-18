@@ -247,7 +247,8 @@ func guardedAuth[T any](ctx context.Context, authenticate func() (T, error), cha
 func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
 	got, err := h.tokens.Authenticate(ctx, t.Token)
 	if errors.Is(err, apitokens.ErrInvalidToken) {
-		return ctx, ErrUnauthorized
+		// Counted as a failed authentication, and answered as the refusal the module declares: 401.
+		return ctx, errors.Join(ErrUnauthorized, err)
 	}
 	if err != nil {
 		// A real DB error (timeout, pool exhaustion, ...) or a refused admission surfaces as it is,

@@ -557,6 +557,7 @@ var (
 	ErrorsTestSendOwnAddressOnly                          = ID{key: "errors.test_send_own_address_only"}
 	ErrorsTestSendRefused                                 = ID{key: "errors.test_send_refused"}
 	ErrorsTimezoneUnknown                                 = ID{key: "errors.timezone_unknown"}
+	ErrorsTokenInvalid                                    = ID{key: "errors.token_invalid"}
 	ErrorsTokenNotFound                                   = ID{key: "errors.token_not_found"}
 	ErrorsTokenScopeEscalation                            = ID{key: "errors.token_scope_escalation"}
 	ErrorsTokenScopeRequired                              = ID{key: "errors.token_scope_required"}
