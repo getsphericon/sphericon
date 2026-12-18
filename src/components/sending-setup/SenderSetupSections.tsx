@@ -1,0 +1,188 @@
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { uniq } from 'es-toolkit'
+import { useTranslation } from 'react-i18next'
+
+import { siteIntegrationsTestSendMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type {
+  SiteIntegrationResource,
+  SiteSetupSender,
+  SiteWorkspaceResource,
+} from '../../generated/site/types.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { can } from '../../utils/permissions.ts'
+import { QueryBoundary } from '../QueryBoundary.tsx'
+import { BlockSkeleton } from '../Skeletons.tsx'
+import { BusinessDetailsSetup } from './BusinessDetailsSetup.tsx'
+import { DeliveryNoticesSetup } from './DeliveryNoticesSetup.tsx'
+import { senderDomain } from './senderDomain.ts'
+import { missingSenderFeedback, senderSetupOptions, takesDeliveryNotices } from './senderSetup.ts'
+import { SendingDomainSetup } from './SendingDomainSetup.tsx'
+import { SetupSection } from './SetupSection.tsx'
+
+// SenderSetupSections is everything left to do for a set of senders, each part a section that is
+// done, or to do and open, in any order: the Sending domain of each distinct domain with its DNS
+// records, the delivery notifications of each sender that takes them, the business details of
+// marketing email, and the readiness for marketing and Transactional email with a test send. A part
+// that does not apply to the senders' Channel or Provider is not shown. Nothing is stored: each
+// part reads the checks the app already makes.
+export function SenderSetupSections({
+  workspace,
+  senders,
+}: {
+  workspace: SiteWorkspaceResource
+  senders: SiteIntegrationResource[]
+}) {
+  const { t } = useTranslation()
+  const { data: setup } = useSuspenseQuery(senderSetupOptions(workspace.id))
+  const canManage = can(workspace, 'integrations:manage')
+  const email = senders.filter(({ channel }) => channel === 'email')
+  const readiness = email.flatMap(({ id }) => setup.senders.find((entry) => entry.id === id) ?? [])
+  const domains = uniq(senders.map((sender) => senderDomain(sender)).filter(Boolean))
+  const section = (key: string, children: React.ReactNode) => (
+    <QueryBoundary
+      key={key}
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.settings.sendingDomains.loadError)}
+    >
+      {children}
+    </QueryBoundary>
+  )
+  return (
+    <Stack gap="lg">
+      {email.length > 0 &&
+        section(
+          'readiness',
+          <ReadinessSection workspace={workspace} senders={email} readiness={readiness} />,
+        )}
+      {domains.map((domain) =>
+        section(`domain-${domain}`, <SendingDomainSetup workspace={workspace} domain={domain} />),
+      )}
+      {senders
+        .filter((sender) => takesDeliveryNotices(sender))
+        .map((sender) =>
+          section(
+            `notices-${sender.id}`,
+            <DeliveryNoticesSetup
+              workspaceId={workspace.id}
+              sender={sender}
+              canManage={canManage}
+            />,
+          ),
+        )}
+      {readiness.length > 0 &&
+        section(
+          'business',
+          <BusinessDetailsSetup
+            workspace={workspace}
+            needsPostalAddress={readiness.some(({ needsPostalAddress }) => needsPostalAddress)}
+            needsConsent={readiness.some(({ needsConsent }) => needsConsent)}
+          />,
+        )}
+    </Stack>
+  )
+}
+
+// Marketing and Transactional email, each on a line, and a test send through every ready sender.
+function ReadinessSection({
+  workspace,
+  senders,
+  readiness,
+}: {
+  workspace: SiteWorkspaceResource
+  senders: SiteIntegrationResource[]
+  readiness: SiteSetupSender[]
+}) {
+  const { t } = useTranslation()
+  const marketing = readiness.some(({ status }) => status === 'ready')
+  const transactional = readiness.some(({ transactionalReady }) => transactionalReady)
+  const canTest = can(workspace, 'integrations:manage')
+  const ready = readiness.flatMap((entry) =>
+    entry.status === 'ready' || entry.transactionalReady
+      ? (senders.find(({ id }) => id === entry.id) ?? [])
+      : [],
+  )
+  return (
+    <SetupSection title={t(($) => $.settings.sendingProviders.setup.readinessTitle)}>
+      <Stack gap="xs">
+        <Text size="sm" c={marketing ? 'teal' : 'dimmed'}>
+          {marketing
+            ? t(($) => $.settings.sendingProviders.emailSetupDetails.marketingReady)
+            : t(($) => $.settings.sendingProviders.setup.marketingNotReady)}
+        </Text>
+        <Text size="sm" c={transactional ? 'teal' : 'dimmed'}>
+          {transactional
+            ? t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalReady)
+            : t(($) => $.settings.sendingProviders.setup.transactionalNotReady)}
+        </Text>
+      </Stack>
+      {readiness
+        .filter(({ routeReady }) => !routeReady)
+        .map(({ id, name, routeHold }) => (
+          <Alert key={id} color="red" title={name}>
+            {routeHold
+              ? t(($) => $.holdReasons[routeHold])
+              : t(($) => $.settings.sendingProviders.emailSetupDetails.routeUnavailable)}
+          </Alert>
+        ))}
+      {!transactional && readiness.some(({ routeReady }) => routeReady) && (
+        <Alert color="yellow">
+          {t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalDefaultRequired)}
+        </Alert>
+      )}
+      {/* A sender whose Provider offers no way to set up delivery notifications has no section for
+          them, and still says that bounces and complaints do not come back. */}
+      {senders
+        .filter((sender) => missingSenderFeedback(sender) && !takesDeliveryNotices(sender))
+        .map((sender) => (
+          <Alert key={sender.id} color="yellow" title={sender.name}>
+            {t(($) => $.settings.integrations.feedback.missing)}
+          </Alert>
+        ))}
+      {canTest &&
+        ready.map((sender) => (
+          <TestSend key={sender.id} workspaceId={workspace.id} sender={sender} />
+        ))}
+    </SetupSection>
+  )
+}
+
+function TestSend({
+  workspaceId,
+  sender,
+}: {
+  workspaceId: string
+  sender: SiteIntegrationResource
+}) {
+  const { t } = useTranslation()
+  const test = useResourceMutation({
+    mutation: siteIntegrationsTestSendMutation(),
+    errorTitle: t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
+    invalidate: false,
+  })
+  const result = test.data
+  return (
+    <Stack gap="xs" align="start">
+      <Group>
+        <Button
+          variant="default"
+          loading={test.isPending}
+          onClick={() => test.mutate({ path: { workspaceId, id: sender.id } })}
+        >
+          {t(($) => $.settings.sendingProviders.setup.sendTestFrom, { name: sender.name })}
+        </Button>
+      </Group>
+      {result && (
+        <Alert color={result.sender === 'system' ? 'yellow' : 'green'}>
+          {result.sender === 'system'
+            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, {
+                from: result.from,
+              })
+            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, {
+                from: result.from,
+              })}
+        </Alert>
+      )}
+    </Stack>
+  )
+}

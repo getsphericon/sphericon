@@ -145,7 +145,7 @@ namespace Sphericon.Generated.Connections.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ConnectionResource>(requestInfo, global::Sphericon.Generated.Models.ConnectionResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update a Connection.
+        /// Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionResource"/></returns>
         /// <param name="body">Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.</param>
@@ -208,7 +208,7 @@ namespace Sphericon.Generated.Connections.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update a Connection.
+        /// Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.</param>

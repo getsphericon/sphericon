@@ -1,15 +1,11 @@
+import { focusManager } from '@tanstack/react-query'
 import { omit } from 'es-toolkit'
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsCreate,
   handleSiteIntegrationsList,
-  handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsList,
-  handleSiteSendingDomainsVerify,
   handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
@@ -17,7 +13,7 @@ import type {
   AutomationStep,
   ConnectionResource,
   EmailStep,
-  SendingDomainResource,
+  SiteIntegrationResource,
   SiteSetupSender,
 } from '../../generated/site/types.gen.ts'
 import {
@@ -32,13 +28,12 @@ import {
   DEFAULT_STYLE,
   emailIntegration,
   page,
-  SMTP_SETUP_PROVIDER,
   stepId,
   testId,
-  TIMESTAMPS,
   workspace,
 } from '../../test/payloads.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
+import { linkTarget } from '../../test/routeMount.ts'
 
 const FIRST: EmailStep = {
   id: stepId(11),
@@ -124,7 +119,7 @@ test('choosing the default again saves the step without an Integration', async (
   await expect.poll(saved).toEqual([[FIRST_SENT]])
 })
 
-test('returns to the same unsaved Automation send step through DNS and business setup', async () => {
+test('sets a sender up in another tab, keeps the unsaved step, and lists the new sender on return', async () => {
   const account: ConnectionResource = {
     id: testId(18),
     name: 'Marketing relay',
@@ -138,6 +133,7 @@ test('returns to the same unsaved Automation send step through DNS and business 
     orderSubscriptionState: 'inactive',
   }
   const sender = emailIntegration(testId(30), 'Newsletter', {
+    isDefault: true,
     config: {
       kind: 'connectedSmtp',
       connectionId: account.id,
@@ -146,23 +142,6 @@ test('returns to the same unsaved Automation send step through DNS and business 
     },
     inboundAdapters: [],
   })
-  const pending: SendingDomainResource = {
-    ...TIMESTAMPS,
-    id: testId(40),
-    domain: 'example.com',
-    dkimSelector: 'dk1',
-    dkimRecord: { type: 'TXT', host: 'dk1._domainkey.example.com', value: 'v=DKIM1; p=KEY' },
-    dmarcRecord: { type: 'TXT', host: '_dmarc.example.com', value: 'v=DMARC1; p=none' },
-    defaultReplyTo: null,
-    verified: false,
-    verifiedAt: null,
-    verificationLostAt: null,
-    lastCheckedAt: null,
-    dmarcCheckedAt: null,
-    dmarcFoundAt: null,
-    discardedAt: null,
-    envelopes: [],
-  }
   const senderPending: SiteSetupSender = {
     id: sender.id,
     name: sender.name,
@@ -174,105 +153,55 @@ test('returns to the same unsaved Automation send step through DNS and business 
     needsConsent: false,
     transactionalReady: false,
   }
+  let senders: SiteIntegrationResource[] = []
   let setupSenders: SiteSetupSender[] = []
-  const senders = [...INTEGRATIONS]
-  const domains: SendingDomainResource[] = []
   const { screen, saved } = await renderEditor(
     draftAutomation([FIRST, SECOND]),
     handleSiteWorkspacesList({
-      body: [
-        workspace({
-          permissions: ['integrations:manage', 'sending_domains:manage'],
-          postalAddress: null,
-        }),
-      ],
+      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
-    handleSiteConnectionsCatalog({ body: [SMTP_SETUP_PROVIDER] }),
-    handleSiteConnectionsList({ body: [account] }),
     handleSiteIntegrationsList(() => HttpResponse.json(senders)),
-    handleSiteIntegrationsCreate(async ({ params, request }) => {
-      expect(params.workspaceId).toBe('101')
-      expect(await request.json()).toMatchObject({
-        config: { kind: 'connectedSmtp', from: 'news@example.com', connectionId: account.id },
-      })
-      senders.push(sender)
-      setupSenders = [senderPending]
-      return HttpResponse.json(sender, { status: 201 })
-    }),
     handleSiteSetupChecklistGet(() =>
-      HttpResponse.json({
-        dismissed: false,
-        completedAt: null,
-        senders: setupSenders,
-      }),
+      HttpResponse.json({ dismissed: false, completedAt: null, senders: setupSenders }),
     ),
-    handleSiteSendingDomainsList(({ request }) => {
-      expect(new URL(request.url).searchParams.get('domain')).toBe('example.com')
-      return HttpResponse.json(page(domains))
-    }),
-    handleSiteSendingDomainsCreate(async ({ request }) => {
-      expect(await request.json()).toMatchObject({ domain: 'example.com' })
-      domains.push(pending)
-      return HttpResponse.json(pending, { status: 201 })
-    }),
-    handleSiteSendingDomainsVerify(({ params }) => {
-      expect(params).toMatchObject({ workspaceId: '101', id: pending.id })
-      const verified = { ...pending, verified: true, verifiedAt: TIMESTAMPS.updatedAt }
-      domains[0] = verified
-      setupSenders = [
-        {
-          ...senderPending,
-          status: 'missingBusinessDetails',
-          routeReady: true,
-          routeHold: null,
-        },
-      ]
-      return HttpResponse.json(verified)
-    }),
+    handleSiteSendingDomainsList({ body: page([]) }),
   )
   const picker = await integrationPickerOf(screen, 'Bye')
   const subject = screen.getByRole('textbox', { name: 'Subject', exact: true })
   await subject.fill('Unsaved second step')
-  await screen.getByRole('button', { name: 'Set up sender' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Connect provider' })
-  await dialog.getByRole('button', { name: 'SMTP' }).click()
-  await dialog.getByRole('button', { name: account.name }).click()
-  await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
-  await dialog.getByRole('textbox', { name: 'From name' }).fill('Newsletter')
-  await dialog.getByRole('button', { name: 'Add sender' }).click()
-  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-  await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
-  await dialog.getByRole('button', { name: 'Finish later' }).click()
 
-  expect(saved()).toEqual([])
-  await expect.element(subject).toHaveValue('Unsaved second step')
-  await expect.element(picker).toHaveValue('Newsletter')
+  const setUp = screen.getByRole('link', { name: /^Set up sender/ })
+  await expect
+    .poll(() => linkTarget(setUp.element()))
+    .toMatchObject({
+      path: '/workspaces/101/settings/sending-providers',
+      search: { setup: 'email' },
+    })
+  await expect.element(setUp).toHaveAttribute('target', '_blank')
+  await expect.element(setUp).toHaveAccessibleName('Set up sender (opens in a new tab)')
+  await expectAccessible()
+
+  // In the other tab the account's first sender is saved and becomes the Channel's default; back
+  // here, the moment the window is focused again, the list reads it: however recently it was read.
+  senders = [sender]
+  setupSenders = [senderPending]
+  focusManager.setFocused(false)
+  focusManager.setFocused(true)
+  const resume = screen.getByRole('link', { name: /^Continue setup/ })
+  await expect
+    .poll(() => linkTarget(resume.element()))
+    .toMatchObject({ path: `/workspaces/101/settings/sending-providers/accounts/${account.id}` })
+  await expect.element(resume).toHaveAttribute('target', '_blank')
+  await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')
   await expect
     .element(screen.getByText(/Sender setup is waiting for verification of example.com/))
     .toBeVisible()
-  await subject.fill('Edited while DNS is pending')
-  await screen.getByRole('button', { name: 'Continue setup' }).click()
-  const resumed = screen.getByRole('dialog', { name: 'Continue setup' })
-  await expect.element(resumed.getByText('dk1._domainkey.example.com')).toBeVisible()
-  await resumed.getByRole('button', { name: 'Verify now' }).click()
-  await expect.element(resumed.getByText('Bounces and complaints are not configured')).toBeVisible()
-  await expect.element(resumed.getByRole('heading', { name: 'Postal address' })).toBeVisible()
-  await resumed.getByRole('button', { name: 'Finish later' }).click()
-
-  await screen.getByRole('button', { name: 'Continue setup' }).click()
-  await expect.element(resumed.getByRole('heading', { name: 'Postal address' })).toBeVisible()
-  await resumed.getByRole('button', { name: 'Finish later' }).click()
-
-  expect(saved()).toEqual([])
-  await expect.element(subject).toHaveValue('Edited while DNS is pending')
-  await expect.element(picker).toHaveValue('Newsletter')
+  await expect.element(subject).toHaveValue('Unsaved second step')
+  await picker.click()
+  await expect.element(screen.getByRole('option', { name: 'Newsletter' })).toBeVisible()
+  await screen.getByRole('option', { name: 'Workspace default' }).click()
   await save(screen)
   await expect
     .poll(saved)
-    .toEqual([
-      [
-        FIRST_SENT,
-        { ...SECOND_SENT, subject: 'Edited while DNS is pending', integrationId: sender.id },
-      ],
-    ])
+    .toEqual([[FIRST_SENT, { ...SECOND_SENT, subject: 'Unsaved second step' }]])
 })

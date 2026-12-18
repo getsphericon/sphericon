@@ -1,26 +1,38 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Group, Stack, VisuallyHidden } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { InlineHint } from '../InlineHint.tsx'
+import { ButtonLink } from '../RouterLink.tsx'
+import { ContinueSetupLink } from './ContinueSetupLink.tsx'
 import { senderDomain } from './senderDomain.ts'
 import { senderSetupOptions } from './senderSetup.ts'
-import { SenderSetupModal } from './SenderSetupModal.tsx'
 
-// Keep the authoring form mounted while the sender setup saves Workspace settings.
+// A link that opens in a new tab says so to a screen reader (WCAG 3.2.5).
+function NewTabLabel({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {children} <VisuallyHidden>{t(($) => $.accessibility.opensInNewTab)}</VisuallyHidden>
+    </>
+  )
+}
+
+// Sender setup is a page of its own and opens in a new tab, so the unsaved draft in this one stays
+// as it is (ADR 0299). The sender it makes shows in the editor's list when the person returns: the
+// list is read again when the window regains focus (editorSendersOptions).
 export function EditorSenderSetup({
   channel,
   sender,
-  onSelect,
 }: {
   channel: IntegrationChannel
   sender: SiteIntegrationResource | undefined
-  onSelect: (id: string) => void
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -34,11 +46,18 @@ export function EditorSenderSetup({
   const readiness = progress?.senders.find(({ id }) => id === sender?.id)
   const pendingDNS = readiness?.status === 'pendingDns'
   const canContinue = pendingDNS || readiness?.needsPostalAddress || readiness?.needsConsent
-  const [setup, setSetup] = useState<{ senderId?: string } | null>(null)
+  const params = { workspaceId }
+  const newTab = { target: '_blank', rel: 'noreferrer' } as const
 
   if (!canManage) {
     return null
   }
+
+  const connectionId =
+    sender && 'connectionId' in sender.config ? sender.config.connectionId : undefined
+  const continueLabel = (
+    <NewTabLabel>{t(($) => $.settings.sendingProviders.continueSetup)}</NewTabLabel>
+  )
 
   return (
     <Stack gap="xs" align="start">
@@ -49,32 +68,28 @@ export function EditorSenderSetup({
       )}
       <Group gap="xs">
         {sender && canContinue && (
-          <Button
-            type="button"
+          <ContinueSetupLink
+            {...newTab}
             size="compact-sm"
             variant="light"
-            onClick={() => setSetup({ senderId: sender.id })}
+            workspaceId={workspaceId}
+            senderId={sender.id}
+            connectionId={connectionId}
           >
-            {t(($) => $.settings.sendingProviders.continueSetup)}
-          </Button>
+            {continueLabel}
+          </ContinueSetupLink>
         )}
-        <Button type="button" size="compact-sm" variant="subtle" onClick={() => setSetup({})}>
-          {t(($) => $.settings.sendingProviders.setupSender)}
-        </Button>
+        <ButtonLink
+          {...newTab}
+          size="compact-sm"
+          variant="subtle"
+          to={sendingProvidersRoute.to}
+          params={params}
+          search={{ setup: channel }}
+        >
+          <NewTabLabel>{t(($) => $.settings.sendingProviders.setupSender)}</NewTabLabel>
+        </ButtonLink>
       </Group>
-      {setup && (
-        <SenderSetupModal
-          workspaceId={workspaceId}
-          channel={channel}
-          {...setup}
-          intendedUse="marketing"
-          onClose={() => setSetup(null)}
-          onDone={(configured) => {
-            onSelect(configured.id)
-            setSetup(null)
-          }}
-        />
-      )}
     </Stack>
   )
 }

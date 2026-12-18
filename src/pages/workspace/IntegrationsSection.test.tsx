@@ -12,7 +12,6 @@ import {
   handleSiteWorkspacesList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsRegenerateKey,
-  handleSiteIntegrationsCreate,
   handleSiteIntegrationsDelete,
   handleSiteIntegrationsList,
   handleSiteIntegrationsSaveCredentials,
@@ -29,7 +28,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { answerOf } from '../../test/answers.ts'
+import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -43,7 +42,6 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { docsLink } from '../../utils/docs.ts'
 import { SendingProvidersPage } from './settings/sending-providers.tsx'
 
 const smtp = emailIntegration(testId(1), 'Primary SMTP', {
@@ -75,33 +73,6 @@ async function openProviders(screen: Screen, tab: 'Email' | 'SMS' | 'Messengers'
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('tab', { name: tab }).click()
   return dialog
-}
-
-// Opens the form of a new sender on the Connection, from the Providers shown.
-async function openSenderForm(dialog: Locator, connection: ConnectionResource) {
-  await dialog.getByRole('button', { name: connection.providerId.toUpperCase() }).click()
-  await dialog.getByRole('button', { name: connection.name }).click()
-}
-
-// Adds a sender of email to the Connection: `fill` types into its form before it is sent. The dialog is
-// returned for what the test checks after.
-async function addSender(
-  screen: Screen,
-  connection: ConnectionResource,
-  fill?: (dialog: Locator) => Promise<void>,
-) {
-  const dialog = await openProviders(screen, 'Email')
-  await openSenderForm(dialog, connection)
-  await fill?.(dialog)
-  await dialog.getByRole('button', { name: 'Add sender' }).click()
-  return dialog
-}
-
-async function connectTestInbox(screen: Screen, check?: (dialog: Locator) => Promise<void>) {
-  const dialog = await openProviders(screen, 'Email')
-  await dialog.getByRole('button', { name: /^Test inbox/ }).click()
-  await check?.(dialog)
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
 }
 
 // Opens the actions of the only provider listed; its account has a menu of its own.
@@ -151,10 +122,6 @@ async function chooseConnection(screen: Screen, dialog: Locator, name: string) {
   await screen.getByRole('option', { name }).click()
 }
 
-async function typeFrom(dialog: Locator) {
-  await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-}
-
 // The list, and each Integration on its own: what an Integration's edit window opens with.
 const list = (items: SiteIntegrationResource[]) => [
   handleSiteIntegrationsList({ body: items }),
@@ -163,8 +130,6 @@ const list = (items: SiteIntegrationResource[]) => [
     return found ? HttpResponse.json(found) : problem(404)
   }),
 ]
-
-const create = (bodies: unknown[]) => handleSiteIntegrationsCreate(recording(bodies, smtp, 201))
 
 // Without a license the history row action probes the Audit log and is not offered.
 beforeEach(() => {
@@ -222,142 +187,32 @@ test('filters connected providers and keeps the search when refreshing', async (
 
 // The server names a provider left unnamed after where it sends from, and makes the first of a
 // Channel its default: the form sends what was typed.
-test('connects an SMTP provider as typed', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([]), create(bodies))
-  const screen = await render()
-
-  await addSender(screen, relayConnection, async (dialog) => {
-    await typeFrom(dialog)
-    await expect
-      .element(dialog.getByRole('link', { name: 'How to connect SMTP' }))
-      .toHaveAttribute('href', docsLink('integration-smtp'))
+test('choosing the Test inbox in the picker opens its page', async () => {
+  worker.use(...list([smtp]), handleSiteWorkspacesList({ body: [manager] }))
+  const { screen, router } = await renderWithRouter(<SendingProvidersPage />, {
+    ...routeMount(sendingProvidersRoute, { workspaceId: manager.id }),
+    destinations: [{ route: testInboxRoute, ui: <div /> }],
   })
+  const dialog = await openProviders(screen, 'Email')
+
+  await dialog.getByRole('link', { name: /^Test inbox/ }).click()
 
   await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        name: '',
-        isDefault: false,
-        maxPerSecond: null,
-        maxPerDay: null,
-        config: {
-          kind: 'connectedSmtp',
-          connectionId: relayConnection.id,
-          from: 'hi@acme.com',
-          fromName: '',
-        },
-      },
-    ])
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/${manager.id}/settings/sending-providers/test-inbox`)
 })
 
-test.each([relayConnection, sesConnection])(
-  'an empty Submit on the $name marks the From address and sends nothing',
-  async (connection) => {
-    const bodies: unknown[] = []
-    worker.use(...list([]), create(bodies))
-    const screen = await render()
+test('the Test inbox in the list links to its page, to a Member as well', async () => {
+  const inbox: SiteIntegrationResource = { ...smtp, provider: 'inbox', config: { kind: 'inbox' } }
+  worker.use(...list([inbox]))
+  const screen = await render(workspaceWith([]))
 
-    const dialog = await addSender(screen, connection)
-    const address = dialog.getByLabelText(/^From address/)
-    await expect.element(address).toBeInvalid()
-    expect(bodies).toEqual([])
-
-    await address.fill('hi@acme.com')
-    await userEvent.tab()
-    await expect.element(address).toBeValid()
-  },
-)
-
-test('a second provider is the default only when asked, and may be named', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), create(bodies))
-  const screen = await render()
-
-  await addSender(screen, relayConnection, async (dialog) => {
-    await typeFrom(dialog)
-    await dialog.getByRole('button', { name: 'Advanced settings' }).click()
-    await dialog.getByLabelText(/^Name/).fill(' Mailer ')
-    await dialog.getByLabelText('Set as default').click()
-    await expectAccessible()
+  const link = screen.getByRole('link', { name: 'Primary SMTP' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: `/workspaces/${manager.id}/settings/sending-providers/test-inbox`,
+    search: {},
   })
-
-  await expect.poll(() => bodies).toMatchObject([{ name: ' Mailer ', isDefault: true }])
-})
-
-test('creates a sender from an SES Connection without accepting credentials', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([]), create(bodies))
-  const screen = await render()
-
-  await addSender(screen, sesConnection, async (dialog) => {
-    await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
-    await expect.element(dialog.getByLabelText(/^Secret access key/)).not.toBeInTheDocument()
-    await typeFrom(dialog)
-    await dialog.getByLabelText(/^From name/).fill('Acme')
-  })
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      { config: { kind: 'connectedSes', connectionId: sesConnection.id, fromName: 'Acme' } },
-    ])
-})
-
-// A configuration set is named as SES names one: a name it would not take is flagged at the first
-// submit, and nothing is sent until it is fixed.
-test('checks an SES configuration set name at the submit', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([]), create(bodies))
-  const screen = await render()
-
-  const dialog = await addSender(screen, sesConnection, async (form) => {
-    await typeFrom(form)
-    await form.getByLabelText(/^Configuration set/).fill('my set')
-    await form.getByLabelText(/^From address/).click()
-    await expect.element(form.getByLabelText(/^Configuration set/)).toBeValid()
-  })
-  await expect.element(dialog.getByLabelText(/^Configuration set/)).toBeInvalid()
-  expect(bodies).toEqual([])
-
-  await dialog.getByLabelText(/^Configuration set/).fill('marketing')
-  await dialog.getByRole('button', { name: 'Add sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ config: { kind: 'connectedSes', configurationSet: 'marketing' } }])
-})
-
-test('connects the Test inbox with no credentials form', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), create(bodies))
-  const screen = await render()
-
-  await connectTestInbox(screen, async (dialog) => {
-    await expect
-      .element(dialog.getByText(/keeps every message it is given and delivers none/))
-      .toBeInTheDocument()
-    await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
-    await expect.element(dialog.getByLabelText(/^From address/)).not.toBeInTheDocument()
-  })
-
-  await expect.poll(() => bodies).toEqual([{ config: { kind: 'inbox' } }])
-})
-
-test('says why a second Test inbox is refused', async () => {
-  worker.use(
-    ...list([]),
-    handleSiteIntegrationsCreate(() =>
-      problem(409, { detail: 'The workspace already has a Test inbox' }),
-    ),
-  )
-  const screen = await render()
-
-  await connectTestInbox(screen)
-
-  await expect
-    .element(screen.getByText('The workspace already has a Test inbox'))
-    .toBeInTheDocument()
 })
 
 // Deleting is for good, so the person types the provider's name before the button enables.
@@ -401,18 +256,6 @@ test('a provider that live work uses is not deleted and the work is named', asyn
   await expect.element(screen.getByText('Failed to delete the provider')).toBeInTheDocument()
   await expect.element(screen.getByText(/Broadcast "Summer sale teaser"/)).toBeInTheDocument()
 })
-test('reports a create failure', async () => {
-  worker.use(
-    ...list([]),
-    handleSiteIntegrationsCreate(() => problem(400, { detail: 'bad host' })),
-  )
-  const screen = await render()
-
-  await addSender(screen, relayConnection, typeFrom)
-
-  await expect.element(screen.getByText('Failed to save provider')).toBeInTheDocument()
-})
-
 const limited: SiteIntegrationResource = {
   ...smtp,
   maxPerSecond: 14,
@@ -453,21 +296,6 @@ test('a provider warning opens details for its row, including for a read-only me
   const dialog = screen.getByRole('dialog', { name: 'Provider issues: Primary SMTP' })
   await expect.element(dialog).toBeVisible()
   await expectAccessible()
-})
-
-test('connects a provider with a Provider limit', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([]), create(bodies))
-  const screen = await render()
-
-  await addSender(screen, relayConnection, async (dialog) => {
-    await typeFrom(dialog)
-    await dialog.getByRole('button', { name: 'Advanced settings' }).click()
-    await dialog.getByLabelText('Max per second').fill('5')
-    await dialog.getByLabelText('Max per 24 hours').fill('1000')
-  })
-
-  await expect.poll(() => bodies).toMatchObject([{ maxPerSecond: 5, maxPerDay: 1000 }])
 })
 
 test('saves the limits over the provider as read, and a blank clears one', async () => {
@@ -1200,50 +1028,6 @@ const telegramBot: SiteIntegrationResource = {
   inboundAdapters: [],
 }
 
-test('connecting a Telegram bot warns that its webhook is replaced, then shows the bot', async () => {
-  const connectedBot: SiteIntegrationResource = {
-    ...telegramBot,
-    config: {
-      kind: 'connectedTelegram',
-      connectionId: botConnection.id,
-      botId: telegramConfig.botId,
-      username: telegramConfig.username,
-    },
-  }
-  const bodies: unknown[] = []
-  let saved: SiteIntegrationResource[] = [smtp]
-  worker.use(
-    handleSiteIntegrationsList(() => HttpResponse.json(saved)),
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      saved = [smtp, connectedBot]
-      return HttpResponse.json(connectedBot, { status: 201 })
-    }),
-  )
-  const screen = await render()
-
-  const dialog = await openProviders(screen, 'Messengers')
-  await openSenderForm(dialog, botConnection)
-  await expect
-    .element(dialog.getByText("Connecting replaces the bot's webhook"))
-    .toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Add sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        name: '',
-        isDefault: false,
-        maxPerSecond: null,
-        maxPerDay: null,
-        config: { kind: 'connectedTelegram', connectionId: botConnection.id },
-      },
-    ])
-  const account = screen.getByRole('region', { name: botConnection.name })
-  await expect.element(account.getByText('@acme_news_bot')).toBeInTheDocument()
-})
-
 test("a Telegram bot's inbound settings offer no adapter to choose", async () => {
   worker.use(...list([telegramBot]))
   const screen = await render()
@@ -1320,23 +1104,6 @@ test("a Twilio account's Auth Token is rotated in the inbound settings, its adap
     .poll(() => bodies)
     .toEqual([
       { ...twilioAccount, inbound: { ...twilioAccount.inbound, authToken: 'rotatedauthtoken' } },
-    ])
-})
-
-test('creates a Twilio sender using the Connection and no account credentials', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), create(bodies))
-  const screen = await render()
-
-  const dialog = await openProviders(screen, 'SMS')
-  await openSenderForm(dialog, twilioConnection)
-  await expect.element(dialog.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
-  await dialog.getByLabelText(/^Send from/).fill('+15017250604')
-  await dialog.getByRole('button', { name: 'Add sender' }).click()
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      { config: { kind: 'connectedSms', connectionId: twilioConnection.id, from: '+15017250604' } },
     ])
 })
 
@@ -1532,56 +1299,4 @@ test('disables one Vonage sender without changing the other sender on its connec
   const main = screen.getByRole('row', { name: /Primary sender/ })
   await main.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
-})
-
-test('replaces the available sender choices when the region changes', async () => {
-  const account = senderConnection(testId(31), 'vonage', 'Example account')
-  const { id } = account
-  const requests: unknown[] = []
-  worker.use(
-    ...list([]),
-    regionCatalog(),
-    handleSiteConnectionsList({ body: [account] }),
-    handleSiteConnectionsSenderOptions(async ({ params, request }) => {
-      const { dependencies, search, pageToken } = await request.json()
-      const region = dependencies?.region ?? ''
-      const scope = [region, search ?? '', pageToken ?? ''].join('/')
-      requests.push({ id: params.id, scope })
-      const [sender, nextPageToken] = answerOf(
-        new Map([
-          ['East//', ['EastShop', '']],
-          ['East/shop/', ['EastShop', 'more']],
-          ['East/shop/more', ['EastOutlet', '']],
-          ['West//', ['WestShop', '']],
-        ]),
-        scope,
-      )
-      return HttpResponse.json({ options: [{ value: sender, label: sender }], nextPageToken })
-    }),
-  )
-  const screen = await render()
-  const dialog = await openProviders(screen, 'SMS')
-  await openSenderForm(dialog, account)
-  const region = dialog.getByLabelText(/^Region/)
-  await region.click()
-  await screen.getByRole('option', { name: 'East' }).click()
-  await dialog.getByRole('textbox', { name: 'Search senders' }).fill('shop')
-  await dialog.getByRole('button', { name: 'Load more senders' }).click()
-  const sender = dialog.getByLabelText(/^Approved sender/)
-  await sender.click()
-  await screen.getByRole('option', { name: 'EastOutlet' }).click()
-  await expect.element(sender).toHaveValue('EastOutlet')
-  await region.click()
-  await screen.getByRole('option', { name: 'West' }).click()
-  await expect.element(sender).toHaveValue('')
-  await sender.click()
-  await expect.element(screen.getByRole('option', { name: 'WestShop' })).toBeVisible()
-  await expect
-    .poll(() => requests)
-    .toEqual(
-      expect.arrayContaining([
-        { id, scope: 'East/shop/more' },
-        { id, scope: 'West//' },
-      ]),
-    )
 })

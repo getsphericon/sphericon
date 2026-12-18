@@ -3292,7 +3292,7 @@ export const siteConnectionsListOptions = (options: Options<SiteConnectionsListD
 export const siteConnectionsCreateMutationKey = (options?: Partial<Options<SiteConnectionsCreateData>>) => createMutationKey('siteConnectionsCreate', options, ['Site Connections']);
 
 /**
- * Save an account's authorization.
+ * Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
  */
 export const siteConnectionsCreateMutation = (options?: Partial<Options<SiteConnectionsCreateData>>): UseMutationOptions<SiteConnectionsCreateResponse, SiteConnectionsCreateError, Options<SiteConnectionsCreateData>> => {
   const mutationOptions: UseMutationOptions<SiteConnectionsCreateResponse, SiteConnectionsCreateError, Options<SiteConnectionsCreateData>> = {
@@ -3350,7 +3350,7 @@ export const siteConnectionsGetOptions = (options: Options<SiteConnectionsGetDat
 export const siteConnectionsUpdateMutationKey = (options?: Partial<Options<SiteConnectionsUpdateData>>) => createMutationKey('siteConnectionsUpdate', options, ['Site Connections']);
 
 /**
- * Update a Connection.
+ * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
  */
 export const siteConnectionsUpdateMutation = (options?: Partial<Options<SiteConnectionsUpdateData>>): UseMutationOptions<SiteConnectionsUpdateResponse, SiteConnectionsUpdateError, Options<SiteConnectionsUpdateData>> => {
   const mutationOptions: UseMutationOptions<SiteConnectionsUpdateResponse, SiteConnectionsUpdateError, Options<SiteConnectionsUpdateData>> = {

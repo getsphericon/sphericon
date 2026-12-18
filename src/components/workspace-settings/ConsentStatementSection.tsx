@@ -12,7 +12,13 @@ import { can } from '../../utils/permissions.ts'
 // list agreed to receive its marketing. Every member sees who stated it and when; an Owner or Admin
 // states it once, after a confirmation that says what is affirmed, and it cannot be withdrawn. A
 // member who may not state it is told who can.
-export function ConsentStatementSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+export function ConsentStatementSection({
+  workspace,
+  headingOrder = 4,
+}: {
+  workspace: SiteWorkspaceResource
+  headingOrder?: 4 | 5
+}) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const { formatDateTime } = useFormat()
@@ -33,7 +39,7 @@ export function ConsentStatementSection({ workspace }: { workspace: SiteWorkspac
 
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.settings.consentStatement.title)}</Title>
+      <Title order={headingOrder}>{t(($) => $.settings.consentStatement.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.consentStatement.description)}
       </Text>

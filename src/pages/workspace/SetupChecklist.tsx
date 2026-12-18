@@ -17,8 +17,12 @@ import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
-import { SenderSetupModal } from '../../components/sending-setup/SenderSetupModal.tsx'
-import { siteSetupChecklistDismissMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
+import { ProviderPickerModal } from '../../components/sending-setup/ProviderPickerModal.tsx'
+import {
+  siteIntegrationsListOptions,
+  siteSetupChecklistDismissMutation,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSetupProgress } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
@@ -57,17 +61,44 @@ function FirstMessageMenu({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-export function SetupChecklist({
-  workspaceId,
-  checklist,
-}: {
+interface ChecklistProps {
   workspaceId: string
   checklist: SiteSetupProgress
+}
+
+// A manager of integrations is sent on from a sender to its account's page, so the senders are
+// read before the block shows: a link that first led to the list would change under the cursor.
+export function SetupChecklist(props: ChecklistProps) {
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(props.workspaceId))
+  return can(workspace, 'integrations:manage') ? (
+    <ManagerChecklist {...props} />
+  ) : (
+    <ChecklistBlock {...props} canManage={false} connectionOf={() => undefined} />
+  )
+}
+
+function ManagerChecklist(props: ChecklistProps) {
+  const { data: records } = useSuspenseQuery(
+    siteIntegrationsListOptions({ path: { workspaceId: props.workspaceId } }),
+  )
+  const connectionOf = (senderId: string) => {
+    const config = records.find(({ id }) => id === senderId)?.config
+    return config && 'connectionId' in config ? config.connectionId : undefined
+  }
+  return <ChecklistBlock {...props} canManage connectionOf={connectionOf} />
+}
+
+function ChecklistBlock({
+  workspaceId,
+  checklist,
+  canManage,
+  connectionOf,
+}: ChecklistProps & {
+  canManage: boolean
+  connectionOf: (senderId: string) => string | undefined
 }) {
   const { t } = useTranslation()
-  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const canManage = can(workspace, 'integrations:manage')
-  const [setup, setSetup] = useState<{ senderId?: string; testOnly?: boolean }>()
+  const [picking, setPicking] = useState(false)
   const dismiss = useResourceMutation({
     mutation: siteSetupChecklistDismissMutation(),
     errorTitle: t(($) => $.setupChecklist.dismissError),
@@ -129,7 +160,7 @@ export function SetupChecklist({
               )}
             </Stack>
             {canManage && (
-              <Button {...headerControl} onClick={() => setSetup({})}>
+              <Button {...headerControl} onClick={() => setPicking(true)}>
                 {checklist.senders.length > 0
                   ? t(($) => $.settings.sendingProviders.addSender)
                   : t(($) => $.setupChecklist.start)}
@@ -161,15 +192,17 @@ export function SetupChecklist({
                   </AnchorLink>
                 ) : (
                   (status !== 'ready' || channel === 'email') && (
-                    <Button
+                    <ContinueSetupLink
                       {...headerControl}
                       variant="default"
-                      onClick={() => setSetup({ senderId: id, testOnly: status === 'ready' })}
+                      workspaceId={workspaceId}
+                      senderId={id}
+                      connectionId={connectionOf(id)}
                     >
                       {status === 'ready'
                         ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
                         : t(($) => $.settings.sendingProviders.continueSetup)}
-                    </Button>
+                    </ContinueSetupLink>
                   )
                 ))}
             </Group>
@@ -187,12 +220,8 @@ export function SetupChecklist({
           <FirstMessageMenu workspaceId={workspaceId} />
         </Group>
       </Stack>
-      {setup && canManage && (
-        <SenderSetupModal
-          workspaceId={workspaceId}
-          {...setup}
-          onClose={() => setSetup(undefined)}
-        />
+      {picking && canManage && (
+        <ProviderPickerModal workspaceId={workspaceId} onClose={() => setPicking(false)} />
       )}
     </Paper>
   )

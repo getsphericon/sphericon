@@ -613,7 +613,9 @@ type Invoker interface {
 	SiteConnectionsCompleteOAuth(ctx context.Context, request *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (*ConnectionResource, error)
 	// SiteConnectionsCreate invokes SiteConnections_create operation.
 	//
-	// Save an account's authorization.
+	// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+	// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+	// credentials does not stop the save.
 	//
 	// POST /workspaces/{workspaceId}/connections
 	SiteConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
@@ -717,7 +719,8 @@ type Invoker interface {
 	SiteConnectionsStartOAuth(ctx context.Context, request *SiteStartConnectionOAuthInput, params SiteConnectionsStartOAuthParams) (*SiteConnectionOAuthRedirect, error)
 	// SiteConnectionsUpdate invokes SiteConnections_update operation.
 	//
-	// Update a Connection.
+	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
 	// PUT /workspaces/{workspaceId}/connections/{id}
 	SiteConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
@@ -13301,7 +13304,9 @@ func (c *Client) sendSiteConnectionsCompleteOAuth(ctx context.Context, request *
 
 // SiteConnectionsCreate invokes SiteConnections_create operation.
 //
-// Save an account's authorization.
+// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+// credentials does not stop the save.
 //
 // POST /workspaces/{workspaceId}/connections
 func (c *Client) SiteConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error) {
@@ -16138,7 +16143,8 @@ func (c *Client) sendSiteConnectionsStartOAuth(ctx context.Context, request *Sit
 
 // SiteConnectionsUpdate invokes SiteConnections_update operation.
 //
-// Update a Connection.
+// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
 // PUT /workspaces/{workspaceId}/connections/{id}
 func (c *Client) SiteConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error) {

@@ -30,7 +30,7 @@ export function SenderSelect({
         allowDeselect={false}
         error={error}
       />
-      <EditorSenderSetup channel={channel} sender={selected} onSelect={field.handleChange} />
+      <EditorSenderSetup channel={channel} sender={selected} />
     </Stack>
   )
 }

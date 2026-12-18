@@ -103,7 +103,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ConnectionResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Update a Connection.
+          # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
           # @param body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of connection_resource
@@ -148,7 +148,7 @@ module Sphericon
             request_info
           end
 
-          # Update a Connection.
+          # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
           # @param body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

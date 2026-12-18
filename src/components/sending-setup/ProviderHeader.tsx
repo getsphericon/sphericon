@@ -9,16 +9,13 @@ import type { SiteProviderCatalogEntry } from '../../generated/site/types.gen.ts
 import { ProviderLogo } from '../ProviderLogo.tsx'
 import { SetupGuideLink } from './SetupGuideLink.tsx'
 
-// The Provider a step of the setup is about: its mark, name and guide, over what it does or, once an
-// account is chosen, the account's name.
+// The Provider a step of the setup is about: its mark, name and guide, over what it does.
 export function ProviderHeader({
   workspaceId,
   providerId,
-  accountName,
 }: {
   workspaceId: string
   providerId: string | undefined
-  accountName?: string
 }) {
   const { t } = useTranslation()
   const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } }))
@@ -35,20 +32,9 @@ export function ProviderHeader({
         )
       }
       guide={<SetupGuideLink workspaceId={workspaceId} providerId={provider.providerId} />}
-      note={accountName ?? provider.description}
+      note={provider.description}
     />
   ) : null
-}
-
-export function TestInboxHeader() {
-  const { t } = useTranslation()
-  return (
-    <SetupHeader
-      logo={<TestInboxLogo />}
-      name={t(($) => $.settings.integrations.providers.inbox)}
-      note={t(($) => $.settings.integrations.inboxExplanation)}
-    />
-  )
 }
 
 function SetupHeader({
@@ -82,6 +68,36 @@ function SetupHeader({
         )}
       </Stack>
     </Group>
+  )
+}
+
+// What follows the header of a page of an account: the Provider's name, maturity, guide and
+// description. The page's own heading names the account and carries the Provider's logo.
+export function ProviderAbout({
+  workspaceId,
+  provider,
+}: {
+  workspaceId: string
+  provider: SiteProviderCatalogEntry
+}) {
+  const { t } = useTranslation()
+  return (
+    <Stack gap={4}>
+      <Group gap="xs">
+        <Text fw={500}>{provider.displayName}</Text>
+        {provider.maturity === 'beta' && (
+          <Badge variant="light" color="gray">
+            {t(($) => $.settings.providerCatalog.beta)}
+          </Badge>
+        )}
+        <SetupGuideLink workspaceId={workspaceId} providerId={provider.providerId} />
+      </Group>
+      {provider.description && (
+        <Text variant="description" size="sm" c="dimmed">
+          {provider.description}
+        </Text>
+      )}
+    </Stack>
   )
 }
 

@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
@@ -23,7 +24,6 @@ import {
   missingSenderFeedback,
   senderSetupOptions,
 } from '../../components/sending-setup/senderSetup.ts'
-import { SenderSetupModal } from '../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteIntegrationsDeleteMutation,
@@ -41,6 +41,8 @@ import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
@@ -103,17 +105,21 @@ function IntegrationsList({
   const records = senderId ? data.filter((record) => record.id === senderId) : data
   const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
   const [issuesId, setIssuesId] = useState<string | null>(null)
-  const [setup, setSetup] = useState<{ senderId: string; testOnly: boolean }>()
   const selected = records.find((record) => record.id === issuesId)
-  // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
-  const credentials = (record: SiteIntegrationResource) =>
-    canManage && HAS_CREDENTIALS[record.config.kind]
+  // A row opens the form of its credentials, which a manager reaches; the Test inbox has none, so its
+  // row opens its page, which anyone reads.
+  const credentials = (record: SiteIntegrationResource) => {
+    if (record.config.kind === 'inbox') {
+      return linkOptions({ to: testInboxRoute.to, params: { workspaceId } })
+    }
+    return canManage && HAS_CREDENTIALS[record.config.kind]
       ? linkOptions({
           to: sendingProvidersRoute.to,
           params: { workspaceId },
           search: { credentials: record.id },
         })
       : null
+  }
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {
     email: t(($) => $.settings.integrations.channels.email),
@@ -142,7 +148,15 @@ function IntegrationsList({
         >
           {account && (
             <>
-              <Title order={2}>{account.connection.name}</Title>
+              <Title order={2}>
+                <AnchorLink
+                  to={accountRoute.to}
+                  params={{ workspaceId, connectionId: account.connection.id }}
+                  inherit
+                >
+                  {account.connection.name}
+                </AnchorLink>
+              </Title>
               <Group gap="sm">
                 <Text size="sm">{account.providerName}</Text>
                 <Text size="sm">{t(($) => $.settings.sendingProviders.authorization)}</Text>
@@ -263,8 +277,8 @@ function IntegrationsList({
                         {canManage && account && !account.connection.paused && (
                           <ContinueSenderSetupButton
                             workspaceId={workspaceId}
+                            connectionId={account.connection.id}
                             sender={record}
-                            onClick={(testOnly) => setSetup({ senderId: record.id, testOnly })}
                           />
                         )}
                         <RowActionsMenu>
@@ -334,14 +348,6 @@ function IntegrationsList({
           )}
         </Stack>
       ))}
-      {setup && (
-        <SenderSetupModal
-          workspaceId={workspaceId}
-          senderId={setup.senderId}
-          testOnly={setup.testOnly}
-          onClose={() => setSetup(undefined)}
-        />
-      )}
       {selected ? (
         <ProviderIssuesModal record={selected} onClose={() => setIssuesId(null)} />
       ) : null}
@@ -367,14 +373,16 @@ function AccountAuthorizationStatus({ refused, paused }: { refused: boolean; pau
   )
 }
 
+// Continue setup leads to the account's page, where the sender's setup is finished in any order; a
+// ready email sender offers its test send there.
 function ContinueSenderSetupButton({
   workspaceId,
+  connectionId,
   sender,
-  onClick,
 }: {
   workspaceId: string
+  connectionId: string
   sender: SiteIntegrationResource
-  onClick: (testOnly: boolean) => void
 }) {
   const { t } = useTranslation()
   const domain = senderDomain(sender)
@@ -386,13 +394,17 @@ function ContinueSenderSetupButton({
   if (!readiness || readiness.status === 'unavailable') {
     return null
   }
-  const ready = readiness.status === 'ready'
   return (
-    <Button size="compact-sm" variant="default" onClick={() => onClick(ready)}>
-      {ready
+    <ButtonLink
+      size="compact-sm"
+      variant="default"
+      to={accountRoute.to}
+      params={{ workspaceId, connectionId }}
+    >
+      {readiness.status === 'ready'
         ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
         : t(($) => $.settings.sendingProviders.continueSetup)}
-    </Button>
+    </ButtonLink>
   )
 }
 

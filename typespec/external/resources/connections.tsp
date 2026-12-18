@@ -24,7 +24,7 @@ namespace Connections {
   @requiresScopes(#[ApiTokenScope.integrationsRead])
   op catalog(): RateLimited<ProviderCatalogList> | ApiProblem;
 
-  /** Save an account's authorization. */
+  /** Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. */
   @post
   @route("/connections")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
@@ -42,7 +42,7 @@ namespace Connections {
     @path id: EntityId,
   ): RateLimited<ConnectionResource> | ApiProblem;
 
-  /** Update a Connection. */
+  /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. */
   @put
   @route("/connections/{id}")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])

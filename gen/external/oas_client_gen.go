@@ -395,7 +395,9 @@ type Invoker interface {
 	ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (*ConnectionCheck, error)
 	// ConnectionsCreate invokes Connections_create operation.
 	//
-	// Save an account's authorization.
+	// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+	// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+	// credentials does not stop the save.
 	//
 	// POST /connections
 	ConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error)
@@ -491,7 +493,8 @@ type Invoker interface {
 	ConnectionsSetPause(ctx context.Context, request *SetConnectionPauseInput, params ConnectionsSetPauseParams) (*ConnectionResource, error)
 	// ConnectionsUpdate invokes Connections_update operation.
 	//
-	// Update a Connection.
+	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
 	// PUT /connections/{id}
 	ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
@@ -7911,7 +7914,9 @@ func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsChe
 
 // ConnectionsCreate invokes Connections_create operation.
 //
-// Save an account's authorization.
+// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+// credentials does not stop the save.
 //
 // POST /connections
 func (c *Client) ConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error) {
@@ -10266,7 +10271,8 @@ func (c *Client) sendConnectionsSetPause(ctx context.Context, request *SetConnec
 
 // ConnectionsUpdate invokes Connections_update operation.
 //
-// Update a Connection.
+// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
 // PUT /connections/{id}
 func (c *Client) ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error) {

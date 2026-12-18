@@ -505,7 +505,7 @@ export const connectionsList = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
- * Save an account's authorization.
+ * Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
  */
 export const connectionsCreate = <ThrowOnError extends boolean = false>(options: Options<ConnectionsCreateData, ThrowOnError>): RequestResult<ConnectionsCreateResponses, ConnectionsCreateErrors, ThrowOnError> => (options.client ?? client).post<ConnectionsCreateResponses, ConnectionsCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -536,7 +536,7 @@ export const connectionsGet = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
- * Update a Connection.
+ * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
  */
 export const connectionsUpdate = <ThrowOnError extends boolean = false>(options: Options<ConnectionsUpdateData, ThrowOnError>): RequestResult<ConnectionsUpdateResponses, ConnectionsUpdateErrors, ThrowOnError> => (options.client ?? client).put<ConnectionsUpdateResponses, ConnectionsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { omit } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
@@ -10,6 +11,12 @@ import type {
   IntegrationChannel,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
+import {
+  zConnectedSmsConfigInput,
+  zConnectedTelegramConfigInput,
+  zSiteConnectedSesConfigInput,
+  zSiteConnectedSmtpConfigInput,
+} from '../../generated/site/zod.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
 
 const text = z.object({ title: z.string().optional(), description: z.string().optional() })
@@ -62,6 +69,38 @@ const senderSetups = new Map<string, { tile: ConnectTile; capability: string }>(
   ['sms', { tile: 'connectedSms', capability: 'smsSend' }],
   ['vonage', { tile: 'connectedSms', capability: 'smsSend' }],
 ])
+
+const senderShapes: Record<ConnectTile, Record<string, z.ZodType>> = {
+  connectedSes: zSiteConnectedSesConfigInput.shape,
+  connectedSmtp: zSiteConnectedSmtpConfigInput.shape,
+  connectedSms: zConnectedSmsConfigInput.shape,
+  connectedTelegram: zConnectedTelegramConfigInput.shape,
+}
+
+// A sender field is required when the contract's schema refuses it blank, and optional when it takes
+// blank (the From name, the configuration set): the one rule that puts a field up front or under
+// Advanced settings, for every Provider.
+export function senderFieldRequired(kind: ConnectTile, name: string) {
+  const schema = senderShapes[kind][name]
+  return schema !== undefined && !schema.safeParse('').success
+}
+
+// The config keys that are not a field a person fills in.
+const NOT_FIELDS = new Set(['kind', 'connectionId', 'dependencies'])
+
+// The paths, as a form that holds the sender names them, of the config fields that sit under
+// Advanced settings: the ones senderFieldRequired does not ask for up front.
+export function advancedConfigFields(tile: ConnectTile) {
+  return Object.keys(senderShapes[tile])
+    .filter((name) => !NOT_FIELDS.has(name) && !senderFieldRequired(tile, name))
+    .map((name) => `config.${name}`)
+}
+
+// The sender's config as a form checks it before its account is saved: the contract's schema
+// without the account's id, which the first write returns.
+export function unsavedAccountConfig(tile: ConnectTile) {
+  return z.object(omit(senderShapes[tile], ['connectionId']))
+}
 
 export function usesConnectionSettings(setup: string) {
   return senderSetups.has(setup)
@@ -171,4 +210,11 @@ export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
       }
     },
   }
+}
+
+// A new account starts from the values its manifest suggests.
+export function setupDefaults(fields: [string, SetupField][]): Record<string, string> {
+  return Object.fromEntries(
+    fields.flatMap(([name, field]) => (field.default === undefined ? [] : [[name, field.default]])),
+  )
 }

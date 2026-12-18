@@ -592,7 +592,9 @@ type Handler interface {
 	SiteConnectionsCompleteOAuth(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (*ConnectionResource, error)
 	// SiteConnectionsCreate implements SiteConnections_create operation.
 	//
-	// Save an account's authorization.
+	// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+	// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+	// credentials does not stop the save.
 	//
 	// POST /workspaces/{workspaceId}/connections
 	SiteConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
@@ -696,7 +698,8 @@ type Handler interface {
 	SiteConnectionsStartOAuth(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsStartOAuthParams) (*SiteConnectionOAuthRedirect, error)
 	// SiteConnectionsUpdate implements SiteConnections_update operation.
 	//
-	// Update a Connection.
+	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
 	// PUT /workspaces/{workspaceId}/connections/{id}
 	SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)

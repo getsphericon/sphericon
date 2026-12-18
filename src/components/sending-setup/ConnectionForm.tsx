@@ -1,65 +1,47 @@
-import { Alert, Box, Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AutocompleteField, PasswordField, SelectField, TextField } from '../../forms/fields.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteConnectionsCreateMutation,
-  siteConnectionsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteConnectionsUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource, CreateConnectionInput } from '../../generated/site/types.gen.ts'
 import { zCreateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
+import { AccountFieldInput } from './AccountFieldInput.tsx'
 import { ProviderHeader } from './ProviderHeader.tsx'
-import {
-  readSetup,
-  setupChoice,
-  setupChoices,
-  setupText,
-  validSetupValue,
-} from './providerSetup.ts'
-import type { SetupField } from './providerSetup.ts'
-import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
+import { readSetup, setupText, validSetupValue } from './providerSetup.ts'
 
+// ConnectionForm changes an account's name and credentials. An account is made on its Provider's
+// page (ADR 0299), by ConnectProviderForm.
 export function ConnectionForm({
   workspaceId,
   accountSchema,
-  providerId,
   record,
-  onBack,
   onDone,
-  onUnconfirmedSave,
 }: {
-  onBack?: () => void
   workspaceId: string
   accountSchema: string | undefined
-  providerId?: string
-  record?: ConnectionResource
-  onUnconfirmedSave?: () => void
+  record: ConnectionResource
   onDone: (connection: ConnectionResource) => void
 }) {
   const { i18n, t } = useTranslation()
-  const [reviewing, setReviewing] = useState(false)
   const schema = readSetup(accountSchema)
   const language = i18n.resolvedLanguage ?? i18n.language
   const fields = Object.entries(schema?.properties ?? {})
   const defaultValues: CreateConnectionInput = {
-    name: record?.name ?? '',
-    authorization: record ? {} : setupDefaults(fields),
+    name: record.name,
+    authorization: {},
   }
   const form = useAppForm({
     defaultValues,
     validators: {
       onDynamic: zCreateConnectionInput.superRefine((value, ctx) => {
         for (const [name, field] of fields) {
-          const required = !record && (schema?.required.includes(name) ?? false)
-          if (!validSetupValue(field, value.authorization[name] ?? '', required)) {
+          if (!validSetupValue(field, value.authorization[name] ?? '', false)) {
             ctx.addIssue({
               code: 'custom',
               path: ['authorization', name],
@@ -68,25 +50,9 @@ export function ConnectionForm({
           }
         }
       }),
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
-        if (!reviewing) {
-          setReviewing(true)
-          return undefined
-        }
-        const refusal = await refusedBy(formApi, save(value))
-        if (refusal) {
-          setReviewing(false)
-        }
-        return refusal
-      },
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
     },
-  })
-  const create = useResourceMutation({
-    mutation: siteConnectionsCreateMutation(),
-    errorTitle: t(($) => $.settings.connections.createError),
-    form,
-    onDone,
-    handleError: unconfirmedSaveHandler(onUnconfirmedSave),
   })
   const update = useResourceMutation({
     mutation: siteConnectionsUpdateMutation(),
@@ -94,87 +60,57 @@ export function ConnectionForm({
     form,
     onDone,
   })
-  const pending = create.isPending || update.isPending
+  const pending = update.isPending
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const saveLabel = t(($) => $.settings.connections[record ? 'save' : 'add'])
   async function save(body: CreateConnectionInput) {
     const authorization = Object.fromEntries(
       Object.entries(body.authorization).filter(([, value]) => value !== ''),
     )
     const settings = { ...body, authorization }
-    if (record) {
-      await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })
-    } else {
-      await create.mutateAsync({
-        path: { workspaceId },
-        body: { ...settings, ...(providerId ? { providerId } : {}) },
-      })
-    }
-  }
-  if (!record && !schema) {
-    return <Alert>{t(($) => $.settings.providerCatalog.upgradeRequired)}</Alert>
+    await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })
   }
 
   return (
     <>
       <SaveForm form={form} pending={pending}>
         <Stack>
-          <ProviderHeader workspaceId={workspaceId} providerId={providerId ?? record?.providerId} />
-          {reviewing && (
-            <form.Subscribe selector={(state) => state.values}>
-              {(values) => <ConnectionReview values={values} fields={fields} language={language} />}
-            </form.Subscribe>
-          )}
-          <Box hidden={reviewing}>
-            <Stack>
-              <ConnectionIntro schema={schema} language={language} />
-              <form.AppField name="name">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.connections.name)}
-                    required
-                    data-autofocus
-                  />
-                )}
-              </form.AppField>
-              {record && fields.length > 0 && (
-                <Text size="sm" c="dimmed">
-                  {t(($) => $.settings.connections.rotationHelp)}
-                </Text>
+          <ProviderHeader workspaceId={workspaceId} providerId={record.providerId} />
+          <Stack>
+            <ConnectionIntro schema={schema} language={language} />
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.connections.name)}
+                  required
+                  data-autofocus
+                />
               )}
-              {fields.map(([name, definition]) => {
-                const text = setupText(definition, language)
-                const props = {
-                  label: text.title ?? name,
-                  description:
-                    record && definition.writeOnly
-                      ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
-                          .filter(Boolean)
-                          .join(' ')
-                      : text.description,
-                  withAsterisk: !record && (schema?.required.includes(name) ?? false),
-                }
-                return (
-                  <form.AppField key={name} name={`authorization.${name}`}>
-                    {() => <AccountFieldInput definition={definition} {...props} />}
-                  </form.AppField>
-                )
-              })}
-            </Stack>
-          </Box>
-          <Group justify="end">
-            {(reviewing || onBack) && (
-              <Button
-                type="button"
-                variant="default"
-                disabled={pending}
-                onClick={reviewing ? () => setReviewing(false) : onBack}
-              >
-                {t(($) => $.settings.connections.back)}
-              </Button>
+            </form.AppField>
+            {fields.length > 0 && (
+              <Text size="sm" c="dimmed">
+                {t(($) => $.settings.connections.rotationHelp)}
+              </Text>
             )}
+            {fields.map(([name, definition]) => {
+              const text = setupText(definition, language)
+              const props = {
+                label: text.title ?? name,
+                description: definition.writeOnly
+                  ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
+                      .filter(Boolean)
+                      .join(' ')
+                  : text.description,
+              }
+              return (
+                <form.AppField key={name} name={`authorization.${name}`}>
+                  {() => <AccountFieldInput definition={definition} {...props} />}
+                </form.AppField>
+              )
+            })}
+          </Stack>
+          <Group justify="end">
             <Button type="submit" loading={pending}>
-              {reviewing ? saveLabel : t(($) => $.settings.connections.review)}
+              {t(($) => $.settings.connections.save)}
             </Button>
           </Group>
         </Stack>
@@ -182,59 +118,6 @@ export function ConnectionForm({
       <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
     </>
   )
-}
-
-// A new account starts from the values its manifest suggests.
-function setupDefaults(fields: [string, SetupField][]): Record<string, string> {
-  return Object.fromEntries(
-    fields.flatMap(([name, field]) => (field.default ? [[name, field.default]] : [])),
-  )
-}
-
-// The input of an account field, by what its manifest says the field takes.
-function AccountFieldInput({
-  definition,
-  ...props
-}: {
-  definition: SetupField
-  label: string
-  description: string | undefined
-  withAsterisk: boolean
-}) {
-  if (definition.writeOnly) {
-    return <PasswordField {...props} />
-  }
-  if (definition.enum?.length) {
-    return <SelectField {...props} data={setupChoices(definition)} allowDeselect={false} />
-  }
-  if (definition.examples?.length) {
-    return (
-      <AutocompleteField
-        {...props}
-        clearable
-        data={definition.examples}
-        // Mantine matches the value the field holds, and people look a region up by its name.
-        filter={({ options, search }) =>
-          options.filter(
-            (option) =>
-              'value' in option &&
-              `${option.value} ${setupChoice(definition, option.value)}`
-                .toLowerCase()
-                .includes(search.trim().toLowerCase()),
-          )
-        }
-        renderOption={({ option }) => (
-          <div>
-            <Text size="sm">{setupChoice(definition, option.value)}</Text>
-            <Text size="xs" c="dimmed">
-              {option.value}
-            </Text>
-          </div>
-        )}
-      />
-    )
-  }
-  return <TextField {...props} />
 }
 
 function ConnectionIntro({
@@ -254,38 +137,5 @@ function ConnectionIntro({
         </Text>
       )}
     </>
-  )
-}
-
-function ConnectionReview({
-  values,
-  fields,
-  language,
-}: {
-  values: CreateConnectionInput
-  fields: [string, SetupField][]
-  language: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <Stack gap="xs">
-      <Text fw={500}>{values.name}</Text>
-      {fields.map(([name, field]) => {
-        const value = values.authorization[name]
-        if (!value) {
-          return null
-        }
-        return (
-          <Group key={name} justify="space-between">
-            <Text>{setupText(field, language).title ?? name}</Text>
-            <Text>
-              {field.writeOnly
-                ? t(($) => $.settings.connections.hiddenSetting)
-                : setupChoice(field, value)}
-            </Text>
-          </Group>
-        )
-      })}
-    </Stack>
   )
 }

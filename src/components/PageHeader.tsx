@@ -30,7 +30,7 @@ export function PageHeader({
   children,
 }: {
   title: ReactNode
-  headingProps?: Pick<ComponentProps<typeof Title>, 'ref' | 'tabIndex'>
+  headingProps?: Pick<ComponentProps<typeof Title>, 'id' | 'ref' | 'tabIndex'>
   order?: TitleOrder
   kind?: PageKind
   leftSection?: ReactNode

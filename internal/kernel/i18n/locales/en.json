@@ -185,6 +185,7 @@
   "errors.image_too_large": "the picture is larger than the limit of {{.Max}} bytes",
   "errors.connection_in_use": "Move or remove all uses before deleting the connection.",
   "errors.connection_different_account": "Create a new Connection to use a different account.",
+  "errors.connection_authorization_rejected": "The provider refused access with these credentials. Check them and try again.",
   "errors.connection_replacement_rejected": "The provider refused access with these credentials. Check the replacement credentials for the same account and try again.",
   "errors.connection_verification_unavailable": "The provider could not verify the replacement credentials. Try again later.",
   "errors.connection_settings_changed": "The Connection settings have changed. Try again.",

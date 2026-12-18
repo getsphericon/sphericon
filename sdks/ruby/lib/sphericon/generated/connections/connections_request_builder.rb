@@ -38,7 +38,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ConnectionList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Save an account's authorization.
+        # Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
         # @param body Authorize a Provider account without enabling a sender.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of connection_resource
@@ -68,7 +68,7 @@ module Sphericon
           request_info
         end
 
-        # Save an account's authorization.
+        # Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
         # @param body Authorize a Provider account without enabling a sender.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information

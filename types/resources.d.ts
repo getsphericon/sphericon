@@ -18,6 +18,7 @@ export default interface Resources {
       "title": "Accept invitation"
     },
     "accessibility": {
+      "opensInNewTab": "(opens in a new tab)",
       "resizeNavigation": "Resize navigation",
       "skipToMain": "Skip to main content",
       "toggleNavigation": "Toggle navigation",
@@ -2580,6 +2581,7 @@ export default interface Resources {
       "dataSource": "Data source",
       "rule": "Rule",
       "segment": "Segment",
+      "sendingProvider": "Sending provider",
       "template": "Email template",
       "webhook": "Webhook",
       "workspace": "Workspace"
@@ -3436,7 +3438,6 @@ export default interface Resources {
         "title": "Store authorization"
       },
       "connections": {
-        "add": "Add connection",
         "addSes": "Connect an SES account",
         "addSmtp": "Connect an SMTP, Mailgun or Postmark account",
         "addTelegram": "Connect a Telegram bot",
@@ -3448,7 +3449,6 @@ export default interface Resources {
         "deleteDescription": "The connection and its saved credentials will be removed.",
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
-        "hiddenSetting": "Hidden",
         "invalidSetting": "Check this setting",
         "lastOrderConflict": "An incoming order conflicted with a saved purchase",
         "liveOrdersError": "Could not update live order delivery",
@@ -3468,7 +3468,6 @@ export default interface Resources {
         "removeUsesFirst": "Move or remove dependent senders and stop live orders before deleting the connection.",
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
-        "review": "Review",
         "reviewUses": "Review uses",
         "rotationHelp": "Enter replacement credentials for the same account. To use a different account, create a new connection.",
         "save": "Save changes",
@@ -3693,7 +3692,6 @@ export default interface Resources {
       "integrations": {
         "add": "Add integration",
         "advanced": "Advanced settings",
-        "back": "Back",
         "channels": {
           "email": "Email",
           "sms": "SMS",
@@ -3722,15 +3720,13 @@ export default interface Resources {
         "deleted": "Provider deleted",
         "empty": "No providers connected yet",
         "feedback": {
-          "continue": "Continue",
           "missing": "Bounces and complaints are not configured",
           "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
           "noAdapterBody": "This sender can send email. It has no way to report bounces or complaints to Sphericon.",
           "registered": "Delivery callbacks registered with Twilio",
           "repair": "Set up delivery notifications",
           "save": "Save delivery notifications",
-          "skip": "Skip delivery notifications",
-          "title": "Delivery notifications"
+          "skip": "Skip delivery notifications"
         },
         "fields": {
           "authToken": "Auth Token",
@@ -3849,6 +3845,19 @@ export default interface Resources {
         "telegramWarning": {
           "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
           "title": "Connecting replaces the bot's webhook"
+        },
+        "testInbox": {
+          "defaultHint": "Make it the default to capture email that names no provider.",
+          "defaultWarningBody": "Email sent through the default is not delivered. It is captured in the Test inbox.",
+          "defaultWarningTitle": "The Test inbox is the default",
+          "off": "The Test inbox is off. Someone who can manage integrations can turn it on.",
+          "purpose": "It shows what your mail would look like before a real provider or DNS exists.",
+          "routing": "A message goes there only when the Test inbox is chosen for it or is the default. Turning it on does not make it the default.",
+          "statusOff": "Off",
+          "statusOffDetail": "Captures no email",
+          "statusOn": "On",
+          "statusOnDetail": "Captures email instead of delivering it",
+          "turnOn": "Turn on"
         },
         "twilioCallbacks": {
           "body": "sphericon could not set where Twilio posts replies and delivery reports for this sender. In the Twilio Console, paste this address as the inbound message webhook and the status callback, method POST. An alphanumeric sender ID receives no replies.",
@@ -4127,6 +4136,23 @@ export default interface Resources {
         "verifyNow": "Verify now"
       },
       "sendingProviders": {
+        "account": {
+          "accessConfigured": "Credentials are saved. Ask someone who manages integrations to check access.",
+          "accessHeading": "Access",
+          "accessRefused": "Access refused",
+          "accessRefusedStored": "The Provider refused the saved credentials.",
+          "accessUnconfirmed": "Access could not be confirmed",
+          "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
+          "accessWorks": "Access works",
+          "actions": "Account actions",
+          "checkAgain": "Check again",
+          "checking": "Checking access",
+          "noSenders": "This account has no senders yet.",
+          "saveUnconfirmed": "The server did not confirm the save. Check the list of senders before adding it again.",
+          "sendersHeading": "Senders",
+          "title": "Sending account",
+          "usedBy": "Used by {{count}} sender" | "Used by {{count}} senders"
+        },
         "accounts": "Accounts",
         "addSender": "Add sender",
         "addSenderTo": "Add sender to {{name}}",
@@ -4137,34 +4163,48 @@ export default interface Resources {
         "channelSettings": "Channel settings",
         "checkSavedSetup": "Check again",
         "chooseAccount": "Choose an existing account or connect another one.",
+        "connect": {
+          "accountName": "Account name",
+          "accountNameHint": "How this account is listed. It starts as the Provider's name.",
+          "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
+          "submit": "Connect"
+        },
         "connectAccount": "Connect a new account",
         "continueSetup": "Continue setup",
         "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
         "draftDomainPending": "Sender setup is waiting for verification of {{domain}}. You can keep editing this draft.",
         "emailSetupDetails": {
-          "intendedUse": "What will you send?",
-          "marketing": "Marketing email",
           "marketingReady": "Ready for marketing email",
           "postalAddressPermission": "Ask an Owner or Admin to add the Workspace’s postal address.",
           "routeUnavailable": "This sender cannot send right now. Check its Connection, sender settings and Workspace sending status.",
-          "sendTest": "Send me a test email",
           "testError": "Could not send the test email",
           "testSender": "Test sender",
           "testSent": "Test email sent from {{from}}",
           "testSentSystem": "Test email sent by the System sender from {{from}}. Verify your Sending domain to test the configured sender.",
-          "transactional": "Transactional email",
           "transactionalDefaultRequired": "Set this sender as the default to send transactional email through it.",
           "transactionalReady": "Ready for transactional email"
         },
-        "finishLater": "Finish later",
-        "finishSetup": "Finish",
         "messengers": "Messengers",
         "noAvailableProviders": "No sending providers are available.",
         "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
         "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
-        "senderUnavailable": "This sender is no longer available",
+        "setup": {
+          "businessDetailsDone": "The postal address and the Consent statement are in place.",
+          "businessDetailsTitle": "Business details for marketing email",
+          "domainTitle": "Sending domain {{domain}}",
+          "domainVerified": "{{domain}} is verified. Every sender on it shares it.",
+          "done": "Done",
+          "marketingNotReady": "Not ready for marketing email",
+          "noticesDone": "Delivery notifications are set up.",
+          "noticesPermission": "Ask a Workspace admin to set up delivery notifications for this sender.",
+          "noticesTitle": "Delivery notifications of {{name}}",
+          "readinessTitle": "Readiness",
+          "sendTestFrom": "Send a test email from {{name}}",
+          "toDo": "To do",
+          "transactionalNotReady": "Not ready for transactional email"
+        },
         "setupSender": "Set up sender",
         "startSetupOver": "Start a new attempt",
         "title": "Sending providers"

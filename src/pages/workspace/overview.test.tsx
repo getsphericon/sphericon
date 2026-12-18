@@ -1,4 +1,4 @@
-import { HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
@@ -10,7 +10,6 @@ import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
   handleSiteIntegrationsList,
-  handleSiteSendingDomainsList,
   handleSiteSetupChecklistDismiss,
   handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
@@ -39,7 +38,7 @@ import {
   workspace,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { formatDate, formatLocalTime } from '../../utils/datetime.ts'
@@ -194,16 +193,21 @@ const pendingSender = {
 
 const pending = { completedAt: null, dismissed: false, senders: [pendingSender] }
 
-test('a pending sender can be resumed on Overview while draft actions stay available', async () => {
+test('Continue setup on Overview opens the account page of a pending sender', async () => {
+  const sender = emailIntegration(pendingSender.id, pendingSender.name, {
+    config: {
+      kind: 'connectedSmtp',
+      connectionId: testId(10),
+      from: 'news@acme.com',
+      fromName: '',
+    },
+  })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
     handleSiteWorkspacesList({
       body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
-    handleSiteConnectionsCatalog({ body: [] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [emailIntegration(pendingSender.id, pendingSender.name)] }),
-    handleSiteSendingDomainsList({ body: page([]) }),
+    handleSiteIntegrationsList({ body: [sender] }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -215,10 +219,9 @@ test('a pending sender can be resumed on Overview while draft actions stay avail
   await expect
     .element(screen.getByRole('progressbar', { name: 'Workspace setup progress' }))
     .toHaveAttribute('aria-valuetext', '0 of 2 complete')
-  await screen.getByRole('button', { name: 'Continue setup' }).click()
-  const modal = screen.getByRole('dialog', { name: 'Continue setup' })
-  await expect.element(modal.getByRole('button', { name: 'Finish later' })).toBeVisible()
-  await modal.getByRole('button', { name: 'Finish later' }).click()
+  await expect
+    .poll(() => linkTarget(screen.getByRole('link', { name: 'Continue setup' }).element()))
+    .toMatchObject({ path: '/workspaces/101/settings/sending-providers/accounts/10' })
   await screen.getByRole('button', { name: 'Choose a message type' }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
@@ -226,6 +229,58 @@ test('a pending sender can be resumed on Overview while draft actions stay avail
   await expect
     .element(screen.getByRole('menuitem', { name: 'Transactional email API access' }))
     .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+})
+
+test('Continue setup links to the account page from its first render', async () => {
+  const sender = emailIntegration(pendingSender.id, pendingSender.name, {
+    config: {
+      kind: 'connectedSmtp',
+      connectionId: testId(10),
+      from: 'news@acme.com',
+      fromName: '',
+    },
+  })
+  worker.use(
+    handleSiteSetupChecklistGet({ body: pending }),
+    handleSiteWorkspacesList({
+      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
+    }),
+    // The senders arrive after the checklist: the link must not first point at the list.
+    handleSiteIntegrationsList(async () => {
+      await delay(300)
+      return HttpResponse.json([sender])
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const link = screen.getByRole('link', { name: 'Continue setup' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toMatchObject({
+    path: '/workspaces/101/settings/sending-providers/accounts/10',
+  })
+})
+
+test('a sender with no Connection has no account page: Continue setup opens it in the list', async () => {
+  const bare = emailIntegration(pendingSender.id, pendingSender.name)
+  worker.use(
+    handleSiteSetupChecklistGet({ body: pending }),
+    handleSiteWorkspacesList({
+      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
+    }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteIntegrationsList({ body: [bare] }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const link = screen.getByRole('link', { name: 'Continue setup' })
+  await expect
+    .poll(() => linkTarget(link.element()))
+    .toMatchObject({
+      path: '/workspaces/101/settings/sending-providers',
+      search: { sender: pendingSender.id },
+    })
 })
 
 test('a Transactional route counts as ready while its marketing details are missing', async () => {
@@ -507,7 +562,12 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
   await screen.getByRole('button', { name: 'Start setup' }).click()
   const modal = screen.getByRole('dialog')
   await expect.element(modal.getByRole('heading', { name: 'Email' })).toBeVisible()
-  await expect.element(modal.getByRole('button', { name: 'SMTP' })).toBeVisible()
+  // The picker only picks: a Provider is a link to its page.
+  const smtp = modal.getByRole('link', { name: /^SMTP/ })
+  await expect.element(smtp).toBeVisible()
+  expect(linkTarget(smtp.element()).path).toBe(
+    '/workspaces/101/settings/sending-providers/connect/smtp',
+  )
 })
 
 // Emailed and texted: a row each, linked to its report, with the totals of the counts.

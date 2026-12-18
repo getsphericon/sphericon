@@ -138,7 +138,7 @@ func TestAHeldTelegramIntegrationSavedWithATokenTelegramStillRefusesStaysHeld(t 
 	_, err := saveTelegramToken(t, env, bot)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/connectionId")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/authorization")
 	hold := holdOf(t, env, bot)
 	assert.Equal(t, holdreason.ProviderRefused, hold)
 	stepped := env.RunNextStep(t, mod)

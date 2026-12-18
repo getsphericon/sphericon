@@ -2891,7 +2891,7 @@ export const siteConnectionsList = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Save an account's authorization.
+ * Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
  */
 export const siteConnectionsCreate = <ThrowOnError extends boolean = false>(options: Options<SiteConnectionsCreateData, ThrowOnError>): RequestResult<SiteConnectionsCreateResponses, SiteConnectionsCreateErrors, ThrowOnError> => (options.client ?? client).post<SiteConnectionsCreateResponses, SiteConnectionsCreateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -2949,7 +2949,7 @@ export const siteConnectionsGet = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Update a Connection.
+ * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
  */
 export const siteConnectionsUpdate = <ThrowOnError extends boolean = false>(options: Options<SiteConnectionsUpdateData, ThrowOnError>): RequestResult<SiteConnectionsUpdateResponses, SiteConnectionsUpdateErrors, ThrowOnError> => (options.client ?? client).put<SiteConnectionsUpdateResponses, SiteConnectionsUpdateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
