@@ -2,6 +2,8 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteAutomationsGet,
+  handleSiteAutomationsPublish,
   handleSiteAutomationsUpdate,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
@@ -10,6 +12,7 @@ import {
 import type {
   SegmentCondition,
   SegmentObservation,
+  SiteAutomationResource,
   SiteSegmentResource,
   SiteUpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
@@ -39,7 +42,7 @@ const REVIEWED: SegmentCondition = {
   entries: [{ kind: 'tag', name: 'buyers', operator: 'has' }],
 }
 
-test('reopens the reviewed copy, previews it and offers explicit refresh after its source changes', async () => {
+test('keeps the live Segment copy until the refreshed draft is published', async () => {
   const updates: SiteUpdateAutomationInput[] = []
   const previews: unknown[] = []
   const initial = draftAutomation([], {
@@ -53,24 +56,46 @@ test('reopens the reviewed copy, previews it and offers explicit refresh after i
       cooldownHours: 1,
     },
   })
+  const revised = draftAutomation([], {
+    trigger: {
+      kind: 'segment',
+      segmentId: EDITED.id,
+      segmentName: EDITED.name,
+      segmentRevision: EDITED.revision,
+      condition: EDITED.condition,
+      entryPolicy: 'once',
+      cooldownHours: 1,
+    },
+  })
+  let stored: SiteAutomationResource = {
+    ...initial,
+    activityState: 'active',
+    live: initial.draft,
+    draft: null,
+  }
+  const publications: unknown[] = []
   const { screen } = await renderEditor(
-    initial,
+    stored,
+    handleSiteAutomationsGet(() => HttpResponse.json(stored)),
     handleSiteAutomationsUpdate(async ({ request }) => {
       updates.push(await request.json())
-      return HttpResponse.json({
-        ...draftAutomation([], {
-          trigger: {
-            kind: 'segment',
-            segmentId: EDITED.id,
-            segmentName: EDITED.name,
-            segmentRevision: EDITED.revision,
-            condition: EDITED.condition,
-            entryPolicy: 'once',
-            cooldownHours: 1,
-          },
-        }),
+      stored = {
+        ...stored,
+        draft: revised.draft && { ...revised.draft, number: 2 },
         revision: 2,
-      })
+      }
+      return HttpResponse.json(stored)
+    }),
+    handleSiteAutomationsPublish(async ({ request }) => {
+      publications.push(await request.json())
+      stored = {
+        ...stored,
+        live: stored.draft,
+        draft: null,
+        revision: 3,
+        segmentObservation: { startedAt: TIMESTAMPS.updatedAt },
+      }
+      return HttpResponse.json(stored)
     }),
     handleSiteSegmentsGet({ body: EDITED }),
     handleSiteSegmentsList({ body: page([EDITED]) }),
@@ -96,6 +121,20 @@ test('reopens the reviewed copy, previews it and offers explicit refresh after i
     .poll(() => updates)
     .toMatchObject([{ trigger: { kind: 'segment', segmentId: EDITED.id, refresh: true } }])
   await expect.element(nodeButton(screen, 'Trigger', EDITED.name)).toBeVisible()
+  await expect.element(screen.getByText('Live version 1')).toBeVisible()
+  await expect.element(screen.getByText('Unpublished changes')).toBeVisible()
+  expect(publications).toEqual([])
+
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Publish this automation?' })
+    .getByRole('button', { name: 'Publish' })
+    .click()
+  await expect.poll(() => publications).toEqual([{ revision: 2 }])
+  await expect.element(screen.getByText('Live version 2')).toBeVisible()
+  await expect
+    .element(screen.getByText('Establishing the Segment baseline', { exact: false }))
+    .toBeVisible()
 })
 
 test('selects a saved segment and displays its reviewed copy after saving', async () => {

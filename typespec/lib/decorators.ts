@@ -57,6 +57,12 @@ import { $extension, getExtensions, setExtension } from '@typespec/openapi'
 export const $lib = createTypeSpecLibrary({
   name: 'sphericon',
   diagnostics: {
+    'empty-system-event-selection': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`No System event declaration permits the use "${'use'}"`,
+      },
+    },
     'revenue-per-recipient': {
       severity: 'error',
       messages: {
@@ -719,8 +725,8 @@ export const $decorators = {
     grantable: $grantable,
     grantedWith: $grantedWith,
     problemStatuses: $problemStatuses,
-    systemEvent: (context: DecoratorContext, target: Model, value: unknown) =>
-      declare(context, target, { decorator: 'systemEvent', value: toJson(context.program, value) }),
+    systemEvent: $systemEvent,
+    systemEventSelection: $systemEventSelection,
     status: $status,
     generic: $generic,
     everyOperationDeclares: $everyOperationDeclares,
@@ -1352,7 +1358,48 @@ function checkOpenFigures(program: Program) {
   })
 }
 
+type SelectionUse = 'count' | 'rule' | 'start' | 'exit' | 'goal' | 'wait'
+type SelectionUses = Record<SelectionUse, boolean>
+interface EventSelectionPolicy {
+  uses?: SelectionUses
+  channelUses?: { uses: SelectionUses }[]
+}
+
+const eventSelectionUsesKey = Symbol('eventSelectionUses')
+const eventSelectionEnumsKey = Symbol('eventSelectionEnums')
+
+function $systemEvent(context: DecoratorContext, target: Model, policy: EventSelectionPolicy) {
+  declare(context, target, { decorator: 'systemEvent', value: toJson(context.program, policy) })
+  const action = target.properties.get('action')?.type
+  if (action?.kind === 'EnumMember') {
+    context.program.stateMap(eventSelectionUsesKey).set(action.value ?? action.name, policy)
+  }
+}
+
+function $systemEventSelection(context: DecoratorContext, target: Enum, use: SelectionUse) {
+  context.program.stateMap(eventSelectionEnumsKey).set(target, use)
+}
+
+/** Narrow each spread enum after the declaration decorators have supplied the consumer matrix. */
+function projectSystemEventSelections(program: Program) {
+  const policies: ReadonlyMap<string, EventSelectionPolicy> =
+    program.stateMap(eventSelectionUsesKey)
+  const enums: ReadonlyMap<Enum, SelectionUse> = program.stateMap(eventSelectionEnumsKey)
+  for (const [selection, use] of enums) {
+    for (const [name, member] of selection.members) {
+      const policy = policies.get(String(member.value ?? member.name))
+      if (!policy?.uses?.[use] && !policy?.channelUses?.some(({ uses }) => uses[use])) {
+        selection.members.delete(name)
+      }
+    }
+    if (selection.members.size === 0) {
+      report(program, { code: 'empty-system-event-selection', target: selection, format: { use } })
+    }
+  }
+}
+
 export function $onValidate(program: Program) {
+  projectSystemEventSelections(program)
   checkGrantedWith(program)
   checkStatus(program)
   checkSunsets(program)

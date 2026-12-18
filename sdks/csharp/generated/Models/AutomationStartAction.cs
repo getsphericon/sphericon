@@ -7,49 +7,29 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AutomationStartAction
     {
-        [EnumMember(Value = "automation.completed")]
+        [EnumMember(Value = "onsite_form.clicked")]
         #pragma warning disable CS1591
-        AutomationCompleted,
+        Onsite_formClicked,
         #pragma warning restore CS1591
-        [EnumMember(Value = "automation.enrolled")]
+        [EnumMember(Value = "onsite_form.submitted")]
         #pragma warning disable CS1591
-        AutomationEnrolled,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "automation.exited")]
-        #pragma warning disable CS1591
-        AutomationExited,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "automation.goal_reached")]
-        #pragma warning disable CS1591
-        AutomationGoal_reached,
+        Onsite_formSubmitted,
         #pragma warning restore CS1591
         [EnumMember(Value = "contact.created")]
         #pragma warning disable CS1591
         ContactCreated,
         #pragma warning restore CS1591
-        [EnumMember(Value = "contact.field_changed")]
-        #pragma warning disable CS1591
-        ContactField_changed,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "contact.tagged")]
-        #pragma warning disable CS1591
-        ContactTagged,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "contact.untagged")]
-        #pragma warning disable CS1591
-        ContactUntagged,
-        #pragma warning restore CS1591
         [EnumMember(Value = "message.clicked")]
         #pragma warning disable CS1591
         MessageClicked,
         #pragma warning restore CS1591
-        [EnumMember(Value = "email.engagement_tracking_denied")]
+        [EnumMember(Value = "message.delivered")]
         #pragma warning disable CS1591
-        EmailEngagement_tracking_denied,
+        MessageDelivered,
         #pragma warning restore CS1591
-        [EnumMember(Value = "email.engagement_tracking_granted")]
+        [EnumMember(Value = "message.undelivered")]
         #pragma warning disable CS1591
-        EmailEngagement_tracking_granted,
+        MessageUndelivered,
         #pragma warning restore CS1591
         [EnumMember(Value = "email.opened")]
         #pragma warning disable CS1591
@@ -63,65 +43,85 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         EmailConfirmed,
         #pragma warning restore CS1591
-        [EnumMember(Value = "onsite_form.clicked")]
+        [EnumMember(Value = "contact.tagged")]
         #pragma warning disable CS1591
-        Onsite_formClicked,
+        ContactTagged,
         #pragma warning restore CS1591
-        [EnumMember(Value = "onsite_form.submitted")]
+        [EnumMember(Value = "contact.untagged")]
         #pragma warning disable CS1591
-        Onsite_formSubmitted,
+        ContactUntagged,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms.confirmed")]
+        [EnumMember(Value = "contact.field_changed")]
         #pragma warning disable CS1591
-        SmsConfirmed,
+        ContactField_changed,
         #pragma warning restore CS1591
-        [EnumMember(Value = "message.delivered")]
+        [EnumMember(Value = "automation.enrolled")]
         #pragma warning disable CS1591
-        MessageDelivered,
+        AutomationEnrolled,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms.engagement_tracking_denied")]
+        [EnumMember(Value = "automation.completed")]
         #pragma warning disable CS1591
-        SmsEngagement_tracking_denied,
+        AutomationCompleted,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms.engagement_tracking_granted")]
+        [EnumMember(Value = "automation.goal_reached")]
         #pragma warning disable CS1591
-        SmsEngagement_tracking_granted,
+        AutomationGoal_reached,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms.received")]
+        [EnumMember(Value = "automation.exited")]
         #pragma warning disable CS1591
-        SmsReceived,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "message.undelivered")]
-        #pragma warning disable CS1591
-        MessageUndelivered,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sms.unsubscribed")]
-        #pragma warning disable CS1591
-        SmsUnsubscribed,
+        AutomationExited,
         #pragma warning restore CS1591
         [EnumMember(Value = "telegram.bound")]
         #pragma warning disable CS1591
         TelegramBound,
         #pragma warning restore CS1591
-        [EnumMember(Value = "telegram.engagement_tracking_denied")]
+        [EnumMember(Value = "telegram.unbound")]
         #pragma warning disable CS1591
-        TelegramEngagement_tracking_denied,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "telegram.engagement_tracking_granted")]
-        #pragma warning disable CS1591
-        TelegramEngagement_tracking_granted,
+        TelegramUnbound,
         #pragma warning restore CS1591
         [EnumMember(Value = "telegram.received")]
         #pragma warning disable CS1591
         TelegramReceived,
         #pragma warning restore CS1591
-        [EnumMember(Value = "telegram.unbound")]
-        #pragma warning disable CS1591
-        TelegramUnbound,
-        #pragma warning restore CS1591
         [EnumMember(Value = "telegram.unsubscribed")]
         #pragma warning disable CS1591
         TelegramUnsubscribed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "sms.received")]
+        #pragma warning disable CS1591
+        SmsReceived,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "sms.confirmed")]
+        #pragma warning disable CS1591
+        SmsConfirmed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "sms.unsubscribed")]
+        #pragma warning disable CS1591
+        SmsUnsubscribed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "email.engagement_tracking_granted")]
+        #pragma warning disable CS1591
+        EmailEngagement_tracking_granted,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "email.engagement_tracking_denied")]
+        #pragma warning disable CS1591
+        EmailEngagement_tracking_denied,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "sms.engagement_tracking_granted")]
+        #pragma warning disable CS1591
+        SmsEngagement_tracking_granted,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "sms.engagement_tracking_denied")]
+        #pragma warning disable CS1591
+        SmsEngagement_tracking_denied,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "telegram.engagement_tracking_granted")]
+        #pragma warning disable CS1591
+        TelegramEngagement_tracking_granted,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "telegram.engagement_tracking_denied")]
+        #pragma warning disable CS1591
+        TelegramEngagement_tracking_denied,
         #pragma warning restore CS1591
     }
 }

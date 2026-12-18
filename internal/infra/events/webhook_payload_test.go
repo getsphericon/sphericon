@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	sphericon "github.com/getsphericon/sphericon"
@@ -51,7 +52,7 @@ func loadWebhookContract(t *testing.T) webhookContract {
 }
 
 // validate checks body against the variant of its type, closed: beyond the schema's own types and
-// required keys, a key the schema does not declare and an absent required key both fail.
+// required keys, any key the schema does not declare also fails.
 func (c webhookContract) validate(body []byte) error {
 	var value map[string]any
 	if err := json.Unmarshal(body, &value); err != nil {
@@ -71,8 +72,8 @@ func (c webhookContract) validate(body []byte) error {
 	return closed(schema.Value, value, "")
 }
 
-// closed reports a key of value that s does not declare, or a required key that value lacks, at
-// any depth; a JSON object open by its schema (additionalProperties) is not walked.
+// closed reports any key the schema does not declare. A JSON object open by its
+// schema (additionalProperties) is not walked. VisitJSON checks required keys.
 func closed(s *openapi3.Schema, value any, at string) error {
 	if len(s.AnyOf) > 0 {
 		if value == nil {
@@ -98,11 +99,7 @@ func closed(s *openapi3.Schema, value any, at string) error {
 				return err
 			}
 		}
-		for _, key := range s.Required {
-			if _, present := v[key]; !present {
-				return fmt.Errorf("%s/%s is missing", at, key)
-			}
-		}
+
 	case []any:
 		for i, item := range v {
 			if err := closed(s.Items.Value, item, fmt.Sprintf("%s/%d", at, i)); err != nil {
@@ -144,6 +141,52 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 	}
 	require.ElementsMatch(t, types, selectable, "every selectable action has a registered, conforming payload")
 
+}
+
+// The registry samples go through the same projection methods as live occurrences.
+func TestRegisteredSystemProjectionsMatchTheirHistorySchema(t *testing.T) {
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	doc, err := openapi3.NewLoader().LoadFromFile("../../../openapi/site.openapi.json")
+	require.NoError(t, err)
+	history := doc.Components.Schemas["SystemHistoryEvent"].Value
+	for _, action := range systemevent.Actions {
+		policy, known := systemevent.ForAction(action)
+		require.True(t, known, action)
+		for _, channel := range historyChannels(policy) {
+			t.Run(action+"/"+channel, func(t *testing.T) {
+				require.True(t, policy.Allows(systemevent.UseHistory, channelSelection(channel)))
+				sample := events.ProjectionSample(registry, 7, action, channel, at)
+				projection, ok := events.ProjectionOf(sample)
+				require.True(t, ok, "the event must project into history")
+				require.Equal(t, action, projection.Action)
+				require.Equal(t, channel, systemevent.ChannelOf(action, projection.Properties["channel"]))
+				variant := history.Discriminator.Mapping[action].Ref
+				schema := doc.Components.Schemas[strings.TrimPrefix(variant, "#/components/schemas/")]
+				require.NotNil(t, schema, "the projected action must have a variant")
+				wire, err := json.Marshal(map[string]any{
+					"action": action, "channel": lo.EmptyableToPtr(channel),
+					"properties": lo.Ternary(len(projection.Properties) == 0, nil, projection.Properties),
+				})
+				require.NoError(t, err)
+				var properties map[string]any
+				require.NoError(t, json.Unmarshal(wire, &properties))
+				require.NoError(t, schema.Value.VisitJSON(properties, openapi3.EnableFormatValidation()), "%s", wire)
+				require.NoError(t, closed(schema.Value, properties, ""))
+			})
+		}
+	}
+}
+
+func historyChannels(policy systemevent.Capability) []string {
+	channels := policy.ApplicableChannels()
+	return lo.Ternary(len(channels) == 0, []string{""}, channels)
+}
+
+func channelSelection(channel string) []string {
+	if channel == "" {
+		return nil
+	}
+	return []string{channel}
 }
 
 func TestMessageOutcomeWebhookSamplesUseTheSelectedChannel(t *testing.T) {

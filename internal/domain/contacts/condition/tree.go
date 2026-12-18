@@ -132,6 +132,8 @@ type textTest struct {
 type presenceTest struct{ set bool }
 
 // numberTest compares a number with value by op, as its comparison says.
+type booleanPropertyTest struct{ value bool }
+
 type numberTest struct {
 	op      conditiontree.NumberOperator
 	meaning comparison
@@ -498,6 +500,14 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 			return nil, err
 		}
 		return textTest{op: op, meaning: meaning, value: value}, nil
+	case conditiontree.TestBoolean:
+		switch conditiontree.BooleanPropertyOperator(t.Operator) {
+		case conditiontree.BooleanIsTrue:
+			return booleanPropertyTest{value: true}, nil
+		case conditiontree.BooleanIsFalse:
+			return booleanPropertyTest{value: false}, nil
+		}
+		return nil, fmt.Errorf("unknown boolean property operator %q", t.Operator)
 	case conditiontree.TestNumber:
 		var value float64
 		if err := json.Unmarshal(t.Value, &value); err != nil {

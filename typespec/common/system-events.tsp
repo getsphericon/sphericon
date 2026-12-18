@@ -3,9 +3,9 @@
 
 namespace Sphericon;
 
-/** A System action whose occurrences can be counted by a Condition. */
-enum CountSystemEventAction {
-  /** A visitor submitted a displayed version of an On-site form. */
+/** The action of an Event that Sphericon records. */
+enum SystemEventAction {
+  /** An On-site form showed to a visitor. */
   onsiteFormShown: "onsite_form.shown",
 
   onsiteFormClosed: "onsite_form.closed",
@@ -15,9 +15,10 @@ enum CountSystemEventAction {
   /** A Contact was created */
   contactCreated: "contact.created",
 
-  /** A provider accepted the Outbound message. */
+  /** The Contact clicked a link in a message. */
   messageClicked: "message.clicked",
 
+  /** A provider accepted the Outbound message. */
   messageSent: "message.sent",
 
   /** The Outbound message was finally skipped. */
@@ -44,7 +45,6 @@ enum CountSystemEventAction {
   /** An email open is a weak signal. A machine open is flagged and kept, and contributes only to the machine open count. */
   emailOpened: "email.opened",
 
-  /** The Contact clicked a link of an email */
   /** The Contact unsubscribed from email */
   emailUnsubscribed: "email.unsubscribed",
 
@@ -90,7 +90,6 @@ enum CountSystemEventAction {
   /** The Contact sent the Telegram bot a message */
   telegramReceived: "telegram.received",
 
-  /** The Contact clicked a link of a Telegram message */
   /** The Contact stopped the Workspace's Telegram marketing */
   telegramUnsubscribed: "telegram.unsubscribed",
 
@@ -103,7 +102,6 @@ enum CountSystemEventAction {
   /** The Contact confirmed its phone number for SMS marketing */
   smsConfirmed: "sms.confirmed",
 
-  /** The Contact clicked a link of a text */
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
 
@@ -127,11 +125,6 @@ enum CountSystemEventAction {
 
   /** The Contact's email address returned to a Sending source it had left: to everything, by confirming a fresh confirmation link (ADR 0013), or to one source, from the Preference page (ADR 0121) or by the customer's server lifting an opt-out an API token recorded (ADR 0270). The Event's `source` and `via` say which */
   emailResubscribed: "email.resubscribed",
-}
-
-/** The action of an Event that Sphericon records. */
-enum SystemEventAction {
-  ...CountSystemEventAction,
 
   /** A Contact was erased */
   contactErased: "contact.erased",

@@ -4,6 +4,7 @@ interface Schema {
   type?: string
   $ref?: string
   anyOf?: Schema[]
+  oneOf?: Schema[]
   properties?: Record<string, Schema>
 }
 
@@ -35,6 +36,17 @@ const schemaName = (ref: string) => ref.split('/').at(-1) ?? ''
 if (!variants) {
   throw new Error('SystemHistoryEvent must declare a discriminator mapping')
 }
+function filterKind(field: Schema | undefined): string {
+  const shape = field?.$ref ? schemas[schemaName(field.$ref)] : field
+  if (shape?.type) {
+    return shape.type
+  }
+  const alternatives = [...(shape?.anyOf ?? []), ...(shape?.oneOf ?? [])]
+  return alternatives.length > 0
+    ? [...new Set(alternatives.map((alternative) => filterKind(alternative)))].toSorted().join('|')
+    : 'json'
+}
+
 const catalogue = Object.fromEntries(
   Object.entries(variants).map(([action, ref]) => {
     const variant = schemas[schemaName(ref)]
@@ -47,9 +59,7 @@ const catalogue = Object.fromEntries(
     const fields = propertySchema ? schemas[schemaName(propertySchema)]?.properties : undefined
     const filterKinds = Object.fromEntries(
       policy.filterKeys.map((key) => {
-        const field = fields?.[key]
-        const shape = field?.$ref ? schemas[schemaName(field.$ref)] : field
-        return [key, shape?.type ?? 'json']
+        return [key, filterKind(fields?.[key])]
       }),
     )
     const { filterChannels, ...rest } = policy

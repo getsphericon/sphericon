@@ -189,12 +189,26 @@ model ListTestOf<Filter> {
 model ListTest is ListTestOf<ElementFilter>;
 model ListTestInput is ListTestOf<ElementFilterInput>;
 
+/** Compare a boolean Event property with true or false. */
+enum BooleanPropertyOperator {
+  isTrue,
+  isFalse,
+}
+
+model BooleanPropertyTest {
+  kind: "boolean";
+  operator: BooleanPropertyOperator;
+}
+
+model BooleanPropertyTestInput is BooleanPropertyTest;
+
 /** What a test asks of an Event property, including a filter of one list element. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union EventPropertyTest {
   text: TextTest,
   number: NumberTest,
   presence: PresenceTest,
+  boolean: BooleanPropertyTest,
   list: ListTest,
 }
 
@@ -204,6 +218,7 @@ union EventPropertyTestInput {
   text: TextTestInput,
   number: NumberTestInput,
   presence: PresenceTestInput,
+  boolean: BooleanPropertyTestInput,
   list: ListTestInput,
 }
 

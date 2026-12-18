@@ -5222,64 +5222,64 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch AutomationExitAction(v) {
-	case AutomationExitActionAutomationCompleted:
-		*s = AutomationExitActionAutomationCompleted
-	case AutomationExitActionAutomationEnrolled:
-		*s = AutomationExitActionAutomationEnrolled
-	case AutomationExitActionAutomationExited:
-		*s = AutomationExitActionAutomationExited
-	case AutomationExitActionAutomationGoalReached:
-		*s = AutomationExitActionAutomationGoalReached
+	case AutomationExitActionOnsiteFormClicked:
+		*s = AutomationExitActionOnsiteFormClicked
+	case AutomationExitActionOnsiteFormSubmitted:
+		*s = AutomationExitActionOnsiteFormSubmitted
 	case AutomationExitActionContactCreated:
 		*s = AutomationExitActionContactCreated
-	case AutomationExitActionContactFieldChanged:
-		*s = AutomationExitActionContactFieldChanged
-	case AutomationExitActionContactTagged:
-		*s = AutomationExitActionContactTagged
-	case AutomationExitActionContactUntagged:
-		*s = AutomationExitActionContactUntagged
 	case AutomationExitActionMessageClicked:
 		*s = AutomationExitActionMessageClicked
-	case AutomationExitActionEmailEngagementTrackingDenied:
-		*s = AutomationExitActionEmailEngagementTrackingDenied
-	case AutomationExitActionEmailEngagementTrackingGranted:
-		*s = AutomationExitActionEmailEngagementTrackingGranted
+	case AutomationExitActionMessageDelivered:
+		*s = AutomationExitActionMessageDelivered
+	case AutomationExitActionMessageUndelivered:
+		*s = AutomationExitActionMessageUndelivered
 	case AutomationExitActionEmailOpened:
 		*s = AutomationExitActionEmailOpened
 	case AutomationExitActionEmailUnsubscribed:
 		*s = AutomationExitActionEmailUnsubscribed
 	case AutomationExitActionEmailConfirmed:
 		*s = AutomationExitActionEmailConfirmed
-	case AutomationExitActionOnsiteFormClicked:
-		*s = AutomationExitActionOnsiteFormClicked
-	case AutomationExitActionOnsiteFormSubmitted:
-		*s = AutomationExitActionOnsiteFormSubmitted
-	case AutomationExitActionSMSConfirmed:
-		*s = AutomationExitActionSMSConfirmed
-	case AutomationExitActionMessageDelivered:
-		*s = AutomationExitActionMessageDelivered
-	case AutomationExitActionSMSEngagementTrackingDenied:
-		*s = AutomationExitActionSMSEngagementTrackingDenied
-	case AutomationExitActionSMSEngagementTrackingGranted:
-		*s = AutomationExitActionSMSEngagementTrackingGranted
-	case AutomationExitActionSMSReceived:
-		*s = AutomationExitActionSMSReceived
-	case AutomationExitActionMessageUndelivered:
-		*s = AutomationExitActionMessageUndelivered
-	case AutomationExitActionSMSUnsubscribed:
-		*s = AutomationExitActionSMSUnsubscribed
+	case AutomationExitActionContactTagged:
+		*s = AutomationExitActionContactTagged
+	case AutomationExitActionContactUntagged:
+		*s = AutomationExitActionContactUntagged
+	case AutomationExitActionContactFieldChanged:
+		*s = AutomationExitActionContactFieldChanged
+	case AutomationExitActionAutomationEnrolled:
+		*s = AutomationExitActionAutomationEnrolled
+	case AutomationExitActionAutomationCompleted:
+		*s = AutomationExitActionAutomationCompleted
+	case AutomationExitActionAutomationGoalReached:
+		*s = AutomationExitActionAutomationGoalReached
+	case AutomationExitActionAutomationExited:
+		*s = AutomationExitActionAutomationExited
 	case AutomationExitActionTelegramBound:
 		*s = AutomationExitActionTelegramBound
-	case AutomationExitActionTelegramEngagementTrackingDenied:
-		*s = AutomationExitActionTelegramEngagementTrackingDenied
-	case AutomationExitActionTelegramEngagementTrackingGranted:
-		*s = AutomationExitActionTelegramEngagementTrackingGranted
-	case AutomationExitActionTelegramReceived:
-		*s = AutomationExitActionTelegramReceived
 	case AutomationExitActionTelegramUnbound:
 		*s = AutomationExitActionTelegramUnbound
+	case AutomationExitActionTelegramReceived:
+		*s = AutomationExitActionTelegramReceived
 	case AutomationExitActionTelegramUnsubscribed:
 		*s = AutomationExitActionTelegramUnsubscribed
+	case AutomationExitActionSMSReceived:
+		*s = AutomationExitActionSMSReceived
+	case AutomationExitActionSMSConfirmed:
+		*s = AutomationExitActionSMSConfirmed
+	case AutomationExitActionSMSUnsubscribed:
+		*s = AutomationExitActionSMSUnsubscribed
+	case AutomationExitActionEmailEngagementTrackingGranted:
+		*s = AutomationExitActionEmailEngagementTrackingGranted
+	case AutomationExitActionEmailEngagementTrackingDenied:
+		*s = AutomationExitActionEmailEngagementTrackingDenied
+	case AutomationExitActionSMSEngagementTrackingGranted:
+		*s = AutomationExitActionSMSEngagementTrackingGranted
+	case AutomationExitActionSMSEngagementTrackingDenied:
+		*s = AutomationExitActionSMSEngagementTrackingDenied
+	case AutomationExitActionTelegramEngagementTrackingGranted:
+		*s = AutomationExitActionTelegramEngagementTrackingGranted
+	case AutomationExitActionTelegramEngagementTrackingDenied:
+		*s = AutomationExitActionTelegramEngagementTrackingDenied
 	default:
 		*s = AutomationExitAction(v)
 	}
@@ -6640,64 +6640,64 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch AutomationGoalAction(v) {
-	case AutomationGoalActionAutomationCompleted:
-		*s = AutomationGoalActionAutomationCompleted
-	case AutomationGoalActionAutomationEnrolled:
-		*s = AutomationGoalActionAutomationEnrolled
-	case AutomationGoalActionAutomationExited:
-		*s = AutomationGoalActionAutomationExited
-	case AutomationGoalActionAutomationGoalReached:
-		*s = AutomationGoalActionAutomationGoalReached
+	case AutomationGoalActionOnsiteFormClicked:
+		*s = AutomationGoalActionOnsiteFormClicked
+	case AutomationGoalActionOnsiteFormSubmitted:
+		*s = AutomationGoalActionOnsiteFormSubmitted
 	case AutomationGoalActionContactCreated:
 		*s = AutomationGoalActionContactCreated
-	case AutomationGoalActionContactFieldChanged:
-		*s = AutomationGoalActionContactFieldChanged
-	case AutomationGoalActionContactTagged:
-		*s = AutomationGoalActionContactTagged
-	case AutomationGoalActionContactUntagged:
-		*s = AutomationGoalActionContactUntagged
 	case AutomationGoalActionMessageClicked:
 		*s = AutomationGoalActionMessageClicked
-	case AutomationGoalActionEmailEngagementTrackingDenied:
-		*s = AutomationGoalActionEmailEngagementTrackingDenied
-	case AutomationGoalActionEmailEngagementTrackingGranted:
-		*s = AutomationGoalActionEmailEngagementTrackingGranted
+	case AutomationGoalActionMessageDelivered:
+		*s = AutomationGoalActionMessageDelivered
+	case AutomationGoalActionMessageUndelivered:
+		*s = AutomationGoalActionMessageUndelivered
 	case AutomationGoalActionEmailOpened:
 		*s = AutomationGoalActionEmailOpened
 	case AutomationGoalActionEmailUnsubscribed:
 		*s = AutomationGoalActionEmailUnsubscribed
 	case AutomationGoalActionEmailConfirmed:
 		*s = AutomationGoalActionEmailConfirmed
-	case AutomationGoalActionOnsiteFormClicked:
-		*s = AutomationGoalActionOnsiteFormClicked
-	case AutomationGoalActionOnsiteFormSubmitted:
-		*s = AutomationGoalActionOnsiteFormSubmitted
-	case AutomationGoalActionSMSConfirmed:
-		*s = AutomationGoalActionSMSConfirmed
-	case AutomationGoalActionMessageDelivered:
-		*s = AutomationGoalActionMessageDelivered
-	case AutomationGoalActionSMSEngagementTrackingDenied:
-		*s = AutomationGoalActionSMSEngagementTrackingDenied
-	case AutomationGoalActionSMSEngagementTrackingGranted:
-		*s = AutomationGoalActionSMSEngagementTrackingGranted
-	case AutomationGoalActionSMSReceived:
-		*s = AutomationGoalActionSMSReceived
-	case AutomationGoalActionMessageUndelivered:
-		*s = AutomationGoalActionMessageUndelivered
-	case AutomationGoalActionSMSUnsubscribed:
-		*s = AutomationGoalActionSMSUnsubscribed
+	case AutomationGoalActionContactTagged:
+		*s = AutomationGoalActionContactTagged
+	case AutomationGoalActionContactUntagged:
+		*s = AutomationGoalActionContactUntagged
+	case AutomationGoalActionContactFieldChanged:
+		*s = AutomationGoalActionContactFieldChanged
+	case AutomationGoalActionAutomationEnrolled:
+		*s = AutomationGoalActionAutomationEnrolled
+	case AutomationGoalActionAutomationCompleted:
+		*s = AutomationGoalActionAutomationCompleted
+	case AutomationGoalActionAutomationGoalReached:
+		*s = AutomationGoalActionAutomationGoalReached
+	case AutomationGoalActionAutomationExited:
+		*s = AutomationGoalActionAutomationExited
 	case AutomationGoalActionTelegramBound:
 		*s = AutomationGoalActionTelegramBound
-	case AutomationGoalActionTelegramEngagementTrackingDenied:
-		*s = AutomationGoalActionTelegramEngagementTrackingDenied
-	case AutomationGoalActionTelegramEngagementTrackingGranted:
-		*s = AutomationGoalActionTelegramEngagementTrackingGranted
-	case AutomationGoalActionTelegramReceived:
-		*s = AutomationGoalActionTelegramReceived
 	case AutomationGoalActionTelegramUnbound:
 		*s = AutomationGoalActionTelegramUnbound
+	case AutomationGoalActionTelegramReceived:
+		*s = AutomationGoalActionTelegramReceived
 	case AutomationGoalActionTelegramUnsubscribed:
 		*s = AutomationGoalActionTelegramUnsubscribed
+	case AutomationGoalActionSMSReceived:
+		*s = AutomationGoalActionSMSReceived
+	case AutomationGoalActionSMSConfirmed:
+		*s = AutomationGoalActionSMSConfirmed
+	case AutomationGoalActionSMSUnsubscribed:
+		*s = AutomationGoalActionSMSUnsubscribed
+	case AutomationGoalActionEmailEngagementTrackingGranted:
+		*s = AutomationGoalActionEmailEngagementTrackingGranted
+	case AutomationGoalActionEmailEngagementTrackingDenied:
+		*s = AutomationGoalActionEmailEngagementTrackingDenied
+	case AutomationGoalActionSMSEngagementTrackingGranted:
+		*s = AutomationGoalActionSMSEngagementTrackingGranted
+	case AutomationGoalActionSMSEngagementTrackingDenied:
+		*s = AutomationGoalActionSMSEngagementTrackingDenied
+	case AutomationGoalActionTelegramEngagementTrackingGranted:
+		*s = AutomationGoalActionTelegramEngagementTrackingGranted
+	case AutomationGoalActionTelegramEngagementTrackingDenied:
+		*s = AutomationGoalActionTelegramEngagementTrackingDenied
 	default:
 		*s = AutomationGoalAction(v)
 	}
@@ -10918,64 +10918,64 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch AutomationStartAction(v) {
-	case AutomationStartActionAutomationCompleted:
-		*s = AutomationStartActionAutomationCompleted
-	case AutomationStartActionAutomationEnrolled:
-		*s = AutomationStartActionAutomationEnrolled
-	case AutomationStartActionAutomationExited:
-		*s = AutomationStartActionAutomationExited
-	case AutomationStartActionAutomationGoalReached:
-		*s = AutomationStartActionAutomationGoalReached
+	case AutomationStartActionOnsiteFormClicked:
+		*s = AutomationStartActionOnsiteFormClicked
+	case AutomationStartActionOnsiteFormSubmitted:
+		*s = AutomationStartActionOnsiteFormSubmitted
 	case AutomationStartActionContactCreated:
 		*s = AutomationStartActionContactCreated
-	case AutomationStartActionContactFieldChanged:
-		*s = AutomationStartActionContactFieldChanged
-	case AutomationStartActionContactTagged:
-		*s = AutomationStartActionContactTagged
-	case AutomationStartActionContactUntagged:
-		*s = AutomationStartActionContactUntagged
 	case AutomationStartActionMessageClicked:
 		*s = AutomationStartActionMessageClicked
-	case AutomationStartActionEmailEngagementTrackingDenied:
-		*s = AutomationStartActionEmailEngagementTrackingDenied
-	case AutomationStartActionEmailEngagementTrackingGranted:
-		*s = AutomationStartActionEmailEngagementTrackingGranted
+	case AutomationStartActionMessageDelivered:
+		*s = AutomationStartActionMessageDelivered
+	case AutomationStartActionMessageUndelivered:
+		*s = AutomationStartActionMessageUndelivered
 	case AutomationStartActionEmailOpened:
 		*s = AutomationStartActionEmailOpened
 	case AutomationStartActionEmailUnsubscribed:
 		*s = AutomationStartActionEmailUnsubscribed
 	case AutomationStartActionEmailConfirmed:
 		*s = AutomationStartActionEmailConfirmed
-	case AutomationStartActionOnsiteFormClicked:
-		*s = AutomationStartActionOnsiteFormClicked
-	case AutomationStartActionOnsiteFormSubmitted:
-		*s = AutomationStartActionOnsiteFormSubmitted
-	case AutomationStartActionSMSConfirmed:
-		*s = AutomationStartActionSMSConfirmed
-	case AutomationStartActionMessageDelivered:
-		*s = AutomationStartActionMessageDelivered
-	case AutomationStartActionSMSEngagementTrackingDenied:
-		*s = AutomationStartActionSMSEngagementTrackingDenied
-	case AutomationStartActionSMSEngagementTrackingGranted:
-		*s = AutomationStartActionSMSEngagementTrackingGranted
-	case AutomationStartActionSMSReceived:
-		*s = AutomationStartActionSMSReceived
-	case AutomationStartActionMessageUndelivered:
-		*s = AutomationStartActionMessageUndelivered
-	case AutomationStartActionSMSUnsubscribed:
-		*s = AutomationStartActionSMSUnsubscribed
+	case AutomationStartActionContactTagged:
+		*s = AutomationStartActionContactTagged
+	case AutomationStartActionContactUntagged:
+		*s = AutomationStartActionContactUntagged
+	case AutomationStartActionContactFieldChanged:
+		*s = AutomationStartActionContactFieldChanged
+	case AutomationStartActionAutomationEnrolled:
+		*s = AutomationStartActionAutomationEnrolled
+	case AutomationStartActionAutomationCompleted:
+		*s = AutomationStartActionAutomationCompleted
+	case AutomationStartActionAutomationGoalReached:
+		*s = AutomationStartActionAutomationGoalReached
+	case AutomationStartActionAutomationExited:
+		*s = AutomationStartActionAutomationExited
 	case AutomationStartActionTelegramBound:
 		*s = AutomationStartActionTelegramBound
-	case AutomationStartActionTelegramEngagementTrackingDenied:
-		*s = AutomationStartActionTelegramEngagementTrackingDenied
-	case AutomationStartActionTelegramEngagementTrackingGranted:
-		*s = AutomationStartActionTelegramEngagementTrackingGranted
-	case AutomationStartActionTelegramReceived:
-		*s = AutomationStartActionTelegramReceived
 	case AutomationStartActionTelegramUnbound:
 		*s = AutomationStartActionTelegramUnbound
+	case AutomationStartActionTelegramReceived:
+		*s = AutomationStartActionTelegramReceived
 	case AutomationStartActionTelegramUnsubscribed:
 		*s = AutomationStartActionTelegramUnsubscribed
+	case AutomationStartActionSMSReceived:
+		*s = AutomationStartActionSMSReceived
+	case AutomationStartActionSMSConfirmed:
+		*s = AutomationStartActionSMSConfirmed
+	case AutomationStartActionSMSUnsubscribed:
+		*s = AutomationStartActionSMSUnsubscribed
+	case AutomationStartActionEmailEngagementTrackingGranted:
+		*s = AutomationStartActionEmailEngagementTrackingGranted
+	case AutomationStartActionEmailEngagementTrackingDenied:
+		*s = AutomationStartActionEmailEngagementTrackingDenied
+	case AutomationStartActionSMSEngagementTrackingGranted:
+		*s = AutomationStartActionSMSEngagementTrackingGranted
+	case AutomationStartActionSMSEngagementTrackingDenied:
+		*s = AutomationStartActionSMSEngagementTrackingDenied
+	case AutomationStartActionTelegramEngagementTrackingGranted:
+		*s = AutomationStartActionTelegramEngagementTrackingGranted
+	case AutomationStartActionTelegramEngagementTrackingDenied:
+		*s = AutomationStartActionTelegramEngagementTrackingDenied
 	default:
 		*s = AutomationStartAction(v)
 	}
@@ -14566,64 +14566,64 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch AutomationWaitAction(v) {
-	case AutomationWaitActionAutomationCompleted:
-		*s = AutomationWaitActionAutomationCompleted
-	case AutomationWaitActionAutomationEnrolled:
-		*s = AutomationWaitActionAutomationEnrolled
-	case AutomationWaitActionAutomationExited:
-		*s = AutomationWaitActionAutomationExited
-	case AutomationWaitActionAutomationGoalReached:
-		*s = AutomationWaitActionAutomationGoalReached
+	case AutomationWaitActionOnsiteFormClicked:
+		*s = AutomationWaitActionOnsiteFormClicked
+	case AutomationWaitActionOnsiteFormSubmitted:
+		*s = AutomationWaitActionOnsiteFormSubmitted
 	case AutomationWaitActionContactCreated:
 		*s = AutomationWaitActionContactCreated
-	case AutomationWaitActionContactFieldChanged:
-		*s = AutomationWaitActionContactFieldChanged
-	case AutomationWaitActionContactTagged:
-		*s = AutomationWaitActionContactTagged
-	case AutomationWaitActionContactUntagged:
-		*s = AutomationWaitActionContactUntagged
 	case AutomationWaitActionMessageClicked:
 		*s = AutomationWaitActionMessageClicked
-	case AutomationWaitActionEmailEngagementTrackingDenied:
-		*s = AutomationWaitActionEmailEngagementTrackingDenied
-	case AutomationWaitActionEmailEngagementTrackingGranted:
-		*s = AutomationWaitActionEmailEngagementTrackingGranted
+	case AutomationWaitActionMessageDelivered:
+		*s = AutomationWaitActionMessageDelivered
+	case AutomationWaitActionMessageUndelivered:
+		*s = AutomationWaitActionMessageUndelivered
 	case AutomationWaitActionEmailOpened:
 		*s = AutomationWaitActionEmailOpened
 	case AutomationWaitActionEmailUnsubscribed:
 		*s = AutomationWaitActionEmailUnsubscribed
 	case AutomationWaitActionEmailConfirmed:
 		*s = AutomationWaitActionEmailConfirmed
-	case AutomationWaitActionOnsiteFormClicked:
-		*s = AutomationWaitActionOnsiteFormClicked
-	case AutomationWaitActionOnsiteFormSubmitted:
-		*s = AutomationWaitActionOnsiteFormSubmitted
-	case AutomationWaitActionSMSConfirmed:
-		*s = AutomationWaitActionSMSConfirmed
-	case AutomationWaitActionMessageDelivered:
-		*s = AutomationWaitActionMessageDelivered
-	case AutomationWaitActionSMSEngagementTrackingDenied:
-		*s = AutomationWaitActionSMSEngagementTrackingDenied
-	case AutomationWaitActionSMSEngagementTrackingGranted:
-		*s = AutomationWaitActionSMSEngagementTrackingGranted
-	case AutomationWaitActionSMSReceived:
-		*s = AutomationWaitActionSMSReceived
-	case AutomationWaitActionMessageUndelivered:
-		*s = AutomationWaitActionMessageUndelivered
-	case AutomationWaitActionSMSUnsubscribed:
-		*s = AutomationWaitActionSMSUnsubscribed
+	case AutomationWaitActionContactTagged:
+		*s = AutomationWaitActionContactTagged
+	case AutomationWaitActionContactUntagged:
+		*s = AutomationWaitActionContactUntagged
+	case AutomationWaitActionContactFieldChanged:
+		*s = AutomationWaitActionContactFieldChanged
+	case AutomationWaitActionAutomationEnrolled:
+		*s = AutomationWaitActionAutomationEnrolled
+	case AutomationWaitActionAutomationCompleted:
+		*s = AutomationWaitActionAutomationCompleted
+	case AutomationWaitActionAutomationGoalReached:
+		*s = AutomationWaitActionAutomationGoalReached
+	case AutomationWaitActionAutomationExited:
+		*s = AutomationWaitActionAutomationExited
 	case AutomationWaitActionTelegramBound:
 		*s = AutomationWaitActionTelegramBound
-	case AutomationWaitActionTelegramEngagementTrackingDenied:
-		*s = AutomationWaitActionTelegramEngagementTrackingDenied
-	case AutomationWaitActionTelegramEngagementTrackingGranted:
-		*s = AutomationWaitActionTelegramEngagementTrackingGranted
-	case AutomationWaitActionTelegramReceived:
-		*s = AutomationWaitActionTelegramReceived
 	case AutomationWaitActionTelegramUnbound:
 		*s = AutomationWaitActionTelegramUnbound
+	case AutomationWaitActionTelegramReceived:
+		*s = AutomationWaitActionTelegramReceived
 	case AutomationWaitActionTelegramUnsubscribed:
 		*s = AutomationWaitActionTelegramUnsubscribed
+	case AutomationWaitActionSMSReceived:
+		*s = AutomationWaitActionSMSReceived
+	case AutomationWaitActionSMSConfirmed:
+		*s = AutomationWaitActionSMSConfirmed
+	case AutomationWaitActionSMSUnsubscribed:
+		*s = AutomationWaitActionSMSUnsubscribed
+	case AutomationWaitActionEmailEngagementTrackingGranted:
+		*s = AutomationWaitActionEmailEngagementTrackingGranted
+	case AutomationWaitActionEmailEngagementTrackingDenied:
+		*s = AutomationWaitActionEmailEngagementTrackingDenied
+	case AutomationWaitActionSMSEngagementTrackingGranted:
+		*s = AutomationWaitActionSMSEngagementTrackingGranted
+	case AutomationWaitActionSMSEngagementTrackingDenied:
+		*s = AutomationWaitActionSMSEngagementTrackingDenied
+	case AutomationWaitActionTelegramEngagementTrackingGranted:
+		*s = AutomationWaitActionTelegramEngagementTrackingGranted
+	case AutomationWaitActionTelegramEngagementTrackingDenied:
+		*s = AutomationWaitActionTelegramEngagementTrackingDenied
 	default:
 		*s = AutomationWaitAction(v)
 	}
@@ -17509,6 +17509,340 @@ func (s BirthdayTestSum) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *BirthdayTestSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes BooleanPropertyOperator as json.
+func (s BooleanPropertyOperator) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes BooleanPropertyOperator from json.
+func (s *BooleanPropertyOperator) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BooleanPropertyOperator to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch BooleanPropertyOperator(v) {
+	case BooleanPropertyOperatorIsTrue:
+		*s = BooleanPropertyOperatorIsTrue
+	case BooleanPropertyOperatorIsFalse:
+		*s = BooleanPropertyOperatorIsFalse
+	default:
+		*s = BooleanPropertyOperator(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s BooleanPropertyOperator) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BooleanPropertyOperator) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *BooleanPropertyTest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *BooleanPropertyTest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("operator")
+		s.Operator.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfBooleanPropertyTest = [2]string{
+	0: "kind",
+	1: "operator",
+}
+
+// Decode decodes BooleanPropertyTest from json.
+func (s *BooleanPropertyTest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BooleanPropertyTest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "operator":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Operator.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"operator\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode BooleanPropertyTest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfBooleanPropertyTest) {
+					name = jsonFieldsNameOfBooleanPropertyTest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *BooleanPropertyTest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BooleanPropertyTest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *BooleanPropertyTestInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *BooleanPropertyTestInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("operator")
+		s.Operator.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfBooleanPropertyTestInput = [2]string{
+	0: "kind",
+	1: "operator",
+}
+
+// Decode decodes BooleanPropertyTestInput from json.
+func (s *BooleanPropertyTestInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BooleanPropertyTestInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "operator":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Operator.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"operator\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode BooleanPropertyTestInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfBooleanPropertyTestInput) {
+					name = jsonFieldsNameOfBooleanPropertyTestInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *BooleanPropertyTestInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BooleanPropertyTestInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes BooleanPropertyTestInputKind as json.
+func (s BooleanPropertyTestInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes BooleanPropertyTestInputKind from json.
+func (s *BooleanPropertyTestInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BooleanPropertyTestInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch BooleanPropertyTestInputKind(v) {
+	case BooleanPropertyTestInputKindBoolean:
+		*s = BooleanPropertyTestInputKindBoolean
+	default:
+		*s = BooleanPropertyTestInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s BooleanPropertyTestInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BooleanPropertyTestInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes BooleanPropertyTestKind as json.
+func (s BooleanPropertyTestKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes BooleanPropertyTestKind from json.
+func (s *BooleanPropertyTestKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BooleanPropertyTestKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch BooleanPropertyTestKind(v) {
+	case BooleanPropertyTestKindBoolean:
+		*s = BooleanPropertyTestKindBoolean
+	default:
+		*s = BooleanPropertyTestKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s BooleanPropertyTestKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BooleanPropertyTestKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -46730,6 +47064,24 @@ func (s *EmailDeliveryEventProperties) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.AutomationVersion.Set {
+			e.FieldStart("automationVersion")
+			s.AutomationVersion.Encode(e)
+		}
+	}
+	{
+		if s.AutomationStepId.Set {
+			e.FieldStart("automationStepId")
+			s.AutomationStepId.Encode(e)
+		}
+	}
+	{
+		if s.EnrollmentId.Set {
+			e.FieldStart("enrollmentId")
+			s.EnrollmentId.Encode(e)
+		}
+	}
+	{
 		if s.BounceKind.Set {
 			e.FieldStart("bounceKind")
 			s.BounceKind.Encode(e)
@@ -46785,19 +47137,22 @@ func (s *EmailDeliveryEventProperties) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEmailDeliveryEventProperties = [12]string{
+var jsonFieldsNameOfEmailDeliveryEventProperties = [15]string{
 	0:  "broadcastId",
 	1:  "automationId",
 	2:  "outboundMessageId",
-	3:  "bounceKind",
-	4:  "statusCode",
-	5:  "provider",
-	6:  "sendingDomain",
-	7:  "reason",
-	8:  "providerMessageId",
-	9:  "surface",
-	10: "sendingSource",
-	11: "captured",
+	3:  "automationVersion",
+	4:  "automationStepId",
+	5:  "enrollmentId",
+	6:  "bounceKind",
+	7:  "statusCode",
+	8:  "provider",
+	9:  "sendingDomain",
+	10: "reason",
+	11: "providerMessageId",
+	12: "surface",
+	13: "sendingSource",
+	14: "captured",
 }
 
 // Decode decodes EmailDeliveryEventProperties from json.
@@ -46837,6 +47192,36 @@ func (s *EmailDeliveryEventProperties) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"outboundMessageId\"")
+			}
+		case "automationVersion":
+			if err := func() error {
+				s.AutomationVersion.Reset()
+				if err := s.AutomationVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationVersion\"")
+			}
+		case "automationStepId":
+			if err := func() error {
+				s.AutomationStepId.Reset()
+				if err := s.AutomationStepId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationStepId\"")
+			}
+		case "enrollmentId":
+			if err := func() error {
+				s.EnrollmentId.Reset()
+				if err := s.EnrollmentId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enrollmentId\"")
 			}
 		case "bounceKind":
 			if err := func() error {
@@ -55640,6 +56025,16 @@ func (s EventPropertyTestInputSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 		}
+	case BooleanPropertyTestInputEventPropertyTestInputSum:
+		e.FieldStart("kind")
+		e.Str("boolean")
+		{
+			s := s.BooleanPropertyTestInput
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+		}
 	case ListTestInputEventPropertyTestInputSum:
 		e.FieldStart("kind")
 		e.Str("list")
@@ -55685,6 +56080,9 @@ func (s *EventPropertyTestInputSum) Decode(d *jx.Decoder) error {
 				case "presence":
 					s.Type = PresenceTestInputEventPropertyTestInputSum
 					found = true
+				case "boolean":
+					s.Type = BooleanPropertyTestInputEventPropertyTestInputSum
+					found = true
 				case "list":
 					s.Type = ListTestInputEventPropertyTestInputSum
 					found = true
@@ -55712,6 +56110,10 @@ func (s *EventPropertyTestInputSum) Decode(d *jx.Decoder) error {
 		}
 	case PresenceTestInputEventPropertyTestInputSum:
 		if err := s.PresenceTestInput.Decode(d); err != nil {
+			return err
+		}
+	case BooleanPropertyTestInputEventPropertyTestInputSum:
+		if err := s.BooleanPropertyTestInput.Decode(d); err != nil {
 			return err
 		}
 	case ListTestInputEventPropertyTestInputSum:
@@ -55784,6 +56186,16 @@ func (s EventPropertyTestSum) encodeFields(e *jx.Encoder) {
 				s.Operator.Encode(e)
 			}
 		}
+	case BooleanPropertyTestEventPropertyTestSum:
+		e.FieldStart("kind")
+		e.Str("boolean")
+		{
+			s := s.BooleanPropertyTest
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+		}
 	case ListTestEventPropertyTestSum:
 		e.FieldStart("kind")
 		e.Str("list")
@@ -55829,6 +56241,9 @@ func (s *EventPropertyTestSum) Decode(d *jx.Decoder) error {
 				case "presence":
 					s.Type = PresenceTestEventPropertyTestSum
 					found = true
+				case "boolean":
+					s.Type = BooleanPropertyTestEventPropertyTestSum
+					found = true
 				case "list":
 					s.Type = ListTestEventPropertyTestSum
 					found = true
@@ -55856,6 +56271,10 @@ func (s *EventPropertyTestSum) Decode(d *jx.Decoder) error {
 		}
 	case PresenceTestEventPropertyTestSum:
 		if err := s.PresenceTest.Decode(d); err != nil {
+			return err
+		}
+	case BooleanPropertyTestEventPropertyTestSum:
+		if err := s.BooleanPropertyTest.Decode(d); err != nil {
 			return err
 		}
 	case ListTestEventPropertyTestSum:
@@ -63980,6 +64399,24 @@ func (s *MessageDeliveryEventProperties) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.AutomationVersion.Set {
+			e.FieldStart("automationVersion")
+			s.AutomationVersion.Encode(e)
+		}
+	}
+	{
+		if s.AutomationStepId.Set {
+			e.FieldStart("automationStepId")
+			s.AutomationStepId.Encode(e)
+		}
+	}
+	{
+		if s.EnrollmentId.Set {
+			e.FieldStart("enrollmentId")
+			s.EnrollmentId.Encode(e)
+		}
+	}
+	{
 		if s.BounceKind.Set {
 			e.FieldStart("bounceKind")
 			s.BounceKind.Encode(e)
@@ -64034,24 +64471,6 @@ func (s *MessageDeliveryEventProperties) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.AutomationVersion.Set {
-			e.FieldStart("automationVersion")
-			s.AutomationVersion.Encode(e)
-		}
-	}
-	{
-		if s.AutomationStepId.Set {
-			e.FieldStart("automationStepId")
-			s.AutomationStepId.Encode(e)
-		}
-	}
-	{
-		if s.EnrollmentId.Set {
-			e.FieldStart("enrollmentId")
-			s.EnrollmentId.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("channel")
 		s.Channel.Encode(e)
 	}
@@ -64079,18 +64498,18 @@ var jsonFieldsNameOfMessageDeliveryEventProperties = [19]string{
 	0:  "broadcastId",
 	1:  "automationId",
 	2:  "outboundMessageId",
-	3:  "bounceKind",
-	4:  "statusCode",
-	5:  "provider",
-	6:  "sendingDomain",
-	7:  "reason",
-	8:  "providerMessageId",
-	9:  "surface",
-	10: "sendingSource",
-	11: "captured",
-	12: "automationVersion",
-	13: "automationStepId",
-	14: "enrollmentId",
+	3:  "automationVersion",
+	4:  "automationStepId",
+	5:  "enrollmentId",
+	6:  "bounceKind",
+	7:  "statusCode",
+	8:  "provider",
+	9:  "sendingDomain",
+	10: "reason",
+	11: "providerMessageId",
+	12: "surface",
+	13: "sendingSource",
+	14: "captured",
 	15: "channel",
 	16: "destination",
 	17: "integrationId",
@@ -64135,6 +64554,36 @@ func (s *MessageDeliveryEventProperties) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"outboundMessageId\"")
+			}
+		case "automationVersion":
+			if err := func() error {
+				s.AutomationVersion.Reset()
+				if err := s.AutomationVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationVersion\"")
+			}
+		case "automationStepId":
+			if err := func() error {
+				s.AutomationStepId.Reset()
+				if err := s.AutomationStepId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationStepId\"")
+			}
+		case "enrollmentId":
+			if err := func() error {
+				s.EnrollmentId.Reset()
+				if err := s.EnrollmentId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enrollmentId\"")
 			}
 		case "bounceKind":
 			if err := func() error {
@@ -64225,36 +64674,6 @@ func (s *MessageDeliveryEventProperties) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"captured\"")
-			}
-		case "automationVersion":
-			if err := func() error {
-				s.AutomationVersion.Reset()
-				if err := s.AutomationVersion.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"automationVersion\"")
-			}
-		case "automationStepId":
-			if err := func() error {
-				s.AutomationStepId.Reset()
-				if err := s.AutomationStepId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"automationStepId\"")
-			}
-		case "enrollmentId":
-			if err := func() error {
-				s.EnrollmentId.Reset()
-				if err := s.EnrollmentId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"enrollmentId\"")
 			}
 		case "channel":
 			requiredBitSet[1] |= 1 << 7
@@ -91907,68 +92326,68 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch RuleTriggerAction(v) {
-	case RuleTriggerActionAutomationCompleted:
-		*s = RuleTriggerActionAutomationCompleted
-	case RuleTriggerActionAutomationEnrolled:
-		*s = RuleTriggerActionAutomationEnrolled
-	case RuleTriggerActionAutomationExited:
-		*s = RuleTriggerActionAutomationExited
-	case RuleTriggerActionAutomationGoalReached:
-		*s = RuleTriggerActionAutomationGoalReached
-	case RuleTriggerActionContactCreated:
-		*s = RuleTriggerActionContactCreated
-	case RuleTriggerActionContactFieldChanged:
-		*s = RuleTriggerActionContactFieldChanged
-	case RuleTriggerActionContactTagged:
-		*s = RuleTriggerActionContactTagged
-	case RuleTriggerActionContactUntagged:
-		*s = RuleTriggerActionContactUntagged
-	case RuleTriggerActionMessageClicked:
-		*s = RuleTriggerActionMessageClicked
-	case RuleTriggerActionEmailEngagementTrackingDenied:
-		*s = RuleTriggerActionEmailEngagementTrackingDenied
-	case RuleTriggerActionEmailEngagementTrackingGranted:
-		*s = RuleTriggerActionEmailEngagementTrackingGranted
-	case RuleTriggerActionEmailOpened:
-		*s = RuleTriggerActionEmailOpened
-	case RuleTriggerActionEmailResubscribed:
-		*s = RuleTriggerActionEmailResubscribed
-	case RuleTriggerActionEmailUnsubscribed:
-		*s = RuleTriggerActionEmailUnsubscribed
-	case RuleTriggerActionEmailConfirmed:
-		*s = RuleTriggerActionEmailConfirmed
 	case RuleTriggerActionOnsiteFormClicked:
 		*s = RuleTriggerActionOnsiteFormClicked
 	case RuleTriggerActionOnsiteFormSubmitted:
 		*s = RuleTriggerActionOnsiteFormSubmitted
-	case RuleTriggerActionSMSConfirmed:
-		*s = RuleTriggerActionSMSConfirmed
+	case RuleTriggerActionContactCreated:
+		*s = RuleTriggerActionContactCreated
+	case RuleTriggerActionMessageClicked:
+		*s = RuleTriggerActionMessageClicked
 	case RuleTriggerActionMessageDelivered:
 		*s = RuleTriggerActionMessageDelivered
-	case RuleTriggerActionSMSEngagementTrackingDenied:
-		*s = RuleTriggerActionSMSEngagementTrackingDenied
-	case RuleTriggerActionSMSEngagementTrackingGranted:
-		*s = RuleTriggerActionSMSEngagementTrackingGranted
-	case RuleTriggerActionSMSReceived:
-		*s = RuleTriggerActionSMSReceived
 	case RuleTriggerActionMessageUndelivered:
 		*s = RuleTriggerActionMessageUndelivered
-	case RuleTriggerActionSMSUnsubscribed:
-		*s = RuleTriggerActionSMSUnsubscribed
+	case RuleTriggerActionEmailOpened:
+		*s = RuleTriggerActionEmailOpened
+	case RuleTriggerActionEmailUnsubscribed:
+		*s = RuleTriggerActionEmailUnsubscribed
+	case RuleTriggerActionEmailConfirmed:
+		*s = RuleTriggerActionEmailConfirmed
+	case RuleTriggerActionContactTagged:
+		*s = RuleTriggerActionContactTagged
+	case RuleTriggerActionContactUntagged:
+		*s = RuleTriggerActionContactUntagged
+	case RuleTriggerActionContactFieldChanged:
+		*s = RuleTriggerActionContactFieldChanged
+	case RuleTriggerActionAutomationEnrolled:
+		*s = RuleTriggerActionAutomationEnrolled
+	case RuleTriggerActionAutomationCompleted:
+		*s = RuleTriggerActionAutomationCompleted
+	case RuleTriggerActionAutomationGoalReached:
+		*s = RuleTriggerActionAutomationGoalReached
+	case RuleTriggerActionAutomationExited:
+		*s = RuleTriggerActionAutomationExited
 	case RuleTriggerActionTelegramBound:
 		*s = RuleTriggerActionTelegramBound
-	case RuleTriggerActionTelegramEngagementTrackingDenied:
-		*s = RuleTriggerActionTelegramEngagementTrackingDenied
-	case RuleTriggerActionTelegramEngagementTrackingGranted:
-		*s = RuleTriggerActionTelegramEngagementTrackingGranted
-	case RuleTriggerActionTelegramReceived:
-		*s = RuleTriggerActionTelegramReceived
-	case RuleTriggerActionTelegramResubscribed:
-		*s = RuleTriggerActionTelegramResubscribed
 	case RuleTriggerActionTelegramUnbound:
 		*s = RuleTriggerActionTelegramUnbound
+	case RuleTriggerActionTelegramReceived:
+		*s = RuleTriggerActionTelegramReceived
 	case RuleTriggerActionTelegramUnsubscribed:
 		*s = RuleTriggerActionTelegramUnsubscribed
+	case RuleTriggerActionTelegramResubscribed:
+		*s = RuleTriggerActionTelegramResubscribed
+	case RuleTriggerActionSMSReceived:
+		*s = RuleTriggerActionSMSReceived
+	case RuleTriggerActionSMSConfirmed:
+		*s = RuleTriggerActionSMSConfirmed
+	case RuleTriggerActionSMSUnsubscribed:
+		*s = RuleTriggerActionSMSUnsubscribed
+	case RuleTriggerActionEmailEngagementTrackingGranted:
+		*s = RuleTriggerActionEmailEngagementTrackingGranted
+	case RuleTriggerActionEmailEngagementTrackingDenied:
+		*s = RuleTriggerActionEmailEngagementTrackingDenied
+	case RuleTriggerActionSMSEngagementTrackingGranted:
+		*s = RuleTriggerActionSMSEngagementTrackingGranted
+	case RuleTriggerActionSMSEngagementTrackingDenied:
+		*s = RuleTriggerActionSMSEngagementTrackingDenied
+	case RuleTriggerActionTelegramEngagementTrackingGranted:
+		*s = RuleTriggerActionTelegramEngagementTrackingGranted
+	case RuleTriggerActionTelegramEngagementTrackingDenied:
+		*s = RuleTriggerActionTelegramEngagementTrackingDenied
+	case RuleTriggerActionEmailResubscribed:
+		*s = RuleTriggerActionEmailResubscribed
 	default:
 		*s = RuleTriggerAction(v)
 	}

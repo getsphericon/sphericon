@@ -83,6 +83,15 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 
+# A countable System event nested in a Segment cannot drive Automation entry.
+- id: 108 # fixture: SegmentMessageSentAudience
+  revision: 1
+  name: Accepted message audience
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"message.sent","channels":["email"]},"operator":"atLeast","times":1}]}]}'
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
 # --- Globex (workspace 2) foreign row — DO NOT change ---
 - id: 900 # fixture: SegmentGlobex
   revision: 1

@@ -106,6 +106,7 @@ const (
 	TestMoment     TestKind = "moment"
 	TestWithinLast TestKind = "withinLast"
 	TestNumber     TestKind = "number"
+	TestBoolean    TestKind = "boolean"
 	TestList       TestKind = "list"
 )
 
@@ -142,6 +143,7 @@ var EventPropertyTests = []TestKind{
 	TestText,
 	TestNumber,
 	TestPresence,
+	TestBoolean,
 	TestList,
 }
 

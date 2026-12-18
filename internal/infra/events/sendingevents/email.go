@@ -161,26 +161,8 @@ func (e *MessageDelivery) Project() events.Projection {
 	}
 }
 
-type emailEngagementData struct {
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Email             string              `json:"email"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	AutomationStep    *automationStepData `json:"automationStep"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	URL               *string             `json:"url"`
-	Machine           bool                `json:"machine"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	Captured          bool                `json:"captured"`
-	Via               *string             `json:"via"`
-}
-
 func (e *EmailEngagement) WebhookShape() any {
-	return emailEngagementData{
+	return emailEngagementWebhookData{
 		ObservedAt: events.TimeOrNull(e.ObservedAt), ContactID: events.PublicIDOrNull(e.ContactID), Email: e.Email,
 		BroadcastID: events.PublicIDOrNull(e.BroadcastID), AutomationID: events.PublicIDOrNull(e.AutomationID),
 		AutomationStep: automationStepOrNull(e.AutomationStep), OutboundMessageID: events.PublicIDOrNull(e.OutboundMessageID),
@@ -200,24 +182,6 @@ func (e *EmailEngagement) WebhookSample(s events.Sample) events.DomainEvent {
 	return e
 }
 
-type emailDeliveryData struct {
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Email             string              `json:"email"`
-	StatusCode        *string             `json:"statusCode"`
-	BounceKind        *string             `json:"bounceKind"`
-	Provider          *string             `json:"provider"`
-	Reason            *string             `json:"reason"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	Captured          bool                `json:"captured"`
-}
-
 func (e *MessageDelivery) shared() bool {
 	return e.Action == systemevent.MessageDelivered || e.Action == systemevent.MessageUndelivered
 }
@@ -229,30 +193,9 @@ func (e *MessageDelivery) deliveryChannel() channels.Channel {
 	return e.Channel
 }
 
-type messageDeliveryData struct {
-	AutomationStep    *automationStepData `json:"automationStep"`
-	EnrollmentID      *string             `json:"enrollmentId"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	Channel           channels.Channel    `json:"channel"`
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Email             *string             `json:"email"`
-	Destination       *string             `json:"destination"`
-	IntegrationID     *string             `json:"integrationId"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	Reason            *string             `json:"reason"`
-	ErrorCode         *string             `json:"errorCode"`
-	Captured          bool                `json:"captured"`
-}
-
 func (e *MessageDelivery) WebhookShape() any {
 	if e.shared() {
-		return messageDeliveryData{
+		return messageDeliveryWebhookData{
 			Channel: e.deliveryChannel(), ObservedAt: events.TimeOrNull(e.ObservedAt),
 			AutomationStep: automationStepOrNull(e.AutomationStep), EnrollmentID: events.PublicIDOrNull(e.EnrollmentID),
 			ProviderMessageID: events.TextOrNull(e.ProviderMessageID),
@@ -264,7 +207,7 @@ func (e *MessageDelivery) WebhookShape() any {
 			Reason: events.TextOrNull(e.Reason), ErrorCode: events.TextOrNull(e.ErrorCode), Captured: e.Captured,
 		}
 	}
-	return emailDeliveryData{
+	return emailDeliveryWebhookData{
 		ObservedAt: events.TimeOrNull(e.ObservedAt), ContactID: events.PublicIDOrNull(e.ContactID), Email: e.Email,
 		StatusCode: events.TextOrNull(e.StatusCode), BounceKind: events.TextOrNull(e.BounceKind), Provider: events.TextOrNull(e.Provider),
 		Reason: events.TextOrNull(e.Reason), ProviderMessageID: events.TextOrNull(e.ProviderMessageID),

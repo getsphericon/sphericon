@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ListTest}, {@link NumberTest}, {@link PresenceTest}, {@link TextTest}
+ * Composed type wrapper for classes {@link BooleanPropertyTest}, {@link ListTest}, {@link NumberTest}, {@link PresenceTest}, {@link TextTest}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -38,7 +38,9 @@ public class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Pars
         final ParseNode mappingValueNode = parseNode.getChildNode("kind");
         if (mappingValueNode != null) {
             final String mappingValue = mappingValueNode.getStringValue();
-            if ("list".equalsIgnoreCase(mappingValue)) {
+            if ("boolean".equalsIgnoreCase(mappingValue)) {
+                result.setBooleanPropertyTest(new BooleanPropertyTest());
+            } else if ("list".equalsIgnoreCase(mappingValue)) {
                 result.setListTest(new ListTest());
             } else if ("number".equalsIgnoreCase(mappingValue)) {
                 result.setNumberTest(new NumberTest());
@@ -59,12 +61,22 @@ public class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Pars
         return this.backingStore;
     }
     /**
+     * Gets the BooleanPropertyTest property value. Composed type representation for type {@link BooleanPropertyTest}
+     * @return a {@link BooleanPropertyTest}
+     */
+    @jakarta.annotation.Nullable
+    public BooleanPropertyTest getBooleanPropertyTest() {
+        return this.backingStore.get("booleanPropertyTest");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getListTest() != null) {
+        if (this.getBooleanPropertyTest() != null) {
+            return this.getBooleanPropertyTest().getFieldDeserializers();
+        } else if (this.getListTest() != null) {
             return this.getListTest().getFieldDeserializers();
         } else if (this.getNumberTest() != null) {
             return this.getNumberTest().getFieldDeserializers();
@@ -113,7 +125,9 @@ public class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Pars
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getListTest() != null) {
+        if (this.getBooleanPropertyTest() != null) {
+            writer.writeObjectValue(null, this.getBooleanPropertyTest());
+        } else if (this.getListTest() != null) {
             writer.writeObjectValue(null, this.getListTest());
         } else if (this.getNumberTest() != null) {
             writer.writeObjectValue(null, this.getNumberTest());
@@ -130,6 +144,13 @@ public class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Pars
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the BooleanPropertyTest property value. Composed type representation for type {@link BooleanPropertyTest}
+     * @param value Value to set for the BooleanPropertyTest property.
+     */
+    public void setBooleanPropertyTest(@jakarta.annotation.Nullable final BooleanPropertyTest value) {
+        this.backingStore.set("booleanPropertyTest", value);
     }
     /**
      * Sets the ListTest property value. Composed type representation for type {@link ListTest}

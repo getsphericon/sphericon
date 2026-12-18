@@ -104,23 +104,16 @@ func TestSiteSegmentTriggerPreservesReviewedSourceUntilRefresh(t *testing.T) {
 	assert.Empty(t, membershipEvents)
 }
 
-// test writes: create a Segment that legitimately counts an Event the Trigger must refuse.
 func TestSiteSegmentTriggerRejectsNestedEventThatOnlyPermitsCount(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"message.sent","channels":["email"]},"operator":"atLeast","times":1}]}]}`
-	source, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
-		Name:      "Delivery audience",
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, condition),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
-	require.NoError(t, err)
-
-	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+	source := testhelper.EID[siteapi.EntityId](fixtures.SegmentMessageSentAudienceID)
+	_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Cannot start from sends",
 		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
-			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID)),
+			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source)),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)

@@ -57,15 +57,8 @@ func (e *SuppressionChange) Workspace() int64           { return e.WorkspaceID }
 func (e *SuppressionChange) ObservationTime() time.Time { return e.OccurredAt }
 func (*SuppressionChange) WebhookOptIn()                {}
 
-type suppressionData struct {
-	SuppressionID string           `json:"suppressionId"`
-	Channel       channels.Channel `json:"channel"`
-	Reason        string           `json:"reason"`
-	Origin        string           `json:"origin"`
-}
-
 func (e *SuppressionChange) WebhookShape() any {
-	return suppressionData{
+	return suppressionWebhookData{
 		SuppressionID: events.PublicID(e.SuppressionID),
 		Channel:       e.Channel, Reason: e.Reason, Origin: e.Origin,
 	}

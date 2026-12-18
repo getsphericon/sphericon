@@ -143,59 +143,6 @@ export type CollectTelegramStartLinkInput = {
 };
 
 /**
- * A System action whose occurrences can be counted by a Condition.
- */
-export const CountSystemEventAction = {
-  ONSITE_FORM_SHOWN: 'onsite_form.shown',
-  ONSITE_FORM_CLOSED: 'onsite_form.closed',
-  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
-  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  CONTACT_CREATED: 'contact.created',
-  MESSAGE_CLICKED: 'message.clicked',
-  MESSAGE_SENT: 'message.sent',
-  MESSAGE_SKIPPED: 'message.skipped',
-  MESSAGE_FAILED: 'message.failed',
-  MESSAGE_UNCONFIRMED: 'message.unconfirmed',
-  MESSAGE_DELIVERED: 'message.delivered',
-  MESSAGE_UNDELIVERED: 'message.undelivered',
-  EMAIL_DELAYED: 'email.delayed',
-  EMAIL_DROPPED: 'email.dropped',
-  EMAIL_OPENED: 'email.opened',
-  EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  EMAIL_BOUNCED: 'email.bounced',
-  EMAIL_COMPLAINED: 'email.complained',
-  EMAIL_CONFIRMED: 'email.confirmed',
-  CONTACT_TAGGED: 'contact.tagged',
-  CONTACT_UNTAGGED: 'contact.untagged',
-  CONTACT_FIELD_CHANGED: 'contact.field_changed',
-  AUTOMATION_ENROLLED: 'automation.enrolled',
-  AUTOMATION_COMPLETED: 'automation.completed',
-  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
-  AUTOMATION_EXITED: 'automation.exited',
-  AUTOMATION_FAILED: 'automation.failed',
-  TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_UNBOUND: 'telegram.unbound',
-  TELEGRAM_RECEIVED: 'telegram.received',
-  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
-  TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
-  SMS_RECEIVED: 'sms.received',
-  SMS_CONFIRMED: 'sms.confirmed',
-  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
-  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
-  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
-  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
-  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
-  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
-  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
-  EMAIL_RESUBSCRIBED: 'email.resubscribed'
-} as const;
-
-/**
- * A System action whose occurrences can be counted by a Condition.
- */
-export type CountSystemEventAction = typeof CountSystemEventAction[keyof typeof CountSystemEventAction];
-
-/**
  * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
  */
 export type CountryCode = string;

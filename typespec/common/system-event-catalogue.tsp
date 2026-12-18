@@ -81,6 +81,18 @@ extern dec systemEvent(
   }
 );
 
+/** Derive the available actions from the declarations of one consumer use. */
+extern dec systemEventSelection(
+  target: Reflection.Enum,
+  use: valueof "count" | "rule" | "start" | "exit" | "goal" | "wait"
+);
+
+/** A System action whose occurrences can be counted by a Condition. */
+@systemEventSelection("count")
+enum CountSystemEventAction {
+  ...SystemEventAction,
+}
+
 /** The public details of a System event. The containing history row supplies identity and time. */
 model SystemEventOf<Action extends SystemEventAction, Channel, Properties> {
   action: Action;
@@ -246,6 +258,8 @@ model EmailEngagementEventProperties {
 
 model EmailDeliveryEventProperties {
   ...MessageReferenceEventProperties;
+  ...AutomationMessageEventProperties;
+  enrollmentId?: int64;
   bounceKind?: string;
   statusCode?: string;
   provider?: string;
@@ -281,8 +295,6 @@ enum MessageDeliveryChannel {
 
 model MessageDeliveryEventProperties {
   ...EmailDeliveryEventProperties;
-  ...AutomationMessageEventProperties;
-  enrollmentId?: int64;
   channel: MessageDeliveryChannel;
   destination?: string;
   integrationId?: int64;

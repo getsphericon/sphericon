@@ -761,7 +761,7 @@ export const systemEventCatalogue = {
       "coreField": "string",
       "customFieldKey": "string",
       "operation": "string",
-      "newValue": "json"
+      "newValue": "boolean|number|string"
     }
   },
   "automation.enrolled": {

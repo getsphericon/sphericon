@@ -274,13 +274,19 @@ func checkSystemFilter(g filterGroup, capability systemevent.Capability, channel
 }
 
 func testFitsProperty(test propertyTest, kind string) bool {
+	kinds := strings.Split(kind, "|")
+	if slices.Contains(kinds, "json") {
+		return true
+	}
 	switch test.(type) {
 	case textTest, presenceTest:
-		return kind == "string" || kind == "json"
+		return slices.Contains(kinds, "string")
 	case numberTest:
-		return kind == "integer" || kind == "number" || kind == "json"
+		return slices.Contains(kinds, "integer") || slices.Contains(kinds, "number")
+	case booleanPropertyTest:
+		return slices.Contains(kinds, "boolean")
 	case listTest:
-		return kind == "array" || kind == "json"
+		return slices.Contains(kinds, "array")
 	}
 	return false
 }

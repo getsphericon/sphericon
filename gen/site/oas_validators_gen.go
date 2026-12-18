@@ -1468,27 +1468,17 @@ func (s AutomationEnrolledHistoryEventAction) Validate() error {
 
 func (s AutomationExitAction) Validate() error {
 	switch s {
-	case "automation.completed":
+	case "onsite_form.clicked":
 		return nil
-	case "automation.enrolled":
-		return nil
-	case "automation.exited":
-		return nil
-	case "automation.goal_reached":
+	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "contact.field_changed":
-		return nil
-	case "contact.tagged":
-		return nil
-	case "contact.untagged":
-		return nil
 	case "message.clicked":
 		return nil
-	case "email.engagement_tracking_denied":
+	case "message.delivered":
 		return nil
-	case "email.engagement_tracking_granted":
+	case "message.undelivered":
 		return nil
 	case "email.opened":
 		return nil
@@ -1496,35 +1486,45 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.clicked":
+	case "contact.tagged":
 		return nil
-	case "onsite_form.submitted":
+	case "contact.untagged":
 		return nil
-	case "sms.confirmed":
+	case "contact.field_changed":
 		return nil
-	case "message.delivered":
+	case "automation.enrolled":
 		return nil
-	case "sms.engagement_tracking_denied":
+	case "automation.completed":
 		return nil
-	case "sms.engagement_tracking_granted":
+	case "automation.goal_reached":
 		return nil
-	case "sms.received":
-		return nil
-	case "message.undelivered":
-		return nil
-	case "sms.unsubscribed":
+	case "automation.exited":
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.engagement_tracking_denied":
-		return nil
-	case "telegram.engagement_tracking_granted":
+	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
-	case "telegram.unbound":
-		return nil
 	case "telegram.unsubscribed":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.engagement_tracking_denied":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1941,27 +1941,17 @@ func (s AutomationFailedHistoryEventAction) Validate() error {
 
 func (s AutomationGoalAction) Validate() error {
 	switch s {
-	case "automation.completed":
+	case "onsite_form.clicked":
 		return nil
-	case "automation.enrolled":
-		return nil
-	case "automation.exited":
-		return nil
-	case "automation.goal_reached":
+	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "contact.field_changed":
-		return nil
-	case "contact.tagged":
-		return nil
-	case "contact.untagged":
-		return nil
 	case "message.clicked":
 		return nil
-	case "email.engagement_tracking_denied":
+	case "message.delivered":
 		return nil
-	case "email.engagement_tracking_granted":
+	case "message.undelivered":
 		return nil
 	case "email.opened":
 		return nil
@@ -1969,35 +1959,45 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.clicked":
+	case "contact.tagged":
 		return nil
-	case "onsite_form.submitted":
+	case "contact.untagged":
 		return nil
-	case "sms.confirmed":
+	case "contact.field_changed":
 		return nil
-	case "message.delivered":
+	case "automation.enrolled":
 		return nil
-	case "sms.engagement_tracking_denied":
+	case "automation.completed":
 		return nil
-	case "sms.engagement_tracking_granted":
+	case "automation.goal_reached":
 		return nil
-	case "sms.received":
-		return nil
-	case "message.undelivered":
-		return nil
-	case "sms.unsubscribed":
+	case "automation.exited":
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.engagement_tracking_denied":
-		return nil
-	case "telegram.engagement_tracking_granted":
+	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
-	case "telegram.unbound":
-		return nil
 	case "telegram.unsubscribed":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.engagement_tracking_denied":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -2821,27 +2821,17 @@ func (s *AutomationSplitFigures) Validate() error {
 
 func (s AutomationStartAction) Validate() error {
 	switch s {
-	case "automation.completed":
+	case "onsite_form.clicked":
 		return nil
-	case "automation.enrolled":
-		return nil
-	case "automation.exited":
-		return nil
-	case "automation.goal_reached":
+	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "contact.field_changed":
-		return nil
-	case "contact.tagged":
-		return nil
-	case "contact.untagged":
-		return nil
 	case "message.clicked":
 		return nil
-	case "email.engagement_tracking_denied":
+	case "message.delivered":
 		return nil
-	case "email.engagement_tracking_granted":
+	case "message.undelivered":
 		return nil
 	case "email.opened":
 		return nil
@@ -2849,35 +2839,45 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.clicked":
+	case "contact.tagged":
 		return nil
-	case "onsite_form.submitted":
+	case "contact.untagged":
 		return nil
-	case "sms.confirmed":
+	case "contact.field_changed":
 		return nil
-	case "message.delivered":
+	case "automation.enrolled":
 		return nil
-	case "sms.engagement_tracking_denied":
+	case "automation.completed":
 		return nil
-	case "sms.engagement_tracking_granted":
+	case "automation.goal_reached":
 		return nil
-	case "sms.received":
-		return nil
-	case "message.undelivered":
-		return nil
-	case "sms.unsubscribed":
+	case "automation.exited":
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.engagement_tracking_denied":
-		return nil
-	case "telegram.engagement_tracking_granted":
+	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
-	case "telegram.unbound":
-		return nil
 	case "telegram.unsubscribed":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.engagement_tracking_denied":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -3833,27 +3833,17 @@ func (s *AutomationVersionStepFigures) Validate() error {
 
 func (s AutomationWaitAction) Validate() error {
 	switch s {
-	case "automation.completed":
+	case "onsite_form.clicked":
 		return nil
-	case "automation.enrolled":
-		return nil
-	case "automation.exited":
-		return nil
-	case "automation.goal_reached":
+	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "contact.field_changed":
-		return nil
-	case "contact.tagged":
-		return nil
-	case "contact.untagged":
-		return nil
 	case "message.clicked":
 		return nil
-	case "email.engagement_tracking_denied":
+	case "message.delivered":
 		return nil
-	case "email.engagement_tracking_granted":
+	case "message.undelivered":
 		return nil
 	case "email.opened":
 		return nil
@@ -3861,35 +3851,45 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.clicked":
+	case "contact.tagged":
 		return nil
-	case "onsite_form.submitted":
+	case "contact.untagged":
 		return nil
-	case "sms.confirmed":
+	case "contact.field_changed":
 		return nil
-	case "message.delivered":
+	case "automation.enrolled":
 		return nil
-	case "sms.engagement_tracking_denied":
+	case "automation.completed":
 		return nil
-	case "sms.engagement_tracking_granted":
+	case "automation.goal_reached":
 		return nil
-	case "sms.received":
-		return nil
-	case "message.undelivered":
-		return nil
-	case "sms.unsubscribed":
+	case "automation.exited":
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.engagement_tracking_denied":
-		return nil
-	case "telegram.engagement_tracking_granted":
+	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
-	case "telegram.unbound":
-		return nil
 	case "telegram.unsubscribed":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.engagement_tracking_denied":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -4716,6 +4716,103 @@ func (s BirthdayTestSum) Validate() error {
 		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s BooleanPropertyOperator) Validate() error {
+	switch s {
+	case "isTrue":
+		return nil
+	case "isFalse":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *BooleanPropertyTest) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Operator.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operator",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *BooleanPropertyTestInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Operator.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operator",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s BooleanPropertyTestInputKind) Validate() error {
+	switch s {
+	case "boolean":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s BooleanPropertyTestKind) Validate() error {
+	switch s {
+	case "boolean":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
 	}
 }
 
@@ -16223,6 +16320,11 @@ func (s EventPropertyTestInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case BooleanPropertyTestInputEventPropertyTestInputSum:
+		if err := s.BooleanPropertyTestInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case ListTestInputEventPropertyTestInputSum:
 		if err := s.ListTestInput.Validate(); err != nil {
 			return err
@@ -16247,6 +16349,11 @@ func (s EventPropertyTestSum) Validate() error {
 		return nil
 	case PresenceTestEventPropertyTestSum:
 		if err := s.PresenceTest.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case BooleanPropertyTestEventPropertyTestSum:
+		if err := s.BooleanPropertyTest.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -24133,67 +24240,67 @@ func (s RuleSystemEventSelectionKind) Validate() error {
 
 func (s RuleTriggerAction) Validate() error {
 	switch s {
-	case "automation.completed":
+	case "onsite_form.clicked":
 		return nil
-	case "automation.enrolled":
-		return nil
-	case "automation.exited":
-		return nil
-	case "automation.goal_reached":
+	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "contact.field_changed":
-		return nil
-	case "contact.tagged":
-		return nil
-	case "contact.untagged":
-		return nil
 	case "message.clicked":
 		return nil
-	case "email.engagement_tracking_denied":
+	case "message.delivered":
 		return nil
-	case "email.engagement_tracking_granted":
+	case "message.undelivered":
 		return nil
 	case "email.opened":
-		return nil
-	case "email.resubscribed":
 		return nil
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.clicked":
+	case "contact.tagged":
 		return nil
-	case "onsite_form.submitted":
+	case "contact.untagged":
 		return nil
-	case "sms.confirmed":
+	case "contact.field_changed":
 		return nil
-	case "message.delivered":
+	case "automation.enrolled":
 		return nil
-	case "sms.engagement_tracking_denied":
+	case "automation.completed":
 		return nil
-	case "sms.engagement_tracking_granted":
+	case "automation.goal_reached":
 		return nil
-	case "sms.received":
-		return nil
-	case "message.undelivered":
-		return nil
-	case "sms.unsubscribed":
+	case "automation.exited":
 		return nil
 	case "telegram.bound":
 		return nil
-	case "telegram.engagement_tracking_denied":
-		return nil
-	case "telegram.engagement_tracking_granted":
+	case "telegram.unbound":
 		return nil
 	case "telegram.received":
 		return nil
+	case "telegram.unsubscribed":
+		return nil
 	case "telegram.resubscribed":
 		return nil
-	case "telegram.unbound":
+	case "sms.received":
 		return nil
-	case "telegram.unsubscribed":
+	case "sms.confirmed":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.engagement_tracking_denied":
+		return nil
+	case "email.resubscribed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

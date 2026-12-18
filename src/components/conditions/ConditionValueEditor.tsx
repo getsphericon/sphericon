@@ -17,7 +17,7 @@ import {
 } from './condition.ts'
 import { ErrorLine } from './ErrorLine.tsx'
 import { EventCountEditor } from './EventCountEditor.tsx'
-import { isPresence } from './fieldOperators.ts'
+import { usesPropertyValue } from './fieldOperators.ts'
 import { FilterDialog } from './FilterDialog.tsx'
 import { OrderCountEditor } from './OrderCountEditor.tsx'
 import { OrderLastEditor } from './OrderLastEditor.tsx'
@@ -97,10 +97,10 @@ function PropertyEditor(props: MantineValueEditorProps) {
     props.field === elementPropertyField
       ? t(($) => $.conditions.elementPropertyName)
       : t(($) => $.segments.propertyKeyLabel)
-  const presence = isPresence(props.operator)
+  const needsValue = usesPropertyValue(props.operator)
   const filterPath = 'test.filter'
   const errors = ruleErrors(props.validation, ['key', filterPath])
-  const keyError = errors.at('key') ?? (presence ? errors.rest : undefined)
+  const keyError = errors.at('key') ?? (needsValue ? undefined : errors.rest)
   const keys = context.propertyKeys ?? []
   let keyEditor: ReactNode
   if (fixedKey !== undefined) {
@@ -144,7 +144,7 @@ function PropertyEditor(props: MantineValueEditorProps) {
   let valueEditor: ReactNode
   if (props.operator === listOperator) {
     valueEditor = <ElementFilterButton {...props} propertyKey={key} value={value} />
-  } else if (!presence) {
+  } else if (needsValue) {
     valueEditor = (
       <PropertyValueEditor {...props} propertyKey={key} value={value} error={errors.rest} />
     )

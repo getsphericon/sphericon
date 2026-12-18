@@ -15793,6 +15793,10 @@ const (
 	SegmentMassiveUnengagedID = 5800
 	// SegmentMassiveUnengagedName is from fixtures/segments.
 	SegmentMassiveUnengagedName = "Opened no email in 90 days"
+	// SegmentMessageSentAudienceID is from fixtures/segments.
+	SegmentMessageSentAudienceID = 108
+	// SegmentMessageSentAudienceName is from fixtures/segments.
+	SegmentMessageSentAudienceName = "Accepted message audience"
 	// SegmentMutedAllID is from fixtures/segments.
 	SegmentMutedAllID = 903200
 	// SegmentMutedAllName is from fixtures/segments.

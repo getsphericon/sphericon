@@ -80,7 +80,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 
 	runs := segmentEnrollments(t, actor, draft.ID)
 	alice := testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)
-	enrolledContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	enrolledContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	require.Equal(t, []siteapi.EntityId{alice}, enrolledContacts)
 	require.True(t, runs[0].SegmentEntry.Set)
 	assert.Equal(t, source.Revision, runs[0].SegmentEntry.Value.Revision)
@@ -89,7 +89,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	// establishes a baseline and preserves Alice's single entry.
 	tick(boundary.Add(25 * time.Hour))
 	afterGap := segmentEnrollments(t, actor, draft.ID)
-	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	assert.Equal(t, []siteapi.EntityId{alice}, afterGapContacts)
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
 	assert.Empty(t, membershipEvents)

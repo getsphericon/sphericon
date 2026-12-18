@@ -152,6 +152,7 @@ var Tables = []Table{
 	AutomationWarnings, FormObservations, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
 	StaffRateLimits, StaffPermissionsMap, StaffeePermissionsMap, SiteLinks, APILinks,
+	sendingWebhookData, contactWebhookData, orchestrationWebhookData,
 }
 
 // Write reads the table's document and writes its Go file.

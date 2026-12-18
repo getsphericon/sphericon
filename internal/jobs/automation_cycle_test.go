@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The cycle guard (ADR 0127), through the jobs that carry a chain from an Event to the Steps it

@@ -313,6 +313,7 @@ var ConditionOperators = Table{
 	Decls: Enums(
 		operatorEnum("TextOperator", "Text", "how a text test compares the value with its own"),
 		operatorEnum("NumberOperator", "Number", "how a number test compares the value with its own"),
+		operatorEnum("BooleanPropertyOperator", "Boolean", "whether a boolean Event property must be true or false"),
 		operatorEnum("MomentOperator", "Moment", "which side of its day a moment test asks for"),
 		operatorEnum("PresenceOperator", "Presence", "whether a presence test asks for a value set or not"),
 		operatorEnum("StateOperator", "State", "how a test of a Contact's Engagement tracking consent compares it with a state"),

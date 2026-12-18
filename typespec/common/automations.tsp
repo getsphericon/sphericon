@@ -1028,36 +1028,9 @@ enum EntryPolicy {
 scalar EntryCooldownHours extends int32;
 
 /** System Event actions eligible to start an Automation on at least one Channel. */
+@systemEventSelection("start")
 enum AutomationStartAction {
-  `automation.completed`,
-  `automation.enrolled`,
-  `automation.exited`,
-  `automation.goal_reached`,
-  `contact.created`,
-  `contact.field_changed`,
-  `contact.tagged`,
-  `contact.untagged`,
-  `message.clicked`,
-  `email.engagement_tracking_denied`,
-  `email.engagement_tracking_granted`,
-  `email.opened`,
-  `email.unsubscribed`,
-  `email.confirmed`,
-  `onsite_form.clicked`,
-  `onsite_form.submitted`,
-  `sms.confirmed`,
-  `message.delivered`,
-  `sms.engagement_tracking_denied`,
-  `sms.engagement_tracking_granted`,
-  `sms.received`,
-  `message.undelivered`,
-  `sms.unsubscribed`,
-  `telegram.bound`,
-  `telegram.engagement_tracking_denied`,
-  `telegram.engagement_tracking_granted`,
-  `telegram.received`,
-  `telegram.unbound`,
-  `telegram.unsubscribed`,
+  ...SystemEventAction,
 }
 
 /** A System event selected to start an Automation. All applicable Channels are selected by default. */
@@ -1206,36 +1179,9 @@ union AutomationTriggerInput {
 }
 
 /** System Event actions eligible for Automation exit on at least one Channel. */
+@systemEventSelection("exit")
 enum AutomationExitAction {
-  `automation.completed`,
-  `automation.enrolled`,
-  `automation.exited`,
-  `automation.goal_reached`,
-  `contact.created`,
-  `contact.field_changed`,
-  `contact.tagged`,
-  `contact.untagged`,
-  `message.clicked`,
-  `email.engagement_tracking_denied`,
-  `email.engagement_tracking_granted`,
-  `email.opened`,
-  `email.unsubscribed`,
-  `email.confirmed`,
-  `onsite_form.clicked`,
-  `onsite_form.submitted`,
-  `sms.confirmed`,
-  `message.delivered`,
-  `sms.engagement_tracking_denied`,
-  `sms.engagement_tracking_granted`,
-  `sms.received`,
-  `message.undelivered`,
-  `sms.unsubscribed`,
-  `telegram.bound`,
-  `telegram.engagement_tracking_denied`,
-  `telegram.engagement_tracking_granted`,
-  `telegram.received`,
-  `telegram.unbound`,
-  `telegram.unsubscribed`,
+  ...SystemEventAction,
 }
 
 model AutomationExitSystemSelection {
@@ -1261,36 +1207,9 @@ union AutomationExitSelectionInput {
 }
 
 /** System Event actions eligible for Automation goal on at least one Channel. */
+@systemEventSelection("goal")
 enum AutomationGoalAction {
-  `automation.completed`,
-  `automation.enrolled`,
-  `automation.exited`,
-  `automation.goal_reached`,
-  `contact.created`,
-  `contact.field_changed`,
-  `contact.tagged`,
-  `contact.untagged`,
-  `message.clicked`,
-  `email.engagement_tracking_denied`,
-  `email.engagement_tracking_granted`,
-  `email.opened`,
-  `email.unsubscribed`,
-  `email.confirmed`,
-  `onsite_form.clicked`,
-  `onsite_form.submitted`,
-  `sms.confirmed`,
-  `message.delivered`,
-  `sms.engagement_tracking_denied`,
-  `sms.engagement_tracking_granted`,
-  `sms.received`,
-  `message.undelivered`,
-  `sms.unsubscribed`,
-  `telegram.bound`,
-  `telegram.engagement_tracking_denied`,
-  `telegram.engagement_tracking_granted`,
-  `telegram.received`,
-  `telegram.unbound`,
-  `telegram.unsubscribed`,
+  ...SystemEventAction,
 }
 
 model AutomationGoalSystemSelection {
@@ -1316,36 +1235,9 @@ union AutomationGoalSelectionInput {
 }
 
 /** System Event actions eligible for Automation wait on at least one Channel. */
+@systemEventSelection("wait")
 enum AutomationWaitAction {
-  `automation.completed`,
-  `automation.enrolled`,
-  `automation.exited`,
-  `automation.goal_reached`,
-  `contact.created`,
-  `contact.field_changed`,
-  `contact.tagged`,
-  `contact.untagged`,
-  `message.clicked`,
-  `email.engagement_tracking_denied`,
-  `email.engagement_tracking_granted`,
-  `email.opened`,
-  `email.unsubscribed`,
-  `email.confirmed`,
-  `onsite_form.clicked`,
-  `onsite_form.submitted`,
-  `sms.confirmed`,
-  `message.delivered`,
-  `sms.engagement_tracking_denied`,
-  `sms.engagement_tracking_granted`,
-  `sms.received`,
-  `message.undelivered`,
-  `sms.unsubscribed`,
-  `telegram.bound`,
-  `telegram.engagement_tracking_denied`,
-  `telegram.engagement_tracking_granted`,
-  `telegram.received`,
-  `telegram.unbound`,
-  `telegram.unsubscribed`,
+  ...SystemEventAction,
 }
 
 model AutomationWaitSystemSelection {
@@ -1478,7 +1370,7 @@ model AutomationVersion {
     kind: "event",
     selection: #{
       kind: "system",
-      action: AutomationStartAction.`contact.created`,
+      action: AutomationStartAction.contactCreated,
     },
   },
   steps: #{
@@ -2210,7 +2102,7 @@ const automationVersionExample: AutomationVersion = #{
     kind: "event",
     selection: #{
       kind: "system",
-      action: AutomationStartAction.`contact.created`,
+      action: AutomationStartAction.contactCreated,
     },
     entryPolicy: EntryPolicy.once,
     cooldownHours: 1,

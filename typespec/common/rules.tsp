@@ -294,38 +294,9 @@ union RuleActionInput {
 }
 
 /** An available System action that can fire a Rule on at least one Channel. */
+@systemEventSelection("rule")
 enum RuleTriggerAction {
-  `automation.completed`,
-  `automation.enrolled`,
-  `automation.exited`,
-  `automation.goal_reached`,
-  `contact.created`,
-  `contact.field_changed`,
-  `contact.tagged`,
-  `contact.untagged`,
-  `message.clicked`,
-  `email.engagement_tracking_denied`,
-  `email.engagement_tracking_granted`,
-  `email.opened`,
-  `email.resubscribed`,
-  `email.unsubscribed`,
-  `email.confirmed`,
-  `onsite_form.clicked`,
-  `onsite_form.submitted`,
-  `sms.confirmed`,
-  `message.delivered`,
-  `sms.engagement_tracking_denied`,
-  `sms.engagement_tracking_granted`,
-  `sms.received`,
-  `message.undelivered`,
-  `sms.unsubscribed`,
-  `telegram.bound`,
-  `telegram.engagement_tracking_denied`,
-  `telegram.engagement_tracking_granted`,
-  `telegram.received`,
-  `telegram.resubscribed`,
-  `telegram.unbound`,
-  `telegram.unsubscribed`,
+  ...SystemEventAction,
 }
 
 /** A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels. */

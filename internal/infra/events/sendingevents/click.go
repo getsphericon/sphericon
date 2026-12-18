@@ -67,28 +67,8 @@ func (e *MessageClick) Project() events.Projection {
 	return p
 }
 
-type messageClickData struct {
-	Channel           channels.Channel    `json:"channel"`
-	Email             *string             `json:"email"`
-	EnrollmentID      *string             `json:"enrollmentId"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Destination       string              `json:"destination"`
-	IntegrationID     *string             `json:"integrationId"`
-	URL               string              `json:"url"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	AutomationStep    *automationStepData `json:"automationStep"`
-	OutboundMessageID string              `json:"outboundMessageId"`
-	Machine           bool                `json:"machine"`
-}
-
 func (e *MessageClick) WebhookShape() any {
-	return messageClickData{
+	return messageClickWebhookData{
 		Channel: e.Channel, Email: events.TextOrNull(e.Email), EnrollmentID: events.PublicIDOrNull(e.EnrollmentID),
 		Surface: events.TextOrNull(e.Surface), SendingSource: events.TextOrNull(e.SendingSource),
 		SendingDomain: events.TextOrNull(e.SendingDomain), ProviderMessageID: events.TextOrNull(e.ProviderMessageID),

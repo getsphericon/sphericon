@@ -1,35 +1,44 @@
 package orchestrationevents
 
 import (
-	"strconv"
-
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-type enrollmentChangeData struct {
-	ContactID         string             `json:"contactId"`
-	Email             *string            `json:"email"`
-	AutomationID      string             `json:"automationId"`
-	EnrollmentID      string             `json:"enrollmentId"`
-	AutomationVersion int                `json:"automationVersion"`
-	StepID            *automationstep.ID `json:"stepId,omitempty"`
-	Reason            string             `json:"reason,omitempty"`
-	DecidingAction    string             `json:"decidingAction,omitempty"`
-	FailureKind       string             `json:"failureKind,omitempty"`
-}
-
 // WebhookShape is the `data` of the enrollment webhook payload (events.WebhookShaped).
 func (e *EnrollmentChange) WebhookShape() any {
-	var email *string
-	if e.Email != "" {
-		email = &e.Email
-	}
-	return enrollmentChangeData{
-		ContactID: strconv.FormatInt(e.ContactID, 10), Email: email, AutomationID: strconv.FormatInt(e.AutomationID, 10),
-		EnrollmentID: e.EnrollmentID, AutomationVersion: e.AutomationVersion, StepID: e.StepID,
-		Reason: e.Reason, DecidingAction: e.DecidingAction, FailureKind: e.FailureKind,
+	contactID, automationID := events.PublicID(e.ContactID), events.PublicID(e.AutomationID)
+	email := events.TextOrNull(e.Email)
+	version := int32(e.AutomationVersion)
+	switch e.Action {
+	case systemevent.AutomationCompleted:
+		return enrollmentCompletedWebhookData{
+			ContactID: contactID, Email: email, AutomationID: automationID,
+			EnrollmentID: e.EnrollmentID, AutomationVersion: version, StepID: e.StepID,
+		}
+	case systemevent.AutomationGoalReached:
+		return enrollmentGoalWebhookData{
+			ContactID: contactID, Email: email, AutomationID: automationID,
+			EnrollmentID: e.EnrollmentID, AutomationVersion: version, StepID: e.StepID,
+			DecidingAction: events.TextOrNull(e.DecidingAction),
+		}
+	case systemevent.AutomationExited:
+		return enrollmentExitWebhookData{
+			ContactID: contactID, Email: email, AutomationID: automationID,
+			EnrollmentID: e.EnrollmentID, AutomationVersion: version, StepID: e.StepID,
+			Reason: e.Reason, DecidingAction: events.TextOrNull(e.DecidingAction),
+		}
+	case systemevent.AutomationFailed:
+		return enrollmentFailedWebhookData{
+			ContactID: contactID, Email: email, AutomationID: automationID,
+			EnrollmentID: e.EnrollmentID, AutomationVersion: version, StepID: e.StepID,
+			FailureKind: e.FailureKind,
+		}
+	default:
+		return enrollmentWebhookData{
+			ContactID: contactID, Email: email, AutomationID: automationID,
+			EnrollmentID: e.EnrollmentID, AutomationVersion: version,
+		}
 	}
 }
 

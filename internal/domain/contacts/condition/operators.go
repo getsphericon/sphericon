@@ -75,6 +75,13 @@ func (t numberTest) path(b *pathBuilder, _ string) string {
 	return `@.type() == "number" && @ ` + t.meaning.op + " " + b.bind(t.value)
 }
 
+func (booleanPropertyTest) isTest() {}
+
+// path holds for a boolean value with the truth value the test asks for.
+func (test booleanPropertyTest) path(b *pathBuilder, _ string) string {
+	return `@.type() == "boolean" && @ == ` + b.bind(test.value)
+}
+
 // path is the presence test of a property the object holds: set is a string, not set is JSON
 // null, as on a Contact attribute, whose value is text or null.
 func (p presenceTest) path(*pathBuilder, string) string {

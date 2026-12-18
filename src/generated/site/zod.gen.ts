@@ -398,70 +398,70 @@ export const zAutomationEnrollmentCounts = z.object({
  * System Event actions eligible for Automation exit on at least one Channel.
  */
 export const zAutomationExitAction = z.enum([
-  'automation.completed',
-  'automation.enrolled',
-  'automation.exited',
-  'automation.goal_reached',
+  'onsite_form.clicked',
+  'onsite_form.submitted',
   'contact.created',
-  'contact.field_changed',
-  'contact.tagged',
-  'contact.untagged',
   'message.clicked',
-  'email.engagement_tracking_denied',
-  'email.engagement_tracking_granted',
+  'message.delivered',
+  'message.undelivered',
   'email.opened',
   'email.unsubscribed',
   'email.confirmed',
-  'onsite_form.clicked',
-  'onsite_form.submitted',
-  'sms.confirmed',
-  'message.delivered',
-  'sms.engagement_tracking_denied',
-  'sms.engagement_tracking_granted',
-  'sms.received',
-  'message.undelivered',
-  'sms.unsubscribed',
+  'contact.tagged',
+  'contact.untagged',
+  'contact.field_changed',
+  'automation.enrolled',
+  'automation.completed',
+  'automation.goal_reached',
+  'automation.exited',
   'telegram.bound',
-  'telegram.engagement_tracking_denied',
-  'telegram.engagement_tracking_granted',
-  'telegram.received',
   'telegram.unbound',
-  'telegram.unsubscribed'
+  'telegram.received',
+  'telegram.unsubscribed',
+  'sms.received',
+  'sms.confirmed',
+  'sms.unsubscribed',
+  'email.engagement_tracking_granted',
+  'email.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.engagement_tracking_denied'
 ]);
 
 /**
  * System Event actions eligible for Automation goal on at least one Channel.
  */
 export const zAutomationGoalAction = z.enum([
-  'automation.completed',
-  'automation.enrolled',
-  'automation.exited',
-  'automation.goal_reached',
+  'onsite_form.clicked',
+  'onsite_form.submitted',
   'contact.created',
-  'contact.field_changed',
-  'contact.tagged',
-  'contact.untagged',
   'message.clicked',
-  'email.engagement_tracking_denied',
-  'email.engagement_tracking_granted',
+  'message.delivered',
+  'message.undelivered',
   'email.opened',
   'email.unsubscribed',
   'email.confirmed',
-  'onsite_form.clicked',
-  'onsite_form.submitted',
-  'sms.confirmed',
-  'message.delivered',
-  'sms.engagement_tracking_denied',
-  'sms.engagement_tracking_granted',
-  'sms.received',
-  'message.undelivered',
-  'sms.unsubscribed',
+  'contact.tagged',
+  'contact.untagged',
+  'contact.field_changed',
+  'automation.enrolled',
+  'automation.completed',
+  'automation.goal_reached',
+  'automation.exited',
   'telegram.bound',
-  'telegram.engagement_tracking_denied',
-  'telegram.engagement_tracking_granted',
-  'telegram.received',
   'telegram.unbound',
-  'telegram.unsubscribed'
+  'telegram.received',
+  'telegram.unsubscribed',
+  'sms.received',
+  'sms.confirmed',
+  'sms.unsubscribed',
+  'email.engagement_tracking_granted',
+  'email.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.engagement_tracking_denied'
 ]);
 
 /**
@@ -579,35 +579,35 @@ export const zAutomationSmsFigures = z.object({
  * System Event actions eligible to start an Automation on at least one Channel.
  */
 export const zAutomationStartAction = z.enum([
-  'automation.completed',
-  'automation.enrolled',
-  'automation.exited',
-  'automation.goal_reached',
+  'onsite_form.clicked',
+  'onsite_form.submitted',
   'contact.created',
-  'contact.field_changed',
-  'contact.tagged',
-  'contact.untagged',
   'message.clicked',
-  'email.engagement_tracking_denied',
-  'email.engagement_tracking_granted',
+  'message.delivered',
+  'message.undelivered',
   'email.opened',
   'email.unsubscribed',
   'email.confirmed',
-  'onsite_form.clicked',
-  'onsite_form.submitted',
-  'sms.confirmed',
-  'message.delivered',
-  'sms.engagement_tracking_denied',
-  'sms.engagement_tracking_granted',
-  'sms.received',
-  'message.undelivered',
-  'sms.unsubscribed',
+  'contact.tagged',
+  'contact.untagged',
+  'contact.field_changed',
+  'automation.enrolled',
+  'automation.completed',
+  'automation.goal_reached',
+  'automation.exited',
   'telegram.bound',
-  'telegram.engagement_tracking_denied',
-  'telegram.engagement_tracking_granted',
-  'telegram.received',
   'telegram.unbound',
-  'telegram.unsubscribed'
+  'telegram.received',
+  'telegram.unsubscribed',
+  'sms.received',
+  'sms.confirmed',
+  'sms.unsubscribed',
+  'email.engagement_tracking_granted',
+  'email.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.engagement_tracking_denied'
 ]);
 
 /**
@@ -632,35 +632,35 @@ export const zAutomationTelegramFigures = z.object({
  * System Event actions eligible for Automation wait on at least one Channel.
  */
 export const zAutomationWaitAction = z.enum([
-  'automation.completed',
-  'automation.enrolled',
-  'automation.exited',
-  'automation.goal_reached',
+  'onsite_form.clicked',
+  'onsite_form.submitted',
   'contact.created',
-  'contact.field_changed',
-  'contact.tagged',
-  'contact.untagged',
   'message.clicked',
-  'email.engagement_tracking_denied',
-  'email.engagement_tracking_granted',
+  'message.delivered',
+  'message.undelivered',
   'email.opened',
   'email.unsubscribed',
   'email.confirmed',
-  'onsite_form.clicked',
-  'onsite_form.submitted',
-  'sms.confirmed',
-  'message.delivered',
-  'sms.engagement_tracking_denied',
-  'sms.engagement_tracking_granted',
-  'sms.received',
-  'message.undelivered',
-  'sms.unsubscribed',
+  'contact.tagged',
+  'contact.untagged',
+  'contact.field_changed',
+  'automation.enrolled',
+  'automation.completed',
+  'automation.goal_reached',
+  'automation.exited',
   'telegram.bound',
-  'telegram.engagement_tracking_denied',
-  'telegram.engagement_tracking_granted',
-  'telegram.received',
   'telegram.unbound',
-  'telegram.unsubscribed'
+  'telegram.received',
+  'telegram.unsubscribed',
+  'sms.received',
+  'sms.confirmed',
+  'sms.unsubscribed',
+  'email.engagement_tracking_granted',
+  'email.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.engagement_tracking_denied'
 ]);
 
 /**
@@ -689,6 +689,21 @@ export const zBirthdayDateField = z.object({
  */
 export const zBirthdayDateFieldInput = z.strictObject({
   kind: z.enum(['birthday'])
+});
+
+/**
+ * Compare a boolean Event property with true or false.
+ */
+export const zBooleanPropertyOperator = z.enum(['isTrue', 'isFalse']);
+
+export const zBooleanPropertyTest = z.object({
+  kind: z.enum(['boolean']),
+  operator: zBooleanPropertyOperator
+});
+
+export const zBooleanPropertyTestInput = z.strictObject({
+  kind: z.enum(['boolean']),
+  operator: zBooleanPropertyOperator
 });
 
 /**
@@ -1869,6 +1884,9 @@ export const zEmailDeliveryEventProperties = z.object({
   broadcastId: z.int().exactOptional(),
   automationId: z.int().exactOptional(),
   outboundMessageId: z.int().exactOptional(),
+  automationVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  automationStepId: z.string().exactOptional(),
+  enrollmentId: z.int().exactOptional(),
   bounceKind: z.string().exactOptional(),
   statusCode: z.string().exactOptional(),
   provider: z.string().exactOptional(),
@@ -2936,6 +2954,9 @@ export const zMessageDeliveryEventProperties = z.object({
   broadcastId: z.int().exactOptional(),
   automationId: z.int().exactOptional(),
   outboundMessageId: z.int().exactOptional(),
+  automationVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  automationStepId: z.string().exactOptional(),
+  enrollmentId: z.int().exactOptional(),
   bounceKind: z.string().exactOptional(),
   statusCode: z.string().exactOptional(),
   provider: z.string().exactOptional(),
@@ -2945,9 +2966,6 @@ export const zMessageDeliveryEventProperties = z.object({
   surface: z.string().exactOptional(),
   sendingSource: z.string().exactOptional(),
   captured: z.boolean().exactOptional(),
-  automationVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
-  automationStepId: z.string().exactOptional(),
-  enrollmentId: z.int().exactOptional(),
   channel: zMessageDeliveryChannel,
   destination: z.string().exactOptional(),
   integrationId: z.int().exactOptional(),
@@ -4162,37 +4180,37 @@ export const zRuleDryRunResource = z.object({
  * An available System action that can fire a Rule on at least one Channel.
  */
 export const zRuleTriggerAction = z.enum([
-  'automation.completed',
-  'automation.enrolled',
-  'automation.exited',
-  'automation.goal_reached',
-  'contact.created',
-  'contact.field_changed',
-  'contact.tagged',
-  'contact.untagged',
-  'message.clicked',
-  'email.engagement_tracking_denied',
-  'email.engagement_tracking_granted',
-  'email.opened',
-  'email.resubscribed',
-  'email.unsubscribed',
-  'email.confirmed',
   'onsite_form.clicked',
   'onsite_form.submitted',
-  'sms.confirmed',
+  'contact.created',
+  'message.clicked',
   'message.delivered',
-  'sms.engagement_tracking_denied',
-  'sms.engagement_tracking_granted',
-  'sms.received',
   'message.undelivered',
-  'sms.unsubscribed',
+  'email.opened',
+  'email.unsubscribed',
+  'email.confirmed',
+  'contact.tagged',
+  'contact.untagged',
+  'contact.field_changed',
+  'automation.enrolled',
+  'automation.completed',
+  'automation.goal_reached',
+  'automation.exited',
   'telegram.bound',
-  'telegram.engagement_tracking_denied',
-  'telegram.engagement_tracking_granted',
-  'telegram.received',
-  'telegram.resubscribed',
   'telegram.unbound',
-  'telegram.unsubscribed'
+  'telegram.received',
+  'telegram.unsubscribed',
+  'telegram.resubscribed',
+  'sms.received',
+  'sms.confirmed',
+  'sms.unsubscribed',
+  'email.engagement_tracking_granted',
+  'email.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.engagement_tracking_denied',
+  'email.resubscribed'
 ]);
 
 /**
@@ -13048,6 +13066,9 @@ export const zEventPropertyTest = z.union([
     kind: z.literal('presence')
   }).and(zPresenceTest),
   z.object({
+    kind: z.literal('boolean')
+  }).and(zBooleanPropertyTest),
+  z.object({
     kind: z.literal('list')
   }).and(z.lazy((): any => zListTest))
 ]);
@@ -13065,6 +13086,9 @@ export const zEventPropertyTestInput = z.union([
   z.object({
     kind: z.literal('presence')
   }).and(zPresenceTestInput),
+  z.object({
+    kind: z.literal('boolean')
+  }).and(zBooleanPropertyTestInput),
   z.object({
     kind: z.literal('list')
   }).and(z.lazy((): any => zListTestInput))

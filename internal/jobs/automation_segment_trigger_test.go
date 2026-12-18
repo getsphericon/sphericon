@@ -71,7 +71,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	tick()
 	runs := enrollments()
 	bob := testhelper.EID[siteapi.EntityId](fixtures.ContactBobID)
-	runContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	runContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	require.Equal(t, []siteapi.EntityId{bob}, runContacts)
 	require.True(t, runs[0].SegmentEntry.Set)
 	assert.Equal(t, source.Revision, runs[0].SegmentEntry.Value.Revision)
@@ -88,7 +88,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	})
 	require.NoError(t, err)
 	reasons := lo.Map(skips.Items, func(skip siteapi.SkippedEntryResource, _ int) siteapi.SkippedEntryReason {
-		assert.Equal(t, bob, skip.ContactID)
+		assert.Equal(t, bob, skip.ContactId)
 		assert.False(t, skip.EventSourceId.Set)
 		return skip.Reason
 	})
@@ -98,7 +98,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactCarolID, tagName)
 	tick()
 	afterGap := enrollments()
-	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	assert.Equal(t, []siteapi.EntityId{bob}, afterGapContacts)
 	live, err := actor.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: draft.ID})
 	require.NoError(t, err)
@@ -112,7 +112,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	require.NoError(t, err)
 	tick()
 	afterCreation := enrollments()
-	afterCreationContacts := lo.Map(afterCreation, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	afterCreationContacts := lo.Map(afterCreation, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	assert.ElementsMatch(t, []siteapi.EntityId{bob, newcomer.ID}, afterCreationContacts)
 
 	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, tagName))
@@ -136,7 +136,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	require.NoError(t, err)
 	tick()
 	afterRearm := enrollments()
-	afterRearmContacts := lo.Map(afterRearm, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	afterRearmContacts := lo.Map(afterRearm, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	assert.ElementsMatch(t, []siteapi.EntityId{bob, newcomer.ID, initialNewcomer.ID, testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)}, afterRearmContacts)
 
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")

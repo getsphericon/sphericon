@@ -196,17 +196,30 @@ func channelPolicies(policy *eventPolicy, channels []string) (map[string]map[str
 func (s eventSchemas) renderFilterKinds(filterKeys []string, keys map[string]eventSchema) []string {
 	kinds := make([]string, 0, len(filterKeys))
 	for _, key := range filterKeys {
-		field := keys[key]
-		if field.Ref != "" {
-			field = s.resolve(field.Ref)
-		}
-		kind := field.Type
-		if kind == "" {
-			kind = "json"
-		}
-		kinds = append(kinds, fmt.Sprintf("%q: %q", key, kind))
+		kinds = append(kinds, fmt.Sprintf("%q: %q", key, s.filterKind(keys[key])))
 	}
 	return kinds
+}
+
+// filterKind preserves the alternatives of a declared property union instead of
+// making its closed set of possible types an arbitrary JSON value.
+func (s eventSchemas) filterKind(field eventSchema) string {
+	if field.Ref != "" {
+		field = s.resolve(field.Ref)
+	}
+	if field.Type != "" {
+		return field.Type
+	}
+	alternatives := append(slices.Clone(field.AnyOf), field.OneOf...)
+	if len(alternatives) == 0 {
+		return "json"
+	}
+	kinds := make([]string, 0, len(alternatives))
+	for _, alternative := range alternatives {
+		kinds = append(kinds, s.filterKind(alternative))
+	}
+	slices.Sort(kinds)
+	return strings.Join(slices.Compact(kinds), "|")
 }
 
 func renderFilterChannels(policy *eventPolicy, applicable []string) (string, error) {

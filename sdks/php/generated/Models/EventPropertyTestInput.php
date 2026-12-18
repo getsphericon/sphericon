@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ListTestInput, NumberTestInput, PresenceTestInput, TextTestInput
+ * Composed type wrapper for classes BooleanPropertyTestInput, ListTestInput, NumberTestInput, PresenceTestInput, TextTestInput
 */
 class EventPropertyTestInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,7 +37,9 @@ class EventPropertyTestInput implements BackedModel, ComposedTypeWrapper, Parsab
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('list' === $mappingValue) {
+            if ('boolean' === $mappingValue) {
+                $result->setBooleanPropertyTestInput(new BooleanPropertyTestInput());
+            } else if ('list' === $mappingValue) {
                 $result->setListTestInput(new ListTestInput());
             } else if ('number' === $mappingValue) {
                 $result->setNumberTestInput(new NumberTestInput());
@@ -59,11 +61,25 @@ class EventPropertyTestInput implements BackedModel, ComposedTypeWrapper, Parsab
     }
 
     /**
+     * Gets the BooleanPropertyTestInput property value. Composed type representation for type BooleanPropertyTestInput
+     * @return BooleanPropertyTestInput|null
+    */
+    public function getBooleanPropertyTestInput(): ?BooleanPropertyTestInput {
+        $val = $this->getBackingStore()->get('booleanPropertyTestInput');
+        if (is_null($val) || $val instanceof BooleanPropertyTestInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'booleanPropertyTestInput'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getListTestInput() !== null) {
+        if ($this->getBooleanPropertyTestInput() !== null) {
+            return $this->getBooleanPropertyTestInput()->getFieldDeserializers();
+        } else if ($this->getListTestInput() !== null) {
             return $this->getListTestInput()->getFieldDeserializers();
         } else if ($this->getNumberTestInput() !== null) {
             return $this->getNumberTestInput()->getFieldDeserializers();
@@ -128,7 +144,9 @@ class EventPropertyTestInput implements BackedModel, ComposedTypeWrapper, Parsab
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getListTestInput() !== null) {
+        if ($this->getBooleanPropertyTestInput() !== null) {
+            $writer->writeObjectValue(null, $this->getBooleanPropertyTestInput());
+        } else if ($this->getListTestInput() !== null) {
             $writer->writeObjectValue(null, $this->getListTestInput());
         } else if ($this->getNumberTestInput() !== null) {
             $writer->writeObjectValue(null, $this->getNumberTestInput());
@@ -145,6 +163,14 @@ class EventPropertyTestInput implements BackedModel, ComposedTypeWrapper, Parsab
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the BooleanPropertyTestInput property value. Composed type representation for type BooleanPropertyTestInput
+     * @param BooleanPropertyTestInput|null $value Value to set for the BooleanPropertyTestInput property.
+    */
+    public function setBooleanPropertyTestInput(?BooleanPropertyTestInput $value): void {
+        $this->getBackingStore()->set('booleanPropertyTestInput', $value);
     }
 
     /**

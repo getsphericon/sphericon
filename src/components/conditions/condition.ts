@@ -80,6 +80,7 @@ import {
   zOrderLastWhenInput,
   zOrderRevenueTestInput,
   zPropertyTestInput,
+  zBooleanPropertyTestInput,
   zRuleConditionInput,
   zSegmentConditionInput,
   zWaitForEventConditionInput,
@@ -448,12 +449,15 @@ export const withinLastOperator = 'withinLast'
 
 // A builder operator as the test it names: every operator of the contract's typed tests by its
 // name, read once from the generated enums, and withinLast.
+const booleanPropertyOperators = zBooleanPropertyTestInput.shape.operator
+
 export type NamedOperator =
   | { kind: 'text'; operator: TextOperator }
   | { kind: 'number'; operator: NumberOperator }
   | { kind: 'moment'; operator: MomentOperator }
   | { kind: 'withinLast' }
   | { kind: 'presence'; operator: PresenceOperator }
+  | { kind: 'boolean'; operator: z.infer<typeof booleanPropertyOperators> }
 export type TestKind = NamedOperator['kind']
 
 // Every test's operators, each named by its builder operator, in the contract's order of each enum.
@@ -463,6 +467,7 @@ export const testOperators: { [K in TestKind]: Extract<NamedOperator, { kind: K 
   moment: Object.values(MomentOperator).map((operator) => ({ kind: 'moment', operator })),
   withinLast: [{ kind: 'withinLast' }],
   presence: Object.values(PresenceOperator).map((operator) => ({ kind: 'presence', operator })),
+  boolean: booleanPropertyOperators.options.map((operator) => ({ kind: 'boolean', operator })),
 }
 
 // The builder operator's name of a test's operator.
@@ -492,6 +497,7 @@ export const leafTests = {
   birthday: kindsOf(zBirthdayTestInput),
   customField: kindsOf(zCustomFieldTestInput),
   property: kindsOf(zPropertyTestInput),
+  eventProperty: [...kindsOf(zPropertyTestInput), 'boolean'] satisfies TestKind[],
   engagementTracking: kindsOf(zEngagementTrackingTestInput),
   orderLast: kindsOf(zOrderLastWhenInput),
 }
@@ -503,6 +509,7 @@ type AnyTest =
   | MomentTestInput
   | WithinLastTestInput
   | PresenceTestInput
+  | z.input<typeof zBooleanPropertyTestInput>
 
 // The switches below narrow a union of the contract by its kind, one case per member, and return
 // once after the switch: tsc refuses the read of the result while a case is missing, so a kind
@@ -524,6 +531,7 @@ function testRule(test: AnyTest | TestDraft): Pick<RuleType, 'operator' | 'value
     case 'withinLast':
       rule = { operator: withinLastOperator, value: test.days }
       break
+    case 'boolean':
     case 'presence':
       rule = { operator: test.operator, value: '' }
       break
@@ -675,6 +683,7 @@ type Blank<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 type TestDraft =
   | TextTestInput
   | PresenceTestInput
+  | z.input<typeof zBooleanPropertyTestInput>
   | Blank<NumberTestInput, 'value'>
   | Blank<MomentTestInput, 'day'>
   | Blank<WithinLastTestInput, 'days'>
@@ -770,6 +779,9 @@ function toTest(operator: string, value: unknown): TestDraft | undefined {
       test = { kind: 'withinLast', ...(days === undefined ? {} : { days }) }
       break
     }
+    case 'boolean':
+      test = { kind: 'boolean', operator: named.operator }
+      break
     case 'presence':
       test = { kind: 'presence', operator: named.operator }
       break
@@ -912,7 +924,7 @@ function toPropertyLeaf(rule: RuleType): NodeDraft[] {
     rule.operator === listOperator
       ? { kind: 'list' as const, filter: elementFilterDraft(value) }
       : takes(
-          leafTests.property,
+          leafTests.eventProperty,
           toTest(rule.operator, rule.field === elementValueField ? rule.value : value),
         )
   if (test === undefined) {

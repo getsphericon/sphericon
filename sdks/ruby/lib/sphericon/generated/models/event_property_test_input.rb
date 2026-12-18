@@ -5,13 +5,22 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ListTestInput, NumberTestInput, PresenceTestInput, TextTestInput
+      # Composed type wrapper for classes BooleanPropertyTestInput, ListTestInput, NumberTestInput, PresenceTestInput, TextTestInput
       class EventPropertyTestInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
         # Stores model information.
         attr_accessor :backing_store
+
+        # Composed type representation for type BooleanPropertyTestInput
+        def boolean_property_test_input
+          @backing_store.get("BooleanPropertyTestInput")
+        end
+
+        def boolean_property_test_input=(value)
+          @backing_store.set("BooleanPropertyTestInput", value)
+        end
 
         # Composed type representation for type ListTestInput
         def list_test_input
@@ -63,7 +72,9 @@ module Sphericon
 
           result = EventPropertyTestInput.new
           mapping_value = parse_node.get_child_node("kind")&.get_string_value
-          if mapping_value&.downcase == "list".downcase
+          if mapping_value&.downcase == "boolean".downcase
+            result.boolean_property_test_input = Sphericon::Generated::Models::BooleanPropertyTestInput.new
+          elsif mapping_value&.downcase == "list".downcase
             result.list_test_input = Sphericon::Generated::Models::ListTestInput.new
           elsif mapping_value&.downcase == "number".downcase
             result.number_test_input = Sphericon::Generated::Models::NumberTestInput.new
@@ -72,6 +83,7 @@ module Sphericon
           elsif mapping_value&.downcase == "text".downcase
             result.text_test_input = Sphericon::Generated::Models::TextTestInput.new
           else
+            result.boolean_property_test_input = Sphericon::Generated::Models::BooleanPropertyTestInput.new
             result.list_test_input = Sphericon::Generated::Models::ListTestInput.new
             result.number_test_input = Sphericon::Generated::Models::NumberTestInput.new
             result.presence_test_input = Sphericon::Generated::Models::PresenceTestInput.new
@@ -83,7 +95,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ListTestInput"), @backing_store.get("NumberTestInput"), @backing_store.get("PresenceTestInput"), @backing_store.get("TextTestInput")) if @backing_store.get("ListTestInput") || @backing_store.get("NumberTestInput") || @backing_store.get("PresenceTestInput") || @backing_store.get("TextTestInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("BooleanPropertyTestInput"), @backing_store.get("ListTestInput"), @backing_store.get("NumberTestInput"), @backing_store.get("PresenceTestInput"), @backing_store.get("TextTestInput")) if @backing_store.get("BooleanPropertyTestInput") || @backing_store.get("ListTestInput") || @backing_store.get("NumberTestInput") || @backing_store.get("PresenceTestInput") || @backing_store.get("TextTestInput")
 
           {}
         end
@@ -94,7 +106,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ListTestInput"), @backing_store.get("NumberTestInput"), @backing_store.get("PresenceTestInput"), @backing_store.get("TextTestInput")].compact
+          composed_values = [@backing_store.get("BooleanPropertyTestInput"), @backing_store.get("ListTestInput"), @backing_store.get("NumberTestInput"), @backing_store.get("PresenceTestInput"), @backing_store.get("TextTestInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

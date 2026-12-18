@@ -19892,35 +19892,35 @@
       "AutomationExitAction": {
         "type": "string",
         "enum": [
-          "automation.completed",
-          "automation.enrolled",
-          "automation.exited",
-          "automation.goal_reached",
+          "onsite_form.clicked",
+          "onsite_form.submitted",
           "contact.created",
-          "contact.field_changed",
-          "contact.tagged",
-          "contact.untagged",
           "message.clicked",
-          "email.engagement_tracking_denied",
-          "email.engagement_tracking_granted",
+          "message.delivered",
+          "message.undelivered",
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
-          "onsite_form.clicked",
-          "onsite_form.submitted",
-          "sms.confirmed",
-          "message.delivered",
-          "sms.engagement_tracking_denied",
-          "sms.engagement_tracking_granted",
-          "sms.received",
-          "message.undelivered",
-          "sms.unsubscribed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
           "telegram.bound",
-          "telegram.engagement_tracking_denied",
-          "telegram.engagement_tracking_granted",
-          "telegram.received",
           "telegram.unbound",
-          "telegram.unsubscribed"
+          "telegram.received",
+          "telegram.unsubscribed",
+          "sms.received",
+          "sms.confirmed",
+          "sms.unsubscribed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied"
         ],
         "description": "System Event actions eligible for Automation exit on at least one Channel."
       },
@@ -20234,35 +20234,35 @@
       "AutomationGoalAction": {
         "type": "string",
         "enum": [
-          "automation.completed",
-          "automation.enrolled",
-          "automation.exited",
-          "automation.goal_reached",
+          "onsite_form.clicked",
+          "onsite_form.submitted",
           "contact.created",
-          "contact.field_changed",
-          "contact.tagged",
-          "contact.untagged",
           "message.clicked",
-          "email.engagement_tracking_denied",
-          "email.engagement_tracking_granted",
+          "message.delivered",
+          "message.undelivered",
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
-          "onsite_form.clicked",
-          "onsite_form.submitted",
-          "sms.confirmed",
-          "message.delivered",
-          "sms.engagement_tracking_denied",
-          "sms.engagement_tracking_granted",
-          "sms.received",
-          "message.undelivered",
-          "sms.unsubscribed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
           "telegram.bound",
-          "telegram.engagement_tracking_denied",
-          "telegram.engagement_tracking_granted",
-          "telegram.received",
           "telegram.unbound",
-          "telegram.unsubscribed"
+          "telegram.received",
+          "telegram.unsubscribed",
+          "sms.received",
+          "sms.confirmed",
+          "sms.unsubscribed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied"
         ],
         "description": "System Event actions eligible for Automation goal on at least one Channel."
       },
@@ -21484,35 +21484,35 @@
       "AutomationStartAction": {
         "type": "string",
         "enum": [
-          "automation.completed",
-          "automation.enrolled",
-          "automation.exited",
-          "automation.goal_reached",
+          "onsite_form.clicked",
+          "onsite_form.submitted",
           "contact.created",
-          "contact.field_changed",
-          "contact.tagged",
-          "contact.untagged",
           "message.clicked",
-          "email.engagement_tracking_denied",
-          "email.engagement_tracking_granted",
+          "message.delivered",
+          "message.undelivered",
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
-          "onsite_form.clicked",
-          "onsite_form.submitted",
-          "sms.confirmed",
-          "message.delivered",
-          "sms.engagement_tracking_denied",
-          "sms.engagement_tracking_granted",
-          "sms.received",
-          "message.undelivered",
-          "sms.unsubscribed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
           "telegram.bound",
-          "telegram.engagement_tracking_denied",
-          "telegram.engagement_tracking_granted",
-          "telegram.received",
           "telegram.unbound",
-          "telegram.unsubscribed"
+          "telegram.received",
+          "telegram.unsubscribed",
+          "sms.received",
+          "sms.confirmed",
+          "sms.unsubscribed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied"
         ],
         "description": "System Event actions eligible to start an Automation on at least one Channel."
       },
@@ -22024,35 +22024,35 @@
       "AutomationWaitAction": {
         "type": "string",
         "enum": [
-          "automation.completed",
-          "automation.enrolled",
-          "automation.exited",
-          "automation.goal_reached",
+          "onsite_form.clicked",
+          "onsite_form.submitted",
           "contact.created",
-          "contact.field_changed",
-          "contact.tagged",
-          "contact.untagged",
           "message.clicked",
-          "email.engagement_tracking_denied",
-          "email.engagement_tracking_granted",
+          "message.delivered",
+          "message.undelivered",
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
-          "onsite_form.clicked",
-          "onsite_form.submitted",
-          "sms.confirmed",
-          "message.delivered",
-          "sms.engagement_tracking_denied",
-          "sms.engagement_tracking_granted",
-          "sms.received",
-          "message.undelivered",
-          "sms.unsubscribed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
           "telegram.bound",
-          "telegram.engagement_tracking_denied",
-          "telegram.engagement_tracking_granted",
-          "telegram.received",
           "telegram.unbound",
-          "telegram.unsubscribed"
+          "telegram.received",
+          "telegram.unsubscribed",
+          "sms.received",
+          "sms.confirmed",
+          "sms.unsubscribed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied"
         ],
         "description": "System Event actions eligible for Automation wait on at least one Channel."
       },
@@ -22392,6 +22392,38 @@
           }
         },
         "description": "What a test of the Contact's birthday asks of it, by `kind`"
+      },
+      "BooleanPropertyOperator": {
+        "type": "string",
+        "enum": ["isTrue", "isFalse"],
+        "description": "Compare a boolean Event property with true or false."
+      },
+      "BooleanPropertyTest": {
+        "type": "object",
+        "required": ["kind", "operator"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["boolean"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/BooleanPropertyOperator"
+          }
+        }
+      },
+      "BooleanPropertyTestInput": {
+        "type": "object",
+        "required": ["kind", "operator"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["boolean"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/BooleanPropertyOperator"
+          }
+        },
+        "additionalProperties": false
       },
       "BranchCondition": {
         "type": "object",
@@ -31607,6 +31639,17 @@
             "type": "integer",
             "format": "int64"
           },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
           "bounceKind": {
             "type": "string"
           },
@@ -34714,6 +34757,9 @@
             "$ref": "#/components/schemas/PresenceTest"
           },
           {
+            "$ref": "#/components/schemas/BooleanPropertyTest"
+          },
+          {
             "$ref": "#/components/schemas/ListTest"
           }
         ],
@@ -34723,6 +34769,7 @@
             "text": "#/components/schemas/TextTest",
             "number": "#/components/schemas/NumberTest",
             "presence": "#/components/schemas/PresenceTest",
+            "boolean": "#/components/schemas/BooleanPropertyTest",
             "list": "#/components/schemas/ListTest"
           }
         },
@@ -34741,6 +34788,9 @@
             "$ref": "#/components/schemas/PresenceTestInput"
           },
           {
+            "$ref": "#/components/schemas/BooleanPropertyTestInput"
+          },
+          {
             "$ref": "#/components/schemas/ListTestInput"
           }
         ],
@@ -34750,6 +34800,7 @@
             "text": "#/components/schemas/TextTestInput",
             "number": "#/components/schemas/NumberTestInput",
             "presence": "#/components/schemas/PresenceTestInput",
+            "boolean": "#/components/schemas/BooleanPropertyTestInput",
             "list": "#/components/schemas/ListTestInput"
           }
         },
@@ -36996,6 +37047,17 @@
             "type": "integer",
             "format": "int64"
           },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
           "bounceKind": {
             "type": "string"
           },
@@ -37022,17 +37084,6 @@
           },
           "captured": {
             "type": "boolean"
-          },
-          "automationVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "automationStepId": {
-            "type": "string"
-          },
-          "enrollmentId": {
-            "type": "integer",
-            "format": "int64"
           },
           "channel": {
             "$ref": "#/components/schemas/MessageDeliveryChannel"
@@ -42100,37 +42151,37 @@
       "RuleTriggerAction": {
         "type": "string",
         "enum": [
-          "automation.completed",
-          "automation.enrolled",
-          "automation.exited",
-          "automation.goal_reached",
-          "contact.created",
-          "contact.field_changed",
-          "contact.tagged",
-          "contact.untagged",
-          "message.clicked",
-          "email.engagement_tracking_denied",
-          "email.engagement_tracking_granted",
-          "email.opened",
-          "email.resubscribed",
-          "email.unsubscribed",
-          "email.confirmed",
           "onsite_form.clicked",
           "onsite_form.submitted",
-          "sms.confirmed",
+          "contact.created",
+          "message.clicked",
           "message.delivered",
-          "sms.engagement_tracking_denied",
-          "sms.engagement_tracking_granted",
-          "sms.received",
           "message.undelivered",
-          "sms.unsubscribed",
+          "email.opened",
+          "email.unsubscribed",
+          "email.confirmed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
           "telegram.bound",
-          "telegram.engagement_tracking_denied",
-          "telegram.engagement_tracking_granted",
-          "telegram.received",
-          "telegram.resubscribed",
           "telegram.unbound",
-          "telegram.unsubscribed"
+          "telegram.received",
+          "telegram.unsubscribed",
+          "telegram.resubscribed",
+          "sms.received",
+          "sms.confirmed",
+          "sms.unsubscribed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied",
+          "email.resubscribed"
         ],
         "description": "An available System action that can fire a Rule on at least one Channel."
       },

@@ -110,13 +110,14 @@ func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *t
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	// test writes: a caller with both authorities configures the registry endpoint.
-	endpoint, err := env.ExternalAnchor(t).WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
+	authorized := env.ExternalScoped(t, apitokens.Scopes...)
+	endpoint, err := authorized.WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
 	require.NoError(t, err)
 	_, err = writer.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{
 		URL: externalapi.NewOptString("https://example.com/replacement"),
 	}, externalapi.WebhooksUpdateParams{ID: endpoint.Response.ID, IfMatch: endpoint.ETag})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	unchanged, err := env.ExternalAnchor(t).WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: endpoint.Response.ID})
+	unchanged, err := authorized.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: endpoint.Response.ID})
 	require.NoError(t, err)
 	require.Equal(t, endpoint.Response.URL, unchanged.Response.URL)
 	require.Equal(t, endpoint.ETag, unchanged.ETag)

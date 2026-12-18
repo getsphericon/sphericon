@@ -136,7 +136,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 		assert.NotNilf(t, e.OccurredAt, "event %d keeps its time", id)
 	}
 	// Only the non-personal delivery facts the rates are computed from survive.
-	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Properties)
+	assert.Equal(t, map[string]any{"channel": "email", "surface": "broadcast", "sendingDomain": fixtures.SendingDomainInitechDomain}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Properties)
 	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain, "bounceKind": "hard"}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableBouncedID).Properties)
 	clicked := env.Unscoped.Event.GetX(ctx, fixtures.EventErasableClickedID)
 	assert.Equal(t, map[string]any{"channel": "email", "machine": false}, clicked.Properties, "the clicked URL is gone")

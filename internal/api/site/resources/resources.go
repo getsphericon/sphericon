@@ -1983,16 +1983,6 @@ func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
 	data, err := json.Marshal(details)
 	if err == nil && system.Value.UnmarshalJSON(data) == nil {
 		system.Set = true
-		return system
-	}
-
-	// Keep the action and Channel when an older projection used a different property shape.
-	// The ordinary properties field still carries that record's original properties.
-	details.Properties = nil
-	system = siteapi.OptSystemHistoryEvent{}
-	data, err = json.Marshal(details)
-	if err == nil && system.Value.UnmarshalJSON(data) == nil {
-		system.Set = true
 	}
 	return system
 }

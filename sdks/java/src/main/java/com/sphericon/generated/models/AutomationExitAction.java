@@ -8,35 +8,35 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AutomationExitAction implements ValuedEnum {
-    AutomationCompleted("automation.completed"),
-    AutomationEnrolled("automation.enrolled"),
-    AutomationExited("automation.exited"),
-    AutomationGoal_reached("automation.goal_reached"),
+    Onsite_formClicked("onsite_form.clicked"),
+    Onsite_formSubmitted("onsite_form.submitted"),
     ContactCreated("contact.created"),
-    ContactField_changed("contact.field_changed"),
-    ContactTagged("contact.tagged"),
-    ContactUntagged("contact.untagged"),
     MessageClicked("message.clicked"),
-    EmailEngagement_tracking_denied("email.engagement_tracking_denied"),
-    EmailEngagement_tracking_granted("email.engagement_tracking_granted"),
+    MessageDelivered("message.delivered"),
+    MessageUndelivered("message.undelivered"),
     EmailOpened("email.opened"),
     EmailUnsubscribed("email.unsubscribed"),
     EmailConfirmed("email.confirmed"),
-    Onsite_formClicked("onsite_form.clicked"),
-    Onsite_formSubmitted("onsite_form.submitted"),
-    SmsConfirmed("sms.confirmed"),
-    MessageDelivered("message.delivered"),
-    SmsEngagement_tracking_denied("sms.engagement_tracking_denied"),
-    SmsEngagement_tracking_granted("sms.engagement_tracking_granted"),
-    SmsReceived("sms.received"),
-    MessageUndelivered("message.undelivered"),
-    SmsUnsubscribed("sms.unsubscribed"),
+    ContactTagged("contact.tagged"),
+    ContactUntagged("contact.untagged"),
+    ContactField_changed("contact.field_changed"),
+    AutomationEnrolled("automation.enrolled"),
+    AutomationCompleted("automation.completed"),
+    AutomationGoal_reached("automation.goal_reached"),
+    AutomationExited("automation.exited"),
     TelegramBound("telegram.bound"),
-    TelegramEngagement_tracking_denied("telegram.engagement_tracking_denied"),
-    TelegramEngagement_tracking_granted("telegram.engagement_tracking_granted"),
-    TelegramReceived("telegram.received"),
     TelegramUnbound("telegram.unbound"),
-    TelegramUnsubscribed("telegram.unsubscribed");
+    TelegramReceived("telegram.received"),
+    TelegramUnsubscribed("telegram.unsubscribed"),
+    SmsReceived("sms.received"),
+    SmsConfirmed("sms.confirmed"),
+    SmsUnsubscribed("sms.unsubscribed"),
+    EmailEngagement_tracking_granted("email.engagement_tracking_granted"),
+    EmailEngagement_tracking_denied("email.engagement_tracking_denied"),
+    SmsEngagement_tracking_granted("sms.engagement_tracking_granted"),
+    SmsEngagement_tracking_denied("sms.engagement_tracking_denied"),
+    TelegramEngagement_tracking_granted("telegram.engagement_tracking_granted"),
+    TelegramEngagement_tracking_denied("telegram.engagement_tracking_denied");
     public final String value;
     AutomationExitAction(final String value) {
         this.value = value;
@@ -47,35 +47,35 @@ public enum AutomationExitAction implements ValuedEnum {
     public static AutomationExitAction forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
-            case "automation.completed": return AutomationCompleted;
-            case "automation.enrolled": return AutomationEnrolled;
-            case "automation.exited": return AutomationExited;
-            case "automation.goal_reached": return AutomationGoal_reached;
+            case "onsite_form.clicked": return Onsite_formClicked;
+            case "onsite_form.submitted": return Onsite_formSubmitted;
             case "contact.created": return ContactCreated;
-            case "contact.field_changed": return ContactField_changed;
-            case "contact.tagged": return ContactTagged;
-            case "contact.untagged": return ContactUntagged;
             case "message.clicked": return MessageClicked;
-            case "email.engagement_tracking_denied": return EmailEngagement_tracking_denied;
-            case "email.engagement_tracking_granted": return EmailEngagement_tracking_granted;
+            case "message.delivered": return MessageDelivered;
+            case "message.undelivered": return MessageUndelivered;
             case "email.opened": return EmailOpened;
             case "email.unsubscribed": return EmailUnsubscribed;
             case "email.confirmed": return EmailConfirmed;
-            case "onsite_form.clicked": return Onsite_formClicked;
-            case "onsite_form.submitted": return Onsite_formSubmitted;
-            case "sms.confirmed": return SmsConfirmed;
-            case "message.delivered": return MessageDelivered;
-            case "sms.engagement_tracking_denied": return SmsEngagement_tracking_denied;
-            case "sms.engagement_tracking_granted": return SmsEngagement_tracking_granted;
-            case "sms.received": return SmsReceived;
-            case "message.undelivered": return MessageUndelivered;
-            case "sms.unsubscribed": return SmsUnsubscribed;
+            case "contact.tagged": return ContactTagged;
+            case "contact.untagged": return ContactUntagged;
+            case "contact.field_changed": return ContactField_changed;
+            case "automation.enrolled": return AutomationEnrolled;
+            case "automation.completed": return AutomationCompleted;
+            case "automation.goal_reached": return AutomationGoal_reached;
+            case "automation.exited": return AutomationExited;
             case "telegram.bound": return TelegramBound;
-            case "telegram.engagement_tracking_denied": return TelegramEngagement_tracking_denied;
-            case "telegram.engagement_tracking_granted": return TelegramEngagement_tracking_granted;
-            case "telegram.received": return TelegramReceived;
             case "telegram.unbound": return TelegramUnbound;
+            case "telegram.received": return TelegramReceived;
             case "telegram.unsubscribed": return TelegramUnsubscribed;
+            case "sms.received": return SmsReceived;
+            case "sms.confirmed": return SmsConfirmed;
+            case "sms.unsubscribed": return SmsUnsubscribed;
+            case "email.engagement_tracking_granted": return EmailEngagement_tracking_granted;
+            case "email.engagement_tracking_denied": return EmailEngagement_tracking_denied;
+            case "sms.engagement_tracking_granted": return SmsEngagement_tracking_granted;
+            case "sms.engagement_tracking_denied": return SmsEngagement_tracking_denied;
+            case "telegram.engagement_tracking_granted": return TelegramEngagement_tracking_granted;
+            case "telegram.engagement_tracking_denied": return TelegramEngagement_tracking_denied;
             default: return null;
         }
     }

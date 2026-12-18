@@ -1380,6 +1380,20 @@ export default interface Resources {
         "time_zone": "Time zone"
       },
       "awaitedProperty": "Property of awaited.{{name}}",
+      "booleanPropertyOperators": {
+        "after": "conditions.booleanPropertyOperators.after",
+        "before": "conditions.booleanPropertyOperators.before",
+        "beginsWith": "conditions.booleanPropertyOperators.beginsWith",
+        "contains": "conditions.booleanPropertyOperators.contains",
+        "eq": "conditions.booleanPropertyOperators.eq",
+        "gt": "conditions.booleanPropertyOperators.gt",
+        "gte": "conditions.booleanPropertyOperators.gte",
+        "lt": "conditions.booleanPropertyOperators.lt",
+        "lte": "conditions.booleanPropertyOperators.lte",
+        "neq": "conditions.booleanPropertyOperators.neq",
+        "notSet": "conditions.booleanPropertyOperators.notSet",
+        "set": "conditions.booleanPropertyOperators.set"
+      },
       "builder": {
         "addGroup": "Add group",
         "addGroupTitle": "Add group",

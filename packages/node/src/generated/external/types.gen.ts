@@ -1375,35 +1375,35 @@ export type AutomationEnrolledWebhookEvent = {
  * System Event actions eligible for Automation exit on at least one Channel.
  */
 export const AutomationExitAction = {
-  AUTOMATION_COMPLETED: 'automation.completed',
-  AUTOMATION_ENROLLED: 'automation.enrolled',
-  AUTOMATION_EXITED: 'automation.exited',
-  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  CONTACT_FIELD_CHANGED: 'contact.field_changed',
-  CONTACT_TAGGED: 'contact.tagged',
-  CONTACT_UNTAGGED: 'contact.untagged',
   MESSAGE_CLICKED: 'message.clicked',
-  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
-  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  MESSAGE_DELIVERED: 'message.delivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
-  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
-  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CONFIRMED: 'sms.confirmed',
-  MESSAGE_DELIVERED: 'message.delivered',
-  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
-  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
-  SMS_RECEIVED: 'sms.received',
-  MESSAGE_UNDELIVERED: 'message.undelivered',
-  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
-  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
-  TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNBOUND: 'telegram.unbound',
-  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
+  SMS_RECEIVED: 'sms.received',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied'
 } as const;
 
 /**
@@ -1560,35 +1560,35 @@ export type AutomationFailedWebhookEvent = {
  * System Event actions eligible for Automation goal on at least one Channel.
  */
 export const AutomationGoalAction = {
-  AUTOMATION_COMPLETED: 'automation.completed',
-  AUTOMATION_ENROLLED: 'automation.enrolled',
-  AUTOMATION_EXITED: 'automation.exited',
-  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  CONTACT_FIELD_CHANGED: 'contact.field_changed',
-  CONTACT_TAGGED: 'contact.tagged',
-  CONTACT_UNTAGGED: 'contact.untagged',
   MESSAGE_CLICKED: 'message.clicked',
-  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
-  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  MESSAGE_DELIVERED: 'message.delivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
-  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
-  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CONFIRMED: 'sms.confirmed',
-  MESSAGE_DELIVERED: 'message.delivered',
-  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
-  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
-  SMS_RECEIVED: 'sms.received',
-  MESSAGE_UNDELIVERED: 'message.undelivered',
-  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
-  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
-  TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNBOUND: 'telegram.unbound',
-  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
+  SMS_RECEIVED: 'sms.received',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied'
 } as const;
 
 /**
@@ -2323,35 +2323,35 @@ export type AutomationSplitPathFigures = {
  * System Event actions eligible to start an Automation on at least one Channel.
  */
 export const AutomationStartAction = {
-  AUTOMATION_COMPLETED: 'automation.completed',
-  AUTOMATION_ENROLLED: 'automation.enrolled',
-  AUTOMATION_EXITED: 'automation.exited',
-  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  CONTACT_FIELD_CHANGED: 'contact.field_changed',
-  CONTACT_TAGGED: 'contact.tagged',
-  CONTACT_UNTAGGED: 'contact.untagged',
   MESSAGE_CLICKED: 'message.clicked',
-  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
-  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  MESSAGE_DELIVERED: 'message.delivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
-  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
-  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CONFIRMED: 'sms.confirmed',
-  MESSAGE_DELIVERED: 'message.delivered',
-  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
-  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
-  SMS_RECEIVED: 'sms.received',
-  MESSAGE_UNDELIVERED: 'message.undelivered',
-  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
-  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
-  TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNBOUND: 'telegram.unbound',
-  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
+  SMS_RECEIVED: 'sms.received',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied'
 } as const;
 
 /**
@@ -2676,35 +2676,35 @@ export type AutomationVersionStepFigures = {
  * System Event actions eligible for Automation wait on at least one Channel.
  */
 export const AutomationWaitAction = {
-  AUTOMATION_COMPLETED: 'automation.completed',
-  AUTOMATION_ENROLLED: 'automation.enrolled',
-  AUTOMATION_EXITED: 'automation.exited',
-  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  CONTACT_FIELD_CHANGED: 'contact.field_changed',
-  CONTACT_TAGGED: 'contact.tagged',
-  CONTACT_UNTAGGED: 'contact.untagged',
   MESSAGE_CLICKED: 'message.clicked',
-  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
-  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  MESSAGE_DELIVERED: 'message.delivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
-  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
-  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CONFIRMED: 'sms.confirmed',
-  MESSAGE_DELIVERED: 'message.delivered',
-  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
-  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
-  SMS_RECEIVED: 'sms.received',
-  MESSAGE_UNDELIVERED: 'message.undelivered',
-  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
-  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
-  TELEGRAM_RECEIVED: 'telegram.received',
   TELEGRAM_UNBOUND: 'telegram.unbound',
-  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
+  SMS_RECEIVED: 'sms.received',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied'
 } as const;
 
 /**
@@ -2946,6 +2946,26 @@ export type BirthdayTestInput = ({
 } & MomentTestInput) | ({
   kind: 'withinLast';
 } & WithinLastTestInput);
+
+/**
+ * Compare a boolean Event property with true or false.
+ */
+export const BooleanPropertyOperator = { IS_TRUE: 'isTrue', IS_FALSE: 'isFalse' } as const;
+
+/**
+ * Compare a boolean Event property with true or false.
+ */
+export type BooleanPropertyOperator = typeof BooleanPropertyOperator[keyof typeof BooleanPropertyOperator];
+
+export type BooleanPropertyTest = {
+  kind: 'boolean';
+  operator: BooleanPropertyOperator;
+};
+
+export type BooleanPropertyTestInput = {
+  kind: 'boolean';
+  operator: BooleanPropertyOperator;
+};
 
 /**
  * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
@@ -7791,6 +7811,9 @@ export type EmailDeliveryEventProperties = {
   broadcastId?: number;
   automationId?: number;
   outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
   bounceKind?: string;
   statusCode?: string;
   provider?: string;
@@ -9577,6 +9600,8 @@ export type EventPropertyTest = ({
 } & NumberTest) | ({
   kind: 'presence';
 } & PresenceTest) | ({
+  kind: 'boolean';
+} & BooleanPropertyTest) | ({
   kind: 'list';
 } & ListTest);
 
@@ -9590,6 +9615,8 @@ export type EventPropertyTestInput = ({
 } & NumberTestInput) | ({
   kind: 'presence';
 } & PresenceTestInput) | ({
+  kind: 'boolean';
+} & BooleanPropertyTestInput) | ({
   kind: 'list';
 } & ListTestInput);
 
@@ -11071,6 +11098,9 @@ export type MessageDeliveryEventProperties = {
   broadcastId?: number;
   automationId?: number;
   outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
   bounceKind?: string;
   statusCode?: string;
   provider?: string;
@@ -11080,9 +11110,6 @@ export type MessageDeliveryEventProperties = {
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
-  automationVersion?: number;
-  automationStepId?: string;
-  enrollmentId?: number;
   channel: MessageDeliveryChannel;
   destination?: string;
   integrationId?: number;
@@ -13953,37 +13980,37 @@ export type RuleSystemEventSelectionInput = {
  * An available System action that can fire a Rule on at least one Channel.
  */
 export const RuleTriggerAction = {
-  AUTOMATION_COMPLETED: 'automation.completed',
-  AUTOMATION_ENROLLED: 'automation.enrolled',
-  AUTOMATION_EXITED: 'automation.exited',
-  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
-  CONTACT_CREATED: 'contact.created',
-  CONTACT_FIELD_CHANGED: 'contact.field_changed',
-  CONTACT_TAGGED: 'contact.tagged',
-  CONTACT_UNTAGGED: 'contact.untagged',
-  MESSAGE_CLICKED: 'message.clicked',
-  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
-  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
-  EMAIL_OPENED: 'email.opened',
-  EMAIL_RESUBSCRIBED: 'email.resubscribed',
-  EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CONFIRMED: 'sms.confirmed',
+  CONTACT_CREATED: 'contact.created',
+  MESSAGE_CLICKED: 'message.clicked',
   MESSAGE_DELIVERED: 'message.delivered',
-  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
-  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
-  SMS_RECEIVED: 'sms.received',
   MESSAGE_UNDELIVERED: 'message.undelivered',
-  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  EMAIL_OPENED: 'email.opened',
+  EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
+  EMAIL_CONFIRMED: 'email.confirmed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  AUTOMATION_EXITED: 'automation.exited',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
-  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
-  TELEGRAM_RECEIVED: 'telegram.received',
-  TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   TELEGRAM_UNBOUND: 'telegram.unbound',
-  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
+  TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
+  SMS_RECEIVED: 'sms.received',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
+  EMAIL_RESUBSCRIBED: 'email.resubscribed'
 } as const;
 
 /**
