@@ -1,0 +1,34 @@
+- id: 1
+  onsite_form_id: 1
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"title":"Subscribe","description":"News every month.","email":true,"firstName":true,"permissionStatement":"Track email engagement"}'
+  display_rules: '{"priority":"high"}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 1
+- id: 2
+  onsite_form_id: 1
+  version: 2
+  publication_state: draft
+  audience: everyone
+  content: '{"title":"New wording","email":true}'
+  display_rules: '{}'
+  workspace_id: 1
+- id: 3
+  onsite_form_id: 2
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"title":"Site maintenance","description":"Back in an hour."}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 1
+- id: 4
+  onsite_form_id: 2
+  version: 2
+  publication_state: draft
+  audience: everyone
+  content: '{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[{"type":"Heading","props":{"id":"same","text":"Already converted"}}],"success":[]}},"content":[]}'
+  display_rules: '{}'
+  workspace_id: 1
