@@ -36,6 +36,12 @@ A repeated request with the same input returns the recorded outcome or continues
 from the last confirmed step. Reject changed input under the same identity. Concurrent
 attempts must agree on a single owner of each local write.
 
+Before submitting, the console keeps only the opaque submission ID in the tab with
+Mantine's `useSessionStorage`. After a reload in that tab, use the generated TanStack
+Query options to read the outcome from `/site` by ID. The ID grants no access on its
+own. Reloading never resubmits the form. Keep form values and the mutation cache out
+of browser storage because the mutation variables can contain credentials.
+
 Record each local result in the transaction that creates it. A crash after saving the
 Connection must leave its ID recoverable. The sender and its result have the same
 requirement. Caching the HTTP response after either commit leaves a gap. Keep credentials
