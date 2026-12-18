@@ -94,16 +94,14 @@ minimumReleaseAgeExclude:
   - '@tanstack/virtual-core@3.20.0 || 3.22.0'
   - '@xyflow/react@13.1.0'
   - '@xyflow/system@1.0.2'
-# BlockNote 0.58.0 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
-# (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes in
-# 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.
-peerDependencyRules:
-  allowedVersions:
-    '@blocknote/mantine>@mantine/core': '^10.0.0-0'
-    '@blocknote/mantine>@mantine/hooks': '^10.0.0-0'
 # Transitive dependencies of the build tooling that an advisory has fixed; pnpm picks the fixed
 # release whichever package asks for them.
 overrides:
+  # BlockNote 0.58.0 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
+  # (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes
+  # in 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.
+  '@blocknote/mantine>@mantine/core:peer': '^10.0.0-0'
+  '@blocknote/mantine>@mantine/hooks:peer': '^10.0.0-0'
   # TypeDoc uses the legacy compiler API internally. Project type checks run on TypeScript 7.
   'typedoc>typescript:peer': '-'
   undici: '>=7.29.1'

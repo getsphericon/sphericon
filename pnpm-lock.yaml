@@ -5,6 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@blocknote/mantine>@mantine/core:peer': ^10.0.0-0
+  '@blocknote/mantine>@mantine/hooks:peer': ^10.0.0-0
   typedoc>typescript:peer: '-'
   undici: '>=7.29.1'
   js-yaml: '>=5.4.1'
@@ -491,8 +493,8 @@ packages:
   '@blocknote/mantine@0.58.0':
     resolution: {integrity: sha512-YzNPC9JDckez7v0v34UPnfG7J1u1AVo8DMPPVUWbOvO2lcnXMHyzodGL7jS9fQtVa3K7v2MsJOxY4fvzyUMHoQ==}
     peerDependencies:
-      '@mantine/core': ^8.3.11 || ^9.0.2
-      '@mantine/hooks': ^8.3.11 || ^9.0.2
+      '@mantine/core': ^10.0.0-0
+      '@mantine/hooks': ^10.0.0-0
       react: ^18.0 || ^19.0 || >= 19.0.0-rc
       react-dom: ^18.0 || ^19.0 || >= 19.0.0-rc
 
