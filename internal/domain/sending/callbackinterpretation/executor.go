@@ -62,44 +62,68 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 }
 
 func deliveryCallbackResult(reply *integrationv1.VerifyCallbackResponse) (Answer, inbound.Result, error) {
-	switch reply.GetOutcome() {
-	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC:
-		return Answer{}, inbound.Result{}, inbound.ErrUnauthentic
-	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
-		return Answer{}, inbound.Result{}, inbound.ErrMalformed
-	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSPECIFIED, integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
-		return Answer{}, inbound.Result{}, inbound.ErrUnavailable
-	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
-	default:
-		return Answer{}, inbound.Result{}, inbound.ErrUnreadable
+	if err := callbackOutcome(reply.GetOutcome()); err != nil {
+		return Answer{}, inbound.Result{}, err
 	}
-	var notices []*integrationv1.DeliveryNotice
-	var messages []*integrationv1.SMSUpdate
-	switch result := reply.GetResult().(type) {
+	var result inbound.Result
+	var err error
+	switch r := reply.GetResult().(type) {
 	case nil:
 	case *integrationv1.VerifyCallbackResponse_Challenge:
-		const maxChallengeBytes = 4 << 10
-		allowedTypes := []string{"text/plain", "application/json", "application/octet-stream"}
-		challenge := result.Challenge
-		if reply.GetAcknowledgement() != nil || len(challenge.GetBody()) > maxChallengeBytes || !slices.Contains(allowedTypes, challenge.GetContentType()) {
+		if reply.GetAcknowledgement() != nil {
 			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
 		}
-		return Answer{Body: challenge.GetBody(), ContentType: challenge.GetContentType()}, inbound.Result{}, nil
+		return challengeAnswer(r.Challenge)
 	case *integrationv1.VerifyCallbackResponse_Notices:
-		notices = result.Notices.GetNotices()
+		result, err = smsNotices(r.Notices.GetNotices())
 	case *integrationv1.VerifyCallbackResponse_SmsUpdates:
-		messages = result.SmsUpdates.GetUpdates()
+		result, err = smsMessages(r.SmsUpdates.GetUpdates())
 	default:
 		return Answer{}, inbound.Result{}, inbound.ErrUnreadable
 	}
-	if len(notices)+len(messages) > inbound.MaxFacts {
+	if err != nil {
+		return Answer{}, inbound.Result{}, err
+	}
+	answer, err := acknowledgementAnswer(reply.GetAcknowledgement())
+	if err != nil {
+		return Answer{}, inbound.Result{}, err
+	}
+	return answer, result, nil
+}
+
+func callbackOutcome(outcome integrationv1.CallbackOutcome) error {
+	switch outcome {
+	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC:
+		return inbound.ErrUnauthentic
+	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
+		return inbound.ErrMalformed
+	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSPECIFIED, integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
+		return inbound.ErrUnavailable
+	case integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
+		return nil
+	default:
+		return inbound.ErrUnreadable
+	}
+}
+
+func challengeAnswer(challenge *integrationv1.CallbackChallenge) (Answer, inbound.Result, error) {
+	const maxChallengeBytes = 4 << 10
+	allowedTypes := []string{"text/plain", "application/json", "application/octet-stream"}
+	if len(challenge.GetBody()) > maxChallengeBytes || !slices.Contains(allowedTypes, challenge.GetContentType()) {
 		return Answer{}, inbound.Result{}, inbound.ErrUnreadable
+	}
+	return Answer{Body: challenge.GetBody(), ContentType: challenge.GetContentType()}, inbound.Result{}, nil
+}
+
+func smsNotices(notices []*integrationv1.DeliveryNotice) (inbound.Result, error) {
+	if len(notices) > inbound.MaxFacts {
+		return inbound.Result{}, inbound.ErrUnreadable
 	}
 	result := inbound.Result{}
 	for _, notice := range notices {
 		id, messageID := notice.GetEventId(), notice.GetMessageId()
 		if !validCallbackID(id) || !validCallbackID(messageID) {
-			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
+			return inbound.Result{}, inbound.ErrUnreadable
 		}
 		var kind inbound.Kind
 		switch notice.GetStatus() {
@@ -108,37 +132,49 @@ func deliveryCallbackResult(reply *integrationv1.VerifyCallbackResponse) (Answer
 		case integrationv1.DeliveryStatus_DELIVERY_STATUS_UNDELIVERED:
 			kind = inbound.Undelivered
 		case integrationv1.DeliveryStatus_DELIVERY_STATUS_UNSPECIFIED:
-			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
+			return inbound.Result{}, inbound.ErrUnreadable
 		default:
-			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
+			return inbound.Result{}, inbound.ErrUnreadable
 		}
 		result.Notices = append(result.Notices, inbound.DeliveryNotice{
 			ID: id, MessageID: messageID, Kind: kind, Channel: inbound.SMSChannel,
 			Destination: notice.GetDestination(), ErrorCode: safeDeliveryCode(notice.GetCode()), SMSRefusal: reportRefusal(notice.GetFailureKind()),
 		})
 	}
+	return result, nil
+}
+
+func smsMessages(messages []*integrationv1.SMSUpdate) (inbound.Result, error) {
+	if len(messages) > inbound.MaxFacts {
+		return inbound.Result{}, inbound.ErrUnreadable
+	}
+	result := inbound.Result{}
 	for _, message := range messages {
 		if !validCallbackID(message.GetEventId()) || !validCallbackID(message.GetMessageId()) || len(message.GetDestination()) > 64 {
-			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
+			return inbound.Result{}, inbound.ErrUnreadable
 		}
 		var builder inbound.Builder
 		if err := builder.Message(inbound.InboundMessage{
 			ID: message.GetEventId(), MessageID: message.GetMessageId(), Channel: inbound.SMSChannel,
 			Destination: message.GetDestination(), Country: message.GetCountry(), Text: message.GetText(),
 		}); err != nil {
-			return Answer{}, inbound.Result{}, err
+			return inbound.Result{}, err
 		}
 		result.InboundMessages = append(result.InboundMessages, builder.Result().InboundMessages...)
 	}
-	var answer Answer
-	if acknowledgement := reply.GetAcknowledgement(); acknowledgement != nil {
-		if len(acknowledgement.GetBody()) > 4<<10 || !utf8.Valid(acknowledgement.GetBody()) ||
-			!slices.Contains([]string{"text/plain", "text/xml", "application/json"}, acknowledgement.GetContentType()) {
-			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
-		}
-		answer = Answer{Body: acknowledgement.GetBody(), ContentType: acknowledgement.GetContentType()}
+	return result, nil
+}
+
+// acknowledgementAnswer is the provider's reply to facts it handed over; none answers nothing.
+func acknowledgementAnswer(acknowledgement *integrationv1.CallbackChallenge) (Answer, error) {
+	if acknowledgement == nil {
+		return Answer{}, nil
 	}
-	return answer, result, nil
+	if len(acknowledgement.GetBody()) > 4<<10 || !utf8.Valid(acknowledgement.GetBody()) ||
+		!slices.Contains([]string{"text/plain", "text/xml", "application/json"}, acknowledgement.GetContentType()) {
+		return Answer{}, inbound.ErrUnreadable
+	}
+	return Answer{Body: acknowledgement.GetBody(), ContentType: acknowledgement.GetContentType()}, nil
 }
 
 func validCallbackID(id string) bool {
