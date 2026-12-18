@@ -1,6 +1,7 @@
 package sendingdomains
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
@@ -10,7 +11,8 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
+
+	"github.com/mjl-/mox/dkim"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -112,25 +114,17 @@ func (n *DNS) VerifyDKIM(ctx context.Context, d *ent.SendingDomain) (bool, error
 		return false, fmt.Errorf("lookup %s: %w", host, err)
 	}
 
-	want := dkimPublicPart(expectedPubTXT)
-	if want == "" {
+	want, _, err := dkim.ParseRecord(expectedPubTXT)
+	if err != nil {
+		return false, fmt.Errorf("parse stored DKIM record: %w", err)
+	}
+	if len(want.Pubkey) == 0 {
 		return false, errors.New("expected public key is empty")
 	}
+	// Other TXT records and malformed keys cannot verify the domain. Compare the decoded
+	// keys so folding whitespace in the DNS record has no effect.
 	return slices.ContainsFunc(records, func(rec string) bool {
-		return dkimPublicPart(rec) == want
+		got, _, err := dkim.ParseRecord(rec)
+		return err == nil && bytes.Equal(got.Pubkey, want.Pubkey)
 	}), nil
-}
-
-// dkimPublicPart extracts and normalises the p= tag (the base64 public key) from
-// a DKIM TXT record, stripping the whitespace resolvers and DNS UIs introduce.
-func dkimPublicPart(txt string) string {
-	// A chunked TXT record arrives already joined by net.Resolver; still strip
-	// any interior whitespace the base64 may have picked up.
-	for tag := range strings.SplitSeq(txt, ";") {
-		tag = strings.TrimSpace(tag)
-		if v, ok := strings.CutPrefix(tag, "p="); ok {
-			return strings.Join(strings.Fields(v), "")
-		}
-	}
-	return ""
 }
