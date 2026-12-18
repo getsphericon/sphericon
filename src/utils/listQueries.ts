@@ -26,6 +26,7 @@ import type {
   SiteEventsListData,
   SiteLiveEventsListData,
   SiteRuleFiringsListData,
+  SiteRulesListData,
   SiteTemplatesListData,
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
@@ -176,10 +177,20 @@ export const ruleFiringsListQuery = (
     },
   })
 
-export const rulesListQuery = (workspaceId: string, search: TextSearch) =>
+export const rulesListQuery = (
+  workspaceId: string,
+  search: Paged &
+    Filters<Pick<Query<SiteRulesListData>, 'search' | 'state' | 'sort' | 'direction'>>,
+) =>
   siteRulesListOptions({
     path: { workspaceId },
-    query: { ...paging(search), ...searched(search) },
+    query: {
+      ...paging(search),
+      ...searched(search),
+      ...(search.state && { state: search.state }),
+      ...(search.sort && { sort: search.sort }),
+      ...(search.direction && { direction: search.direction }),
+    },
   })
 
 export const segmentsListQuery = (workspaceId: string, search: Archivable & TextSearch) =>

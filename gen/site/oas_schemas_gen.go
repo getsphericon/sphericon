@@ -39631,6 +39631,71 @@ func (o OptSitePreferenceWideningReason) Ptr() *SitePreferenceWideningReason {
 	return &v
 }
 
+// NewOptSiteRulesSort returns new OptSiteRulesSort with value set to v.
+func NewOptSiteRulesSort(v SiteRulesSort) OptSiteRulesSort {
+	return OptSiteRulesSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteRulesSort is optional SiteRulesSort.
+type OptSiteRulesSort struct {
+	Value SiteRulesSort
+	Set   bool
+}
+
+// IsSet returns true if OptSiteRulesSort was set.
+func (o OptSiteRulesSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteRulesSort) Reset() {
+	var v SiteRulesSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteRulesSort) SetTo(v SiteRulesSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteRulesSort) Get() (v SiteRulesSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteRulesSort) Or(d SiteRulesSort) SiteRulesSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteRulesSortFromPtr returns new OptSiteRulesSort with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteRulesSortFromPtr(v *SiteRulesSort) OptSiteRulesSort {
+	if v == nil {
+		return OptSiteRulesSort{}
+	}
+	return NewOptSiteRulesSort(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteRulesSort) Ptr() *SiteRulesSort {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteSegmentErasureJob returns new OptSiteSegmentErasureJob with value set to v.
 func NewOptSiteSegmentErasureJob(v SiteSegmentErasureJob) OptSiteSegmentErasureJob {
 	return OptSiteSegmentErasureJob{
@@ -71515,6 +71580,9 @@ type SiteRuleResource struct {
 	// When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and
 	// changes no more. Null while it is kept.
 	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// When the Rule last fired. Read on the list only; null on any other answer and for a Rule that never
+	// fired.
+	LastFiredAt NilTimestamp `json:"lastFiredAt"`
 	// The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it,
 	// and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -71572,6 +71640,11 @@ func (s *SiteRuleResource) GetActivatedAt() NilTimestamp {
 // GetDiscardedAt returns the value of DiscardedAt.
 func (s *SiteRuleResource) GetDiscardedAt() NilTimestamp {
 	return s.DiscardedAt
+}
+
+// GetLastFiredAt returns the value of LastFiredAt.
+func (s *SiteRuleResource) GetLastFiredAt() NilTimestamp {
+	return s.LastFiredAt
 }
 
 // GetRevision returns the value of Revision.
@@ -71639,6 +71712,11 @@ func (s *SiteRuleResource) SetDiscardedAt(val NilTimestamp) {
 	s.DiscardedAt = val
 }
 
+// SetLastFiredAt sets the value of LastFiredAt.
+func (s *SiteRuleResource) SetLastFiredAt(val NilTimestamp) {
+	s.LastFiredAt = val
+}
+
 // SetRevision sets the value of Revision.
 func (s *SiteRuleResource) SetRevision(val Revision) {
 	s.Revision = val
@@ -71652,6 +71730,57 @@ func (s *SiteRuleResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteRuleResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// The state a Rule is in, as the list shows it: draft until it is first published, then active or
+// inactive.
+// Ref: #/components/schemas/SiteRuleState
+type SiteRuleState string
+
+const (
+	SiteRuleStateDraft    SiteRuleState = "draft"
+	SiteRuleStateActive   SiteRuleState = "active"
+	SiteRuleStateInactive SiteRuleState = "inactive"
+)
+
+// AllValues returns all SiteRuleState values.
+func (SiteRuleState) AllValues() []SiteRuleState {
+	return []SiteRuleState{
+		SiteRuleStateDraft,
+		SiteRuleStateActive,
+		SiteRuleStateInactive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteRuleState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteRuleStateDraft:
+		return []byte(s), nil
+	case SiteRuleStateActive:
+		return []byte(s), nil
+	case SiteRuleStateInactive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteRuleState) UnmarshalText(data []byte) error {
+	switch SiteRuleState(data) {
+	case SiteRuleStateDraft:
+		*s = SiteRuleStateDraft
+		return nil
+	case SiteRuleStateActive:
+		*s = SiteRuleStateActive
+		return nil
+	case SiteRuleStateInactive:
+		*s = SiteRuleStateInactive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // One version of a Rule's definition as the console reads it (ADR 0065).
@@ -71772,6 +71901,49 @@ func (s *SiteRulesListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteRulesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// What the Rule list is ordered by.
+// Ref: #/components/schemas/SiteRulesSort
+type SiteRulesSort string
+
+const (
+	SiteRulesSortName      SiteRulesSort = "name"
+	SiteRulesSortUpdatedAt SiteRulesSort = "updatedAt"
+)
+
+// AllValues returns all SiteRulesSort values.
+func (SiteRulesSort) AllValues() []SiteRulesSort {
+	return []SiteRulesSort{
+		SiteRulesSortName,
+		SiteRulesSortUpdatedAt,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteRulesSort) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteRulesSortName:
+		return []byte(s), nil
+	case SiteRulesSortUpdatedAt:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteRulesSort) UnmarshalText(data []byte) error {
+	switch SiteRulesSort(data) {
+	case SiteRulesSortName:
+		*s = SiteRulesSortName
+		return nil
+	case SiteRulesSortUpdatedAt:
+		*s = SiteRulesSortUpdatedAt
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Save the Brand kit: the first save creates it and the starter Templates, a later one replaces its
@@ -81423,6 +81595,8 @@ type SiteUpdateRuleInput struct {
 	ActivatedAt jx.Raw `json:"activatedAt"`
 	// The resource's `discardedAt` as read: taken and ignored.
 	DiscardedAt jx.Raw `json:"discardedAt"`
+	// The resource's `lastFiredAt` as read: taken and ignored.
+	LastFiredAt jx.Raw `json:"lastFiredAt"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -81479,6 +81653,11 @@ func (s *SiteUpdateRuleInput) GetActivatedAt() jx.Raw {
 // GetDiscardedAt returns the value of DiscardedAt.
 func (s *SiteUpdateRuleInput) GetDiscardedAt() jx.Raw {
 	return s.DiscardedAt
+}
+
+// GetLastFiredAt returns the value of LastFiredAt.
+func (s *SiteUpdateRuleInput) GetLastFiredAt() jx.Raw {
+	return s.LastFiredAt
 }
 
 // GetRevision returns the value of Revision.
@@ -81544,6 +81723,11 @@ func (s *SiteUpdateRuleInput) SetActivatedAt(val jx.Raw) {
 // SetDiscardedAt sets the value of DiscardedAt.
 func (s *SiteUpdateRuleInput) SetDiscardedAt(val jx.Raw) {
 	s.DiscardedAt = val
+}
+
+// SetLastFiredAt sets the value of LastFiredAt.
+func (s *SiteUpdateRuleInput) SetLastFiredAt(val jx.Raw) {
+	s.LastFiredAt = val
 }
 
 // SetRevision sets the value of Revision.

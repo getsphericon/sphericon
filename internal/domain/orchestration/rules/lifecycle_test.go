@@ -45,9 +45,9 @@ func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testi
 
 	require.NoError(t, m.Delete(ctx, acme(env), fixtures.RuleTagClickedID))
 
-	kept, err := m.List(ctx, acme(env), page, "")
+	kept, err := m.List(ctx, acme(env), page, rules.ListFilter{})
 	require.NoError(t, err)
-	assert.NotContains(t, lo.Map(kept.Items, func(r *ent.Rule, _ int) int64 { return r.ID }), int64(fixtures.RuleTagClickedID))
+	assert.NotContains(t, lo.Map(kept.Items, func(r rules.Listed, _ int) int64 { return r.Rule.ID }), int64(fixtures.RuleTagClickedID))
 	fired := evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-after-delete")
 	assert.Empty(t, fired)
 	got, err := m.Get(ctx, acme(env), fixtures.RuleTagClickedID)

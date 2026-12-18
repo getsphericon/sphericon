@@ -166,12 +166,15 @@ export const EMPTY_CONDITION = {
 
 // A Rule as /site reads it (ADR 0206): its Trigger events, Condition and Actions are those an edit
 // starts from, its draft's, else its live version's. A payload gives the versions; this fills them.
+// When it last fired is read on the list only: null unless the payload gives it.
 export function ruleRead(
-  rule: Omit<SiteRuleResource, 'triggerEvents' | 'condition' | 'actions'>,
+  rule: Omit<SiteRuleResource, 'triggerEvents' | 'condition' | 'actions' | 'lastFiredAt'> &
+    Partial<Pick<SiteRuleResource, 'lastFiredAt'>>,
 ): SiteRuleResource {
   const edited = rule.draft ?? rule.live
   return {
     ...rule,
+    lastFiredAt: rule.lastFiredAt ?? null,
     triggerEvents: edited?.triggerEvents ?? [],
     condition: edited?.condition ?? EMPTY_CONDITION,
     actions: edited?.actions ?? [],

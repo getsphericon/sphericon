@@ -1,12 +1,27 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { z } from 'zod'
 
+import { SiteRulesSort } from '../../../../generated/site/types.gen.ts'
+import {
+  zSiteRuleState,
+  zSiteRulesSort,
+  zSortDirection,
+} from '../../../../generated/site/zod.gen.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { rulesListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/rules/')({
-  validateSearch: pagedSearch.extend(listTextSearch.shape),
-  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
+  // The grid state and the order of the list, the list's query as it is, so each is linkable.
+  // Absent is every state, the last changed first.
+  validateSearch: pagedSearch.extend(listTextSearch.shape).extend({
+    state: z.array(zSiteRuleState).optional().catch(undefined),
+    sort: zSiteRulesSort.default(SiteRulesSort.UPDATED_AT).catch(SiteRulesSort.UPDATED_AT),
+    direction: zSortDirection.optional().catch(undefined),
+  }),
+  search: {
+    middlewares: [stripSearchParams({ ...PAGED_DEFAULTS, sort: SiteRulesSort.UPDATED_AT })],
+  },
   loaderDeps: ({ search }) => search,
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.

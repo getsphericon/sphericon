@@ -206,6 +206,7 @@ const (
 	Kind                                          = "kind"
 	Label                                         = "label"
 	LastDeliveryNoticeAt                          = "lastDeliveryNoticeAt"
+	LastFiredAt                                   = "lastFiredAt"
 	LastName                                      = "lastName"
 	LastUsedAt                                    = "lastUsedAt"
 	LeftTopic                                     = "leftTopic"

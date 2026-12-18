@@ -148,6 +148,7 @@ import (
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend enrollmentProgressStateIn
 // goverter:extend automationsSortIn
+// goverter:extend rulesSortIn
 // goverter:extend sortDirectionIn
 // goverter:extend timeIn
 // goverter:extend branchConditionIn
@@ -428,6 +429,8 @@ type Inputs interface {
 	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
 	// goverter:map State States
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
+	// goverter:map State States
+	RulesListFilter(source siteapi.SiteRulesListParams) rules.ListFilter
 	// goverter:map AutomationId AutomationID
 	EnrollmentsFilter(source siteapi.SiteEnrollmentsListParams) automations.EnrollmentsFilter
 	// goverter:map RuleId RuleID
@@ -699,6 +702,10 @@ type Inputs interface {
 	AutomationState(source siteapi.SiteAutomationState) automations.State
 	// goverter:enum:transform value
 	AutomationsSort(source siteapi.SiteAutomationsSort) automations.Sort
+	// goverter:enum:transform value
+	RuleState(source siteapi.SiteRuleState) rules.State
+	// goverter:enum:transform value
+	RulesSort(source siteapi.SiteRulesSort) rules.Sort
 	// goverter:enum:transform value
 	SortDirection(source siteapi.SortDirection) pagination.Direction
 	// goverter:enum:transform value
@@ -1547,6 +1554,15 @@ func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.S
 		return ""
 	}
 	return c.AutomationsSort(v)
+}
+
+// rulesSortIn is what the Rule list is ordered by: empty for the default.
+func rulesSortIn(c Inputs, o siteapi.OptSiteRulesSort) rules.Sort {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.RulesSort(v)
 }
 
 // sortDirectionIn is the direction of a list's order: empty for the list's default.

@@ -365,25 +365,10 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Rule, e
 	return r, db.NotFoundAs(err, ErrNotFound)
 }
 
-// List returns one page of the Workspace's Rules with their live and draft versions, newest
-// first.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.Rule], error) {
-	return pagination.List(ctx, p, listQuery(s, search).Order(ent.Desc(rule.FieldID)))
-}
-
 // Page returns one page of the Workspace's Rules with their live and draft versions, newest first
 // with the id as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.Rule], error) {
-	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.Rule) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
-}
-
-// listQuery is the Rules a search lets through, with their versions.
-func listQuery(s *ent.Scoped, search string) *ent.RuleQuery {
-	q := s.Rule().Query()
-	if search != "" {
-		q.Where(rule.NameContainsFold(search))
-	}
-	return withVersions(q)
+	return pagination.ReadNewest(ctx, listQuery(s, ListFilter{Search: search}), p, func(r *ent.Rule) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // withVersions loads a Rule's live and draft versions with their Trigger events.

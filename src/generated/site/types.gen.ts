@@ -17233,6 +17233,10 @@ export type SiteRuleResource = {
    */
   discardedAt: Timestamp | null;
   /**
+   * When the Rule last fired. Read on the list only; null on any other answer and for a Rule that never fired
+   */
+  lastFiredAt: Timestamp | null;
+  /**
    * The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
@@ -17245,6 +17249,22 @@ export type SiteRuleResource = {
    */
   updatedAt: Timestamp;
 };
+
+/**
+ * The state a Rule is in, as the list shows it: draft until it is first published, then active or
+ * inactive
+ */
+export const SiteRuleState = {
+  DRAFT: 'draft',
+  ACTIVE: 'active',
+  INACTIVE: 'inactive'
+} as const;
+
+/**
+ * The state a Rule is in, as the list shows it: draft until it is first published, then active or
+ * inactive
+ */
+export type SiteRuleState = typeof SiteRuleState[keyof typeof SiteRuleState];
 
 /**
  * One version of a Rule's definition as the console reads it (ADR 0065)
@@ -17267,6 +17287,16 @@ export type SiteRuleVersion = {
    */
   actions: Array<SiteRuleAction>;
 };
+
+/**
+ * What the Rule list is ordered by
+ */
+export const SiteRulesSort = { NAME: 'name', UPDATED_AT: 'updatedAt' } as const;
+
+/**
+ * What the Rule list is ordered by
+ */
+export type SiteRulesSort = typeof SiteRulesSort[keyof typeof SiteRulesSort];
 
 /**
  * Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
@@ -20236,6 +20266,10 @@ export type SiteUpdateRuleInput = {
    * The resource's `discardedAt` as read: taken and ignored
    */
   discardedAt?: unknown;
+  /**
+   * The resource's `lastFiredAt` as read: taken and ignored
+   */
+  lastFiredAt?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -23860,6 +23894,26 @@ export type SiteRuleResourceKeyWorkspaceId = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteRuleResourceParentKey = EntityId;
+
+/**
+ * The direction of the order; the default is desc, the newest first, or asc when sorted by name
+ */
+export type SiteRulesListFilterDirection = SortDirection;
+
+/**
+ * Keeps the Rules whose name contains this text, ignoring case
+ */
+export type SiteRulesListFilterSearch = string;
+
+/**
+ * What the list is ordered by; the default is updatedAt, the last change
+ */
+export type SiteRulesListFilterSort = SiteRulesSort;
+
+/**
+ * Keeps the Rules in one of these states; every state when absent
+ */
+export type SiteRulesListFilterState = Array<SiteRuleState>;
 
 /**
  * Unique identifier
@@ -33622,9 +33676,21 @@ export type SiteRulesListData = {
      */
     pageSize?: number;
     /**
-     * Text contained in the name or identifying text of a record
+     * Keeps the Rules whose name contains this text, ignoring case
      */
     search?: string;
+    /**
+     * Keeps the Rules in one of these states; every state when absent
+     */
+    state?: Array<SiteRuleState>;
+    /**
+     * What the list is ordered by; the default is updatedAt, the last change
+     */
+    sort?: SiteRulesSort;
+    /**
+     * The direction of the order; the default is desc, the newest first, or asc when sorted by name
+     */
+    direction?: SortDirection;
   };
   url: '/workspaces/{workspaceId}/rules';
 };

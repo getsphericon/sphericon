@@ -46306,6 +46306,18 @@ func (s *Server) handleSiteRulesListRequest(args [1]string, argsEscaped bool, w 
 					Name: "search",
 					In:   "query",
 				}: params.Search,
+				{
+					Name: "state",
+					In:   "query",
+				}: params.State,
+				{
+					Name: "sort",
+					In:   "query",
+				}: params.Sort,
+				{
+					Name: "direction",
+					In:   "query",
+				}: params.Direction,
 			},
 			ParamsStruct: params,
 			Raw:          r,

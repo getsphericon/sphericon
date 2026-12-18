@@ -122577,6 +122577,10 @@ func (s *SiteRuleResource) encodeFields(e *jx.Encoder) {
 		s.DiscardedAt.Encode(e)
 	}
 	{
+		e.FieldStart("lastFiredAt")
+		s.LastFiredAt.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -122590,7 +122594,7 @@ func (s *SiteRuleResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteRuleResource = [13]string{
+var jsonFieldsNameOfSiteRuleResource = [14]string{
 	0:  "id",
 	1:  "name",
 	2:  "triggerEvents",
@@ -122601,9 +122605,10 @@ var jsonFieldsNameOfSiteRuleResource = [13]string{
 	7:  "draft",
 	8:  "activatedAt",
 	9:  "discardedAt",
-	10: "revision",
-	11: "createdAt",
-	12: "updatedAt",
+	10: "lastFiredAt",
+	11: "revision",
+	12: "createdAt",
+	13: "updatedAt",
 }
 
 // Decode decodes SiteRuleResource from json.
@@ -122733,8 +122738,18 @@ func (s *SiteRuleResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
-		case "revision":
+		case "lastFiredAt":
 			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.LastFiredAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastFiredAt\"")
+			}
+		case "revision":
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -122744,7 +122759,7 @@ func (s *SiteRuleResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -122754,7 +122769,7 @@ func (s *SiteRuleResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -122774,7 +122789,7 @@ func (s *SiteRuleResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -142852,6 +142867,12 @@ func (s *SiteUpdateRuleInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.LastFiredAt) != 0 {
+			e.FieldStart("lastFiredAt")
+			e.Raw(s.LastFiredAt)
+		}
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -142871,7 +142892,7 @@ func (s *SiteUpdateRuleInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateRuleInput = [13]string{
+var jsonFieldsNameOfSiteUpdateRuleInput = [14]string{
 	0:  "name",
 	1:  "triggerEvents",
 	2:  "condition",
@@ -142882,9 +142903,10 @@ var jsonFieldsNameOfSiteUpdateRuleInput = [13]string{
 	7:  "draft",
 	8:  "activatedAt",
 	9:  "discardedAt",
-	10: "revision",
-	11: "createdAt",
-	12: "updatedAt",
+	10: "lastFiredAt",
+	11: "revision",
+	12: "createdAt",
+	13: "updatedAt",
 }
 
 // Decode decodes SiteUpdateRuleInput from json.
@@ -143019,6 +143041,17 @@ func (s *SiteUpdateRuleInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
+			}
+		case "lastFiredAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.LastFiredAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastFiredAt\"")
 			}
 		case "revision":
 			if err := func() error {

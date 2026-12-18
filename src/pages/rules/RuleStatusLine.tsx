@@ -4,13 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { SiteRuleResource, SiteRuleVersion } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
-import { RuleActivityStateBadge } from './RuleActivityStateBadge.tsx'
+import { useRuleActionsText } from './ruleActionText.ts'
+import { RuleStateBadge } from './RuleStateBadge.tsx'
 
 // What the live version does, in words: its number, the events that fire it and its Actions in
 // order, by name rather than as badges (as an Automation's status line says its own).
 function LiveVersionLine({ version }: { version: SiteRuleVersion }) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
+  const actionsText = useRuleActionsText()
   return (
     <>
       <Text size="sm">{t(($) => $.rules.liveVersion, { number: version.number })}</Text>
@@ -21,16 +23,7 @@ function LiveVersionLine({ version }: { version: SiteRuleVersion }) {
         </StatusLineValue>
       </Text>
       <Text size="sm">
-        {t(($) => $.rules.then)}{' '}
-        <StatusLineValue>
-          {version.actions
-            .map((action) =>
-              action.tag
-                ? `${t(($) => $.rules.actionType[action.type])}: ${action.tag}`
-                : t(($) => $.rules.actionType[action.type]),
-            )
-            .join(', ')}
-        </StatusLineValue>
+        {t(($) => $.rules.then)} <StatusLineValue>{actionsText(version.actions)}</StatusLineValue>
       </Text>
     </>
   )
@@ -41,7 +34,8 @@ function LiveVersionLine({ version }: { version: SiteRuleVersion }) {
 export function RuleStatusLine({
   rule,
 }: {
-  rule: Pick<SiteRuleResource, 'activityState' | 'discardedAt' | 'live' | 'updatedAt'>
+  // contractcopy-ignore-next-line -- these are resource property names, not Path preview version values.
+  rule: Pick<SiteRuleResource, 'activityState' | 'discardedAt' | 'live' | 'draft' | 'updatedAt'>
 }) {
   const { t } = useTranslation()
   return (
@@ -52,7 +46,7 @@ export function RuleStatusLine({
             {t(($) => $.rules.statusDeleted)}
           </Badge>
         ) : (
-          <RuleActivityStateBadge rule={rule} />
+          <RuleStateBadge rule={rule} />
         )
       }
       updatedAt={rule.updatedAt}

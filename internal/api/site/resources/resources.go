@@ -1181,7 +1181,18 @@ type Converter interface {
 	// goverter:map . TriggerEvents | ruleEditedTriggerEvents
 	// goverter:map . Condition | ruleEditedCondition
 	// goverter:map . Actions | ruleEditedActions
+	// Only the list reads when a Rule last fired (RuleListedToResource).
+	// goverter:map LastFiredAt | noLastFired
 	RuleToResource(source *ent.Rule) (siteapi.SiteRuleResource, error)
+	// A Rule of the list, with when it last fired.
+	// goverter:autoMap Rule
+	// goverter:map Rule.LiveVersion Live | ruleVersionOrNull
+	// goverter:map Rule.DraftVersion Draft | ruleVersionOrNull
+	// goverter:map Rule TriggerEvents | ruleEditedTriggerEvents
+	// goverter:map Rule Condition | ruleEditedCondition
+	// goverter:map Rule Actions | ruleEditedActions
+	// goverter:map LastFiredAt | nilTimestamp
+	RuleListedToResource(source rules.Listed) (siteapi.SiteRuleResource, error)
 	// goverter:useEmptyOnNil:slice
 	RulesToResources(source []*ent.Rule) ([]siteapi.SiteRuleResource, error)
 
@@ -1502,7 +1513,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	EnrollmentsListPage(source pagination.Page[*ent.AutomationRun]) *siteapi.SiteEnrollmentsListOK
 	// goverter:useEmptyOnNil:slice
-	RulesListPage(source pagination.Page[*ent.Rule]) (*siteapi.SiteRulesListOK, error)
+	RulesListPage(source pagination.Page[rules.Listed]) (*siteapi.SiteRulesListOK, error)
 	// goverter:useEmptyOnNil:slice
 	RuleFiringsListPage(source pagination.Page[*ent.RuleFiring]) *siteapi.SiteRuleFiringsListOK
 	// goverter:useEmptyOnNil:slice
@@ -3143,6 +3154,10 @@ func endedCount(n int) siteapi.OptInt32 { return siteapi.NewOptInt32(narrow.Int3
 func noCounts() siteapi.NilAutomationEnrollmentCounts {
 	return siteapi.NilAutomationEnrollmentCounts{Null: true}
 }
+
+// noLastFired is when a Rule that is not a row of the list last fired: null, as only the list reads
+// it.
+func noLastFired() siteapi.NilTimestamp { return siteapi.NilTimestamp{Null: true} }
 
 // noHold is the hold reason of an Automation that is not a row of the list: null.
 func noHold() siteapi.NilHoldReason { return siteapi.NilHoldReason{Null: true} }

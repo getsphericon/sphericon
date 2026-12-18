@@ -1,12 +1,12 @@
 import { Menu, Stack } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { EventActionNames } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
@@ -15,7 +15,9 @@ import {
   siteRulesDeactivateMutation,
   siteRulesDeleteMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
+import { SiteRulesSort } from '../../generated/site/types.gen.ts'
+import type { SiteRuleResource, SortDirection } from '../../generated/site/types.gen.ts'
+import { zSiteRuleState } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -25,8 +27,13 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { rulesListQuery } from '../../utils/listQueries.ts'
-import { RuleActivityStateBadge } from './RuleActivityStateBadge.tsx'
+import { RuleDoesCell } from './RuleDoesCell.tsx'
+import { RuleStateBadge } from './RuleStateBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
+
+// The direction a column sorts in until the person turns it: by name A to Z, by the last change
+// the newest first.
+const defaultDirection = (column: SiteRulesSort) => (column === SiteRulesSort.NAME ? 'asc' : 'desc')
 
 export function RulesListPage() {
   const { t } = useTranslation()
@@ -55,7 +62,26 @@ export function RulesListPage() {
     consequence: t(($) => $.confirmations.deleteRule),
   })
   const listSearch = rulesRoute.useSearch()
+  const { sort: column, direction } = listSearch
   const routeNavigate = rulesRoute.useNavigate()
+
+  // A column picked anew starts in its own direction; the column already sorted by turns round. The
+  // default order is the absent params, so the plain URL is the list, and a new order starts again
+  // from the first page.
+  const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
+    const nextSort =
+      nextColumn === SiteRulesSort.NAME ? SiteRulesSort.NAME : SiteRulesSort.UPDATED_AT
+    const turned = nextSort === column ? nextDirection : defaultDirection(nextSort)
+    void routeNavigate({
+      search: (prev) => ({
+        ...prev,
+        sort: nextSort === SiteRulesSort.UPDATED_AT ? undefined : nextSort,
+        direction: turned === defaultDirection(nextSort) ? undefined : turned,
+        page: 1,
+      }),
+      replace: true,
+    })
+  }
 
   return (
     <Stack flex={1}>
@@ -68,6 +94,15 @@ export function RulesListPage() {
         collection={t(($) => $.nav.rules)}
         pageHeader={{
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
+          toolbar: (
+            <DataGrid.SelectFilter
+              column="state"
+              data={zSiteRuleState.options.map((value) => ({
+                value,
+                label: t(($) => $.rules.state[value]),
+              }))}
+            />
+          ),
           add: (
             <AddButtonLink
               label={t(($) => $.rules.addRule)}
@@ -84,27 +119,48 @@ export function RulesListPage() {
             </ButtonLink>
           ),
         }}
+        sort={{ column, direction: direction ?? defaultDirection(column), onChange: changeSort }}
         rowClick={{ link: ruleDetail }}
         columns={[
           {
-            accessorKey: 'name',
+            accessorKey: SiteRulesSort.NAME,
             header: t(($) => $.rules.nameLabel),
+            enableSorting: true,
             cell: ({ row: { original: record } }) => (
               <RowLink link={ruleDetail(record)}>{record.name}</RowLink>
             ),
           },
           {
-            // What the Rule reacts to: its live version, else the draft of one never published.
-            id: 'live',
-            header: t(($) => $.rules.triggerColumn),
+            // The column shows the status and filters by the state the list's query names, which
+            // tells a draft from a published Rule.
+            id: 'state',
+            accessorKey: 'activityState',
+            header: t(($) => $.rules.statusLabel),
+            filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
-              <EventActionNames actions={(record.live ?? record.draft)?.triggerEvents ?? []} />
+              <RuleStateBadge rule={record} withDraftDetails />
             ),
           },
           {
-            accessorKey: 'status',
-            header: t(($) => $.rules.statusLabel),
-            cell: ({ row: { original: record } }) => <RuleActivityStateBadge rule={record} />,
+            // What the Rule does: its live version, else the draft of one never published.
+            id: 'does',
+            header: t(($) => $.rules.doesColumn),
+            cell: ({ row: { original: record } }) => {
+              const version = record.live ?? record.draft
+              return version ? <RuleDoesCell version={version} /> : '-'
+            },
+          },
+          {
+            id: 'lastFiredAt',
+            header: t(($) => $.rules.lastFiredColumn),
+            cell: ({ row: { original: record } }) =>
+              record.lastFiredAt ? <RelativeTime value={record.lastFiredAt} /> : '-',
+          },
+          {
+            accessorKey: SiteRulesSort.UPDATED_AT,
+            header: t(($) => $.rules.updatedLabel),
+            enableSorting: true,
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.updatedAt} />,
           },
           {
             id: 'actions',

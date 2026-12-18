@@ -30,12 +30,12 @@ import { idle } from '../../test/queryClients.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/rules?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /site/workspaces/101/rules?page=1&pageSize=10&sort=updatedAt'
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
@@ -64,22 +64,124 @@ const LIVE: SiteRuleResource = ruleRead({
   draft: null,
 })
 
-test('lists the workspace rules with their trigger events and status', async () => {
-  worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE]) }))
+// A Rule is Draft until it is first published (WELCOME), then Active or Inactive; changes above its
+// live version are a detail of that status (CHANGED).
+const CHANGED: SiteRuleResource = ruleRead({
+  ...LIVE,
+  id: testId(3),
+  name: 'Greet Telegram',
+  activityState: 'inactive',
+  live: {
+    number: 1,
+    condition: EMPTY_CONDITION,
+    triggerEvents: ['telegram.bound'],
+    actions: [ruleAction({ type: 'enroll' })],
+  },
+  draft: {
+    number: 2,
+    condition: EMPTY_CONDITION,
+    triggerEvents: ['telegram.bound', 'signed_up'],
+    actions: [ruleAction({ type: 'enroll' })],
+  },
+  lastFiredAt: '2026-01-02T03:04:05Z',
+})
+
+test('lists the workspace rules with their status, what they do and when they last fired', async () => {
+  worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE, CHANGED]) }))
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
 
   const welcome = screen.getByRole('row', { name: /Tag signups/ })
   const live = screen.getByRole('row', { name: /Untag churned/ })
+  const changed = screen.getByRole('row', { name: /Greet Telegram/ })
   await expect.element(welcome).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(welcome.getByText('signed_up, trial_started')).toBeInTheDocument()
-  await expect.element(welcome.getByText('Inactive')).toBeInTheDocument()
-  await expect.element(live.getByText('signed_up, trial_started')).toBeInTheDocument()
-  await expect.element(live.getByText('Active')).toBeInTheDocument()
+  await expect.element(welcome.getByText('Draft', { exact: true })).toBeInTheDocument()
+  await expect.element(live.getByText('Active', { exact: true })).toBeInTheDocument()
+  // A customer's own event as tracked, marked custom; any one of them fires the Rule.
+  await expect
+    .element(live.getByText('signed_up (custom) or trial_started (custom)'))
+    .toBeInTheDocument()
+  await expect.element(live.getByText('Apply tag: new')).toBeInTheDocument()
+  await expect.element(live.getByRole('cell', { name: '-', exact: true })).toBeInTheDocument()
+
+  // The live version is what runs, so the row says it; a System event reads by its words.
+  await expect
+    .element(changed.getByText('Telegram chat bound', { exact: true }))
+    .toBeInTheDocument()
+  await expect.element(changed.getByText(/signed_up/)).not.toBeInTheDocument()
+  await expect.element(changed.getByText('Enroll in automation')).toBeInTheDocument()
+  await expect
+    .element(changed.getByRole('time').first())
+    .toHaveAttribute('datetime', '2026-01-02T03:04:05Z')
+  await changed.getByRole('button', { name: 'Inactive' }).click()
+  await expect
+    .element(screen.getByText(/the changes made since then are not published yet/))
+    .toBeVisible()
 })
 
-test('publishing an inactive rule calls publish and refreshes the list', async () => {
+test('the list asks the API with the search, the state and the order in the URL', async () => {
+  const requested: Record<string, string>[] = []
+  worker.use(
+    handleSiteRulesList(({ request }) => {
+      requested.push(Object.fromEntries(new URL(request.url).searchParams))
+      return HttpResponse.json(page([LIVE]))
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <RulesListPage />,
+    withSearch(LIST_ROUTE, {
+      search: 'untag',
+      state: JSON.stringify(['active']),
+      sort: 'name',
+      direction: 'desc',
+    }),
+  )
+
+  await expect.element(screen.getByRole('textbox', { name: 'Search by name' })).toHaveValue('untag')
+  await expect
+    .element(screen.getByRole('button', { name: /^Status/ }).getByText('Active', { exact: true }))
+    .toBeVisible()
+  await expect
+    .poll(() => requested[0])
+    .toMatchObject({ search: 'untag', state: 'active', sort: 'name', direction: 'desc' })
+})
+
+test('the Status filter keeps its three states and puts them in the URL', async () => {
+  worker.use(handleSiteRulesList({ body: page([WELCOME]) }))
+
+  const { screen, router } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
+  await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Status', exact: true }).click()
+  await screen.getByRole('checkbox', { name: 'Draft' }).click()
+  await expect.element(screen.getByRole('checkbox', { name: 'Inactive' })).toBeInTheDocument()
+  await screen.getByRole('checkbox', { name: 'Active' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ state: ['draft', 'active'] })
+})
+
+test('a sortable header orders the list; the default order is the plain URL', async () => {
+  worker.use(handleSiteRulesList({ body: page([WELCOME]) }))
+
+  const { screen, router } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
+  await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
+
+  // Back to the last changed first, the default order, is the plain URL; turned round, the oldest.
+  await screen
+    .getByRole('columnheader', { name: /^Updated/ })
+    .getByRole('button')
+    .click()
+  await expect.poll(() => router.state.location.search).toEqual({})
+  await screen
+    .getByRole('columnheader', { name: /^Updated/ })
+    .getByRole('button')
+    .click()
+  await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
+})
+
+test('publishing a draft rule calls publish and refreshes the list', async () => {
   const published: string[] = []
   const listRequests: string[] = []
   let listed = [WELCOME]
@@ -91,13 +193,19 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      listed = [{ ...WELCOME, activityState: 'active' }]
-      return HttpResponse.json({ ...WELCOME, activityState: 'active' })
+      const live = {
+        ...WELCOME,
+        activityState: 'active' as const,
+        live: WELCOME.draft,
+        draft: null,
+      }
+      listed = [live]
+      return HttpResponse.json(live)
     }),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Inactive')).toBeInTheDocument()
+  await expect.element(screen.getByText('Draft', { exact: true })).toBeInTheDocument()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
@@ -106,7 +214,7 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
-  await expect.element(screen.getByText('Active')).toBeInTheDocument()
+  await expect.element(screen.getByText('Active', { exact: true })).toBeInTheDocument()
 })
 
 // A row's Publish names the revision its review was read on, not the row's (ADR 0205); a draft
@@ -263,7 +371,7 @@ test('opening the list at a page asks for that page once', async () => {
 
   await expect.element(browserPage.getByRole('row', { name: /Tag signups/ })).toBeVisible()
   await idle()
-  expect(requests).toEqual(['GET /site/workspaces/101/rules?page=2&pageSize=10'])
+  expect(requests).toEqual(['GET /site/workspaces/101/rules?page=2&pageSize=10&sort=updatedAt'])
 })
 
 test('the next page keeps the rows on screen until its list is in', async () => {

@@ -1,6 +1,5 @@
 import { Badge, Tooltip } from '@mantine/core'
 import type { MantineColor } from '@mantine/core'
-import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -32,16 +31,6 @@ export function EventActionCell({ action, children }: { action: string; children
 // EventActionTitle is the first line of an EventActionCell, for a cell that wraps it in a link.
 export function EventActionTitle({ action }: { action: string }) {
   return <ActionTitle label={useEventActionLabel()(action)} />
-}
-
-// EventActionNames shows several actions in a row, separated by commas.
-export function EventActionNames({ actions }: { actions: string[] }) {
-  return actions.map((action, index) => (
-    <Fragment key={action}>
-      {index > 0 ? ', ' : null}
-      <EventActionName action={action} />
-    </Fragment>
-  ))
 }
 
 // EventActionBadge is an action as a badge, the code on hover as EventActionName's.

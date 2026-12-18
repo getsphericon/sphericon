@@ -3305,9 +3305,11 @@
     "conditionHint": "Leave empty to fire for every contact",
     "conditionLabel": "Only for contacts who match",
     "createTitle": "New rule",
+    "customEventMark": "(custom)",
     "deactivate": "Deactivate",
     "deactivateDescription": "The rule stops firing until it is published again. What it has already done to contacts stays.",
     "deactivateTitle": "Deactivate this rule?",
+    "doesColumn": "Does",
     "dryRunEventLabel": "Event",
     "dryRunEventPlaceholder": "Pick a recorded event",
     "dryRunHint": "Try the saved rule on a recorded event. Nothing is changed and no action runs.",
@@ -3343,6 +3345,7 @@
       "secretLabel": "Signing secret",
       "urlLabel": "URL"
     },
+    "lastFiredColumn": "Last fired",
     "liveVersion": "Live version {{number}}",
     "nameLabel": "Name",
     "noFirings": "This rule has not fired yet",
@@ -3354,6 +3357,8 @@
       "textHint": "Added to the Notice, below the rule and the contact. Merge tags are filled in from the contact and the event.",
       "textLabel": "Text"
     },
+    "or": "or",
+    "pendingDetails": "It runs its last published version: the changes made since then are not published yet",
     "publish": "Publish",
     "publishReview": {
       "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",
@@ -3394,15 +3399,18 @@
       },
       "valueKindLabel": "Write"
     },
-    "statusActive": "Active",
+    "state": {
+      "active": "Active",
+      "draft": "Draft",
+      "inactive": "Inactive"
+    },
     "statusDeleted": "Deleted",
-    "statusInactive": "Inactive",
     "statusLabel": "Status",
     "then": "Then",
-    "triggerColumn": "Trigger events",
     "triggerEventsHint": "The rule fires when any of these events is recorded for a contact",
     "triggerEventsLabel": "Trigger events",
-    "triggerEventsPlaceholder": "Pick or type an event"
+    "triggerEventsPlaceholder": "Pick or type an event",
+    "updatedLabel": "Updated"
   },
   "secondFactorRequirement": {
     "blockedDescription": "This workspace requires two-factor authentication and your grace period is over. Sign in with a Passkey, or set up two-factor authentication, to regain access; your other workspaces are not affected.",

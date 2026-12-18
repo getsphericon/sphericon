@@ -5515,6 +5515,84 @@ func (c *ConverterImpl) RuleFiringsToResources(source []*ent.RuleFiring) []site.
 	}
 	return siteapiRuleFiringResourceList
 }
+func (c *ConverterImpl) RuleListedToResource(source rules.Listed) (site.SiteRuleResource, error) {
+	var siteapiSiteRuleResource site.SiteRuleResource
+	var pInt64 *int64
+	if source.Rule != nil {
+		pInt64 = &source.Rule.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteRuleResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Rule != nil {
+		pString = &source.Rule.Name
+	}
+	if pString != nil {
+		siteapiSiteRuleResource.Name = site.Name(*pString)
+	}
+	siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source.Rule)
+	siteapiRuleCondition, err := ruleEditedCondition(source.Rule)
+	if err != nil {
+		return siteapiSiteRuleResource, err
+	}
+	siteapiSiteRuleResource.Condition = siteapiRuleCondition
+	siteapiSiteRuleResource.Actions = ruleEditedActions(c, source.Rule)
+	var pRuleActivityState *rule.ActivityState
+	if source.Rule != nil {
+		pRuleActivityState = &source.Rule.ActivityState
+	}
+	if pRuleActivityState != nil {
+		siteapiSiteRuleResource.ActivityState = c.RuleActivityStateToResource(*pRuleActivityState)
+	}
+	var pEntRuleVersion *ent.RuleVersion
+	if source.Rule != nil {
+		pEntRuleVersion = source.Rule.LiveVersion()
+	}
+	siteapiNilSiteRuleVersion, err := ruleVersionOrNull(c, pEntRuleVersion)
+	if err != nil {
+		return siteapiSiteRuleResource, err
+	}
+	siteapiSiteRuleResource.Live = siteapiNilSiteRuleVersion
+	var pEntRuleVersion2 *ent.RuleVersion
+	if source.Rule != nil {
+		pEntRuleVersion2 = source.Rule.DraftVersion()
+	}
+	siteapiNilSiteRuleVersion2, err := ruleVersionOrNull(c, pEntRuleVersion2)
+	if err != nil {
+		return siteapiSiteRuleResource, err
+	}
+	siteapiSiteRuleResource.Draft = siteapiNilSiteRuleVersion2
+	var pTimeTime *time.Time
+	if source.Rule != nil {
+		pTimeTime = source.Rule.ActivatedAt
+	}
+	siteapiSiteRuleResource.ActivatedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Rule != nil {
+		pTimeTime2 = source.Rule.DiscardedAt
+	}
+	siteapiSiteRuleResource.DiscardedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteRuleResource.LastFiredAt = nilTimestamp(source.LastFiredAt)
+	var pInt642 *int64
+	if source.Rule != nil {
+		pInt642 = &source.Rule.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteRuleResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime3 *time.Time
+	if source.Rule != nil {
+		pTimeTime3 = &source.Rule.CreatedAt
+	}
+	siteapiSiteRuleResource.CreatedAt = timestampOf(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Rule != nil {
+		pTimeTime4 = &source.Rule.UpdatedAt
+	}
+	siteapiSiteRuleResource.UpdatedAt = timestampOf(pTimeTime4)
+	return siteapiSiteRuleResource, nil
+}
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource, error) {
 	var siteapiSiteRuleResource site.SiteRuleResource
 	if source != nil {
@@ -5540,6 +5618,7 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 		siteapiSiteRuleResource.Draft = siteapiNilSiteRuleVersion2
 		siteapiSiteRuleResource.ActivatedAt = nilTimestamp((*source).ActivatedAt)
 		siteapiSiteRuleResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		siteapiSiteRuleResource.LastFiredAt = noLastFired()
 		siteapiSiteRuleResource.Revision = revision((*source).Revision)
 		siteapiSiteRuleResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteRuleResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -5560,13 +5639,16 @@ func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (site.Sit
 	}
 	return siteapiSiteRuleVersion, nil
 }
-func (c *ConverterImpl) RulesListPage(source pagination.Page[*ent.Rule]) (*site.SiteRulesListOK, error) {
+func (c *ConverterImpl) RulesListPage(source pagination.Page[rules.Listed]) (*site.SiteRulesListOK, error) {
 	var siteapiSiteRulesListOK site.SiteRulesListOK
-	siteapiSiteRuleResourceList, err := c.RulesToResources(source.Items)
-	if err != nil {
-		return nil, err
+	siteapiSiteRulesListOK.Items = make([]site.SiteRuleResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteRuleResource, err := c.RuleListedToResource(source.Items[i])
+		if err != nil {
+			return nil, err
+		}
+		siteapiSiteRulesListOK.Items[i] = siteapiSiteRuleResource
 	}
-	siteapiSiteRulesListOK.Items = siteapiSiteRuleResourceList
 	siteapiSiteRulesListOK.Page = count(source.Page)
 	siteapiSiteRulesListOK.PageSize = count(source.PageSize)
 	siteapiSiteRulesListOK.TotalItems = count(source.TotalItems)

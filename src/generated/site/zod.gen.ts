@@ -5514,6 +5514,21 @@ export const zSiteRuleActionInput = z.strictObject({
 });
 
 /**
+ * The state a Rule is in, as the list shows it: draft until it is first published, then active or
+ * inactive
+ */
+export const zSiteRuleState = z.enum([
+  'draft',
+  'active',
+  'inactive'
+]);
+
+/**
+ * What the Rule list is ordered by
+ */
+export const zSiteRulesSort = z.enum(['name', 'updatedAt']);
+
+/**
  * Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
  * its values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).
  */
@@ -12129,6 +12144,7 @@ export const zSiteRuleResource = z.object({
   draft: z.lazy((): any => zSiteRuleVersion).nullable(),
   activatedAt: zTimestamp.nullable(),
   discardedAt: zTimestamp.nullable(),
+  lastFiredAt: zTimestamp.nullable(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
@@ -12197,6 +12213,7 @@ export const zSiteUpdateRuleInput = z.strictObject({
   draft: z.unknown().exactOptional(),
   activatedAt: z.unknown().exactOptional(),
   discardedAt: z.unknown().exactOptional(),
+  lastFiredAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
@@ -13000,6 +13017,26 @@ export const zSiteRuleResourceKeyWorkspaceId = zEntityId;
  * workspace resources (ADR 0043)
  */
 export const zSiteRuleResourceParentKey = zEntityId;
+
+/**
+ * The direction of the order; the default is desc, the newest first, or asc when sorted by name
+ */
+export const zSiteRulesListFilterDirection = zSortDirection;
+
+/**
+ * Keeps the Rules whose name contains this text, ignoring case
+ */
+export const zSiteRulesListFilterSearch = z.string();
+
+/**
+ * What the list is ordered by; the default is updatedAt, the last change
+ */
+export const zSiteRulesListFilterSort = zSiteRulesSort;
+
+/**
+ * Keeps the Rules in one of these states; every state when absent
+ */
+export const zSiteRulesListFilterState = z.array(zSiteRuleState);
 
 /**
  * Unique identifier
@@ -16566,7 +16603,10 @@ export const zSiteRulesListPath = z.object({
 export const zSiteRulesListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  search: z.string().exactOptional()
+  search: z.string().exactOptional(),
+  state: z.array(zSiteRuleState).exactOptional(),
+  sort: zSiteRulesSort.exactOptional(),
+  direction: zSortDirection.exactOptional()
 });
 
 /**

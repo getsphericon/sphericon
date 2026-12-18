@@ -32877,6 +32877,19 @@ func (s *SiteRuleResource) Validate() error {
 	return nil
 }
 
+func (s SiteRuleState) Validate() error {
+	switch s {
+	case "draft":
+		return nil
+	case "active":
+		return nil
+	case "inactive":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteRuleVersion) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -32977,6 +32990,17 @@ func (s *SiteRulesListOK) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s SiteRulesSort) Validate() error {
+	switch s {
+	case "name":
+		return nil
+	case "updatedAt":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SiteSaveBrandKitInput) Validate() error {

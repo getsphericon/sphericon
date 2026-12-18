@@ -1583,6 +1583,20 @@ func (c *InputsImpl) RuleEditActions(source []site.SiteRuleActionEdit) []ruleact
 	}
 	return ruleactionActionList
 }
+func (c *InputsImpl) RuleState(source site.SiteRuleState) rules.State {
+	var rulesState rules.State
+	switch source {
+	case site.SiteRuleStateActive:
+		rulesState = rules.StateActive
+	case site.SiteRuleStateDraft:
+		rulesState = rules.StateDraft
+	case site.SiteRuleStateInactive:
+		rulesState = rules.StateInactive
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return rulesState
+}
 func (c *InputsImpl) RuleUpdate(source *site.SiteUpdateRuleInput) (rules.UpdateInput, error) {
 	var rulesUpdateInput rules.UpdateInput
 	if source != nil {
@@ -1598,6 +1612,31 @@ func (c *InputsImpl) RuleUpdate(source *site.SiteUpdateRuleInput) (rules.UpdateI
 		rulesUpdateInput.Actions = ruleActionsPtrIn(c, (*source).Actions)
 	}
 	return rulesUpdateInput, nil
+}
+func (c *InputsImpl) RulesListFilter(source site.SiteRulesListParams) rules.ListFilter {
+	var rulesListFilter rules.ListFilter
+	rulesListFilter.Search = stringIn(source.Search)
+	if source.State != nil {
+		rulesListFilter.States = make([]rules.State, len(source.State))
+		for i := 0; i < len(source.State); i++ {
+			rulesListFilter.States[i] = c.RuleState(source.State[i])
+		}
+	}
+	rulesListFilter.Sort = rulesSortIn(c, source.Sort)
+	rulesListFilter.Direction = sortDirectionIn(c, source.Direction)
+	return rulesListFilter
+}
+func (c *InputsImpl) RulesSort(source site.SiteRulesSort) rules.Sort {
+	var rulesSort rules.Sort
+	switch source {
+	case site.SiteRulesSortName:
+		rulesSort = rules.SortName
+	case site.SiteRulesSortUpdatedAt:
+		rulesSort = rules.SortUpdatedAt
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return rulesSort
 }
 func (c *InputsImpl) SMSTestAddress(source *site.SiteTestSendSmsBroadcastInput) outboundmessages.SMSTestAddress {
 	var outboundmessagesSMSTestAddress outboundmessages.SMSTestAddress

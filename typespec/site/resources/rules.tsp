@@ -191,6 +191,35 @@ model SiteRuleFieldsAsIs {
   actions: SiteRuleAction[];
 }
 
+/** The state a Rule is in, as the list shows it: draft until it is first published, then active or
+ * inactive */
+enum SiteRuleState {
+  draft,
+  active,
+  inactive,
+}
+
+/** What the Rule list is ordered by */
+enum SiteRulesSort {
+  name,
+  updatedAt,
+}
+
+/** Filter and order of the Rule list */
+model SiteRulesListFilter {
+  /** Keeps the Rules whose name contains this text, ignoring case */
+  @query search?: string;
+
+  /** Keeps the Rules in one of these states; every state when absent */
+  @query(#{ explode: true }) state?: SiteRuleState[];
+
+  /** What the list is ordered by; the default is updatedAt, the last change */
+  @query sort?: SiteRulesSort;
+
+  /** The direction of the order; the default is desc, the newest first, or asc when sorted by name */
+  @query direction?: SortDirection;
+}
+
 /** Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's. */
 @resource("rules")
 @segment("rules")
@@ -217,6 +246,9 @@ model SiteRuleResource {
   /** When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept. */
   discardedAt: Timestamp | null;
 
+  /** When the Rule last fired. Read on the list only; null on any other answer and for a Rule that never fired */
+  lastFiredAt: Timestamp | null;
+
   /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
@@ -236,7 +268,7 @@ interface SiteRules
       #[],
       #[],
       #[],
-      SiteListSearch
+      SiteRulesListFilter
     > {
   /** Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. */
   @action("publish")
