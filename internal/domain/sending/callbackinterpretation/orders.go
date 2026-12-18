@@ -82,10 +82,11 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
 		return Answer{}, inbound.ErrMalformed
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
-		if len(reply.GetOrders()) != 1 {
+		orders, ok := reply.GetResult().(*v1.VerifyCallbackResponse_Orders)
+		if !ok || len(orders.Orders.GetOrders()) != 1 {
 			return Answer{}, inbound.ErrUnreadable
 		}
-		return Answer{}, m.accept(ctx, row, in.Header.Get("X-Shopify-Event-Id"), reply.GetOrders()[0])
+		return Answer{}, m.accept(ctx, row, in.Header.Get("X-Shopify-Event-Id"), orders.Orders.GetOrders()[0])
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
 		return Answer{}, nil
 	default:

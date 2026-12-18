@@ -73,16 +73,26 @@ func deliveryCallbackResult(reply *integrationv1.VerifyCallbackResponse) (Answer
 	default:
 		return Answer{}, inbound.Result{}, inbound.ErrUnreadable
 	}
-	notices := reply.GetNotices()
-	if challenge := reply.GetChallenge(); challenge != nil {
+	var notices []*integrationv1.DeliveryNotice
+	var messages []*integrationv1.SMSUpdate
+	switch result := reply.GetResult().(type) {
+	case nil:
+	case *integrationv1.VerifyCallbackResponse_Challenge:
 		const maxChallengeBytes = 4 << 10
 		allowedTypes := []string{"text/plain", "application/json", "application/octet-stream"}
-		if len(notices) != 0 || len(reply.GetSmsUpdates()) != 0 || reply.GetAcknowledgement() != nil || len(challenge.GetBody()) > maxChallengeBytes || !slices.Contains(allowedTypes, challenge.GetContentType()) {
+		challenge := result.Challenge
+		if reply.GetAcknowledgement() != nil || len(challenge.GetBody()) > maxChallengeBytes || !slices.Contains(allowedTypes, challenge.GetContentType()) {
 			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
 		}
 		return Answer{Body: challenge.GetBody(), ContentType: challenge.GetContentType()}, inbound.Result{}, nil
+	case *integrationv1.VerifyCallbackResponse_Notices:
+		notices = result.Notices.GetNotices()
+	case *integrationv1.VerifyCallbackResponse_SmsUpdates:
+		messages = result.SmsUpdates.GetUpdates()
+	default:
+		return Answer{}, inbound.Result{}, inbound.ErrUnreadable
 	}
-	if len(notices)+len(reply.GetSmsUpdates()) > inbound.MaxFacts {
+	if len(notices)+len(messages) > inbound.MaxFacts {
 		return Answer{}, inbound.Result{}, inbound.ErrUnreadable
 	}
 	result := inbound.Result{}
@@ -107,7 +117,7 @@ func deliveryCallbackResult(reply *integrationv1.VerifyCallbackResponse) (Answer
 			Destination: notice.GetDestination(), ErrorCode: safeDeliveryCode(notice.GetCode()), SMSRefusal: reportRefusal(notice.GetFailureKind()),
 		})
 	}
-	for _, message := range reply.GetSmsUpdates() {
+	for _, message := range messages {
 		if !validCallbackID(message.GetEventId()) || !validCallbackID(message.GetMessageId()) || len(message.GetDestination()) > 64 {
 			return Answer{}, inbound.Result{}, inbound.ErrUnreadable
 		}

@@ -48,11 +48,11 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.SESSet
 	if err != nil {
 		return inbound.Result{}, err
 	}
-	if url := out.GetConfirmationUrl(); url != "" {
-		if len(out.GetNotices()) != 0 || shared.CheckAWSURL(url) != nil {
+	if confirmation, ok := out.GetResult().(*v1.VerifyCallbackResponse_ConfirmationUrl); ok {
+		if shared.CheckAWSURL(confirmation.ConfirmationUrl) != nil {
 			return inbound.Result{}, inbound.ErrUnreadable
 		}
-		return inbound.Result{Action: &inbound.Action{Kind: inbound.ActionConfirm, URL: url}}, nil
+		return inbound.Result{Action: &inbound.Action{Kind: inbound.ActionConfirm, URL: confirmation.ConfirmationUrl}}, nil
 	}
 	return emailcallback.Notices(out)
 }

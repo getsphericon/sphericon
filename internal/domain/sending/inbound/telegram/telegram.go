@@ -51,11 +51,19 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.Telegr
 	default:
 		return inbound.Result{}, inbound.ErrUnavailable
 	}
-	if len(out.GetNotices()) != 0 || out.GetChallenge() != nil || len(out.GetTelegramUpdates()) > inbound.MaxFacts {
+	var updates []*v1.TelegramUpdate
+	switch result := out.GetResult().(type) {
+	case nil:
+	case *v1.VerifyCallbackResponse_TelegramUpdates:
+		updates = result.TelegramUpdates.GetUpdates()
+	default:
+		return inbound.Result{}, inbound.ErrUnreadable
+	}
+	if len(updates) > inbound.MaxFacts {
 		return inbound.Result{}, inbound.ErrUnreadable
 	}
 	var b inbound.Builder
-	for _, update := range out.GetTelegramUpdates() {
+	for _, update := range updates {
 		var at time.Time
 		if update != nil && update.UnixSeconds != nil {
 			at = time.Unix(update.GetUnixSeconds(), 0).UTC()
