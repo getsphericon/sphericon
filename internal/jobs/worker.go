@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
@@ -129,6 +130,8 @@ type Deps struct {
 	Orders      *orderrecording.UseCase
 	OrderHooks  *callbackinterpretation.OrderHooks
 	OrderImport *orderimport.UseCase
+	// Connections lists the store Connections whose orders the periodic sweep reconciles.
+	Connections *connections.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -414,7 +417,7 @@ func scheduled[A river.JobArgs](when schedule, worker river.Worker[A]) periodic 
 func corePeriodic(deps Deps) []periodic {
 	unscoped := deps.Unscoped
 	return []periodic{
-		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped)),
+		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
 		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomains)),

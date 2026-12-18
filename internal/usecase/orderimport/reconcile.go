@@ -8,7 +8,6 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -46,7 +45,7 @@ func (u *UseCase) Reconcile(ctx context.Context, s *ent.Scoped, id int64) error 
 		return err
 	}
 	row := account.Row
-	if row.Paused || row.OrderSubscriptionState != connection.OrderSubscriptionStateActive || row.AuthorizationEncrypted == "" {
+	if !connections.SyncsOrders(row) {
 		return nil
 	}
 	saved := window(row)
@@ -87,8 +86,7 @@ func (u *UseCase) Reconcile(ctx context.Context, s *ent.Scoped, id int64) error 
 			return err
 		}
 		current := fresh.Row
-		if current.Paused || current.OrderSubscriptionState != connection.OrderSubscriptionStateActive || current.AuthorizationEncrypted == "" ||
-			row.SettingsVersion != current.SettingsVersion || !saved.matches(window(current)) {
+		if !connections.SyncsOrders(current) || row.SettingsVersion != current.SettingsVersion || !saved.matches(window(current)) {
 			return nil
 		}
 		if err := u.recordPage(ctx, ts, current, page, current.OrderSubscriptionSince); err != nil {

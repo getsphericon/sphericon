@@ -150,6 +150,7 @@ forbid_symbol:
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
       - internal/domain/sending/connections/compatibility.go
+      - internal/domain/sending/connections/order_import.go # the store Connections the order sweep reconciles, across Workspaces
       - internal/domain/sending/connections/secrets.go
       - internal/domain/sending/connections/withdrawal.go
       - internal/domain/sending/frequencycap/*.go

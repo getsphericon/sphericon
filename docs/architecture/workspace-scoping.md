@@ -259,7 +259,9 @@ a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`,
 `trackingdomains`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
 over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads affected
 Connections across Workspaces for the operator’s withdrawal preview. `connections.Compatibility` reads the
-Provider's affected uses across Workspaces before an executor switch and persists translations within their scopes. A job that loads the row naming a Workspace takes
+Provider's affected uses across Workspaces before an executor switch and persists translations within their scopes.
+`connections.Module.OrderSyncDue` lists the store Connections that take their orders across
+Workspaces, which the periodic order sweep queues a reconciliation of. A job that loads the row naming a Workspace takes
 one and builds the scope from it (`internal/jobs`); the checks of a Join domain and a Tracking domain
 (`Recheck`) take the scope of the Workspace their job's args name and read the row through it. A
 function that knows its Workspace takes the `*ent.Scoped`.

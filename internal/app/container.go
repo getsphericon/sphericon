@@ -570,6 +570,7 @@ var infraPackage = do.Package(
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			OrderImport:           do.MustInvoke[*orderimport.UseCase](i),
+			Connections:           do.MustInvoke[*connections.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                 do.MustInvoke[*users.Module](i),
