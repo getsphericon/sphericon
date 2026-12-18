@@ -14,13 +14,11 @@ import (
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
-	confirmation "github.com/getsphericon/sphericon/ent/confirmation"
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	consentrecord "github.com/getsphericon/sphericon/ent/consentrecord"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
@@ -114,6 +112,7 @@ import (
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -1834,18 +1833,18 @@ func (c *ConverterImpl) ConfirmationPageToResource(source confirmationrequests.P
 	siteapiSiteConfirmationPage.Brand = c.PublicBrandToResource(source.Brand)
 	return siteapiSiteConfirmationPage
 }
-func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Provenance) site.ConfirmationProvenance {
+func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confirmation) site.ConfirmationProvenance {
 	var siteapiConfirmationProvenance site.ConfirmationProvenance
 	switch source {
-	case confirmation.ProvenanceCarried:
+	case provenance.Carried:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceCarried
-	case confirmation.ProvenanceDoubleOptIn:
+	case provenance.DoubleOptIn:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceDoubleOptIn
-	case confirmation.ProvenanceGrandfathered:
+	case provenance.Grandfathered:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceGrandfathered
-	case confirmation.ProvenanceImported:
+	case provenance.ImportedConfirmation:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceImported
-	case confirmation.ProvenanceKeyword:
+	case provenance.Keyword:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceKeyword
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -3362,16 +3361,16 @@ func (c *ConverterImpl) EngagementTrackingOutcomeToResource(source engagementtra
 	}
 	return siteapiEngagementTrackingOutcome
 }
-func (c *ConverterImpl) EngagementTrackingProvenanceToResource(source engagementtrackingconsent.Provenance) site.EngagementTrackingProvenance {
+func (c *ConverterImpl) EngagementTrackingProvenanceToResource(source provenance.Tracking) site.EngagementTrackingProvenance {
 	var siteapiEngagementTrackingProvenance site.EngagementTrackingProvenance
 	switch source {
-	case engagementtrackingconsent.ProvenanceImported:
+	case provenance.ImportedTracking:
 		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenanceImported
-	case engagementtrackingconsent.ProvenanceManual:
+	case provenance.Manual:
 		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenanceManual
-	case engagementtrackingconsent.ProvenanceOnsiteForm:
+	case provenance.OnsiteForm:
 		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenanceOnsiteForm
-	case engagementtrackingconsent.ProvenancePage:
+	case provenance.Page:
 		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenancePage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

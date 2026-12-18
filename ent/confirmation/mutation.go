@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // Mutation represents an operation that mutates the Confirmation nodes in the graph.
@@ -21,7 +22,7 @@ type Mutation struct {
 	updated_at       *time.Time
 	channel          *channels.Channel
 	destination      *string
-	provenance       *Provenance
+	provenance       *provenance.Confirmation
 	wording          *string
 	source           *string
 	brand            *string
@@ -143,12 +144,12 @@ func (m *Mutation) ResetDestination() {
 }
 
 // SetProvenance sets the "provenance" field.
-func (m *Mutation) SetProvenance(c Provenance) {
-	m.provenance = &c
+func (m *Mutation) SetProvenance(pr provenance.Confirmation) {
+	m.provenance = &pr
 }
 
 // Provenance returns the value of the "provenance" field in the mutation.
-func (m *Mutation) Provenance() (r Provenance, exists bool) {
+func (m *Mutation) Provenance() (r provenance.Confirmation, exists bool) {
 	v := m.provenance
 	if v == nil {
 		return
@@ -488,7 +489,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetDestination(v)
 		return nil
 	case FieldProvenance:
-		v, ok := value.(Provenance)
+		v, ok := value.(provenance.Confirmation)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

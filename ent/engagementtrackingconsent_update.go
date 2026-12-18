@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // EngagementTrackingConsentUpdate is the builder for updating EngagementTrackingConsent entities.
@@ -64,13 +65,13 @@ func (_u *EngagementTrackingConsentUpdate) SetNillableState(v *engagementtrackin
 }
 
 // SetProvenance sets the "provenance" field.
-func (_u *EngagementTrackingConsentUpdate) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentUpdate {
+func (_u *EngagementTrackingConsentUpdate) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentUpdate {
 	_u.mutation.SetProvenance(v)
 	return _u
 }
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdate) SetNillableProvenance(v *engagementtrackingconsent.Provenance) *EngagementTrackingConsentUpdate {
+func (_u *EngagementTrackingConsentUpdate) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentUpdate {
 	if v != nil {
 		_u.SetProvenance(*v)
 	}
@@ -228,13 +229,13 @@ func (_u *EngagementTrackingConsentUpdateOne) SetNillableState(v *engagementtrac
 }
 
 // SetProvenance sets the "provenance" field.
-func (_u *EngagementTrackingConsentUpdateOne) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentUpdateOne {
+func (_u *EngagementTrackingConsentUpdateOne) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentUpdateOne {
 	_u.mutation.SetProvenance(v)
 	return _u
 }
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdateOne) SetNillableProvenance(v *engagementtrackingconsent.Provenance) *EngagementTrackingConsentUpdateOne {
+func (_u *EngagementTrackingConsentUpdateOne) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentUpdateOne {
 	if v != nil {
 		_u.SetProvenance(*v)
 	}

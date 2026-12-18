@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -44,7 +45,7 @@ func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
 }
 
 // confirmedAs is how the Confirmation of the destination was obtained, "" when it has none.
-func confirmedAs(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destination string) confirmation.Provenance {
+func confirmedAs(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destination string) provenance.Confirmation {
 	t.Helper()
 	row := confirmationOf(t, env, ch, destination)
 	if row == nil {
@@ -71,16 +72,16 @@ func TestAnEmailChangeCarriesTheConfirmationToTheNewAddress(t *testing.T) {
 
 	carried := confirmationOf(t, env, channels.Email, "carry-new@carried.example.com")
 	require.NotNil(t, carried)
-	assert.Equal(t, confirmation.ProvenanceCarried, carried.Provenance)
+	assert.Equal(t, provenance.Carried, carried.Provenance)
 	assert.Equal(t, id, lo.FromPtr(carried.ContactID))
 	old := confirmationOf(t, env, channels.Email, fixtures.ContactCarryBasicEmail)
 	require.NotNil(t, old, "the old address keeps its Confirmation")
-	assert.Equal(t, confirmation.ProvenanceImported, old.Provenance)
+	assert.Equal(t, provenance.ImportedConfirmation, old.Provenance)
 
 	s := env.DB.Scoped(fixtures.CarrierID)
 	fact := channelOf(t, env, s, id, channels.Email).Confirmation
 	require.NotNil(t, fact)
-	assert.Equal(t, confirmation.ProvenanceCarried, fact.Provenance, "the Contact's consent says it was carried")
+	assert.Equal(t, provenance.Carried, fact.Provenance, "the Contact's consent says it was carried")
 
 	confirmed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.CarrierID), event.Action(systemevent.EmailConfirmed), event.ContactID(id), event.Email("carry-new@carried.example.com")).AllX(t.Context())
 	type seen struct {
@@ -100,7 +101,7 @@ func TestACarriedConfirmationNeverReplacesOneStanding(t *testing.T) {
 	changeEmail(t, env, fixtures.ContactCarryKeptID, fixtures.ConfirmationCarryKeptNewAddressDestination)
 
 	got := confirmedAs(t, env, channels.Email, fixtures.ConfirmationCarryKeptNewAddressDestination)
-	assert.Equal(t, confirmation.ProvenanceImported, got)
+	assert.Equal(t, provenance.ImportedConfirmation, got)
 }
 
 func TestAnEverythingOptOutOfTheNewAddressMeansNoConfirmation(t *testing.T) {
@@ -148,7 +149,7 @@ func TestASuppressionOfTheNewAddressStillStopsMailAfterTheCarry(t *testing.T) {
 	changeEmail(t, env, fixtures.ContactCarrySuppressedID, fixtures.SuppressionCarryNewAddressDestination)
 
 	got := confirmedAs(t, env, channels.Email, fixtures.SuppressionCarryNewAddressDestination)
-	assert.Equal(t, confirmation.ProvenanceCarried, got, "the Confirmation is carried, as it is to any address")
+	assert.Equal(t, provenance.Carried, got, "the Confirmation is carried, as it is to any address")
 	decision, err := eligibility.New().Check(t.Context(), s, eligibility.CheckInput{
 		Channel: channels.Email, Destination: fixtures.SuppressionCarryNewAddressDestination, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
@@ -189,7 +190,7 @@ func TestADoubleOptInAtTheNewAddressReplacesTheCarriedConfirmation(t *testing.T)
 	require.Equal(t, http.StatusNoContent, env.Serve(req).Code)
 
 	got := confirmedAs(t, env, channels.Email, fixtures.ConfirmationCarryCarriedDestination)
-	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, got)
+	assert.Equal(t, provenance.DoubleOptIn, got)
 	confirmed := env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{"email": fixtures.ConfirmationCarryCarriedDestination})
 	assert.Equal(t, "203.0.113.10", confirmed.Data["ip"])
 }

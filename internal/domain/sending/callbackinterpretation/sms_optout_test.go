@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -200,7 +201,7 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 	assert.Nil(t, stop)
 	consent := smsConfirmationOf(t, env, krustyNumber)
 	require.NotNil(t, consent)
-	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
+	assert.Equal(t, provenance.Keyword, consent.Provenance)
 	assert.Equal(t, int64(fixtures.ContactKrustyConfirmedID), lo.FromPtr(consent.ContactID))
 	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
 		"provenance": "keyword", "contactId": fixtures.ContactKrustyConfirmedID, "liftedRefusal": true,
@@ -256,7 +257,7 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	assert.Nil(t, stop)
 	consent := smsConfirmationOf(t, env, "+14155550199")
 	require.NotNil(t, consent)
-	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
+	assert.Equal(t, provenance.Keyword, consent.Provenance)
 	assert.Nil(t, consent.ContactID)
 	// A distinct, repeated START cannot create another proof.
 	repeated := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,

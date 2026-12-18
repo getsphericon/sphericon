@@ -23,13 +23,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -129,6 +127,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -1141,7 +1140,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	EngagementTrackingReadingToResource(source engagementtracking.Reading) siteapi.EngagementTrackingReading
 	// goverter:enum:transform value
-	EngagementTrackingProvenanceToResource(source engagementtrackingconsent.Provenance) siteapi.EngagementTrackingProvenance
+	EngagementTrackingProvenanceToResource(source provenance.Tracking) siteapi.EngagementTrackingProvenance
 	// goverter:enum:transform value
 	EngagementTrackingDecisionToResource(source engagementtracking.Decision) siteapi.EngagementTrackingDecision
 	// goverter:enum:transform value
@@ -1154,7 +1153,7 @@ type Converter interface {
 	// goverter:map CreatedAt ConfirmedAt
 	SmsConfirmationToResource(source *ent.Confirmation) siteapi.SmsConfirmation
 	// goverter:enum:transform value
-	ConfirmationProvenanceToResource(source confirmation.Provenance) siteapi.ConfirmationProvenance
+	ConfirmationProvenanceToResource(source provenance.Confirmation) siteapi.ConfirmationProvenance
 	TagToResource(source *ent.Tag) siteapi.SiteTagResource
 	// goverter:useEmptyOnNil:slice
 	TagsToResources(source []*ent.Tag) []siteapi.SiteTagResource
@@ -3237,7 +3236,7 @@ func sourceToResource(c Converter, src sendingsource.Source) siteapi.SendingSour
 	return sendingSource(c, src.Kind(), src.AutomationRef(), src.TopicRef())
 }
 
-func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) siteapi.NilConfirmationProvenance {
+func nilConfirmationProvenance(c Converter, v *provenance.Confirmation) siteapi.NilConfirmationProvenance {
 	return convert.NilVia[siteapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
 }
 

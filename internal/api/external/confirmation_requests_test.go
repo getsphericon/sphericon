@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // confirmToken is the token of the confirmation link in a message, as its Confirm button carries it.
@@ -82,7 +83,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 
 	got := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.SqConfirmerID), confirmation.DestinationEQ(address)).OnlyX(ctx)
 	after := audience()
-	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, got.Provenance)
+	assert.Equal(t, provenance.DoubleOptIn, got.Provenance)
 	assert.Contains(t, after, contactID, "the next Broadcast reaches them")
 }
 

@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 const (
@@ -104,26 +105,10 @@ func ChannelValidator(c channels.Channel) error {
 	}
 }
 
-// Provenance defines the type for the "provenance" enum field.
-type Provenance string
-
-// Provenance values.
-const (
-	ProvenanceDoubleOptIn   Provenance = "double_opt_in"
-	ProvenanceGrandfathered Provenance = "grandfathered"
-	ProvenanceImported      Provenance = "imported"
-	ProvenanceKeyword       Provenance = "keyword"
-	ProvenanceCarried       Provenance = "carried"
-)
-
-func (pr Provenance) String() string {
-	return string(pr)
-}
-
 // ProvenanceValidator is a validator for the "provenance" field enum values. It is called by the builders before save.
-func ProvenanceValidator(pr Provenance) error {
+func ProvenanceValidator(pr provenance.Confirmation) error {
 	switch pr {
-	case ProvenanceDoubleOptIn, ProvenanceGrandfathered, ProvenanceImported, ProvenanceKeyword, ProvenanceCarried:
+	case "double_opt_in", "grandfathered", "imported", "keyword", "carried":
 		return nil
 	default:
 		return fmt.Errorf("confirmation: invalid enum value for provenance field: %q", pr)
@@ -226,8 +211,3 @@ const (
 	ReadsOf_HasContactWith   = "Contact"
 	ReadsOf_ByContactField   = "Contact"
 )
-
-// Values is every value of the Provenance enum, in the schema's order.
-func (Provenance) Values() []string {
-	return []string{"double_opt_in", "grandfathered", "imported", "keyword", "carried"}
-}

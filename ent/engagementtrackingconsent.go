@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // EngagementTrackingConsent is the model entity for the EngagementTrackingConsent schema.
@@ -32,7 +33,7 @@ type EngagementTrackingConsent struct {
 	// State holds the value of the "state" field.
 	State engagementtrackingconsent.State `json:"state,omitempty"`
 	// Provenance holds the value of the "provenance" field.
-	Provenance engagementtrackingconsent.Provenance `json:"provenance,omitempty"`
+	Provenance provenance.Tracking `json:"provenance,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EngagementTrackingConsentQuery when eager-loading is set.
 	Edges        EngagementTrackingConsentEdges `json:"edges"`
@@ -131,7 +132,7 @@ func (_m *EngagementTrackingConsent) assignValues(columns []string, values []any
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field provenance", values[i])
 			} else if value.Valid {
-				_m.Provenance = engagementtrackingconsent.Provenance(value.String)
+				_m.Provenance = provenance.Tracking(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

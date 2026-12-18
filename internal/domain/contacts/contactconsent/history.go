@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -54,7 +55,7 @@ type HistoryEntry struct {
 	Kind           HistoryKind
 	OccurredAt     time.Time
 	ChangedNothing bool
-	Provenance     *confirmation.Provenance
+	Provenance     *provenance.Confirmation
 	LiftedRefusal  *bool
 	// Wording, EvidenceSource and Brand are a Confirmation's evidence; EvidenceSource is where the
 	// evidence was gathered, not a Sending source.
@@ -64,7 +65,7 @@ type HistoryEntry struct {
 	ReturnVia                      string
 	Message                        *Message
 	SuppressionReason              *suppression.Reason
-	TrackingProvenance             *engagementtrackingconsent.Provenance
+	TrackingProvenance             *provenance.Tracking
 }
 
 // held is a Destination of the Contact's on a Channel, with whether it holds it now.
@@ -369,7 +370,7 @@ func entryOf(f consentFact, e *ent.Event) HistoryEntry {
 	out := HistoryEntry{Kind: HistoryKind(f.Kind), OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
 	switch f.Kind {
 	case factConfirmed:
-		out.Provenance = known(confirmation.Provenance(f.Provenance), confirmation.ProvenanceValidator)
+		out.Provenance = known(provenance.Confirmation(f.Provenance), confirmation.ProvenanceValidator)
 		out.LiftedRefusal = f.LiftedRefusal
 		out.Wording, out.EvidenceSource, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
 	case factOptedOut:
@@ -384,7 +385,7 @@ func entryOf(f consentFact, e *ent.Event) HistoryEntry {
 		// Also keep the shared API origin in the opt-out field for existing readers.
 		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
 	case factTrackingGranted, factTrackingDenied:
-		out.TrackingProvenance = known(engagementtrackingconsent.Provenance(f.Provenance), engagementtrackingconsent.ProvenanceValidator)
+		out.TrackingProvenance = known(provenance.Tracking(f.Provenance), engagementtrackingconsent.ProvenanceValidator)
 	}
 	return out
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // Confirmation is the model entity for the Confirmation schema.
@@ -31,7 +32,7 @@ type Confirmation struct {
 	// Destination holds the value of the "destination" field.
 	Destination string `json:"destination,omitempty"`
 	// Provenance holds the value of the "provenance" field.
-	Provenance confirmation.Provenance `json:"provenance,omitempty"`
+	Provenance provenance.Confirmation `json:"provenance,omitempty"`
 	// Wording holds the value of the "wording" field.
 	Wording *string `json:"wording,omitempty"`
 	// Source holds the value of the "source" field.
@@ -145,7 +146,7 @@ func (_m *Confirmation) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field provenance", values[i])
 			} else if value.Valid {
-				_m.Provenance = confirmation.Provenance(value.String)
+				_m.Provenance = provenance.Confirmation(value.String)
 			}
 		case confirmation.FieldWording:
 			if value, ok := values[i].(*sql.NullString); !ok {

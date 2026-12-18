@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 const (
@@ -109,25 +110,10 @@ func StateValidator(s State) error {
 	}
 }
 
-// Provenance defines the type for the "provenance" enum field.
-type Provenance string
-
-// Provenance values.
-const (
-	ProvenancePage       Provenance = "page"
-	ProvenanceManual     Provenance = "manual"
-	ProvenanceImported   Provenance = "imported"
-	ProvenanceOnsiteForm Provenance = "onsite_form"
-)
-
-func (pr Provenance) String() string {
-	return string(pr)
-}
-
 // ProvenanceValidator is a validator for the "provenance" field enum values. It is called by the builders before save.
-func ProvenanceValidator(pr Provenance) error {
+func ProvenanceValidator(pr provenance.Tracking) error {
 	switch pr {
-	case ProvenancePage, ProvenanceManual, ProvenanceImported, ProvenanceOnsiteForm:
+	case "page", "manual", "imported", "onsite_form":
 		return nil
 	default:
 		return fmt.Errorf("engagementtrackingconsent: invalid enum value for provenance field: %q", pr)
@@ -202,9 +188,4 @@ const (
 // Values is every value of the State enum, in the schema's order.
 func (State) Values() []string {
 	return []string{"granted", "denied"}
-}
-
-// Values is every value of the Provenance enum, in the schema's order.
-func (Provenance) Values() []string {
-	return []string{"page", "manual", "imported", "onsite_form"}
 }
