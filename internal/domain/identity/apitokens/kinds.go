@@ -21,6 +21,9 @@ func isAgentConnection() predicate.ApiToken {
 	return apitoken.OauthClientIDNotNil()
 }
 
+// agentConnection tells whether the token row is an Agent connection, as isAgentConnection selects them.
+func agentConnection(t *ent.ApiToken) bool { return t.OauthClientID != nil }
+
 // isPersonalToken is the Personal tokens.
 func isPersonalToken() predicate.ApiToken {
 	return apitoken.And(apitoken.MembershipIDNotNil(), apitoken.OauthClientIDIsNil())

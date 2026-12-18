@@ -262,7 +262,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 		Scopes:          token.Scopes,
 		APIVersion:      token.APIVersion,
 		Membership:      token.Edges.Membership,
-		AgentConnection: token.OauthClientID != nil,
+		AgentConnection: got.AgentConnection,
 		Scoped:          h.bus.Act(h.ent.Scoped(token.WorkspaceID), got.Actor),
 	}
 	if SendLocked(auth) {
