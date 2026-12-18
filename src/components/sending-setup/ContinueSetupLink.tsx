@@ -6,8 +6,7 @@ import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/sett
 import { ButtonLink } from '../RouterLink.tsx'
 
 // Where a sender's setup is finished: the page of the account it sends through. A sender with no
-// Connection has no account page (the contract still reads such senders, but none can be made
-// now): it is opened in the list.
+// Connection opens its own settings until it is attached to an account.
 export function ContinueSetupLink({
   workspaceId,
   senderId,

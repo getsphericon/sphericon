@@ -23,12 +23,12 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { accountSenders } from './accountSenders.ts'
-import { BotSettings } from './BotSettings.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { SendingAccountAccess } from './SendingAccountAccess.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSenders } from './SendingAccountSenders.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { SingleSenderSettings } from './SingleSenderSettings.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
 import type { AccountAccess } from './useAccountAccess.ts'
 
@@ -130,13 +130,22 @@ function AccountSections({
 }: Omit<SendingAccountSectionProps, 'canManage'> & { senders: SiteIntegrationResource[] }) {
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
-  const access = useAccountAccess(connection, workspace.id, canManage)
   const section = { workspace, connection, provider, canManage }
   const bots = senders.flatMap((sender) =>
     sender.config.kind === 'connectedTelegram'
       ? [{ sender, username: sender.config.username }]
       : [],
   )
+  const active = bots.find(({ sender }) => sender.enabled)?.sender
+  const access = useAccountAccess({
+    connection,
+    workspaceId: workspace.id,
+    canCheck: canManage,
+    bot: active,
+  })
+  const hookState = access.report?.features.find(
+    ({ capability }) => capability === 'telegramBot',
+  )?.hookState
   const refused = senders.some((record) => record.authorizationRefused)
   return (
     <Stack gap="lg">
@@ -160,7 +169,8 @@ function AccountSections({
       <SendingAccountAccess {...section} access={access} refused={refused} />
       {bots.length > 0 ? (
         bots.map(({ sender }) => (
-          <BotSettings
+          <SingleSenderSettings
+            hookState={sender.enabled && !access.checking ? hookState : undefined}
             key={sender.id}
             workspaceId={workspace.id}
             sender={sender}

@@ -126,6 +126,32 @@ func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
 	assert.Equal(t, repointed.HookUrl, calls[len(calls)-1].String("url"))
 }
 
+func TestSiteTelegramChecksTheRegisteredWebhookWithoutReplacingIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	row, _ := connectedTelegram(t, env, c)
+	bot, ok := row.Config.OneOf.GetConnectedTelegramConfig()
+	require.True(t, ok)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: bot.ConnectionId}
+
+	report, err := c.SiteConnectionsCheck(t.Context(), params)
+	require.NoError(t, err)
+	assert.Contains(t, report.Features, siteapi.ConnectionFeatureCheck{
+		Capability: siteapi.ProviderCapabilityTelegramBot, Availability: siteapi.ConnectionCheckStateAvailable,
+		HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateVerified),
+	})
+
+	env.Telegram.SetWebhookURL(acmeBotID, "https://example.com/another-hook")
+	report, err = c.SiteConnectionsCheck(t.Context(), params)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	assert.Contains(t, report.Features, siteapi.ConnectionFeatureCheck{
+		Capability: siteapi.ProviderCapabilityTelegramBot, Availability: siteapi.ConnectionCheckStateAvailable,
+		HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateSetupRequired),
+	})
+	assert.Equal(t, []string{row.HookUrl}, webhookURLs(env.Telegram.RequestsOf(telegramtest.SetWebhook)))
+}
+
 func TestSiteTelegramConnectsABot(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

@@ -105,7 +105,7 @@ function IntegrationsList({
   const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const selected = records.find((record) => record.id === issuesId)
-  // A sender without a Connection still needs the form that attaches it to one.
+  // A sender without a Connection has its own settings until it is attached to an account.
   const senderLink = (record: SiteIntegrationResource) => {
     if ('connectionId' in record.config) {
       return linkOptions({
@@ -116,13 +116,11 @@ function IntegrationsList({
     if (record.config.kind === 'inbox') {
       return linkOptions({ to: testInboxRoute.to, params: { workspaceId } })
     }
-    return canManage && HAS_CREDENTIALS[record.config.kind]
-      ? linkOptions({
-          to: sendingProvidersRoute.to,
-          params: { workspaceId },
-          search: { credentials: record.id },
-        })
-      : null
+    return linkOptions({
+      to: sendingProvidersRoute.to,
+      params: { workspaceId },
+      search: { sender: record.id },
+    })
   }
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {

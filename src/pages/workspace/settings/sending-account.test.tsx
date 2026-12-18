@@ -231,6 +231,32 @@ test('replaces the token of the selected bot and checks its access again', async
   await expectAccessible()
 })
 
+const telegramReport = (hookState: 'verified' | 'setupRequired'): ConnectionCheck => ({
+  ...available,
+  features: [{ capability: 'telegramBot', availability: 'available', hookState }],
+})
+
+test('checks the webhook independently of token access and updates it on retry', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck(
+        inTurn(
+          () => HttpResponse.json(telegramReport('setupRequired')),
+          () => HttpResponse.json(telegramReport('verified')),
+        ),
+      ),
+      handleSiteIntegrationsList({ body: [studyBot] }),
+    ],
+    { record: bot },
+  )
+  const webhook = screen.getByRole('region', { name: 'Webhook' })
+  await expect.element(screen.getByText('Access works')).toBeVisible()
+  await expect.element(webhook.getByText('Telegram is not using this webhook.')).toBeVisible()
+  await screen.getByRole('button', { name: 'Check again' }).click()
+  await expect.element(webhook.getByText('Verified by Telegram')).toBeVisible()
+})
+
 test('manages the selected bot as a single sender and opens its webhook', async () => {
   let isDefault = false
   const { screen } = await mount(

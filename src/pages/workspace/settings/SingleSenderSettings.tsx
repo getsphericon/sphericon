@@ -3,26 +3,39 @@ import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { InboundModal } from '../../../components/sending-setup/InboundModal.tsx'
-import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+import type {
+  ConnectionHookState,
+  SiteIntegrationResource,
+} from '../../../generated/site/types.gen.ts'
 import { ProviderLimitForm } from '../ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from '../ProviderLimitStatus.tsx'
 import { useSenderActions } from '../useSenderActions.ts'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import { Setting } from './Setting.tsx'
 
-// The bot owns a single webhook. Its sender is managed here without a second account picker.
-export function BotSettings({
+export function SingleSenderSettings({
   workspaceId,
   sender,
   canManage,
+  hookState,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
   canManage: boolean
+  hookState?: ConnectionHookState | undefined
 }) {
   const { t } = useTranslation()
   const [viewing, webhook] = useDisclosure()
   const { makeDefault, isPending } = useSenderActions(workspaceId)
+  const bot = sender.channel === 'telegram'
+  let status: string = t(($) => $.settings.sendingProviders.account.hookUnknown)
+  if (!sender.enabled) {
+    status = t(($) => $.settings.sendingProviders.account.hookInactive)
+  } else if (hookState === 'verified') {
+    status = t(($) => $.settings.sendingProviders.account.hookVerified)
+  } else if (hookState === 'setupRequired') {
+    status = t(($) => $.settings.sendingProviders.account.hookMismatch)
+  }
   return (
     <>
       <SendingAccountSection title={t(($) => $.settings.sendingProviders.account.sendingSettings)}>
@@ -46,25 +59,23 @@ export function BotSettings({
           />
         </DataList>
       </SendingAccountSection>
-      <SendingAccountSection title={t(($) => $.kinds.webhook)}>
-        <Group justify="space-between">
-          <Text>
-            {sender.enabled && sender.inbound?.adapter === 'telegram'
-              ? t(($) => $.settings.sendingProviders.authorizationConfigured)
-              : t(($) => $.settings.sendingProviders.account.hookInactive)}
-          </Text>
-          {canManage && (
-            <Button variant="default" onClick={webhook.open}>
-              {t(($) => $.settings.sendingProviders.account.viewWebhook)}
-            </Button>
-          )}
-        </Group>
-        <InboundModal
-          workspaceId={workspaceId}
-          integration={viewing && canManage ? sender : null}
-          onClose={webhook.close}
-        />
-      </SendingAccountSection>
+      {(bot || canManage) && (
+        <SendingAccountSection title={t(($) => $.kinds.webhook)}>
+          <Group justify="space-between">
+            {bot && <Text c={hookState === 'setupRequired' ? 'orange' : 'inherit'}>{status}</Text>}
+            {canManage && (
+              <Button variant="default" onClick={webhook.open}>
+                {t(($) => $.settings.sendingProviders.account.viewWebhook)}
+              </Button>
+            )}
+          </Group>
+          <InboundModal
+            workspaceId={workspaceId}
+            integration={viewing && canManage ? sender : null}
+            onClose={webhook.close}
+          />
+        </SendingAccountSection>
+      )}
     </>
   )
 }

@@ -93,7 +93,7 @@ export function SendingAccountAccess({
             {t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint)}
           </Alert>
         )}
-        {!checking && report && <ConnectionCheckReport report={report} />}
+        {!checking && report && <ConnectionCheckReport report={report} separateWebhook />}
       </Stack>
       {canManage && (
         <Group>

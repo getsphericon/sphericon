@@ -435,3 +435,32 @@ test('offers a test send only on the email account when a bot is ready too', asy
     })
   await expect.element(botRow.getByRole('link', { name: 'Test sender' })).not.toBeInTheDocument()
 })
+
+test('opens settings for a bot that has no account yet', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const bot = emailIntegration(testId(7), 'Study club', {
+    channel: 'telegram',
+    provider: 'telegram',
+    config: { kind: 'telegram', token: '', botId: 7, username: 'study_bot' },
+    inbound: { adapter: 'telegram' },
+    inboundAdapters: [],
+  })
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteIntegrationsGet({ body: bot }),
+    handleSiteIntegrationsList({ body: [bot] }),
+    handleSiteAuditList(() => problem(402)),
+    catalog,
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    withSearch(routeMount(Route, { workspaceId: workspace.id }), { sender: bot.id }),
+  )
+  await expect.element(screen.getByRole('heading', { name: bot.name })).toBeVisible()
+  await expect.element(screen.getByText('@study_bot')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'View webhook' })).toBeVisible()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Edit sender' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+})
