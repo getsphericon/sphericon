@@ -13,11 +13,7 @@ import (
 func (h *Handlers) SiteAutomationsList(ctx context.Context, params siteapi.SiteAutomationsListParams) (*siteapi.SiteAutomationsListOK, error) {
 	ws := workspaceScope(ctx)
 
-	page, err := h.Automations.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.AutomationsListFilter(params))
-	if err != nil {
-		return nil, err
-	}
-	listed, err := h.Automations.Listing(ctx, ws, page)
+	listed, err := h.Automations.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.AutomationsListFilter(params))
 	if err != nil {
 		return nil, err
 	}

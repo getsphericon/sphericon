@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
@@ -101,17 +102,17 @@ func TestTheFailedRunsOfAKeptAutomationAreCountedFromTheMomentAsked(t *testing.T
 	assert.NotContains(t, week, int64(fixtures.AutomationMeridianArchivedID), "an archived Automation asks for no attention")
 }
 
-// CannotSend narrowed to ids reads those Automations only, with the reasons the whole read gives.
-func TestCannotSendNarrowedToIdsReadsOnlyThoseAutomations(t *testing.T) {
+// The list reads the hold of a row as Needs attention does: the reason CannotSend gives.
+func TestListGivesTheHoldCannotSendGives(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.LapsedID)
-	ws, err := s.Workspace(t.Context())
-	require.NoError(t, err)
 
-	narrowed, err := testhelper.Module[*automations.Module](env).CannotSend(t.Context(), s, ws, fixtures.AutomationLapsedActiveID)
+	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), s, pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
 
 	require.NoError(t, err)
-	got := lo.SliceToMap(narrowed, func(u automations.Unsendable) (int64, holdreason.Reason) { return u.Automation.ID, u.Hold })
 	whole := cannotSend(t, env, fixtures.LapsedID)
-	assert.Equal(t, map[int64]holdreason.Reason{fixtures.AutomationLapsedActiveID: whole[fixtures.AutomationLapsedActiveID]}, got)
+	got := lo.FilterMap(page.Items, func(l automations.Listed, _ int) (lo.Entry[int64, holdreason.Reason], bool) {
+		return lo.Entry[int64, holdreason.Reason]{Key: l.Automation.ID, Value: lo.FromPtr(l.Hold)}, l.Hold != nil
+	})
+	assert.Equal(t, whole, lo.FromEntries(got))
 }

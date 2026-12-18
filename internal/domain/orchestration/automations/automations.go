@@ -1795,16 +1795,17 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 	})
 }
 
-// activeSenders returns the Workspace's active, kept Automations whose live version has a send
-// step, each with its live version loaded, in id order: the ones that send through a Send route
-// whenever a run reaches such a step. A draft sends nothing until it is published. ids, when given,
-// narrows the read to those Automations.
-func (m *Module) activeSenders(ctx context.Context, s *ent.Scoped, ids ...int64) ([]*ent.Automation, error) {
-	q := s.Automation().Query().
+// activeSendersQuery is the Workspace's active, kept Automations that have a live version. The
+// Needs attention read takes all of them; the Automation list narrows the query to its page.
+func activeSendersQuery(s *ent.Scoped) *ent.AutomationQuery {
+	return s.Automation().Query().
 		Where(automation.ActivityStateEQ(automation.ActivityStateActive), automation.HasLiveVersion())
-	if len(ids) > 0 {
-		q = q.Where(automation.IDIn(ids...))
-	}
+}
+
+// activeSenders returns the Automations of q whose live version has a send step, each with its live
+// version loaded, in id order: the ones that send through a Send route whenever a run reaches such
+// a step. A draft sends nothing until it is published.
+func (m *Module) activeSenders(ctx context.Context, q *ent.AutomationQuery) ([]*ent.Automation, error) {
 	active, err := q.
 		WithLiveVersion().
 		Order(ent.Asc(automation.FieldID)).

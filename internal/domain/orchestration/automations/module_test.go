@@ -38,6 +38,6 @@ func TestModuleIsConfinedToTheScopedWorkspace(t *testing.T) {
 	page, err := m.List(ctx, globex, pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
 	require.NoError(t, err)
 	for _, a := range page.Items {
-		assert.EqualValues(t, fixtures.GlobexID, a.WorkspaceID)
+		assert.EqualValues(t, fixtures.GlobexID, a.Automation.WorkspaceID)
 	}
 }

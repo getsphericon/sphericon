@@ -3,11 +3,13 @@ package automations
 import (
 	"context"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
@@ -35,15 +37,16 @@ type Listed struct {
 	Hold *holdreason.Reason
 }
 
-// Listing reads what the list shows beside each Automation of the page, in a bounded number of
+// listing reads what the list shows beside each Automation of the page, in a bounded number of
 // queries whatever the page's size.
-func (m *Module) Listing(ctx context.Context, s *ent.Scoped, page pagination.Page[*ent.Automation]) (pagination.Page[Listed], error) {
+func (m *Module) listing(ctx context.Context, s *ent.Scoped, page pagination.Page[*ent.Automation]) (pagination.Page[Listed], error) {
 	live := lo.Filter(page.Items, func(a *ent.Automation, _ int) bool { return a.LiveVersion() != nil })
-	counts, err := m.countsOf(ctx, s, live)
+	ids := lo.Map(live, func(a *ent.Automation, _ int) int64 { return a.ID })
+	counts, err := m.countsOf(ctx, s, live, ids)
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
-	holds, err := m.holdsOf(ctx, s, live)
+	holds, err := m.holdsOf(ctx, s, ids)
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
@@ -52,49 +55,64 @@ func (m *Module) Listing(ctx context.Context, s *ent.Scoped, page pagination.Pag
 	}), nil
 }
 
-// holdsOf reads what holds the sends of the Automations, keyed by id: Needs attention's read
-// (CannotSend), narrowed to these Automations, so the list and the report cannot disagree. Only an
+// holdsOf reads what holds the sends of the Automations of ids, keyed by id: Needs attention's read
+// (the same unsendable), narrowed to them, so the list and the report cannot disagree. Only an
 // active, kept Automation has one.
-func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation) (map[int64]*holdreason.Reason, error) {
-	if len(as) == 0 {
+func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*holdreason.Reason, error) {
+	if len(ids) == 0 {
 		return map[int64]*holdreason.Reason{}, nil
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	unsendable, err := m.CannotSend(ctx, s, ws, lo.Map(as, func(a *ent.Automation, _ int) int64 { return a.ID })...)
+	senders, err := m.activeSenders(ctx, activeSendersQuery(s).Where(automation.IDIn(ids...)))
+	if err != nil {
+		return nil, err
+	}
+	unsendable, err := m.unsendable(ctx, s, ws, senders)
 	if err != nil {
 		return nil, err
 	}
 	return lo.SliceToMap(unsendable, func(u Unsendable) (int64, *holdreason.Reason) { return u.Automation.ID, &u.Hold }), nil
 }
 
-// countsOf counts the Enrollments of the Automations, keyed by id: three grouped queries over the
-// Enrollment indexes (the partial index of the active ones, began_at and ended_at). The failed ones are Needs attention's read, narrowed to these Automations.
-func (m *Module) countsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation) (map[int64]*Counts, error) {
-	if len(as) == 0 {
+// enrollmentCount is the Enrollments of one Automation that are in progress now and that began
+// inside the window.
+type enrollmentCount struct {
+	AutomationID int64 `sql:"automation_id"`
+	InProgress   int   `sql:"in_progress"`
+	Entered      int   `sql:"entered"`
+}
+
+// countsOf counts the Enrollments of the Automations as, whose ids are ids, keyed by id: the ones in
+// progress and the ones that entered in one grouped query over the Enrollment indexes, and the failed
+// ones through Needs attention's read, narrowed to these Automations.
+func (m *Module) countsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation, ids []int64) (map[int64]*Counts, error) {
+	if len(ids) == 0 {
 		return map[int64]*Counts{}, nil
 	}
-	ids := lo.Map(as, func(a *ent.Automation, _ int) int64 { return a.ID })
 	since := m.now().Add(-RecentWindow)
+	active := automationrun.ProgressStateEQ(automationrun.ProgressStateActive)
+	entered := automationrun.BeganAtGTE(since)
 
-	active, err := countsBy(ctx, s, ids, automationrun.ProgressStateEQ(automationrun.ProgressStateActive))
+	var rows []enrollmentCount
+	err := s.AutomationRun().Query().
+		Where(automationrun.AutomationIDIn(ids...), automationrun.Or(active, entered)).
+		Modify(func(sel *sql.Selector) {
+			sel.Select(sel.C(automationrun.FieldAutomationID)).
+				AppendSelectExprAs(aggregates.CountMatching(sel, active), "in_progress").
+				AppendSelectExprAs(aggregates.CountMatching(sel, entered), "entered").
+				GroupBy(sel.C(automationrun.FieldAutomationID))
+		}).Scan(ctx, &rows)
 	if err != nil {
 		return nil, err
 	}
-	entered, err := countsBy(ctx, s, ids, automationrun.BeganAtGTE(since))
-	if err != nil {
-		return nil, err
-	}
+	byID := lo.SliceToMap(rows, func(r enrollmentCount) (int64, enrollmentCount) { return r.AutomationID, r })
 	counts := lo.SliceToMap(as, func(a *ent.Automation) (int64, *Counts) {
-		return a.ID, &Counts{InProgress: active[a.ID], Entered: entered[a.ID]}
+		return a.ID, &Counts{InProgress: byID[a.ID].InProgress, Entered: byID[a.ID].Entered}
 	})
-	kept := lo.FilterMap(as, func(a *ent.Automation, _ int) (int64, bool) { return a.ID, a.ArchivedAt == nil })
-	if len(kept) == 0 {
-		return counts, nil
-	}
-	failed, err := failedGroups(ctx, s, since, kept...)
+	failed, err := failedGroups(ctx, failedRunsQuery(s, since).Where(automationrun.AutomationIDIn(ids...)))
 	if err != nil {
 		return nil, err
 	}
@@ -102,26 +120,4 @@ func (m *Module) countsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automati
 		counts[g.AutomationID].Failed = g.Count
 	}
 	return counts, nil
-}
-
-// countsBy counts, per Automation of ids, the Enrollments that where lets through.
-func countsBy(ctx context.Context, s *ent.Scoped, ids []int64, where predicate.AutomationRun) (map[int64]int, error) {
-	var groups []struct {
-		AutomationID int64 `json:"automation_id"`
-		Count        int   `json:"count"`
-	}
-	err := s.AutomationRun().Query().
-		Where(automationrun.AutomationIDIn(ids...), where).
-		GroupBy(automationrun.FieldAutomationID).
-		Aggregate(ent.Count()).
-		Scan(ctx, &groups)
-	if err != nil {
-		return nil, err
-	}
-	return lo.SliceToMap(groups, func(g struct {
-		AutomationID int64 `json:"automation_id"`
-		Count        int   `json:"count"`
-	}) (int64, int) {
-		return g.AutomationID, g.Count
-	}), nil
 }

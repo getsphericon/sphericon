@@ -94,9 +94,14 @@ func (f ListFilter) terms() []automation.OrderOption {
 }
 
 // List returns one page of the Workspace's Automations that f lets through, in its order: the kept
-// ones, or with Archived the archived ones.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.Automation], error) {
-	return pagination.List(ctx, p, listQuery(s, f).Order(f.terms()...))
+// ones, or with Archived the archived ones. Each comes with what the list shows beside it (Listed),
+// read for the page in a bounded number of queries.
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[Listed], error) {
+	page, err := pagination.List(ctx, p, listQuery(s, f).Order(f.terms()...))
+	if err != nil {
+		return pagination.Page[Listed]{}, err
+	}
+	return m.listing(ctx, s, page)
 }
 
 // Page returns one page of the Workspace's Automations that f lets through, newest first with the id

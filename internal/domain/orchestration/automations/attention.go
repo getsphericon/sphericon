@@ -32,13 +32,17 @@ type Unsendable struct {
 // row, which the send path's Preflight reads. A send step has no From of its own, so the answer
 // depends only on the step's Channel and the Integration it names (or that Channel's default), and
 // the send path is asked once per such pair, not once per step. Nothing stores when a route began
-// to hold. ids narrows the read to those Automations (the Automation list reads it for its page);
-// none reads them all, as Needs attention does.
-func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids ...int64) ([]Unsendable, error) {
-	senders, err := m.activeSenders(ctx, s, ids...)
+// to hold. The Automation list reads the same answer for its page (holdsOf).
+func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) ([]Unsendable, error) {
+	senders, err := m.activeSenders(ctx, activeSendersQuery(s))
 	if err != nil {
 		return nil, err
 	}
+	return m.unsendable(ctx, s, ws, senders)
+}
+
+// unsendable is CannotSend's answer for the active Automations senders.
+func (m *Module) unsendable(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, senders []*ent.Automation) ([]Unsendable, error) {
 	// The answer of each Channel and Integration choice; the default is under 0, which no row has.
 	type choice struct {
 		ch          channels.Channel
@@ -94,18 +98,21 @@ type failedGroup struct {
 	Since        time.Time `json:"min"`
 }
 
-// failedGroups reads, per kept Automation, the Enrollments that failed at or after since. With ids it
-// reads those Automations only; with none, every kept one. An archived Automation has none (ADR 0099).
-func failedGroups(ctx context.Context, s *ent.Scoped, since time.Time, ids ...int64) ([]failedGroup, error) {
-	q := s.AutomationRun().Query().
+// failedRunsQuery is the Enrollments that failed at or after since, of the kept Automations only:
+// an archived Automation has none (ADR 0099). Needs attention reads all of them; the Automation
+// list narrows the query to its page.
+func failedRunsQuery(s *ent.Scoped, since time.Time) *ent.AutomationRunQuery {
+	return s.AutomationRun().Query().
 		Where(
 			automationrun.ProgressStateEQ(automationrun.ProgressStateFailed),
 			automationrun.EndedAtGTE(since),
 			automationrun.HasAutomationWith(automation.ArchivedAtIsNil()),
 		)
-	if len(ids) > 0 {
-		q = q.Where(automationrun.AutomationIDIn(ids...))
-	}
+}
+
+// failedGroups reads, per Automation, how many of the Enrollments of q failed and when the first
+// ended.
+func failedGroups(ctx context.Context, q *ent.AutomationRunQuery) ([]failedGroup, error) {
 	var groups []failedGroup
 	err := q.GroupBy(automationrun.FieldAutomationID).
 		Aggregate(ent.Count(), ent.Min(automationrun.FieldEndedAt)).
@@ -117,7 +124,7 @@ func failedGroups(ctx context.Context, s *ent.Scoped, since time.Time, ids ...in
 // dated by the first of them. An archived Automation's failed runs are left out (ADR 0099), as an
 // archived Broadcast's failure asks for no attention.
 func (m *Module) FailedRunsSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]FailedRuns, error) {
-	groups, err := failedGroups(ctx, s, since)
+	groups, err := failedGroups(ctx, failedRunsQuery(s, since))
 	if err != nil || len(groups) == 0 {
 		return nil, err
 	}
