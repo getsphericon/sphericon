@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
@@ -7,10 +8,12 @@ import {
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
   handleSiteSendingDomainsList,
+  handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -114,17 +117,22 @@ test('a direct link to a deleted integration shows the missing page', async () =
 test('a repair link focuses the sender that needs attention', async () => {
   const sender = emailIntegration(testId(1), 'Custom SES')
   const other = emailIntegration(testId(2), 'Other relay')
+  const senders = new Map([
+    [sender.id, sender],
+    [other.id, other],
+  ])
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteIntegrationsList({ body: [sender, other] }),
-    handleSiteAuditList(() => problem(402)),
+    handleSiteIntegrationsGet(({ params }) => HttpResponse.json(answerOf(senders, params.id))),
+    handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
+    handleSiteSendingDomainsList({ body: page([]) }),
   )
   const mount = withSearch(routeMount(Route, { workspaceId: '101' }), { sender: sender.id })
 
   const { screen } = await renderWithRouter(<SendingProvidersPage />, mount)
 
-  await expect.element(screen.getByRole('row', { name: /Custom SES/ })).toBeVisible()
-  await expect.element(screen.getByRole('row', { name: /Other relay/ })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: sender.name })).toBeVisible()
+  await expect.element(screen.getByText(other.name)).not.toBeInTheDocument()
 })
 
 test('a link to an Integration opens its inbound settings, where its inbound adapter is set', async () => {
