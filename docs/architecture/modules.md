@@ -164,7 +164,9 @@ and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,
 `automations`, `rules`, `webhookendpoints` or a use case.
 Orchestration, above sending, is `broadcasts`, `automations`, `rules` and
-`webhookendpoints` (the spec's list), with four packages placed by the same rule: `versioneddefinition`, the
+`webhookendpoints` (the spec's list), with five packages placed by the same rule: `reactions`, the one
+definition of the Events orchestration reacts to, a leaf below `automations` and `rules`, whose
+event consumers' filters read it (`rules.Fires` adds the Rules' own limits), `versioneddefinition`, the
 lifecycle every Versioned definition shares, which approves each Publish through the Known hosts
 of sending (ADR 0207), `liveuse`, the one shape of a
 refused removal (ADR 0049), a leaf below `broadcasts` and `automations`, which return it,
