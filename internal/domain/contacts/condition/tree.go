@@ -131,9 +131,9 @@ type textTest struct {
 // presenceTest asks whether a value is set (or a Tag had), or not.
 type presenceTest struct{ set bool }
 
-// numberTest compares a number with value by op, as its comparison says.
 type booleanPropertyTest struct{ value bool }
 
+// numberTest compares a number with value by op, as its comparison says.
 type numberTest struct {
 	op      conditiontree.NumberOperator
 	meaning comparison

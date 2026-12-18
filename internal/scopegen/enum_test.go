@@ -150,6 +150,7 @@ func TestGenerateConditionOperatorsTypesEachOperatorEnumWithItsList(t *testing.T
 	src, err := scopegen.ConditionOperators.Generate([]byte(`{"components":{"schemas":{
 	 "TextOperator":{"type":"string","enum":["eq","beginsWith"]},
 	 "NumberOperator":{"type":"string","enum":["gt"]},
+	 "BooleanPropertyOperator":{"type":"string","enum":["isTrue","isFalse"]},
 	 "MomentOperator":{"type":"string","enum":["before"]},
 	 "PresenceOperator":{"type":"string","enum":["set","notSet"]},
 	 "StateOperator":{"type":"string","enum":["eq","neq"]},
@@ -166,6 +167,7 @@ func TestGenerateConditionOperatorsTypesEachOperatorEnumWithItsList(t *testing.T
 	out := string(src)
 	require.Regexp(t, `TextBeginsWith\s+TextOperator = "beginsWith"`, out)
 	require.Regexp(t, `var TextOperators = \[\]TextOperator\{\s+TextEq,\s+TextBeginsWith,\s+\}`, out)
+	require.Regexp(t, `BooleanIsFalse\s+BooleanPropertyOperator = "isFalse"`, out)
 	require.Regexp(t, `PresenceNotSet\s+PresenceOperator = "notSet"`, out)
 	require.Regexp(t, `var StateOperators = \[\]StateOperator\{\s+StateEq,\s+StateNeq,\s+\}`, out)
 	require.Regexp(t, `DoesNotHave\s+HasOperator = "doesNotHave"`, out)
