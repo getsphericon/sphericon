@@ -88,7 +88,7 @@ func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPI
 	bindings := outboundmessages.Bindings(c, outboundmessages.EventVariables(f.Action, f.Properties))
 	body, err := httpcall.RenderBody(action.Body, bindings)
 	if err != nil {
-		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: httpcall.KindInvalidBody + ": " + httpcall.BodyDetail(err)})
+		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: string(httpcall.KindInvalidBody) + ": " + httpcall.BodyDetail(err)})
 	}
 	sendErr := webhook.Post(ctx, m.client, webhook.Call{
 		URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),

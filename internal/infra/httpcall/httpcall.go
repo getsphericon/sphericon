@@ -31,10 +31,12 @@ const (
 	MaxBodyBytes = 64 << 10
 )
 
-// KindInvalidBody is the closed error kind of a body that does not render to valid JSON (a
-// template error, invalid JSON or an oversized body): what a dry run answers and a failed call
-// records.
-const KindInvalidBody = "invalid_body"
+// ErrorKind is the closed error kind of an HTTP call's body; the zero ErrorKind is none.
+type ErrorKind string
+
+// KindInvalidBody is a body that does not render to valid JSON (a template error, invalid JSON or
+// an oversized body): what a dry run answers and a failed call records.
+const KindInvalidBody ErrorKind = "invalid_body"
 
 // ErrInvalidBody means the body did not render to valid JSON within the size limit.
 var ErrInvalidBody = errors.New("automations: body does not render to valid JSON")

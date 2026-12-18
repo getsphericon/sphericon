@@ -26,17 +26,11 @@ const MaxHTTPStepsPerAutomation = 10
 // ErrContactNotFound is no such Contact in this Workspace.
 var ErrContactNotFound = validation.NotFound("automations: contact not found", i18n.ErrorsContactNotFound)
 
-// DryRunErrorKind is the kind of error that stopped a dry run; the zero DryRunErrorKind is none.
-type DryRunErrorKind string
-
-// DryRunInvalidBody is a body that does not render to valid JSON.
-const DryRunInvalidBody DryRunErrorKind = httpcall.KindInvalidBody
-
 // DryRunResult is a body rendered for one Contact, or the kind of error that
 // stopped it. Nothing is called.
 type DryRunResult struct {
 	Body      string
-	ErrorKind DryRunErrorKind
+	ErrorKind httpcall.ErrorKind
 	Detail    string
 }
 
@@ -59,7 +53,7 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, contactID int64, bod
 	}
 	out, err := renderBody(body, c, nil, outboundmessages.Kept{})
 	if err != nil {
-		return DryRunResult{ErrorKind: DryRunInvalidBody, Detail: httpcall.BodyDetail(err)}, nil
+		return DryRunResult{ErrorKind: httpcall.KindInvalidBody, Detail: httpcall.BodyDetail(err)}, nil
 	}
 	return DryRunResult{Body: out}, nil
 }

@@ -67,7 +67,7 @@ type PreferenceView struct {
 	Topics         []PreferenceTopic
 	ChannelStop    *ChannelStop
 	HasContact     bool
-	Widening       Widening
+	Widening       Grant
 	WideningReason *WideningReason
 	Tracking       *PreferenceTracking
 }
@@ -80,16 +80,37 @@ const (
 	OptedOut  SourceState = "opted_out"
 )
 
-// Widening is how the page returns an opt-out of everything: on the spot, through a fresh link sent to
-// the Destination (a Confirmation request, on the everything source of an email page), or not at all.
+// Grant is how the page returns an opt-out of everything, or grants Engagement tracking: on the spot,
+// through a fresh link sent to the Destination, or not at all.
+type Grant string
+
+const (
+	GrantDirect      Grant = "direct"
+	GrantFreshLink   Grant = "fresh_link"
+	GrantUnavailable Grant = "unavailable"
+)
+
+// Widening is how the everything source of an email page returns its opt-out: on the spot, through a
+// Confirmation request (the page's fresh link there), or not at all.
 type Widening string
 
 const (
 	WideningDirect              Widening = "direct"
-	WideningFreshLink           Widening = "fresh_link"
 	WideningConfirmationRequest Widening = "confirmation_request"
 	WideningUnavailable         Widening = "unavailable"
 )
+
+// sourceWidening is the Widening of the everything source of an email page whose Grant is g.
+func sourceWidening(g Grant) Widening {
+	switch g {
+	case GrantDirect:
+		return WideningDirect
+	case GrantFreshLink:
+		return WideningConfirmationRequest
+	case GrantUnavailable:
+	}
+	return WideningUnavailable
+}
 
 // WideningReason is why a fresh link cannot be sent.
 type WideningReason string
@@ -120,7 +141,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	if err != nil {
 		return PreferenceView{}, fmt.Errorf("read the preference page's brand: %w", err)
 	}
-	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Widening: WideningUnavailable, Sources: []PreferenceSource{}, Topics: []PreferenceTopic{}}
+	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Widening: GrantUnavailable, Sources: []PreferenceSource{}, Topics: []PreferenceTopic{}}
 	if link.Inert {
 		return page, nil
 	}
@@ -142,7 +163,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	page.Destination = &MaskedDestination{Label: label}
 	page.HasContact = held
 	if held && supportsSourceReturn(target.Channel) && proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
-		page.Widening = WideningDirect
+		page.Widening = GrantDirect
 	}
 	if consent.Suppression != nil {
 		page.WideningReason = new(WideningCannotDeliver)
@@ -160,7 +181,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 			page.ChannelStop = channelStop(target.Channel)
 		}
 	}
-	if held && page.Widening != WideningDirect {
+	if held && page.Widening != GrantDirect {
 		page.Widening, page.WideningReason, err = u.freshLinkOption(ctx, s, target, link)
 		if err != nil {
 			return PreferenceView{}, err
@@ -171,11 +192,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 		for i := range page.Sources {
 			choice := &page.Sources[i]
 			if choice.Source == sendingsource.Everything() && choice.State == OptedOut {
-				widening := page.Widening
-				if widening == WideningFreshLink {
-					widening = WideningConfirmationRequest
-				}
-				choice.Widening = &widening
+				choice.Widening = new(sourceWidening(page.Widening))
 			}
 		}
 	case channels.SMS, channels.Telegram:

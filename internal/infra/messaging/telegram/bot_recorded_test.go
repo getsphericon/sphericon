@@ -72,7 +72,7 @@ func TestRecordedWrongTokenIsUnauthorized(t *testing.T) {
 
 	_, err = wrong.GetMe(t.Context())
 
-	requireRefusal(t, telegramtest.Unauthorized, messaging.TelegramRefused, err)
+	requireRefusal(t, telegramtest.Unauthorized, "provider_refused", err)
 	require.ErrorIs(t, err, messaging.ErrTelegramUnauthorized)
 }
 
@@ -81,7 +81,7 @@ func TestRecordedUnknownChatIsNotFound(t *testing.T) {
 
 	_, err := r.bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "1", Text: "nobody"})
 
-	requireRefusal(t, telegramtest.ChatNotFound, messaging.TelegramChatNotFound, err)
+	requireRefusal(t, telegramtest.ChatNotFound, "chat_not_found", err)
 }
 
 func TestRecordedUnknownTagIsBadEntities(t *testing.T) {
@@ -89,7 +89,7 @@ func TestRecordedUnknownTagIsBadEntities(t *testing.T) {
 
 	_, err := r.bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: r.chatID, Text: "<foo>"})
 
-	requireRefusal(t, telegramtest.BadEntities, messaging.TelegramCannotParseEntities, err)
+	requireRefusal(t, telegramtest.BadEntities, "cannot_parse_entities", err)
 }
 
 func TestRecordedPlainHTTPWebhookIsBadWebhook(t *testing.T) {
@@ -97,7 +97,7 @@ func TestRecordedPlainHTTPWebhookIsBadWebhook(t *testing.T) {
 
 	err := r.bot.SetWebhook(t.Context(), messaging.TelegramWebhook{URL: "http://example.com/hooks/telegram"})
 
-	requireRefusal(t, telegramtest.BadWebhook, messaging.TelegramBadWebhook, err)
+	requireRefusal(t, telegramtest.BadWebhook, "bad_webhook", err)
 }
 
 // The person blocked the bot: recorded on its own, with the bot blocked
@@ -108,17 +108,17 @@ func TestRecordedBlockedBotIsBlocked(t *testing.T) {
 
 	_, err := r.bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: r.chatID, Text: "after the block"})
 
-	requireRefusal(t, telegramtest.Blocked, messaging.TelegramBotBlocked, err)
+	requireRefusal(t, telegramtest.Blocked, "bot_blocked", err)
 	te, ok := errors.AsType[*messaging.TelegramError](err)
 	require.True(t, ok)
 	assert.True(t, te.Blocked())
 }
 
 // requireRefusal checks that the Bot API refusal carries its status and a safe description.
-func requireRefusal(t *testing.T, want telegramtest.Failure, reason messaging.TelegramRefusal, err error) {
+func requireRefusal(t *testing.T, want telegramtest.Failure, reason string, err error) {
 	t.Helper()
 	te, ok := errors.AsType[*messaging.TelegramError](err)
 	require.True(t, ok, "a refusal of the Bot API, got %v", err)
 	assert.Equal(t, want.Code, te.Code)
-	assert.Equal(t, reason, te.Refusal)
+	assert.Equal(t, reason, te.Reason())
 }

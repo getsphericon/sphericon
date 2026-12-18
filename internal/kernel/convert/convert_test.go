@@ -199,3 +199,16 @@ func TestRawValueAndRawOfRoundTripAValue(t *testing.T) {
 	assert.Nil(t, convert.RawValue(jx.Raw(`{nope`)), "undecodable")
 	assert.Empty(t, convert.RawOf(nil))
 }
+
+type optLabels struct {
+	v   map[string]string
+	set bool
+}
+
+func (o *optLabels) SetTo(v map[string]string) { o.v, o.set = v, true }
+
+func TestOptMapViaMapsEachValueAndLeavesNoneAbsent(t *testing.T) {
+	got := convert.OptMapVia[optLabels, map[string]string](map[string]int{"a": 1}, strconv.Itoa)
+	assert.Equal(t, optLabels{v: map[string]string{"a": "1"}, set: true}, got)
+	assert.Equal(t, optLabels{}, convert.OptMapVia[optLabels, map[string]string](map[string]int(nil), strconv.Itoa))
+}

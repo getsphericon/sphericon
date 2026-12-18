@@ -56,6 +56,7 @@ import (
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
@@ -2156,10 +2157,10 @@ func (c *ConverterImpl) DnsRecordToResource(source sendingdomains.Record) extern
 	externalapiDnsRecord.Value = source.Value
 	return externalapiDnsRecord
 }
-func (c *ConverterImpl) DryRunErrorKindToResource(source automations.DryRunErrorKind) external.AutomationHttpErrorKind {
+func (c *ConverterImpl) DryRunErrorKindToResource(source httpcall.ErrorKind) external.AutomationHttpErrorKind {
 	var externalapiAutomationHttpErrorKind external.AutomationHttpErrorKind
 	switch source {
-	case automations.DryRunInvalidBody:
+	case httpcall.KindInvalidBody:
 		externalapiAutomationHttpErrorKind = external.AutomationHttpErrorKindInvalidBody
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

@@ -217,7 +217,7 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 
 		errs := problemOf(t, err)
 		require.Contains(t, errs, "/config")
-		assert.Contains(t, errs["/config"][0], "bad webhook")
+		assert.Contains(t, errs["/config"][0], "bad_webhook")
 	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

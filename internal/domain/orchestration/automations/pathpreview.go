@@ -287,13 +287,17 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 	return out, nil
 }
 
+// assumeWait goes down the path the author assumed of a Wait for event, the timeout's when they assumed
+// nothing.
 func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationstep.WaitForEvent, out *PathPreviewStep) {
-	out.PathID = &wait.TimedOut.ID
-	if walk.input.WaitOutcomes[stepID.String()] != WaitArrived {
+	switch walk.input.WaitOutcomes[stepID.String()] {
+	case WaitTimedOut, "":
+		out.PathID = &wait.TimedOut.ID
 		if out.DueAt != nil {
 			walk.at = *out.DueAt
 		}
 		return
+	case WaitArrived:
 	}
 	out.PathID = &wait.Arrived.ID
 	if awaited, ok := wait.Message(); ok {

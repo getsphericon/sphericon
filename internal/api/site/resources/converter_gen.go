@@ -79,6 +79,7 @@ import (
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -2991,10 +2992,10 @@ func (c *ConverterImpl) DomainJoinToResource(source *ent.Workspace) *site.SiteDo
 	}
 	return pSiteapiSiteDomainJoinResource
 }
-func (c *ConverterImpl) DryRunErrorKindToResource(source automations.DryRunErrorKind) site.AutomationHttpErrorKind {
+func (c *ConverterImpl) DryRunErrorKindToResource(source httpcall.ErrorKind) site.AutomationHttpErrorKind {
 	var siteapiAutomationHttpErrorKind site.AutomationHttpErrorKind
 	switch source {
-	case automations.DryRunInvalidBody:
+	case httpcall.KindInvalidBody:
 		siteapiAutomationHttpErrorKind = site.AutomationHttpErrorKindInvalidBody
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -5207,6 +5208,20 @@ func (c *ConverterImpl) PreferenceChannelToResource(source channels.Channel) sit
 	}
 	return siteapiSitePreferenceChannel
 }
+func (c *ConverterImpl) PreferenceGrantToResource(source unsubscriberecording.Grant) site.SitePreferenceWidening {
+	var siteapiSitePreferenceWidening site.SitePreferenceWidening
+	switch source {
+	case unsubscriberecording.GrantDirect:
+		siteapiSitePreferenceWidening = site.SitePreferenceWideningDirect
+	case unsubscriberecording.GrantFreshLink:
+		siteapiSitePreferenceWidening = site.SitePreferenceWideningFreshLink
+	case unsubscriberecording.GrantUnavailable:
+		siteapiSitePreferenceWidening = site.SitePreferenceWideningUnavailable
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSitePreferenceWidening
+}
 func (c *ConverterImpl) PreferencePageToResource(source unsubscriberecording.PreferenceView) site.SitePreferencePage {
 	var siteapiSitePreferencePage site.SitePreferencePage
 	siteapiSitePreferencePage.Test = source.Test
@@ -5225,7 +5240,7 @@ func (c *ConverterImpl) PreferencePageToResource(source unsubscriberecording.Pre
 	}
 	siteapiSitePreferencePage.ChannelStop = preferenceStop(c, source.ChannelStop)
 	siteapiSitePreferencePage.HasContact = source.HasContact
-	siteapiSitePreferencePage.Widening = c.PreferenceWideningToResource(source.Widening)
+	siteapiSitePreferencePage.Widening = c.PreferenceGrantToResource(source.Widening)
 	siteapiSitePreferencePage.WideningReason = preferenceReason(c, source.WideningReason)
 	siteapiSitePreferencePage.Tracking = preferenceTracking(c, source.Tracking)
 	return siteapiSitePreferencePage
@@ -5260,16 +5275,14 @@ func (c *ConverterImpl) PreferenceTopicToResource(source unsubscriberecording.Pr
 	}
 	return siteapiSitePreferenceTopic
 }
-func (c *ConverterImpl) PreferenceTrackingGrantToResource(source unsubscriberecording.Widening) site.SitePreferenceTrackingGrant {
+func (c *ConverterImpl) PreferenceTrackingGrantToResource(source unsubscriberecording.Grant) site.SitePreferenceTrackingGrant {
 	var siteapiSitePreferenceTrackingGrant site.SitePreferenceTrackingGrant
 	switch source {
-	case unsubscriberecording.WideningConfirmationRequest:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	case unsubscriberecording.WideningDirect:
+	case unsubscriberecording.GrantDirect:
 		siteapiSitePreferenceTrackingGrant = site.SitePreferenceTrackingGrantDirect
-	case unsubscriberecording.WideningFreshLink:
+	case unsubscriberecording.GrantFreshLink:
 		siteapiSitePreferenceTrackingGrant = site.SitePreferenceTrackingGrantFreshLink
-	case unsubscriberecording.WideningUnavailable:
+	case unsubscriberecording.GrantUnavailable:
 		siteapiSitePreferenceTrackingGrant = site.SitePreferenceTrackingGrantUnavailable
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -5303,8 +5316,6 @@ func (c *ConverterImpl) PreferenceWideningToResource(source unsubscriberecording
 		siteapiSitePreferenceWidening = site.SitePreferenceWideningConfirmationRequest
 	case unsubscriberecording.WideningDirect:
 		siteapiSitePreferenceWidening = site.SitePreferenceWideningDirect
-	case unsubscriberecording.WideningFreshLink:
-		siteapiSitePreferenceWidening = site.SitePreferenceWideningFreshLink
 	case unsubscriberecording.WideningUnavailable:
 		siteapiSitePreferenceWidening = site.SitePreferenceWideningUnavailable
 	default:

@@ -12,6 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -246,7 +248,7 @@ func TestAMessageNoTargetAcceptedAndOneUnansweredIsUnconfirmed(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := &scriptedBot{answers: map[string]error{
 		tiaChat:      ambiguous(),
-		tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Refusal: messaging.TelegramRefused},
+		tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED},
 	}}
 
 	res, err := toTiaThrough(t, env, bot, "tx:several:unconfirmed")
@@ -264,7 +266,7 @@ func TestAFailureRecordingATargetAfterAnUnansweredOneKeepsTheHandOverMark(t *tes
 	bot := &scriptedBot{
 		answers: map[string]error{
 			tiaChat:      ambiguous(),
-			tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Refusal: messaging.TelegramBotBlocked},
+			tiaOtherChat: &messaging.TelegramError{Code: http.StatusForbidden, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED},
 		},
 		// A database refusing to free the place is what makes the opt-out's record fail.
 		before: map[string]func(){tiaOtherChat: func() { env.RefuseFreeingFrequencyPlaces(t) }},

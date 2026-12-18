@@ -24,8 +24,9 @@ export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
     temporarilyUnavailable: t(($) => $.settings.connections.checkError),
     unsupported: t(($) => $.settings.connectionCheck.unsupported),
   }
-  // An Event source is no feature an account check reports.
-  const capabilities: Partial<Record<ProviderCapability, string>> = {
+  // Each capability's label; null for an Event source, which is no feature an account check reports.
+  const capabilities: Record<ProviderCapability, string | null> = {
+    eventSource: null,
     commerceSync: t(($) => $.settings.connectionOAuth.commerceSync),
     businessEvents: t(($) => $.settings.connectionOAuth.businessEvents),
     smsSend: t(($) => $.settings.providerCatalog.smsSend),

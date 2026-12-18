@@ -226,6 +226,19 @@ func OptVia[O any, S any, T any, P setter[O, T]](v *S, f func(S) T) O {
 	return optOf[O, T, P](new(f(*v)))
 }
 
+// OptMapVia is the ogen Opt* value O of m with each value mapped through f, absent when m is nil: a
+// map of enums goes through its converter's enum method.
+func OptMapVia[O any, M ~map[string]T, S any, T any, P setter[O, M]](m map[string]S, f func(S) T) O {
+	if m == nil {
+		return optOf[O, M, P](nil)
+	}
+	out := make(M, len(m))
+	for k, v := range m {
+		out[k] = f(v)
+	}
+	return optOf[O, M, P](&out)
+}
+
 // OptNonZero is the ogen Opt* or OptNil* value O of v, absent when v is its zero value: an empty
 // text a contract leaves out rather than sending "".
 func OptNonZero[O any, T comparable, P setter[O, T]](v T) O {

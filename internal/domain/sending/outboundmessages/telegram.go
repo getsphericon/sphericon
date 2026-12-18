@@ -11,6 +11,8 @@ import (
 
 	"github.com/samber/lo"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -247,15 +249,15 @@ func (telegramAdapter) classify(err error) error {
 		return holdError{reason: holdreason.ProviderRefused}
 	case te.Code == http.StatusTooManyRequests:
 		return deferError{wait: max(te.RetryAfter, DeferralBackoff), err: err}
-	case te.Code == http.StatusForbidden && te.Refusal == messaging.TelegramUserDeactivated,
-		te.Code == http.StatusBadRequest && te.Refusal == messaging.TelegramChatNotFound:
+	case te.Code == http.StatusForbidden && te.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_USER_DEACTIVATED,
+		te.Code == http.StatusBadRequest && te.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_CHAT_NOT_FOUND:
 		return unreachableError{err}
 	case te.Blocked():
 		return optedOutError{err}
 	case te.Code == http.StatusForbidden:
-		return chatRefusedError{string(te.Refusal)}
+		return chatRefusedError{te.Reason()}
 	case te.Code == http.StatusBadRequest:
-		return contentError{errors.New(string(te.Refusal))}
+		return contentError{errors.New(te.Reason())}
 	default:
 		return err
 	}

@@ -149,15 +149,14 @@ func (i subject) kind() contactevents.IdentifierKind {
 
 // Requester is who asked for the Erasure: a User (Site) or an API token (External, MCP).
 type Requester struct {
-	// Kind is RequesterUser or RequesterAPIToken.
-	Kind string
+	Kind contactevents.RequesterKind
 	ID   int64
 }
 
 // Requester kinds, as recorded on the contact.erased Event.
 const (
-	RequesterUser     = "user"
-	RequesterAPIToken = "api_token"
+	RequesterUser     = contactevents.RequestedByUser
+	RequesterAPIToken = contactevents.RequestedByAPIToken
 )
 
 // Target is a resolved data subject: what every step erases. Resolving an Identifier

@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
@@ -582,7 +583,7 @@ type Converter interface {
 	// goverter:map Detail | optNonEmpty
 	DryRunHttpStepToResult(source automations.DryRunResult) externalapi.DryRunHttpStepResult
 	// goverter:enum:transform value
-	DryRunErrorKindToResource(source automations.DryRunErrorKind) externalapi.AutomationHttpErrorKind
+	DryRunErrorKindToResource(source httpcall.ErrorKind) externalapi.AutomationHttpErrorKind
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
@@ -2783,7 +2784,7 @@ func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) externalapi.OptW
 }
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
-func optDryRunErrorKind(c Converter, kind automations.DryRunErrorKind) externalapi.OptAutomationHttpErrorKind {
+func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) externalapi.OptAutomationHttpErrorKind {
 	if kind == "" {
 		return externalapi.OptAutomationHttpErrorKind{}
 	}
@@ -2856,25 +2857,11 @@ func enrollmentTimeline(c Converter, r *ent.AutomationRun) []externalapi.Enrollm
 }
 
 func timelineBranchOutcomes(c Converter, m map[string]conditiontree.Truth) externalapi.OptEnrollmentTimelineStepBranchOutcomes {
-	if m == nil {
-		return externalapi.OptEnrollmentTimelineStepBranchOutcomes{}
-	}
-	out := make(externalapi.EnrollmentTimelineStepBranchOutcomes, len(m))
-	for path, truth := range m {
-		out[path] = c.ConditionTruthToResource(truth)
-	}
-	return externalapi.NewOptEnrollmentTimelineStepBranchOutcomes(out)
+	return convert.OptMapVia[externalapi.OptEnrollmentTimelineStepBranchOutcomes, externalapi.EnrollmentTimelineStepBranchOutcomes](m, c.ConditionTruthToResource)
 }
 
 func previewBranchOutcomes(c Converter, m map[string]conditiontree.Truth) externalapi.OptPathPreviewStepBranchOutcomes {
-	if m == nil {
-		return externalapi.OptPathPreviewStepBranchOutcomes{}
-	}
-	out := make(externalapi.PathPreviewStepBranchOutcomes, len(m))
-	for path, truth := range m {
-		out[path] = c.ConditionTruthToResource(truth)
-	}
-	return externalapi.NewOptPathPreviewStepBranchOutcomes(out)
+	return convert.OptMapVia[externalapi.OptPathPreviewStepBranchOutcomes, externalapi.PathPreviewStepBranchOutcomes](m, c.ConditionTruthToResource)
 }
 
 func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptPathPreviewSend {

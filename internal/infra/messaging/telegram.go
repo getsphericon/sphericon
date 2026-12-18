@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
+
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 )
 
 // TelegramBot is the Telegram Channel's provider: one Workspace's bot, reached through the Bot
@@ -73,36 +76,22 @@ type TelegramWebhook struct {
 // ErrTelegramUnauthorized is Telegram's 401: the token is wrong or revoked.
 var ErrTelegramUnauthorized = errors.New("telegram: the bot token is not accepted")
 
-// TelegramRefusal is what the Bot API or the executor in front of it refused, in words safe to show.
-type TelegramRefusal string
-
-const (
-	// TelegramRefused is a refusal with no closer name.
-	TelegramRefused             TelegramRefusal = "provider_refused"
-	TelegramBotBlocked          TelegramRefusal = "bot was blocked by the user"
-	TelegramChatNotFound        TelegramRefusal = "chat not found"
-	TelegramUserDeactivated     TelegramRefusal = "user is deactivated"
-	TelegramBadWebhook          TelegramRefusal = "bad webhook"
-	TelegramCannotParseEntities TelegramRefusal = "can't parse entities"
-	TelegramInvalidChat         TelegramRefusal = "invalid chat"
-	TelegramInvalidToken        TelegramRefusal = "invalid token"
-	TelegramInvalidWebhook      TelegramRefusal = "invalid webhook"
-	TelegramInvalidRequest      TelegramRefusal = "invalid request"
-	TelegramNotConnected        TelegramRefusal = "not connected"
-	// TelegramUnavailable is no executor or provider to carry the call.
-	TelegramUnavailable TelegramRefusal = "unavailable"
-)
-
-// TelegramError is a refusal of the Bot API: its error code, what it refused and, on a 429, how long to
-// wait before the next call.
+// TelegramError is a refusal of the Bot API or of the executor in front of it: its error code, the
+// executor's diagnostic and, on a 429, how long to wait before the next call.
 type TelegramError struct {
 	Code       int
-	Refusal    TelegramRefusal
+	Diagnostic integrationv1.Diagnostic
 	RetryAfter time.Duration
 }
 
 func (e *TelegramError) Error() string {
-	return fmt.Sprintf("telegram: %d %s", e.Code, e.Refusal)
+	return fmt.Sprintf("telegram: %d %s", e.Code, e.Reason())
+}
+
+// Reason is the diagnostic as a message records and shows it: the member's name without its prefix,
+// in lower case.
+func (e *TelegramError) Reason() string {
+	return strings.ToLower(strings.TrimPrefix(e.Diagnostic.String(), "DIAGNOSTIC_"))
 }
 
 // Is makes a 401 match ErrTelegramUnauthorized.
@@ -113,5 +102,5 @@ func (e *TelegramError) Is(target error) bool {
 // Blocked reports whether the Bot API refused a send because the person blocked the bot: a 403
 // "Forbidden: bot was blocked by the user".
 func (e *TelegramError) Blocked() bool {
-	return e.Code == 403 && e.Refusal == TelegramBotBlocked
+	return e.Code == 403 && e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED
 }

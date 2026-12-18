@@ -90,6 +90,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -1424,11 +1425,10 @@ type Converter interface {
 	PreferenceWideningToResource(source unsubscriberecording.Widening) siteapi.SitePreferenceWidening
 	// goverter:enum:transform value
 	PreferenceWideningReasonToResource(source unsubscriberecording.WideningReason) siteapi.SitePreferenceWideningReason
-	// A tracking grant is the page's Widening, which is never a Confirmation request: that one is offered
-	// only on the everything source of an email page.
 	// goverter:enum:transform value
-	// goverter:enum:map WideningConfirmationRequest @panic
-	PreferenceTrackingGrantToResource(source unsubscriberecording.Widening) siteapi.SitePreferenceTrackingGrant
+	PreferenceGrantToResource(source unsubscriberecording.Grant) siteapi.SitePreferenceWidening
+	// goverter:enum:transform value
+	PreferenceTrackingGrantToResource(source unsubscriberecording.Grant) siteapi.SitePreferenceTrackingGrant
 	MaskedDestinationToResource(source unsubscriberecording.MaskedDestination) siteapi.SiteMaskedDestination
 
 	// goverter:map . Actor
@@ -1737,7 +1737,7 @@ type Converter interface {
 	// goverter:map Detail | optNonEmpty
 	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHttpStepResult
 	// goverter:enum:transform value
-	DryRunErrorKindToResource(source automations.DryRunErrorKind) siteapi.AutomationHttpErrorKind
+	DryRunErrorKindToResource(source httpcall.ErrorKind) siteapi.AutomationHttpErrorKind
 	// A page of the Contacts a Segment matches right now.
 	// goverter:map Contacts Items
 	// goverter:map Next NextCursor | omitEmpty
@@ -3448,7 +3448,7 @@ func imageUploadAvailable(instance Instance) bool { return instance.ImageUpload 
 func optNonZeroString(v string) siteapi.OptString { return convert.OptNonZero[siteapi.OptString](v) }
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
-func optDryRunErrorKind(c Converter, kind automations.DryRunErrorKind) siteapi.OptAutomationHttpErrorKind {
+func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) siteapi.OptAutomationHttpErrorKind {
 	if kind == "" {
 		return siteapi.OptAutomationHttpErrorKind{}
 	}
@@ -3614,25 +3614,11 @@ func enrollmentTimeline(c Converter, r ent.AutomationRun) []siteapi.EnrollmentTi
 }
 
 func timelineBranchOutcomes(c Converter, m map[string]conditiontree.Truth) siteapi.OptEnrollmentTimelineStepBranchOutcomes {
-	if m == nil {
-		return siteapi.OptEnrollmentTimelineStepBranchOutcomes{}
-	}
-	out := make(siteapi.EnrollmentTimelineStepBranchOutcomes, len(m))
-	for path, truth := range m {
-		out[path] = c.ConditionTruthToResource(truth)
-	}
-	return siteapi.NewOptEnrollmentTimelineStepBranchOutcomes(out)
+	return convert.OptMapVia[siteapi.OptEnrollmentTimelineStepBranchOutcomes, siteapi.EnrollmentTimelineStepBranchOutcomes](m, c.ConditionTruthToResource)
 }
 
 func previewBranchOutcomes(c Converter, m map[string]conditiontree.Truth) siteapi.OptPathPreviewStepBranchOutcomes {
-	if m == nil {
-		return siteapi.OptPathPreviewStepBranchOutcomes{}
-	}
-	out := make(siteapi.PathPreviewStepBranchOutcomes, len(m))
-	for path, truth := range m {
-		out[path] = c.ConditionTruthToResource(truth)
-	}
-	return siteapi.NewOptPathPreviewStepBranchOutcomes(out)
+	return convert.OptMapVia[siteapi.OptPathPreviewStepBranchOutcomes, siteapi.PathPreviewStepBranchOutcomes](m, c.ConditionTruthToResource)
 }
 
 func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathPreviewSend {

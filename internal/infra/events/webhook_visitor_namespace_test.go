@@ -45,7 +45,7 @@ func TestAContactErasedWebhookNamesTheNamespaceOfEachErasedVisitor(t *testing.T)
 	env := testhelper.Setup(t)
 
 	raw := deliveryBody(t, env, &contactevents.ContactErased{
-		WorkspaceID: fixtures.InitechID, SubjectID: "s-1", IdentifierKind: contactevents.IdentifiedByVisitorID, RequesterKind: "api_token", RequesterID: 1,
+		WorkspaceID: fixtures.InitechID, SubjectID: "s-1", IdentifierKind: contactevents.IdentifiedByVisitorID, RequesterKind: contactevents.RequestedByAPIToken, RequesterID: 1,
 		Visitors: []visitornamespace.Visitor{
 			{VisitorID: "same-id", Namespace: visitornamespace.Tracker},
 			{VisitorID: "same-id", Namespace: visitornamespace.Rudderstack},

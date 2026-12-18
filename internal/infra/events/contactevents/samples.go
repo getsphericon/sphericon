@@ -20,7 +20,7 @@ func (e *ContactCreated) WebhookSample(s events.Sample) events.DomainEvent {
 
 func (e *ContactErased) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = ContactErased{
-		WorkspaceID: s.WorkspaceID, SubjectID: "customer-1", IdentifierKind: IdentifiedByEmail, RequesterKind: events.ActorAPIToken, RequesterID: 1,
+		WorkspaceID: s.WorkspaceID, SubjectID: "customer-1", IdentifierKind: IdentifiedByEmail, RequesterKind: RequestedByAPIToken, RequesterID: 1,
 		ContactID: events.SampleContactID, Visitors: []visitornamespace.Visitor{{VisitorID: "visitor-1", Namespace: visitornamespace.Tracker}},
 		EmailHash: "5d41402abc4b2a76b9719d911017c592", PhoneHash: "7d793037a0760186574b0282f2f435e7",
 	}

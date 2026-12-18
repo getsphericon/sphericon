@@ -36,7 +36,7 @@ type ContactErased struct {
 	WorkspaceID    int64          `json:"workspaceId"`
 	SubjectID      string         `json:"subjectId"`
 	IdentifierKind IdentifierKind `json:"identifierKind"`
-	RequesterKind  string         `json:"requesterKind"` // user|api_token
+	RequesterKind  RequesterKind  `json:"requesterKind"`
 	RequesterID    int64          `json:"requesterId"`
 
 	// The keys Erasure matched on (ADR 0261), for the webhook receiver: the erased
@@ -62,13 +62,21 @@ const (
 	IdentifiedByContactID IdentifierKind = "contact_id"
 )
 
+// RequesterKind is who asked for an Erasure: a User (Site) or an API token (External, MCP).
+type RequesterKind string
+
+const (
+	RequestedByUser     RequesterKind = "user"
+	RequestedByAPIToken RequesterKind = "api_token"
+)
+
 func (*ContactErased) EventName() string  { return systemevent.ContactErased }
 func (*ContactErased) EventVersion() int  { return 1 }
 func (e *ContactErased) Workspace() int64 { return e.WorkspaceID }
 func (e *ContactErased) Project() events.Projection {
 	return events.Projection{Action: systemevent.ContactErased, Properties: map[string]any{
 		"identifierKind": string(e.IdentifierKind),
-		"requesterKind":  e.RequesterKind,
+		"requesterKind":  string(e.RequesterKind),
 		"requesterId":    e.RequesterID,
 	}}
 }

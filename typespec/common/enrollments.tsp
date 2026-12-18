@@ -479,15 +479,7 @@ model PathPreviewSend {
 
 /** Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's. */
 enum StepSkipReason {
-  suppressed,
-  unsubscribed_everything,
-  unsubscribed_source,
-  control_group,
-  unconfirmed,
-  no_destination,
-  contact_erased,
-  no_local_time,
-  frequency_cap,
+  ...SkippedReason,
   no_enrollment_key,
   cycle,
   active_enrollment,
