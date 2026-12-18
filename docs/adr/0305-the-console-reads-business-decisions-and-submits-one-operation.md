@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3122]
+build: [3122, 3125, 3126, 3127, 3128, 3129, 3130, 3131, 3132, 3133, 3134, 3135, 3136, 3137, 3138]
 ---
 
 # The console reads business decisions and submits one operation
@@ -63,7 +63,7 @@ in the browser and keeps the contract specific to Provider setup.
 
 One submission calls one server operation. When a person supplies an account and its
 first sender together, the server coordinates the writes and reports the outcome
-(ADR 0306). When choosing a number requires a saved account, saving the account and
+(ADR 0306, #3141). When choosing a number requires a saved account, saving the account and
 choosing the number are separate tasks. The second has an address the person can return to.
 
 This gives the console more specific contracts to maintain. In return each page can
