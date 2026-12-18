@@ -21,7 +21,7 @@ require (
 	github.com/foxcpp/go-mockdns v1.3.0
 	github.com/gaissmai/bart v0.31.1
 	github.com/getkin/kin-openapi v0.154.0
-	github.com/getsphericon/integrations v0.2.1-0.20261218182914-580670a37d04
+	github.com/getsphericon/integrations v0.2.1-0.20261218192517-bf53a3a09eef
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
 	github.com/go-crypt/crypt v0.14.15

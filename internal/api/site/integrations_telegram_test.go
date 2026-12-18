@@ -232,7 +232,7 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 
 	t.Run("a token that is not shaped like one", func(t *testing.T) {
 		_, err := telegramAccount(t, c, workspace, "not-a-token")
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 
 	t.Run("a webhook Telegram refuses", func(t *testing.T) {

@@ -20,9 +20,10 @@ type senderOptionProvider struct{}
 func (senderOptionProvider) Manifest() *integrationv1.ProviderManifest {
 	manifest := vonage.New(nil, "").Manifest()
 	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
+		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"type": "object", "additionalProperties": false, "required": ["region", "from"],
 		"properties": {
-			"region": {"type": "string", "enum": ["east", "west"]},
+			"region": {"type": "string", "oneOf": [{"const": "east", "title": "East"}, {"const": "west", "title": "West"}]},
 			"from": {"type": "string", "x-options": {"source": "senders", "dependsOn": ["region"]}}
 		}
 	}`

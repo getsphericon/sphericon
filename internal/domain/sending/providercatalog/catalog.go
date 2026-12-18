@@ -315,14 +315,21 @@ func knownNames[T comparable, N ~string](values []T, names map[T]N) []N {
 
 // ManifestSetup interprets an offered manifest without activating its executor.
 func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, status SetupStatus) {
+	account, accountErr := parseSchema(manifest.GetAccountSchemaJson())
+	sms, smsErr := parseSchema(manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()])
 	settings = Setup{
 		ProviderID:        manifest.GetProviderId(),
-		Account:           parseSchema(manifest.GetAccountSchemaJson()),
-		SMS:               parseSchema(manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]),
+		Account:           account,
+		SMS:               sms,
 		Version:           manifest.GetSettingsVersion(),
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 	}
 	status = setupStatus(manifest)
+	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that
+	// cannot be set up, and nothing of the schema is dropped silently.
+	if (accountErr != nil || smsErr != nil) && slices.Contains(accountKinds, status) {
+		return Setup{ProviderID: settings.ProviderID, Version: settings.Version}, SetupUnsupportedProvider
+	}
 	if ((status == SetupSES || status == SetupSMTP || status == SetupTelegram) && settings.Account == nil) ||
 		(status == SetupSMS && !settings.compatibleSMS()) {
 		return settings, SetupUpgradeRequired

@@ -165,6 +165,56 @@ test('validates the manifest fields and connects the account, its sender chosen 
   await expect.poll(() => router.state.location.search).toEqual({ account: testId(12) })
 })
 
+test('shows a credential the server refused under its field', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...vonage,
+          accountSchema: JSON.stringify({
+            $schema: 'https://json-schema.org/draft/2020-12/schema',
+            type: 'object',
+            required: ['apiKey'],
+            properties: { apiKey: { type: 'string', title: 'API key', writeOnly: true } },
+          }),
+        },
+      ],
+    }),
+    handleSiteConnectionsCreate(() =>
+      HttpResponse.json(
+        {
+          code: 'invalid_request',
+          status: 400,
+          title: 'Bad Request',
+          detail: 'check the apiKey',
+          errors: [
+            {
+              pointer: '/authorization/apiKey',
+              code: 'invalid_value',
+              detail: 'apiKey has characters or a form it may not have',
+            },
+          ],
+        },
+        { status: 400 },
+      ),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <ConnectSendingProviderPage />,
+    routeMount(connectRoute, { workspaceId: workspace.id, providerId: 'vonage' }),
+  )
+  await screen.getByRole('button', { name: 'Advanced settings' }).click()
+  await screen.getByLabelText(/^Account name/).fill('Test account')
+  await screen.getByLabelText(/^API key/).fill('not a key')
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect
+    .element(screen.getByText('apiKey has characters or a form it may not have'))
+    .toBeVisible()
+})
+
 test('edits an account from the list', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const account: ConnectionResource = {

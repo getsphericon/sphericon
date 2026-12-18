@@ -31,11 +31,11 @@ func (e executorFixture) ListProviders(context.Context) ([]*integrationv1.Provid
 func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 	manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
 	manifest.AccountSchemaJson = `{
-		"type":"object","additionalProperties":false,"required":["apiKey","apiSecret","region"],
+		"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["apiKey","apiSecret","region"],
 		"properties":{
 			"apiKey":{"type":"string","writeOnly":true,"minLength":1},
 			"apiSecret":{"type":"string","writeOnly":true,"minLength":1},
-			"region":{"type":"string","enum":["eu","us"]}
+			"region":{"type":"string","oneOf":[{"const":"eu","title":"EU"},{"const":"us","title":"US"}]}
 		}
 	}`
 	catalog := providercatalog.New(executorFixture{manifest: manifest})

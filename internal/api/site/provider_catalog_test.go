@@ -16,6 +16,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/test/bufconn"
+	"google.golang.org/protobuf/proto"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -95,11 +96,12 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		100,
 	}
 	manifest.AccountSchemaJson = `{
-		"type":"object","additionalProperties":false,"required":["apiKey","apiSecret","region"],
+		"$schema":"https://json-schema.org/draft/2020-12/schema",
+		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret","region"],
 		"properties":{
 			"apiKey":{"type":"string","writeOnly":true,"minLength":1},
-			"apiSecret":{"type":"string","writeOnly":true,"minLength":1},
-			"region":{"type":"string","enum":["eu","us"]}
+			"apiSecret":{"type":"string","writeOnly":true,"minLength":1,"pattern":"^[a-z-]+$"},
+			"region":{"type":"string","oneOf":[{"const":"eu","title":"Europe"},{"const":"us","title":"United States"}]}
 		}
 	}`
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
@@ -122,7 +124,16 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"},
 	}
 	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/authorization/region"}, webhookRefusalFields(refusal.Errors))
+	assert.NotContains(t, refusal.Detail.Value, "other")
+
+	input.Authorization["region"] = "eu"
+	input.Authorization["apiSecret"] = "Bad Secret 1"
+	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
+	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/authorization/apiSecret"}, webhookRefusalFields(refusal.Errors))
+	input.Authorization["apiSecret"] = "fixture-secret"
 
 	// test writes: configure an account with the additional field and update it while keeping its secrets.
 	input.Authorization["region"] = "eu"
@@ -136,6 +147,30 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	updated, err := actor.SiteConnectionsUpdate(t.Context(), &update, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspaceID, ID: account.ID})
 	require.NoError(t, err)
 	assert.Equal(t, update.Name, updated.Name)
+}
+
+func TestSiteProviderCatalogRejectsSchemasTheAppCannotTake(t *testing.T) {
+	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema",`
+	withSchema := func(id, schema string) *integrationv1.ProviderManifest {
+		manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
+		manifest.ProviderId, manifest.AccountSchemaJson = id, schema
+		return manifest
+	}
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
+		withSchema("does-not-compile", `{`+draft+`"type":"object","properties":{"a":{"type":"string","pattern":"("}}}`),
+		withSchema("not-a-string", `{`+draft+`"type":"object","properties":{"a":{"type":"integer"}}}`),
+		withSchema("fine", `{`+draft+`"type":"object","required":["a"],"properties":{"a":{"type":"string","oneOf":[{"const":"x","title":"X"}]}}}`),
+	})
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	require.NoError(t, err)
+	setups := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.ProviderSetup) {
+		return entry.ProviderId, entry.Setup
+	})
+	assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, setups["does-not-compile"])
+	assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, setups["not-a-string"])
+	assert.NotEqual(t, siteapi.ProviderSetupUnsupportedProvider, setups["fine"])
 }
 
 func providerCatalogID(entry siteapi.SiteProviderCatalogEntry, _ int) string {

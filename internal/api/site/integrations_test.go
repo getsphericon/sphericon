@@ -279,7 +279,7 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 			"endpoint": "http://relay.example.com",
 		},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
