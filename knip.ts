@@ -16,7 +16,7 @@ const config: KnipConfig = {
   ],
   // Go and ast-grep come from mise (.mise.toml), not from a package: mise/scripts/check-vet.ts
   // runs go, mise/scripts/check-ast-paths.ts runs ast-grep.
-  ignoreBinaries: ['go', 'ast-grep'],
+  ignoreBinaries: ['go', 'ast-grep', 'mise'],
   ignoreDependencies: [
     '@typespec/.*',
     'npm-check-updates',
