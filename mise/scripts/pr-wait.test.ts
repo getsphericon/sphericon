@@ -186,7 +186,6 @@ const run = (databaseId: number, headSha: string, conclusion: string) => ({
   conclusion,
 })
 const holdsC = (sha: string) => ['c', 'd', 'e'].includes(sha)
-const noWait = () => undefined
 
 describe('pickRun', () => {
   it('follows the first run that holds the commit, not an older one', () => {
@@ -207,52 +206,42 @@ describe('pickRun', () => {
   })
 })
 
+// The io of mergeWithRetry that answers each merge with the next result (the last one repeats) and
+// records the merges and waits in order.
+function recorded(state: string, ...results: { status: number; err: string }[]) {
+  const log: string[] = []
+  let next = 0
+  const io = {
+    merge: () => {
+      log.push('merge')
+      return results.at(Math.min(next++, results.length - 1)) ?? { status: 1, err: 'no result' }
+    },
+    state: () => state,
+    wait: (seconds: number) => {
+      log.push(`wait ${seconds}`)
+    },
+  }
+  return { io, log }
+}
+const notMergeable = { status: 1, err: 'GraphQL: Pull request is not mergeable' }
+
 describe('mergeWithRetry', () => {
   it('retries while the mergeability is computed, then merges', () => {
-    const results = [
-      { status: 1, err: 'GraphQL: Pull request is not mergeable' },
-      { status: 1, err: 'GraphQL: Pull request is not mergeable' },
-      { status: 0, err: '' },
-    ]
-    let calls = 0
-    expect(
-      mergeWithRetry({
-        merge: () => results[calls++] ?? { status: 1, err: 'x' },
-        state: () => 'UNKNOWN',
-        wait: noWait,
-      }),
-    ).toEqual({ merged: true, err: '' })
-    expect(calls).toBe(3)
+    const { io, log } = recorded('UNKNOWN', notMergeable, notMergeable, { status: 0, err: '' })
+    expect(mergeWithRetry(io)).toEqual({ merged: true, err: '' })
+    expect(log).toEqual(['merge', 'wait 5', 'merge', 'wait 5', 'merge'])
   })
 
   it('gives up after the bounded attempts', () => {
-    let calls = 0
-    const r = mergeWithRetry(
-      {
-        merge: () => {
-          calls++
-          return { status: 1, err: 'Pull request is not mergeable' }
-        },
-        state: () => 'UNKNOWN',
-        wait: noWait,
-      },
-      4,
-    )
-    expect(r.merged).toBe(false)
-    expect(calls).toBe(4)
+    const { io, log } = recorded('UNKNOWN', notMergeable)
+    expect(mergeWithRetry(io, 3)).toEqual({ merged: false, err: notMergeable.err })
+    expect(log).toEqual(['merge', 'wait 5', 'merge', 'wait 5', 'merge'])
   })
 
   it('does not retry a final refusal', () => {
-    let calls = 0
-    mergeWithRetry({
-      merge: () => {
-        calls++
-        return { status: 1, err: 'HTTP 404: Not Found' }
-      },
-      state: () => 'CLEAN',
-      wait: noWait,
-    })
-    expect(calls).toBe(1)
+    const { io, log } = recorded('CLEAN', { status: 1, err: 'HTTP 404: Not Found' })
+    expect(mergeWithRetry(io)).toEqual({ merged: false, err: 'HTTP 404: Not Found' })
+    expect(log).toEqual(['merge'])
     expect(shouldRetryMerge('HTTP 404: Not Found', 'CLEAN')).toBe(false)
   })
 })

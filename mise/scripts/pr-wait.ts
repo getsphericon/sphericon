@@ -394,7 +394,7 @@ export function mergeWithRetry(
       return { merged: true, err: '' }
     }
     err = r.err
-    if (!shouldRetryMerge(err, io.state())) {
+    if (i === attempts - 1 || !shouldRetryMerge(err, io.state())) {
       break
     }
     io.wait(5)
