@@ -30,15 +30,7 @@ function ChoiceBody({ logo, name, description }: Choice) {
 }
 
 // One of the things a catalog offers (a Provider, a Data source): its mark, name and what it does.
-// ChoiceButton chooses it in place, ChoiceLink opens its page and ChoiceAnchor a page outside the
-// app.
-export function ChoiceButton({ onClick, ...choice }: Choice & { onClick: () => void }) {
-  return (
-    <UnstyledButton onClick={onClick}>
-      <ChoiceBody {...choice} />
-    </UnstyledButton>
-  )
-}
+// ChoiceLink opens its page and ChoiceAnchor a page outside the app.
 
 type ChoiceAnchorProps = Choice & ElementProps<'a', keyof Choice>
 

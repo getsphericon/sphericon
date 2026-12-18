@@ -1,4 +1,4 @@
-import { Alert, Button, Modal, Tabs } from '@mantine/core'
+import { Alert, Modal, Tabs } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -7,10 +7,9 @@ import { useTranslation } from 'react-i18next'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { AddButton } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
 import { ProviderPickerModal } from '../../../components/sending-setup/ProviderPickerModal.tsx'
 import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
-import { SenderSetupModal } from '../../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
@@ -22,6 +21,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { CredentialsModal } from '../CredentialsModal.tsx'
@@ -191,6 +191,7 @@ function SendingCredentials({
   return <CredentialsModal workspaceId={workspaceId} integration={sender} onClose={onClose} />
 }
 
+// A sender is added to the account on the Provider's page, which offers the account first.
 function AddAccountSender({
   workspaceId,
   connection,
@@ -198,16 +199,16 @@ function AddAccountSender({
   workspaceId: string
   connection: ConnectionResource
 }) {
-  const [opened, { open, close }] = useDisclosure()
   const { t } = useTranslation()
   return (
-    <>
-      <Button size="compact-sm" variant="default" onClick={open}>
-        {t(($) => $.settings.sendingProviders.addSender)}
-      </Button>
-      {opened && (
-        <SenderSetupModal workspaceId={workspaceId} connection={connection} onClose={close} />
-      )}
-    </>
+    <ButtonLink
+      size="compact-sm"
+      variant="default"
+      to={connectRoute.to}
+      params={{ workspaceId, providerId: connection.providerId }}
+      search={{ account: connection.id }}
+    >
+      {t(($) => $.settings.sendingProviders.addSender)}
+    </ButtonLink>
   )
 }

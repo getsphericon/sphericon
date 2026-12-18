@@ -9,9 +9,7 @@ import {
   handleSiteBroadcastsList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
-  handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
-  handleSiteSendingDomainsList,
   handleSiteSetupChecklistDismiss,
   handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
@@ -233,27 +231,26 @@ test('Continue setup on Overview opens the account page of a pending sender', as
     .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
 })
 
-test('a sender with no Connection still finishes its setup from Overview', async () => {
+test('a sender with no Connection has no account page: Continue setup opens it in the list', async () => {
   const bare = emailIntegration(pendingSender.id, pendingSender.name)
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
     handleSiteWorkspacesList({
       body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
-    handleSiteConnectionsCatalog({ body: [] }),
     handleSiteConnectionsList({ body: [] }),
     handleSiteIntegrationsList({ body: [bare] }),
-    handleSiteIntegrationsGet({ body: bare }),
-    handleSiteSendingDomainsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await screen.getByRole('button', { name: 'Continue setup' }).click()
-  const modal = screen.getByRole('dialog', { name: 'Continue setup' })
-  await expect.element(modal.getByRole('button', { name: 'Add sending domain' })).toBeVisible()
-  await modal.getByRole('button', { name: 'Finish' }).click()
-  await expect.element(modal).not.toBeInTheDocument()
+  const link = screen.getByRole('link', { name: 'Continue setup' })
+  await expect
+    .poll(() => linkTarget(link.element()))
+    .toMatchObject({
+      path: '/workspaces/101/settings/sending-providers',
+      search: { sender: pendingSender.id },
+    })
 })
 
 test('a Transactional route counts as ready while its marketing details are missing', async () => {

@@ -18,6 +18,7 @@ export default interface Resources {
       "title": "Accept invitation"
     },
     "accessibility": {
+      "opensInNewTab": "(opens in a new tab)",
       "resizeNavigation": "Resize navigation",
       "skipToMain": "Skip to main content",
       "toggleNavigation": "Toggle navigation",
@@ -3422,7 +3423,6 @@ export default interface Resources {
         "title": "Store authorization"
       },
       "connections": {
-        "add": "Add connection",
         "addSes": "Connect an SES account",
         "addSmtp": "Connect an SMTP, Mailgun or Postmark account",
         "addTelegram": "Connect a Telegram bot",
@@ -3677,7 +3677,6 @@ export default interface Resources {
       "integrations": {
         "add": "Add integration",
         "advanced": "Advanced settings",
-        "back": "Back",
         "channels": {
           "email": "Email",
           "sms": "SMS",
@@ -4167,14 +4166,12 @@ export default interface Resources {
           "transactionalDefaultRequired": "Set this sender as the default to send transactional email through it.",
           "transactionalReady": "Ready for transactional email"
         },
-        "finishSetup": "Finish",
         "messengers": "Messengers",
         "noAvailableProviders": "No sending providers are available.",
         "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
         "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
-        "senderUnavailable": "This sender is no longer available",
         "setup": {
           "businessDetailsDone": "The postal address and the Consent statement are in place.",
           "businessDetailsTitle": "Business details for marketing email",

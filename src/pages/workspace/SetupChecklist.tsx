@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next'
 import { headerControl } from '../../components/headerControl.ts'
 import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ProviderPickerModal } from '../../components/sending-setup/ProviderPickerModal.tsx'
-import { SenderSetupModal } from '../../components/sending-setup/SenderSetupModal.tsx'
 import {
   siteIntegrationsListOptions,
   siteSetupChecklistDismissMutation,
@@ -62,22 +61,30 @@ function FirstMessageMenu({ workspaceId }: { workspaceId: string }) {
   )
 }
 
+// A sender on an account is finished on the account's page. One with no Connection has none (the
+// contract still reads such senders, but none can be made now): it is opened in the list.
 function ContinueSetup({
   workspaceId,
+  senderId,
   connectionId,
   label,
-  onClick,
 }: {
   workspaceId: string
+  senderId: string
   connectionId: string | undefined
   label: string
-  onClick: () => void
 }) {
   if (connectionId === undefined) {
     return (
-      <Button {...headerControl} variant="default" onClick={onClick}>
+      <ButtonLink
+        {...headerControl}
+        variant="default"
+        to={sendingProvidersRoute.to}
+        params={{ workspaceId }}
+        search={{ sender: senderId }}
+      >
         {label}
-      </Button>
+      </ButtonLink>
     )
   }
   return (
@@ -102,9 +109,7 @@ export function SetupChecklist({
   const { t } = useTranslation()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const canManage = can(workspace, 'integrations:manage')
-  const [setup, setSetup] = useState<{ senderId?: string }>()
-  // A sender on an account is finished on the account's page; one with no Connection has none, so
-  // it keeps the setup dialog.
+  const [picking, setPicking] = useState(false)
   const { data: records } = useQuery({
     ...siteIntegrationsListOptions({ path: { workspaceId } }),
     enabled: canManage,
@@ -174,7 +179,7 @@ export function SetupChecklist({
               )}
             </Stack>
             {canManage && (
-              <Button {...headerControl} onClick={() => setSetup({})}>
+              <Button {...headerControl} onClick={() => setPicking(true)}>
                 {checklist.senders.length > 0
                   ? t(($) => $.settings.sendingProviders.addSender)
                   : t(($) => $.setupChecklist.start)}
@@ -208,13 +213,13 @@ export function SetupChecklist({
                   (status !== 'ready' || channel === 'email') && (
                     <ContinueSetup
                       workspaceId={workspaceId}
+                      senderId={id}
                       connectionId={connectionOf(id)}
                       label={
                         status === 'ready'
                           ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
                           : t(($) => $.settings.sendingProviders.continueSetup)
                       }
-                      onClick={() => setSetup({ senderId: id })}
                     />
                   )
                 ))}
@@ -233,18 +238,9 @@ export function SetupChecklist({
           <FirstMessageMenu workspaceId={workspaceId} />
         </Group>
       </Stack>
-      {/* Choosing a Provider opens its page; the setup of a sender already saved goes on here. */}
-      {setup &&
-        canManage &&
-        (setup.senderId ? (
-          <SenderSetupModal
-            workspaceId={workspaceId}
-            {...setup}
-            onClose={() => setSetup(undefined)}
-          />
-        ) : (
-          <ProviderPickerModal workspaceId={workspaceId} onClose={() => setSetup(undefined)} />
-        ))}
+      {picking && canManage && (
+        <ProviderPickerModal workspaceId={workspaceId} onClose={() => setPicking(false)} />
+      )}
     </Paper>
   )
 }

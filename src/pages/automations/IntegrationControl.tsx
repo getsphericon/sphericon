@@ -42,7 +42,7 @@ export function IntegrationControl({ channel }: { channel: IntegrationChannel })
         onChange={(picked) => field.handleChange(picked === DEFAULT_INTEGRATION ? null : picked)}
         error={error}
       />
-      <EditorSenderSetup channel={channel} sender={sender} onSelect={field.handleChange} />
+      <EditorSenderSetup channel={channel} sender={sender} />
     </Stack>
   )
 }

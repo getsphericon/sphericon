@@ -9,16 +9,13 @@ import type { SiteProviderCatalogEntry } from '../../generated/site/types.gen.ts
 import { ProviderLogo } from '../ProviderLogo.tsx'
 import { SetupGuideLink } from './SetupGuideLink.tsx'
 
-// The Provider a step of the setup is about: its mark, name and guide, over what it does or, once an
-// account is chosen, the account's name.
+// The Provider a step of the setup is about: its mark, name and guide, over what it does.
 export function ProviderHeader({
   workspaceId,
   providerId,
-  accountName,
 }: {
   workspaceId: string
   providerId: string | undefined
-  accountName?: string
 }) {
   const { t } = useTranslation()
   const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } }))
@@ -35,7 +32,7 @@ export function ProviderHeader({
         )
       }
       guide={<SetupGuideLink workspaceId={workspaceId} providerId={provider.providerId} />}
-      note={accountName ?? provider.description}
+      note={provider.description}
     />
   ) : null
 }

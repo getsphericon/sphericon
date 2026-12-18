@@ -6,15 +6,12 @@ import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
-  handleSiteIntegrationsCreate,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsUpdate,
   handleSiteIntegrationsTestSend,
   handleSiteIntegrationsList,
-  handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
-  handleSiteSendingDomainsVerify,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -169,7 +166,7 @@ test('groups senders and shows an unused sending account', async () => {
   await expectAccessible()
 })
 
-test('resumes DNS verification, skips feedback and then repairs it from the sender', async () => {
+test('adds a sender on its own page, resumes DNS on the account page and repairs feedback from the sender', async () => {
   const workspace = workspacePayload({
     permissions: ['integrations:manage', 'sending_domains:manage'],
   })
@@ -183,20 +180,13 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
       fromName: '',
     },
   })
-  const records = [first]
-  const requests: unknown[] = []
+  const records = [first, added]
   let stored = added
-  let domains: SendingDomainResource[] = []
-  let checkedDomain = { ...dns, lastCheckedAt: TIMESTAMPS.updatedAt }
+  const domains = [dns]
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [account, backup] }),
     handleSiteIntegrationsList(() => HttpResponse.json(records)),
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      requests.push(await request.json())
-      records.push(added)
-      return HttpResponse.json(added, { status: 201 })
-    }),
     handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
     handleSiteIntegrationsUpdate(async ({ request }) => {
       expect(await request.json()).toMatchObject({
@@ -225,15 +215,6 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
     }),
     handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS(records, domains[0]))),
     handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
-    handleSiteSendingDomainsCreate(async ({ request }) => {
-      expect(await request.json()).toMatchObject({ domain: 'example.com' })
-      domains = [dns]
-      return HttpResponse.json(dns, { status: 201 })
-    }),
-    handleSiteSendingDomainsVerify(() => {
-      domains = [checkedDomain]
-      return HttpResponse.json(checkedDomain)
-    }),
     handleSiteAuditList(() => problem(402)),
     catalog,
   )
@@ -243,23 +224,13 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
     routeMount(Route, { workspaceId: workspace.id }),
   )
   const group = screen.getByRole('region', { name: 'Backup relay' })
-  await group.getByRole('button', { name: 'Add sender' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add sender to Backup relay' })
-  await dialog.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
-  await dialog.getByRole('button', { name: 'Add sender' }).click()
   await expect
-    .element(dialog.getByRole('heading', { name: 'Sending domain example.com' }))
-    .toBeVisible()
-  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-  await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
-  await expect.element(dialog.getByText('Pending', { exact: true })).toBeVisible()
-  await expect
-    .element(dialog.getByRole('button', { name: /^Send a test email/ }))
-    .not.toBeInTheDocument()
+    .poll(() => linkTarget(group.getByRole('link', { name: 'Add sender' }).element()))
+    .toMatchObject({
+      path: `/workspaces/${workspace.id}/settings/sending-providers/connect/smtp`,
+      search: { account: backup.id },
+    })
   await expectAccessible()
-  await dialog.getByRole('button', { name: 'Verify now' }).click()
-  await expect.element(dialog.getByText(/The DKIM record was not found/)).toBeVisible()
-  await dialog.getByRole('button', { name: 'Finish' }).click()
 
   const row = group.getByRole('row', { name: /sales@example.com/ })
   await expect
@@ -279,38 +250,23 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
   await feedback.getByLabelText(/^Basic auth password/).fill('provider-password')
   await feedback.getByRole('button', { name: 'Save', exact: true }).click()
   await expect.element(repair).not.toBeInTheDocument()
-  expect(requests).toMatchObject([
-    {
-      config: { kind: 'connectedSmtp', connectionId: backup.id, from: 'sales@example.com' },
-    },
-  ])
 })
 
-test('reuses the verified domain for another sender and reopens DNS if verification is lost', async () => {
+test('a sender whose domain lost its verification has Continue setup to its account page', async () => {
   const workspace = workspacePayload({
     permissions: ['integrations:manage', 'sending_domains:manage'],
   })
-  const first = sender(1, 'Newsletter', 'news@example.com')
-  const second = emailIntegration(testId(2), 'Announcements', {
+  const announcements = emailIntegration(testId(2), 'Announcements', {
     ...sender(2, 'Announcements', 'updates@example.com'),
-    inbound: {
-      adapter: 'mailgun',
-      signingKey: '',
-      secretsSet: ['signingKey'],
-      secretsRetiring: [],
-    },
   })
-  const senders = [first]
-  let record = verifiedDns
+  const record = { ...verifiedDns, verified: false, verificationLostAt: TIMESTAMPS.updatedAt }
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [account] }),
-    handleSiteIntegrationsList(() => HttpResponse.json(senders)),
-    handleSiteIntegrationsCreate(() => {
-      senders.push(second)
-      return HttpResponse.json(second, { status: 201 })
+    handleSiteIntegrationsList({
+      body: [sender(1, 'Newsletter', 'news@example.com'), announcements],
     }),
-    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS(senders, record))),
+    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS([announcements], record))),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([record]))),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -320,28 +276,7 @@ test('reuses the verified domain for another sender and reopens DNS if verificat
     <SendingProvidersPage />,
     routeMount(Route, { workspaceId: workspace.id }),
   )
-  const group = screen.getByRole('region', { name: account.name })
-  await group.getByRole('button', { name: 'Add sender' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('textbox', { name: 'From address' }).fill('updates@example.com')
-  await dialog.getByRole('button', { name: 'Add sender' }).click()
-  await expect.element(dialog.getByText('Done', { exact: true }).first()).toBeVisible()
-  await expect
-    .element(dialog.getByText('example.com is verified. Every sender on it shares it.'))
-    .toBeVisible()
-  await expect
-    .element(dialog.getByRole('button', { name: 'Add sending domain' }))
-    .not.toBeInTheDocument()
-  await expect.element(dialog.getByRole('button', { name: 'Verify now' })).not.toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Finish' }).click()
-
-  record = { ...verifiedDns, verified: false, verificationLostAt: TIMESTAMPS.updatedAt }
-  await screen.unmount()
-  const reopened = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
-  const row = reopened.screen.getByRole('row', { name: /Announcements/ })
+  const row = screen.getByRole('row', { name: /Announcements/ })
   await expect
     .poll(() => linkTarget(row.getByRole('link', { name: 'Continue setup' }).element()))
     .toMatchObject({

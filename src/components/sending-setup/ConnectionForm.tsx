@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
@@ -6,34 +6,26 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteConnectionsCreateMutation,
-  siteConnectionsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteConnectionsUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource, CreateConnectionInput } from '../../generated/site/types.gen.ts'
 import { zCreateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AccountFieldInput } from './AccountFieldInput.tsx'
 import { ProviderHeader } from './ProviderHeader.tsx'
-import { readSetup, setupDefaults, setupText, validSetupValue } from './providerSetup.ts'
-import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
+import { readSetup, setupText, validSetupValue } from './providerSetup.ts'
 
+// ConnectionForm changes an account's name and credentials. An account is made on its Provider's
+// page (ADR 0299), by ConnectProviderForm.
 export function ConnectionForm({
   workspaceId,
   accountSchema,
-  providerId,
   record,
-  onBack,
   onDone,
-  onUnconfirmedSave,
 }: {
-  onBack?: () => void
   workspaceId: string
   accountSchema: string | undefined
-  providerId?: string
-  record?: ConnectionResource
-  onUnconfirmedSave?: () => void
+  record: ConnectionResource
   onDone: (connection: ConnectionResource) => void
 }) {
   const { i18n, t } = useTranslation()
@@ -41,16 +33,15 @@ export function ConnectionForm({
   const language = i18n.resolvedLanguage ?? i18n.language
   const fields = Object.entries(schema?.properties ?? {})
   const defaultValues: CreateConnectionInput = {
-    name: record?.name ?? '',
-    authorization: record ? {} : setupDefaults(fields),
+    name: record.name,
+    authorization: {},
   }
   const form = useAppForm({
     defaultValues,
     validators: {
       onDynamic: zCreateConnectionInput.superRefine((value, ctx) => {
         for (const [name, field] of fields) {
-          const required = !record && (schema?.required.includes(name) ?? false)
-          if (!validSetupValue(field, value.authorization[name] ?? '', required)) {
+          if (!validSetupValue(field, value.authorization[name] ?? '', false)) {
             ctx.addIssue({
               code: 'custom',
               path: ['authorization', name],
@@ -63,45 +54,27 @@ export function ConnectionForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const create = useResourceMutation({
-    mutation: siteConnectionsCreateMutation(),
-    errorTitle: t(($) => $.settings.connections.createError),
-    form,
-    onDone,
-    handleError: unconfirmedSaveHandler(onUnconfirmedSave),
-  })
   const update = useResourceMutation({
     mutation: siteConnectionsUpdateMutation(),
     errorTitle: t(($) => $.settings.connections.updateError),
     form,
     onDone,
   })
-  const pending = create.isPending || update.isPending
+  const pending = update.isPending
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const saveLabel = t(($) => $.settings.connections[record ? 'save' : 'add'])
   async function save(body: CreateConnectionInput) {
     const authorization = Object.fromEntries(
       Object.entries(body.authorization).filter(([, value]) => value !== ''),
     )
     const settings = { ...body, authorization }
-    if (record) {
-      await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })
-    } else {
-      await create.mutateAsync({
-        path: { workspaceId },
-        body: { ...settings, ...(providerId ? { providerId } : {}) },
-      })
-    }
-  }
-  if (!record && !schema) {
-    return <Alert>{t(($) => $.settings.providerCatalog.upgradeRequired)}</Alert>
+    await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })
   }
 
   return (
     <>
       <SaveForm form={form} pending={pending}>
         <Stack>
-          <ProviderHeader workspaceId={workspaceId} providerId={providerId ?? record?.providerId} />
+          <ProviderHeader workspaceId={workspaceId} providerId={record.providerId} />
           <Stack>
             <ConnectionIntro schema={schema} language={language} />
             <form.AppField name="name">
@@ -113,7 +86,7 @@ export function ConnectionForm({
                 />
               )}
             </form.AppField>
-            {record && fields.length > 0 && (
+            {fields.length > 0 && (
               <Text size="sm" c="dimmed">
                 {t(($) => $.settings.connections.rotationHelp)}
               </Text>
@@ -122,13 +95,11 @@ export function ConnectionForm({
               const text = setupText(definition, language)
               const props = {
                 label: text.title ?? name,
-                description:
-                  record && definition.writeOnly
-                    ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
-                        .filter(Boolean)
-                        .join(' ')
-                    : text.description,
-                withAsterisk: !record && (schema?.required.includes(name) ?? false),
+                description: definition.writeOnly
+                  ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
+                      .filter(Boolean)
+                      .join(' ')
+                  : text.description,
               }
               return (
                 <form.AppField key={name} name={`authorization.${name}`}>
@@ -138,13 +109,8 @@ export function ConnectionForm({
             })}
           </Stack>
           <Group justify="end">
-            {onBack && (
-              <Button type="button" variant="default" disabled={pending} onClick={onBack}>
-                {t(($) => $.settings.connections.back)}
-              </Button>
-            )}
             <Button type="submit" loading={pending}>
-              {saveLabel}
+              {t(($) => $.settings.connections.save)}
             </Button>
           </Group>
         </Stack>

@@ -4,7 +4,6 @@ import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteConnectionsCatalog,
-  handleSiteConnectionsCreate,
   handleSiteConnectionsList,
   handleSiteEmailBroadcastsGet,
   handleSiteEmailBroadcastsUpdate,
@@ -18,7 +17,6 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
-  ConnectionResource,
   MessageStyle,
   SegmentCondition,
   SiteEmailTemplateResource,
@@ -26,7 +24,6 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
-import { answerOf } from '../../../test/answers.ts'
 import { EVERYONE, openRow } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -41,11 +38,10 @@ import {
   TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { EmailBroadcastEditPage } from './edit.tsx'
 
@@ -269,75 +265,7 @@ test('the topic chosen for the audience is saved with the broadcast', async () =
   await expect.poll(() => bodies).toEqual([expect.objectContaining({ topicId: testId(31) })])
 })
 
-test('recovers a connection after authorization denial and a lost reply, then cancels back to the Broadcast', async () => {
-  const bodies = serve()
-  const accounts: ConnectionResource[] = []
-  const account: ConnectionResource = {
-    id: testId(19),
-    name: 'Newsletter relay',
-    providerId: 'smtp',
-    settingsVersion: 1,
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-    canSetPause: true,
-    canDelete: true,
-    orderSubscriptionState: 'inactive',
-  }
-  const authorizationAnswers = new Map([
-    ['denied.example.com', () => problem(403, { detail: 'The server denied access.' })],
-    [
-      'relay.example.com',
-      () => {
-        accounts.push(account)
-        return HttpResponse.error()
-      },
-    ],
-  ])
-  worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteConnectionsCatalog({ body: [SMTP_SETUP_PROVIDER] }),
-    handleSiteConnectionsList(() => HttpResponse.json(accounts)),
-    handleSiteConnectionsCreate(async ({ params, request }) => {
-      expect(params.workspaceId).toBe('101')
-      const { authorization, name } = await request.json()
-      expect(name).toBe(account.name)
-      return answerOf(authorizationAnswers, authorization.host ?? '')()
-    }),
-  )
-  const screen = await openEditor()
-  await openRow(screen, 'Subject')
-  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Still drafting')
-
-  await openRow(screen, 'From')
-  await screen.getByRole('button', { name: 'Set up sender' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Connect provider' })
-  await dialog.getByRole('button', { name: 'SMTP' }).click()
-  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Newsletter relay')
-  const host = dialog.getByRole('textbox', { name: 'Server host' })
-  await host.fill('denied.example.com')
-  await dialog.getByRole('button', { name: 'Add connection' }).click()
-  await expect.element(screen.getByText('The server denied access.')).toBeVisible()
-  expect(bodies).toEqual([])
-
-  await host.fill('relay.example.com')
-  await dialog.getByRole('button', { name: 'Add connection' }).click()
-  await expect.element(dialog.getByText('Save unconfirmed')).toBeVisible()
-  await dialog.getByRole('button', { name: 'Newsletter relay' }).click()
-  await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
-
-  await openRow(screen, 'Subject')
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
-    .toHaveValue('Still drafting')
-  expect(bodies).toEqual([])
-  expect(accounts).toEqual([account])
-})
-
-test('resumes business setup for the sender on the same unsaved Broadcast draft', async () => {
+test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast draft as it is', async () => {
   const bodies = serve()
   const sender = emailIntegration(testId(30), 'Newsletter', {
     config: {
@@ -396,12 +324,24 @@ test('resumes business setup for the sender on the same unsaved Broadcast draft'
   await openRow(screen, 'Subject')
   await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Still drafting')
   await openRow(screen, 'From')
-  const resume = screen.getByRole('button', { name: 'Continue setup' })
-  await resume.click()
-  const dialog = screen.getByRole('dialog', { name: 'Continue setup' })
-  await expect.element(dialog.getByRole('heading', { name: 'Postal address' })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Finish' }).click()
-  await expect.element(resume).toBeVisible()
+  const resume = screen.getByRole('link', { name: /^Continue setup/ })
+  await expect
+    .poll(() => linkTarget(resume.element()))
+    .toMatchObject({
+      path: `/workspaces/101/settings/sending-providers/accounts/${testId(19)}`,
+    })
+  await expect.element(resume).toHaveAttribute('target', '_blank')
+  await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')
+  const setUp = screen.getByRole('link', { name: /^Set up sender/ })
+  await expect
+    .poll(() => linkTarget(setUp.element()))
+    .toMatchObject({
+      path: '/workspaces/101/settings/sending-providers',
+      search: { setup: 'email' },
+    })
+  await expect.element(setUp).toHaveAttribute('target', '_blank')
+  await expect.element(setUp).toHaveAccessibleName('Set up sender (opens in a new tab)')
+  await expectAccessible()
   await openRow(screen, 'Subject')
   await expect
     .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))

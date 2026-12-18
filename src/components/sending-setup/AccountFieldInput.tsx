@@ -12,7 +12,7 @@ export function AccountFieldInput({
   definition: SetupField
   label: string
   description: string | undefined
-  withAsterisk: boolean
+  withAsterisk?: boolean
 }) {
   if (definition.writeOnly) {
     return <PasswordField {...props} />
