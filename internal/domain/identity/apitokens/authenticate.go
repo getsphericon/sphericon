@@ -18,10 +18,12 @@ import (
 var ErrInvalidToken = validation.Unauthorized("apitokens: invalid token", i18n.ErrorsTokenInvalid)
 
 // Authenticated is a token Authenticate accepted: its row, with its Membership (its User and
-// Workspace) and its OAuth client loaded, and who acts with it.
+// Workspace) and its OAuth client loaded, who acts with it, and whether it is an Agent connection
+// (ADR 0061), whose scopes may lock its sends (ADR 0132).
 type Authenticated struct {
-	Token *ent.ApiToken
-	Actor events.Actor
+	Token           *ent.ApiToken
+	Actor           events.Actor
+	AgentConnection bool
 }
 
 // Authenticate accepts the presented token, an API token, a Personal token or an Agent connection,
@@ -60,10 +62,11 @@ func (m *Module) Authenticate(ctx context.Context, presented string) (Authentica
 	if err := m.admit.AdmitMembership(ctx, ms, now); err != nil {
 		return Authenticated{}, err
 	}
-	actor := events.PersonalTokenActor(ms.UserID, ms.Edges.User.Name, tok)
-	if c := token.Edges.OauthClient; c != nil {
-		actor = events.AgentConnectionActor(ms.UserID, ms.Edges.User.Name, tok,
-			events.AgentConnectionClient{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
+	if !agentConnection(token) {
+		return Authenticated{Token: token, Actor: events.PersonalTokenActor(ms.UserID, ms.Edges.User.Name, tok)}, nil
 	}
-	return Authenticated{Token: token, Actor: actor}, nil
+	c := token.Edges.OauthClient
+	actor := events.AgentConnectionActor(ms.UserID, ms.Edges.User.Name, tok,
+		events.AgentConnectionClient{Name: c.Name, Host: oauthclients.ClientHost(c.ClientID)})
+	return Authenticated{Token: token, Actor: actor, AgentConnection: true}, nil
 }

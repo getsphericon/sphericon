@@ -4,7 +4,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
 
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -34,4 +36,20 @@ func TestAnEventThatFiresNoRule(t *testing.T) {
 			assert.False(t, rules.Fires(p))
 		})
 	}
+}
+
+// Rules start only from what orchestration reacts to: whatever an Event carries, one that fires the
+// Rules is one the Automations may react to too.
+func TestAnEventThatFiresTheRulesIsReactive(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		p := pageView()
+		p.Envelope.Cause.History = rapid.Bool().Draw(rt, "history")
+		p.Envelope.CausedBy = rapid.SampledFrom([]string{"", "rule:1"}).Draw(rt, "caused by")
+		p.Envelope.SendLocked = rapid.Bool().Draw(rt, "send locked")
+		p.Projected = rapid.Bool().Draw(rt, "projected")
+		p.Projection.ContactID = rapid.Int64Range(0, 2).Draw(rt, "contact")
+		p.Projection.Machine = rapid.Bool().Draw(rt, "machine")
+		p.Projection.ReactionSuppressed = rapid.Bool().Draw(rt, "suppressed")
+		assert.False(t, rules.Fires(p) && !reactions.Reactive(p))
+	})
 }

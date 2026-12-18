@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -38,4 +39,27 @@ func TestAnEventNothingReactsTo(t *testing.T) {
 			assert.False(t, reactions.Reactive(p))
 		})
 	}
+}
+
+// anyEvent is a published Event of any shape the consumers' filters read.
+func anyEvent(rt *rapid.T) events.Published {
+	p := live()
+	p.Envelope.Cause.History = rapid.Bool().Draw(rt, "history")
+	p.Projected = rapid.Bool().Draw(rt, "projected")
+	p.Projection.ContactID = rapid.Int64Range(0, 2).Draw(rt, "contact")
+	p.Projection.Machine = rapid.Bool().Draw(rt, "machine")
+	p.Projection.ReactionSuppressed = rapid.Bool().Draw(rt, "suppressed")
+	p.Projection.Action = rapid.SampledFrom([]string{"page_view", systemevent.AutomationFailed, systemevent.AutomationExited}).Draw(rt, "action")
+	return p
+}
+
+// Whatever else an Event carries, history, a scanner's hit, an Event without a projection or a
+// Contact, and a suppressed reaction each keep every reaction away from it.
+func TestNoReactionTakesAnEventThatAnyLimitKeepsAway(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		p := anyEvent(rt)
+		kept := p.Envelope.Cause.History || !p.Projected || p.Projection.ContactID == 0 ||
+			p.Projection.Machine || p.Projection.ReactionSuppressed
+		assert.False(t, kept && reactions.Reactive(p))
+	})
 }
