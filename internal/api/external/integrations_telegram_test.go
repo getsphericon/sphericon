@@ -16,7 +16,7 @@ func externalTelegramAccount(t *testing.T, c *externalapi.Client, token string) 
 	t.Helper()
 	// test writes: authorize the bot whose sender setup is exercised through the API.
 	row, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: "Acme bot", ProviderId: externalapi.NewOptString("telegram"),
+		Name: "Acme bot", ProviderId: "telegram",
 		Authorization: externalapi.ConnectionSettings{"token": token},
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)

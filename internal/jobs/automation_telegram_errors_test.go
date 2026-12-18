@@ -189,7 +189,7 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	ctx := t.Context()
 	// test writes: move the bot token to the Connection used to recover the held delivery.
 	account, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "Recovery bot", ProviderId: externalapi.NewOptString("telegram"),
+		Name: "Recovery bot", ProviderId: "telegram",
 		Authorization: externalapi.ConnectionSettings{"token": bot.Token},
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)

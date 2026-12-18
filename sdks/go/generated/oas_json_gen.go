@@ -37169,10 +37169,8 @@ func (s *CreateConnectionInput) encodeFields(e *jx.Encoder) {
 		s.Name.Encode(e)
 	}
 	{
-		if s.ProviderId.Set {
-			e.FieldStart("providerId")
-			s.ProviderId.Encode(e)
-		}
+		e.FieldStart("providerId")
+		e.Str(s.ProviderId)
 	}
 	{
 		e.FieldStart("authorization")
@@ -37206,9 +37204,11 @@ func (s *CreateConnectionInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
 		case "providerId":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.ProviderId.Reset()
-				if err := s.ProviderId.Decode(d); err != nil {
+				v, err := d.Str()
+				s.ProviderId = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -37235,7 +37235,7 @@ func (s *CreateConnectionInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000101,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

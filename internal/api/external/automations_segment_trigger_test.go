@@ -10,6 +10,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -17,21 +18,14 @@ import (
 func TestExternalSegmentTriggerChecksSegmentReadAndReturnsTheReviewedCopy(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	// Only a Tag audience has a Segment entry rule (an Attribute Condition is refused at save).
-	author := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
-	source, err := author.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
-		Name: "Reviewed audience source",
-		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`),
-	}, externalapi.SegmentsCreateParams{})
-	require.NoError(t, err)
+	sourceID := entityIDString(fixtures.SegmentNewsletterReadersID)
 	in := &externalapi.CreateAutomationInput{
 		Name: "Reviewed audience",
 		Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t,
-			fmt.Sprintf(`{"kind":"segment","segmentId":%q,"entryPolicy":"again","cooldownHours":24}`, source.Response.ID)),
+			fmt.Sprintf(`{"kind":"segment","segmentId":%q,"entryPolicy":"again","cooldownHours":24}`, sourceID)),
 	}
 	noSegmentAccess := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
-	_, err = noSegmentAccess.AutomationsCreate(ctx, in, externalapi.AutomationsCreateParams{})
+	_, err := noSegmentAccess.AutomationsCreate(ctx, in, externalapi.AutomationsCreateParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Contains(t, refused.Detail.Value, "segments:read")
 
@@ -39,8 +33,8 @@ func TestExternalSegmentTriggerChecksSegmentReadAndReturnsTheReviewedCopy(t *tes
 	created, err := c.AutomationsCreate(ctx, in, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 	snapshot := created.Response.Draft.Value.Trigger.OneOf.SegmentTrigger
-	assert.Equal(t, source.Response.ID, snapshot.SegmentId)
-	assert.Equal(t, "Reviewed audience source", string(snapshot.SegmentName))
+	assert.Equal(t, sourceID, snapshot.SegmentId)
+	assert.Equal(t, fixtures.SegmentNewsletterReadersName, string(snapshot.SegmentName))
 	assert.EqualValues(t, 24, snapshot.CooldownHours)
 	assert.Equal(t, externalapi.EntryPolicyAgain, snapshot.EntryPolicy)
 }

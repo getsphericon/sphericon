@@ -19,7 +19,7 @@ func siteEmailAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityI
 	t.Helper()
 	// test writes: authorize the Connection used by the sender under test.
 	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
-		Name: siteapi.Name(provider), ProviderId: siteapi.NewOptString(provider), Authorization: settings,
+		Name: siteapi.Name(provider), ProviderId: provider, Authorization: settings,
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	return row.ID
@@ -273,7 +273,7 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: an insecure endpoint must be refused at the Connection boundary.
 	_, err := c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
-		Name: "SES", ProviderId: siteapi.NewOptString("ses"),
+		Name: "SES", ProviderId: "ses",
 		Authorization: siteapi.ConnectionSettings{
 			"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret",
 			"endpoint": "http://relay.example.com",
@@ -289,7 +289,7 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
-		Name: "SES account", ProviderId: siteapi.NewOptString("ses"),
+		Name: "SES account", ProviderId: "ses",
 		Authorization: siteapi.ConnectionSettings{
 			"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": t.Name(),
 			"endpoint": "https://ses.example.com",
@@ -337,7 +337,7 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			require.True(t, ok)
 			assert.NotEmpty(t, entry.AccountSchema)
 			connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
-				Name: siteapi.Name(provider), ProviderId: siteapi.NewOptString(provider),
+				Name: siteapi.Name(provider), ProviderId: provider,
 				Authorization: smtpAccountSettings(provider, "smtp.example.com", t.Name()),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)

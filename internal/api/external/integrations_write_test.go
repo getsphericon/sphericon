@@ -22,7 +22,7 @@ func externalAccount(t *testing.T, c *externalapi.Client, provider string, setti
 	t.Helper()
 	// test writes: create a Connection whose sender, dependency or identity is under test.
 	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: externalapi.Name(provider), ProviderId: externalapi.NewOptString(provider), Authorization: settings,
+		Name: externalapi.Name(provider), ProviderId: provider, Authorization: settings,
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
 	return res.Response.ID
@@ -218,7 +218,7 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 	ctx := t.Context()
 	// test writes: authorize an SES-compatible Connection and attach it to a sender.
 	account, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "SES account", ProviderId: externalapi.NewOptString("ses"),
+		Name: "SES account", ProviderId: "ses",
 		Authorization: externalapi.ConnectionSettings{
 			"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret",
 			"endpoint": "https://ses.example.com",
@@ -277,4 +277,19 @@ func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {
 		Name: "SES", Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"endpoint": "https://other.example.com"}),
 	}, externalapi.ConnectionsUpdateParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+}
+
+func TestExternalConnectionCreateRequiresAProviderID(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalVia(t, env.ScopedBearer(t, apitokens.Scopes...), testhelper.EditBody(func(body map[string]any) {
+		delete(body, "providerId")
+	}))
+
+	_, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
+		Name: "No provider", ProviderId: "vonage",
+		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+	}, externalapi.ConnectionsCreateParams{})
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), testhelper.FieldPointer("providerId"))
 }

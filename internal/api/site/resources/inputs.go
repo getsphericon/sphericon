@@ -178,7 +178,7 @@ type Inputs interface {
 	CustomerImportMode(source siteapi.CustomerImportMode) connection.CustomerImportMode
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
-	// goverter:map ProviderId ProviderID | connectionProviderIn
+	// goverter:map ProviderId ProviderID
 	ConnectionCreate(input *siteapi.CreateConnectionInput) connections.CreateInput
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
@@ -1699,7 +1699,6 @@ func PreviewAutomation(c Inputs, req *siteapi.PathPreviewInput) automations.Path
 	}
 }
 
-func connectionProviderIn(id siteapi.OptString) string { return id.Or(connections.VonageProviderID) }
 func oauthConnectionID(id siteapi.OptEntityId) int64 {
 	if value, ok := id.Get(); ok {
 		return EntityKey(value)

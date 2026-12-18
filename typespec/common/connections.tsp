@@ -62,7 +62,7 @@ model ConnectionSettings is Record<string>;
 })
 model CreateConnectionInput {
   name: Name;
-  providerId?: string;
+  providerId: string;
   authorization: ConnectionSettings;
 }
 

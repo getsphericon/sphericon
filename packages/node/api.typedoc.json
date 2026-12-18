@@ -59186,9 +59186,7 @@
 					"name": "providerId",
 					"variant": "declaration",
 					"kind": 1024,
-					"flags": {
-						"isOptional": true
-					},
+					"flags": {},
 					"type": {
 						"type": "intrinsic",
 						"name": "string"

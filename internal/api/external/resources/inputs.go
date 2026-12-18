@@ -142,7 +142,7 @@ type Inputs interface {
 	CustomerImportMode(source externalapi.CustomerImportMode) connection.CustomerImportMode
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
-	// goverter:map ProviderId ProviderID | connectionProviderIn
+	// goverter:map ProviderId ProviderID
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *externalapi.ConnectionOptionsInput) connections.SenderOptionsInput
@@ -1366,8 +1366,4 @@ func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.
 		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v externalapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}
-}
-
-func connectionProviderIn(id externalapi.OptString) string {
-	return id.Or(connections.VonageProviderID)
 }

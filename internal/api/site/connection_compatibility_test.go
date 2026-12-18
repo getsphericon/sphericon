@@ -46,6 +46,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "Executor upgrade",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "example-key", "apiSecret": "example-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

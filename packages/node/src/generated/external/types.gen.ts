@@ -6314,7 +6314,7 @@ export type CreateConfirmationInput = {
  */
 export type CreateConnectionInput = {
   name: Name;
-  providerId?: string;
+  providerId: string;
   authorization: ConnectionSettings;
 };
 

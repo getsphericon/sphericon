@@ -7,8 +7,8 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteConnectionsUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConnectionResource, CreateConnectionInput } from '../../generated/site/types.gen.ts'
-import { zCreateConnectionInput } from '../../generated/site/zod.gen.ts'
+import type { ConnectionResource, UpdateConnectionInput } from '../../generated/site/types.gen.ts'
+import { zUpdateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AccountFieldInput } from './AccountFieldInput.tsx'
@@ -37,16 +37,16 @@ export function ConnectionForm({
   const schema = readSetup(accountSchema)
   const language = i18n.resolvedLanguage ?? i18n.language
   const fields = Object.entries(schema?.properties ?? {})
-  const defaultValues: CreateConnectionInput = {
+  const defaultValues: UpdateConnectionInput = {
     name: record.name,
     authorization: {},
   }
   const form = useAppForm({
     defaultValues,
     validators: {
-      onDynamic: zCreateConnectionInput.superRefine((value, ctx) => {
+      onDynamic: zUpdateConnectionInput.superRefine((value, ctx) => {
         for (const [name, field] of fields) {
-          if (!validSetupValue(field, value.authorization[name] ?? '', false)) {
+          if (!validSetupValue(field, value.authorization?.[name] ?? '', false)) {
             ctx.addIssue({
               code: 'custom',
               path: ['authorization', name],
@@ -68,9 +68,9 @@ export function ConnectionForm({
   })
   const pending = update.isPending
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  async function save(body: CreateConnectionInput) {
+  async function save(body: UpdateConnectionInput) {
     const authorization = Object.fromEntries(
-      Object.entries(body.authorization).filter(([, value]) => value !== ''),
+      Object.entries(body.authorization ?? {}).filter(([, value]) => value !== ''),
     )
     const settings = { ...body, authorization }
     await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })

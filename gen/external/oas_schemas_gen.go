@@ -21482,7 +21482,7 @@ func (s *CreateConfirmationInput) SetOccurredAt(val OptNilTimestamp) {
 // Ref: #/components/schemas/CreateConnectionInput
 type CreateConnectionInput struct {
 	Name          Name               `json:"name"`
-	ProviderId    OptString          `json:"providerId"`
+	ProviderId    string             `json:"providerId"`
 	Authorization ConnectionSettings `json:"authorization"`
 }
 
@@ -21492,7 +21492,7 @@ func (s *CreateConnectionInput) GetName() Name {
 }
 
 // GetProviderId returns the value of ProviderId.
-func (s *CreateConnectionInput) GetProviderId() OptString {
+func (s *CreateConnectionInput) GetProviderId() string {
 	return s.ProviderId
 }
 
@@ -21507,7 +21507,7 @@ func (s *CreateConnectionInput) SetName(val Name) {
 }
 
 // SetProviderId sets the value of ProviderId.
-func (s *CreateConnectionInput) SetProviderId(val OptString) {
+func (s *CreateConnectionInput) SetProviderId(val string) {
 	s.ProviderId = val
 }
 
