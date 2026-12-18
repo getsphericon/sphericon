@@ -3,7 +3,7 @@ package connections
 import (
 	"context"
 
-	"github.com/getsphericon/integrations/telegram"
+	"github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/ent"
 )

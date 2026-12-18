@@ -21,7 +21,7 @@ import (
 	"github.com/foxcpp/go-mockdns"
 
 	gosmtp "github.com/emersion/go-smtp"
-	sharedsmtp "github.com/getsphericon/integrations/smtp"
+	sharedsmtp "github.com/getsphericon/integrations/providers/smtp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/segment"
+	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

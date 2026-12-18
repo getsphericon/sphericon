@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
-	shared "github.com/getsphericon/integrations/twilio"
+	shared "github.com/getsphericon/integrations/providers/twilio"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

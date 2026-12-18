@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	providerexec "github.com/getsphericon/integrations"
-	shared "github.com/getsphericon/integrations/twilio"
+	shared "github.com/getsphericon/integrations/providers/twilio"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"

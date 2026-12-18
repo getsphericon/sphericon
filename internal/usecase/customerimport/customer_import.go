@@ -11,7 +11,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/shopify"
+	"github.com/getsphericon/integrations/providers/shopify"
 	"google.golang.org/protobuf/types/known/structpb"
 
 	"github.com/getsphericon/sphericon/ent"

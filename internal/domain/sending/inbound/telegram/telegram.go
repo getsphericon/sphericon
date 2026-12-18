@@ -7,7 +7,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	provider "github.com/getsphericon/integrations/telegram"
+	provider "github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 )

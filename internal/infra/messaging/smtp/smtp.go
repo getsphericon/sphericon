@@ -12,7 +12,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	transport "github.com/getsphericon/integrations/smtp"
+	transport "github.com/getsphericon/integrations/providers/smtp"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"

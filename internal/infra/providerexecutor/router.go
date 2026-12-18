@@ -17,7 +17,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/telegram"
+	"github.com/getsphericon/integrations/providers/telegram"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"

@@ -11,8 +11,8 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/shopify"
-	"github.com/getsphericon/integrations/smtp"
+	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/getsphericon/integrations/providers/smtp"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"

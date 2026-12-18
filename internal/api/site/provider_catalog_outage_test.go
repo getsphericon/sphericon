@@ -9,8 +9,8 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/segment"
-	"github.com/getsphericon/integrations/vonage"
+	"github.com/getsphericon/integrations/providers/segment"
+	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

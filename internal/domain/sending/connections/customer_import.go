@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/getsphericon/integrations/shopify"
+	"github.com/getsphericon/integrations/providers/shopify"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"

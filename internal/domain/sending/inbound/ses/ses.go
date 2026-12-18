@@ -6,7 +6,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	shared "github.com/getsphericon/integrations/ses"
+	shared "github.com/getsphericon/integrations/providers/ses"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/emailcallback"

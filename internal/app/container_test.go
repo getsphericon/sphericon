@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
-	sharedsmtp "github.com/getsphericon/integrations/smtp"
+	sharedsmtp "github.com/getsphericon/integrations/providers/smtp"
 	"github.com/samber/do/v2"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"

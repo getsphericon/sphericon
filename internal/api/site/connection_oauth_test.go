@@ -17,7 +17,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/shopify"
+	"github.com/getsphericon/integrations/providers/shopify"
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

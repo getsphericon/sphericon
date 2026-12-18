@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
-	sharedses "github.com/getsphericon/integrations/ses"
+	sharedses "github.com/getsphericon/integrations/providers/ses"
 	"github.com/samber/lo"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
