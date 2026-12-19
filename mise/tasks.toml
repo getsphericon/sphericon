@@ -542,7 +542,7 @@ extends = "test-db"
 # Under -race Go counts coverage atomically, so -covermode=atomic is the mode in effect either way.
 # -timeout: go test's default 10m per package is the time of internal/api/site alone under -race and
 # coverage (444 s to over 600 s in the nightly); 30m leaves it room and still ends a hang with a
-# goroutine dump inside the job's 75 minutes.
+# goroutine dump inside the job's 90 minutes.
 env = { CGO_ENABLED = "1" }
 run = [
   "heavy -- go test -race -shuffle=on -p 2 -timeout 30m ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/...,./ee/... -coverprofile=cover.out -covermode=atomic",

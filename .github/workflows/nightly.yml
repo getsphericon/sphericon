@@ -75,13 +75,13 @@ jobs:
           SHA: ${{ github.sha }}
 
   # The Go suite once, over cmd/, tools/, internal/ and ee/, under the race detector and with
-  # coverage, failing under the total in .testcoverage.yml. Measured before the merge: 25 minutes
-  # for coverage and 36 for the race run; the limit keeps room above the one run.
+  # coverage, failing under the total in .testcoverage.yml. It takes 45 to 62 minutes (December
+  # 2026); the limit keeps room above the one run.
   go-race-coverage:
     needs: gate
     if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -190,8 +190,10 @@ jobs:
     needs: [gate, fuzz-targets]
     if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    # One target for SPHERICON_FUZZTIME, with its build.
-    timeout-minutes: 15
+    # One target for SPHERICON_FUZZTIME, with its build: go test -fuzz instruments every package it
+    # links, so no build cache serves it, and a target that links most of the app
+    # (orchestration/automations) builds for nearly 10 minutes before it fuzzes.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
