@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"maps"
@@ -90,6 +91,14 @@ func checkDocument(doc []byte, root string, refused *ValidationError) {
 	// The size is counted on the bytes, before they are decoded: a JSON Schema has no word for it.
 	if len(doc) > maxBytes {
 		refused.add(root, fmt.Sprintf("The document is %d bytes and the limit is %d.", len(doc), maxBytes))
+		return
+	}
+	// JSON leaves a key given twice in an object to the reader: the schema holds the last value,
+	// while Render's decoder reads every one into its field and fails on one of the wrong type.
+	// jsontext refuses such a document, and one that is not UTF-8, as RFC 7493 has it, so there
+	// is one reading of it.
+	if _, err := jsontext.NewDecoder(bytes.NewReader(doc)).ReadValue(); err != nil {
+		refused.add(root, fmt.Sprintf("The document is not valid JSON: %s.", err.Error()))
 		return
 	}
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(doc))

@@ -224,6 +224,12 @@ var refusals = []refusal{
 		`[{"type":"paragraph"`,
 		"doc", "The document is not valid JSON",
 	},
+	{
+		// JSON leaves a repeated key to the reader: one would take the first, another the last.
+		"a key given twice",
+		`[{"type":"heading","props":"","props":{}}]`,
+		"doc", "The document is not valid JSON",
+	},
 }
 
 // Each refusal names where it is, as a path into the document, and says what is allowed in words
