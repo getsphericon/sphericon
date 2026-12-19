@@ -46,7 +46,7 @@ func (e Enum) Decls(doc Document) (string, error) {
 	}
 	fmt.Fprintf(&b, "// The values of the contract's %s enum, in its order.\nconst (\n", e.Schema)
 	for _, v := range values {
-		fmt.Fprintf(&b, "\t%s%s %s = %q\n", e.Prefix, valueName(v), e.Type, v)
+		fmt.Fprintf(&b, "\t%s%s %s = %q\n", e.Prefix, enumName(v), e.Type, v)
 	}
 	b.WriteString(")\n")
 	if e.List != "" {
@@ -54,7 +54,7 @@ func (e Enum) Decls(doc Document) (string, error) {
 		writeDoc(&b, e.ListDoc)
 		fmt.Fprintf(&b, "var %s = []%s{\n", e.List, listType)
 		for _, v := range values {
-			fmt.Fprintf(&b, "\t%s%s,\n", e.Prefix, valueName(v))
+			fmt.Fprintf(&b, "\t%s%s,\n", e.Prefix, enumName(v))
 		}
 		b.WriteString("}\n")
 	}
@@ -107,6 +107,14 @@ var AttentionWebhookKinds = Table{
 }
 
 // OperationEffects is the vocabulary used for MCP tool hints and the send lock (ADR 0182).
+var ErasureKinds = Table{
+	Spec: externalSpec, Out: "internal/infra/events/contactevents/erasure_kinds_gen.go", Package: "contactevents",
+	Decls: Enums(
+		Enum{Schema: "ErasureIdentifierKind", Type: "IdentifierKind", Prefix: "IdentifiedBy", Doc: []string{"IdentifierKind is what an Erasure request identified the person by; user_id is the Instance", "erasing the Internal Contact of a deleted User."}},
+		Enum{Schema: "ErasureRequesterKind", Type: "RequesterKind", Prefix: "RequestedBy", Doc: []string{"RequesterKind is who asked for an Erasure: a User (Site) or an API token (External, MCP)."}},
+	),
+}
+
 var OperationEffects = Table{
 	Spec:    externalSpec,
 	Out:     "internal/mcpserver/effect_gen.go",
@@ -808,3 +816,7 @@ var TrackingOutcomes = Table{
 	Spec: siteSpec, Out: "internal/infra/events/tracking_outcomes_gen.go", Package: "events",
 	Decls: Enum{Schema: "SiteTrackingOutcome", Prefix: "Tracking"}.Decls,
 }
+
+// enumName is the Go name of an enum value: its words, at a colon too, the way goName writes a
+// field's, so `api_token` is `APIToken` and `visitor_id` is `VisitorID`.
+func enumName(v string) string { return goName(strings.ReplaceAll(v, ":", "_")) }

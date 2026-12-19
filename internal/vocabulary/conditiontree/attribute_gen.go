@@ -9,7 +9,7 @@ type Attribute string
 const (
 	AttributeEmail     Attribute = "email"
 	AttributePhone     Attribute = "phone"
-	AttributeSubjectId Attribute = "subject_id"
+	AttributeSubjectID Attribute = "subject_id"
 	AttributeFirstName Attribute = "first_name"
 	AttributeLastName  Attribute = "last_name"
 	AttributeTimeZone  Attribute = "time_zone"
@@ -22,7 +22,7 @@ const (
 var Attributes = []Attribute{
 	AttributeEmail,
 	AttributePhone,
-	AttributeSubjectId,
+	AttributeSubjectID,
 	AttributeFirstName,
 	AttributeLastName,
 	AttributeTimeZone,

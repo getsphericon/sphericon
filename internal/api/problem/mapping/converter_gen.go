@@ -98,7 +98,7 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeUnauthorized
 	case validation.CodeUnavailable:
 		siteapiProblemCode = site.ProblemCodeUnavailable
-	case validation.CodeUnknownApiVersion:
+	case validation.CodeUnknownAPIVersion:
 		siteapiProblemCode = site.ProblemCodeUnknownAPIVersion
 	case validation.CodeUnknownProperty:
 		siteapiProblemCode = site.ProblemCodeUnknownProperty
