@@ -277,7 +277,48 @@ const (
 	AuthMethodNone   = "none"
 	ResponseTypeCode = "code"
 	PKCEMethodS256   = "S256"
+
+	GrantAuthorizationCode = "authorization_code"
 )
+
+// The refusals of the OAuth endpoints' policy (CheckRegistration, CheckAuthorize); each message is
+// the description the endpoint returns.
+var (
+	ErrAuthMethodUnsupported = errors.New("only token_endpoint_auth_method none is supported (public clients with PKCE)")
+	ErrGrantTypeUnsupported  = errors.New("grant_types must include authorization_code")
+	ErrResponseTypeInvalid   = errors.New("response_type must be code")
+	ErrPKCERequired          = errors.New("PKCE with code_challenge_method S256 is required")
+	ErrResourceUnknown       = errors.New("unknown resource")
+)
+
+// CheckRegistration refuses the client metadata of a registration that asks for a kind of client
+// this server does not register: an authentication method other than none, or grant types that
+// leave out authorization_code. Absent values take the defaults (ErrAuthMethodUnsupported,
+// ErrGrantTypeUnsupported).
+func CheckRegistration(authMethod string, grantTypes []string) error {
+	if authMethod != "" && authMethod != AuthMethodNone {
+		return ErrAuthMethodUnsupported
+	}
+	if len(grantTypes) > 0 && !slices.Contains(grantTypes, GrantAuthorizationCode) {
+		return ErrGrantTypeUnsupported
+	}
+	return nil
+}
+
+// CheckAuthorize refuses an authorization request that is not a code request with PKCE's S256, or
+// whose resource indicator (RFC 8707), when sent, is not the protected resource; an absent one is
+// accepted (ErrResponseTypeInvalid, ErrPKCERequired, ErrResourceUnknown).
+func CheckAuthorize(responseType, challengeMethod, challenge, resource, protected string) error {
+	switch {
+	case responseType != ResponseTypeCode:
+		return ErrResponseTypeInvalid
+	case challengeMethod != PKCEMethodS256 || !ValidPKCE(challenge):
+		return ErrPKCERequired
+	case resource != "" && resource != protected:
+		return ErrResourceUnknown
+	}
+	return nil
+}
 
 // fieldRedirectURIs is the client metadata field of the redirect URIs (RFC 7591): the dynamic
 // registration is OAuth's endpoint, outside the contract, so its field names are the RFC's.
