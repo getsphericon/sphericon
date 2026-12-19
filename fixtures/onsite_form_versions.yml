@@ -192,3 +192,86 @@
   workspace_id: 974030
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+
+# Brightpath: the live definition of each demo form.
+- id: 20001
+  onsite_form_id: 20001
+  version: 1
+  publication_state: live
+  audience: anonymous
+  content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "10% off your first course"}}, {"type": "Text", "props": {"id": "text", "text": "Leave your email and we''ll send the code."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Send my code", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "Check your inbox: the code is on its way."}}]}}, "content": []}'
+  display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/welcome"}, "delaySeconds": 3, "priority": "normal", "closeFrequency": "nextVisit"}'
+  published_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20002
+  onsite_form_id: 20002
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "Get the free study guide"}}, {"type": "Text", "props": {"id": "text", "text": "A printable plan for your first month of lessons."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "FirstName", "props": {"id": "first-name", "label": "First name"}}, {"type": "Button", "props": {"id": "submit", "label": "Email me the guide", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "The guide is in your inbox."}}]}}, "content": []}'
+  display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/guide"}, "scrollPercent": 50, "priority": "normal", "closeFrequency": "nextVisit"}'
+  published_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20003
+  onsite_form_id: 20003
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "Save your seat"}}, {"type": "Text", "props": {"id": "text", "text": "Live Q&A with our instructors, Thursday at 6 pm."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "FirstName", "props": {"id": "first-name", "label": "First name"}}, {"type": "Button", "props": {"id": "submit", "label": "Register", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "You''re registered. See you on Thursday!"}}]}}, "content": []}'
+  display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/webinar"}, "clickSelector": "[data-form=webinar]", "priority": "normal", "closeFrequency": "nextVisit"}'
+  published_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20004
+  onsite_form_id: 20004
+  version: 1
+  publication_state: live
+  audience: known
+  content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "Not sure which plan fits?"}}, {"type": "Text", "props": {"id": "text", "text": "We''ll send a side-by-side comparison of Pro and Team."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Send the comparison", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "The comparison is on its way."}}]}}, "content": []}'
+  display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/upgrade"}, "event": "compared_plans", "priority": "normal", "closeFrequency": "nextVisit"}'
+  published_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20005
+  onsite_form_id: 20005
+  version: 1
+  publication_state: live
+  audience: inSegment
+  segment_id: 20002
+  audience_condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}]}'
+  content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "Members get early access"}}, {"type": "Text", "props": {"id": "text", "text": "Join the beta of our new course format."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Join the beta", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "You''re on the beta list."}}]}}, "content": []}'
+  display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/members"}, "priority": "normal", "closeFrequency": "nextVisit"}'
+  published_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20006
+  onsite_form_id: 20006
+  version: 1
+  publication_state: live
+  audience: notInSegment
+  segment_id: 20002
+  audience_condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}]}'
+  content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "Leaving already?"}}, {"type": "Text", "props": {"id": "text", "text": "Take a free lesson with you before you go."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Send the lesson", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "Your free lesson is on its way."}}]}}, "content": []}'
+  display_rules: '{"urlInclude": {"operator": "contains", "value": "/forms/leaving"}, "exitIntent": true, "priority": "normal", "closeFrequency": "nextVisit"}'
+  published_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20007
+  onsite_form_id: 20007
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"theme": {"background": "#fff8f3", "text": "#1f2430", "accent": "#ff6b35", "accentText": "#ffffff"}, "capture": [{"type": "Heading", "props": {"id": "heading", "text": "The Brightpath newsletter"}}, {"type": "Text", "props": {"id": "text", "text": "New courses and study tips, twice a month."}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "FirstName", "props": {"id": "first-name", "label": "First name"}}, {"type": "Button", "props": {"id": "submit", "label": "Subscribe", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "You''re subscribed."}}]}}, "content": []}'
+  display_rules: '{"placement": "newsletter", "priority": "normal", "closeFrequency": "nextVisit"}'
+  published_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'

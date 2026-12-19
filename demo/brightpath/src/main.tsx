@@ -8,6 +8,16 @@ import { CartProvider } from './cart.tsx'
 import { Layout } from './Layout.tsx'
 import { CartPage } from './pages/CartPage.tsx'
 import { CoursesPage } from './pages/CoursesPage.tsx'
+import {
+  FormsPage,
+  GuideFormPage,
+  LeavingFormPage,
+  MembersFormPage,
+  NewsletterFormPage,
+  UpgradeFormPage,
+  WebinarFormPage,
+  WelcomeFormPage,
+} from './pages/FormsPages.tsx'
 import { PricingPage } from './pages/PricingPage.tsx'
 import { SignupPage } from './pages/SignupPage.tsx'
 import { startTracking, trackNavigations } from './tracking.ts'
@@ -24,6 +34,14 @@ const router = createBrowserRouter([
       { path: 'pricing', Component: PricingPage },
       { path: 'signup', Component: SignupPage },
       { path: 'cart', Component: CartPage },
+      { path: 'forms', Component: FormsPage },
+      { path: 'forms/welcome', Component: WelcomeFormPage },
+      { path: 'forms/guide', Component: GuideFormPage },
+      { path: 'forms/webinar', Component: WebinarFormPage },
+      { path: 'forms/upgrade', Component: UpgradeFormPage },
+      { path: 'forms/members', Component: MembersFormPage },
+      { path: 'forms/leaving', Component: LeavingFormPage },
+      { path: 'forms/newsletter', Component: NewsletterFormPage },
     ],
   },
 ])

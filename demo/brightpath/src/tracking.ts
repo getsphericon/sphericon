@@ -5,11 +5,13 @@ import type { DataRouter, Location } from 'react-router'
 import type { SiteApp } from '../server/app.ts'
 
 // The tracker posts to the `collect.` host (SPHERICON_COLLECT_HOST), not to the `api.` host: Caddy rewrites
-// every path there to /api/*, so /collect would resolve to /api/collect.
+// every path there to /api/*, so /collect would resolve to /api/collect. On-site forms load from the
+// Form host, the app host.
 export function startTracking(): void {
   initTracking({
     collectKey: import.meta.env.SPHERICON_DEMO_COLLECT_KEY,
     baseUrl: import.meta.env.SPHERICON_DEMO_COLLECT_URL,
+    formUrl: import.meta.env.SPHERICON_DEMO_FORM_URL,
   })
 }
 
@@ -35,6 +37,11 @@ export function trackNavigations(router: DataRouter): void {
   }
   view(router.state.location)
   router.subscribe((state) => view(state.location))
+}
+
+// The Upgrade nudge form (fixtures/onsite_forms.yml) opens on this event.
+export function comparedPlans(): void {
+  track('compared_plans')
 }
 
 export function addedToCart(course: string, price: number): void {

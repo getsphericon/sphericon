@@ -87,3 +87,76 @@
   workspace_id: 974030
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+
+# Brightpath (workspace 20), the demo workspace: one live form per page of the demo site's
+# /forms section (demo/brightpath), each with its own trigger and audience.
+# A popup for anonymous Visitors, three seconds after /forms/welcome opens.
+- id: 20001
+  name: 'Welcome offer'
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+# A slide-in for everyone, once half of /forms/guide is scrolled.
+- id: 20002
+  name: 'Free study guide'
+  format: slide-in
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+# A popup for everyone, on a click of the seat button on /forms/webinar.
+- id: 20003
+  name: 'Webinar registration'
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+# A popup for known Visitors, on the compared_plans event of /forms/upgrade.
+- id: 20004
+  name: 'Upgrade nudge'
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+# A bar for the Pro & team members Segment, on /forms/members.
+- id: 20005
+  name: "Members' corner"
+  format: bar
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+# A popup for everyone outside the Pro & team members Segment, on exit intent from /forms/leaving.
+- id: 20006
+  name: 'Before you go'
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+# An embedded form for everyone, in the newsletter placement of /forms/newsletter.
+- id: 20007
+  name: 'Newsletter'
+  format: embedded
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'

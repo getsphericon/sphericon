@@ -23,6 +23,7 @@ export function Layout() {
           <Group gap="xs">
             <NavButton to="/">Courses</NavButton>
             <NavButton to="/pricing">Pricing</NavButton>
+            <NavButton to="/forms">Forms</NavButton>
             <NavButton to="/signup">Sign up</NavButton>
             <NavButton to="/cart">
               Cart{' '}

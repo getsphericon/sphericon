@@ -35,3 +35,68 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+
+# Brightpath: Maya wrote and published every demo form.
+- id: 20001
+  onsite_form_id: 20001
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  approved_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20002
+  onsite_form_id: 20002
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  approved_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20003
+  onsite_form_id: 20003
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  approved_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20004
+  onsite_form_id: 20004
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  approved_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20005
+  onsite_form_id: 20005
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  approved_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20006
+  onsite_form_id: 20006
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  approved_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 20007
+  onsite_form_id: 20007
+  kind: user
+  user_id: 20000
+  user_name: Maya
+  approved_at: '{{daysAgo 10}}'
+  workspace_id: 20
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 10}}'
