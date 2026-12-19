@@ -1386,8 +1386,7 @@ func EnrollmentVariables(eventAction string, eventProperties map[string]any, kep
 }
 
 // recordSent marks the claim Sent and publishes the Channel's sent Event in one transaction, so
-// the send fact reaches the Event log iff the message is recorded as sent. The first real send
-// also completes the Workspace's Setup checklist in this transaction. The provider call
+// the send fact reaches the Event log iff the message is recorded as sent. The provider call
 // precedes this transaction, so delivery to the provider is at-least-once; the idempotency key and
 // the Event DedupID make a retry safe.
 func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
@@ -1451,25 +1450,12 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		}); err != nil {
 			return err
 		}
-		if !g.captured() && completesSetup(req.Kind()) {
-			return m.workspaces.MarkSetupCompleteIn(ctx, ts, now)
-		}
 		return nil
 	})
 	if err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Sent, MessageID: msg.ID}, nil
-}
-
-func completesSetup(kind outboundmessage.Kind) bool {
-	switch kind {
-	case outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional:
-		return true
-	case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
-		return false
-	}
-	return false
 }
 
 // TransactionalListFilter narrows the Transactional list: to the recipients that contain Search,

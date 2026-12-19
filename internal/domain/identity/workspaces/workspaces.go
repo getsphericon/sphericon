@@ -318,9 +318,9 @@ func (m *Module) SetupCompletedAt(ctx context.Context, s *ent.Scoped) (*time.Tim
 	return standing.SetupCompletedAt, nil
 }
 
-// MarkSetupCompleteIn latches the Workspace's completion at the first real provider
-// acceptance, in the transaction that records the send (ADR 0298).
-func (m *Module) MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
+// MarkSetupCompleteIn latches the Workspace's completion, in the transaction of the fact that
+// completes it (ADR 0298). Which fact that is belongs to the Setup checklist.
+func MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.UpdateWorkspaceStanding().
 			Where(workspacestanding.SetupCompletedAtIsNil()).

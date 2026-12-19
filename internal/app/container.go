@@ -502,6 +502,7 @@ var infraPackage = do.Package(
 		stops := channelstop.New(bus, confs, unsubs, clock)
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
+		bus.UseSubscribers(setupchecklist.Subscribers()...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
