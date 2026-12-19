@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 // formOrder is the order of the sign-up form: by position, the earlier id deciding a tie.
@@ -88,7 +89,7 @@ type Item struct {
 	ID              int64
 	Key             string
 	Title           string
-	Kind            signupitem.Kind
+	Kind            signupitemkind.Kind
 	Position        int
 	MailingsConsent bool
 	CreatedAt       time.Time
@@ -117,7 +118,7 @@ type Document struct {
 	VersionID   int64
 	Key         string
 	Title       string
-	Kind        signupitem.Kind
+	Kind        signupitemkind.Kind
 	Label       string
 	Markdown    string
 	PublishedAt time.Time
@@ -127,7 +128,7 @@ type Document struct {
 type Input struct {
 	Key             string
 	Title           string
-	Kind            signupitem.Kind
+	Kind            signupitemkind.Kind
 	MailingsConsent bool
 }
 
@@ -261,7 +262,7 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 	if err := checkKey(in.Key); err != nil {
 		return Item{}, err
 	}
-	mailings := in.MailingsConsent && in.Kind == signupitem.KindOptionalConsent
+	mailings := in.MailingsConsent && in.Kind == signupitemkind.OptionalConsent
 	var row *ent.SignupItem
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		if err := lockItems(ctx, tx); err != nil {
@@ -310,7 +311,7 @@ func inEffect() predicate.SignupItem {
 // version, each with its current version, in the order of the form. Named kinds keep only the
 // items of those kinds: the required acceptances are what a User must have accepted to use the
 // app (ADR 0062). With no item it reads no version.
-func (m *Module) InEffect(ctx context.Context, kinds ...signupitem.Kind) ([]Document, error) {
+func (m *Module) InEffect(ctx context.Context, kinds ...signupitemkind.Kind) ([]Document, error) {
 	where := []predicate.SignupItem{inEffect()}
 	if len(kinds) > 0 {
 		where = append(where, signupitem.KindIn(kinds...))
@@ -614,8 +615,8 @@ func (m *Module) Versions(ctx context.Context, id int64) ([]Version, error) {
 
 // mailingsKind refuses a mailings consent on an item of another kind than an optional consent. A
 // second item that stands for it is refused by signupitem_mailings_consent (ErrMailingsTaken).
-func mailingsKind(kind signupitem.Kind, on bool) error {
-	if on && kind != signupitem.KindOptionalConsent {
+func mailingsKind(kind signupitemkind.Kind, on bool) error {
+	if on && kind != signupitemkind.OptionalConsent {
 		return ErrMailingsKind
 	}
 	return nil

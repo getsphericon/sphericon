@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 // Mutation represents an operation that mutates the AuthAttempt nodes in the graph.
@@ -19,7 +20,7 @@ type Mutation struct {
 	created_at      *time.Time
 	updated_at      *time.Time
 	email           *string
-	kind            *Kind
+	kind            *attemptkind.Kind
 	failures        *int
 	addfailures     *int
 	last_attempt_at *time.Time
@@ -99,12 +100,12 @@ func (m *Mutation) ResetEmail() {
 }
 
 // SetKind sets the "kind" field.
-func (m *Mutation) SetKind(a Kind) {
+func (m *Mutation) SetKind(a attemptkind.Kind) {
 	m.kind = &a
 }
 
 // Kind returns the value of the "kind" field in the mutation.
-func (m *Mutation) Kind() (r Kind, exists bool) {
+func (m *Mutation) Kind() (r attemptkind.Kind, exists bool) {
 	v := m.kind
 	if v == nil {
 		return
@@ -286,7 +287,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetEmail(v)
 		return nil
 	case FieldKind:
-		v, ok := value.(Kind)
+		v, ok := value.(attemptkind.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 // Mutation represents an operation that mutates the SignUpSetting nodes in the graph.
@@ -18,7 +19,7 @@ type Mutation struct {
 	typ           string
 	created_at    *time.Time
 	updated_at    *time.Time
-	choice        *Choice
+	choice        *signupchoice.Choice
 	clearedFields map[string]struct{}
 	predicates    []predicate.SignUpSetting
 }
@@ -76,12 +77,12 @@ func (m *Mutation) ResetUpdatedAt() {
 }
 
 // SetChoice sets the "choice" field.
-func (m *Mutation) SetChoice(s Choice) {
+func (m *Mutation) SetChoice(s signupchoice.Choice) {
 	m.choice = &s
 }
 
 // Choice returns the value of the "choice" field in the mutation.
-func (m *Mutation) Choice() (r Choice, exists bool) {
+func (m *Mutation) Choice() (r signupchoice.Choice, exists bool) {
 	v := m.choice
 	if v == nil {
 		return
@@ -183,7 +184,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetUpdatedAt(v)
 		return nil
 	case FieldChoice:
-		v, ok := value.(Choice)
+		v, ok := value.(signupchoice.Choice)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

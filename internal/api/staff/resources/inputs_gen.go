@@ -5,12 +5,12 @@ package resources
 
 import (
 	"fmt"
-	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	jobqueue "github.com/getsphericon/sphericon/internal/infra/jobqueue"
+	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	staffpermission "github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -59,19 +59,19 @@ func (c *InputsImpl) SignupItemCreate(source *staff.StaffSignupItemInput) signup
 	}
 	return signupitemsInput
 }
-func (c *InputsImpl) SignupItemKind(source staff.SignupItemKind) signupitem.Kind {
-	var signupitemKind signupitem.Kind
+func (c *InputsImpl) SignupItemKind(source staff.SignupItemKind) signupitemkind.Kind {
+	var signupitemkindKind signupitemkind.Kind
 	switch source {
 	case staff.SignupItemKindNotice:
-		signupitemKind = signupitem.KindNotice
+		signupitemkindKind = signupitemkind.Notice
 	case staff.SignupItemKindOptionalConsent:
-		signupitemKind = signupitem.KindOptionalConsent
+		signupitemkindKind = signupitemkind.OptionalConsent
 	case staff.SignupItemKindRequiredAcceptance:
-		signupitemKind = signupitem.KindRequiredAcceptance
+		signupitemkindKind = signupitemkind.RequiredAcceptance
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupitemKind
+	return signupitemkindKind
 }
 func (c *InputsImpl) SignupItemOrder(source []staff.EntityId) []int64 {
 	var int64List []int64

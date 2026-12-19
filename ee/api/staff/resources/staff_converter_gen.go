@@ -8,13 +8,13 @@ import (
 	abusedetector "github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	ent "github.com/getsphericon/sphericon/ent"
-	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
-	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
 	signupsurveyresponses "github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	signupsurvey "github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
+	suspensionactor "github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"time"
 )
 
@@ -159,78 +159,78 @@ func (c *StaffConverterImpl) SendCapToResource(source workspaceoversight.Workspa
 	staffeeapiStaffSendCap.SentLast24h = sentCount(source.SentLast24h)
 	return staffeeapiStaffSendCap
 }
-func (c *StaffConverterImpl) SignupCompanySizeToResource(source signupsurveyresponse.CompanySize) staffee.SignupCompanySize {
+func (c *StaffConverterImpl) SignupCompanySizeToResource(source signupsurvey.CompanySize) staffee.SignupCompanySize {
 	var staffeeapiSignupCompanySize staffee.SignupCompanySize
 	switch source {
-	case signupsurveyresponse.CompanySize1:
-		staffeeapiSignupCompanySize = staffee.SignupCompanySize1
-	case signupsurveyresponse.CompanySize1000Plus:
-		staffeeapiSignupCompanySize = staffee.SignupCompanySize1000Plus
-	case signupsurveyresponse.CompanySize1150:
-		staffeeapiSignupCompanySize = staffee.SignupCompanySize1150
-	case signupsurveyresponse.CompanySize2011000:
-		staffeeapiSignupCompanySize = staffee.SignupCompanySize2011000
-	case signupsurveyresponse.CompanySize210:
-		staffeeapiSignupCompanySize = staffee.SignupCompanySize210
-	case signupsurveyresponse.CompanySize51200:
-		staffeeapiSignupCompanySize = staffee.SignupCompanySize51200
-	case signupsurveyresponse.CompanySizeOther:
+	case signupsurvey.OtherSize:
 		staffeeapiSignupCompanySize = staffee.SignupCompanySizeOther
+	case signupsurvey.Size1:
+		staffeeapiSignupCompanySize = staffee.SignupCompanySize1
+	case signupsurvey.Size1000Plus:
+		staffeeapiSignupCompanySize = staffee.SignupCompanySize1000Plus
+	case signupsurvey.Size11To50:
+		staffeeapiSignupCompanySize = staffee.SignupCompanySize1150
+	case signupsurvey.Size201To1000:
+		staffeeapiSignupCompanySize = staffee.SignupCompanySize2011000
+	case signupsurvey.Size2To10:
+		staffeeapiSignupCompanySize = staffee.SignupCompanySize210
+	case signupsurvey.Size51To200:
+		staffeeapiSignupCompanySize = staffee.SignupCompanySize51200
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffeeapiSignupCompanySize
 }
-func (c *StaffConverterImpl) SignupGoalToResource(source signupsurveyresponse.MainGoal) staffee.SignupGoal {
+func (c *StaffConverterImpl) SignupGoalToResource(source signupsurvey.MainGoal) staffee.SignupGoal {
 	var staffeeapiSignupGoal staffee.SignupGoal
 	switch source {
-	case signupsurveyresponse.MainGoalAutomations:
+	case signupsurvey.Automations:
 		staffeeapiSignupGoal = staffee.SignupGoalAutomations
-	case signupsurveyresponse.MainGoalBroadcasts:
+	case signupsurvey.Broadcasts:
 		staffeeapiSignupGoal = staffee.SignupGoalBroadcasts
-	case signupsurveyresponse.MainGoalContacts:
+	case signupsurvey.Contacts:
 		staffeeapiSignupGoal = staffee.SignupGoalContacts
-	case signupsurveyresponse.MainGoalExploring:
+	case signupsurvey.Exploring:
 		staffeeapiSignupGoal = staffee.SignupGoalExploring
-	case signupsurveyresponse.MainGoalOther:
+	case signupsurvey.OtherGoal:
 		staffeeapiSignupGoal = staffee.SignupGoalOther
-	case signupsurveyresponse.MainGoalTracking:
+	case signupsurvey.Tracking:
 		staffeeapiSignupGoal = staffee.SignupGoalTracking
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffeeapiSignupGoal
 }
-func (c *StaffConverterImpl) SignupRoleToResource(source signupsurveyresponse.Role) staffee.SignupRole {
+func (c *StaffConverterImpl) SignupRoleToResource(source signupsurvey.Role) staffee.SignupRole {
 	var staffeeapiSignupRole staffee.SignupRole
 	switch source {
-	case signupsurveyresponse.RoleDeveloper:
+	case signupsurvey.Developer:
 		staffeeapiSignupRole = staffee.SignupRoleDeveloper
-	case signupsurveyresponse.RoleFounder:
+	case signupsurvey.Founder:
 		staffeeapiSignupRole = staffee.SignupRoleFounder
-	case signupsurveyresponse.RoleMarketer:
+	case signupsurvey.Marketer:
 		staffeeapiSignupRole = staffee.SignupRoleMarketer
-	case signupsurveyresponse.RoleOther:
+	case signupsurvey.OtherRole:
 		staffeeapiSignupRole = staffee.SignupRoleOther
-	case signupsurveyresponse.RoleProduct:
+	case signupsurvey.Product:
 		staffeeapiSignupRole = staffee.SignupRoleProduct
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffeeapiSignupRole
 }
-func (c *StaffConverterImpl) SignupSourceToResource(source signupsurveyresponse.HeardFrom) staffee.SignupSource {
+func (c *StaffConverterImpl) SignupSourceToResource(source signupsurvey.HeardFrom) staffee.SignupSource {
 	var staffeeapiSignupSource staffee.SignupSource
 	switch source {
-	case signupsurveyresponse.HeardFromGithub:
+	case signupsurvey.Github:
 		staffeeapiSignupSource = staffee.SignupSourceGithub
-	case signupsurveyresponse.HeardFromOther:
+	case signupsurvey.OtherSource:
 		staffeeapiSignupSource = staffee.SignupSourceOther
-	case signupsurveyresponse.HeardFromRecommendation:
+	case signupsurvey.Recommendation:
 		staffeeapiSignupSource = staffee.SignupSourceRecommendation
-	case signupsurveyresponse.HeardFromSearch:
+	case signupsurvey.Search:
 		staffeeapiSignupSource = staffee.SignupSourceSearch
-	case signupsurveyresponse.HeardFromSocial:
+	case signupsurvey.Social:
 		staffeeapiSignupSource = staffee.SignupSourceSocial
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -310,14 +310,14 @@ func (c *StaffConverterImpl) StaffReasonToResource(source workspaceoversight.Rea
 	staffeeapiStaffWorkspaceReason.At = staffTimestamp(source.At)
 	return staffeeapiStaffWorkspaceReason
 }
-func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.SuspendedByKind) staffee.StaffSuspensionActorKind {
+func (c *StaffConverterImpl) SuspensionActorKindToResource(source suspensionactor.Kind) staffee.StaffSuspensionActorKind {
 	var staffeeapiStaffSuspensionActorKind staffee.StaffSuspensionActorKind
 	switch source {
-	case workspace.SuspendedByKindCli:
+	case suspensionactor.CLI:
 		staffeeapiStaffSuspensionActorKind = staffee.StaffSuspensionActorKindCli
-	case workspace.SuspendedByKindStaff:
+	case suspensionactor.Staff:
 		staffeeapiStaffSuspensionActorKind = staffee.StaffSuspensionActorKindStaff
-	case workspace.SuspendedByKindSystem:
+	case suspensionactor.System:
 		staffeeapiStaffSuspensionActorKind = staffee.StaffSuspensionActorKindSystem
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

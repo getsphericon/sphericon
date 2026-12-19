@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 const (
@@ -101,23 +102,10 @@ var (
 	TokenHashValidator func(string) error
 )
 
-// Role defines the type for the "role" enum field.
-type Role string
-
-// Role values.
-const (
-	RoleAdmin  Role = "admin"
-	RoleMember Role = "member"
-)
-
-func (r Role) String() string {
-	return string(r)
-}
-
 // RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
-func RoleValidator(r Role) error {
+func RoleValidator(r memberrole.Invited) error {
 	switch r {
-	case RoleAdmin, RoleMember:
+	case "admin", "member":
 		return nil
 	default:
 		return fmt.Errorf("invitation: invalid enum value for role field: %q", r)
@@ -240,8 +228,3 @@ const (
 	ReadsOf_ByPendingSignupsCount = "PendingSignup"
 	ReadsOf_ByPendingSignups      = "PendingSignup"
 )
-
-// Values is every value of the Role enum, in the schema's order.
-func (Role) Values() []string {
-	return []string{"admin", "member"}
-}

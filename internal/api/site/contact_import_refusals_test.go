@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/membership"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -30,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -234,18 +234,18 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 	}
 
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, suppressing := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleMember})
+	_, suppressing := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: memberrole.Member})
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, smsBroadcasts := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalBroadcasts, channels.SMS), Role: membership.RoleOwner})
+	_, smsBroadcasts := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalBroadcasts, channels.SMS), Role: memberrole.Owner})
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, optingOut := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalEverything, channels.Email), Role: membership.RoleMember})
+	_, optingOut := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalEverything, channels.Email), Role: memberrole.Member})
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, err := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleOwner})
+	_, err := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: memberrole.Owner})
 	require.NoError(t, err)
 	// test writes: the run is the operation under test: a Member's run of a mapping that records suppressions is refused
-	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), membership.RoleMember)
+	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), memberrole.Member)
 
-	lacking := memberships.Require(membership.RoleMember, memberships.PermSuppressionsManage)
+	lacking := memberships.Require(memberrole.Member, memberships.PermSuppressionsManage)
 	require.ErrorIs(t, suppressing, lacking)
 	require.ErrorIs(t, smsBroadcasts, contactimports.ErrBroadcastsNotOnSMS)
 	require.NoError(t, optingOut)

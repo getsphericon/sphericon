@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // Module reads and writes the Workspace row over the raw client.
@@ -132,7 +133,7 @@ func (m *Module) SetTimezone(ctx context.Context, s *ent.Scoped, revision *int64
 // Destination with no Engagement tracking consent recorded is tracked. A value outside the two is
 // refused with ErrEngagementTrackingDefault. It is an edit made on revision, as every edit of its
 // settings is (ADR 0119); setting the value it has writes nothing.
-func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, revision *int64, d workspace.EngagementTrackingDefault) (*ent.Workspace, error) {
+func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, revision *int64, d trackingdecision.Decision) (*ent.Workspace, error) {
 	if workspace.EngagementTrackingDefaultValidator(d) != nil {
 		return nil, ErrEngagementTrackingDefault
 	}

@@ -110,6 +110,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // WorkspaceCreate is the builder for creating a Workspace entity.
@@ -426,7 +428,7 @@ func (_c *WorkspaceCreate) SetNillableTimezone(v *string) *WorkspaceCreate {
 }
 
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
-func (_c *WorkspaceCreate) SetEngagementTrackingDefault(v workspace.EngagementTrackingDefault) *WorkspaceCreate {
+func (_c *WorkspaceCreate) SetEngagementTrackingDefault(v trackingdecision.Decision) *WorkspaceCreate {
 	_c.mutation.SetEngagementTrackingDefault(v)
 	return _c
 }
@@ -576,13 +578,13 @@ func (_c *WorkspaceCreate) SetNillableSuspendedAt(v *time.Time) *WorkspaceCreate
 }
 
 // SetSuspendedByKind sets the "suspended_by_kind" field.
-func (_c *WorkspaceCreate) SetSuspendedByKind(v workspace.SuspendedByKind) *WorkspaceCreate {
+func (_c *WorkspaceCreate) SetSuspendedByKind(v suspensionactor.Kind) *WorkspaceCreate {
 	_c.mutation.SetSuspendedByKind(v)
 	return _c
 }
 
 // SetNillableSuspendedByKind sets the "suspended_by_kind" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableSuspendedByKind(v *workspace.SuspendedByKind) *WorkspaceCreate {
+func (_c *WorkspaceCreate) SetNillableSuspendedByKind(v *suspensionactor.Kind) *WorkspaceCreate {
 	if v != nil {
 		_c.SetSuspendedByKind(*v)
 	}

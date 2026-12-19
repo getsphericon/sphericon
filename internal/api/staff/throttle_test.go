@@ -15,6 +15,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 const loginFailures = 5
@@ -80,7 +81,7 @@ func TestStaffFailuresNeverCountAgainstTheUserOfTheSameAddress(t *testing.T) {
 
 	attempt, err := h.env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.StaffAlsoCustomerEmail)).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, authattempt.KindStaffLogin, attempt.Kind)
+	assert.Equal(t, attemptkind.StaffLogin, attempt.Kind)
 
 	rec := post(t, h.env.Server, "/site/auth/login",
 		`{"email":"`+fixtures.OwnerJohnEmail+`","password":"`+fixtures.OwnerJohnPassword+`"}`)

@@ -112,6 +112,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
@@ -121,10 +123,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -3476,7 +3482,7 @@ func (x *AuditEntryScopedCreate) SetOccurredAt(v time.Time) *AuditEntryScopedCre
 const RoleOf_AuditEntryScopedCreate_SetOccurredAt = RoleStep
 
 // SetActorKind sets the "actor_kind" field.
-func (x *AuditEntryScopedCreate) SetActorKind(v auditentry.ActorKind) *AuditEntryScopedCreate {
+func (x *AuditEntryScopedCreate) SetActorKind(v auditactor.Kind) *AuditEntryScopedCreate {
 	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetActorKind(v) })
 	return x
 }
@@ -3520,7 +3526,7 @@ func (x *AuditEntryScopedCreate) SetNillableActorName(v *string) *AuditEntryScop
 const RoleOf_AuditEntryScopedCreate_SetNillableActorName = RoleStep
 
 // SetCredentialKind sets the "credential_kind" field.
-func (x *AuditEntryScopedCreate) SetCredentialKind(v auditentry.CredentialKind) *AuditEntryScopedCreate {
+func (x *AuditEntryScopedCreate) SetCredentialKind(v auditcredential.Kind) *AuditEntryScopedCreate {
 	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetCredentialKind(v) })
 	return x
 }
@@ -3528,7 +3534,7 @@ func (x *AuditEntryScopedCreate) SetCredentialKind(v auditentry.CredentialKind) 
 const RoleOf_AuditEntryScopedCreate_SetCredentialKind = RoleStep
 
 // SetNillableCredentialKind sets the "credential_kind" field if the given value is not nil.
-func (x *AuditEntryScopedCreate) SetNillableCredentialKind(v *auditentry.CredentialKind) *AuditEntryScopedCreate {
+func (x *AuditEntryScopedCreate) SetNillableCredentialKind(v *auditcredential.Kind) *AuditEntryScopedCreate {
 	if v != nil {
 		x.SetCredentialKind(*v)
 	}
@@ -39172,7 +39178,7 @@ func (x *DownloadLinkScopedCreate) SetNillableUpdatedAt(v *time.Time) *DownloadL
 const RoleOf_DownloadLinkScopedCreate_SetNillableUpdatedAt = RoleStep
 
 // SetPurpose sets the "purpose" field.
-func (x *DownloadLinkScopedCreate) SetPurpose(v downloadlink.Purpose) *DownloadLinkScopedCreate {
+func (x *DownloadLinkScopedCreate) SetPurpose(v downloadpurpose.Purpose) *DownloadLinkScopedCreate {
 	x.set = append(x.set, func(b *DownloadLinkCreate) { b.SetPurpose(v) })
 	return x
 }
@@ -53846,7 +53852,7 @@ func (x *ImageScopedCreate) SetNillableMembershipID(v *int64) *ImageScopedCreate
 const RoleOf_ImageScopedCreate_SetNillableMembershipID = RoleStep
 
 // SetType sets the "type" field.
-func (x *ImageScopedCreate) SetType(v image.Type) *ImageScopedCreate {
+func (x *ImageScopedCreate) SetType(v imagetype.Type) *ImageScopedCreate {
 	x.set = append(x.set, func(b *ImageCreate) { b.SetType(v) })
 	return x
 }
@@ -57747,7 +57753,7 @@ func (x *InvitationScopedCreate) SetNillableEmail(v *emailaddress.Address) *Invi
 const RoleOf_InvitationScopedCreate_SetNillableEmail = RoleStep
 
 // SetRole sets the "role" field.
-func (x *InvitationScopedCreate) SetRole(v invitation.Role) *InvitationScopedCreate {
+func (x *InvitationScopedCreate) SetRole(v memberrole.Invited) *InvitationScopedCreate {
 	x.set = append(x.set, func(b *InvitationCreate) { b.SetRole(v) })
 	return x
 }
@@ -57994,7 +58000,7 @@ func (u *InvitationScopedUpsert) ClearEmail() *InvitationScopedUpsert {
 const RoleOf_InvitationScopedUpsert_ClearEmail = RoleStep
 
 // SetRole sets the "role" field.
-func (u *InvitationScopedUpsert) SetRole(v invitation.Role) *InvitationScopedUpsert {
+func (u *InvitationScopedUpsert) SetRole(v memberrole.Invited) *InvitationScopedUpsert {
 	u.u.Set(invitation.FieldRole, v)
 	return u
 }
@@ -58305,7 +58311,7 @@ func (x *InvitationScopedUpdateOne) ClearEmail() *InvitationScopedUpdateOne {
 const RoleOf_InvitationScopedUpdateOne_ClearEmail = RoleStep
 
 // SetRole sets the "role" field.
-func (x *InvitationScopedUpdateOne) SetRole(v invitation.Role) *InvitationScopedUpdateOne {
+func (x *InvitationScopedUpdateOne) SetRole(v memberrole.Invited) *InvitationScopedUpdateOne {
 	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetRole(v) })
 	return x
 }
@@ -58313,7 +58319,7 @@ func (x *InvitationScopedUpdateOne) SetRole(v invitation.Role) *InvitationScoped
 const RoleOf_InvitationScopedUpdateOne_SetRole = RoleStep
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableRole(v *invitation.Role) *InvitationScopedUpdateOne {
+func (x *InvitationScopedUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationScopedUpdateOne {
 	if v != nil {
 		x.SetRole(*v)
 	}
@@ -58607,7 +58613,7 @@ func (x *InvitationScopedUpdate) ClearEmail() *InvitationScopedUpdate {
 const RoleOf_InvitationScopedUpdate_ClearEmail = RoleStep
 
 // SetRole sets the "role" field.
-func (x *InvitationScopedUpdate) SetRole(v invitation.Role) *InvitationScopedUpdate {
+func (x *InvitationScopedUpdate) SetRole(v memberrole.Invited) *InvitationScopedUpdate {
 	x.set = append(x.set, func(b *InvitationUpdate) { b.SetRole(v) })
 	return x
 }
@@ -58615,7 +58621,7 @@ func (x *InvitationScopedUpdate) SetRole(v invitation.Role) *InvitationScopedUpd
 const RoleOf_InvitationScopedUpdate_SetRole = RoleStep
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableRole(v *invitation.Role) *InvitationScopedUpdate {
+func (x *InvitationScopedUpdate) SetNillableRole(v *memberrole.Invited) *InvitationScopedUpdate {
 	if v != nil {
 		x.SetRole(*v)
 	}
@@ -60531,7 +60537,7 @@ func (x *MembershipScopedCreate) SetNillableSetupDismissedAt(v *time.Time) *Memb
 const RoleOf_MembershipScopedCreate_SetNillableSetupDismissedAt = RoleStep
 
 // SetRole sets the "role" field.
-func (x *MembershipScopedCreate) SetRole(v membership.Role) *MembershipScopedCreate {
+func (x *MembershipScopedCreate) SetRole(v memberrole.Role) *MembershipScopedCreate {
 	x.set = append(x.set, func(b *MembershipCreate) { b.SetRole(v) })
 	return x
 }
@@ -60539,7 +60545,7 @@ func (x *MembershipScopedCreate) SetRole(v membership.Role) *MembershipScopedCre
 const RoleOf_MembershipScopedCreate_SetRole = RoleStep
 
 // SetSource sets the "source" field.
-func (x *MembershipScopedCreate) SetSource(v membership.Source) *MembershipScopedCreate {
+func (x *MembershipScopedCreate) SetSource(v membershipsource.Source) *MembershipScopedCreate {
 	x.set = append(x.set, func(b *MembershipCreate) { b.SetSource(v) })
 	return x
 }
@@ -60804,7 +60810,7 @@ const RoleOf_MembershipScopedUpsert_ClearSetupDismissedAt = RoleStep
 const ClearsState_MembershipScopedUpsert_ClearSetupDismissedAt = "SetupDismissedAt"
 
 // SetRole sets the "role" field.
-func (u *MembershipScopedUpsert) SetRole(v membership.Role) *MembershipScopedUpsert {
+func (u *MembershipScopedUpsert) SetRole(v memberrole.Role) *MembershipScopedUpsert {
 	u.u.Set(membership.FieldRole, v)
 	return u
 }
@@ -60820,7 +60826,7 @@ func (u *MembershipScopedUpsert) UpdateRole() *MembershipScopedUpsert {
 const RoleOf_MembershipScopedUpsert_UpdateRole = RoleStep
 
 // SetSource sets the "source" field.
-func (u *MembershipScopedUpsert) SetSource(v membership.Source) *MembershipScopedUpsert {
+func (u *MembershipScopedUpsert) SetSource(v membershipsource.Source) *MembershipScopedUpsert {
 	u.u.Set(membership.FieldSource, v)
 	return u
 }
@@ -61093,7 +61099,7 @@ const RoleOf_MembershipScopedUpdateOne_ClearSetupDismissedAt = RoleStep
 const ClearsState_MembershipScopedUpdateOne_ClearSetupDismissedAt = "SetupDismissedAt"
 
 // SetRole sets the "role" field.
-func (x *MembershipScopedUpdateOne) SetRole(v membership.Role) *MembershipScopedUpdateOne {
+func (x *MembershipScopedUpdateOne) SetRole(v memberrole.Role) *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetRole(v) })
 	return x
 }
@@ -61101,7 +61107,7 @@ func (x *MembershipScopedUpdateOne) SetRole(v membership.Role) *MembershipScoped
 const RoleOf_MembershipScopedUpdateOne_SetRole = RoleStep
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (x *MembershipScopedUpdateOne) SetNillableRole(v *membership.Role) *MembershipScopedUpdateOne {
+func (x *MembershipScopedUpdateOne) SetNillableRole(v *memberrole.Role) *MembershipScopedUpdateOne {
 	if v != nil {
 		x.SetRole(*v)
 	}
@@ -61111,7 +61117,7 @@ func (x *MembershipScopedUpdateOne) SetNillableRole(v *membership.Role) *Members
 const RoleOf_MembershipScopedUpdateOne_SetNillableRole = RoleStep
 
 // SetSource sets the "source" field.
-func (x *MembershipScopedUpdateOne) SetSource(v membership.Source) *MembershipScopedUpdateOne {
+func (x *MembershipScopedUpdateOne) SetSource(v membershipsource.Source) *MembershipScopedUpdateOne {
 	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetSource(v) })
 	return x
 }
@@ -61119,7 +61125,7 @@ func (x *MembershipScopedUpdateOne) SetSource(v membership.Source) *MembershipSc
 const RoleOf_MembershipScopedUpdateOne_SetSource = RoleStep
 
 // SetNillableSource sets the "source" field if the given value is not nil.
-func (x *MembershipScopedUpdateOne) SetNillableSource(v *membership.Source) *MembershipScopedUpdateOne {
+func (x *MembershipScopedUpdateOne) SetNillableSource(v *membershipsource.Source) *MembershipScopedUpdateOne {
 	if v != nil {
 		x.SetSource(*v)
 	}
@@ -61471,7 +61477,7 @@ const RoleOf_MembershipScopedUpdate_ClearSetupDismissedAt = RoleStep
 const ClearsState_MembershipScopedUpdate_ClearSetupDismissedAt = "SetupDismissedAt"
 
 // SetRole sets the "role" field.
-func (x *MembershipScopedUpdate) SetRole(v membership.Role) *MembershipScopedUpdate {
+func (x *MembershipScopedUpdate) SetRole(v memberrole.Role) *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.SetRole(v) })
 	return x
 }
@@ -61479,7 +61485,7 @@ func (x *MembershipScopedUpdate) SetRole(v membership.Role) *MembershipScopedUpd
 const RoleOf_MembershipScopedUpdate_SetRole = RoleStep
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (x *MembershipScopedUpdate) SetNillableRole(v *membership.Role) *MembershipScopedUpdate {
+func (x *MembershipScopedUpdate) SetNillableRole(v *memberrole.Role) *MembershipScopedUpdate {
 	if v != nil {
 		x.SetRole(*v)
 	}
@@ -61489,7 +61495,7 @@ func (x *MembershipScopedUpdate) SetNillableRole(v *membership.Role) *Membership
 const RoleOf_MembershipScopedUpdate_SetNillableRole = RoleStep
 
 // SetSource sets the "source" field.
-func (x *MembershipScopedUpdate) SetSource(v membership.Source) *MembershipScopedUpdate {
+func (x *MembershipScopedUpdate) SetSource(v membershipsource.Source) *MembershipScopedUpdate {
 	x.set = append(x.set, func(b *MembershipUpdate) { b.SetSource(v) })
 	return x
 }
@@ -61497,7 +61503,7 @@ func (x *MembershipScopedUpdate) SetSource(v membership.Source) *MembershipScope
 const RoleOf_MembershipScopedUpdate_SetSource = RoleStep
 
 // SetNillableSource sets the "source" field if the given value is not nil.
-func (x *MembershipScopedUpdate) SetNillableSource(v *membership.Source) *MembershipScopedUpdate {
+func (x *MembershipScopedUpdate) SetNillableSource(v *membershipsource.Source) *MembershipScopedUpdate {
 	if v != nil {
 		x.SetSource(*v)
 	}

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 // SignupItem is the model entity for the SignupItem schema.
@@ -29,7 +30,7 @@ type SignupItem struct {
 	// Title holds the value of the "title" field.
 	Title string `json:"title,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind signupitem.Kind `json:"kind,omitempty"`
+	Kind signupitemkind.Kind `json:"kind,omitempty"`
 	// Position holds the value of the "position" field.
 	Position int `json:"position,omitempty"`
 	// MailingsConsent holds the value of the "mailings_consent" field.
@@ -140,7 +141,7 @@ func (_m *SignupItem) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = signupitem.Kind(value.String)
+				_m.Kind = signupitemkind.Kind(value.String)
 			}
 		case signupitem.FieldPosition:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

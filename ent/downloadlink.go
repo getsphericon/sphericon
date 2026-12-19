@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 )
 
 // DownloadLink is the model entity for the DownloadLink schema.
@@ -26,7 +27,7 @@ type DownloadLink struct {
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// Purpose holds the value of the "purpose" field.
-	Purpose downloadlink.Purpose `json:"purpose,omitempty"`
+	Purpose downloadpurpose.Purpose `json:"purpose,omitempty"`
 	// TokenHash holds the value of the "token_hash" field.
 	TokenHash string `json:"-"`
 	// SessionHash holds the value of the "session_hash" field.
@@ -117,7 +118,7 @@ func (_m *DownloadLink) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field purpose", values[i])
 			} else if value.Valid {
-				_m.Purpose = downloadlink.Purpose(value.String)
+				_m.Purpose = downloadpurpose.Purpose(value.String)
 			}
 		case downloadlink.FieldTokenHash:
 			if value, ok := values[i].(*sql.NullString); !ok {

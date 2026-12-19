@@ -7,27 +7,37 @@ import (
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
+)
+
+var (
+	terms  = signupitems.Document{VersionID: 11, Key: "terms", Title: "Terms of service", Kind: signupitemkind.RequiredAcceptance, Label: "v2"}
+	news   = signupitems.Document{VersionID: 21, Key: "news", Title: "News", Kind: signupitemkind.OptionalConsent, Label: "v1"}
+	notice = signupitems.Document{VersionID: 31, Key: "notice", Title: "Notice", Kind: signupitemkind.Notice, Label: "v1"}
+	items  = []signupitems.Document{terms, news, notice}
 )
 
 // answered is a current answer to the news item.
-func answered(decision consentrecord.Decision, version string) []consentrecords.Record {
+func answered(decision consentdecision.Decision, version string) []consentrecords.Record {
 	return []consentrecords.Record{{Key: news.Key, Version: version, Decision: decision}}
 }
 
 func TestGivingAnOptionalConsentRecordsItAcceptedOnTheCurrentVersion(t *testing.T) {
-	entry, err := consentrecords.ChangeOptional(items, answered(consentrecord.DecisionDeclined, news.Label), news.Key, news.Label, true)
+	entry, err := consentrecords.ChangeOptional(items, answered(consentdecision.Declined, news.Label), news.Key, news.Label, true)
 
 	require.NoError(t, err)
-	assert.Equal(t, &consentrecords.Entry{VersionID: news.VersionID, Decision: consentrecord.DecisionAccepted}, entry)
+	assert.Equal(t, &consentanswers.Entry{VersionID: news.VersionID, Decision: consentdecision.Accepted}, entry)
 }
 
 func TestWithdrawingAGivenConsentRecordsItWithdrawn(t *testing.T) {
-	entry, err := consentrecords.ChangeOptional(items, answered(consentrecord.DecisionAccepted, "v0"), news.Key, news.Label, false)
+	entry, err := consentrecords.ChangeOptional(items, answered(consentdecision.Accepted, "v0"), news.Key, news.Label, false)
 
 	require.NoError(t, err)
-	assert.Equal(t, &consentrecords.Entry{VersionID: news.VersionID, Decision: consentrecord.DecisionWithdrawn}, entry)
+	assert.Equal(t, &consentanswers.Entry{VersionID: news.VersionID, Decision: consentdecision.Withdrawn}, entry)
 }
 
 func TestAConsentNeverAnsweredIsGivenAndOneNeverGivenHasNothingToWithdraw(t *testing.T) {
@@ -36,7 +46,7 @@ func TestAConsentNeverAnsweredIsGivenAndOneNeverGivenHasNothingToWithdraw(t *tes
 	withdrawn, err := consentrecords.ChangeOptional(items, nil, news.Key, news.Label, false)
 	require.NoError(t, err)
 
-	assert.Equal(t, &consentrecords.Entry{VersionID: news.VersionID, Decision: consentrecord.DecisionAccepted}, given)
+	assert.Equal(t, &consentanswers.Entry{VersionID: news.VersionID, Decision: consentdecision.Accepted}, given)
 	assert.Nil(t, withdrawn)
 }
 
@@ -82,24 +92,24 @@ func drawAnswer(t *rapid.T) []consentrecords.Record {
 	if !rapid.Bool().Draw(t, "answered") {
 		return nil
 	}
-	decision := rapid.SampledFrom([]consentrecord.Decision{
-		consentrecord.DecisionAccepted, consentrecord.DecisionDeclined, consentrecord.DecisionWithdrawn,
+	decision := rapid.SampledFrom([]consentdecision.Decision{
+		consentdecision.Accepted, consentdecision.Declined, consentdecision.Withdrawn,
 	}).Draw(t, "decision")
 	return answered(decision, rapid.SampledFrom([]string{news.Label, "v0"}).Draw(t, "version"))
 }
 
 // givenAfter is whether the consent is given once the entry, if any, is recorded.
-func givenAfter(before []consentrecords.Record, entry *consentrecords.Entry) bool {
+func givenAfter(before []consentrecords.Record, entry *consentanswers.Entry) bool {
 	if entry != nil {
-		return entry.Decision == consentrecord.DecisionAccepted
+		return entry.Decision == consentdecision.Accepted
 	}
-	return len(before) == 1 && before[0].Decision == consentrecord.DecisionAccepted
+	return len(before) == 1 && before[0].Decision == consentdecision.Accepted
 }
 
 // alreadyAsAsked is whether the answer before already is what the change asks: given at the
 // current version, or not given.
 func alreadyAsAsked(before []consentrecords.Record, accepted bool) bool {
-	given := len(before) == 1 && before[0].Decision == consentrecord.DecisionAccepted
+	given := len(before) == 1 && before[0].Decision == consentdecision.Accepted
 	if accepted {
 		return given && before[0].Version == news.Label
 	}

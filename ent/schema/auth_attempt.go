@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 // AuthAttempt is the failed-attempt counter of one normalized email for one action
@@ -42,7 +44,7 @@ func (AuthAttempt) Fields() []ent.Field {
 			NotEmpty().
 			Immutable(),
 		field.Enum("kind").
-			Values("login", "staff_login", "password_reset", "sign_up", "email_change", "test_send_user", "test_send_workspace", "confirmation").
+			GoType(attemptkind.Kind("")).
 			Immutable(),
 		// Failures since the window opened.
 		field.Int("failures").

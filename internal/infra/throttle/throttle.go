@@ -30,26 +30,27 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Kind is the action an attempt counter belongs to. Each kind has its own counter
 // per address and its own Rule.
-type Kind = authattempt.Kind
+type Kind = attemptkind.Kind
 
 const (
-	KindLogin         = authattempt.KindLogin
-	KindStaffLogin    = authattempt.KindStaffLogin
-	KindPasswordReset = authattempt.KindPasswordReset
-	KindSignUp        = authattempt.KindSignUp
-	KindEmailChange   = authattempt.KindEmailChange
+	KindLogin         = attemptkind.Login
+	KindStaffLogin    = attemptkind.StaffLogin
+	KindPasswordReset = attemptkind.PasswordReset
+	KindSignUp        = attemptkind.SignUp
+	KindEmailChange   = attemptkind.EmailChange
 	// KindTestSendUser caps a Test send from the System sender (ADR 0041), keyed by a User or Workspace
 	// id rather than an address (see counterKey).
-	KindTestSendUser      = authattempt.KindTestSendUser
-	KindTestSendWorkspace = authattempt.KindTestSendWorkspace
+	KindTestSendUser      = attemptkind.TestSendUser
+	KindTestSendWorkspace = attemptkind.TestSendWorkspace
 	// KindConfirmation counts confirmation emails and fresh Preference page links (ADRs 0013 and
 	// 0121), keyed by the Workspace and a hash of the Destination.
-	KindConfirmation = authattempt.KindConfirmation
+	KindConfirmation = attemptkind.Confirmation
 )
 
 // ConfirmationsPerDestinationDay limits confirmation emails and fresh Preference page links to

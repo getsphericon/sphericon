@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // The Owner invariant of a Role (GLOSSARY "Role"): a Workspace always keeps at least one owner,
@@ -32,7 +33,7 @@ var (
 // ChangeRoleInput is a Role change: the Membership changed and the Role it gets.
 type ChangeRoleInput struct {
 	ID   int64
-	Role membership.Role
+	Role memberrole.Role
 }
 
 // ChangeRole sets the Role of the Membership in.ID in the Workspace s to in.Role on
@@ -132,7 +133,7 @@ func (ms *Module) LockSelfIn(ctx context.Context, ts *ent.Scoped, userID int64) 
 // removeLocked applies the Owner invariants to removing target (whose Workspace's owner
 // rows the caller holds locked), deletes it and records the Audit entry in the bus transaction ts
 // is bound to.
-func (ms *Module) removeLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, callerRole membership.Role, target *ent.Membership, owners int) error {
+func (ms *Module) removeLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, callerRole memberrole.Role, target *ent.Membership, owners int) error {
 	// Removal is a demotion to no Role at all: it is never the owner Role.
 	if err := checkOwnerChange(callerRole, target, owners, ""); err != nil {
 		return err
@@ -185,7 +186,7 @@ func lockedTarget(ctx context.Context, ts *ent.Scoped, target predicate.Membersh
 // checkOwnerChange applies the owner rules to turning target into desired ("" when the
 // Membership is removed): a change that grants or touches the owner Role needs owners:manage,
 // and the last owner stays one.
-func checkOwnerChange(callerRole membership.Role, target *ent.Membership, owners int, desired membership.Role) error {
+func checkOwnerChange(callerRole memberrole.Role, target *ent.Membership, owners int, desired memberrole.Role) error {
 	if IsOwner(desired) || IsOwner(target.Role) {
 		if err := Require(callerRole, PermOwnersManage); err != nil {
 			return err

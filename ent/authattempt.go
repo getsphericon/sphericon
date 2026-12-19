@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/authattempt"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 // AuthAttempt is the model entity for the AuthAttempt schema.
@@ -24,7 +25,7 @@ type AuthAttempt struct {
 	// Email holds the value of the "email" field.
 	Email string `json:"email,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind authattempt.Kind `json:"kind,omitempty"`
+	Kind attemptkind.Kind `json:"kind,omitempty"`
 	// Failures holds the value of the "failures" field.
 	Failures int `json:"failures,omitempty"`
 	// LastAttemptAt holds the value of the "last_attempt_at" field.
@@ -86,7 +87,7 @@ func (_m *AuthAttempt) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = authattempt.Kind(value.String)
+				_m.Kind = attemptkind.Kind(value.String)
 			}
 		case authattempt.FieldFailures:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

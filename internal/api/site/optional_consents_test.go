@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // The optional consents in account settings (ADR 0062). MemberMary signed up answering the fixture
@@ -109,8 +109,8 @@ func TestAChangeIsRecordedWithTheSourceAccountSettings(t *testing.T) {
 	require.NoError(t, err)
 	news, ok := lo.Find(records, func(r consentrecords.Record) bool { return r.Key == fixtures.OperatorNewsKey })
 	require.True(t, ok)
-	assert.Equal(t, consentrecord.SourceAccountSettings, news.Source)
-	assert.Equal(t, consentrecord.DecisionAccepted, news.Decision)
+	assert.Equal(t, consentdecision.AccountSettings, news.Source)
+	assert.Equal(t, consentdecision.Accepted, news.Decision)
 }
 
 func TestARequiredAcceptanceOrANoticeCannotBeChangedInAccountSettings(t *testing.T) {

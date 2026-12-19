@@ -12,6 +12,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 func TestSiteMembershipsErrorBranches(t *testing.T) {
@@ -48,7 +49,7 @@ func TestSiteMembershipsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	stored, err := env.Unscoped.Membership.Get(ctx, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
-	assert.Equal(t, membership.RoleMember, stored.Role)
+	assert.Equal(t, memberrole.Member, stored.Role)
 
 	// Delete.
 	err = owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: foreign, ID: memberID})
@@ -101,7 +102,7 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 	assert.NotEqual(t, r1.InviteUrl, r2.InviteUrl)
 	invited, err := env.Unscoped.Invitation.Query().Where(invitation.Email("twice@acme.test")).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, invitation.RoleAdmin, invited.Role)
+	assert.Equal(t, memberrole.InvitedAdmin, invited.Role)
 
 	// Delete: foreign, forbidden, bad id, unknown, success.
 	id := r1.Resource.ID

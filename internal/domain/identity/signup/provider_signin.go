@@ -9,15 +9,15 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
@@ -393,13 +393,13 @@ func (m *Module) takeOver(ctx context.Context, holderID int64, in users.Provider
 // is logged and does not undo the sign-up. It returns the User and the pending sign-up it came
 // from. users.ErrPendingSignupGone when the pending sign-up is no longer open, its Invitation no
 // longer pending, or its address or provider account was taken meanwhile; nothing is written then.
-func (m *Module) CompletePendingSignup(ctx context.Context, reference string, answers []consentrecords.Answer) (*SignupCompleted, error) {
+func (m *Module) CompletePendingSignup(ctx context.Context, reference string, answers []consentanswers.Answer) (*SignupCompleted, error) {
 	pending, err := m.links.PendingSignup(ctx, reference)
 	if err != nil {
 		return nil, err
 	}
 	id := pending.ID
-	consents, err := m.consents.Check(ctx, answers, consentrecord.SourceProviderScreen)
+	consents, err := m.consents.Check(ctx, answers, consentdecision.ProviderScreen)
 	if err != nil {
 		return nil, err
 	}

@@ -139,20 +139,28 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
@@ -161,10 +169,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -1304,7 +1318,7 @@ func (m *AuditEntryMutation) OldOccurredAt(ctx context.Context) (v time.Time, er
 // OldActorKind returns the old "actor_kind" field's value of the AuditEntry entity.
 // If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AuditEntryMutation) OldActorKind(ctx context.Context) (v auditentry.ActorKind, err error) {
+func (m *AuditEntryMutation) OldActorKind(ctx context.Context) (v auditactor.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldActorKind is only allowed on UpdateOne operations")
 	}
@@ -1355,7 +1369,7 @@ func (m *AuditEntryMutation) OldActorName(ctx context.Context) (v *string, err e
 // OldCredentialKind returns the old "credential_kind" field's value of the AuditEntry entity.
 // If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AuditEntryMutation) OldCredentialKind(ctx context.Context) (v *auditentry.CredentialKind, err error) {
+func (m *AuditEntryMutation) OldCredentialKind(ctx context.Context) (v *auditcredential.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldCredentialKind is only allowed on UpdateOne operations")
 	}
@@ -1789,7 +1803,7 @@ func (m *AuthAttemptMutation) OldEmail(ctx context.Context) (v string, err error
 // OldKind returns the old "kind" field's value of the AuthAttempt entity.
 // If the AuthAttempt object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AuthAttemptMutation) OldKind(ctx context.Context) (v authattempt.Kind, err error) {
+func (m *AuthAttemptMutation) OldKind(ctx context.Context) (v attemptkind.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}
@@ -9229,7 +9243,7 @@ func (m *ConsentRecordMutation) OldVersionID(ctx context.Context) (v int64, err 
 // OldDecision returns the old "decision" field's value of the ConsentRecord entity.
 // If the ConsentRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConsentRecordMutation) OldDecision(ctx context.Context) (v consentrecord.Decision, err error) {
+func (m *ConsentRecordMutation) OldDecision(ctx context.Context) (v consentdecision.Decision, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldDecision is only allowed on UpdateOne operations")
 	}
@@ -9246,7 +9260,7 @@ func (m *ConsentRecordMutation) OldDecision(ctx context.Context) (v consentrecor
 // OldSource returns the old "source" field's value of the ConsentRecord entity.
 // If the ConsentRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConsentRecordMutation) OldSource(ctx context.Context) (v consentrecord.Source, err error) {
+func (m *ConsentRecordMutation) OldSource(ctx context.Context) (v consentdecision.Source, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSource is only allowed on UpdateOne operations")
 	}
@@ -12534,7 +12548,7 @@ func (m *DownloadLinkMutation) OldWorkspaceID(ctx context.Context) (v int64, err
 // OldPurpose returns the old "purpose" field's value of the DownloadLink entity.
 // If the DownloadLink object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DownloadLinkMutation) OldPurpose(ctx context.Context) (v downloadlink.Purpose, err error) {
+func (m *DownloadLinkMutation) OldPurpose(ctx context.Context) (v downloadpurpose.Purpose, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldPurpose is only allowed on UpdateOne operations")
 	}
@@ -18004,7 +18018,7 @@ func (m *ImageMutation) OldMembershipID(ctx context.Context) (v *int64, err erro
 // OldType returns the old "type" field's value of the Image entity.
 // If the Image object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ImageMutation) OldType(ctx context.Context) (v image.Type, err error) {
+func (m *ImageMutation) OldType(ctx context.Context) (v imagetype.Type, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldType is only allowed on UpdateOne operations")
 	}
@@ -19592,7 +19606,7 @@ func (m *InvitationMutation) OldEmail(ctx context.Context) (v *emailaddress.Addr
 // OldRole returns the old "role" field's value of the Invitation entity.
 // If the Invitation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *InvitationMutation) OldRole(ctx context.Context) (v invitation.Role, err error) {
+func (m *InvitationMutation) OldRole(ctx context.Context) (v memberrole.Invited, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldRole is only allowed on UpdateOne operations")
 	}
@@ -20817,7 +20831,7 @@ func (m *MembershipMutation) OldSetupDismissedAt(ctx context.Context) (v *time.T
 // OldRole returns the old "role" field's value of the Membership entity.
 // If the Membership object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MembershipMutation) OldRole(ctx context.Context) (v membership.Role, err error) {
+func (m *MembershipMutation) OldRole(ctx context.Context) (v memberrole.Role, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldRole is only allowed on UpdateOne operations")
 	}
@@ -20834,7 +20848,7 @@ func (m *MembershipMutation) OldRole(ctx context.Context) (v membership.Role, er
 // OldSource returns the old "source" field's value of the Membership entity.
 // If the Membership object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MembershipMutation) OldSource(ctx context.Context) (v membership.Source, err error) {
+func (m *MembershipMutation) OldSource(ctx context.Context) (v membershipsource.Source, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSource is only allowed on UpdateOne operations")
 	}
@@ -33198,7 +33212,7 @@ func (m *SignUpSettingMutation) OldUpdatedAt(ctx context.Context) (v time.Time, 
 // OldChoice returns the old "choice" field's value of the SignUpSetting entity.
 // If the SignUpSetting object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SignUpSettingMutation) OldChoice(ctx context.Context) (v signupsetting.Choice, err error) {
+func (m *SignUpSettingMutation) OldChoice(ctx context.Context) (v signupchoice.Choice, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldChoice is only allowed on UpdateOne operations")
 	}
@@ -33426,7 +33440,7 @@ func (m *SignupItemMutation) OldTitle(ctx context.Context) (v string, err error)
 // OldKind returns the old "kind" field's value of the SignupItem entity.
 // If the SignupItem object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SignupItemMutation) OldKind(ctx context.Context) (v signupitem.Kind, err error) {
+func (m *SignupItemMutation) OldKind(ctx context.Context) (v signupitemkind.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}
@@ -33664,7 +33678,7 @@ func (m *SignupSurveyResponseMutation) OldUserID(ctx context.Context) (v int64, 
 // OldRole returns the old "role" field's value of the SignupSurveyResponse entity.
 // If the SignupSurveyResponse object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SignupSurveyResponseMutation) OldRole(ctx context.Context) (v signupsurveyresponse.Role, err error) {
+func (m *SignupSurveyResponseMutation) OldRole(ctx context.Context) (v signupsurvey.Role, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldRole is only allowed on UpdateOne operations")
 	}
@@ -33698,7 +33712,7 @@ func (m *SignupSurveyResponseMutation) OldRoleOtherText(ctx context.Context) (v 
 // OldCompanySize returns the old "company_size" field's value of the SignupSurveyResponse entity.
 // If the SignupSurveyResponse object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SignupSurveyResponseMutation) OldCompanySize(ctx context.Context) (v signupsurveyresponse.CompanySize, err error) {
+func (m *SignupSurveyResponseMutation) OldCompanySize(ctx context.Context) (v signupsurvey.CompanySize, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldCompanySize is only allowed on UpdateOne operations")
 	}
@@ -33732,7 +33746,7 @@ func (m *SignupSurveyResponseMutation) OldCompanySizeOtherText(ctx context.Conte
 // OldMainGoal returns the old "main_goal" field's value of the SignupSurveyResponse entity.
 // If the SignupSurveyResponse object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SignupSurveyResponseMutation) OldMainGoal(ctx context.Context) (v signupsurveyresponse.MainGoal, err error) {
+func (m *SignupSurveyResponseMutation) OldMainGoal(ctx context.Context) (v signupsurvey.MainGoal, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldMainGoal is only allowed on UpdateOne operations")
 	}
@@ -33766,7 +33780,7 @@ func (m *SignupSurveyResponseMutation) OldMainGoalOtherText(ctx context.Context)
 // OldHeardFrom returns the old "heard_from" field's value of the SignupSurveyResponse entity.
 // If the SignupSurveyResponse object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SignupSurveyResponseMutation) OldHeardFrom(ctx context.Context) (v *signupsurveyresponse.HeardFrom, err error) {
+func (m *SignupSurveyResponseMutation) OldHeardFrom(ctx context.Context) (v *signupsurvey.HeardFrom, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldHeardFrom is only allowed on UpdateOne operations")
 	}
@@ -34044,7 +34058,7 @@ func (m *StaffInvitationMutation) OldActivationURLEncrypted(ctx context.Context)
 // OldDeliveryState returns the old "delivery_state" field's value of the StaffInvitation entity.
 // If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *StaffInvitationMutation) OldDeliveryState(ctx context.Context) (v staffinvitation.DeliveryState, err error) {
+func (m *StaffInvitationMutation) OldDeliveryState(ctx context.Context) (v staffinvitationdelivery.State, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldDeliveryState is only allowed on UpdateOne operations")
 	}
@@ -40273,7 +40287,7 @@ func (m *WorkspaceMutation) OldTimezone(ctx context.Context) (v *string, err err
 // OldEngagementTrackingDefault returns the old "engagement_tracking_default" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WorkspaceMutation) OldEngagementTrackingDefault(ctx context.Context) (v workspace.EngagementTrackingDefault, err error) {
+func (m *WorkspaceMutation) OldEngagementTrackingDefault(ctx context.Context) (v trackingdecision.Decision, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldEngagementTrackingDefault is only allowed on UpdateOne operations")
 	}
@@ -40494,7 +40508,7 @@ func (m *WorkspaceMutation) OldSuspendedAt(ctx context.Context) (v *time.Time, e
 // OldSuspendedByKind returns the old "suspended_by_kind" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WorkspaceMutation) OldSuspendedByKind(ctx context.Context) (v *workspace.SuspendedByKind, err error) {
+func (m *WorkspaceMutation) OldSuspendedByKind(ctx context.Context) (v *suspensionactor.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSuspendedByKind is only allowed on UpdateOne operations")
 	}

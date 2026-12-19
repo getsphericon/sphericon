@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 // ID filters vertices based on their ID field.
@@ -351,23 +352,33 @@ func TitleContainsFold(v string) predicate.SignupItem {
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v Kind) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldEQ(FieldKind, v))
+func KindEQ(v signupitemkind.Kind) predicate.SignupItem {
+	vc := v
+	return predicate.SignupItem(sql.FieldEQ(FieldKind, vc))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v Kind) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldNEQ(FieldKind, v))
+func KindNEQ(v signupitemkind.Kind) predicate.SignupItem {
+	vc := v
+	return predicate.SignupItem(sql.FieldNEQ(FieldKind, vc))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...Kind) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldIn(FieldKind, vs...))
+func KindIn(vs ...signupitemkind.Kind) predicate.SignupItem {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupItem(sql.FieldIn(FieldKind, v...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...Kind) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldNotIn(FieldKind, vs...))
+func KindNotIn(vs ...signupitemkind.Kind) predicate.SignupItem {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupItem(sql.FieldNotIn(FieldKind, v...))
 }
 
 // PositionEQ applies the EQ predicate on the "position" field.

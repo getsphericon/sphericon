@@ -6,8 +6,6 @@ package resources
 import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
-	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
-	staffinvitation "github.com/getsphericon/sphericon/ent/staffinvitation"
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	signupswitch "github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
@@ -16,6 +14,8 @@ import (
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	totp "github.com/getsphericon/sphericon/internal/kernel/totp"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
+	staffinvitationdelivery "github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	staffpermission "github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 	rivertype "github.com/riverqueue/river/rivertype"
 )
@@ -215,14 +215,14 @@ func (c *ConverterImpl) QueuesToResources(source []*rivertype.Queue) []staff.Sta
 	}
 	return staffapiStaffJobQueueList
 }
-func (c *ConverterImpl) SignupItemKindToResource(source signupitem.Kind) staff.SignupItemKind {
+func (c *ConverterImpl) SignupItemKindToResource(source signupitemkind.Kind) staff.SignupItemKind {
 	var staffapiSignupItemKind staff.SignupItemKind
 	switch source {
-	case signupitem.KindNotice:
+	case signupitemkind.Notice:
 		staffapiSignupItemKind = staff.SignupItemKindNotice
-	case signupitem.KindOptionalConsent:
+	case signupitemkind.OptionalConsent:
 		staffapiSignupItemKind = staff.SignupItemKindOptionalConsent
-	case signupitem.KindRequiredAcceptance:
+	case signupitemkind.RequiredAcceptance:
 		staffapiSignupItemKind = staff.SignupItemKindRequiredAcceptance
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -253,16 +253,16 @@ func (c *ConverterImpl) SignupItemsToResources(source []signupitems.Item) []staf
 	}
 	return staffapiStaffSignupItemResourceList
 }
-func (c *ConverterImpl) StaffInvitationDeliveryStateToResource(source staffinvitation.DeliveryState) staff.StaffInvitationDeliveryState {
+func (c *ConverterImpl) StaffInvitationDeliveryStateToResource(source staffinvitationdelivery.State) staff.StaffInvitationDeliveryState {
 	var staffapiStaffInvitationDeliveryState staff.StaffInvitationDeliveryState
 	switch source {
-	case staffinvitation.DeliveryStateCopy:
+	case staffinvitationdelivery.Copy:
 		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateCopy
-	case staffinvitation.DeliveryStateFailed:
+	case staffinvitationdelivery.Failed:
 		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateFailed
-	case staffinvitation.DeliveryStateQueued:
+	case staffinvitationdelivery.Queued:
 		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateQueued
-	case staffinvitation.DeliveryStateSent:
+	case staffinvitationdelivery.Sent:
 		staffapiStaffInvitationDeliveryState = staff.StaffInvitationDeliveryStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

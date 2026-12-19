@@ -131,7 +131,7 @@ down to the infrastructure and the kernel (ADR 0111): a component imports those 
 none above, so an import against the order fails `check:arch` with the
 context's reason. A domain rule that decides from its inputs alone is a stateless package (ADR 0312, review rule 23), and its place is what
 makes it one: `internal/domain/<context>/stateless/<rule>`, named for the rule with no suffix
-(`identity/stateless/signinjoin`). easement holds every such package as the component `domain-stateless`,
+(`identity/stateless/signinjoin`, `identity/stateless/consentanswers`). easement holds every such package as the component `domain-stateless`,
 below all the contexts in `layers`: it imports the vocabulary, the kernel, the libraries and other stateless
 packages, and `check:arch` fails its import of `context`, the generated `ent`, `internal/infra`, the bus,
 `gen` or river. A new rule package put in that directory is fenced with no change to `easement.yml`;

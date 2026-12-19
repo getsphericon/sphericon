@@ -4,6 +4,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
 
 // Is is the one meaning of "suspended": a Workspace whose suspended_at is set (ADR 0007).
@@ -18,5 +19,5 @@ func NotSuspended() predicate.Workspace { return workspace.SuspendedAtIsNil() }
 
 // BySystem selects Workspaces the abuse detector suspended (actor `system`).
 func BySystem() predicate.Workspace {
-	return workspace.SuspendedByKindEQ(workspace.SuspendedByKindSystem)
+	return workspace.SuspendedByKindEQ(suspensionactor.System)
 }

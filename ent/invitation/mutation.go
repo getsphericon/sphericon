@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Mutation represents an operation that mutates the Invitation nodes in the graph.
@@ -20,7 +21,7 @@ type Mutation struct {
 	created_at             *time.Time
 	updated_at             *time.Time
 	email                  *emailaddress.Address
-	role                   *Role
+	role                   *memberrole.Invited
 	token_hash             *string
 	expires_at             *time.Time
 	accepted_at            *time.Time
@@ -139,12 +140,12 @@ func (m *Mutation) ResetEmail() {
 }
 
 // SetRole sets the "role" field.
-func (m *Mutation) SetRole(i Role) {
-	m.role = &i
+func (m *Mutation) SetRole(value memberrole.Invited) {
+	m.role = &value
 }
 
 // Role returns the value of the "role" field in the mutation.
-func (m *Mutation) Role() (r Role, exists bool) {
+func (m *Mutation) Role() (r memberrole.Invited, exists bool) {
 	v := m.role
 	if v == nil {
 		return
@@ -513,7 +514,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetEmail(v)
 		return nil
 	case FieldRole:
-		v, ok := value.(Role)
+		v, ok := value.(memberrole.Invited)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 )
 
 // Mutation represents an operation that mutates the Image nodes in the graph.
@@ -18,7 +19,7 @@ type Mutation struct {
 	typ               string
 	created_at        *time.Time
 	updated_at        *time.Time
-	_type             *Type
+	_type             *imagetype.Type
 	size              *int64
 	addsize           *int64
 	key               *string
@@ -135,12 +136,12 @@ func (m *Mutation) ResetMembershipID() {
 }
 
 // SetType sets the "type" field.
-func (m *Mutation) SetType(i Type) {
+func (m *Mutation) SetType(i imagetype.Type) {
 	m._type = &i
 }
 
 // GetType returns the value of the "type" field in the mutation.
-func (m *Mutation) GetType() (r Type, exists bool) {
+func (m *Mutation) GetType() (r imagetype.Type, exists bool) {
 	v := m._type
 	if v == nil {
 		return
@@ -412,7 +413,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetMembershipID(v)
 		return nil
 	case FieldType:
-		v, ok := value.(Type)
+		v, ok := value.(imagetype.Type)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

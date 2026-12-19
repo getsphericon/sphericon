@@ -5,32 +5,32 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 func TestAMemberGrantsTheScopesNoPermissionGuards(t *testing.T) {
-	err := memberships.MayGrant(membership.RoleMember, []string{"contacts:read", "broadcasts:send"})
+	err := memberships.MayGrant(memberrole.Member, []string{"contacts:read", "broadcasts:send"})
 
 	assert.NoError(t, err)
 }
 
 func TestAMemberCannotGrantAScopeItsRoleLacksThePermissionFor(t *testing.T) {
-	err := memberships.MayGrant(membership.RoleMember, []string{"contacts:read", "webhooks:write"})
+	err := memberships.MayGrant(memberrole.Member, []string{"contacts:read", "webhooks:write"})
 
-	assert.ErrorIs(t, err, memberships.Require(membership.RoleMember, memberships.PermWebhooksManage))
+	assert.ErrorIs(t, err, memberships.Require(memberrole.Member, memberships.PermWebhooksManage))
 }
 
 func TestAnAdminGrantsTheScopesItsPermissionsGuard(t *testing.T) {
-	err := memberships.MayGrant(membership.RoleAdmin, []string{"webhooks:write", "integrations:write", "contacts:export"})
+	err := memberships.MayGrant(memberrole.Admin, []string{"webhooks:write", "integrations:write", "contacts:export"})
 
 	assert.NoError(t, err)
 }
 
 func TestTheFirstScopeBeyondTheRoleNamesTheRefusal(t *testing.T) {
-	err := memberships.MayGrant(membership.RoleMember, []string{"integrations:write", "webhooks:write"})
+	err := memberships.MayGrant(memberrole.Member, []string{"integrations:write", "webhooks:write"})
 
-	assert.ErrorIs(t, err, memberships.Require(membership.RoleMember, memberships.PermIntegrationsManage))
+	assert.ErrorIs(t, err, memberships.Require(memberrole.Member, memberships.PermIntegrationsManage))
 }
 
 func TestGrantRequiresNamesOnlyTheGuardedScopes(t *testing.T) {

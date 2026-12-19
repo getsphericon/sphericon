@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -15,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 func TestAcceptanceCannotReplaceAnEarlierAcceptance(t *testing.T) {
@@ -41,7 +41,7 @@ func TestReinvitingAnAcceptedAddressPreservesItsAcceptance(t *testing.T) {
 	require.NoError(t, invites.MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
 
 	reissued, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{
-		Email: fixtures.InvitationAcmePendingEmail, Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID,
+		Email: fixtures.InvitationAcmePendingEmail, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID,
 	})
 
 	require.NoError(t, err)
@@ -79,7 +79,7 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
-	in := invitations.InviteInput{Email: "newbie@acme.test", Role: invitation.RoleAdmin, InvitedBy: fixtures.OwnerJohnID}
+	in := invitations.InviteInput{Email: "newbie@acme.test", Role: memberrole.InvitedAdmin, InvitedBy: fixtures.OwnerJohnID}
 
 	t.Run("issues a random token stored only as its hash with a 7-day expiry", func(t *testing.T) {
 		before := time.Now()
@@ -112,7 +112,7 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 	})
 
 	t.Run("reissues a fixture invitation without touching its neighbours", func(t *testing.T) {
-		issued, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "invited@acme.test", Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID})
+		issued, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "invited@acme.test", Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 		require.NoError(t, err)
 		_, err = invites.PendingInvitation(ctx, "inv_fixture_token_acme")
 		require.Error(t, err, "the fixture token was rotated away")
@@ -121,12 +121,12 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 	})
 
 	t.Run("an existing member is refused", func(t *testing.T) {
-		_, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "  " + fixtures.OwnerJohnEmail + " ", Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID})
+		_, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "  " + fixtures.OwnerJohnEmail + " ", Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 		require.ErrorIs(t, err, invitations.ErrAlreadyMember)
 	})
 
 	t.Run("a blank email is refused", func(t *testing.T) {
-		_, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "   ", Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID})
+		_, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "   ", Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 		require.ErrorIs(t, err, validation.ErrEmailRequired)
 	})
 }

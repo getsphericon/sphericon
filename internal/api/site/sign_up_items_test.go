@@ -12,11 +12,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // The Sign-up items on the password Sign-up (ADR 0062): the fixture items, a required acceptance,
@@ -180,7 +180,7 @@ func TestARecordKeepsTheClientAddressAndUserAgent(t *testing.T) {
 	require.NoError(t, err)
 	terms, ok := lo.Find(records, func(r consentrecords.Record) bool { return r.Key == fixtures.ServiceTermsKey })
 	require.True(t, ok)
-	assert.Equal(t, consentrecord.SourceSignUpForm, terms.Source)
+	assert.Equal(t, consentdecision.SignUpForm, terms.Source)
 	assert.Equal(t, "203.0.113.7", terms.IP)
 	assert.Equal(t, "Grace's browser", terms.UserAgent)
 }

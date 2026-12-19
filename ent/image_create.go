@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 )
 
 // ImageCreate is the builder for creating a Image entity.
@@ -71,7 +72,7 @@ func (_c *ImageCreate) SetNillableMembershipID(v *int64) *ImageCreate {
 }
 
 // SetType sets the "type" field.
-func (_c *ImageCreate) SetType(v image.Type) *ImageCreate {
+func (_c *ImageCreate) SetType(v imagetype.Type) *ImageCreate {
 	_c.mutation.SetType(v)
 	return _c
 }

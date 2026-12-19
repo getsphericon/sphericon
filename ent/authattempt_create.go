@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/authattempt"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 // AuthAttemptCreate is the builder for creating a AuthAttempt entity.
@@ -57,7 +58,7 @@ func (_c *AuthAttemptCreate) SetEmail(v string) *AuthAttemptCreate {
 }
 
 // SetKind sets the "kind" field.
-func (_c *AuthAttemptCreate) SetKind(v authattempt.Kind) *AuthAttemptCreate {
+func (_c *AuthAttemptCreate) SetKind(v attemptkind.Kind) *AuthAttemptCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }

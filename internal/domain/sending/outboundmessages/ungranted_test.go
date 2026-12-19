@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // The withdrawal reaches a message rendered tracked whose send has not ended (its provider failed,
@@ -30,7 +30,7 @@ func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *te
 	env.CustomerMail.SetErr(nil)
 
 	// test writes: the default turned to dont_track is what the withdrawal of the failed message's tracking follows
-	setDefault(t, env, fixtures.AcmeID, workspace.EngagementTrackingDefaultDontTrack)
+	setDefault(t, env, fixtures.AcmeID, trackingdecision.DontTrack)
 	// test writes: the withdrawal of the failed message's tracking is what its retry is asserted against: it renders untracked
 	_, err = outboundmessagesunchecked.New(mod, time.Now).WithdrawUngrantedIn(ctx, s, outboundmessagesunchecked.UngrantedPage{Before: time.Now(), Limit: 1000})
 	require.NoError(t, err)

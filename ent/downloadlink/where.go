@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 )
 
 // ID filters vertices based on their ID field.
@@ -186,23 +187,33 @@ func WorkspaceIDNotIn(vs ...int64) predicate.DownloadLink {
 }
 
 // PurposeEQ applies the EQ predicate on the "purpose" field.
-func PurposeEQ(v Purpose) predicate.DownloadLink {
-	return predicate.DownloadLink(sql.FieldEQ(FieldPurpose, v))
+func PurposeEQ(v downloadpurpose.Purpose) predicate.DownloadLink {
+	vc := v
+	return predicate.DownloadLink(sql.FieldEQ(FieldPurpose, vc))
 }
 
 // PurposeNEQ applies the NEQ predicate on the "purpose" field.
-func PurposeNEQ(v Purpose) predicate.DownloadLink {
-	return predicate.DownloadLink(sql.FieldNEQ(FieldPurpose, v))
+func PurposeNEQ(v downloadpurpose.Purpose) predicate.DownloadLink {
+	vc := v
+	return predicate.DownloadLink(sql.FieldNEQ(FieldPurpose, vc))
 }
 
 // PurposeIn applies the In predicate on the "purpose" field.
-func PurposeIn(vs ...Purpose) predicate.DownloadLink {
-	return predicate.DownloadLink(sql.FieldIn(FieldPurpose, vs...))
+func PurposeIn(vs ...downloadpurpose.Purpose) predicate.DownloadLink {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.DownloadLink(sql.FieldIn(FieldPurpose, v...))
 }
 
 // PurposeNotIn applies the NotIn predicate on the "purpose" field.
-func PurposeNotIn(vs ...Purpose) predicate.DownloadLink {
-	return predicate.DownloadLink(sql.FieldNotIn(FieldPurpose, vs...))
+func PurposeNotIn(vs ...downloadpurpose.Purpose) predicate.DownloadLink {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.DownloadLink(sql.FieldNotIn(FieldPurpose, v...))
 }
 
 // TokenHashEQ applies the EQ predicate on the "token_hash" field.

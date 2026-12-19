@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 // ID filters vertices based on their ID field.
@@ -225,23 +226,33 @@ func EmailContainsFold(v string) predicate.AuthAttempt {
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v Kind) predicate.AuthAttempt {
-	return predicate.AuthAttempt(sql.FieldEQ(FieldKind, v))
+func KindEQ(v attemptkind.Kind) predicate.AuthAttempt {
+	vc := v
+	return predicate.AuthAttempt(sql.FieldEQ(FieldKind, vc))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v Kind) predicate.AuthAttempt {
-	return predicate.AuthAttempt(sql.FieldNEQ(FieldKind, v))
+func KindNEQ(v attemptkind.Kind) predicate.AuthAttempt {
+	vc := v
+	return predicate.AuthAttempt(sql.FieldNEQ(FieldKind, vc))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...Kind) predicate.AuthAttempt {
-	return predicate.AuthAttempt(sql.FieldIn(FieldKind, vs...))
+func KindIn(vs ...attemptkind.Kind) predicate.AuthAttempt {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AuthAttempt(sql.FieldIn(FieldKind, v...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...Kind) predicate.AuthAttempt {
-	return predicate.AuthAttempt(sql.FieldNotIn(FieldKind, vs...))
+func KindNotIn(vs ...attemptkind.Kind) predicate.AuthAttempt {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AuthAttempt(sql.FieldNotIn(FieldKind, v...))
 }
 
 // FailuresEQ applies the EQ predicate on the "failures" field.

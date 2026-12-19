@@ -7,6 +7,9 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // Membership is the join that grants a User access to a Workspace with a Role.
@@ -37,16 +40,14 @@ func (Membership) Fields() []ent.Field {
 			Nillable(),
 		// The User's permission level in this Workspace. owner + admin manage
 		// members and invites; member cannot. Only owner may transfer ownership.
-		field.Enum("role").
-			Values("owner", "admin", "member"),
+		field.Enum("role").GoType(memberrole.Role("")),
 		// When the User was last reminded, a day before their grace under the
 		// Workspace's Two-factor requirement ends, to set up a Second factor (ADR 0020).
 		// A reminder counts for the grace it falls in, so a requirement switched off and
 		// on again reminds anew.
 		// How the person got in: the Workspace's creator, an accepted Invitation, or a
 		// proven address on a Join domain.
-		field.Enum("source").
-			Values("creator", "invitation", "domain"),
+		field.Enum("source").GoType(membershipsource.Source("")),
 		field.Time("second_factor_reminded_at").
 			Annotations(Attribute("when the last reminder went out; the reminder job claims a send by its value")).
 			Optional().

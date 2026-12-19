@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 // settingID is the id of the one row of the switch.
@@ -65,14 +66,14 @@ func (m *Module) stateIn(ctx context.Context, client *ent.Client) (State, error)
 	return m.stateOf(choice, anyone), nil
 }
 
-func (m *Module) stateOf(choice signupsetting.Choice, anyone bool) State {
+func (m *Module) stateOf(choice signupchoice.Choice, anyone bool) State {
 	s := State{ModeDefault: m.openByDefault}
 	switch choice {
-	case signupsetting.ChoiceModeDefault:
+	case signupchoice.ModeDefault:
 		s.Open = s.ModeDefault
-	case signupsetting.ChoiceOpen:
+	case signupchoice.Open:
 		s.Set, s.Open = true, true
-	case signupsetting.ChoiceClosed:
+	case signupchoice.Closed:
 		s.Set = true
 	}
 	if !anyone {
@@ -117,9 +118,9 @@ func (m *Module) SetIn(ctx context.Context, tx *ent.Client, open bool) (Change, 
 	if err != nil {
 		return Change{}, fmt.Errorf("set sign-up: %w", err)
 	}
-	choice := signupsetting.ChoiceClosed
+	choice := signupchoice.Closed
 	if open {
-		choice = signupsetting.ChoiceOpen
+		choice = signupchoice.Open
 	}
 	diff, differs := events.ChangeOf(&row.Choice, &choice)
 	if differs {
@@ -136,10 +137,10 @@ func (m *Module) SetIn(ctx context.Context, tx *ent.Client, open bool) (Change, 
 
 // storedIn is the stored choice read on client; a row not made yet is a switch not set, so a
 // read never writes.
-func (m *Module) storedIn(ctx context.Context, client *ent.Client) (signupsetting.Choice, error) {
+func (m *Module) storedIn(ctx context.Context, client *ent.Client) (signupchoice.Choice, error) {
 	row, err := client.SignUpSetting.Query().Where(signupsetting.ID(settingID)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return signupsetting.ChoiceModeDefault, nil
+		return signupchoice.ModeDefault, nil
 	}
 	if err != nil {
 		return "", fmt.Errorf("read the sign-up switch: %w", err)

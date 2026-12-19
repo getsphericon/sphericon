@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // ReportKept is how long the refused rows' report is kept after its run ends when no one
@@ -80,7 +81,7 @@ func (RunArgs) InsertOpts() river.InsertOpts {
 // ErrAlreadyRunning; one whose mapping records a Suppression needs role to hold
 // suppressions:manage (ADR 0138). The saved mapping must still pass the checks of a complete
 // mapping (ADR 0288).
-func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role membership.Role) (View, error) {
+func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role memberrole.Role) (View, error) {
 	floor, err := m.contacts.Newest(ctx, s)
 	if err != nil {
 		return View{}, err

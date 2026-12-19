@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // The unique constraints of the tables this package writes (ADR 0106).
@@ -112,7 +113,7 @@ func (m *Module) MarkAcceptedIn(ctx context.Context, ts *ent.Scoped, id int64) e
 // the expiry are the Invite operation's to decide, not the caller's.
 type InviteInput struct {
 	Email     string
-	Role      invitation.Role
+	Role      memberrole.Invited
 	InvitedBy int64
 }
 

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 // SignUpSettingUpdate is the builder for updating SignUpSetting entities.
@@ -36,13 +37,13 @@ func (_u *SignUpSettingUpdate) SetUpdatedAt(v time.Time) *SignUpSettingUpdate {
 }
 
 // SetChoice sets the "choice" field.
-func (_u *SignUpSettingUpdate) SetChoice(v signupsetting.Choice) *SignUpSettingUpdate {
+func (_u *SignUpSettingUpdate) SetChoice(v signupchoice.Choice) *SignUpSettingUpdate {
 	_u.mutation.SetChoice(v)
 	return _u
 }
 
 // SetNillableChoice sets the "choice" field if the given value is not nil.
-func (_u *SignUpSettingUpdate) SetNillableChoice(v *signupsetting.Choice) *SignUpSettingUpdate {
+func (_u *SignUpSettingUpdate) SetNillableChoice(v *signupchoice.Choice) *SignUpSettingUpdate {
 	if v != nil {
 		_u.SetChoice(*v)
 	}
@@ -153,13 +154,13 @@ func (_u *SignUpSettingUpdateOne) SetUpdatedAt(v time.Time) *SignUpSettingUpdate
 }
 
 // SetChoice sets the "choice" field.
-func (_u *SignUpSettingUpdateOne) SetChoice(v signupsetting.Choice) *SignUpSettingUpdateOne {
+func (_u *SignUpSettingUpdateOne) SetChoice(v signupchoice.Choice) *SignUpSettingUpdateOne {
 	_u.mutation.SetChoice(v)
 	return _u
 }
 
 // SetNillableChoice sets the "choice" field if the given value is not nil.
-func (_u *SignUpSettingUpdateOne) SetNillableChoice(v *signupsetting.Choice) *SignUpSettingUpdateOne {
+func (_u *SignUpSettingUpdateOne) SetNillableChoice(v *signupchoice.Choice) *SignUpSettingUpdateOne {
 	if v != nil {
 		_u.SetChoice(*v)
 	}

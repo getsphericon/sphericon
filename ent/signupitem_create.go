@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 // SignupItemCreate is the builder for creating a SignupItem entity.
@@ -77,7 +78,7 @@ func (_c *SignupItemCreate) SetTitle(v string) *SignupItemCreate {
 }
 
 // SetKind sets the "kind" field.
-func (_c *SignupItemCreate) SetKind(v signupitem.Kind) *SignupItemCreate {
+func (_c *SignupItemCreate) SetKind(v signupitemkind.Kind) *SignupItemCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }

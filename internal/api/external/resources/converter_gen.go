@@ -25,7 +25,6 @@ import (
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
 	webhookendpoint "github.com/getsphericon/sphericon/ent/webhookendpoint"
-	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	external "github.com/getsphericon/sphericon/gen/external"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	contactconsent "github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -91,6 +90,7 @@ import (
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	window "github.com/getsphericon/sphericon/libs/calendar/window"
@@ -2369,12 +2369,12 @@ func (c *ConverterImpl) EngagementTrackingCreated(source engagementtracking.Reco
 	externalapiRecordedEngagementTrackingConsentHeaders.Response = c.EngagementTrackingRecordedToResource(source)
 	return externalapiRecordedEngagementTrackingConsentHeaders
 }
-func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) external.EngagementTrackingDecision {
+func (c *ConverterImpl) EngagementTrackingDecisionToResource(source trackingdecision.Decision) external.EngagementTrackingDecision {
 	var externalapiEngagementTrackingDecision external.EngagementTrackingDecision
 	switch source {
-	case workspace.EngagementTrackingDefaultDontTrack:
+	case trackingdecision.DontTrack:
 		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionDontTrack
-	case workspace.EngagementTrackingDefaultTrack:
+	case trackingdecision.Track:
 		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionTrack
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -5276,12 +5276,12 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 	if pBool != nil {
 		externalapiWorkspaceResource.RequireConfirmedOptIn = *pBool
 	}
-	var pWorkspaceEngagementTrackingDefault *workspace.EngagementTrackingDefault
+	var pTrackingdecisionDecision *trackingdecision.Decision
 	if source.Workspace != nil {
-		pWorkspaceEngagementTrackingDefault = &source.Workspace.EngagementTrackingDefault
+		pTrackingdecisionDecision = &source.Workspace.EngagementTrackingDefault
 	}
-	if pWorkspaceEngagementTrackingDefault != nil {
-		externalapiWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pWorkspaceEngagementTrackingDefault)
+	if pTrackingdecisionDecision != nil {
+		externalapiWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pTrackingdecisionDecision)
 	}
 	var pBool2 *bool
 	if source.Workspace != nil {

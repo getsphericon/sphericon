@@ -12,6 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // Membership is the model entity for the Membership schema.
@@ -30,9 +32,9 @@ type Membership struct {
 	// SetupDismissedAt holds the value of the "setup_dismissed_at" field.
 	SetupDismissedAt *time.Time `json:"setup_dismissed_at,omitempty"`
 	// Role holds the value of the "role" field.
-	Role membership.Role `json:"role,omitempty"`
+	Role memberrole.Role `json:"role,omitempty"`
 	// Source holds the value of the "source" field.
-	Source membership.Source `json:"source,omitempty"`
+	Source membershipsource.Source `json:"source,omitempty"`
 	// SecondFactorRemindedAt holds the value of the "second_factor_reminded_at" field.
 	SecondFactorRemindedAt *time.Time `json:"second_factor_reminded_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -185,13 +187,13 @@ func (_m *Membership) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field role", values[i])
 			} else if value.Valid {
-				_m.Role = membership.Role(value.String)
+				_m.Role = memberrole.Role(value.String)
 			}
 		case membership.FieldSource:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
-				_m.Source = membership.Source(value.String)
+				_m.Source = membershipsource.Source(value.String)
 			}
 		case membership.FieldSecondFactorRemindedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

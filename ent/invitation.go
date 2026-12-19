@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Invitation is the model entity for the Invitation schema.
@@ -29,7 +30,7 @@ type Invitation struct {
 	// Email holds the value of the "email" field.
 	Email *emailaddress.Address `json:"email,omitempty"`
 	// Role holds the value of the "role" field.
-	Role invitation.Role `json:"role,omitempty"`
+	Role memberrole.Invited `json:"role,omitempty"`
 	// TokenHash holds the value of the "token_hash" field.
 	TokenHash string `json:"-"`
 	// InvitedBy holds the value of the "invited_by" field.
@@ -149,7 +150,7 @@ func (_m *Invitation) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field role", values[i])
 			} else if value.Valid {
-				_m.Role = invitation.Role(value.String)
+				_m.Role = memberrole.Invited(value.String)
 			}
 		case invitation.FieldTokenHash:
 			if value, ok := values[i].(*sql.NullString); !ok {

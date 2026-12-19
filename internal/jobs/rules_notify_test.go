@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -29,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -172,7 +172,7 @@ func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
 	// test writes: the Member leaves the Workspace after the Rule was saved; removing a Membership a Notify names works
 	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
 
@@ -187,7 +187,7 @@ func TestAMemberWhoLeavesBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID, fixtures.AcmeOwnerMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 	fireNotify(t, env, contactID, "evt-1", nil)
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
 	// test writes: the Member leaves between the Firing and the Notice's delivery
 	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
 

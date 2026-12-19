@@ -9,19 +9,21 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // The acceptance of an Invitation (ADR 0030, ADR 0062) makes or completes the User the
@@ -62,7 +64,7 @@ type InvitationAcceptance struct {
 	Name     string
 	Password string
 	// SignupItems is that account's answers to the Sign-up items (ADR 0062).
-	SignupItems []consentrecords.Answer
+	SignupItems []consentanswers.Answer
 	// SessionEmail is the login email of the session the request carried ("" for none).
 	SessionEmail emailaddress.Address
 }
@@ -105,7 +107,7 @@ func (a *Module) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in I
 	}
 	// The answers are checked before the transaction, which says on the row it reads whether
 	// they are asked at all.
-	consents, err := a.consents.Check(ctx, in.SignupItems, consentrecord.SourceInvitation)
+	consents, err := a.consents.Check(ctx, in.SignupItems, consentdecision.Invitation)
 	refused, itemsRefused := errors.AsType[*validation.FieldsError](err)
 	if err != nil && !itemsRefused {
 		return err
@@ -246,7 +248,7 @@ func ownSession(invitedEmail, sessionEmail emailaddress.Address) error {
 
 // ensureMembership returns the User's Membership in the scoped Workspace, creating it with role
 // when there is none.
-func (a *Module) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.User, role membership.Role) (*ent.Membership, error) {
+func (a *Module) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.User, role memberrole.Role) (*ent.Membership, error) {
 	existing, err := ts.Membership().Query().Where(membership.UserID(u.ID)).Only(ctx)
 	if !ent.IsNotFound(err) {
 		return existing, err
@@ -268,7 +270,7 @@ func (a *Module) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.Us
 
 // raiseToAdmin makes a member an admin and audits the change.
 func (a *Module) raiseToAdmin(ctx context.Context, ts *ent.Scoped, inv *ent.Invitation, actor events.Actor, u *ent.User, existing *ent.Membership) error {
-	if err := a.mods.Memberships.SetRoleIn(ctx, ts, existing.ID, membership.RoleAdmin); err != nil {
+	if err := a.mods.Memberships.SetRoleIn(ctx, ts, existing.ID, memberrole.Admin); err != nil {
 		return err
 	}
 	return a.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
@@ -278,6 +280,6 @@ func (a *Module) raiseToAdmin(ctx context.Context, ts *ent.Scoped, inv *ent.Invi
 		TargetType:  membership.Label,
 		TargetID:    strconv.FormatInt(existing.ID, 10),
 		TargetName:  u.Name,
-		Diff:        map[string]any{membership.FieldRole: events.Change(string(existing.Role), string(membership.RoleAdmin))},
+		Diff:        map[string]any{membership.FieldRole: events.Change(string(existing.Role), string(memberrole.Admin))},
 	})
 }

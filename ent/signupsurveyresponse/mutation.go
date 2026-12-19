@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 // Mutation represents an operation that mutates the SignupSurveyResponse nodes in the graph.
@@ -18,13 +19,13 @@ type Mutation struct {
 	typ                     string
 	created_at              *time.Time
 	updated_at              *time.Time
-	role                    *Role
+	role                    *signupsurvey.Role
 	role_other_text         *string
-	company_size            *CompanySize
+	company_size            *signupsurvey.CompanySize
 	company_size_other_text *string
-	main_goal               *MainGoal
+	main_goal               *signupsurvey.MainGoal
 	main_goal_other_text    *string
-	heard_from              *HeardFrom
+	heard_from              *signupsurvey.HeardFrom
 	heard_from_other_text   *string
 	clearedFields           map[string]struct{}
 	user                    *int64
@@ -104,12 +105,12 @@ func (m *Mutation) ResetUserID() {
 }
 
 // SetRole sets the "role" field.
-func (m *Mutation) SetRole(s Role) {
+func (m *Mutation) SetRole(s signupsurvey.Role) {
 	m.role = &s
 }
 
 // Role returns the value of the "role" field in the mutation.
-func (m *Mutation) Role() (r Role, exists bool) {
+func (m *Mutation) Role() (r signupsurvey.Role, exists bool) {
 	v := m.role
 	if v == nil {
 		return
@@ -155,12 +156,12 @@ func (m *Mutation) ResetRoleOtherText() {
 }
 
 // SetCompanySize sets the "company_size" field.
-func (m *Mutation) SetCompanySize(ss CompanySize) {
+func (m *Mutation) SetCompanySize(ss signupsurvey.CompanySize) {
 	m.company_size = &ss
 }
 
 // CompanySize returns the value of the "company_size" field in the mutation.
-func (m *Mutation) CompanySize() (r CompanySize, exists bool) {
+func (m *Mutation) CompanySize() (r signupsurvey.CompanySize, exists bool) {
 	v := m.company_size
 	if v == nil {
 		return
@@ -206,12 +207,12 @@ func (m *Mutation) ResetCompanySizeOtherText() {
 }
 
 // SetMainGoal sets the "main_goal" field.
-func (m *Mutation) SetMainGoal(sg MainGoal) {
+func (m *Mutation) SetMainGoal(sg signupsurvey.MainGoal) {
 	m.main_goal = &sg
 }
 
 // MainGoal returns the value of the "main_goal" field in the mutation.
-func (m *Mutation) MainGoal() (r MainGoal, exists bool) {
+func (m *Mutation) MainGoal() (r signupsurvey.MainGoal, exists bool) {
 	v := m.main_goal
 	if v == nil {
 		return
@@ -257,12 +258,12 @@ func (m *Mutation) ResetMainGoalOtherText() {
 }
 
 // SetHeardFrom sets the "heard_from" field.
-func (m *Mutation) SetHeardFrom(sf HeardFrom) {
+func (m *Mutation) SetHeardFrom(sf signupsurvey.HeardFrom) {
 	m.heard_from = &sf
 }
 
 // HeardFrom returns the value of the "heard_from" field in the mutation.
-func (m *Mutation) HeardFrom() (r HeardFrom, exists bool) {
+func (m *Mutation) HeardFrom() (r signupsurvey.HeardFrom, exists bool) {
 	v := m.heard_from
 	if v == nil {
 		return
@@ -483,7 +484,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetUserID(v)
 		return nil
 	case FieldRole:
-		v, ok := value.(Role)
+		v, ok := value.(signupsurvey.Role)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -497,7 +498,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetRoleOtherText(v)
 		return nil
 	case FieldCompanySize:
-		v, ok := value.(CompanySize)
+		v, ok := value.(signupsurvey.CompanySize)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -511,7 +512,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetCompanySizeOtherText(v)
 		return nil
 	case FieldMainGoal:
-		v, ok := value.(MainGoal)
+		v, ok := value.(signupsurvey.MainGoal)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -525,7 +526,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetMainGoalOtherText(v)
 		return nil
 	case FieldHeardFrom:
-		v, ok := value.(HeardFrom)
+		v, ok := value.(signupsurvey.HeardFrom)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/schema/field"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -31,7 +32,8 @@ func (StaffInvitation) Fields() []ent.Field {
 		field.JSON("permissions", []staffpermission.Permission{}),
 		field.String("token_hash").NotEmpty().Sensitive().Unique(),
 		field.String("activation_url_encrypted").Sensitive().Optional(),
-		field.Enum("delivery_state").Values("copy", "queued", "sent", "failed").
+		field.Enum("delivery_state").
+			GoType(staffinvitationdelivery.State("")).
 			Annotations(Machine()),
 		field.Time("expires_at").Annotations(Attribute(reasonExpiry)),
 		field.String("challenge_hash").Sensitive().Optional().Unique(),

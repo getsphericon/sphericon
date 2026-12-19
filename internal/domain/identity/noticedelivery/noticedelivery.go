@@ -32,7 +32,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
@@ -48,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -538,7 +538,7 @@ func (u *Module) suspended(ctx context.Context, e *identityevents.WorkspaceSuspe
 	}
 	// The owner never sees a Staff member's id: the CLI and every Staff member are "Sphericon staff".
 	actor := i18n.EmailWorkspaceSuspendedActorStaff
-	if ws.SuspendedByKind != nil && *ws.SuspendedByKind == workspace.SuspendedByKindSystem {
+	if ws.SuspendedByKind != nil && *ws.SuspendedByKind == suspensionactor.System {
 		actor = i18n.EmailWorkspaceSuspendedActorSystem
 	}
 	data := map[string]any{workspaceKey: ws.Name, "Reason": reason, "Actor": i18n.T(actor, nil), "Support": u.cfg.Support}

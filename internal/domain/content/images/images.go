@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 )
 
 // Refusals of an upload: nothing is stored.
@@ -52,16 +53,16 @@ var _ = db.Declare(db.Fault("image_key", "the key is 128 random bits drawn at up
 
 // fileType is a type a picture may have: the ent type of its Image and its key's extension.
 type fileType struct {
-	typ image.Type
+	typ imagetype.Type
 	ext string
 }
 
 // The types a picture may have, by the MIME type its bytes are (net/http's sniffing of the first
 // bytes), which it is served with.
 var types = map[string]fileType{
-	"image/png":  {image.TypePng, "png"},
-	"image/jpeg": {image.TypeJpeg, "jpg"},
-	"image/gif":  {image.TypeGif, "gif"},
+	"image/png":  {imagetype.PNG, "png"},
+	"image/jpeg": {imagetype.JPEG, "jpg"},
+	"image/gif":  {imagetype.GIF, "gif"},
 }
 
 // keyShape is every key the module draws: 128 random bits in hex and the extension of one of the

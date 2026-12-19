@@ -10,11 +10,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // An Invitation that sets up an account asks the Sign-up items as the sign-up form does (ADR
@@ -100,8 +100,8 @@ func TestAnInvitationForANewAccountWithTheAnswersCreatesTheMemberAndRecordsThemA
 		fixtures.DataNoticeKey + ": shown",
 	}, answers)
 	sources := answerSources(t, env, newcomer.ID)
-	assert.Equal(t, []consentrecord.Source{
-		consentrecord.SourceInvitation, consentrecord.SourceInvitation, consentrecord.SourceInvitation,
+	assert.Equal(t, []consentdecision.Source{
+		consentdecision.Invitation, consentdecision.Invitation, consentdecision.Invitation,
 	}, sources)
 }
 
@@ -167,9 +167,9 @@ func TestAJoinDomainAdmissionAsksNothing(t *testing.T) {
 }
 
 // answerSources is where each of the User's current answers was made.
-func answerSources(t *testing.T, env *testhelper.TestEnv, userID int64) []consentrecord.Source {
+func answerSources(t *testing.T, env *testhelper.TestEnv, userID int64) []consentdecision.Source {
 	t.Helper()
 	records, err := testhelper.Module[*consentrecords.Module](env).Current(t.Context(), userID)
 	require.NoError(t, err)
-	return lo.Map(records, func(r consentrecords.Record, _ int) consentrecord.Source { return r.Source })
+	return lo.Map(records, func(r consentrecords.Record, _ int) consentdecision.Source { return r.Source })
 }

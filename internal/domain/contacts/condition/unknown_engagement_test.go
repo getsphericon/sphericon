@@ -11,13 +11,13 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // The Contacts of the engagement scenarios. Massive: Ann opened no email, Bob one by hand (and two
@@ -92,7 +92,7 @@ func TestAnEmailEngagementCountIsUnknownUnderDontTrackWithoutAGrant(t *testing.T
 	w, err := massive.Workspace(t.Context())
 	require.NoError(t, err)
 	// test writes: the turn of the default is the operation under test: the counts are read before and after it
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), massive, new(w.Revision), workspace.EngagementTrackingDefaultDontTrack)
+	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), massive, new(w.Revision), trackingdecision.DontTrack)
 	require.NoError(t, err)
 
 	atMostOne := judge(t, env, ws, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)

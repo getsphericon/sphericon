@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Module reads and writes Memberships through the access across Workspaces.
@@ -198,7 +199,7 @@ var ErrSecondFactorResetElsewhere = validation.RefuseField(FieldMember, "members
 // Role, and the Membership whose Second factor is reset.
 type SecondFactorResetTargetInput struct {
 	CallerID   int64
-	CallerRole membership.Role
+	CallerRole memberrole.Role
 	TargetID   int64
 }
 
@@ -244,7 +245,7 @@ func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *en
 	if err != nil {
 		return err
 	}
-	callerRoles := make(map[int64]membership.Role, len(callers))
+	callerRoles := make(map[int64]memberrole.Role, len(callers))
 	for _, m := range callers {
 		callerRoles[m.WorkspaceID] = m.Role
 	}
@@ -263,7 +264,7 @@ func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *en
 // resetRight is nil when a caller holding role in a Workspace may reset the Second factor of its
 // member target there: second_factor:manage, and owners:manage for an Owner's. Otherwise the
 // refusal of the Permission the role lacks.
-func resetRight(role membership.Role, target *ent.Membership) error {
+func resetRight(role memberrole.Role, target *ent.Membership) error {
 	if err := Require(role, PermSecondFactorManage); err != nil {
 		return err
 	}

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 const unknownAddress = "nobody@attempts.test" // no account has it
@@ -128,8 +129,8 @@ func TestEmailsAreNormalizedAndKindsAreSeparate(t *testing.T) {
 
 	rows, err := env.DB.AuthAttempt.Query().Where(authattempt.Email("x@attempts.test")).All(t.Context())
 	require.NoError(t, err)
-	kinds := lo.Map(rows, func(row *ent.AuthAttempt, _ int) authattempt.Kind { return row.Kind })
-	require.Equal(t, []authattempt.Kind{authattempt.KindLogin}, kinds, "one login counter for every spelling of the address")
+	kinds := lo.Map(rows, func(row *ent.AuthAttempt, _ int) attemptkind.Kind { return row.Kind })
+	require.Equal(t, []attemptkind.Kind{attemptkind.Login}, kinds, "one login counter for every spelling of the address")
 	assert.Equal(t, 5, rows[0].Failures)
 }
 
@@ -139,7 +140,7 @@ func TestUnknownEmailsGetRowsLikeKnownOnes(t *testing.T) {
 	wait := delay(t, a, unknownAddress)
 	assert.Equal(t, 1*time.Second, wait)
 	row, err := env.DB.AuthAttempt.Query().
-		Where(authattempt.Email(unknownAddress), authattempt.KindEQ(authattempt.KindLogin)).Only(t.Context())
+		Where(authattempt.Email(unknownAddress), authattempt.KindEQ(attemptkind.Login)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, 5, row.Failures)
 }

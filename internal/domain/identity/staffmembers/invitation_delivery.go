@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 )
 
 // InvitationLink identifies a specific issue of an invitation without disclosing its activation link.
@@ -31,8 +32,8 @@ const (
 // may repeat on another attempt, and rotation starts a new generation from any previous state.
 func moveInvitationDelivery(ctx context.Context, tx *ent.Client, row *ent.StaffInvitation, trigger invitationDeliveryTrigger, set func(*ent.StaffInvitationUpdateOne)) (*ent.StaffInvitation, error) {
 	var result *ent.StaffInvitation
-	storage := lifecycle.Storage[staffinvitation.DeliveryState]{
-		Write: func(ctx context.Context, from, to staffinvitation.DeliveryState) (bool, error) {
+	storage := lifecycle.Storage[staffinvitationdelivery.State]{
+		Write: func(ctx context.Context, from, to staffinvitationdelivery.State) (bool, error) {
 			update := tx.StaffInvitation.UpdateOneID(row.ID).
 				Where(staffinvitation.DeliveryStateEQ(from), staffinvitation.TokenHash(row.TokenHash)).
 				SetDeliveryState(to)
@@ -46,18 +47,18 @@ func moveInvitationDelivery(ctx context.Context, tx *ent.Client, row *ent.StaffI
 		},
 	}
 	machine, rewrite := lifecycle.Loaded(row.DeliveryState, storage.Write)
-	machine.Configure(staffinvitation.DeliveryStateCopy).
+	machine.Configure(staffinvitationdelivery.Copy).
 		InternalTransition(rotateInvitation, rewrite).
-		Permit(queueInvitation, staffinvitation.DeliveryStateQueued)
-	machine.Configure(staffinvitation.DeliveryStateQueued).
-		Permit(rotateInvitation, staffinvitation.DeliveryStateCopy).
-		Permit(sendInvitation, staffinvitation.DeliveryStateSent).
-		Permit(failInvitation, staffinvitation.DeliveryStateFailed)
-	machine.Configure(staffinvitation.DeliveryStateSent).
-		Permit(rotateInvitation, staffinvitation.DeliveryStateCopy)
-	machine.Configure(staffinvitation.DeliveryStateFailed).
-		Permit(rotateInvitation, staffinvitation.DeliveryStateCopy).
-		Permit(sendInvitation, staffinvitation.DeliveryStateSent).
+		Permit(queueInvitation, staffinvitationdelivery.Queued)
+	machine.Configure(staffinvitationdelivery.Queued).
+		Permit(rotateInvitation, staffinvitationdelivery.Copy).
+		Permit(sendInvitation, staffinvitationdelivery.Sent).
+		Permit(failInvitation, staffinvitationdelivery.Failed)
+	machine.Configure(staffinvitationdelivery.Sent).
+		Permit(rotateInvitation, staffinvitationdelivery.Copy)
+	machine.Configure(staffinvitationdelivery.Failed).
+		Permit(rotateInvitation, staffinvitationdelivery.Copy).
+		Permit(sendInvitation, staffinvitationdelivery.Sent).
 		InternalTransition(failInvitation, rewrite)
 	err := machine.FireCtx(ctx, trigger)
 	return result, err
@@ -87,7 +88,7 @@ func (m *Module) DeliverInvitation(ctx context.Context, args DeliverInvitationAr
 			staffinvitation.ID(args.InvitationID),
 			staffinvitation.TokenHash(args.Generation),
 			staffinvitation.ActivationURLEncryptedNotNil(),
-			staffinvitation.DeliveryStateIn(staffinvitation.DeliveryStateQueued, staffinvitation.DeliveryStateFailed),
+			staffinvitation.DeliveryStateIn(staffinvitationdelivery.Queued, staffinvitationdelivery.Failed),
 		).ForUpdate().Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil

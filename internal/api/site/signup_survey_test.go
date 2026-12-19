@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 const surveyEmail = fixtures.InvitationAcmeSurveyEmail
@@ -101,10 +102,10 @@ func TestSubmittingStoresTheAnswersOfTheUser(t *testing.T) {
 	require.NoError(t, err)
 
 	row := responseOf(t, env, surveyEmail)
-	assert.Equal(t, signupsurveyresponse.RoleMarketer, row.Role)
-	assert.Equal(t, signupsurveyresponse.CompanySize210, row.CompanySize)
-	assert.Equal(t, signupsurveyresponse.MainGoalExploring, row.MainGoal)
-	assert.Equal(t, signupsurveyresponse.HeardFromOther, *row.HeardFrom)
+	assert.Equal(t, signupsurvey.Marketer, row.Role)
+	assert.Equal(t, signupsurvey.Size2To10, row.CompanySize)
+	assert.Equal(t, signupsurvey.Exploring, row.MainGoal)
+	assert.Equal(t, signupsurvey.OtherSource, *row.HeardFrom)
 	assert.Equal(t, "a podcast", *row.HeardFromOtherText)
 }
 
@@ -136,7 +137,7 @@ func TestTheFormsAnswersAreStoredAsTheyMean(t *testing.T) {
 	require.NoError(t, err)
 
 	row := responseOf(t, env, surveyEmail)
-	assert.Equal(t, signupsurveyresponse.RoleOther, row.Role)
+	assert.Equal(t, signupsurvey.OtherRole, row.Role)
 	assert.Equal(t, "Designer", *row.RoleOtherText)
 	assert.Nil(t, row.CompanySizeOtherText)
 	assert.Nil(t, row.MainGoalOtherText)
@@ -156,7 +157,7 @@ func TestASecondSubmitIsRefusedAndKeepsTheFirstAnswers(t *testing.T) {
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	row := responseOf(t, env, surveyEmail)
-	assert.Equal(t, signupsurveyresponse.RoleMarketer, row.Role)
+	assert.Equal(t, signupsurvey.Marketer, row.Role)
 }
 
 func TestAUserWhoAnsweredIsNeverDueAndCannotSubmitAgain(t *testing.T) {
@@ -271,7 +272,7 @@ func TestAnOtherTextWithoutItsOtherChoiceIsNotStored(t *testing.T) {
 	require.NoError(t, err)
 
 	row := responseOf(t, env, surveyEmail)
-	assert.Equal(t, signupsurveyresponse.RoleMarketer, row.Role)
+	assert.Equal(t, signupsurvey.Marketer, row.Role)
 	assert.Nil(t, row.RoleOtherText)
 }
 
@@ -346,6 +347,6 @@ func TestABlankOtherTextIsNone(t *testing.T) {
 	require.NoError(t, err)
 
 	row := responseOf(t, env, surveyEmail)
-	assert.Equal(t, signupsurveyresponse.RoleOther, row.Role)
+	assert.Equal(t, signupsurvey.OtherRole, row.Role)
 	assert.Nil(t, row.RoleOtherText)
 }

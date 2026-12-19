@@ -3,8 +3,8 @@
 // notice, with where it was made and the IP address and user agent it came from. Records are only
 // ever added; the latest record of an item is the User's current answer.
 //
-// It answers a form's answers against the Sign-up items in effect (Decide, and Module.Check over
-// internal/domain/identity/signupitems), writes the records in the transaction that makes the User or changes the
+// It answers a form's answers against the Sign-up items in effect (Module.Check over
+// internal/domain/identity/signupitems, which gathers the items and calls consentanswers.Decide), writes the records in the transaction that makes the User or changes the
 // answer (Module.Write), reads a User's current answers (Module.Current) and many Users' current consent
 // to the operator's mailings (Module.Mailings, for the service feed of Users). The records belong to the
 // User, not to a Workspace, so the package works on the raw *ent.Client (it is in the closed list
@@ -24,115 +24,21 @@ import (
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
-
-// Field is the json name of the form field that carries the answers: a refusal of the answers as a
-// whole is reported against it, and a required acceptance answered unticked against the box of its
-// answer (AcceptedField).
-const Field = fieldname.SignupItems
-
-// AcceptedField is the field of the box of the i-th answer, as the form names it
-// (`signupItems[0].accepted`, ADR 0206): a required acceptance answered unticked is refused there.
-func AcceptedField(i int) string { return validation.Nested(fieldpath.Index(Field, i), "accepted") }
-
-// itemLabels words the answers for a person: a refusal of several items names them once.
-var itemLabels = validation.Labels{Field: i18n.FieldsSignupItems}
 
 // latestFirst orders Consent records the latest first: records are only added, so the first of an
 // item (or of a User) in that order is the current answer, which lo.UniqBy keeps.
 var latestFirst = ent.Desc(consentrecord.FieldID)
 
-// Answer is a person's answer to one Sign-up item the form showed: the item's key, the label of
-// the version shown and whether its box was ticked (a notice has none).
-type Answer struct {
-	Key      string
-	Version  string
-	Accepted bool
-}
-
-// Entry is one record a form's answers make: the decision on a version.
-type Entry struct {
-	VersionID int64
-	Decision  consentrecord.Decision
-}
-
 // Consents is what a form's answers record, and where the form was answered, until the User they
 // belong to is written.
 type Consents struct {
-	Source  consentrecord.Source
-	Entries []Entry
-}
-
-// Decide answers a form against the Sign-up items in effect, in their order. Each answered item
-// is recorded accepted or declined, and each notice in effect shown at its current version; an
-// optional consent left out is not recorded. The form is refused, as a *validation.FieldsError,
-// when an answer names an item not in effect, a version not its current one or an item twice
-// (Field), or when a required acceptance is not answered ticked: on the box of its answer
-// (AcceptedField), or on Field when it is not answered at all. A refused form records nothing.
-func Decide(inEffect []signupitems.Document, answers []Answer) ([]Entry, error) {
-	byKey := make(map[string]signupitems.Document, len(inEffect))
-	for _, d := range inEffect {
-		byKey[d.Key] = d
-	}
-	// The position of each item's answer in the form, which names the box a refusal is shown under.
-	given := make(map[string]int, len(answers))
-	for i, a := range answers {
-		d, known := byKey[a.Key]
-		_, twice := given[a.Key]
-		if !known || twice || d.Label != a.Version {
-			return nil, itemLabels.Fields(ErrItemsStale)
-		}
-		given[a.Key] = i
-	}
-
-	var refusals []error
-	var entries []Entry
-	for _, d := range inEffect {
-		i, answered := given[d.Key]
-		var a Answer
-		if answered {
-			a = answers[i]
-		}
-		switch {
-		case d.Kind == signupitem.KindNotice:
-			entries = append(entries, Entry{VersionID: d.VersionID, Decision: consentrecord.DecisionShown})
-		case d.Kind == signupitem.KindRequiredAcceptance && !a.Accepted:
-			field := Field
-			if answered {
-				field = AcceptedField(i)
-			}
-			refusals = append(refusals, ErrItemRequired.On(field).Args(map[string]any{"Title": d.Title}))
-		case answered:
-			entries = append(entries, Entry{VersionID: d.VersionID, Decision: decision(a.Accepted)})
-		}
-	}
-	if err := itemLabels.Fields(refusals...); err != nil {
-		return nil, err
-	}
-	return entries, nil
-}
-
-// The refusals of a Sign-up form's answers.
-var (
-	// ErrItemsStale is an answer that names an item not in effect, a version not its current one or
-	// an item twice.
-	ErrItemsStale = validation.RefuseField(Field, "consentrecords: the answers do not fit the Sign-up items in effect",
-		i18n.ErrorsSignupItemsStale)
-	// ErrItemRequired is a required acceptance not answered ticked, on the item's own field.
-	ErrItemRequired = validation.Refuse("consentrecords: a required acceptance is not given", i18n.ErrorsSignupItemRequired)
-)
-
-func decision(accepted bool) consentrecord.Decision {
-	if accepted {
-		return consentrecord.DecisionAccepted
-	}
-	return consentrecord.DecisionDeclined
+	Source  consentdecision.Source
+	Entries []consentanswers.Entry
 }
 
 // Module is the Consent records over the Instance's Sign-up items.
@@ -176,22 +82,22 @@ type Record struct {
 	Key string
 	// Version is the label of the version decided on.
 	Version   string
-	Decision  consentrecord.Decision
-	Source    consentrecord.Source
+	Decision  consentdecision.Decision
+	Source    consentdecision.Source
 	IP        string
 	UserAgent string
 	// DecidedAt is when the decision was made.
 	DecidedAt time.Time
 }
 
-// Check answers a form against the Sign-up items in effect now (see Decide): the Consents it
+// Check answers a form against the Sign-up items in effect now (see consentanswers.Decide): the Consents it
 // records, made at source, or the *validation.FieldsError that refuses it.
-func (m *Module) Check(ctx context.Context, answers []Answer, source consentrecord.Source) (Consents, error) {
+func (m *Module) Check(ctx context.Context, answers []consentanswers.Answer, source consentdecision.Source) (Consents, error) {
 	inEffect, err := m.items.InEffect(ctx)
 	if err != nil {
 		return Consents{}, err
 	}
-	entries, err := Decide(inEffect, answers)
+	entries, err := consentanswers.Decide(documentsOf(inEffect), answers)
 	if err != nil {
 		return Consents{}, err
 	}
@@ -250,7 +156,7 @@ func (m *Module) Mailings(ctx context.Context, userIDs ...int64) (map[int64]Mail
 	latest := lo.UniqBy(rows, func(r *ent.ConsentRecord) int64 { return r.UserID })
 	mailings := make(map[int64]Mailing, len(latest))
 	for _, r := range latest {
-		mailings[r.UserID] = Mailing{Accepted: r.Decision == consentrecord.DecisionAccepted, DecidedAt: r.CreatedAt}
+		mailings[r.UserID] = Mailing{Accepted: r.Decision == consentdecision.Accepted, DecidedAt: r.CreatedAt}
 	}
 	return mailings, nil
 }
@@ -262,4 +168,12 @@ func sortedByForm(rows []*ent.ConsentRecord) []*ent.ConsentRecord {
 		return cmp.Or(cmp.Compare(ia.Position, ib.Position), cmp.Compare(ia.ID, ib.ID))
 	})
 	return rows
+}
+
+// documentsOf is the facts consentanswers.Decide rests on: the Sign-up items in effect, as the
+// stateless rule reads them.
+func documentsOf(inEffect []signupitems.Document) []consentanswers.Document {
+	return lo.Map(inEffect, func(d signupitems.Document, _ int) consentanswers.Document {
+		return consentanswers.Document{VersionID: d.VersionID, Key: d.Key, Title: d.Title, Kind: d.Kind, Label: d.Label}
+	})
 }

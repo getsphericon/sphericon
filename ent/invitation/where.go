@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // ID filters vertices based on their ID field.
@@ -292,23 +293,33 @@ func EmailContainsFold(v emailaddress.Address) predicate.Invitation {
 }
 
 // RoleEQ applies the EQ predicate on the "role" field.
-func RoleEQ(v Role) predicate.Invitation {
-	return predicate.Invitation(sql.FieldEQ(FieldRole, v))
+func RoleEQ(v memberrole.Invited) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldEQ(FieldRole, vc))
 }
 
 // RoleNEQ applies the NEQ predicate on the "role" field.
-func RoleNEQ(v Role) predicate.Invitation {
-	return predicate.Invitation(sql.FieldNEQ(FieldRole, v))
+func RoleNEQ(v memberrole.Invited) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldNEQ(FieldRole, vc))
 }
 
 // RoleIn applies the In predicate on the "role" field.
-func RoleIn(vs ...Role) predicate.Invitation {
-	return predicate.Invitation(sql.FieldIn(FieldRole, vs...))
+func RoleIn(vs ...memberrole.Invited) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldIn(FieldRole, v...))
 }
 
 // RoleNotIn applies the NotIn predicate on the "role" field.
-func RoleNotIn(vs ...Role) predicate.Invitation {
-	return predicate.Invitation(sql.FieldNotIn(FieldRole, vs...))
+func RoleNotIn(vs ...memberrole.Invited) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldNotIn(FieldRole, v...))
 }
 
 // TokenHashEQ applies the EQ predicate on the "token_hash" field.

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
 
 // The Workspace's sending standing lives on its row: the suspension, the abuse exemption, the
@@ -40,7 +41,7 @@ const (
 
 // suspension is what a Suspend writes with the moment: who did it and why.
 type suspension struct {
-	kind   workspace.SuspendedByKind
+	kind   suspensionactor.Kind
 	byID   *string
 	reason string
 }
@@ -91,7 +92,7 @@ func moveStanding(ctx context.Context, tx *ent.Client, id int64, trigger standin
 
 // SuspendInput is who suspends a Workspace (Kind, and ByID for a Staff member) and why.
 type SuspendInput struct {
-	Kind   workspace.SuspendedByKind
+	Kind   suspensionactor.Kind
 	ByID   *string
 	Reason string
 }
