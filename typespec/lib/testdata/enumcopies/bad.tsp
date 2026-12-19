@@ -3,6 +3,7 @@ namespace Fixture;
 enum Reason {
   /** Documented, with a comma, in the text */
   one,
+
   two: "2",
   @doc("a, b") three,
   four,

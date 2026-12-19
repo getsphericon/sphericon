@@ -19,8 +19,8 @@ async function findings(name: string): Promise<string[]> {
 
 await test('an enum that repeats every member of another is flagged, whatever the order', async () => {
   assert.deepEqual(await findings('bad.tsp'), [
-    'bad.tsp:12: rule 6: enum CopyWithExtra repeats every member of Reason; fix: spread it (...Reason)',
-    'bad.tsp:21: rule 6: enum Twin repeats every member of Reason; fix: spread it (...Reason)',
+    'bad.tsp:13: rule 6: enum CopyWithExtra repeats every member of Reason; fix: spread it (...Reason)',
+    'bad.tsp:22: rule 6: enum Twin repeats every member of Reason; fix: spread it (...Reason)',
   ])
 })
 
