@@ -1410,17 +1410,12 @@ a secret sphericon generates, read with the
 `telegram` adapter, which no other Integration takes. Its Provider limit is 30 a second, from
 Telegram's side. While it is enabled and not deleted it holds the bot's webhook: regenerating
 its hook key moves the webhook, and disabling or deleting it removes the webhook.
-A **Twilio** Integration is the Workspace's own Twilio account on the `sms` Channel. Its Connection holds the send
-credential (an API key and its secret, or the Account SID and its Auth Token). Its sender (a
-number of the account, an alphanumeric sender ID or a Messaging Service) belongs to the Sending integration; the Auth
-Token that signs Twilio's callbacks is the param of the `twilio` adapter, which no other
-Integration takes, so either is rotated alone. Saving it reads the sender with the credentials
-before the save commits (a wrong or revoked key, or a sender the account does not have, refuses
-the save) and points the sender's callbacks at the Ingest hook where Twilio's API allows it (a
-number's inbound webhook, a Messaging Service's inbound and status webhooks), again when its hook
-key is regenerated; otherwise the hook URL is shown to paste into Twilio. Deleting it leaves the
-sender's webhooks as they are. Its Provider limit is the user's alone. Registering the sender with
-carriers (10DLC, toll-free verification, short codes) is the Workspace's.
+An **SMS** Integration is a sender on the `sms` Channel, used through a Connection to the Workspace's
+own account at an SMS Provider. The Provider's manifest says what a sender is (a number, a sender ID, a
+messaging service) and how its callbacks are verified; the Integration keeps only the sender. Saving it
+claims the sender, which no other SMS Integration of the Instance may hold, and runs its **Callback
+setup**. Its Provider limit is the user's alone. Registering the sender with carriers (10DLC,
+toll-free verification, short codes) is the Workspace's.
 An **email** Integration has a From, the address its mail is sent from when the message names none.
 It need not be on a verified Sending domain when the Integration is saved, so a Workspace may
 connect its provider first and verify its domain after; no send through it starts until it is.
@@ -1794,6 +1789,13 @@ results, Inbound messages, Reachability changes), addressed by the Integration's
 decoded by the Integration's **Inbound adapter**. The opposite direction from a Webhook endpoint; it feeds
 Suppression, Unsubscribes, Bindings and System events, and never creates a Contact.
 _Avoid_: Webhook (unqualified), inbound webhook
+
+**Callback setup**:
+How an SMS sender's callbacks come to reach its Integration's **Ingest hook**: `registered` when the app
+pointed them there through the Provider's API, `manual` when the user pastes the hook URL at the
+Provider, `none` when the sender has no callback. The app registers only where the Provider's adapter
+declares it can, and never takes a sender whose callbacks something else holds.
+_Avoid_: Webhook registration, callbacks set
 
 **Callback interpretation**:
 What the core makes of the facts an **Inbound adapter** parsed from an Integration's callbacks: a delivery
