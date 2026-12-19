@@ -29,6 +29,7 @@ import (
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -85,8 +86,7 @@ var metrics = []struct {
 // still in flight are never in it: they are the separate InFlightSends figure.
 func measureEmailsSent(ctx context.Context, s *ent.Scoped, p Period, _ bool, _ *ent.Usage) (int64, error) {
 	n, err := s.OutboundMessage().Query().Where(
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
-		outboundmessage.ChannelEQ(channels.Email), outboundmessage.Captured(false),
+		handedover.Counted(), outboundmessage.ChannelEQ(channels.Email),
 		outboundmessage.SentAtGTE(p.Start), outboundmessage.SentAtLT(p.End),
 	).Count(ctx)
 	return int64(n), err

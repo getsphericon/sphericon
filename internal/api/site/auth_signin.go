@@ -8,8 +8,8 @@ import (
 	"net/url"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -96,15 +96,9 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 			return nil, err
 		}
 		return h.signinHeld(flow, pagelinks.LoginSecondFactor(), "challenge", challenge), nil
-	case signup.IdentityLinked:
-		// The session keeps the login time the result names, or the one it had.
-		sess, _ := h.Sessions.SessionOf(session)
-		if res.LoginAt != nil {
-			sess.ProviderLoginAt = *res.LoginAt
-		}
-		return h.signinLanded(flow, sess, res)
-	case signup.SignedIn:
-		return h.signinLanded(flow, auth.Session{Method: auth.MethodProvider, ProviderLoginAt: *res.LoginAt}, res)
+	case signup.IdentityLinked, signup.SignedIn:
+		current, _ := h.Sessions.SessionOf(session)
+		return h.signinLanded(flow, res.Session(current), res)
 	}
 	return nil, fmt.Errorf("signin: unhandled outcome %d", res.Outcome)
 }
@@ -112,7 +106,7 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 // signinLanded is the redirect of a flow that succeeded: the session sess of the User the
 // sign-in landed on, to the page the flow began from, or to the home page (the settings page
 // for a link).
-func (h *Handlers) signinLanded(flow signinprovider.Flow, sess auth.Session, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSigninCallbackFound, error) {
+func (h *Handlers) signinLanded(flow signinprovider.Flow, sess sessions.Session, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSigninCallbackFound, error) {
 	cookie, err := h.Sessions.Issue(res.User, sess)
 	if err != nil {
 		return nil, err

@@ -46,7 +46,7 @@ func TestAPreviewedStepCarriesAnInertUnsubscribeLink(t *testing.T) {
 			run := env.Unscoped.AutomationRun.GetX(ctx, c.runID)
 			automation := env.Unscoped.Automation.GetX(ctx, run.AutomationID)
 			contact := env.Unscoped.Contact.GetX(ctx, run.ContactID)
-			req := outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, automationstep.MustParseID(c.stepID), c.integrationID, contact, c.content, outboundmessages.Waited{})
+			req := automationStep(automation, run, automationstep.MustParseID(c.stepID), c.integrationID, contact, c.content, outboundmessages.Waited{})
 
 			preview, err := newModule(env).PreviewAutomationStep(ctx, env.DB.Scoped(run.WorkspaceID), outboundmessages.PreviewAutomationStepInput{Request: req, At: env.FixturesNow()})
 

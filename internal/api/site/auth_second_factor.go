@@ -4,7 +4,6 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/auth"
 )
 
 // SiteAuthSecondFactor is the second login step of a User with a Second factor
@@ -20,7 +19,7 @@ func (h *Handlers) SiteAuthSecondFactor(ctx context.Context, req *siteapi.SiteLo
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(res.Principal, auth.Session{Method: auth.MethodSecondFactor, ProviderLoginAt: res.ProviderLoginAt})
+	cookie, err := h.Sessions.Issue(res.Principal, res.Session)
 	if err != nil {
 		return nil, err
 	}

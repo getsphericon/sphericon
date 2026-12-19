@@ -502,6 +502,7 @@ var infraPackage = do.Package(
 		stops := channelstop.New(bus, confs, unsubs, clock)
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
+		bus.UseSubscribers(setupchecklist.Subscribers()...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
@@ -859,6 +860,7 @@ var identityPackage = do.Package(
 			Throttle:            do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin),
 			Passwords:           do.MustInvoke[*credentials.Hasher](i),
 			Challenges:          do.MustInvoke[*authtoken.Signer](i),
+			Now:                 do.MustInvoke[Clock](i),
 			RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 		}), nil
 	}),
@@ -1549,13 +1551,14 @@ var surfacesPackage = do.Package(
 		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
 			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
-				Links:    linksSurface(i),
-				Hooks:    apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), do.MustInvoke[*config.Config](i).AppURL),
-				Sources:  eventSourcesSurface(i),
-				Media:    apimedia.New(do.MustInvoke[*images.Module](i)),
-				External: do.MustInvoke[*externalAPI](i).Handler,
-				MCP:      mcp,
-				Staff:    staff,
+				Workspaces: do.MustInvoke[*workspaces.Module](i),
+				Links:      linksSurface(i),
+				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), do.MustInvoke[*config.Config](i).AppURL),
+				Sources:    eventSourcesSurface(i),
+				Media:      apimedia.New(do.MustInvoke[*images.Module](i)),
+				External:   do.MustInvoke[*externalAPI](i).Handler,
+				MCP:        mcp,
+				Staff:      staff,
 			}, do.MustInvoke[*oauth.Server](i))
 		if err != nil {
 			return Handler{}, err

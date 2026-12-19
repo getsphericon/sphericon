@@ -78,6 +78,40 @@ func (m *Module) LinkScope(workspaceID int64) *ent.Scoped {
 	return events.Ingest(m.client.Scoped(workspaceID))
 }
 
+// ErrInvalidCollectKey is the refusal of a collect key that is empty, unknown, of a Workspace that
+// is not live, or presented on another Workspace's Tracking host: an unauthenticated request.
+var ErrInvalidCollectKey = validation.Unauthorized("workspaces: invalid collect key", i18n.ErrorsTokenInvalid)
+
+// CollectKeyScope is what a collect key opens: the Workspace it belongs to, the scope confined to
+// it and the Workspace's tracker consent setting, which the public On-site form config reports.
+type CollectKeyScope struct {
+	WorkspaceID           int64
+	Scoped                *ent.Scoped
+	RequireTrackerConsent bool
+}
+
+// ResolveCollectKey accepts the presented collect key (ADR 0017): it must be the key of a live
+// Workspace and, on a Workspace's own Tracking host (host, ADR 0038, ADR 0059; 0 on the Instance's
+// own host), that Workspace's own, so the host is no ingestion path for another key. Any other key
+// is ErrInvalidCollectKey; a failure to read it is returned as it is, never as that refusal, so a
+// database outage is no answer about the key.
+func (m *Module) ResolveCollectKey(ctx context.Context, key string, host int64) (CollectKeyScope, error) {
+	if key == "" {
+		return CollectKeyScope{}, ErrInvalidCollectKey
+	}
+	ws, err := m.client.Workspace.Query().Where(workspace.CollectKey(key), Live()).Only(ctx)
+	if ent.IsNotFound(err) {
+		return CollectKeyScope{}, ErrInvalidCollectKey
+	}
+	if err != nil {
+		return CollectKeyScope{}, err
+	}
+	if host != 0 && host != ws.ID {
+		return CollectKeyScope{}, ErrInvalidCollectKey
+	}
+	return CollectKeyScope{WorkspaceID: ws.ID, Scoped: m.client.Scoped(ws.ID), RequireTrackerConsent: ws.RequireTrackerConsent}, nil
+}
+
 // HasPostalAddress checks presence alone, so updated format data never disarms a Workspace.
 func HasPostalAddress(ws *ent.Workspace) bool {
 	return lo.FromPtr(ws.PostalCountry) != "" && lo.FromPtr(ws.PostalLine1) != ""
@@ -284,9 +318,9 @@ func (m *Module) SetupCompletedAt(ctx context.Context, s *ent.Scoped) (*time.Tim
 	return standing.SetupCompletedAt, nil
 }
 
-// MarkSetupCompleteIn latches the Workspace's completion at the first real provider
-// acceptance, in the transaction that records the send (ADR 0298).
-func (m *Module) MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
+// MarkSetupCompleteIn latches the Workspace's completion, in the transaction of the fact that
+// completes it (ADR 0298). Which fact that is belongs to the Setup checklist.
+func MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.UpdateWorkspaceStanding().
 			Where(workspacestanding.SetupCompletedAtIsNil()).
@@ -384,6 +418,34 @@ func (m *Module) Exists(ctx context.Context, id int64) error {
 		return fmt.Errorf("%w: %w", ErrNotFound, err)
 	}
 	return err
+}
+
+// Journal reads the publication metadata of the Workspace id's event journal, whatever its
+// deletion state. An unknown id, 0 included, is ErrNotFound: it is never read as the Instance.
+func (m *Module) Journal(ctx context.Context, id int64, q events.JournalQuery) (events.JournalPage, error) {
+	if err := m.Exists(ctx, id); err != nil {
+		return events.JournalPage{}, err
+	}
+	return m.bus.WorkspaceJournal(ctx, id, q)
+}
+
+// ReplayEvents queues one report consumer's jobs again for the events the Workspace id recorded in
+// the request's interval (events.Bus.Replay). A Workspace that is unknown, deleted or erased is
+// events.ErrReplayWorkspaceUnavailable, naming the id; the bus checks the last two again under the
+// Workspace's lock in its own transaction.
+func (m *Module) ReplayEvents(ctx context.Context, id int64, req events.ReplayRequest) (events.ReplayResult, error) {
+	err := m.Exists(ctx, id)
+	if errors.Is(err, ErrNotFound) {
+		err = events.ErrReplayWorkspaceUnavailable
+	}
+	if err != nil {
+		return events.ReplayResult{}, fmt.Errorf("workspace %d: %w", id, err)
+	}
+	result, err := m.bus.Replay(ctx, id, req)
+	if errors.Is(err, events.ErrReplayWorkspaceUnavailable) {
+		return events.ReplayResult{}, fmt.Errorf("workspace %d: %w", id, err)
+	}
+	return result, err
 }
 
 // Live is a Workspace that is not deleted (ADR 0043): every lookup that must not reach a

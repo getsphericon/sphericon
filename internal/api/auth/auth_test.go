@@ -2,6 +2,7 @@ package auth_test
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"testing"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -140,7 +142,7 @@ func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 
 func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	h := auth.NewCollectSecurityHandler(env.DB)
+	h := auth.NewCollectSecurityHandler(testhelper.Module[*workspaces.Module](env))
 
 	for key, ws := range map[string]int64{fixtures.AcmeCollectKey: fixtures.AcmeID, fixtures.GlobexCollectKey: fixtures.GlobexID} {
 		ctx, err := h.HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: key})
@@ -154,7 +156,7 @@ func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
 		assert.Zero(t, collectWorkspaceID(ctx), name)
 	}
 
-	_, err := auth.NewCollectSecurityHandler(testhelper.ClosedClient(t)).HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: fixtures.AcmeCollectKey})
+	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: fixtures.AcmeCollectKey})
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
@@ -237,7 +239,7 @@ func TestSiteAuthAcceptsASessionSignedWithTheSecondarySecretOnlyWhileItIsConfigu
 	require.ErrorIs(t, err, auth.ErrUnauthorized)
 
 	// New sessions are signed with the primary secret and verify without the secondary one.
-	cookie, err := auth.NewSessions(rotated, time.Hour, false, time.Now, cfg.JWTSecret).Issue(&ent.User{ID: fixtures.OwnerJohnID}, auth.Session{Method: auth.MethodPassword})
+	cookie, err := auth.NewSessions(rotated, time.Hour, false, time.Now, cfg.JWTSecret).Issue(&ent.User{ID: fixtures.OwnerJohnID}, sessions.Session{Method: sessions.MethodPassword})
 	require.NoError(t, err)
 	_, err = after.Verify(t.Context(), cookie.Value)
 	require.NoError(t, err)
@@ -245,7 +247,7 @@ func TestSiteAuthAcceptsASessionSignedWithTheSecondarySecretOnlyWhileItIsConfigu
 
 func TestSessionsHolderAcceptsTheSecondarySecret(t *testing.T) {
 	user := &ent.User{ID: 7, SessionEpoch: 3}
-	cookie, err := auth.NewSessions("old-secret-old-secret-old-secret-0", time.Hour, false, time.Now).Issue(user, auth.Session{Method: auth.MethodPassword})
+	cookie, err := auth.NewSessions("old-secret-old-secret-old-secret-0", time.Hour, false, time.Now).Issue(user, sessions.Session{Method: sessions.MethodPassword})
 	require.NoError(t, err)
 
 	id, epoch, ok := auth.NewSessions("new-secret-new-secret-new-secret-0", time.Hour, false, time.Now, "old-secret-old-secret-old-secret-0").Holder(cookie.Value)

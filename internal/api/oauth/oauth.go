@@ -13,7 +13,6 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/auth"
@@ -52,7 +51,7 @@ func ResourceMetadataURL(mcpOrigin origin.Origin) string {
 }
 
 const (
-	grantAuthorizationCode = "authorization_code"
+	grantAuthorizationCode = oauthclients.GrantAuthorizationCode
 	grantRefreshToken      = "refresh_token"
 )
 
@@ -114,12 +113,8 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		registrationError(r.Context(), w, errInvalidClientMetadata, "body must be a JSON object")
 		return
 	}
-	if m := meta.TokenEndpointAuthMethod; m != "" && m != oauthclients.AuthMethodNone {
-		registrationError(r.Context(), w, errInvalidClientMetadata, "only token_endpoint_auth_method none is supported (public clients with PKCE)")
-		return
-	}
-	if len(meta.GrantTypes) > 0 && !slices.Contains(meta.GrantTypes, grantAuthorizationCode) {
-		registrationError(r.Context(), w, errInvalidClientMetadata, "grant_types must include authorization_code")
+	if err := oauthclients.CheckRegistration(meta.TokenEndpointAuthMethod, meta.GrantTypes); err != nil {
+		registrationError(r.Context(), w, errInvalidClientMetadata, err.Error())
 		return
 	}
 
@@ -175,18 +170,16 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 }
 
 // checkAuthorizeParams returns the OAuth error code and description for an
-// invalid authorization request. A resource indicator (RFC 8707), when sent,
-// must name the MCP resource this server protects; an absent one is accepted.
+// invalid authorization request (oauthclients.CheckAuthorize holds the policy).
 func checkAuthorizeParams(q url.Values, resource string) (kind errorCode, msg string) {
+	err := oauthclients.CheckAuthorize(q.Get("response_type"), q.Get("code_challenge_method"), q.Get("code_challenge"), q.Get("resource"), resource)
 	switch {
-	case q.Get("response_type") != oauthclients.ResponseTypeCode:
-		return errInvalidRequest, "response_type must be code"
-	case q.Get("code_challenge_method") != oauthclients.PKCEMethodS256 || !oauthclients.ValidPKCE(q.Get("code_challenge")):
-		return errInvalidRequest, "PKCE with code_challenge_method S256 is required"
-	case q.Get("resource") != "" && q.Get("resource") != resource:
-		return errInvalidTarget, "unknown resource"
+	case err == nil:
+		return "", ""
+	case errors.Is(err, oauthclients.ErrResourceUnknown):
+		return errInvalidTarget, err.Error()
 	}
-	return "", ""
+	return errInvalidRequest, err.Error()
 }
 
 // token serves the token endpoint: the authorization_code grant mints the Agent connection, the
