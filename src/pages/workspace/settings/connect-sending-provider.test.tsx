@@ -880,6 +880,11 @@ const twilio: SiteProviderCatalogEntry = {
     properties: { from: { type: 'string', title: 'Send from' } },
   }),
 }
+const plainSms: SiteProviderCatalogEntry = {
+  ...twilio,
+  providerId: 'vonage-text',
+  displayName: 'Vonage',
+}
 // A Provider whose senders depend on the region chosen first.
 const regional: SiteProviderCatalogEntry = {
   ...vonage,
@@ -1245,14 +1250,14 @@ test("shows the server's refusal of a sender's setting under that field", async 
   await expect.element(screen.getByText('has the wrong format')).toBeVisible()
 })
 
-test('repairs a Twilio callback from the saved account with an explicit submission', async () => {
-  const account = accountOf(twilio)
+test('repairs a sender setup, naming the Provider, from the saved account with an explicit submission', async () => {
+  const account = accountOf(plainSms)
   const writes: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({
       body: [workspacePayload({ permissions: ['integrations:manage'] })],
     }),
-    handleSiteConnectionsCatalog({ body: [twilio] }),
+    handleSiteConnectionsCatalog({ body: [plainSms] }),
     handleSiteConnectionsGet({ body: account }),
     handleSiteIntegrationsList({ body: [] }),
     handleSiteSendingSetupRepairStatus({ body: { required: true } }),
@@ -1267,11 +1272,12 @@ test('repairs a Twilio callback from the saved account with an explicit submissi
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
+  await expect.element(screen.getByText(/checks the sender at Vonage/)).toBeVisible()
   expect(writes).toEqual([])
   await screen.getByLabelText(/^Send from/).fill('+15017250604')
-  await screen.getByRole('button', { name: 'Repair sender setup' }).click()
+  await screen.getByRole('button', { name: 'Repair Vonage sender setup' }).click()
 
-  await expect.element(screen.getByText(/could not confirm a usable callback/)).toBeVisible()
+  await expect.element(screen.getByText(/Vonage could not confirm a usable callback/)).toBeVisible()
   expect(writes).toMatchObject([
     {
       id: account.id,
@@ -1299,7 +1305,7 @@ test('does not show a repair form when the saved account has no unresolved setup
     .element(screen.getByText('This account has no unresolved sender setup'))
     .toBeVisible()
   await expect
-    .element(screen.getByRole('button', { name: 'Repair sender setup' }))
+    .element(screen.getByRole('button', { name: 'Repair Twilio sender setup' }))
     .not.toBeInTheDocument()
 })
 

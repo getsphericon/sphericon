@@ -112,6 +112,7 @@ function SenderHealth({
     <>
       <Group>
         <ProviderIssueBadge
+          workspaceId={workspaceId}
           record={sender}
           onOpen={issues.open}
           fallback={
@@ -134,7 +135,12 @@ function SenderHealth({
         )}
       </Group>
       {showIssues && (
-        <ProviderIssuesModal record={sender} canManage={canManage} onClose={issues.close} />
+        <ProviderIssuesModal
+          workspaceId={workspaceId}
+          record={sender}
+          canManage={canManage}
+          onClose={issues.close}
+        />
       )}
     </>
   )

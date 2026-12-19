@@ -546,14 +546,14 @@ test('opens and submits a Telegram repair from the affected account', async () =
     destinations: [{ route: repairRoute, ui: <RepairSendingAccountSenderPage /> }],
   })
 
-  const repair = screen.getByRole('link', { name: 'Repair sender setup' })
+  const repair = screen.getByRole('link', { name: 'Repair Telegram sender setup' })
   await repair.click()
   await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
-  await expect.element(screen.getByText(/checks the sender at its provider/)).toBeVisible()
+  await expect.element(screen.getByText(/checks the sender at Telegram/)).toBeVisible()
   expect(repairPaths).toEqual([])
-  await screen.getByRole('button', { name: 'Repair sender setup' }).click()
+  await screen.getByRole('button', { name: 'Repair Telegram sender setup' }).click()
   await expect
-    .element(screen.getByText(/could not confirm a usable callback for this sender/))
+    .element(screen.getByText(/Telegram could not confirm a usable callback for this sender/))
     .toBeVisible()
   expect(repairPaths).toEqual([{ workspaceId: workspace.id, id: bot.id }])
 })

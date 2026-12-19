@@ -82,6 +82,19 @@ const catalog = handleSiteConnectionsCatalog({
       smsSendSchema: '',
       logoHash: '',
     },
+    {
+      providerId: 'vonage',
+      displayName: 'Vonage',
+      description: 'Send texts through Vonage.',
+      documentationUrl: '',
+      maturity: 'stable',
+      categories: ['sms'],
+      capabilities: ['smsSend'],
+      setup: 'smtp',
+      accountSchema: '',
+      smsSendSchema: '',
+      logoHash: '',
+    },
   ],
 })
 
@@ -689,6 +702,7 @@ test('an SMS sender whose callbacks could not be set shows the address to paste,
   const texter = smsTexter('manual')
   const section = await mountTexter(texter)
   await expect.element(section.getByText('Callbacks not configured')).toBeVisible()
+  await expect.element(section.getByText(/where Vonage posts replies/)).toBeVisible()
   await expect.element(section.getByText(texter.hookUrl)).toBeVisible()
   await expect.element(section.getByText('To do', { exact: true })).toBeVisible()
 })
@@ -696,11 +710,11 @@ test('an SMS sender whose callbacks could not be set shows the address to paste,
 test.each([
   {
     setup: 'registered' as const,
-    text: 'Delivery callbacks registered with the provider',
+    text: 'Delivery callbacks registered with Vonage',
   },
   {
     setup: 'none' as const,
-    text: 'This sender has no callbacks: it receives no replies or delivery reports.',
+    text: 'This sender has no callbacks at Vonage: it receives no replies or delivery reports.',
   },
 ])('an SMS sender of any Provider with callbacks $setup is done', async ({ setup, text }) => {
   const texter = smsTexter(setup)
@@ -721,7 +735,22 @@ test('offers the one sender setup repair on an account of any Provider when a se
     ],
   )
   await expect.element(screen.getByText('Sender setup is unconfirmed')).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Repair sender setup' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Repair SMTP sender setup' })).toBeVisible()
+})
+
+test('names the Provider of the account on its sender setup repair', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [] }),
+      handleSiteSendingSetupRepairStatus({ body: { required: true } }),
+    ],
+    { record: { ...account, providerId: 'vonage' } },
+  )
+  await expect
+    .element(screen.getByRole('link', { name: 'Repair Vonage sender setup' }))
+    .toBeVisible()
 })
 
 test('a domain whose verification was lost is to do again, and leaving delivery notifications keeps the warning', async () => {
