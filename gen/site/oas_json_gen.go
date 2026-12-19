@@ -89947,6 +89947,46 @@ func (s *ProviderSchemaProblem) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderSendersPerAccount as json.
+func (s ProviderSendersPerAccount) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderSendersPerAccount from json.
+func (s *ProviderSendersPerAccount) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderSendersPerAccount to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderSendersPerAccount(v) {
+	case ProviderSendersPerAccountOne:
+		*s = ProviderSendersPerAccountOne
+	case ProviderSendersPerAccountMany:
+		*s = ProviderSendersPerAccountMany
+	default:
+		*s = ProviderSendersPerAccount(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderSendersPerAccount) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderSendersPerAccount) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ProviderSetup as json.
 func (s ProviderSetup) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -90013,6 +90053,54 @@ func (s ProviderSetup) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProviderSetup) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ProviderSetupKind as json.
+func (s ProviderSetupKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderSetupKind from json.
+func (s *ProviderSetupKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderSetupKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderSetupKind(v) {
+	case ProviderSetupKindAccountSchema:
+		*s = ProviderSetupKindAccountSchema
+	case ProviderSetupKindOAuth:
+		*s = ProviderSetupKindOAuth
+	case ProviderSetupKindGuideOnly:
+		*s = ProviderSetupKindGuideOnly
+	case ProviderSetupKindEventSource:
+		*s = ProviderSetupKindEventSource
+	case ProviderSetupKindUnsupported:
+		*s = ProviderSetupKindUnsupported
+	case ProviderSetupKindUnavailable:
+		*s = ProviderSetupKindUnavailable
+	default:
+		*s = ProviderSetupKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderSetupKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderSetupKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -145159,6 +145247,38 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("useSchemas")
+		s.UseSchemas.Encode(e)
+	}
+	{
+		e.FieldStart("sendersPerAccount")
+		s.SendersPerAccount.Encode(e)
+	}
+	{
+		e.FieldStart("accountNoun")
+		e.Str(s.AccountNoun)
+	}
+	{
+		e.FieldStart("accountNounPlural")
+		e.Str(s.AccountNounPlural)
+	}
+	{
+		e.FieldStart("builtIn")
+		e.Bool(s.BuiltIn)
+	}
+	{
+		e.FieldStart("inboundAdapters")
+		e.ArrStart()
+		for _, elem := range s.InboundAdapters {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("setupKind")
+		s.SetupKind.Encode(e)
+	}
+	{
 		e.FieldStart("logoHash")
 		e.Str(s.LogoHash)
 	}
@@ -145204,7 +145324,7 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [22]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [29]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -145220,13 +145340,20 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [22]string{
 	12: "accountSchema",
 	13: "smsSendSchema",
 	14: "senderSetupMode",
-	15: "logoHash",
-	16: "eventSourcePaths",
-	17: "eventSourceSetup",
-	18: "storeProvider",
-	19: "canAddEventSourceInput",
-	20: "canAuthorizeAccount",
-	21: "setupSections",
+	15: "useSchemas",
+	16: "sendersPerAccount",
+	17: "accountNoun",
+	18: "accountNounPlural",
+	19: "builtIn",
+	20: "inboundAdapters",
+	21: "setupKind",
+	22: "logoHash",
+	23: "eventSourcePaths",
+	24: "eventSourceSetup",
+	25: "storeProvider",
+	26: "canAddEventSourceInput",
+	27: "canAuthorizeAccount",
+	28: "setupSections",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -145234,7 +145361,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteProviderCatalogEntry to nil")
 	}
-	var requiredBitSet [3]uint8
+	var requiredBitSet [4]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -145416,8 +145543,92 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"senderSetupMode\"")
 			}
-		case "logoHash":
+		case "useSchemas":
 			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.UseSchemas.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"useSchemas\"")
+			}
+		case "sendersPerAccount":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.SendersPerAccount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sendersPerAccount\"")
+			}
+		case "accountNoun":
+			requiredBitSet[2] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.AccountNoun = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountNoun\"")
+			}
+		case "accountNounPlural":
+			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.AccountNounPlural = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountNounPlural\"")
+			}
+		case "builtIn":
+			requiredBitSet[2] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.BuiltIn = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"builtIn\"")
+			}
+		case "inboundAdapters":
+			requiredBitSet[2] |= 1 << 4
+			if err := func() error {
+				s.InboundAdapters = make([]SiteProviderInboundAdapter, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteProviderInboundAdapter
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.InboundAdapters = append(s.InboundAdapters, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inboundAdapters\"")
+			}
+		case "setupKind":
+			requiredBitSet[2] |= 1 << 5
+			if err := func() error {
+				if err := s.SetupKind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setupKind\"")
+			}
+		case "logoHash":
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.LogoHash = string(v)
@@ -145504,9 +145715,10 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [3]uint8{
+	for i, mask := range [4]uint8{
 		0b01111000,
 		0b10110111,
+		0b01111111,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -145549,6 +145761,192 @@ func (s *SiteProviderCatalogEntry) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteProviderCatalogEntry) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s SiteProviderCatalogEntryUseSchemas) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s SiteProviderCatalogEntryUseSchemas) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		e.Str(elem)
+	}
+}
+
+// Decode decodes SiteProviderCatalogEntryUseSchemas from json.
+func (s *SiteProviderCatalogEntryUseSchemas) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteProviderCatalogEntryUseSchemas to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem string
+		if err := func() error {
+			v, err := d.Str()
+			elem = string(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteProviderCatalogEntryUseSchemas")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteProviderCatalogEntryUseSchemas) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteProviderCatalogEntryUseSchemas) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteProviderInboundAdapter) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteProviderInboundAdapter) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("signingScheme")
+		e.Str(s.SigningScheme)
+	}
+	{
+		e.FieldStart("secretSchema")
+		e.Str(s.SecretSchema)
+	}
+}
+
+var jsonFieldsNameOfSiteProviderInboundAdapter = [3]string{
+	0: "name",
+	1: "signingScheme",
+	2: "secretSchema",
+}
+
+// Decode decodes SiteProviderInboundAdapter from json.
+func (s *SiteProviderInboundAdapter) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteProviderInboundAdapter to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "name":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "signingScheme":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.SigningScheme = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"signingScheme\"")
+			}
+		case "secretSchema":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.SecretSchema = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretSchema\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteProviderInboundAdapter")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteProviderInboundAdapter) {
+					name = jsonFieldsNameOfSiteProviderInboundAdapter[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteProviderInboundAdapter) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteProviderInboundAdapter) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

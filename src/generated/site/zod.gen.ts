@@ -4097,6 +4097,11 @@ export const zProviderSchemaProblem = z.enum([
 ]);
 
 /**
+ * How many senders one account of a Provider takes.
+ */
+export const zProviderSendersPerAccount = z.enum(['one', 'many']);
+
+/**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export const zProviderSetup = z.enum([
@@ -4117,6 +4122,18 @@ export const zProviderSetup = z.enum([
   'retired',
   'authorizationRequired',
   'settingsIncompatible'
+]);
+
+/**
+ * How an account of a Provider is set up, whatever the Provider is.
+ */
+export const zProviderSetupKind = z.enum([
+  'accountSchema',
+  'oauth',
+  'guideOnly',
+  'eventSource',
+  'unsupported',
+  'unavailable'
 ]);
 
 /**
@@ -6560,6 +6577,15 @@ export const zSitePreviewTelegramResult = z.object({
 });
 
 /**
+ * An inbound callback adapter a Provider accepts.
+ */
+export const zSiteProviderInboundAdapter = z.object({
+  name: z.string(),
+  signingScheme: z.string(),
+  secretSchema: z.string()
+});
+
+/**
  * Ordered, plain-text instructions supplied by the Provider.
  */
 export const zSiteProviderSetupSection = z.object({
@@ -6583,6 +6609,13 @@ export const zSiteProviderCatalogEntry = z.object({
   accountSchema: z.string(),
   smsSendSchema: z.string(),
   senderSetupMode: zSenderSetupMode.exactOptional(),
+  useSchemas: z.record(z.string(), z.string()),
+  sendersPerAccount: zProviderSendersPerAccount,
+  accountNoun: z.string(),
+  accountNounPlural: z.string(),
+  builtIn: z.boolean(),
+  inboundAdapters: z.array(zSiteProviderInboundAdapter),
+  setupKind: zProviderSetupKind,
   logoHash: z.string(),
   eventSourcePaths: zSiteEventSourcePaths.exactOptional(),
   eventSourceSetup: zProviderSetup.exactOptional(),

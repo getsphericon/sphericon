@@ -23770,6 +23770,17 @@ func (s ProviderSchemaProblem) Validate() error {
 	}
 }
 
+func (s ProviderSendersPerAccount) Validate() error {
+	switch s {
+	case "one":
+		return nil
+	case "many":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s ProviderSetup) Validate() error {
 	switch s {
 	case "oauth":
@@ -23805,6 +23816,25 @@ func (s ProviderSetup) Validate() error {
 	case "authorizationRequired":
 		return nil
 	case "settingsIncompatible":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ProviderSetupKind) Validate() error {
+	switch s {
+	case "accountSchema":
+		return nil
+	case "oauth":
+		return nil
+	case "guideOnly":
+		return nil
+	case "eventSource":
+		return nil
+	case "unsupported":
+		return nil
+	case "unavailable":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -39396,6 +39426,39 @@ func (s *SiteProviderCatalogEntry) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "senderSetupMode",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SendersPerAccount.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendersPerAccount",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.InboundAdapters == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "inboundAdapters",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SetupKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "setupKind",
 			Error: err,
 		})
 	}

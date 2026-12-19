@@ -923,6 +923,11 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderSetupToResource(source providercatalog.SetupStatus) siteapi.ProviderSetup
 	// goverter:enum:transform value
+	ProviderSendersPerAccountToResource(source providercatalog.SendersPerAccount) siteapi.ProviderSendersPerAccount
+	// goverter:enum:transform value
+	ProviderSetupKindToResource(source providercatalog.SetupKind) siteapi.ProviderSetupKind
+	ProviderInboundAdapterToResource(source providercatalog.InboundAdapter) siteapi.SiteProviderInboundAdapter
+	// goverter:enum:transform value
 	ProviderMaturityToResource(source providercatalog.Maturity) siteapi.ProviderMaturity
 	// goverter:enum:transform value
 	ProviderSchemaProblemToResource(source providercatalog.SchemaProblem) siteapi.ProviderSchemaProblem
@@ -964,6 +969,8 @@ type Converter interface {
 	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
 	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue
 	// goverter:map StoreProvider StoreProvider | optTrue
+	// goverter:map UseSchemas | useSchemasOut
+	// goverter:map . SetupKind | setupKindOut
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
@@ -1927,6 +1934,18 @@ func count(n int) int32 { return narrow.Int32(n) }
 
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }
+
+func useSchemasOut(schemas map[providercatalog.Capability]string) siteapi.SiteProviderCatalogEntryUseSchemas {
+	out := make(siteapi.SiteProviderCatalogEntryUseSchemas, len(schemas))
+	for capability, schema := range schemas {
+		out[string(capability)] = schema
+	}
+	return out
+}
+
+func setupKindOut(c Converter, entry providercatalog.Entry) siteapi.ProviderSetupKind {
+	return c.ProviderSetupKindToResource(entry.Kind())
+}
 
 func senderSetupMode(entry providercatalog.Entry) siteapi.OptSenderSetupMode {
 	if !providercatalog.UsesAccountSettings(entry.Setup) {

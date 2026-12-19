@@ -10761,6 +10761,16 @@ export const ProviderSchemaProblem = {
 export type ProviderSchemaProblem = typeof ProviderSchemaProblem[keyof typeof ProviderSchemaProblem];
 
 /**
+ * How many senders one account of a Provider takes.
+ */
+export const ProviderSendersPerAccount = { ONE: 'one', MANY: 'many' } as const;
+
+/**
+ * How many senders one account of a Provider takes.
+ */
+export type ProviderSendersPerAccount = typeof ProviderSendersPerAccount[keyof typeof ProviderSendersPerAccount];
+
+/**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export const ProviderSetup = {
@@ -10787,6 +10797,23 @@ export const ProviderSetup = {
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export type ProviderSetup = typeof ProviderSetup[keyof typeof ProviderSetup];
+
+/**
+ * How an account of a Provider is set up, whatever the Provider is.
+ */
+export const ProviderSetupKind = {
+  ACCOUNT_SCHEMA: 'accountSchema',
+  OAUTH: 'oauth',
+  GUIDE_ONLY: 'guideOnly',
+  EVENT_SOURCE: 'eventSource',
+  UNSUPPORTED: 'unsupported',
+  UNAVAILABLE: 'unavailable'
+} as const;
+
+/**
+ * How an account of a Provider is set up, whatever the Provider is.
+ */
+export type ProviderSetupKind = typeof ProviderSetupKind[keyof typeof ProviderSetupKind];
 
 /**
  * Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema.
@@ -18524,6 +18551,27 @@ export type SiteProviderCatalogEntry = {
   smsSendSchema: string;
   senderSetupMode?: SenderSetupMode;
   /**
+   * The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability.
+   */
+  useSchemas: {
+    [key: string]: string;
+  };
+  sendersPerAccount: ProviderSendersPerAccount;
+  /**
+   * The Provider's word for an account, singular.
+   */
+  accountNoun: string;
+  accountNounPlural: string;
+  /**
+   * The app implements the Provider itself: it has no account to connect.
+   */
+  builtIn: boolean;
+  inboundAdapters: Array<SiteProviderInboundAdapter>;
+  /**
+   * How an account is set up, in place of the per-Provider `setup`.
+   */
+  setupKind: ProviderSetupKind;
+  /**
    * SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
    */
   logoHash: string;
@@ -18545,6 +18593,18 @@ export type SiteProviderCatalogEntry = {
    */
   canAuthorizeAccount?: boolean;
   setupSections?: Array<SiteProviderSetupSection>;
+};
+
+/**
+ * An inbound callback adapter a Provider accepts.
+ */
+export type SiteProviderInboundAdapter = {
+  name: string;
+  signingScheme: string;
+  /**
+   * JSON Schema of the adapter's secret fields.
+   */
+  secretSchema: string;
 };
 
 /**

@@ -42387,6 +42387,11 @@
         ],
         "description": "Why the app cannot take a Provider's setup schema; the console words each itself."
       },
+      "ProviderSendersPerAccount": {
+        "type": "string",
+        "enum": ["one", "many"],
+        "description": "How many senders one account of a Provider takes."
+      },
       "ProviderSetup": {
         "type": "string",
         "enum": [
@@ -42409,6 +42414,18 @@
           "settingsIncompatible"
         ],
         "description": "How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back."
+      },
+      "ProviderSetupKind": {
+        "type": "string",
+        "enum": [
+          "accountSchema",
+          "oauth",
+          "guideOnly",
+          "eventSource",
+          "unsupported",
+          "unavailable"
+        ],
+        "description": "How an account of a Provider is set up, whatever the Provider is."
       },
       "ProviderUnsupported": {
         "type": "object",
@@ -53809,6 +53826,13 @@
           "setup",
           "accountSchema",
           "smsSendSchema",
+          "useSchemas",
+          "sendersPerAccount",
+          "accountNoun",
+          "accountNounPlural",
+          "builtIn",
+          "inboundAdapters",
+          "setupKind",
           "logoHash"
         ],
         "properties": {
@@ -53868,6 +53892,37 @@
           "senderSetupMode": {
             "$ref": "#/components/schemas/SenderSetupMode"
           },
+          "useSchemas": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability."
+          },
+          "sendersPerAccount": {
+            "$ref": "#/components/schemas/ProviderSendersPerAccount"
+          },
+          "accountNoun": {
+            "type": "string",
+            "description": "The Provider's word for an account, singular."
+          },
+          "accountNounPlural": {
+            "type": "string"
+          },
+          "builtIn": {
+            "type": "boolean",
+            "description": "The app implements the Provider itself: it has no account to connect."
+          },
+          "inboundAdapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteProviderInboundAdapter"
+            }
+          },
+          "setupKind": {
+            "$ref": "#/components/schemas/ProviderSetupKind",
+            "description": "How an account is set up, in place of the per-Provider `setup`."
+          },
           "logoHash": {
             "type": "string",
             "description": "SHA-256 of the catalog PNG, empty when the adapter has no usable logo."
@@ -53898,6 +53953,23 @@
             }
           }
         }
+      },
+      "SiteProviderInboundAdapter": {
+        "type": "object",
+        "required": ["name", "signingScheme", "secretSchema"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "signingScheme": {
+            "type": "string"
+          },
+          "secretSchema": {
+            "type": "string",
+            "description": "JSON Schema of the adapter's secret fields."
+          }
+        },
+        "description": "An inbound callback adapter a Provider accepts."
       },
       "SiteProviderSetupSection": {
         "type": "object",
