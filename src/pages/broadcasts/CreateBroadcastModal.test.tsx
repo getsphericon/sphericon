@@ -153,15 +153,15 @@ test('no Channel is picked until the person picks one', async () => {
 
 // Every Channel can be picked, the ones that can send first: a Channel without a provider gets one
 // from its draft's editor (ADR 0299).
-test('the Channels that can send are listed before the ones not set up', async () => {
+test('every Channel is listed, the ones that can send first', async () => {
   worker.use(handleSiteIntegrationsList({ body: INTEGRATIONS }))
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
 
   await screen.getByRole('combobox', { name: 'Channel' }).click()
 
-  const ready = screen.getByRole('group', { name: 'Ready to send' })
-  await expect.element(ready.getByRole('option', { name: /^Email/ })).toBeVisible()
-  await expect.element(ready.getByRole('option', { name: /^SMS/ })).toBeVisible()
-  const notSetUp = screen.getByRole('group', { name: 'Not set up yet' })
-  await expect.element(notSetUp.getByRole('option', { name: /^Telegram/ })).toBeEnabled()
+  const options = screen.getByRole('option')
+  await expect
+    .poll(() => options.elements().map((o) => o.querySelector('p')?.textContent ?? null))
+    .toEqual(['Email', 'SMS', 'Telegram'])
+  await expect.element(screen.getByRole('option', { name: /^Telegram/ })).toBeEnabled()
 })

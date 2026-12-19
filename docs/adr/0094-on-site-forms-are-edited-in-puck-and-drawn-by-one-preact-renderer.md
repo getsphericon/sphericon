@@ -5,6 +5,8 @@ build: [3058, 3060, 3063, 3065, 3066]
 
 # On-site forms are edited in Puck and drawn by one Preact renderer in a shadow root
 
+> **Amended by [[0313-an-on-site-form-branches-on-questions-and-the-server-picks-its-form-result]]:** a form is a graph of Form steps with Questions and Form results, not two fixed steps.
+
 An On-site form (ADR 0085) needs an editor in the app and a renderer on the customer's site. The
 research found two live embeddable builders, Puck (MIT, a closed JSON
 tree drawn by our own components) and GrapesJS (BSD, free-form HTML and CSS), and that no React

@@ -1190,8 +1190,6 @@ export default interface Resources {
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
-      "channelsNotSetUp": "Not set up yet",
-      "channelsReady": "Ready to send",
       "checklist": {
         "from": "From",
         "modeAt": "At a time",
@@ -4208,9 +4206,9 @@ export default interface Resources {
           "updateError": "Failed to change sender status"
         },
         "smsCallbacks": {
-          "body": "sphericon could not set where this sender's provider posts replies and delivery reports. In the provider's console, paste this address as the inbound message webhook and the status callback, method POST.",
-          "none": "This sender has no callbacks: it receives no replies or delivery reports.",
-          "registered": "Delivery callbacks registered with the provider",
+          "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
+          "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
+          "registered": "Delivery callbacks registered with {{provider}}",
           "title": "Callbacks not configured"
         },
         "telegramWarning": {
@@ -4598,10 +4596,10 @@ export default interface Resources {
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
         "senderSetupRepair": {
-          "action": "Repair sender setup",
-          "confirm": "Enter the original sender settings. This checks the sender at its provider, sets its callback if the sender is unassigned, and saves the sender once the callback is confirmed.",
+          "action": "Repair {{provider}} sender setup",
+          "confirm": "Enter the original sender settings. This checks the sender at {{provider}}, sets its callback if the sender is unassigned, and saves the sender once the callback is confirmed.",
           "title": "Sender setup is unconfirmed",
-          "unconfirmed": "The provider could not confirm a usable callback for this sender. Check the sender's incoming message settings at the provider and try again."
+          "unconfirmed": "{{provider}} could not confirm a usable callback for this sender. Check the sender's incoming message settings at {{provider}} and try again."
         },
         "senderSubmission": {
           "checking": "Checking this sender submission.",

@@ -27,11 +27,9 @@ import (
 
 var (
 	errUnavailable = validation.Unavailable("customer import: provider unavailable", i18n.ErrorsConnectionVerificationUnavailable)
-	errAccess      = validation.Unprocessable("customer import: customer access refused", i18n.ErrorsConnectionOauthRequired)
+	errAccess      = validation.Conflict("customer import: customer access refused", i18n.ErrorsConnectionOauthRequired)
 	customerID     = regexp.MustCompile(`^gid://shopify/Customer/(\d+)$`)
 )
-
-const propertyPrefix = connections.CustomerImportPropertyPrefix
 
 type UseCase struct {
 	connections *connections.Module
@@ -178,13 +176,13 @@ func fields(customer *v1.Customer) map[string]any {
 		}
 		switch v := value.GetKind().(type) {
 		case *structpb.Value_StringValue:
-			values[propertyPrefix+key] = v.StringValue
+			values[connections.CustomerImportPropertyPrefix+key] = v.StringValue
 		case *structpb.Value_NumberValue:
 			if !math.IsNaN(v.NumberValue) && !math.IsInf(v.NumberValue, 0) {
-				values[propertyPrefix+key] = v.NumberValue
+				values[connections.CustomerImportPropertyPrefix+key] = v.NumberValue
 			}
 		case *structpb.Value_BoolValue:
-			values[propertyPrefix+key] = v.BoolValue
+			values[connections.CustomerImportPropertyPrefix+key] = v.BoolValue
 		}
 	}
 	return values
@@ -216,7 +214,7 @@ func intake(subject string, customer *v1.Customer, settings connections.Customer
 		in.Locale = patch.Set(locale)
 	}
 	for key := range values {
-		if !strings.HasPrefix(key, propertyPrefix) {
+		if !strings.HasPrefix(key, connections.CustomerImportPropertyPrefix) {
 			delete(values, key)
 		}
 	}

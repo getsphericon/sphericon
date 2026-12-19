@@ -6,6 +6,9 @@ terms: [Broadcast series, series issue]
 
 # A Broadcast series makes an ordinary Broadcast at each occurrence
 
+> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** a series' live version pins its
+> Segment's version at Publish, and each issue inherits the pin; no Condition is copied.
+
 > **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** a series may belong to a Topic,
 > whose opt-out stops it too.
 

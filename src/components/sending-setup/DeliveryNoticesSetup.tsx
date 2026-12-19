@@ -8,6 +8,7 @@ import { BlockSkeleton } from '../Skeletons.tsx'
 import { InboundForm, SmsCallbackDetails } from './InboundForm.tsx'
 import { deliveryNoticesSet, isConnectedSms } from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
+import { useProviderName } from './useProviderName.ts'
 
 // The delivery notifications of one sender: where its Provider reports bounces and complaints. They
 // can be set up or left, and a sender that leaves them still sends, with the warning.
@@ -23,18 +24,19 @@ export function DeliveryNoticesSetup({
   const { t } = useTranslation()
   const [left, setLeft] = useState(false)
   const done = deliveryNoticesSet(sender)
+  const provider = useProviderName(workspaceId, sender.provider)
   let doneText: string = t(($) => $.settings.sendingProviders.setup.noticesDone)
   if (sender.config.kind === 'connectedSms') {
     doneText =
       sender.config.callbackSetup === 'none'
-        ? t(($) => $.settings.integrations.smsCallbacks.none)
-        : t(($) => $.settings.integrations.smsCallbacks.registered)
+        ? t(($) => $.settings.integrations.smsCallbacks.none, { provider })
+        : t(($) => $.settings.integrations.smsCallbacks.registered, { provider })
   }
   let body
   if (!canManage) {
     body = <Alert>{t(($) => $.settings.sendingProviders.setup.noticesPermission)}</Alert>
   } else if (isConnectedSms(sender)) {
-    body = <SmsCallbackDetails sender={sender} />
+    body = <SmsCallbackDetails workspaceId={workspaceId} sender={sender} />
   } else if (left) {
     body = (
       <Stack align="start" gap="xs">

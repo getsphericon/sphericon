@@ -130,21 +130,11 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     }
   }
   // Every Channel can be picked: a draft is written before its Channel can send, and its editor
-  // opens the sender's setup (ADR 0299). The Channels that can send come first.
-  const channelOption = (c: BroadcastChannel) => ({
-    value: c,
-    label: t(($) => $.broadcasts.channels[c]),
-  })
-  const channelGroups = [
-    {
-      group: t(($) => $.broadcasts.channelsReady),
-      items: zBroadcastChannel.options.filter((c) => sendable(c)).map((c) => channelOption(c)),
-    },
-    {
-      group: t(($) => $.broadcasts.channelsNotSetUp),
-      items: zBroadcastChannel.options.filter((c) => !sendable(c)).map((c) => channelOption(c)),
-    },
-  ].filter(({ items }) => items.length > 0)
+  // opens the sender's setup (ADR 0299). The Channels that can send come first, and each that
+  // cannot yet shows grey: one flat list, no group headings.
+  const channelOptions = zBroadcastChannel.options
+    .toSorted((a, b) => Number(sendable(b)) - Number(sendable(a)))
+    .map((c) => ({ value: c, label: t(($) => $.broadcasts.channels[c]) }))
 
   return (
     <SaveForm form={form} pending={pending}>
@@ -171,11 +161,12 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
                 placeholder={t(($) => $.broadcasts.channelPlaceholder)}
                 withAsterisk
                 allowDeselect={false}
-                data={channelGroups}
+                data={channelOptions}
                 leftSection={PickedIcon ? <PickedIcon size={16} aria-hidden /> : undefined}
-                renderOption={({ option }) => (
-                  <ChannelOption channel={zBroadcastChannel.parse(option.value)} />
-                )}
+                renderOption={({ option }) => {
+                  const channel = zBroadcastChannel.parse(option.value)
+                  return <ChannelOption channel={channel} ready={sendable(channel)} />
+                }}
               />
             )
           }}
@@ -193,19 +184,20 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   )
 }
 
-// A Channel in the picker's list: its name and what its broadcast is.
-function ChannelOption({ channel }: { channel: BroadcastChannel }) {
+// A Channel in the picker's list: its icon and name on the first line, what its broadcast is under
+// them, from the same edge. A Channel that cannot send yet shows grey.
+function ChannelOption({ channel, ready }: { channel: BroadcastChannel; ready: boolean }) {
   const { t } = useTranslation()
   const Icon = channelIcons[channel]
   return (
-    <Group gap="xs" wrap="nowrap">
-      <Icon size={16} aria-hidden />
-      <Stack gap={0}>
+    <Stack gap={0} c={ready ? 'inherit' : 'dimmed'}>
+      <Group gap="xs" wrap="nowrap">
+        <Icon size={16} aria-hidden />
         <Text size="sm">{t(($) => $.broadcasts.channels[channel])}</Text>
-        <Text size="xs" c="dimmed">
-          {t(($) => $.broadcasts.channelDescriptions[channel])}
-        </Text>
-      </Stack>
-    </Group>
+      </Group>
+      <Text size="xs" c="dimmed">
+        {t(($) => $.broadcasts.channelDescriptions[channel])}
+      </Text>
+    </Stack>
   )
 }

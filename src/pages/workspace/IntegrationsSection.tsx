@@ -155,6 +155,7 @@ function IntegrationsList({
                         <span>{record.name}</span>
                       </RowLink>
                       <ProviderIssueBadge
+                        workspaceId={workspaceId}
                         record={record}
                         onOpen={() => setIssuesId(record.id)}
                         fallback={
@@ -310,6 +311,7 @@ function IntegrationsList({
       ))}
       {selected ? (
         <ProviderIssuesModal
+          workspaceId={workspaceId}
           record={selected}
           canManage={canManage}
           onClose={() => setIssuesId(null)}

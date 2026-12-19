@@ -52,27 +52,6 @@ type ContactErased struct {
 	PhoneHash string                     `json:"phoneHash,omitempty"`
 }
 
-// IdentifierKind is what an Erasure request identified the person by.
-type IdentifierKind string
-
-const (
-	IdentifiedByEmail     IdentifierKind = "email"
-	IdentifiedByVisitorID IdentifierKind = "visitor_id"
-	// IdentifiedByUserID is the Instance erasing the Internal Contact of a deleted User.
-	IdentifiedByUserID    IdentifierKind = "user_id"
-	IdentifiedByContactID IdentifierKind = "contact_id"
-)
-
-// RequesterKind is who asked for an Erasure: a User (Site) or an API token (External, MCP).
-type RequesterKind string
-
-// The values of the contract's ErasureRequesterKind enum, which the contact.erased webhook payload
-// carries as requesterKind.
-const (
-	RequestedByUser     RequesterKind = "user"
-	RequestedByAPIToken RequesterKind = "api_token"
-)
-
 func (*ContactErased) EventName() string  { return systemevent.ContactErased }
 func (*ContactErased) EventVersion() int  { return 1 }
 func (e *ContactErased) Workspace() int64 { return e.WorkspaceID }

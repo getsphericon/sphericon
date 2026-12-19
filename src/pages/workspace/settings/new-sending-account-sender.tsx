@@ -152,6 +152,7 @@ function NewSendingAccountSender({
             workspaceId={workspaceId}
             connection={connection}
             tile={tile}
+            provider={provider.displayName}
             smsSendSchema={provider.smsSendSchema}
             hasActive={hasDefaultSender(senders, tile)}
             onBack={toAccount}

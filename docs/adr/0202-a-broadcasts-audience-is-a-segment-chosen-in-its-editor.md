@@ -5,6 +5,9 @@ build: done
 
 # A Broadcast's audience is a Segment, chosen in its editor
 
+> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** a draft follows its Segment's latest
+> version and Schedule pins one; the Broadcast summary carries the Segment's current name.
+
 > Amends [[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]] (when
 > the audience is named, and what `null` means) and
 > [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]] (a series' audience).

@@ -7,7 +7,7 @@ type LineKey string
 
 // The values of the contract's LineKey enum, in its order.
 const (
-	LineKeyProductId LineKey = "product_id"
+	LineKeyProductID LineKey = "product_id"
 	LineKeySku       LineKey = "sku"
 	LineKeyName      LineKey = "name"
 	LineKeyCategory  LineKey = "category"
@@ -19,7 +19,7 @@ const (
 
 // LineKeys is every LineKey a line keeps, in the contract's order.
 var LineKeys = []LineKey{
-	LineKeyProductId,
+	LineKeyProductID,
 	LineKeySku,
 	LineKeyName,
 	LineKeyCategory,
