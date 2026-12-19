@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ChoiceAnchor, ChoiceLink } from '../../../components/ChoiceTile.tsx'
+import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
@@ -12,7 +12,6 @@ import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as makeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/make.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
-import { docsLink } from '../../../utils/docs.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 
@@ -39,14 +38,6 @@ export function DataSourceCatalog({
             logo={<OwnSourceLogo source="website" />}
             name={t(($) => $.settings.dataSources.website)}
             description={t(($) => $.settings.dataSources.websiteDescription)}
-          />
-          <ChoiceAnchor
-            href={docsLink('sdk-analytics')}
-            target="_blank"
-            rel="noreferrer"
-            logo={<OwnSourceLogo source="browserSdk" />}
-            name={t(($) => $.settings.browserSdkLink)}
-            description={t(($) => $.settings.dataSources.browserSdkDescription)}
           />
         </SourceGroup>
         <QueryBoundary
