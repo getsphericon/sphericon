@@ -98,32 +98,19 @@ func TestMailboxFullRunSkipsTransactionalMailToAnAddressWithoutAContact(t *testi
 	require.Equal(t, "soft_bounce_run", string(existing.Reason))
 }
 
-func TestOnlyRecipientBouncesFromASourceReportingDeliveryCount(t *testing.T) {
-	for _, tc := range []struct {
-		name, code    string
-		source        inboundadapter.Adapter
-		integrationID int64
-	}{
-		{"blocked", "4.7.1", inboundadapter.Postmark, fixtures.IntegrationAcmePostmarkID},
-		{"message too large", "4.3.4", inboundadapter.SES, fixtures.IntegrationAcmeSesID},
-		{"no code", "", inboundadapter.SES, fixtures.IntegrationAcmeSesID},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			r := newBounceRun(t, "filtered-run@example.com")
-			r.source = tc.source
-			row, err := r.scope.Integration().Get(t.Context(), tc.integrationID)
-			require.NoError(t, err)
-			r.integration = row
-			start := r.clock.Now()
-			for i := range 5 {
-				r.clock.Set(start.Add(time.Duration(i) * 2 * day))
-				bounced := r.report(t, strconv.Itoa(i), inboundfacts.Bounce, tc.code, "")
-				require.NoError(t, bounced)
-			}
-			entry := r.entry(t)
-			require.Nil(t, entry)
-		})
+func TestAnotherThanARecipientBounceFromASourceReportingDeliveryDoesNotCountInTheRun(t *testing.T) {
+	r := newBounceRun(t, "filtered-run@example.com")
+	row, err := r.scope.Integration().Get(t.Context(), fixtures.IntegrationAcmePostmarkID)
+	require.NoError(t, err)
+	r.source, r.integration = inboundadapter.Postmark, row
+	start := r.clock.Now()
+	for i := range 5 {
+		r.clock.Set(start.Add(time.Duration(i) * 2 * day))
+		bounced := r.report(t, strconv.Itoa(i), inboundfacts.Bounce, "4.7.1", "")
+		require.NoError(t, bounced)
 	}
+	entry := r.entry(t)
+	require.Nil(t, entry)
 }
 
 func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.T) {

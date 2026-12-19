@@ -46,6 +46,8 @@ func TestRecipientStatusIsTheAddressAndMailboxSubjects(t *testing.T) {
 	assert.True(t, deliverynotice.RecipientStatus("4.2.2"))
 	assert.False(t, deliverynotice.RecipientStatus("5.7.1"))
 	assert.False(t, deliverynotice.RecipientStatus("4.4.7"))
+	assert.False(t, deliverynotice.RecipientStatus("4.7.1"), "blocked")
+	assert.False(t, deliverynotice.RecipientStatus("4.3.4"), "message too large")
 	assert.False(t, deliverynotice.RecipientStatus(""))
 	assert.False(t, deliverynotice.RecipientStatus("5.1"))
 }
