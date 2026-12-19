@@ -369,21 +369,26 @@ func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) 
 
 // armingRules are what refuses a claimed Broadcast that cannot go out as written, in the order
 // Schedule meets them: its Workspace has no postal address for an email's footer or no Consent
-// statement where one is required (ADR 0268), its Send route
-// cannot send, its Topic was archived since it was chosen (ADR 0276), its From is on no verified Sending domain (ADR 0233), or its content breaks its
-// Channel's written-length rule. Schedule and Send stop at the first; the review gathers them all
-// (ADR 0272), so one rule decides each refusal and the two cannot drift. The Workspace is read in
-// the claim's transaction, under the Workspace lock a clearing of the postal address takes too.
+// statement where one is required (ADR 0268), its Send route cannot send, its Topic was archived
+// since it was chosen (ADR 0276), its From is on no verified Sending domain (ADR 0233), or its
+// content breaks its Channel's written-length rule. Sending's own checks are
+// outboundmessages.Module.ArmingChecks, the Topic's sits between them. Schedule and Send stop at
+// the first; the review gathers them all (ADR 0272), so one rule decides each refusal and the two
+// cannot drift. The Workspace is read in the claim's transaction, under the Workspace lock a
+// clearing of the postal address takes too.
 func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) []func() error {
-	return []func() error{
-		func() error { return m.out.RequirePostalAddress(ctx, ts, b.Channel) },
-		func() error { return m.out.RequireConsentStatement(ctx, ts, b.Channel) },
-		func() error { return m.out.RequireSendableRoute(ctx, ts, b.Channel, b.IntegrationID) },
-		func() error { return m.requireKeptTopic(ctx, ts, b) },
-		func() error { return m.requireVerifiedFrom(ctx, ts, b) },
+	content, err := contentOf(b)
+	if err != nil {
+		return []func() error{func() error { return err }}
+	}
+	topic := func() error { return m.requireKeptTopic(ctx, ts, b) }
+	rules := lo.Map(m.out.ArmingChecks(ctx, ts, content, b.IntegrationID, topic), func(check func() error, _ int) func() error {
+		return func() error { return fromRefusal(check()) }
+	})
+	return append(rules,
 		func() error { return checkWritten(b) },
 		func() error { return m.requireSMSUnsubscribe(ctx, ts, b) },
-	}
+	)
 }
 
 func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
@@ -400,16 +405,9 @@ func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *en
 	return nil
 }
 
-// requireVerifiedFrom refuses a Broadcast whose From (its own, else its Integration's) is on no
-// verified Sending domain, with the From save check's own refusal on its From field (ADR 0233,
-// ADR 0010). The send's own gate answers it (outboundmessages.Module.RequireVerifiedFrom), so the
-// start and the send cannot drift; a Broadcast through a Test inbox is never refused.
-func (m *Module) requireVerifiedFrom(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
-	content, err := contentOf(b)
-	if err != nil {
-		return err
-	}
-	err = m.out.RequireVerifiedFrom(ctx, s, content, b.IntegrationID)
+// fromRefusal answers sending's refusal of a From on no verified Sending domain with the From save
+// check's own refusal on its From field (ADR 0233, ADR 0010); every other answer is sending's own.
+func fromRefusal(err error) error {
 	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
 		return ErrFromNotVerified.With(unverified.Address)
 	}

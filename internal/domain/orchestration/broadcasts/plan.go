@@ -10,7 +10,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -419,67 +418,26 @@ func spread(earliest []time.Time, step time.Duration, calls []int) []time.Time {
 }
 
 // callsPerRecipient is how many calls to the provider each of the recipients makes, in their
-// order: the Provider limit counts calls, not messages. On email it is one, on Telegram one per
-// Binding the Contact has on the routed Integration. A Binding that
-// turns out ineligible at send time still counts, so the estimate errs on the slow side. It is at
-// least one: a recipient with no Binding left makes none, but is still paced.
-func callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64) ([]int, error) {
-	calls := make([]int, len(recipientIDs))
-	for i := range calls {
-		calls[i] = 1
-	}
-	switch b.Channel {
-	case channels.Telegram:
-		if route.Integration == nil || len(recipientIDs) == 0 {
-			return calls, nil
-		}
-		return telegramCallsPerRecipient(ctx, s, b, route, recipientIDs, calls)
-	case channels.Email, channels.SMS: // Each recipient accounts for one call.
-	}
-	return calls, nil
-}
-
-func telegramCallsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64, calls []int) ([]int, error) {
+// order (outboundmessages.Module.CallsPerContact): the Provider limit counts calls, not messages.
+func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64) ([]int, error) {
 	// Read by the Broadcast, not by an IN list of the ids: one bind parameter per recipient would not
 	// fit a large audience in a statement.
-	contacts, err := s.BroadcastRecipient().Query().
+	rows, err := s.BroadcastRecipient().Query().
 		Where(broadcastrecipient.BroadcastID(b.ID)).
 		Select(broadcastrecipient.FieldContactID).
 		All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: recipients of broadcast %d: %w", b.ID, err)
 	}
-	contactOf := make(map[int64]int64, len(contacts))
-	owned := make([]int64, 0, len(contacts))
-	for _, r := range contacts {
+	contactOf := make(map[int64]int64, len(rows))
+	for _, r := range rows {
 		contactOf[r.ID] = r.ContactID
-		owned = append(owned, r.ContactID)
 	}
-	bound := make(map[int64]int, len(owned))
-	for chunk := range slices.Chunk(owned, recipientInsertChunk) {
-		var rows []struct {
-			ContactID int64 `json:"contact_id"`
-			Count     int   `json:"count"`
-		}
-		err := s.Binding().Query().
-			Where(
-				entbinding.IntegrationID(route.Integration.ID),
-				entbinding.ContactIDIn(chunk...),
-			).
-			GroupBy(entbinding.FieldContactID).
-			Aggregate(ent.Count()).
-			Scan(ctx, &rows)
-		if err != nil {
-			return nil, fmt.Errorf("broadcasts: bindings of broadcast %d: %w", b.ID, err)
-		}
-		for _, row := range rows {
-			bound[row.ContactID] = row.Count
-		}
-	}
+	contactIDs := make([]int64, len(recipientIDs))
 	for i, id := range recipientIDs {
-		calls[i] = max(1, bound[contactOf[id]])
+		contactIDs[i] = contactOf[id]
 	}
-	return calls, nil
+	return d.out.CallsPerContact(ctx, s, b.Channel, route, contactIDs)
 }
 
 // Pace spreads the sends to the recipients over time at the Provider limit of the Broadcast's Send
@@ -530,7 +488,7 @@ func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientI
 	}
 	var times []time.Time
 	if step > 0 {
-		calls, err := callsPerRecipient(ctx, s, b, route, recipientIDs)
+		calls, err := d.callsPerRecipient(ctx, s, b, route, recipientIDs)
 		if err != nil {
 			return nil, err
 		}

@@ -1748,10 +1748,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 		if err := checkIntegration(ctx, ts, st.Step.Integration()); err != nil {
 			return err
 		}
-		if err := v.m.out.Armable(ctx, ts, st.Channel(), st.Step.Integration()); err != nil {
-			return err
-		}
-		if err := v.requireVerifiedFrom(ctx, ts, st); err != nil {
+		if err := v.armable(ctx, ts, st); err != nil {
 			return err
 		}
 	}
@@ -1790,17 +1787,16 @@ func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps
 	return &refusals
 }
 
-// requireVerifiedFrom refuses a send step whose From, its Integration's since a step has none of
-// its own, is on no verified Sending domain (ErrUnverifiedFrom, ADR 0233). The send's own gate
-// answers it, so the start and the send cannot drift; a step through a Test inbox is never
-// refused, and an active Automation whose From later leaves the verified domains is still held at
-// send time.
-func (v versioned) requireVerifiedFrom(ctx context.Context, ts *ent.Scoped, st *SendStep) error {
+// armable refuses a send step that could not go out (outboundmessages.Module.Armable). A From on
+// no verified Sending domain, its Integration's since a step has none of its own, is
+// ErrUnverifiedFrom (ADR 0233): a step through a Test inbox is never refused, and an active
+// Automation whose From later leaves the verified domains is still held at send time.
+func (v versioned) armable(ctx context.Context, ts *ent.Scoped, st *SendStep) error {
 	content, err := st.Content()
 	if err != nil {
 		return err
 	}
-	err = v.m.out.RequireVerifiedFrom(ctx, ts, content, st.Step.Integration())
+	err = v.m.out.Armable(ctx, ts, content, st.Step.Integration())
 	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
 		return ErrUnverifiedFrom.With(fmt.Sprintf("%s sends from %s", unverified.Integration, unverified.Address))
 	}

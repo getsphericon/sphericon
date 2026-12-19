@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 
@@ -302,4 +303,50 @@ func (m *Module) PreviewTelegram(text string) (TelegramPreview, error) {
 		return TelegramPreview{}, emailrender.InvalidContent("text", err.Error())
 	}
 	return TelegramPreview{Text: rendered}, nil
+}
+
+// callsChunk bounds the contacts of one Binding count, so a large audience fits a statement's bind
+// parameters.
+const callsChunk = 1000
+
+// CallsPerContact is how many calls to the provider a send to each of contactIDs makes through
+// route on ch, in their order: the Provider limit counts calls, not messages. On email and SMS it
+// is one; on Telegram one per Binding the Contact has on the routed Integration (targets). A
+// Binding that turns out ineligible at send time still counts, so the estimate errs on the slow
+// side. It is at least one: a Contact with no Binding left makes none, but is still paced.
+func (m *Module) CallsPerContact(ctx context.Context, s *ent.Scoped, ch channels.Channel, route Route, contactIDs []int64) ([]int, error) {
+	calls := make([]int, len(contactIDs))
+	for i := range calls {
+		calls[i] = 1
+	}
+	switch ch {
+	case channels.Telegram:
+		if route.Integration == nil || len(contactIDs) == 0 {
+			return calls, nil
+		}
+	case channels.Email, channels.SMS: // Each contact accounts for one call.
+		return calls, nil
+	}
+	bound := make(map[int64]int, len(contactIDs))
+	for chunk := range slices.Chunk(contactIDs, callsChunk) {
+		var rows []struct {
+			ContactID int64 `json:"contact_id"`
+			Count     int   `json:"count"`
+		}
+		err := s.Binding().Query().
+			Where(binding.IntegrationID(route.Integration.ID), binding.ContactIDIn(chunk...)).
+			GroupBy(binding.FieldContactID).
+			Aggregate(ent.Count()).
+			Scan(ctx, &rows)
+		if err != nil {
+			return nil, fmt.Errorf("outbound: count bindings: %w", err)
+		}
+		for _, row := range rows {
+			bound[row.ContactID] = row.Count
+		}
+	}
+	for i, id := range contactIDs {
+		calls[i] = max(1, bound[id])
+	}
+	return calls, nil
 }

@@ -46,28 +46,40 @@ func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *en
 	return integrations.NewRoutes().HasOn(ctx, s, channels.Email)
 }
 
-// Armable refuses to arm marketing sends on the Channel ch through the Integration integrationID
-// (nil: the Channel's default) that could not go out: email while the Workspace has no postal
-// address for its footer (RequirePostalAddress, ADR 0156) or no Consent statement where one is
-// required (RequireConsentStatement, ADR 0268), or a Send route that cannot send
-// (Route.Armable). What each message says is its content's to check (Content.CheckWritten).
-func (m *Module) Armable(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) error {
-	if err := m.RequirePostalAddress(ctx, s, ch); err != nil {
-		return err
+// Armable refuses to arm marketing sends of content through the Integration integrationID (nil: the
+// Channel's default) that could not go out, with the first refusal of ArmingChecks.
+func (m *Module) Armable(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) error {
+	for _, check := range m.ArmingChecks(ctx, s, content, integrationID) {
+		if err := check(); err != nil {
+			return err
+		}
 	}
-	if err := m.RequireConsentStatement(ctx, s, ch); err != nil {
-		return err
-	}
-	return m.RequireSendableRoute(ctx, s, ch, integrationID)
+	return nil
 }
 
-// RequireSendableRoute refuses a Send route on ch through the Integration integrationID (nil: the
-// Channel's default) that cannot send (Route.Armable), the half of Armable that is neither the
-// postal address nor the Consent statement.
-func (m *Module) RequireSendableRoute(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) error {
-	route, err := m.Route(ctx, s, ch, integrationID)
-	if err != nil {
-		return err
+// ArmingChecks are what refuses to arm marketing sends of content through the Integration
+// integrationID (nil: the Channel's default) that could not go out, in the order Armable meets
+// them: email while the Workspace has no postal address for its footer (RequirePostalAddress, ADR
+// 0156) or no Consent statement where one is required (RequireConsentStatement, ADR 0268), a Send
+// route that cannot send (Route.Armable), and a From on no verified Sending domain
+// (RequireVerifiedFrom, *UnverifiedFromError, ADR 0233). Which checks arm a send is sending's rule,
+// written once here; a caller that gathers every refusal (a Broadcast's review) runs them one by
+// one, and one that stops at the first calls Armable. What each message says is its content's to
+// check (Content.CheckWritten). A caller whose own rule sits between the route and the From passes
+// it as between, and it runs there.
+func (m *Module) ArmingChecks(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64, between ...func() error) []func() error {
+	ch := content.Channel()
+	checks := []func() error{
+		func() error { return m.RequirePostalAddress(ctx, s, ch) },
+		func() error { return m.RequireConsentStatement(ctx, s, ch) },
+		func() error {
+			route, err := m.Route(ctx, s, ch, integrationID)
+			if err != nil {
+				return err
+			}
+			return route.Armable()
+		},
 	}
-	return route.Armable()
+	checks = append(checks, between...)
+	return append(checks, func() error { return m.RequireVerifiedFrom(ctx, s, content, integrationID) })
 }
