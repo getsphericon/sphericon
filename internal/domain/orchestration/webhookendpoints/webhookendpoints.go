@@ -51,6 +51,8 @@ var (
 	// ErrAuditNeedsLicense: audit.entry was selected without an Enterprise license
 	// (a 400 on `eventTypes`).
 	ErrAuditNeedsLicense = validation.RefuseField(fieldname.EventTypes, "webhooks: audit.entry needs an Enterprise license", i18n.ErrorsWebhookAuditNeedsLicense)
+	// ErrUnguarded: a write that may begin a subscription was made without its Guard, a caller's mistake.
+	ErrUnguarded = errors.New("webhooks: a create or an update needs a Guard")
 	// ErrNotFound: no such endpoint in this Workspace.
 	ErrNotFound = validation.NotFound("webhooks: webhook not found", i18n.ErrorsWebhookNotFound)
 	// ErrRevisionChanged: the update was made on a revision the endpoint has moved past (ADR 0119):
@@ -91,6 +93,13 @@ type UpdateInput struct {
 	// Suppression changes. It runs inside the update transaction, including when the filter is kept.
 	AuthorizeSuppressions func() error
 }
+
+// Guard is what a caller does under the Workspace lock, in the transaction of a create or an update,
+// before the write: the module knows no rule of what hangs on a subscription (the Needs attention
+// observation, ADR 0187), so the caller states it here and a gap the write closes or opens cannot
+// fall between the caller's check and the write. Create and Update refuse a nil Guard, so a new
+// path to them cannot skip it.
+type Guard func(ctx context.Context, l *ent.WorkspaceLocked) error
 
 // Module is the webhooks module. Every call receives the Workspace-scoped client.
 type Module struct {
@@ -303,8 +312,12 @@ var _ = db.Declare(
 )
 
 // Create validates the URL, trimmed, and the event filter, generates the signing secret and
-// stores it sealed, with the endpoint's health beside it (ADR 0168).
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Endpoint, error) {
+// stores it sealed, with the endpoint's health beside it (ADR 0168). The guard runs first in the
+// write's transaction.
+func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput, guard Guard) (Endpoint, error) {
+	if guard == nil {
+		return Endpoint{}, ErrUnguarded
+	}
 	in.URL = strings.TrimSpace(in.URL)
 	if !httpcall.ValidURL(in.URL) {
 		return Endpoint{}, ErrInvalidURL
@@ -321,6 +334,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 	}
 	var e *ent.WebhookEndpoint
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(ts *ent.WorkspaceLocked, _ events.Publisher) error {
+		if err := guard(ctx, ts); err != nil {
+			return err
+		}
 		create := ts.WebhookEndpoint().Create().
 			SetURL(in.URL).
 			SetSecretEncrypted(sealed).
@@ -344,8 +360,12 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 
 // Update applies the set fields, a URL trimmed, conditional on the revision the edit was made on
 // (ADR 0119): an endpoint that moved past it is ErrRevisionChanged. An unknown id is ErrNotFound.
-// A set Enabled adds the owner's move of the endpoint's health to the edit (toggle).
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (Endpoint, error) {
+// A set Enabled adds the owner's move of the endpoint's health to the edit (toggle). The guard runs
+// first in the write's transaction.
+func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput, guard Guard) (Endpoint, error) {
+	if guard == nil {
+		return Endpoint{}, ErrUnguarded
+	}
 	if u, ok := in.URL.Get(); ok {
 		u = strings.TrimSpace(u)
 		if !httpcall.ValidURL(u) {
@@ -361,6 +381,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	var e *ent.WebhookEndpoint
 	err := retryHealth(ctx, func() error {
 		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+			if err := guard(ctx, l); err != nil {
+				return err
+			}
 			edit := l.WebhookEndpoint().EditAt(id, in.Revision)
 			in.URL.ApplySet(edit.SetURL)
 			in.EventTypes.ApplySet(edit.SetEventTypes)

@@ -14,8 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
@@ -185,4 +187,52 @@ func TestTheOpeningOfABroadcastHeldForItsBouncesCarriesTheirFigures(t *testing.T
 	for _, change := range resolved {
 		assert.Nil(t, change.Bounces)
 	}
+}
+
+// The last subscriber goes between the moment the use case looks at the endpoints and the moment its
+// write begins: a create whose Suppression authority check (run after the use case is entered and
+// before the write's transaction) deletes the one subscribed endpoint. The write still begins a
+// subscription from a gap, so the observation it finds is no longer the new subscription's.
+func TestASubscriberLostWhileACreateIsUnderwayStartsTheNewSubscriptionSilent(t *testing.T) {
+	o := newObserving(t)
+	_, baseline := o.stored()
+	require.True(t, baseline)
+
+	_, err := o.editing.Create(t.Context(), o.scope(), webhookendpoints.CreateInput{
+		URL:        "https://example.com/hook",
+		EventTypes: []string{orchestrationevents.NameAttentionResolved, contactevents.NameSuppressionAdded},
+		AuthorizeSuppressions: func() error {
+			// test writes: the concurrent loss of the last subscriber, which the interleaving is about
+			return o.endpoints.Delete(t.Context(), o.scope(), o.subscribed().ID)
+		},
+	})
+	require.NoError(t, err)
+	o.observe()
+
+	resolutions := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionResolved)
+	assert.Empty(t, resolutions, "a subscription that began after the gap does not report what the earlier one saw")
+	items, baseline := o.stored()
+	assert.Zero(t, items)
+	assert.True(t, baseline)
+}
+
+// A path to the module that skips the use case cannot begin a subscription: the module refuses a
+// create or an update that carries no guard, and writes nothing.
+func TestTheModuleRefusesAWriteThatBeginsASubscriptionWithoutAGuard(t *testing.T) {
+	o := newObserving(t)
+	e := o.endpoint(fixtures.WebhookAttentionLossSecondID)
+
+	_, err := o.endpoints.Update(t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
+		Revision: new(e.Revision), EventTypes: patch.Set([]string{orchestrationevents.NameAttentionResolved}),
+	}, nil)
+	require.ErrorIs(t, err, webhookendpoints.ErrUnguarded)
+	_, err = o.endpoints.Create(t.Context(), o.scope(), webhookendpoints.CreateInput{
+		URL: "https://example.com/hook", EventTypes: []string{orchestrationevents.NameAttentionOpened},
+	}, nil)
+	require.ErrorIs(t, err, webhookendpoints.ErrUnguarded)
+
+	assert.Equal(t, e.EventTypes, o.endpoint(e.ID).EventTypes)
+	page, err := o.endpoints.List(t.Context(), o.scope(), pagination.Params{Page: 1, PageSize: 10}, "example.com/hook")
+	require.NoError(t, err)
+	assert.Empty(t, page.Items)
 }

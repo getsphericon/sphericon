@@ -27,7 +27,7 @@ import (
 func TestAResponseFromBeforeAnOwnerResetCannotDisableTheEndpoint(t *testing.T) {
 	r := newRecording(t)
 	inFlight := r.endpoint()
-	_, err := r.mod.Update(t.Context(), r.scope(), inFlight.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, r.scope(), inFlight.ID)), Enabled: patch.Set(true)})
+	_, err := r.mod.Update(t.Context(), r.scope(), inFlight.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, r.scope(), inFlight.ID)), Enabled: patch.Set(true)}, noGuard)
 	require.NoError(t, err)
 
 	err = r.mod.RecordDelivery(t.Context(), r.scope(), inFlight, status(http.StatusGone))
@@ -43,7 +43,7 @@ func TestAnOldSuccessCannotClearFailuresAfterAnOwnerReset(t *testing.T) {
 	r := newRecording(t)
 	r.record(status(http.StatusServiceUnavailable))
 	inFlight := r.endpoint()
-	_, err := r.mod.Update(t.Context(), r.scope(), inFlight.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, r.scope(), inFlight.ID)), Enabled: patch.Set(true)})
+	_, err := r.mod.Update(t.Context(), r.scope(), inFlight.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, r.scope(), inFlight.ID)), Enabled: patch.Set(true)}, noGuard)
 	require.NoError(t, err)
 	r.record(status(http.StatusBadGateway))
 
@@ -186,7 +186,7 @@ func TestAnOwnerResetRollsBackItsGenerationWithItsHealthWrite(t *testing.T) {
 	fault := errors.New("owner update unavailable")
 	r.env.DB.Use(refuseEnable(fault))
 
-	_, err := r.mod.Update(t.Context(), r.scope(), before.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, r.scope(), before.ID)), Enabled: patch.Set(true)})
+	_, err := r.mod.Update(t.Context(), r.scope(), before.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, r.scope(), before.ID)), Enabled: patch.Set(true)}, noGuard)
 
 	require.ErrorIs(t, err, fault)
 	stored := r.endpoint()
@@ -206,7 +206,7 @@ func TestResetGenerationStaysOutOfTheConfigurationAudit(t *testing.T) {
 	require.NotNil(t, before.DisabledAt, "the endpoint turned itself off")
 	sys := r.env.Bus.Act(r.scope(), events.Actor{Kind: events.ActorSystem})
 
-	_, err := r.mod.Update(t.Context(), sys, before.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, sys, before.ID)), Enabled: patch.Set(true)})
+	_, err := r.mod.Update(t.Context(), sys, before.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, sys, before.ID)), Enabled: patch.Set(true)}, noGuard)
 
 	require.NoError(t, err)
 	entries := testhelper.Queued[*events.AuditEntry](t, r.env, events.NameAuditEntry)
@@ -237,7 +237,7 @@ func TestADeliveryThatMeetsAnOwnerDisableLeavesTheRun(t *testing.T) {
 
 	_, err = mod.Update(t.Context(), scope, inFlight.ID, webhookendpoints.UpdateInput{
 		Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, scope, inFlight.ID)), Enabled: patch.Set(false),
-	})
+	}, noGuard)
 	require.NoError(t, err)
 	release()
 
