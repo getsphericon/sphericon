@@ -646,17 +646,17 @@ func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) au
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
 }
-func (c *InputsImpl) EntryPolicy(source external.EntryPolicy) entrypolicy.EntryPolicy {
-	var entrypolicyEntryPolicy entrypolicy.EntryPolicy
+func (c *InputsImpl) EntryPolicy(source external.EntryPolicy) entrypolicy.Policy {
+	var entrypolicyPolicy entrypolicy.Policy
 	switch source {
 	case external.EntryPolicyAgain:
-		entrypolicyEntryPolicy = entrypolicy.EntryPolicyAgain
+		entrypolicyPolicy = entrypolicy.Again
 	case external.EntryPolicyOnce:
-		entrypolicyEntryPolicy = entrypolicy.EntryPolicyOnce
+		entrypolicyPolicy = entrypolicy.Once
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return entrypolicyEntryPolicy
+	return entrypolicyPolicy
 }
 func (c *InputsImpl) Event(source external.EventInput, context bool) (eventrecording.Input, error) {
 	var eventrecordingInput eventrecording.Input

@@ -5,8 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // queuedOnTheContact runs the writers queued behind a transaction of the test's own that holds the

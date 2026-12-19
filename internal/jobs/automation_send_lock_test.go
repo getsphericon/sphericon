@@ -4,8 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // An Event a write through an Agent connection without mcp:send published ends an Enrollment, and the

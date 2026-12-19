@@ -99,7 +99,7 @@ func (AutomationVersion) Fields() []ent.Field {
 		// ended and cooldown_seconds passed since that Enrollment began. The policy of the version
 		// an Enrollment would begin on decides, for every way in.
 		field.Enum("entry_policy").
-			GoType(entrypolicy.EntryPolicy("")).
+			GoType(entrypolicy.Policy("")).
 			Annotations(Authored{}),
 		// The least time in seconds from the beginning of a Contact's previous Enrollment in the
 		// Automation to the next under `again`: at least an hour. A write that names none stores

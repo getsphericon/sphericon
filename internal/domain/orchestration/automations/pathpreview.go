@@ -188,10 +188,10 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 	out := PathPreviewStep{StepID: st.ID, Kind: st.Kind(), ReachedAt: walk.at}
 	due, err := arrival.Arrive(st, walk.at, arrival.Facts{
 		Contact: func() (automationstep.Contact, error) { return walk.calendar, nil },
-		Message: func(awaited automationstep.AwaitedMessage) (arrival.Heard, error) {
+		Message: awaitedBy(st, func(awaited automationstep.AwaitedMessage) (arrival.Heard, error) {
 			message := walk.messages[awaited.Step]
 			return arrival.Heard{Tracked: message.Tracked}, nil
-		},
+		}),
 	})
 	if err != nil {
 		return out, err
@@ -282,7 +282,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		}
 		out.RecipientIDs, out.Notification = notify.RecipientIDs, notify.Text
 		if !notify.Queued() {
-			out.EffectReason = new(notify.Skipped)
+			out.EffectReason = new(notify.StepReason())
 		}
 	case automationstep.End:
 	}

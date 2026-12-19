@@ -5,8 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,6 +12,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Every broadcast operation is workspace-scoped: a foreign workspaceID is a 404, a
@@ -103,7 +102,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusConflict)
 		stored, err := env.Unscoped.Broadcast.Get(ctx, fixtures.BroadcastSendingID)
 		require.NoError(t, err)
-		assert.Equal(t, sendstate.SendStateSending, stored.SendState)
+		assert.Equal(t, sendstate.Sending, stored.SendState)
 	})
 }
 

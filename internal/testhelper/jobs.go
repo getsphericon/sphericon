@@ -9,8 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
@@ -25,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // The jobs a test queues wait in its transaction until PerformEnqueuedJobs (perform.go) works
@@ -270,7 +269,7 @@ func (env *TestEnv) SendBroadcastThrough(t *testing.T, mod *outboundmessages.Mod
 // Broadcast already sending, directly.
 func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 	t.Helper()
-	if b.SendState == sendstate.SendStateSending {
+	if b.SendState == sendstate.Sending {
 		env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: b.WorkspaceID, BroadcastID: b.ID})
 		return
 	}

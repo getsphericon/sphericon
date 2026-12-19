@@ -8,8 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -35,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -115,7 +114,7 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 
 	// Broadcast is marked sent with accurate counters.
 	done := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, sendstate.SendStateSent, done.SendState)
+	assert.Equal(t, sendstate.Sent, done.SendState)
 	figures := figuresOf(t, env, fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
 	require.NotNil(t, done.SentAt)
@@ -404,7 +403,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)
 	require.NoError(t, resumed)
 	settled := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
-	assert.Equal(t, sendstate.SendStateSent, settled.SendState)
+	assert.Equal(t, sendstate.Sent, settled.SendState)
 	assert.Nil(t, settled.HoldReason, "the save lifts the hold")
 	sent := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID), outboundmessage.DeliveryStateEQ(deliverystate.Sent)).AllX(ctx)
@@ -426,7 +425,7 @@ func TestAnEmailProviderRefusalOfTheMessageFailsItAlone(t *testing.T) {
 
 	require.NoError(t, err)
 	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
-	assert.Equal(t, sendstate.SendStateSent, b.SendState)
+	assert.Equal(t, sendstate.Sent, b.SendState)
 	assert.Nil(t, b.HoldReason)
 	route, err := mod.Route(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
 	require.NoError(t, err)
@@ -452,7 +451,7 @@ func TestARefusedRecipientIsGivenUpOnTheAttemptThatEndsItsJob(t *testing.T) {
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(sender)), fixtures.BroadcastScheduledID)
 
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).SendState)
+	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).SendState)
 	const audience = 31 // Acme's Contacts with an address the Broadcast may reach
 	figures := figuresOf(t, env, fixtures.BroadcastScheduledID)
 	assert.Equal(t, broadcasts.Stats{Recipients: audience, Failed: audience}, figures)
@@ -470,7 +469,7 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	require.NoError(t, err)
 
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
-	assert.Equal(t, sendstate.SendStateSent, got.SendState, "broadcast finalizes even when every send fails")
+	assert.Equal(t, sendstate.Sent, got.SendState, "broadcast finalizes even when every send fails")
 	require.NotNil(t, got.SentAt)
 
 	recs, err := env.Unscoped.BroadcastRecipient.Query().
@@ -508,7 +507,7 @@ func TestSendBroadcastHoldsWithoutProvider(t *testing.T) {
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.NotEqual(t, sendstate.SendStateFailed, got.SendState)
+	assert.NotEqual(t, sendstate.Failed, got.SendState)
 	require.NotNil(t, got.HoldReason)
 	assert.Equal(t, holdreason.NoIntegration, *got.HoldReason)
 }
@@ -531,7 +530,7 @@ func TestSendBroadcastRunsTheProductionSequence(t *testing.T) {
 	require.NoError(t, err)
 
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedFastID)
-	assert.Equal(t, sendstate.SendStateSent, got.SendState)
+	assert.Equal(t, sendstate.Sent, got.SendState)
 	assert.NotNil(t, got.LastScheduledAt, "paced like production")
 	recipients := fs.recipients()
 	published := sentEmailsOf(t, env, fixtures.BroadcastPacedFastID)
@@ -570,7 +569,7 @@ func TestAPlanJobOfASentBroadcastSendsNothing(t *testing.T) {
 	err := env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(fs)))
 
 	require.NoError(t, err, "a stale plan job ends quietly")
-	assert.Equal(t, sendstate.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID).SendState)
+	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID).SendState)
 	assert.Empty(t, fs.sent)
 }
 

@@ -29,9 +29,9 @@ func (Thing) Fields() []ent.Field {
 	return []ent.Field{
 		field.Bool("enabled"),
 		field.Time("seen_at"),
-		field.Enum("status").GoType(sendstate.SendState("")),
-		field.Enum("send_state").GoType(sendstate.SendState("")),
-		field.Enum("delivery_status").GoType(sendstate.SendState("")),
+		field.Enum("status").GoType(sendstate.State("")),
+		field.Enum("send_state").GoType(sendstate.State("")),
+		field.Enum("delivery_status").GoType(sendstate.State("")),
 		field.String("note"),
 	}
 }

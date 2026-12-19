@@ -50,7 +50,7 @@ const (
 // date.
 type Version struct {
 	AutomationID int64
-	Policy       entrypolicy.EntryPolicy
+	Policy       entrypolicy.Policy
 	Cooldown     time.Duration
 	Keyed        bool
 	DateTrigger  bool
@@ -158,7 +158,7 @@ func activeEnrollment(c judged) (automationstep.SkipReason, bool) {
 // onceEver skips, under the `once` Entry policy, an entry of a Contact that had any other
 // Enrollment in the Automation.
 func onceEver(c judged) (automationstep.SkipReason, bool) {
-	if c.v.Policy == entrypolicy.EntryPolicyOnce && len(c.others) > 0 {
+	if c.v.Policy == entrypolicy.Once && len(c.others) > 0 {
 		return automationstep.SkipOnce, true
 	}
 	return "", false
@@ -169,7 +169,7 @@ func onceEver(c judged) (automationstep.SkipReason, bool) {
 // the path. The distance counts either way, so a backdated Event does not slip in just before an
 // Enrollment begun after it either.
 func cooldown(c judged) (automationstep.SkipReason, bool) {
-	if c.v.Policy != entrypolicy.EntryPolicyAgain {
+	if c.v.Policy != entrypolicy.Again {
 		return "", false
 	}
 	for _, run := range c.others {

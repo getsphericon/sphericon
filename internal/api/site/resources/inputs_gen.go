@@ -349,35 +349,35 @@ func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) 
 	}
 	return broadcastsLocalScheduleInput
 }
-func (c *InputsImpl) BroadcastSendState(source site.BroadcastSendState) sendstate.SendState {
-	var sendstateSendState sendstate.SendState
+func (c *InputsImpl) BroadcastSendState(source site.BroadcastSendState) sendstate.State {
+	var sendstateState sendstate.State
 	switch source {
 	case site.BroadcastSendStateCancelled:
-		sendstateSendState = sendstate.SendStateCancelled
+		sendstateState = sendstate.Cancelled
 	case site.BroadcastSendStateDraft:
-		sendstateSendState = sendstate.SendStateDraft
+		sendstateState = sendstate.Draft
 	case site.BroadcastSendStateFailed:
-		sendstateSendState = sendstate.SendStateFailed
+		sendstateState = sendstate.Failed
 	case site.BroadcastSendStateScheduled:
-		sendstateSendState = sendstate.SendStateScheduled
+		sendstateState = sendstate.Scheduled
 	case site.BroadcastSendStateSending:
-		sendstateSendState = sendstate.SendStateSending
+		sendstateState = sendstate.Sending
 	case site.BroadcastSendStateSent:
-		sendstateSendState = sendstate.SendStateSent
+		sendstateState = sendstate.Sent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return sendstateSendState
+	return sendstateState
 }
-func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []sendstate.SendState {
-	var sendstateSendStateList []sendstate.SendState
+func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []sendstate.State {
+	var sendstateStateList []sendstate.State
 	if source != nil {
-		sendstateSendStateList = make([]sendstate.SendState, len(source))
+		sendstateStateList = make([]sendstate.State, len(source))
 		for i := 0; i < len(source); i++ {
-			sendstateSendStateList[i] = c.BroadcastSendState(source[i])
+			sendstateStateList[i] = c.BroadcastSendState(source[i])
 		}
 	}
-	return sendstateSendStateList
+	return sendstateStateList
 }
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
@@ -1028,17 +1028,17 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
-func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) entrypolicy.EntryPolicy {
-	var entrypolicyEntryPolicy entrypolicy.EntryPolicy
+func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) entrypolicy.Policy {
+	var entrypolicyPolicy entrypolicy.Policy
 	switch source {
 	case site.EntryPolicyAgain:
-		entrypolicyEntryPolicy = entrypolicy.EntryPolicyAgain
+		entrypolicyPolicy = entrypolicy.Again
 	case site.EntryPolicyOnce:
-		entrypolicyEntryPolicy = entrypolicy.EntryPolicyOnce
+		entrypolicyPolicy = entrypolicy.Once
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return entrypolicyEntryPolicy
+	return entrypolicyPolicy
 }
 func (c *InputsImpl) EventSourceTrust(source *site.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput {
 	var eventsourcesSetServerOnlyInput eventsources.SetServerOnlyInput

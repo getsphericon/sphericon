@@ -428,19 +428,19 @@ func OutcomeNotIn(vs ...notifyoutcome.Outcome) predicate.Notify {
 }
 
 // SkipReasonEQ applies the EQ predicate on the "skip_reason" field.
-func SkipReasonEQ(v automationstep.SkipReason) predicate.Notify {
+func SkipReasonEQ(v notifyoutcome.SkipReason) predicate.Notify {
 	vc := v
 	return predicate.Notify(sql.FieldEQ(FieldSkipReason, vc))
 }
 
 // SkipReasonNEQ applies the NEQ predicate on the "skip_reason" field.
-func SkipReasonNEQ(v automationstep.SkipReason) predicate.Notify {
+func SkipReasonNEQ(v notifyoutcome.SkipReason) predicate.Notify {
 	vc := v
 	return predicate.Notify(sql.FieldNEQ(FieldSkipReason, vc))
 }
 
 // SkipReasonIn applies the In predicate on the "skip_reason" field.
-func SkipReasonIn(vs ...automationstep.SkipReason) predicate.Notify {
+func SkipReasonIn(vs ...notifyoutcome.SkipReason) predicate.Notify {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -449,7 +449,7 @@ func SkipReasonIn(vs ...automationstep.SkipReason) predicate.Notify {
 }
 
 // SkipReasonNotIn applies the NotIn predicate on the "skip_reason" field.
-func SkipReasonNotIn(vs ...automationstep.SkipReason) predicate.Notify {
+func SkipReasonNotIn(vs ...notifyoutcome.SkipReason) predicate.Notify {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

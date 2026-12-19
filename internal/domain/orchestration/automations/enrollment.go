@@ -6,10 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -22,13 +18,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -282,7 +281,7 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 		arrived, err = arrival.Arrive(first, now, arrival.Facts{
 			Contact: func() (automationstep.Contact, error) { return calendarOf(ctx, s, held.Contact()) },
 			// An Enrollment that begins has passed no send Step: it was sent no message.
-			Message: func(automationstep.AwaitedMessage) (arrival.Heard, error) { return arrival.Heard{}, nil },
+			Message: func() (arrival.Heard, error) { return arrival.Heard{}, nil },
 		})
 		if err != nil {
 			return entered{}, err

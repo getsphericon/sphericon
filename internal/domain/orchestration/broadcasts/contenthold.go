@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -20,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 const (
@@ -46,7 +45,7 @@ func ContentHoldSubscriber() events.Subscriber {
 
 func holdOnContentRefusal(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
 	_, err := s.Broadcast().Query().
-		Where(broadcast.ID(id), broadcast.ChannelEQ(channels.SMS), broadcast.SendStateEQ(sendstate.SendStateSending),
+		Where(broadcast.ID(id), broadcast.ChannelEQ(channels.SMS), broadcast.SendStateEQ(sendstate.Sending),
 			broadcast.ContentAcceptedAtIsNil(), noReviewHold()).
 		ForUpdate(func(opts *sql.LockOptions) { opts.Strength = sql.LockNoKeyUpdate }).
 		OnlyID(ctx)
@@ -115,7 +114,7 @@ func reviewHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Sco
 		}
 		// A claim could have reached this fence after Cancel lifted the Hold. It was
 		// still pending at Cancel, so it cannot go out.
-		if (b.ContentHeldAt != nil || b.BounceHeldAt != nil) && b.SendState == sendstate.SendStateCancelled {
+		if (b.ContentHeldAt != nil || b.BounceHeldAt != nil) && b.SendState == sendstate.Cancelled {
 			return &outboundmessages.Result{Outcome: outboundmessages.Withdrawn}, nil
 		}
 		return nil, nil

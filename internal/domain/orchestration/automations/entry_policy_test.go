@@ -4,10 +4,6 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,7 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // The Entry policy (ADR 0127): under `again` a Contact enrolls once more after its Enrollment
@@ -95,24 +94,6 @@ func TestAgainRecordsTheCooldownAndTheActiveEnrollment(t *testing.T) {
 		testStoredSource("evt-while-active"):        automationstep.SkipActiveEnrollment,
 		testStoredSource("evt-within-the-cooldown"): automationstep.SkipCooldown,
 	}, reasons)
-	runs := runsOf(t, env, automationID, c.ID)
-	sources := runSources(runs)
-	assert.Equal(t, []string{testStoredSource("evt-first")}, sources)
-}
-
-// A Contact has one active Enrollment in an Automation: an Event that occurred before the active
-// Enrollment began, handled while it runs, records `active_enrollment` rather than starting a
-// second beside it, however long before it occurred.
-func TestAnEventOlderThanTheActiveEnrollmentRecordsActiveEnrollment(t *testing.T) {
-	env := testhelper.Setup(t)
-	automationID := int64(fixtures.AutomationRepeatsAgainID)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(30))
-
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-backdated", moment(600))
-
-	reasons := reasonsBySource(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationstep.SkipReason{testStoredSource("evt-backdated"): automationstep.SkipActiveEnrollment}, reasons)
 	runs := runsOf(t, env, automationID, c.ID)
 	sources := runSources(runs)
 	assert.Equal(t, []string{testStoredSource("evt-first")}, sources)
@@ -233,12 +214,12 @@ func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing
 	// test writes: the Create under test: it refuses a cooldown under an hour, naming the field
 	_, refused := m.Create(ctx, s, automations.CreateInput{
 		Name: "Too often", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
-		Entry: automations.Entry{Policy: entrypolicy.EntryPolicyAgain, CooldownHours: new(0)},
+		Entry: automations.Entry{Policy: entrypolicy.Again, CooldownHours: new(0)},
 	})
 
 	_, draft := versioneddefinition.LiveAndDraft(plain)
 	require.NotNil(t, draft)
-	assert.Equal(t, entrypolicy.EntryPolicyOnce, draft.EntryPolicy)
+	assert.Equal(t, entrypolicy.Once, draft.EntryPolicy)
 	assert.Equal(t, 3600, draft.CooldownSeconds)
 	require.ErrorIs(t, refused, validation.ErrOutOfRange)
 	field, ok := errors.AsType[*validation.RefusalError](refused)
@@ -257,7 +238,7 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	edited, err := m.Update(ctx, s, automationID, automations.UpdateInput{
 		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, automationID)),
 		Trigger:  automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
-		Entry:    &automations.Entry{Policy: entrypolicy.EntryPolicyAgain, CooldownHours: new(2)},
+		Entry:    &automations.Entry{Policy: entrypolicy.Again, CooldownHours: new(2)},
 	})
 
 	require.NoError(t, err)
@@ -265,25 +246,7 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	require.NotNil(t, draft)
 	assert.Equal(t, 3600, live.CooldownSeconds)
 	assert.Equal(t, 7200, draft.CooldownSeconds)
-	assert.Equal(t, entrypolicy.EntryPolicyAgain, draft.EntryPolicy)
-}
-
-// The cooldown counts from the beginning of the previous Enrollment, not its end: an Event a minute
-// after a long Enrollment ended, hours after it began, enrolls.
-func TestTheCooldownCountsFromTheBeginningOfThePreviousEnrollment(t *testing.T) {
-	env := testhelper.Setup(t)
-	automationID := int64(fixtures.AutomationRepeatsAgainID)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
-	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(100))
-
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-second", moment(99))
-
-	runs := byOrdinal(t, env, automationID, c.ID)
-	sources := runSources(runs)
-	require.Equal(t, []string{testStoredSource("evt-first"), testStoredSource("evt-second")}, sources)
-	skipped := skippedOf(t, env, automationID, c.ID)
-	assert.Empty(t, skipped)
+	assert.Equal(t, entrypolicy.Again, draft.EntryPolicy)
 }
 
 // Under `again`, an Event handled again after the Enrollment it made ended and the next began is

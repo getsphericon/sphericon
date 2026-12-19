@@ -28,7 +28,7 @@ func noFacts(t *testing.T) arrival.Facts {
 			t.Fatal("the Contact's calendar was read")
 			return automationstep.Contact{}, nil
 		},
-		Message: func(automationstep.AwaitedMessage) (arrival.Heard, error) {
+		Message: func() (arrival.Heard, error) {
 			t.Fatal("the message was read")
 			return arrival.Heard{}, nil
 		},
@@ -48,8 +48,8 @@ func onMessage(unknown bool) automationstep.WaitForEvent {
 	return w
 }
 
-func messageFact(h arrival.Heard, err error) func(automationstep.AwaitedMessage) (arrival.Heard, error) {
-	return func(automationstep.AwaitedMessage) (arrival.Heard, error) { return h, err }
+func messageFact(h arrival.Heard, err error) func() (arrival.Heard, error) {
+	return func() (arrival.Heard, error) { return h, err }
 }
 
 func TestArriveAWaitIsDueItsDelayAfterNowAndReadsNoFact(t *testing.T) {

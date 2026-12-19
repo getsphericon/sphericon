@@ -19,8 +19,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -36,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
@@ -113,16 +112,16 @@ func (m *Module) CheckSender() error {
 }
 
 // SkipReason is why a Notify did nothing.
-type SkipReason = automationstep.SkipReason
+type SkipReason = notifyoutcome.SkipReason
 
 // The reasons a Notify is skipped.
 const (
-	NoMembers      = automationstep.SkipNoMembers
-	NoSystemSender = automationstep.SkipNoSystemSender
-	NotifyCap      = automationstep.SkipNotifyCap
+	NoMembers      = notifyoutcome.SkipNoMembers
+	NoSystemSender = notifyoutcome.SkipNoSystemSender
+	NotifyCap      = notifyoutcome.SkipNotifyCap
 	// RenderFailed: the author's text cannot be rendered with this Contact's data (a budget it passes
 	// only with other data): missing data never fails a flow.
-	RenderFailed = automationstep.SkipRenderFailed
+	RenderFailed = notifyoutcome.SkipRenderFailed
 )
 
 // RuleNotify is a Rule's Notify Action as a Firing runs it: the Action's position in the version
@@ -159,6 +158,24 @@ type Outcome struct {
 	Skipped      SkipReason
 	RecipientIDs []int64
 	Text         *string
+}
+
+// StepReason is the reason the Notify was skipped as a Step record and a Firing's result keep it
+// (automationstep.SkipReason); "" when its Notice was queued.
+func (o Outcome) StepReason() automationstep.SkipReason {
+	switch o.Skipped {
+	case "":
+		return ""
+	case NoMembers:
+		return automationstep.SkipNoMembers
+	case NoSystemSender:
+		return automationstep.SkipNoSystemSender
+	case NotifyCap:
+		return automationstep.SkipNotifyCap
+	case RenderFailed:
+		return automationstep.SkipRenderFailed
+	}
+	return ""
 }
 
 // Queued reports whether the Notify queued its Notice.
@@ -336,7 +353,7 @@ func contactLabel(c *ent.Contact) string {
 // the rows.
 func (m *Module) CapReachedSince(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
 	first, err := s.Notify().Query().
-		Where(notify.SkipReasonEQ(automationstep.SkipNotifyCap), notify.CreatedAtGT(m.now().Add(-time.Hour))).
+		Where(notify.SkipReasonEQ(NotifyCap), notify.CreatedAtGT(m.now().Add(-time.Hour))).
 		Order(ent.Asc(notify.FieldCreatedAt)).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil

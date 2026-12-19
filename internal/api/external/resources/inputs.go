@@ -6,10 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
-	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -45,11 +41,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -439,9 +438,8 @@ type Inputs interface {
 	AutomationReportInput(source externalapi.AutomationsReportParams) automations.ReportInput
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
-	// The contract's members are named as ent's: goverter matches them by name (ent's Default
-	// constant beside EntryPolicyOnce keeps the value transform from telling them apart).
-	EntryPolicy(source externalapi.EntryPolicy) entrypolicy.EntryPolicy
+	// goverter:enum:transform value
+	EntryPolicy(source externalapi.EntryPolicy) entrypolicy.Policy
 	// goverter:enum:transform value
 	DateRecurrence(source externalapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).

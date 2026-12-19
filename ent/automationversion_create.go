@@ -138,7 +138,7 @@ func (_c *AutomationVersionCreate) SetGoal(v *eventmatcher.Matcher) *AutomationV
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (_c *AutomationVersionCreate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionCreate {
+func (_c *AutomationVersionCreate) SetEntryPolicy(v entrypolicy.Policy) *AutomationVersionCreate {
 	_c.mutation.SetEntryPolicy(v)
 	return _c
 }

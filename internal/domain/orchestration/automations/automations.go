@@ -19,10 +19,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -64,8 +60,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -989,7 +988,7 @@ func normalizeGoal(goal *eventmatcher.Matcher) *eventmatcher.Matcher {
 // and Key, the Enrollment key, the name of a property of the triggering Event by whose value a
 // Contact may have several active Enrollments, nil or blank for none.
 type Entry struct {
-	Policy        entrypolicy.EntryPolicy
+	Policy        entrypolicy.Policy
 	CooldownHours *int
 	Key           *string
 }
@@ -1005,14 +1004,14 @@ const secondsPerHour = 3600
 // defaultEntry is the Entry settings a version stores with no Entry given: `once`, the default
 // cooldown and no Enrollment key. A date Trigger stores them.
 var defaultEntry = entrySettings{
-	policy: entrypolicy.EntryPolicyOnce, cooldown: automationversionbounds.TriggerCooldownHoursDefault * secondsPerHour,
+	policy: entrypolicy.Once, cooldown: automationversionbounds.TriggerCooldownHoursDefault * secondsPerHour,
 }
 
 // normalizeEntry turns an Entry into its stored form, the defaults filled in, and refuses a
 // cooldown out of its bounds (automationversionbounds.EntryCooldownHours). The Enrollment key is trimmed, and a
 // blank one is none (ADR 0206): any other text is a property name, as a filter's keys are.
 func normalizeEntry(e Entry) (entrySettings, error) {
-	policy := cmp.Or(e.Policy, entrypolicy.EntryPolicyOnce)
+	policy := cmp.Or(e.Policy, entrypolicy.Once)
 	if err := automationversion.EntryPolicyValidator(policy); err != nil {
 		return entrySettings{}, ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.EntryPolicy), fmt.Sprintf("%q is not an entry policy", policy), "")
 	}
@@ -1042,7 +1041,7 @@ func CooldownHours(v *ent.AutomationVersion) int {
 // entrySettings is an Entry as a version stores it: the policy, the cooldown in seconds and the
 // Enrollment key, nil for none.
 type entrySettings struct {
-	policy   entrypolicy.EntryPolicy
+	policy   entrypolicy.Policy
 	cooldown int
 	key      *string
 }

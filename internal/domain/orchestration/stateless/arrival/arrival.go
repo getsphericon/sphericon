@@ -21,11 +21,11 @@ type Heard struct {
 
 // Facts is what a Step reads, on demand, of the Enrollment that reaches it: its Contact's calendar,
 // which a Wait until reads, and the message a send Step sent it, which a Wait for event on an open
-// or a click reads. Each is a function so that a fact is read only on the branch that needs it; its
-// error is returned as it is.
+// or a click reads (the one the Step awaits, which the shell binds). Each is a function so that a
+// fact is read only on the branch that needs it; its error is returned as it is.
 type Facts struct {
 	Contact func() (automationstep.Contact, error)
-	Message func(automationstep.AwaitedMessage) (Heard, error)
+	Message func() (Heard, error)
 }
 
 // Arrive is what the Step st decides for an Enrollment that reaches it at now, computed once, then
@@ -41,8 +41,8 @@ func Arrive(st *automationstep.Step, now time.Time, f Facts) (automationstep.Due
 	case automationstep.WaitForEvent:
 		// Its deadline, kept as its due moment: the job that runs then takes the timeout.
 		deadline := now.Add(time.Duration(p.TimeoutSeconds) * time.Second)
-		if awaited, onMessage := p.Message(); onMessage {
-			h, err := f.Message(awaited)
+		if _, onMessage := p.Message(); onMessage {
+			h, err := f.Message()
 			if err != nil {
 				return nil, err
 			}

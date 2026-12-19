@@ -46,7 +46,7 @@ func (d *delivery) deliver(recipientID int64, attempt jobrun.Attempt) jobrun.Out
 	return d.del.DeliverRecipient(d.t.Context(), d.s, recipientID, attempt)
 }
 
-func (d *delivery) status(id int64) sendstate.SendState {
+func (d *delivery) status(id int64) sendstate.State {
 	return d.env.Unscoped.Broadcast.GetX(d.t.Context(), id).SendState
 }
 
@@ -60,7 +60,7 @@ func TestAQueuedPlanOfADraftIsDoneWithNothingPlanned(t *testing.T) {
 
 	assert.Equal(t, jobrun.Outcome{}, out, "draft: unscheduled after the job was queued")
 	assert.Empty(t, sched.sends)
-	assert.Equal(t, sendstate.SendStateDraft, d.status(fixtures.BroadcastDraftID))
+	assert.Equal(t, sendstate.Draft, d.status(fixtures.BroadcastDraftID))
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.Empty(t, planned)
 }
@@ -72,7 +72,7 @@ func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
 
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.NotEmpty(t, sched.sends)
-	assert.Equal(t, sendstate.SendStateSending, d.status(fixtures.BroadcastScheduledID))
+	assert.Equal(t, sendstate.Sending, d.status(fixtures.BroadcastScheduledID))
 }
 
 // A delayed job is bound to the schedule it was enqueued for: after a reschedule (or unschedule
@@ -87,7 +87,7 @@ func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) 
 
 	assert.Equal(t, jobrun.Outcome{}, superseded)
 	assert.Empty(t, sched.sends, "job for the old schedule is superseded")
-	assert.Equal(t, sendstate.SendStateScheduled, d.status(fixtures.BroadcastBcRelayScheduledID))
+	assert.Equal(t, sendstate.Scheduled, d.status(fixtures.BroadcastBcRelayScheduledID))
 
 	current, sched := d.runQueued(fixtures.BroadcastBcRelayScheduledID, &newAt)
 
@@ -125,8 +125,8 @@ func TestAQueuedPlanOfAFinishedBroadcastIsDone(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, failed)
 	assert.Empty(t, sentSched.sends)
 	assert.Empty(t, failedSched.sends)
-	assert.Equal(t, sendstate.SendStateSent, d.status(fixtures.BroadcastSentID))
-	assert.Equal(t, sendstate.SendStateFailed, d.status(fixtures.BroadcastFailedID))
+	assert.Equal(t, sendstate.Sent, d.status(fixtures.BroadcastSentID))
+	assert.Equal(t, sendstate.Failed, d.status(fixtures.BroadcastFailedID))
 }
 
 // A held plan is no failure: the job waits the hold's backoff without spending an attempt.
@@ -166,7 +166,7 @@ func TestAFailedSendBeforeTheLastAttemptLeavesTheRecipientPending(t *testing.T) 
 	require.ErrorContains(t, out.Err, "smtp unavailable")
 	assert.Zero(t, out.Wait, "a failure spends an attempt: it is not a wait")
 	assert.True(t, d.pending(id))
-	assert.Equal(t, sendstate.SendStateSending, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.Sending, d.broadcastRow().SendState)
 }
 
 // On the last attempt a failed send gives the recipient up with its cause, and the Broadcast
@@ -181,7 +181,7 @@ func TestAFailedLastAttemptGivesTheRecipientUpAndSettlesTheBroadcast(t *testing.
 	require.ErrorContains(t, out.Err, "smtp unavailable")
 	assert.Zero(t, out.Wait)
 	assert.False(t, d.pending(id))
-	assert.Equal(t, sendstate.SendStateSent, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.Sent, d.broadcastRow().SendState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Failed: 1}, d.stats())
 	msg := d.messageOf(id)
 	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
@@ -203,7 +203,7 @@ func TestARecipientWithALiveClaimWaits(t *testing.T) {
 	assert.Positive(t, out.Wait)
 	assert.True(t, d.pending(id))
 	assert.Equal(t, deliverystate.Pending, d.messageOf(id).DeliveryState)
-	assert.Equal(t, sendstate.SendStateSending, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.Sending, d.broadcastRow().SendState)
 	assert.Empty(t, d.box.sent)
 }
 
@@ -239,7 +239,7 @@ func TestALastAttemptWaitsInsteadOfGivingUpOnALiveClaim(t *testing.T) {
 	assert.Positive(t, out.Wait)
 	assert.True(t, d.pending(id), "nothing is failed while the claim is live")
 	assert.Equal(t, deliverystate.Pending, d.messageOf(id).DeliveryState)
-	assert.Equal(t, sendstate.SendStateSending, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.Sending, d.broadcastRow().SendState)
 }
 
 // A claim past its lease is no other attempt's any more: the last attempt takes it over and, its

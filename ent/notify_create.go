@@ -130,13 +130,13 @@ func (_c *NotifyCreate) SetOutcome(v notifyoutcome.Outcome) *NotifyCreate {
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (_c *NotifyCreate) SetSkipReason(v automationstep.SkipReason) *NotifyCreate {
+func (_c *NotifyCreate) SetSkipReason(v notifyoutcome.SkipReason) *NotifyCreate {
 	_c.mutation.SetSkipReason(v)
 	return _c
 }
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_c *NotifyCreate) SetNillableSkipReason(v *automationstep.SkipReason) *NotifyCreate {
+func (_c *NotifyCreate) SetNillableSkipReason(v *notifyoutcome.SkipReason) *NotifyCreate {
 	if v != nil {
 		_c.SetSkipReason(*v)
 	}

@@ -6,9 +6,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	altcha "github.com/altcha-org/altcha-lib-go"
 	"github.com/samber/lo"
 
@@ -29,6 +26,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 

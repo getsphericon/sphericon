@@ -6,8 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -25,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // bounceRun is the Bounced Workspace's sending email Broadcast, whose Recipients the fixtures have sent
@@ -93,7 +92,7 @@ func TestABroadcastIsHeldWhenTenOfItsMessagesBouncedHardAndTheyAreFivePercent(t 
 	require.NotNil(t, r.held())
 	assert.Equal(t, holdreason.HighBounces, *r.held())
 	b := r.broadcastRow()
-	assert.Equal(t, sendstate.SendStateSending, b.SendState, "a hold keeps the Broadcast sending")
+	assert.Equal(t, sendstate.Sending, b.SendState, "a hold keeps the Broadcast sending")
 	assert.NotNil(t, b.BounceHeldAt, "the time it was held is kept")
 }
 
@@ -250,7 +249,7 @@ func TestABroadcastHeldForItsBouncesIsCancelled(t *testing.T) {
 	cancelled, err := r.cancel(r.broadcastID)
 	require.NoError(t, err)
 
-	assert.Equal(t, sendstate.SendStateCancelled, cancelled.Broadcast.SendState)
+	assert.Equal(t, sendstate.Cancelled, cancelled.Broadcast.SendState)
 	assert.Nil(t, cancelled.Broadcast.HoldReason)
 	assert.Equal(t, stillPending, cancelled.Unsent)
 	assert.Equal(t, held, *cancelled.Broadcast.BounceHeldAt, "the time it was held is kept after Cancel")

@@ -8,8 +8,6 @@ package deliverynotice
 import (
 	"strings"
 
-	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -78,14 +76,27 @@ func Action(k inboundfacts.Kind) string {
 	}
 }
 
+// FailureKind is why a provider says an SMS failed, as the shell maps it from the provider's own
+// enum (the stateless package imports no generated code).
+type FailureKind int
+
+const (
+	// FailureOther is any kind the policy does not tell apart.
+	FailureOther FailureKind = iota
+	FailureDeadNumber
+	FailureContent
+)
+
 // Refusal is the SMS refusal a provider's failure kind names: only a dead number and a refused
 // content are told apart, any other kind is no refusal ("").
-func Refusal(kind integrationv1.FailureKind) smsrefusal.Refusal {
+func Refusal(kind FailureKind) smsrefusal.Refusal {
 	switch kind {
-	case integrationv1.FailureKind_FAILURE_KIND_DEAD_NUMBER:
+	case FailureDeadNumber:
 		return smsrefusal.DeadNumber
-	case integrationv1.FailureKind_FAILURE_KIND_CONTENT:
+	case FailureContent:
 		return smsrefusal.Content
+	case FailureOther:
+		return ""
 	default:
 		return ""
 	}

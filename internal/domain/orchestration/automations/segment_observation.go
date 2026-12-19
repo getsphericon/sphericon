@@ -6,8 +6,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -28,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"

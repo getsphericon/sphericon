@@ -6,8 +6,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliverynotice"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
@@ -61,9 +59,9 @@ func TestActionIsTheEventOfTheNoticeKind(t *testing.T) {
 }
 
 func TestRefusalNamesOnlyADeadNumberAndRefusedContent(t *testing.T) {
-	assert.Equal(t, smsrefusal.DeadNumber, deliverynotice.Refusal(integrationv1.FailureKind_FAILURE_KIND_DEAD_NUMBER))
-	assert.Equal(t, smsrefusal.Content, deliverynotice.Refusal(integrationv1.FailureKind_FAILURE_KIND_CONTENT))
-	assert.Equal(t, smsrefusal.Refusal(""), deliverynotice.Refusal(integrationv1.FailureKind_FAILURE_KIND_UNSPECIFIED))
+	assert.Equal(t, smsrefusal.DeadNumber, deliverynotice.Refusal(deliverynotice.FailureDeadNumber))
+	assert.Equal(t, smsrefusal.Content, deliverynotice.Refusal(deliverynotice.FailureContent))
+	assert.Equal(t, smsrefusal.Refusal(""), deliverynotice.Refusal(deliverynotice.FailureOther))
 }
 
 func TestSafeCodeKeepsDigitsUpToTheLimitAndDropsAnythingElse(t *testing.T) {

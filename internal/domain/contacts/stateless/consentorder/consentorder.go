@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // Occurrence is when a Consent observation occurred: the provider's time where it gives one, else
@@ -65,7 +66,7 @@ func Stronger(a, b provenance.Confirmation) bool {
 // TakesOver reports whether a later opt-out of a Sending source takes over the `via` of the one
 // standing (ADR 0270, amended by ADR 0277): the person refused in their own hand, so an opt-out an
 // API token recorded gives its `via` to a later one by any other route, and no opt-out takes over
-// another. standingAPI and incomingAPI say whether each was recorded by an API token.
-func TakesOver(standingAPI, incomingAPI bool) bool {
-	return standingAPI && !incomingAPI
+// another. standing and incoming are the `via` of each.
+func TakesOver(standing, incoming unsubscribevia.Via) bool {
+	return standing == unsubscribevia.API && incoming != unsubscribevia.API
 }

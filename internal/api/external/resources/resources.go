@@ -12,16 +12,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
-
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -80,11 +70,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
@@ -93,16 +87,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/window"
@@ -1111,7 +1110,7 @@ type Converter interface {
 	// goverter:map BotID BotId
 	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) externalapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
-	EntryPolicyToResource(source entrypolicy.EntryPolicy) externalapi.EntryPolicy
+	EntryPolicyToResource(source entrypolicy.Policy) externalapi.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrenceToResource(source localcalendar.Recurrence) externalapi.DateRecurrence
 	// A date Trigger and a Wait until on a date show the same occurrence of a date (ADR 0126).
@@ -1521,7 +1520,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	AutomationActivityStateToResource(source definitionstate.ActivityState) externalapi.AutomationActivityState
 	// goverter:enum:transform value
-	BroadcastSendStateToResource(source sendstate.SendState) externalapi.BroadcastSendState
+	BroadcastSendStateToResource(source sendstate.State) externalapi.BroadcastSendState
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) externalapi.BroadcastChannel
 	// goverter:enum:transform value

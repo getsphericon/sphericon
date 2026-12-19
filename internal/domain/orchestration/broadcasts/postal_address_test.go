@@ -4,8 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Scheduling arms marketing email, whose footer carries the Workspace's postal address (ADR 0156):
@@ -27,7 +26,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) 
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID)
-	assert.Equal(t, sendstate.SendStateDraft, got.SendState)
+	assert.Equal(t, sendstate.Draft, got.SendState)
 	assert.Nil(t, got.ScheduledAt)
 	queued := env.JobsOf(t, sendKind)
 	assert.Empty(t, queued, "no send job is queued")
@@ -44,7 +43,7 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID).SendState
-	assert.Equal(t, sendstate.SendStateDraft, status)
+	assert.Equal(t, sendstate.Draft, status)
 	queued := env.JobsOf(t, sendKind)
 	assert.Empty(t, queued, "no send job is queued")
 }
@@ -61,5 +60,5 @@ func TestScheduleOfAnSMSBroadcastNeedsNoPostalAddress(t *testing.T) {
 	scheduled, err := m.Schedule(t.Context(), s, fixtures.BroadcastPostlessSmsDraftID, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateScheduled, scheduled.Broadcast.SendState)
+	assert.Equal(t, sendstate.Scheduled, scheduled.Broadcast.SendState)
 }

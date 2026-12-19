@@ -41,7 +41,7 @@ type Notify struct {
 	// Outcome holds the value of the "outcome" field.
 	Outcome notifyoutcome.Outcome `json:"outcome,omitempty"`
 	// SkipReason holds the value of the "skip_reason" field.
-	SkipReason *automationstep.SkipReason `json:"skip_reason,omitempty"`
+	SkipReason *notifyoutcome.SkipReason `json:"skip_reason,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the NotifyQuery when eager-loading is set.
 	Edges        NotifyEdges `json:"edges"`
@@ -190,8 +190,8 @@ func (_m *Notify) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field skip_reason", values[i])
 			} else if value.Valid {
-				_m.SkipReason = new(automationstep.SkipReason)
-				*_m.SkipReason = automationstep.SkipReason(value.String)
+				_m.SkipReason = new(notifyoutcome.SkipReason)
+				*_m.SkipReason = notifyoutcome.SkipReason(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

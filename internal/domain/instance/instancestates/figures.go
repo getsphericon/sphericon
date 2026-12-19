@@ -5,9 +5,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -21,8 +18,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // figures are the facts about the whole Instance a Telemetry report summarizes (ADR 0032), read from
@@ -78,7 +77,7 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	f.EmailsSent = q.count(m.countEmail(ctx, handedover.Counted(), since, now))
 	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, outboundmessage.And(outboundmessage.DeliveryStateEQ(deliverystate.Unconfirmed), outboundmessage.Captured(false)), since, now))
 	f.UsedBroadcasts = q.exists(client.Broadcast.Query().
-		Where(broadcast.SendStateEQ(sendstate.SendStateSent), broadcast.SentAtGTE(since)).Exist(ctx))
+		Where(broadcast.SendStateEQ(sendstate.Sent), broadcast.SentAtGTE(since)).Exist(ctx))
 	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive)).Exist(ctx))
 	f.UsedTracker = q.exists(client.Visitor.Query().Where(visitor.LastSeenAtGTE(since)).Exist(ctx))
 	f.UsedExternalAPI = q.exists(client.ApiToken.Query().Where(apitoken.LastUsedAtGTE(since)).Exist(ctx))

@@ -19,8 +19,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	"github.com/oklog/ulid/v2"
 	"github.com/riverqueue/river"
 	"github.com/samber/lo"
@@ -54,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -1217,7 +1216,7 @@ func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, i
 		return ruleaction.Result{}, nil, err
 	}
 	if !out.Queued() {
-		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(out.Skipped)}, nil, nil
+		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(out.StepReason())}, nil, nil
 	}
 	return ruleaction.Result{Status: ruleaction.Succeeded}, nil, nil
 }

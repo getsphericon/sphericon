@@ -4,17 +4,16 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/entry"
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/entry"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // The entry checks (ADR 0127): before an Enrollment is made, under the Contact's lock it already

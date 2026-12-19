@@ -412,13 +412,13 @@ func (_u *BroadcastUpdate) ClearIntegrationID() *BroadcastUpdate {
 }
 
 // SetSendState sets the "send_state" field.
-func (_u *BroadcastUpdate) SetSendState(v sendstate.SendState) *BroadcastUpdate {
+func (_u *BroadcastUpdate) SetSendState(v sendstate.State) *BroadcastUpdate {
 	_u.mutation.SetSendState(v)
 	return _u
 }
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableSendState(v *sendstate.SendState) *BroadcastUpdate {
+func (_u *BroadcastUpdate) SetNillableSendState(v *sendstate.State) *BroadcastUpdate {
 	if v != nil {
 		_u.SetSendState(*v)
 	}
@@ -1683,13 +1683,13 @@ func (_u *BroadcastUpdateOne) ClearIntegrationID() *BroadcastUpdateOne {
 }
 
 // SetSendState sets the "send_state" field.
-func (_u *BroadcastUpdateOne) SetSendState(v sendstate.SendState) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) SetSendState(v sendstate.State) *BroadcastUpdateOne {
 	_u.mutation.SetSendState(v)
 	return _u
 }
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableSendState(v *sendstate.SendState) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) SetNillableSendState(v *sendstate.State) *BroadcastUpdateOne {
 	if v != nil {
 		_u.SetSendState(*v)
 	}

@@ -7,8 +7,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -26,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // recipientInsertChunk bounds a single CreateBulk so a very large audience is planned in
@@ -225,7 +224,7 @@ func (d *Delivery) freezeAudience(ctx context.Context, s *ent.Scoped, b *ent.Bro
 		if err != nil {
 			return err
 		}
-		if current.SendState != sendstate.SendStateSending {
+		if current.SendState != sendstate.Sending {
 			return lifecycle.ErrInvalidTransition
 		}
 		if current.FirstDueAt != nil {

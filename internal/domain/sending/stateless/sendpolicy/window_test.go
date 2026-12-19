@@ -141,3 +141,17 @@ func TestARuleWithNoWindowIsOpenAtEveryMoment(t *testing.T) {
 	assert.True(t, j.Open)
 	assert.False(t, j.Windowed)
 }
+
+// A toll-free number maps to no zone of its country, so it is judged by every zone of the United
+// States, Honolulu's included: at 10:00 in New York it is night there, so the window waits for 8:00
+// in Honolulu.
+func TestANumberWhosePrefixMapsNoZoneWaitsForEveryZoneOfItsCountry(t *testing.T) {
+	own := hours("08:00", "20:00", allDays...)
+	rule := sendpolicy.NewWindowRule(true, &own, nil)
+
+	j := judge(t, rule, "+18005550142", nil, time.Date(2027, time.January, 15, 15, 0, 0, 0, time.UTC))
+
+	assert.False(t, j.Open)
+	assert.Greater(t, j.Zones, 1)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, time.UTC), j.Opens, 0, "8:00 in Honolulu")
+}

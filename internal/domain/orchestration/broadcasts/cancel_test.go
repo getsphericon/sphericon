@@ -5,8 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -48,7 +47,7 @@ func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
 	cancelled, err := d.cancel(d.broadcastID)
 	require.NoError(t, err)
 
-	assert.Equal(t, sendstate.SendStateCancelled, cancelled.Broadcast.SendState)
+	assert.Equal(t, sendstate.Cancelled, cancelled.Broadcast.SendState)
 	assert.Equal(t, 1, cancelled.Unsent)
 	first := d.deliver(carol, firstAttempt)
 	last := d.deliver(carol, lastAttempt)
@@ -58,7 +57,7 @@ func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, sentTo, "only the message sent before Cancel went out")
 	sent := d.messages(carol)
 	assert.Empty(t, sent)
-	assert.Equal(t, sendstate.SendStateCancelled, d.status(d.broadcastID))
+	assert.Equal(t, sendstate.Cancelled, d.status(d.broadcastID))
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Sent: 1, Cancelled: 1}, d.stats())
 }
 
@@ -74,7 +73,7 @@ func TestAPlanOfACancelledBroadcastIsDone(t *testing.T) {
 	assert.Empty(t, sched.sends)
 	planned := d.recipientIDs(fixtures.BroadcastSendingID)
 	assert.Empty(t, planned)
-	assert.Equal(t, sendstate.SendStateCancelled, d.status(fixtures.BroadcastSendingID))
+	assert.Equal(t, sendstate.Cancelled, d.status(fixtures.BroadcastSendingID))
 }
 
 // A claim racing the move loses: Cancel lands after the send job read the Broadcast as sending and
@@ -90,7 +89,7 @@ func TestAClaimRacingCancelLoses(t *testing.T) {
 	})
 	require.NoError(t, d.del.SendRecipient(t.Context(), d.s, alice))
 	require.NotNil(t, answer.Broadcast)
-	assert.Equal(t, sendstate.SendStateCancelled, answer.Broadcast.SendState)
+	assert.Equal(t, sendstate.Cancelled, answer.Broadcast.SendState)
 	assert.Empty(t, d.box.sent, "the claim lost: the Recipient was left unsent")
 	sent := d.messages(alice)
 	assert.Empty(t, sent)
@@ -120,7 +119,7 @@ func TestASkippedRacingCancelLoses(t *testing.T) {
 	}))
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, dan))
-	assert.Equal(t, sendstate.SendStateCancelled, answer.Broadcast.SendState)
+	assert.Equal(t, sendstate.Cancelled, answer.Broadcast.SendState)
 	sent := d.messages(dan)
 	assert.Empty(t, sent)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
@@ -251,7 +250,7 @@ func TestAHeldBroadcastIsCancelled(t *testing.T) {
 	require.NoError(t, err)
 	after := d.deliver(alice, firstAttempt)
 
-	assert.Equal(t, sendstate.SendStateCancelled, cancelled.Broadcast.SendState)
+	assert.Equal(t, sendstate.Cancelled, cancelled.Broadcast.SendState)
 	assert.Equal(t, 1, cancelled.Unsent)
 	assert.Equal(t, jobrun.Outcome{}, after, "the job of a cancelled Broadcast is done, held or not")
 	assert.Nil(t, d.broadcastRow().HoldReason)
@@ -263,12 +262,12 @@ func TestCancelIsRefusedOutsideSending(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	_, err := d.cancel(fixtures.BroadcastSendingID)
 	require.NoError(t, err)
-	refused := map[int64]sendstate.SendState{
-		fixtures.BroadcastDraftID:     sendstate.SendStateDraft,
-		fixtures.BroadcastScheduledID: sendstate.SendStateScheduled,
-		fixtures.BroadcastSentID:      sendstate.SendStateSent,
-		fixtures.BroadcastFailedID:    sendstate.SendStateFailed,
-		fixtures.BroadcastSendingID:   sendstate.SendStateCancelled,
+	refused := map[int64]sendstate.State{
+		fixtures.BroadcastDraftID:     sendstate.Draft,
+		fixtures.BroadcastScheduledID: sendstate.Scheduled,
+		fixtures.BroadcastSentID:      sendstate.Sent,
+		fixtures.BroadcastFailedID:    sendstate.Failed,
+		fixtures.BroadcastSendingID:   sendstate.Cancelled,
 	}
 
 	for id, status := range refused {

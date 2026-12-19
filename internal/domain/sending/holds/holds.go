@@ -104,8 +104,17 @@ func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standi
 	if ws.DiscardedAt != nil {
 		facts.EraseAt = workspaces.EraseDate(*ws.DiscardedAt)
 	}
-	decided := holdstanding.Of(facts, staff, staffHonoured)
-	st := Standing{SuspendedAt: decided.SuspendedAt, Staff: decided.Staff}
+	held := make(map[string]*ent.Hold, len(staff))
+	holds := make([]holdstanding.Hold, len(staff))
+	for i, h := range staff {
+		held[h.Key] = h
+		holds[i] = holdstanding.Hold{Key: h.Key}
+	}
+	decided := holdstanding.Of(facts, holds, staffHonoured)
+	st := Standing{SuspendedAt: decided.SuspendedAt}
+	for _, h := range decided.Staff {
+		st.Staff = append(st.Staff, held[h.Key])
+	}
 	if d := decided.Deletion; d != nil {
 		st.Deletion = &ent.Hold{
 			Key:        KeyPendingDeletion,

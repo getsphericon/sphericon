@@ -23,7 +23,7 @@ func TestEntryWindowsAreHalfOpen(t *testing.T) {
 		delta := rapid.IntRange(-3601, 3601).Draw(rt, "seconds from start")
 		end := epoch.Add(time.Duration(duration) * time.Second)
 		prior := []entry.Run{{BeganAt: epoch, EndedAt: &end, Progress: runstate.ProgressStateCompleted, KeyValue: new("A")}}
-		v := entry.Version{Policy: entrypolicy.EntryPolicyAgain, Cooldown: time.Hour}
+		v := entry.Version{Policy: entrypolicy.Again, Cooldown: time.Hour}
 		got := entry.Attempt{At: epoch.Add(time.Duration(delta) * time.Second)}.SkipReason(v, prior)
 		want := lo.Ternary(delta >= 0 && delta < duration, automationstep.SkipActiveEnrollment,
 			lo.Ternary(delta > -3600 && delta < 3600, automationstep.SkipCooldown, automationstep.SkipReason("")))
@@ -35,7 +35,7 @@ func TestKeyedEntryCeilingIncludesOtherKeys(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		recent := rapid.IntRange(0, 12).Draw(rt, "recent")
 		oldActive := rapid.IntRange(0, 12).Draw(rt, "active before the window")
-		dayAgo := epoch.Add(-entry.CeilingWindow)
+		dayAgo := epoch.Add(-24 * time.Hour)
 		runs := make([]entry.Run, 0, recent+oldActive)
 		for range recent {
 			runs = append(runs, entry.Run{BeganAt: dayAgo.Add(time.Second), EndedAt: &epoch, Progress: runstate.ProgressStateCompleted, KeyValue: new("other")})
@@ -43,9 +43,9 @@ func TestKeyedEntryCeilingIncludesOtherKeys(t *testing.T) {
 		for i := range oldActive {
 			runs = append(runs, entry.Run{BeganAt: dayAgo, Progress: runstate.ProgressStateActive, KeyValue: new(strconv.Itoa(i))})
 		}
-		v := entry.Version{Policy: entrypolicy.EntryPolicyOnce, Keyed: true}
+		v := entry.Version{Policy: entrypolicy.Once, Keyed: true}
 		got := entry.Attempt{At: epoch, KeyValue: new("new")}.SkipReason(v, runs)
-		want := lo.Ternary(max(recent, oldActive) >= entry.Ceiling, automationstep.SkipEnrollmentCeiling, automationstep.SkipReason(""))
+		want := lo.Ternary(max(recent, oldActive) >= 10, automationstep.SkipEnrollmentCeiling, automationstep.SkipReason(""))
 		assert.Equal(rt, want, got)
 	})
 }
@@ -58,8 +58,9 @@ func ended(began time.Time, key *string) entry.Run {
 func TestEntryChecks(t *testing.T) {
 	later := epoch.Add(48 * time.Hour)
 	week := epoch.Add(-7 * 24 * time.Hour)
-	once := entry.Version{AutomationID: 1, Policy: entrypolicy.EntryPolicyOnce}
-	again := entry.Version{AutomationID: 1, Policy: entrypolicy.EntryPolicyAgain, Cooldown: 24 * time.Hour}
+	once := entry.Version{AutomationID: 1, Policy: entrypolicy.Once}
+	again := entry.Version{AutomationID: 1, Policy: entrypolicy.Again, Cooldown: 24 * time.Hour}
+	keyedAgain := func() entry.Version { v := again; v.Keyed = true; return v }()
 	keyed := func(v entry.Version) entry.Version { v.Keyed = true; return v }
 
 	tests := []struct {
@@ -77,8 +78,12 @@ func TestEntryChecks(t *testing.T) {
 		{"a keyed version without the key's value", keyed(once), entry.Attempt{At: epoch}, nil, automationstep.SkipNoEnrollmentKey},
 		{"a keyed version judges each value apart", keyed(once), entry.Attempt{At: later, KeyValue: new("b")}, []entry.Run{ended(epoch, new("a"))}, ""},
 		{"a keyed version's same value is refused under once", keyed(once), entry.Attempt{At: later, KeyValue: new("a")}, []entry.Run{ended(epoch, new("a"))}, automationstep.SkipOnce},
+		{"a keyed version's active Enrollment of another value does not refuse", keyedAgain, entry.Attempt{At: later, KeyValue: new("b")}, []entry.Run{{Progress: runstate.ProgressStateActive, BeganAt: week, KeyValue: new("a")}}, ""},
+		{"a keyed version's active Enrollment of the same value refuses", keyedAgain, entry.Attempt{At: later, KeyValue: new("a")}, []entry.Run{{Progress: runstate.ProgressStateActive, BeganAt: week, KeyValue: new("a")}}, automationstep.SkipActiveEnrollment},
+		{"a keyed version's cooldown counts per value", keyedAgain, entry.Attempt{At: epoch.Add(time.Hour), KeyValue: new("b")}, []entry.Run{ended(epoch, new("a"))}, ""},
+		{"a keyed version's cooldown of the same value refuses", keyedAgain, entry.Attempt{At: epoch.Add(time.Hour), KeyValue: new("a")}, []entry.Run{ended(epoch, new("a"))}, automationstep.SkipCooldown},
 		{"a cycle", once, entry.Attempt{At: epoch, Chain: []int64{2, 1}}, nil, automationstep.SkipCycle},
-		{"a date Trigger skips on no Entry policy", entry.Version{AutomationID: 1, Policy: entrypolicy.EntryPolicyOnce, DateTrigger: true}, entry.Attempt{At: later, Chain: []int64{1}}, []entry.Run{ended(epoch, nil)}, ""},
+		{"a date Trigger skips on no Entry policy", entry.Version{AutomationID: 1, Policy: entrypolicy.Once, DateTrigger: true}, entry.Attempt{At: later, Chain: []int64{1}}, []entry.Run{ended(epoch, nil)}, ""},
 		{"a date Trigger skips on an active Enrollment", entry.Version{AutomationID: 1, DateTrigger: true}, entry.Attempt{At: later}, []entry.Run{{Progress: runstate.ProgressStateActive, BeganAt: epoch}}, automationstep.SkipActiveEnrollment},
 		{"the first check to refuse gives the reason", keyed(once), entry.Attempt{At: epoch, Chain: []int64{1}}, []entry.Run{{Progress: runstate.ProgressStateActive, BeganAt: epoch}}, automationstep.SkipNoEnrollmentKey},
 	}
@@ -95,7 +100,7 @@ func TestEntryOverEveryPolicyAndPriorRun(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		v := entry.Version{
 			AutomationID: 1,
-			Policy:       rapid.SampledFrom([]entrypolicy.EntryPolicy{entrypolicy.EntryPolicyOnce, entrypolicy.EntryPolicyAgain}).Draw(rt, "policy"),
+			Policy:       rapid.SampledFrom([]entrypolicy.Policy{entrypolicy.Once, entrypolicy.Again}).Draw(rt, "policy"),
 			Cooldown:     time.Hour,
 		}
 		a := entry.Attempt{At: epoch}

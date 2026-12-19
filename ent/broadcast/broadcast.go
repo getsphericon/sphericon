@@ -242,7 +242,7 @@ func ChannelValidator(c channels.Channel) error {
 }
 
 // SendStateValidator is a validator for the "send_state" field enum values. It is called by the builders before save.
-func SendStateValidator(ss sendstate.SendState) error {
+func SendStateValidator(ss sendstate.State) error {
 	switch ss {
 	case "draft", "scheduled", "sending", "sent", "failed", "cancelled":
 		return nil

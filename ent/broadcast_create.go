@@ -301,7 +301,7 @@ func (_c *BroadcastCreate) SetNillableIntegrationID(v *int64) *BroadcastCreate {
 }
 
 // SetSendState sets the "send_state" field.
-func (_c *BroadcastCreate) SetSendState(v sendstate.SendState) *BroadcastCreate {
+func (_c *BroadcastCreate) SetSendState(v sendstate.State) *BroadcastCreate {
 	_c.mutation.SetSendState(v)
 	return _c
 }
@@ -1386,7 +1386,7 @@ func (u *BroadcastUpsert) ClearIntegrationID() *BroadcastUpsert {
 }
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastUpsert) SetSendState(v sendstate.SendState) *BroadcastUpsert {
+func (u *BroadcastUpsert) SetSendState(v sendstate.State) *BroadcastUpsert {
 	u.Set(broadcast.FieldSendState, v)
 	return u
 }
@@ -2156,7 +2156,7 @@ func (u *BroadcastUpsertOne) ClearIntegrationID() *BroadcastUpsertOne {
 }
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastUpsertOne) SetSendState(v sendstate.SendState) *BroadcastUpsertOne {
+func (u *BroadcastUpsertOne) SetSendState(v sendstate.State) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetSendState(v)
 	})
@@ -3142,7 +3142,7 @@ func (u *BroadcastUpsertBulk) ClearIntegrationID() *BroadcastUpsertBulk {
 }
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastUpsertBulk) SetSendState(v sendstate.SendState) *BroadcastUpsertBulk {
+func (u *BroadcastUpsertBulk) SetSendState(v sendstate.State) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetSendState(v)
 	})

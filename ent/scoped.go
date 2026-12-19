@@ -13653,7 +13653,7 @@ func (x *AutomationVersionScopedCreate) SetGoal(v *eventmatcher.Matcher) *Automa
 const RoleOf_AutomationVersionScopedCreate_SetGoal = RoleStep
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (x *AutomationVersionScopedCreate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionScopedCreate {
+func (x *AutomationVersionScopedCreate) SetEntryPolicy(v entrypolicy.Policy) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetEntryPolicy(v) })
 	return x
 }
@@ -14041,7 +14041,7 @@ func (x *AutomationVersionScopedUpdateOne) ClearGoal() *AutomationVersionScopedU
 const RoleOf_AutomationVersionScopedUpdateOne_ClearGoal = RoleStep
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (x *AutomationVersionScopedUpdateOne) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetEntryPolicy(v entrypolicy.Policy) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetEntryPolicy(v) })
 	return x
 }
@@ -14049,7 +14049,7 @@ func (x *AutomationVersionScopedUpdateOne) SetEntryPolicy(v entrypolicy.EntryPol
 const RoleOf_AutomationVersionScopedUpdateOne_SetEntryPolicy = RoleStep
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (x *AutomationVersionScopedUpdateOne) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetNillableEntryPolicy(v *entrypolicy.Policy) *AutomationVersionScopedUpdateOne {
 	if v != nil {
 		x.SetEntryPolicy(*v)
 	}
@@ -14461,7 +14461,7 @@ func (x *AutomationVersionScopedUpdate) ClearGoal() *AutomationVersionScopedUpda
 const RoleOf_AutomationVersionScopedUpdate_ClearGoal = RoleStep
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (x *AutomationVersionScopedUpdate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetEntryPolicy(v entrypolicy.Policy) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetEntryPolicy(v) })
 	return x
 }
@@ -14469,7 +14469,7 @@ func (x *AutomationVersionScopedUpdate) SetEntryPolicy(v entrypolicy.EntryPolicy
 const RoleOf_AutomationVersionScopedUpdate_SetEntryPolicy = RoleStep
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (x *AutomationVersionScopedUpdate) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetNillableEntryPolicy(v *entrypolicy.Policy) *AutomationVersionScopedUpdate {
 	if v != nil {
 		x.SetEntryPolicy(*v)
 	}
@@ -17853,7 +17853,7 @@ func (x *BroadcastScopedCreate) SetNillableIntegrationID(v *int64) *BroadcastSco
 const RoleOf_BroadcastScopedCreate_SetNillableIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (x *BroadcastScopedCreate) SetSendState(v sendstate.SendState) *BroadcastScopedCreate {
+func (x *BroadcastScopedCreate) SetSendState(v sendstate.State) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSendState(v) })
 	return x
 }
@@ -18778,7 +18778,7 @@ func (u *BroadcastScopedUpsert) ClearIntegrationID() *BroadcastScopedUpsert {
 const RoleOf_BroadcastScopedUpsert_ClearIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastScopedUpsert) SetSendState(v sendstate.SendState) *BroadcastScopedUpsert {
+func (u *BroadcastScopedUpsert) SetSendState(v sendstate.State) *BroadcastScopedUpsert {
 	u.u.Set(broadcast.FieldSendState, v)
 	return u
 }
@@ -19949,7 +19949,7 @@ func (x *BroadcastScopedUpdateOne) ClearIntegrationID() *BroadcastScopedUpdateOn
 const RoleOf_BroadcastScopedUpdateOne_ClearIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (x *BroadcastScopedUpdateOne) SetSendState(v sendstate.SendState) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetSendState(v sendstate.State) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSendState(v) })
 	return x
 }
@@ -19959,7 +19959,7 @@ const RoleOf_BroadcastScopedUpdateOne_SetSendState = RoleStep
 const SetsState_BroadcastScopedUpdateOne_SetSendState = "SendState"
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (x *BroadcastScopedUpdateOne) SetNillableSendState(v *sendstate.SendState) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetNillableSendState(v *sendstate.State) *BroadcastScopedUpdateOne {
 	if v != nil {
 		x.SetSendState(*v)
 	}
@@ -21078,7 +21078,7 @@ func (x *BroadcastScopedUpdate) ClearIntegrationID() *BroadcastScopedUpdate {
 const RoleOf_BroadcastScopedUpdate_ClearIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (x *BroadcastScopedUpdate) SetSendState(v sendstate.SendState) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetSendState(v sendstate.State) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetSendState(v) })
 	return x
 }
@@ -21088,7 +21088,7 @@ const RoleOf_BroadcastScopedUpdate_SetSendState = RoleStep
 const SetsState_BroadcastScopedUpdate_SetSendState = "SendState"
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (x *BroadcastScopedUpdate) SetNillableSendState(v *sendstate.SendState) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetNillableSendState(v *sendstate.State) *BroadcastScopedUpdate {
 	if v != nil {
 		x.SetSendState(*v)
 	}
@@ -62069,7 +62069,7 @@ func (x *NotifyScopedCreate) SetOutcome(v notifyoutcome.Outcome) *NotifyScopedCr
 const RoleOf_NotifyScopedCreate_SetOutcome = RoleStep
 
 // SetSkipReason sets the "skip_reason" field.
-func (x *NotifyScopedCreate) SetSkipReason(v automationstep.SkipReason) *NotifyScopedCreate {
+func (x *NotifyScopedCreate) SetSkipReason(v notifyoutcome.SkipReason) *NotifyScopedCreate {
 	x.set = append(x.set, func(b *NotifyCreate) { b.SetSkipReason(v) })
 	return x
 }
@@ -62077,7 +62077,7 @@ func (x *NotifyScopedCreate) SetSkipReason(v automationstep.SkipReason) *NotifyS
 const RoleOf_NotifyScopedCreate_SetSkipReason = RoleStep
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (x *NotifyScopedCreate) SetNillableSkipReason(v *automationstep.SkipReason) *NotifyScopedCreate {
+func (x *NotifyScopedCreate) SetNillableSkipReason(v *notifyoutcome.SkipReason) *NotifyScopedCreate {
 	if v != nil {
 		x.SetSkipReason(*v)
 	}

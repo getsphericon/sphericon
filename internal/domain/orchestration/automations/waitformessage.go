@@ -5,19 +5,18 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -70,6 +69,14 @@ func runHeard(ctx context.Context, s *ent.Scoped, runID int64, a automationstep.
 		return arrival.Heard{}, fmt.Errorf("lock the message the wait for event awaits: %w", err)
 	}
 	return heardOf(ctx, s, run, a)
+}
+
+// awaitedBy binds the message the Wait for event st awaits to read, the fact arrival.Facts takes: a
+// Step that awaits none is never asked for it.
+func awaitedBy(st *automationstep.Step, read func(automationstep.AwaitedMessage) (arrival.Heard, error)) func() (arrival.Heard, error) {
+	w, _ := st.Payload.(automationstep.WaitForEvent)
+	awaited, _ := w.Message()
+	return func() (arrival.Heard, error) { return read(awaited) }
 }
 
 // heardOf reads the message the send Step a names sent to the Enrollment run. It is engaged when

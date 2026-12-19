@@ -91,3 +91,27 @@ func TestAPlaceFreesAtTheEarliestMomentWithinOnePeriodOfTheWaitsStart(t *testing
 		assert.Equal(t, lo.MinBy(begunNow, time.Time.Before), unwaited, "a wait with no start begins at now")
 	})
 }
+
+// A cap is never exceeded: whatever the standings, a Broadcast over its cap is Skipped, never sent
+// or deferred, and an Automation send is either Skipped or deferred to a moment after now and
+// no later than one period of any of the caps after its wait began.
+func TestAnOverCapSendIsNeverLetThroughNorWaitsPastTheBound(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		standings := rapid.SliceOfN(rapid.Custom(drawStanding), 1, 5).Draw(t, "standings")
+		ago := time.Duration(rapid.Int64Range(0, int64(48*time.Hour)).Draw(t, "ago"))
+		since := now.Add(-ago)
+
+		broadcast, err := sendpolicy.OverCap(messagekind.Broadcast, standings, since, now)
+		require.NoError(t, err)
+		assert.Equal(t, sendpolicy.CapOutcome{Skip: skipreason.FrequencyCap}, broadcast)
+
+		automation, err := sendpolicy.OverCap(messagekind.Automation, standings, since, now)
+		require.NoError(t, err)
+		waits := !automation.Until.IsZero()
+		assert.Equal(t, waits, automation.Skip == "", "an Automation send either waits or is Skipped")
+		assert.True(t, !waits || automation.Until.After(now))
+		for _, st := range standings {
+			assert.True(t, !waits || !automation.Until.After(since.Add(st.Period)), "never past one period of a cap")
+		}
+	})
+}
