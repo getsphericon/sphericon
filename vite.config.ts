@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
@@ -10,6 +10,14 @@ import { configDefaults, defineConfig } from 'vitest/config'
 import { DAYJS_LOCALE_LOADERS } from './src/utils/dayjsLocaleLoaders.ts'
 
 const require = createRequire(import.meta.url)
+
+// The TanStack Devtools panel loads its fonts with `new URL('../assets/…', import.meta.url)`, a
+// file no module of index.html imports, so `fs.allow: []` below answers it with a 403. The fonts
+// live in @tanstack/devtools, a dependency of @tanstack/react-devtools whose `exports` name neither
+// the package nor a file in it: pnpm links it next to its dependent, which is where this looks.
+const devtoolsAssets = realpathSync(
+  `${realpathSync(require.resolve('@tanstack/react-devtools/package.json').replace(/\/package\.json$/, ''))}/../devtools/dist/assets`,
+)
 
 const SUPPORTED_LOCALES = new Set(['en'])
 
@@ -160,8 +168,9 @@ export default defineConfig({
         // The dev server listens on every interface (host: true), so it serves only what
         // index.html reaches: the modules it imports and the assets they reference, transitively.
         // Any other file of the checkout is a 403. `strict: 'extended'` (plugin-loaded modules
-        // too) refuses @vitejs/plugin-react 6.3's /@react-refresh on the first load.
-        fs: { allow: [] },
+        // too) refuses @vitejs/plugin-react 6.3's /@react-refresh on the first load. The one
+        // directory allowed is the Devtools' fonts (devtoolsAssets).
+        fs: { allow: [devtoolsAssets] },
         // Worktrees are full repo copies and `test:cover` rewrites coverage/ (HTML files
         // Vite treats as pages): watching either triggers spurious full reloads. The patterns are
         // matched against absolute paths, so they start at this checkout's root: a bare
