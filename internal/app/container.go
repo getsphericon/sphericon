@@ -1763,6 +1763,19 @@ func dnsResolver(addr string) *net.Resolver {
 // licenseFeatures is the License features in effect, as the Staff module carries them.
 func licenseFeatures(lic *licensekey.License) []instancestates.LicenseFeature {
 	return lo.Map(lic.Features(), func(f licensekey.Feature, _ int) instancestates.LicenseFeature {
-		return instancestates.LicenseFeature(f)
+		return licenseFeatureOf(f)
 	})
+}
+
+// licenseFeatureOf is the Staff module's name for a License key's Feature.
+func licenseFeatureOf(f licensekey.Feature) instancestates.LicenseFeature {
+	switch f {
+	case licensekey.FeatureAudit:
+		return instancestates.LicenseAudit
+	case licensekey.FeatureRetention:
+		return instancestates.LicenseRetention
+	case licensekey.FeatureStaff:
+		return instancestates.LicenseStaff
+	}
+	panic("app: unknown License feature " + string(f))
 }

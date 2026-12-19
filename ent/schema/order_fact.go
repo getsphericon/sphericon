@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // OrderFact is one immutable financial input from the shop (ADR 0064). The scoped digest of the shop's
@@ -25,7 +27,7 @@ func (OrderFact) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		field.Int("version").Default(1).Immutable(),
 		field.String("order_key").NotEmpty().Immutable(),
-		field.Enum("kind").Values("completed", "updated", "refunded", "cancelled").Immutable(),
+		field.Enum("kind").GoType(orderfactkind.Kind("")).Immutable(),
 		// The original purchase or refund in minor units, including an oversized refund.
 		// Cancellation can omit its total.
 		field.Int64("amount").Optional().Nillable().Immutable(),

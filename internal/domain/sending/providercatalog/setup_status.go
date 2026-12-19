@@ -19,14 +19,35 @@ const (
 	SetupUnavailable SetupStatus = "unavailable"
 )
 
-// The reasons of the executor router, which an observation carries: each is the router's own value,
-// so an observed providerexecutor.Status is its SetupStatus as is.
+// The reasons of the executor router, which an observation carries: each is the router's own text
+// (setupOf maps a providerexecutor.Status to its SetupStatus).
 const (
-	SetupUpgradeRequired       = SetupStatus(providerexecutor.UpgradeRequired)
-	SetupExecutorUnavailable   = SetupStatus(providerexecutor.Unavailable)
-	SetupExecutorUnconfigured  = SetupStatus(providerexecutor.Unrouted)
-	SetupRestricted            = SetupStatus(providerexecutor.Restricted)
-	SetupRetired               = SetupStatus(providerexecutor.Retired)
-	SetupAuthorizationRequired = SetupStatus(providerexecutor.AuthorizationRequired)
-	SetupSettingsIncompatible  = SetupStatus(providerexecutor.SettingsIncompatible)
+	SetupUpgradeRequired       SetupStatus = "upgradeRequired"
+	SetupExecutorUnavailable   SetupStatus = "executorUnavailable"
+	SetupExecutorUnconfigured  SetupStatus = "executorUnconfigured"
+	SetupRestricted            SetupStatus = "restricted"
+	SetupRetired               SetupStatus = "retired"
+	SetupAuthorizationRequired SetupStatus = "authorizationRequired"
+	SetupSettingsIncompatible  SetupStatus = "settingsIncompatible"
 )
+
+// setupOf is the setup status an executor router's reason s gives a Provider.
+func setupOf(s providerexecutor.Status) SetupStatus {
+	switch s {
+	case providerexecutor.UpgradeRequired:
+		return SetupUpgradeRequired
+	case providerexecutor.Unavailable:
+		return SetupExecutorUnavailable
+	case providerexecutor.Unrouted:
+		return SetupExecutorUnconfigured
+	case providerexecutor.Restricted:
+		return SetupRestricted
+	case providerexecutor.Retired:
+		return SetupRetired
+	case providerexecutor.AuthorizationRequired:
+		return SetupAuthorizationRequired
+	case providerexecutor.SettingsIncompatible:
+		return SetupSettingsIncompatible
+	}
+	panic("providercatalog: unknown executor status " + string(s))
+}

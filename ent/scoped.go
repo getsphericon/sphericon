@@ -126,6 +126,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -70057,7 +70058,7 @@ func (x *OrderFactScopedCreate) SetOrderKey(v string) *OrderFactScopedCreate {
 const RoleOf_OrderFactScopedCreate_SetOrderKey = RoleStep
 
 // SetKind sets the "kind" field.
-func (x *OrderFactScopedCreate) SetKind(v orderfact.Kind) *OrderFactScopedCreate {
+func (x *OrderFactScopedCreate) SetKind(v orderfactkind.Kind) *OrderFactScopedCreate {
 	x.set = append(x.set, func(b *OrderFactCreate) { b.SetKind(v) })
 	return x
 }
@@ -71305,7 +71306,7 @@ func (x *OrderMovementScopedCreate) SetOrderID(v int64) *OrderMovementScopedCrea
 const RoleOf_OrderMovementScopedCreate_SetOrderID = RoleStep
 
 // SetKind sets the "kind" field.
-func (x *OrderMovementScopedCreate) SetKind(v ordermovement.Kind) *OrderMovementScopedCreate {
+func (x *OrderMovementScopedCreate) SetKind(v orderfactkind.Kind) *OrderMovementScopedCreate {
 	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetKind(v) })
 	return x
 }

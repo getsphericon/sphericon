@@ -39,14 +39,30 @@ func decodeChannelState(e entry) (node, error) {
 	}
 	states := make([]eligibility.State, 0, len(e.States))
 	for _, st := range e.States {
-		if !slices.Contains(conditiontree.ChannelStates, st) {
-			return nil, fmt.Errorf("unknown channel state %q", st)
+		state, err := eligibilityStateOf(st)
+		if err != nil {
+			return nil, err
 		}
-		// The contract's states are Send eligibility's by value: the converters map the two member
-		// by member, so a state added on one side alone fails generation.
-		states = append(states, eligibility.State(st))
+		states = append(states, state)
 	}
 	return channelStateLeaf{channel: channel, states: states, negated: op == conditiontree.IsNot}, nil
+}
+
+// eligibilityStateOf is the Send eligibility state the contract's channel state names.
+func eligibilityStateOf(st conditiontree.ChannelState) (eligibility.State, error) {
+	switch st {
+	case conditiontree.ChannelStateNone:
+		return eligibility.StateNone, nil
+	case conditiontree.ChannelStateMayReceive:
+		return eligibility.StateMayReceive, nil
+	case conditiontree.ChannelStateNeedsConfirmation:
+		return eligibility.StateNeedsConfirmation, nil
+	case conditiontree.ChannelStateOptedOut:
+		return eligibility.StateOptedOut, nil
+	case conditiontree.ChannelStateSuppressed:
+		return eligibility.StateSuppressed, nil
+	}
+	return "", fmt.Errorf("unknown channel state %q", st)
 }
 
 // stateChannelOf is the Channel a channelState leaf names, or a refusal of one outside the contract.

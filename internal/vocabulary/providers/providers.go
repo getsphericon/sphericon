@@ -123,6 +123,16 @@ func (MXFailureBehavior) Values() []string {
 // not an enum; the Providers this app names are members, and ID yields theirs.
 type ID string
 
+// Named is the Provider an id names; false for an adapter this app does not name.
+func (id ID) Named() (Provider, bool) {
+	for _, p := range order.Members() {
+		if p.ID() == id {
+			return p, true
+		}
+	}
+	return "", false
+}
+
 // ID is the Provider's id in the provider catalog.
 func (p Provider) ID() ID { return ID(p) }
 

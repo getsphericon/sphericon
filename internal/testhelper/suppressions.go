@@ -9,7 +9,7 @@ import (
 // SendingSourceIn is src as a request to the external API names it: its kind, and an Automation's
 // or a Topic's id.
 func SendingSourceIn(src sendingsource.Source) externalapi.OptSendingSourceInput {
-	in := externalapi.SendingSourceInput{Kind: externalapi.SendingSourceKind(src.Kind())}
+	in := externalapi.SendingSourceInput{Kind: sendingSourceKindIn(src.Kind())}
 	if id, ok := src.AutomationID(); ok {
 		in.AutomationId = externalapi.NewOptEntityId(EID[externalapi.EntityId](id))
 	}
@@ -17,4 +17,20 @@ func SendingSourceIn(src sendingsource.Source) externalapi.OptSendingSourceInput
 		in.TopicId = externalapi.NewOptEntityId(EID[externalapi.EntityId](id))
 	}
 	return externalapi.NewOptSendingSourceInput(in)
+}
+
+// sendingSourceKindIn is the external API's name for a Sending source's kind; empty for the zero
+// Source, which a request carries as none.
+func sendingSourceKindIn(k sendingsource.Kind) externalapi.SendingSourceKind {
+	switch k {
+	case sendingsource.KindEverything:
+		return externalapi.SendingSourceKindEverything
+	case sendingsource.KindBroadcasts:
+		return externalapi.SendingSourceKindBroadcasts
+	case sendingsource.KindAutomation:
+		return externalapi.SendingSourceKindAutomation
+	case sendingsource.KindTopic:
+		return externalapi.SendingSourceKindTopic
+	}
+	return ""
 }

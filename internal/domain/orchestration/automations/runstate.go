@@ -46,6 +46,22 @@ type failure struct {
 	Excerpt string
 }
 
+// failureKindOf is the stored failure kind of a delivery error's kind: a run stores the webhook
+// delivery's kinds as it gets them.
+func failureKindOf(k webhookerror.Kind) automationrun.FailureKind {
+	switch k {
+	case webhookerror.Timeout:
+		return automationrun.FailureKindTimeout
+	case webhookerror.BlockedAddress:
+		return automationrun.FailureKindBlockedAddress
+	case webhookerror.HTTPStatus:
+		return automationrun.FailureKindHTTPStatus
+	case webhookerror.Network:
+		return automationrun.FailureKindNetwork
+	}
+	return automationrun.FailureKindNetwork
+}
+
 // failureOfDelivery is the record of a call to a third party that failed: the kind of the
 // delivery error, with the answer's status and excerpt where the receiver gave one. An error that
 // is not a delivery error is a network failure.
@@ -54,7 +70,7 @@ func failureOfDelivery(sendErr error) failure {
 	if !ok {
 		delivery = &webhook.DeliveryError{Kind: webhookerror.Network}
 	}
-	f := failure{Kind: automationrun.FailureKind(delivery.Kind), Excerpt: delivery.Excerpt}
+	f := failure{Kind: failureKindOf(delivery.Kind), Excerpt: delivery.Excerpt}
 	if delivery.Kind == webhookerror.HTTPStatus {
 		f.Status = delivery.Status
 	}

@@ -30,13 +30,13 @@ type HistoryKind string
 
 // The kinds of a Consent history's facts.
 const (
-	HistoryConfirmed         HistoryKind = HistoryKind(factConfirmed)
-	HistoryOptedOut          HistoryKind = HistoryKind(factOptedOut)
-	HistoryReturned          HistoryKind = HistoryKind(factReturned)
+	HistoryConfirmed         HistoryKind = "confirmed"
+	HistoryOptedOut          HistoryKind = "opted_out"
+	HistoryReturned          HistoryKind = "returned"
 	HistorySuppressed        HistoryKind = "suppressed"
 	HistorySuppressionLifted HistoryKind = "suppression_lifted"
-	HistoryTrackingGranted   HistoryKind = HistoryKind(factTrackingGranted)
-	HistoryTrackingDenied    HistoryKind = HistoryKind(factTrackingDenied)
+	HistoryTrackingGranted   HistoryKind = "tracking_granted"
+	HistoryTrackingDenied    HistoryKind = "tracking_denied"
 )
 
 // DestinationHistory is the Consent history of one Destination of the Contact's on a Channel:
@@ -359,16 +359,33 @@ func standsOnEvent(facts []factEvent, src sendingsource.Source) bool {
 	return false
 }
 
+// historyKindOf is the history kind of a consent fact's kind.
+func historyKindOf(k factKind) HistoryKind {
+	switch k {
+	case factConfirmed:
+		return HistoryConfirmed
+	case factOptedOut:
+		return HistoryOptedOut
+	case factReturned:
+		return HistoryReturned
+	case factTrackingGranted:
+		return HistoryTrackingGranted
+	case factTrackingDenied:
+		return HistoryTrackingDenied
+	}
+	panic("contactconsent: unknown fact kind " + string(k))
+}
+
 // kindOf matches a fact that changed the state and is of one of kinds.
 func kindOf(kinds ...HistoryKind) func(factEvent) bool {
 	return func(fe factEvent) bool {
-		return !fe.fact.ChangedNothing && slices.Contains(kinds, HistoryKind(fe.fact.Kind))
+		return !fe.fact.ChangedNothing && slices.Contains(kinds, historyKindOf(fe.fact.Kind))
 	}
 }
 
 // entryOf is the Consent history entry of the consent Event e, whose fact f is.
 func entryOf(f consentFact, e *ent.Event) HistoryEntry {
-	out := HistoryEntry{Kind: HistoryKind(f.Kind), OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
+	out := HistoryEntry{Kind: historyKindOf(f.Kind), OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
 	switch f.Kind {
 	case factConfirmed:
 		out.Provenance = known(f.Provenance, confirmation.ProvenanceValidator)

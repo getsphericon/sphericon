@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // Order is the read model of a shop's order Events (ADR 0064): one per (Workspace, origin, order_id).
@@ -182,7 +183,7 @@ func (OrderMovement) Fields() []ent.Field {
 		field.Int64("order_id").
 			Immutable(),
 		field.Enum("kind").
-			Values("completed", "updated", "refunded", "cancelled").
+			GoType(orderfactkind.Kind("")).
 			Immutable(),
 		// Copied from the Order whenever its Movements are written (ADR 0064).
 		field.String("currency").

@@ -50,7 +50,9 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provid
 	var result []providers.Provider
 	for _, item := range observations {
 		if item.Status == "" && item.Manifest.GetPeriodicSendQuota() {
-			result = append(result, providers.Provider(ManifestID(item.Manifest)))
+			if provider, ok := ManifestID(item.Manifest).Named(); ok {
+				result = append(result, provider)
+			}
 		}
 	}
 	return result, nil
@@ -154,7 +156,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			accountJSON, smsJSON = "", ""
 		}
 		if observation.Status != "" {
-			status = SetupStatus(observation.Status)
+			status = setupOf(observation.Status)
 		}
 		var hash string
 		if refresh {

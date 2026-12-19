@@ -3,7 +3,10 @@
 // leaf, so the ent schema types that column with it.
 package inboundadapter
 
-import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+import (
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+)
 
 // Adapter is the built-in adapter that verifies and parses one provider's callbacks, in one of the
 // shapes it posts them in. A Workspace never supplies one: a new provider is a new constant here and
@@ -23,6 +26,17 @@ const (
 
 var order = closedset.Order[Adapter]{
 	SES: 0, Postmark: 1, Mailgun: 2, Telegram: 3, Twilio: 4,
+}
+
+// Named is the Adapter of the provider the catalog names by id; false when no built-in adapter
+// reads that provider's callbacks.
+func Named(id providers.ID) (Adapter, bool) {
+	for _, a := range order.Members() {
+		if string(a) == string(id) {
+			return a, true
+		}
+	}
+	return "", false
 }
 
 // Values is every Adapter as a string, for the ent enum column typed with it.

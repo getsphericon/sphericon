@@ -117,6 +117,19 @@ func (m *Module) envelopes(ctx context.Context, s *ent.Scoped, doms []*ent.Sendi
 	return out, nil
 }
 
+// envelopeStateOf is the state of a stored read of the envelope.
+func envelopeStateOf(s sendingdomainenvelope.State) EnvelopeState {
+	switch s {
+	case sendingdomainenvelope.StateProviderDefault:
+		return EnvelopeProviderDefault
+	case sendingdomainenvelope.StateCustom:
+		return EnvelopeCustom
+	case sendingdomainenvelope.StateUnknown:
+		return EnvelopeUnknown
+	}
+	return EnvelopeUnknown
+}
+
 // envelopeOf is the envelope of integ as row, the last read of it for the domain (nil when none
 // was made), says.
 func envelopeOf(integ *ent.Integration, row *ent.SendingDomainEnvelope) Envelope {
@@ -127,7 +140,7 @@ func envelopeOf(integ *ent.Integration, row *ent.SendingDomainEnvelope) Envelope
 	case row == nil:
 		env.State, env.PermissionNeeded = EnvelopeUnknown, ses.MailFromPermission
 	default:
-		env.State, env.CheckedAt = EnvelopeState(row.State), &row.CheckedAt
+		env.State, env.CheckedAt = envelopeStateOf(row.State), &row.CheckedAt
 		env.Records = recordsOf(row)
 		switch env.State {
 		case EnvelopeCustom:
@@ -158,17 +171,17 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 			continue
 		}
 		mailFrom, err := m.integrations.ReadMailFrom(ctx, s, integ, dom.Domain)
-		state := EnvelopeProviderDefault
+		state := sendingdomainenvelope.StateProviderDefault
 		switch {
 		case err != nil:
 			slog.WarnContext(ctx, "sending domain envelope unknown",
 				"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.ID, "err", err)
-			state, mailFrom = EnvelopeUnknown, messaging.MailFrom{}
+			state, mailFrom = sendingdomainenvelope.StateUnknown, messaging.MailFrom{}
 		case mailFrom.Domain != "":
-			state = EnvelopeCustom
+			state = sendingdomainenvelope.StateCustom
 		}
 		var records envelopeDNS
-		if state != EnvelopeUnknown {
+		if state != sendingdomainenvelope.StateUnknown {
 			host := mailFrom.Domain
 			if host == "" {
 				host, err = recommendedHost(ctx, s, dom.Domain)
@@ -188,17 +201,17 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 
 // recordEnvelope stores what a read of the domain's envelope at the Integration found, replacing
 // the last read whole: a custom MAIL FROM's columns are cleared by a read that found none.
-func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID int64, state EnvelopeState, mailFrom messaging.MailFrom, records envelopeDNS, now time.Time) error {
+func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID int64, state sendingdomainenvelope.State, mailFrom messaging.MailFrom, records envelopeDNS, now time.Time) error {
 	create := s.SendingDomainEnvelope().Create().
 		SetSendingDomainID(domainID).
 		SetIntegrationID(integrationID).
-		SetState(sendingdomainenvelope.State(state)).
+		SetState(state).
 		SetCheckedAt(now)
 	if records.host != "" {
 		create.SetRecordHost(records.host).SetMxExchanger(records.exchanger).
 			SetMailFromMxStatus(records.mxStatus).SetMailFromSpfStatus(records.spfStatus)
 	}
-	if state == EnvelopeCustom {
+	if state == sendingdomainenvelope.StateCustom {
 		create.SetMailFromDomain(mailFrom.Domain).
 			SetMailFromStatus(mailFrom.Status).
 			SetMailFromOnMxFailure(mailFrom.OnMXFailure)

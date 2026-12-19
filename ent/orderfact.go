@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // OrderFact is the model entity for the OrderFact schema.
@@ -30,7 +31,7 @@ type OrderFact struct {
 	// OrderKey holds the value of the "order_key" field.
 	OrderKey string `json:"order_key,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind orderfact.Kind `json:"kind,omitempty"`
+	Kind orderfactkind.Kind `json:"kind,omitempty"`
 	// Amount holds the value of the "amount" field.
 	Amount *int64 `json:"amount,omitempty"`
 	// Currency holds the value of the "currency" field.
@@ -139,7 +140,7 @@ func (_m *OrderFact) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = orderfact.Kind(value.String)
+				_m.Kind = orderfactkind.Kind(value.String)
 			}
 		case orderfact.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

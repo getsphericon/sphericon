@@ -2,7 +2,6 @@ package condition
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
@@ -39,8 +38,8 @@ func decodeEngagementTracking(e entry) (node, error) {
 		return engagementTrackingLeaf{channel: channel, negated: !t.set}, nil
 	case textTest:
 		// The contract's test of a consent is a text test of its own operators (StateOperator).
-		op := conditiontree.StateOperator(t.op)
-		if !slices.Contains(conditiontree.StateOperators, op) {
+		op, ok := stateOperatorOf(t.op)
+		if !ok {
 			return nil, fmt.Errorf("an engagement tracking consent is compared by one of %v, not %q", conditiontree.StateOperators, t.op)
 		}
 		state := engagementtracking.State(t.value)
@@ -84,4 +83,18 @@ func (l engagementTrackingLeaf) contact() predicate.Contact {
 		return contact.Not(p)
 	}
 	return p
+}
+
+// stateOperatorOf is the StateOperator of a text test's operator; false for one a consent is not
+// compared by (contains, beginsWith).
+func stateOperatorOf(op conditiontree.TextOperator) (conditiontree.StateOperator, bool) {
+	switch op {
+	case conditiontree.TextEq:
+		return conditiontree.StateEq, true
+	case conditiontree.TextNeq:
+		return conditiontree.StateNeq, true
+	case conditiontree.TextContains, conditiontree.TextBeginsWith:
+		return "", false
+	}
+	return "", false
 }
