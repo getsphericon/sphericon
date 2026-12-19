@@ -947,7 +947,7 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 			selection := ev.Selection.OneOf.AutomationStartSystemSelectionInput
 			matcher.Kind, matcher.Action = eventmatcher.SelectionSystem, string(selection.Action)
 			matcher.Channels = lo.Map(selection.Channels, func(channel externalapi.ChannelStateChannel, _ int) channels.Channel {
-				return channels.Channel(channel)
+				return c.ChannelStateChannelIn(channel)
 			})
 		case externalapi.InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
 			matcher.Kind, matcher.Action = eventmatcher.SelectionInstanceActivity, string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)

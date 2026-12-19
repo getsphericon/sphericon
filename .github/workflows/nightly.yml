@@ -90,7 +90,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests with the race detector and coverage
@@ -115,7 +118,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -144,7 +150,10 @@ jobs:
           fetch-depth: 0
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       - name: Fuzz the external API against its contract
         run: mise run check:contract
@@ -168,7 +177,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       - name: List the Fuzz targets
         id: targets
@@ -192,7 +204,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       - name: Fuzz the target
         run: mise run test:fuzz -- "$TARGET"
@@ -235,7 +250,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       # The exit code that means "found something": govulncheck's 3, osv-scanner's 1; any other
       # one that is not 0 is an error.
@@ -289,7 +307,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -312,7 +333,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
 
       - name: Check external links
         run: mise run check:links:remote

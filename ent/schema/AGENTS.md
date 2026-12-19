@@ -74,6 +74,10 @@
   and `sphericon upgrade-notes` reads the `Upgrade:` lines from its BREAKING CHANGES section; the
   repository squashes with the PR title and the commit messages).
 - The schema is plain tables: no database functions, triggers or views (`CODING_STANDARDS.md`).
+- **A column of an entity in the contact export is a field of its export DTO or is named in the left-out
+  list** of `TestExternalContactsExportMembersCoverEveryStoredColumn`
+  (`internal/api/external/contacts_export_test.go`): a new column fails it until the contract (TypeSpec)
+  carries it or the list names it.
 - **A field's `Default` is only what review rule 8 allows**; any other value is set by the owner's create.
 - **A reference between two Workspace-owned tables is a composite foreign key** (ADR 0017):
   `mise run db:generate` turns an edge's `x_id` key into `(workspace_id, x_id)` → parent

@@ -15,7 +15,7 @@ func WebhookEventType(input externalapi.WebhookEventSelectionInput) string {
 	if system, ok := input.OneOf.GetSystemWebhookSelectionInput(); ok {
 		selected := make([]channels.Channel, 0, len(system.Channels))
 		for _, channel := range system.Channels {
-			selected = append(selected, channels.Channel(channel))
+			selected = append(selected, channelIn(channel))
 		}
 		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: selected}).EventType()
 	}
@@ -54,7 +54,7 @@ func webhookSelections(names []string) []externalapi.WebhookEventSelection {
 		case eventmatcher.SelectionSystem:
 			var selected []externalapi.ChannelStateChannel
 			for _, channel := range s.Channels {
-				selected = append(selected, externalapi.ChannelStateChannel(channel))
+				selected = append(selected, channelStateChannelOut(channel))
 			}
 			selections[i].OneOf = externalapi.NewSystemEventSelectionWebhookEventSelectionSum(externalapi.SystemEventSelection{
 				Kind: externalapi.SystemEventSelectionKindSystem, Action: externalapi.SystemEventAction(s.Action), Channels: selected,
@@ -74,4 +74,33 @@ func webhookSelections(names []string) []externalapi.WebhookEventSelection {
 		}
 	}
 	return selections
+}
+
+// channelStateChannelOut names a Channel by its contract's enum. It is hand-written because the
+// callers sit outside the converters, and a plain conversion between the enums is refused
+// (internal/goverterenum); a Channel with no member of the contract's enum gives "".
+func channelStateChannelOut(channel channels.Channel) externalapi.ChannelStateChannel {
+	switch channel {
+	case channels.Email:
+		return externalapi.ChannelStateChannelEmail
+	case channels.SMS:
+		return externalapi.ChannelStateChannelSMS
+	case channels.Telegram:
+		return externalapi.ChannelStateChannelTelegram
+	}
+	return ""
+}
+
+// channelIn is the Channel a contract's enum member names, for the same reason; a member the
+// Channels do not have gives "".
+func channelIn(channel externalapi.ChannelStateChannel) channels.Channel {
+	switch channel {
+	case externalapi.ChannelStateChannelEmail:
+		return channels.Email
+	case externalapi.ChannelStateChannelSMS:
+		return channels.SMS
+	case externalapi.ChannelStateChannelTelegram:
+		return channels.Telegram
+	}
+	return ""
 }

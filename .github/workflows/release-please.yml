@@ -31,7 +31,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
         with:
           # A pull request opened by GITHUB_TOKEN waits for a manual "Approve and run workflows"
@@ -62,8 +62,10 @@ jobs:
           persist-credentials: false
       # Same pinned toolchain as CI (go, node, pnpm, ...); provides `mise run` for the
       # GoReleaser before-hooks (build:tracker / build:spa).
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache: false
       - run: pnpm install --frozen-lockfile
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -135,8 +137,10 @@ jobs:
         with:
           ref: ${{ env.SPHERICON_TAG_NAME }}
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache: false
       - name: Publish the chart
         run: |

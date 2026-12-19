@@ -19,7 +19,7 @@ require (
 	github.com/emersion/go-smtp v0.26.0
 	github.com/exaring/otelpgx v0.14.0
 	github.com/foxcpp/go-mockdns v1.3.0
-	github.com/gaissmai/bart v0.31.1
+	github.com/gaissmai/bart v0.31.2
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/getsphericon/integrations v0.2.1-0.20261218192517-bf53a3a09eef
 	github.com/go-chi/chi/v5 v5.5.0
@@ -33,7 +33,7 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/go-github/v88 v88.0.0
 	github.com/google/jsonschema-go v0.4.4
-	github.com/hbollon/go-edlib v1.7.0
+	github.com/hbollon/go-edlib v1.9.0
 	github.com/jackc/pgerrcode v0.0.0-20250907135507-afb5586c32a6
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/jmattheis/goverter v1.11.1
@@ -60,11 +60,11 @@ require (
 	github.com/prometheus/common v0.74.0
 	github.com/qmuntal/stateless v1.8.0
 	github.com/realclientip/realclientip-go v1.0.0
-	github.com/riverqueue/river v0.51.2
-	github.com/riverqueue/river/riverdriver v0.51.2
-	github.com/riverqueue/river/riverdriver/riverdatabasesql v0.51.2
-	github.com/riverqueue/river/rivershared v0.51.2
-	github.com/riverqueue/river/rivertype v0.51.2
+	github.com/riverqueue/river v0.51.3
+	github.com/riverqueue/river/riverdriver v0.51.3
+	github.com/riverqueue/river/riverdriver/riverdatabasesql v0.51.3
+	github.com/riverqueue/river/rivershared v0.51.3
+	github.com/riverqueue/river/rivertype v0.51.3
 	github.com/riverqueue/rivercontrib/otelriver v0.12.0
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/rs/cors v1.11.1
@@ -76,7 +76,7 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/tdewolff/parse/v2 v2.25.0
 	github.com/tink-crypto/tink-go/v2 v2.9.0
-	github.com/urfave/cli/v3 v3.15.2
+	github.com/urfave/cli/v3 v3.16.0
 	github.com/veqryn/slog-context v0.9.0
 	github.com/wneessen/go-mail v0.8.2
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.73.0
@@ -104,7 +104,7 @@ require (
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/dnaeon/go-vcr.v4 v4.0.8
 	pgregory.net/rapid v1.3.0
-	riverqueue.com/riverui v0.23.0
+	riverqueue.com/riverui v0.23.1
 )
 
 require (
@@ -229,8 +229,8 @@ require (
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
 	github.com/prometheus/otlptranslator v1.0.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
-	github.com/riverqueue/apiframe v0.0.0-20260908014005-b546730aa405 // indirect
-	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.51.2 // indirect
+	github.com/riverqueue/apiframe v0.0.0-20261218011459-a8aa248b9668 // indirect
+	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.51.3 // indirect
 	github.com/rs/zerolog v1.35.1 // indirect
 	github.com/samber/go-type-to-string v1.8.0 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect

@@ -64,7 +64,7 @@ mise run dev            # db:migrate (db:up first), then mise daemons start cadd
 mise run dev:down       # stop this checkout's dev stack (never the shared Postgres)
 mise run dev:restart    # dev:down, then dev
 mise run test           # creates the test DB, then `go test ./...` (packages in parallel)
-mise run check          # tsc + oxlint + oxfmt --check + knip + golangci-lint with our analyzers (tools/analyzers, see CODING_STANDARDS.md; incl. gofmt) + check:generated (generated headers vs `.gitattributes`) + easement (package boundaries, `easement.yml`; `check:lint` is all of it but easement, which CI runs as a job of its own) + betterleaks + jactionlint + zizmor + links in the Markdown (lychee --offline)
+mise run check          # tsc + oxlint + oxfmt --check + knip + golangci-lint with our analyzers (tools/analyzers, see CODING_STANDARDS.md; incl. gofmt) + check:generated (generated headers vs `.gitattributes`) + easement (package boundaries, `easement.yml`; `check:lint` is all of it but easement, which CI runs as a job of its own) + betterleaks + arbitre + zizmor + links in the Markdown (lychee --offline)
 mise run test:race:cover # Go suite once, under the race detector and with coverage, fails under the total in .testcoverage.yml (nightly in CI)
 mise run test:frontend  # frontend suite with coverage, fails under the thresholds in vite.config.ts (nightly in CI)
 mise run check:vulns    # govulncheck (nightly in CI, not part of `check`)
@@ -96,7 +96,10 @@ CI run.
   Full suites run only in CI. A compile error shows with `mise run check:vet`: go vet of
   the packages changed against `origin/main` and of those that import them;
   `mise run test` waits for the heavy queue and the test database.
-- Checks: the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
+- Checks: `mise run check:diff` runs the ones that cover the change against `origin/main`
+  (committed or not): `check:adr`, `check:i18n`, `check:upgrade`, `check:vet`, `check:be` on the
+  changed Go packages and their importers, `check:copies`; `check:fe` and the tests are left to CI.
+  Or the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
   `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
   `check:generated`, `check:arch`, `check:i18n`, `check:schema` when their inputs changed (the task
   list is in `mise/tasks.toml`).
@@ -194,29 +197,28 @@ The rest of this file is for maintainers and the agents they run: how work lands
   contracts, schemas or paths requiring owner review.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
-  `origin/main`, the checks CI runs on the title, the body and the rebased branch (`check:upgrade`:
-  a breaking change's `Upgrade:` line; `check:adr`; `check:i18n`), the cheap checks that cover the
-  diff (`check:vet` and `check:be` on the changed Go packages when Go files changed, `check:copies`
-  when its inputs changed), push of the worktree's branch and `gh pr create` (an open pull request
-  of the branch is updated instead). It does not run `check:fe`, the full `check` or any `test`: run
-  the ones that cover the change first ("Run only what the change touches"), CI runs the rest. On a
-  pull request
+  `origin/main`, the instant checks of the title and the body it writes (`check:pr-title`,
+  `check:pr-body`), push of the worktree's branch and `gh pr create` (an open pull request of the
+  branch is updated instead). It runs no check of the code and no test: CI runs them, and a red one
+  comes back through `pr:wait`. `mise run check:diff` before it runs the checks that cover the
+  change locally, when a quick signal is worth the machine's time ("Run only what the change
+  touches"). On a pull request
   the ruleset enforces the CI checks and, for the paths in `CODEOWNERS`, the owner's review.
   `--no-verify` only moves a failure to CI, where the same checks are required.
 - **Land every change from its worktree, then clean up.** When the user says to land or finish
   (for example, "land it"): use the direct push above for documentation and simple one-file fixes. For a pull request, run
-  `mise run land`, then `mise run pr:wait -- --merge` in the background and wait for it to exit. It
+  `mise run land`, then `mise run pr:merge` in the background and wait for it to exit. It
   waits for CI, prints only the red checks with their failed logs, and squashes once every check
   passed. The ruleset merges only a pull request that holds the latest `main`, so when GitHub reports
-  it behind, pr:wait runs `gh pr update-branch --rebase`, which also catches a number another branch
+  it behind, pr:merge runs `gh pr update-branch --rebase`, which also catches a number another branch
   took meanwhile (an ADR's), and waits for CI again. The repository squashes with the pull request title, which is a
   Conventional Commit, and release-please reads it. A pull request of the maintainer that touches a
   `CODEOWNERS` path merges with plain `gh pr merge --squash`, no bypass. If GitHub refuses
   for want of the owner's review, ask the user before `--admin`. A red or missing check is fixed, never
   bypassed. A merge without CI is the user's decision, made per pull request: their word covers the pull
-  request it was given for, and a reply that does not say "without CI" means `pr:wait -- --merge`. The
-  merge without CI is `mise run pr:wait -- --now` in the background, and a red run is reported in the
-  same session. Then remove the worktree with `mise run worktrees:rm <path>` right away, without asking: it also drops the worktree's databases, which `git worktree remove` leaves on the
+  request it was given for, and a reply that does not say "without CI" means `pr:merge`. The
+  merge without CI is `mise run pr:merge -- --now`; it prints the merge commit, and `mise run ci:wait
+  -- <sha>` in the background waits for CI on main, whose red run is reported in the same session. Then remove the worktree with `mise run worktrees:rm <path>` right away, without asking: it also drops the worktree's databases, which `git worktree remove` leaves on the
   shared Postgres, and deletes the local branch once it is merged. Only the worktree made for that
   change.
   **After the work is on `main`, update the primary checkout, which stays on a clean `main`:** `git

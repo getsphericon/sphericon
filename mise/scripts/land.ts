@@ -1,12 +1,11 @@
 // Opens the pull request for the work of this worktree, the way AGENTS.md describes it: rebase onto a
-// freshly fetched origin/main, the checks CI runs on the title, the body and the rebased branch (ADR
-// numbers, i18n drift, a breaking change's `Upgrade:` line), the cheap checks that cover the diff
-// against origin/main (check:vet, check:be on the changed Go packages and their importers,
-// check:copies when its inputs changed; check:fe and the tests are CI's), then push the branch and
-// open (or reuse) the pull request. The full check and test suites are CI's job. A failed check or
-// a rebase conflict ends with a one-line `land: <task> failed` (the conflicted files and, when all
-// are generated, the way out) and the child's exit status. Nothing reaches main from here: it is
-// merged on GitHub once CI is green.
+// freshly fetched origin/main, check the title and the body it writes (check:pr-title, check:pr-body:
+// instant, and the pull request is opened with them), then push the branch and open (or reuse) the
+// pull request. It runs no check of the code: CI runs them all, and `mise run check:diff` runs the
+// ones that cover the change locally when that is worth the machine's time. A failed check or a
+// rebase conflict ends with a one-line `land: <task> failed` (the conflicted files and, when all are
+// generated, the way out) and the child's exit status. Nothing reaches main from here: it is merged
+// on GitHub once CI is green.
 //
 //   mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>]
 //     [--title <conventional commit>] [<issue>...]
@@ -16,19 +15,8 @@
 // subject of the branch's only commit; with several commits pass --title, because the repository
 // squashes with it and release-please reads it. --door and --blast fill the template's "Merge Danger".
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 
-import { changedPackages, importers } from './go-packages.ts'
-import {
-  conflictMessage,
-  evidenceLine,
-  exitStatus,
-  lintPackages,
-  generatedFiles,
-  planFor,
-} from './land-checks.ts'
+import { conflictMessage, exitStatus, generatedFiles } from './land-parts.ts'
 
 type Ai = 'none' | 'helped' | 'wrote'
 
@@ -113,35 +101,6 @@ if (title === undefined) {
   fail(`${subjects.length} commits: pass --title, the squashed commit takes it`)
 }
 
-// What covers the diff against origin/main, decided before the body is written so that it says what
-// really runs. The Go packages are the changed ones and those that import them, as check:vet picks.
-const files = output('git', ['diff', '--name-only', '--no-renames', 'origin/main...HEAD'])
-  .split('\n')
-  .filter((file) => file !== '')
-const plan = planFor(files)
-const changed = plan.go ? changedPackages() : []
-const { packages: goPackages, importersLeftToCi } = lintPackages(
-  changed,
-  changed.length === 0 ? [] : importers(new Set(changed)),
-)
-const leftToCi: string[] = []
-const ran = ['check:pr-title', 'check:pr-body', 'check:upgrade', 'check:adr', 'check:i18n']
-if (plan.go) {
-  ran.push('check:vet')
-  if (goPackages.length > 0) {
-    ran.push(`check:be (${goPackages.length} packages)`)
-  }
-  if (importersLeftToCi > 0) {
-    leftToCi.push(`check:be on importers (${importersLeftToCi} packages)`)
-  }
-}
-if (plan.copies) {
-  ran.push('check:copies')
-}
-if (plan.frontend) {
-  leftToCi.push('check:fe')
-}
-const evidence = evidenceLine(ran, [...leftToCi, 'the tests'])
 const body = [
   '## Issue',
   '',
@@ -153,7 +112,7 @@ const body = [
   '',
   '## Evidence',
   '',
-  `- **After:** ${evidence}.`,
+  '- **After:** CI runs the checks and the tests.',
   '',
   '## Merge Danger',
   '',
@@ -167,44 +126,9 @@ const body = [
   '',
 ].join('\n')
 
-// What CI runs on the title, the body and the rebased branch, before the branch leaves the machine:
-// each of these fails fast here and costs a whole CI run there. A rebase can bring in a second ADR of
-// the same number or locale keys whose generated types are stale.
-const bodyFile = join(mkdtempSync(join(tmpdir(), 'land-')), 'body.md')
-writeFileSync(bodyFile, body)
+// The title and the body land writes, checked as CI checks them before the pull request opens.
 run('mise', ['run', 'check:pr-title'], { SPHERICON_PR_TITLE: title })
 run('mise', ['run', 'check:pr-body'], { SPHERICON_PR_BODY: body })
-run('mise', ['run', 'check:upgrade'], {
-  SPHERICON_PR_TITLE: title,
-  SPHERICON_PR_BODY_FILE: bodyFile,
-})
-run('mise', ['run', 'check:adr'])
-run('mise', ['run', 'check:i18n'])
-// The checks that cover the diff, cheapest first; the first red stops the push.
-if (plan.go) {
-  run('mise', ['run', 'check:vet'])
-  if (goPackages.length > 0) {
-    if (importersLeftToCi > 0) {
-      process.stdout.write(
-        `land: check:be on importers (${importersLeftToCi} packages) left to CI\n`,
-      )
-    }
-    // golangci-lint reads an import path as a directory: it is given ./relative ones.
-    const modulePath = output('go', ['list', '-m']).trim()
-    run('mise', [
-      'run',
-      'check:be',
-      '--',
-      ...goPackages.map((path) => path.replace(modulePath, '.')),
-    ])
-  }
-}
-if (plan.copies) {
-  run('mise', ['run', 'check:copies'])
-}
-if (plan.frontend) {
-  process.stdout.write('land: check:fe (tsc, oxlint over the whole project) is left to CI\n')
-}
 
 run('git', ['push', '-u', 'origin', 'HEAD', '--force-with-lease'])
 
@@ -228,7 +152,7 @@ if (existing === '') {
 }
 
 process.stdout.write(
-  `Pushed ${branch}. \`mise run pr:wait -- --merge\` waits for CI and squashes it once green. ` +
+  `Pushed ${branch}. \`mise run pr:merge\` waits for CI and squashes it once green. ` +
     `Afterwards, from the primary checkout (it drops the databases too):\n` +
     `  mise run worktrees:rm ${output('git', ['rev-parse', '--show-toplevel'])}\n` +
     '  git fetch origin && git rebase origin/main\n',

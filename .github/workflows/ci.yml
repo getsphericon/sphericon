@@ -178,13 +178,15 @@ jobs:
           persist-credentials: false
 
       # One toolchain for everything: go, node, pnpm, golangci-lint, betterleaks,
-      # jactionlint, zizmor, ... all pinned in .mise.toml.
+      # arbitre, zizmor, ... all pinned in .mise.toml.
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         # Saved on main only, as the Go cache is (.github/actions/go-cache): the repository's cache is
         # capped at 10 GB, and an entry a pull request saved evicted main's Go build caches, which every
         # pull request reads. A pull request without them compiled every package from scratch.
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -229,8 +231,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # check:lint-pins, which check:be runs first, is a Node script.
@@ -308,8 +312,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # easement keeps each SCIP index under a key of the files its indexer reads, so a run that
@@ -370,8 +376,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -447,8 +455,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -521,8 +531,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -559,8 +571,10 @@ jobs:
 
       # The toolchain also provides the mailpit binary the suite starts.
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -600,8 +614,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -645,8 +661,10 @@ jobs:
           fetch-depth: 0
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: false
 
       - name: Cache Go

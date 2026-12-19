@@ -1,0 +1,59 @@
+// The pure parts of `mise run check:diff` (check-diff.ts): which checks a changed-file list calls for
+// and which Go packages check:be lints.
+
+export interface Plan {
+  // check:vet and check:be: any Go file changed (they pick the packages themselves).
+  go: boolean
+  // check:copies: its inputs are the Go and TypeScript sources, the fixtures, the contracts and the
+  // click-to-load rule (internal/contractcopy).
+  copies: boolean
+  // check:fe is not run here (tsc and oxlint cover the whole project); the plan only says it was
+  // left to CI.
+  frontend: boolean
+}
+
+function isTypeScript(file: string): boolean {
+  return file.endsWith('.ts') || file.endsWith('.tsx')
+}
+
+function isGoSource(file: string): boolean {
+  return file.endsWith('.go') && !file.split('/').includes('testdata')
+}
+
+export function planFor(files: string[]): Plan {
+  return {
+    go: files.some((file) => file.endsWith('.go')),
+    copies: files.some(
+      (file) =>
+        isGoSource(file) ||
+        isTypeScript(file) ||
+        (file.startsWith('fixtures/') && file.endsWith('.yml')) ||
+        (file.startsWith('openapi/') && file.endsWith('.openapi.json')) ||
+        file.startsWith('ast-grep/rules/'),
+    ),
+    frontend: files.some(
+      (file) =>
+        (file.startsWith('src/') || file.startsWith('packages/') || file.startsWith('libs/')) &&
+        (isTypeScript(file) || file.endsWith('.css')),
+    ),
+  }
+}
+
+// A change to a widely imported package would lint most of the repo, through heavy.
+export const maxLintPackages = 40
+
+// The packages check:be lints: the changed ones and their importers, or the changed ones alone when
+// that is more than maxLintPackages; `importersLeftToCi` is then how many packages that leaves out.
+export function lintPackages(
+  changed: string[],
+  importers: string[],
+): { packages: string[]; importersLeftToCi: number } {
+  const all = [...new Set([...changed, ...importers])].toSorted()
+  if (all.length <= maxLintPackages) {
+    return { packages: all, importersLeftToCi: 0 }
+  }
+  return {
+    packages: [...new Set(changed)].toSorted(),
+    importersLeftToCi: all.length - new Set(changed).size,
+  }
+}

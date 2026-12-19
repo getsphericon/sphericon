@@ -7,8 +7,10 @@
 # --- setup & dev stack ----------------------------------------------------------
 
 [install]
-description = "Install the agent skills, frontend and Go dependencies"
-depends = ["skills"]
+# No `skills` step: it costs 20-50 s, and a worktree without .claude/skills loads the primary
+# checkout's skills. `setup`, which a fresh clone runs, copies them; `mise run skills` gives a
+# worktree its own.
+description = "Install the frontend and Go dependencies and the Playwright browser"
 run = ["pnpm install", "go mod download", "pnpm exec playwright install chromium"]
 
 ["skills"]
@@ -76,7 +78,7 @@ mise skills sync --quiet
 
 [setup]
 description = "Install deps, start Postgres, create this checkout's DBs, migrate and seed, drop the databases of deleted worktrees"
-depends = ["install", "db:seed"]
+depends = ["install", "skills", "db:seed"]
 run = [{ task = "worktrees:gc --apply" }]
 
 [dev]
@@ -216,7 +218,7 @@ run = "go run ./cmd/sphericon genkey"
 # --- worktrees ----------------------------------------------------------------------
 
 ["land"]
-description = "Open the pull request for the work of this worktree: rebase onto origin/main, the title, body, upgrade, ADR and i18n checks, check:vet, check:be and check:copies as the diff calls for, push the branch, gh pr create. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
+description = "Open the pull request for the work of this worktree: rebase onto origin/main, check the title and the body (check:pr-title, check:pr-body), push the branch, gh pr create. It runs no check of the code: CI does, and check:diff runs the change's checks locally. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
 # The flags are parsed and checked here; the script reads them from the usage_* variables.
 usage = '''
 flag "--door <door>" required=#true help="the template's Merge Danger door" {
@@ -232,14 +234,21 @@ arg "[issue]" var=#true help="the issues the work closes"
 run = "node mise/scripts/land.ts"
 
 ["pr:wait"]
-description = "Wait for a pull request's CI (this branch's by default), every check main's ruleset requires included, and print only the red checks (all of them once nothing is pending; --fail-fast stops at the first) with the failing tests of their failed jobs, those jobs' log tails and whether they are red on main too; --merge squashes it once green, rebasing it first when it is behind main, red or green. Retries gh on connection errors and 5xx. Exits 1 on a red check: run it in the background and wait for it to exit"
+description = "Wait for a pull request's CI (this branch's by default), every check main's ruleset requires included, and print only the red checks (all of them once nothing is pending; --fail-fast stops at the first) with the failing tests of their failed jobs, those jobs' log tails and whether they are red on main too. Retries gh on connection errors and 5xx. Exits 1 on a red check: run it in the background and wait for it to exit"
 usage = '''
-flag "--merge" help="squash-merge the pull request once every check passed"
-flag "--now" help="the merge the user decided without CI: rebase when behind, squash with --admin (retried while GitHub computes mergeability), then wait for CI on main for the merge commit"
 flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
 arg "[pr]" help="the pull request number (the current branch's by default)"
 '''
 run = "node mise/scripts/pr-wait.ts"
+
+["pr:merge"]
+description = "Wait for a pull request's CI as pr:wait does and squash it once green, rebasing it first when it is behind main, red or green; --now merges it without CI and prints the merge commit for ci:wait. Exits 1 on a red check: run it in the background and wait for it to exit"
+usage = '''
+flag "--now" help="the merge the user decided without CI: rebase when behind, squash with --admin (retried while GitHub computes mergeability) and print the merge commit for ci:wait"
+flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
+arg "[pr]" help="the pull request number (the current branch's by default)"
+'''
+run = "node mise/scripts/pr-wait.ts merge"
 
 ["ci:wait"]
 description = "Wait for the push CI on main for a commit: the first push run whose head is that commit or a descendant (a run cancelled as superseded counts as covered by the next run that holds the commit). Exits 0 on green and 1 on red, with the failed logs. Run it in the background after a direct push or a merge without CI"
@@ -900,7 +909,7 @@ depends = [
 ["check:fe"]
 description = "tsc, oxlint, oxfmt --check, i18next-cli lint, no custom CSS"
 depends = ["check:css"]
-# i18next-cli lint (also run by check:i18n, which land runs) is the strict judge of hardcoded text:
+# i18next-cli lint (also run by check:i18n, which check:diff runs) is the strict judge of hardcoded text:
 # oxlint's jsx-no-literals accepts `{'Visible'}`, and its noStrings option, which would reject it,
 # also flags the `{' '}` and `{' · '}` separators and template literals that i18next-cli accepts.
 run = [
@@ -989,6 +998,10 @@ run = [
   "pnpm exec i18next-cli types --ci",
   "pnpm exec i18next-cli lint",
 ]
+
+["check:diff"]
+description = "The checks that cover the change against origin/main, committed or not: check:adr, check:i18n, check:upgrade, then check:vet and check:be on the changed Go packages and their importers (the changed ones alone past 40), check:copies when its inputs changed; check:fe and the tests are left to CI. The local signal before land, when it is worth the machine's time"
+run = "node mise/scripts/check-diff.ts"
 
 ["check:vet"]
 description = "go vet, the quick compile check, outside the heavy queue: of the packages and flags after `--`, or by default of the Go packages changed against origin/main (committed, staged, unstaged or untracked) and the packages that import them"
@@ -1219,7 +1232,7 @@ description = "Secrets and workflow linters"
 # the run that added it. BETTERLEAKS_CONFIG (.mise.toml) selects the project's filters.
 run = [
   'betterleaks git --no-banner --redact --revision="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"',
-  "jactionlint",
+  "arbitre",
   "zizmor --no-progress .github",
 ]
 

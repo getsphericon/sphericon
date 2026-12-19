@@ -17,8 +17,10 @@ shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
 dir="${XDG_DATA_HOME:-$HOME/.local/share}/claude-mise-go"
 mkdir -p "$dir"
 for tool in go gofmt; do
-  # Written to a new file and moved into place, so a running session never sees half a wrapper.
-  cat >"$dir/$tool.new" <<EOF
+  # Written to a file of this process's own and moved into place, so a running session never sees
+  # half a wrapper and a session starting at the same time never takes this one's file.
+  tmp=$(mktemp "$dir/$tool.XXXXXX")
+  cat >"$tmp" <<EOF
 #!/bin/sh
 # Written by sphericon's .claude/hooks/mise-go-shims.sh: see there.
 if [ -n "\${MISE_TASK_NAME:-}" ]; then
@@ -26,8 +28,8 @@ if [ -n "\${MISE_TASK_NAME:-}" ]; then
 fi
 exec "$shims/$tool" "\$@"
 EOF
-  chmod +x "$dir/$tool.new"
-  mv -f "$dir/$tool.new" "$dir/$tool"
+  chmod +x "$tmp"
+  mv -f "$tmp" "$dir/$tool"
 done
 # $PATH expands in the Bash tool's shell, which sources the file, not here.
 # shellcheck disable=SC2016
