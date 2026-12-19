@@ -788,6 +788,10 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 	if m.Action == "" {
 		return fieldname.Action, "the event is empty"
 	}
+	if m.Selection().Valid(use) && !(use == systemevent.UseStart && m.Action == systemevent.MessageUndelivered && len(m.Channels) == 0) {
+		return "", ""
+	}
+	// The selection is refused: what follows names the field and the reason.
 	capability, system := systemevent.ForAction(m.Action)
 	switch m.Kind {
 	case "", eventmatcher.SelectionSystem:
@@ -823,7 +827,7 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 	if m.Kind == "" && systemevent.IsInstanceActivity(m.Action) {
 		return "", ""
 	}
-	if events.ReservedAction(m.Action) {
+	if systemevent.ReservedAction(m.Action) {
 		return fieldname.Action, "the event name belongs to the system"
 	}
 	if len(m.Channels) > 0 {

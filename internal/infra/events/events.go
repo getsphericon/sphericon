@@ -21,14 +21,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -36,22 +33,6 @@ import (
 // CollectedEvent.Action. The bus type of a System event is its action (package systemevent); the
 // bus types of the events no Event row records are declared next to their events.
 const NameCollected = "event.collected"
-
-// reservedPrefixes names the namespaces supplied by the system, including explicit Webhook
-// subscriptions and message outcomes. Intake reserves the entire namespace so a customer
-// action cannot impersonate a current or future System event.
-var reservedPrefixes = []string{
-	"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.",
-	"message.", "onsite_form.", "audit.", "needs_attention.", "suppression.",
-	systemevent.InstanceActivityPrefix,
-}
-
-// ReservedAction reports whether action belongs to the system and is refused from a
-// customer's Event.
-func ReservedAction(action string) bool {
-	a := strings.ToLower(strings.TrimSpace(action))
-	return slices.ContainsFunc(reservedPrefixes, func(prefix string) bool { return strings.HasPrefix(a, prefix) })
-}
 
 // The surfaces a client event id arrives on, and the Instance itself; each has its own id space.
 const (

@@ -1,4 +1,4 @@
-package events_test
+package systemevent_test
 
 import (
 	"strings"
@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // An action in one of the system's namespaces is reserved however it is cased or padded; one
@@ -23,7 +23,7 @@ func TestReservedActionIgnoresCaseAndPadding(t *testing.T) {
 		pad := rapid.StringMatching(`[ \t]{0,3}`).Draw(t, "pad")
 		cased := rapid.SampledFrom([]func(string) string{strings.ToLower, strings.ToUpper}).Draw(t, "case")
 
-		assert.True(t, events.ReservedAction(pad+cased(prefix+rest)+pad))
+		assert.True(t, systemevent.ReservedAction(pad+cased(prefix+rest)+pad))
 	})
 }
 
@@ -39,6 +39,6 @@ func TestCustomerActionsAreNotReserved(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		action := rapid.StringMatching(`[a-z_]{1,12}(\.[a-z_]{1,12})?`).Filter(outsideSystemNamespaces).Draw(t, "action")
 
-		assert.False(t, events.ReservedAction(action))
+		assert.False(t, systemevent.ReservedAction(action))
 	})
 }

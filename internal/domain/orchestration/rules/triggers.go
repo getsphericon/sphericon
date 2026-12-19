@@ -80,7 +80,7 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 				continue
 			}
 		}
-		if !validRuleSelection(t.Selection()) {
+		if !t.Selection().Valid(systemevent.UseRule) {
 			field := at + ".selection.action"
 			if selection.Kind == eventmatcher.SelectionSystem {
 				policy, _ := systemevent.ForAction(t.Action)
@@ -114,23 +114,6 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 		return nil, err
 	}
 	return out, nil
-}
-
-func validRuleSelection(s eventmatcher.Selection) bool {
-	if s.Action == "" {
-		return false
-	}
-	switch s.Kind {
-	case eventmatcher.SelectionSystem:
-		policy, known := systemevent.ForAction(s.Action)
-		return known && policy.Allows(systemevent.UseRule, s.Channels)
-	case eventmatcher.SelectionInstanceActivity:
-		return len(s.Channels) == 0 && systemevent.IsInstanceActivity(s.Action)
-	case eventmatcher.SelectionCustomer:
-		return len(s.Channels) == 0 && !events.ReservedAction(s.Action)
-	default:
-		return false
-	}
 }
 
 func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventmatcher.Matcher, at string) error {
@@ -211,7 +194,7 @@ func PermitsOccurrence(action string, properties map[string]any) bool {
 		channel := systemevent.ChannelOf(action, properties["channel"])
 		return channel != "" && policy.Allows(systemevent.UseRule, []channels.Channel{channel})
 	}
-	return systemevent.IsInstanceActivity(action) || !events.ReservedAction(action)
+	return systemevent.IsInstanceActivity(action) || !systemevent.ReservedAction(action)
 }
 
 func matchesTrigger(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Event) (bool, error) {
@@ -219,7 +202,7 @@ func matchesTrigger(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev E
 		return false, nil
 	}
 	for _, t := range TriggerMatchers(v) {
-		if t.Action != ev.Action || !validRuleSelection(t.Selection()) {
+		if t.Action != ev.Action || !t.Selection().Valid(systemevent.UseRule) {
 			continue
 		}
 		if len(t.Channels) > 0 && !slices.Contains(t.Channels, systemevent.ChannelOf(ev.Action, ev.Properties["channel"])) {

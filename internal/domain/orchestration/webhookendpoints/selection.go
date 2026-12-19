@@ -4,7 +4,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -19,22 +18,7 @@ type Selection struct {
 }
 
 func (s Selection) valid() bool {
-	if strings.TrimSpace(s.Action) == "" {
-		return false
-	}
-	switch s.Kind {
-	case eventmatcher.SelectionSystem:
-		v, known := systemevent.ForAction(s.Action)
-		return known && v.Allows(systemevent.UseWebhook, s.Channels)
-	case eventmatcher.SelectionInstanceActivity:
-		return len(s.Channels) == 0 && systemevent.IsInstanceActivity(s.Action)
-	case eventmatcher.SelectionOperational:
-		return len(s.Channels) == 0 && slices.Contains(systemevent.OperationalWebhookActions, s.Action)
-	case eventmatcher.SelectionCustomer:
-		return len(s.Channels) == 0 && !events.ReservedAction(s.Action)
-	default:
-		return false
-	}
+	return eventmatcher.Selection(s).Valid(systemevent.UseWebhook)
 }
 
 // EventType stores a selection under its action, with an optional Channel suffix for System
@@ -58,7 +42,7 @@ func (s Selection) EventType() string {
 // SelectionOf reads a stored selection.
 func SelectionOf(value string) Selection {
 	action, suffix, scoped := strings.Cut(value, ":")
-	if _, known := systemevent.ForAction(action); known {
+	if eventmatcher.KindOf(action) == eventmatcher.SelectionSystem {
 		s := Selection{Kind: eventmatcher.SelectionSystem, Action: action}
 		if scoped {
 			// A stored suffix is read as written; valid() rejects a name that is not a Channel.
@@ -68,13 +52,10 @@ func SelectionOf(value string) Selection {
 		}
 		return s
 	}
-	if systemevent.IsInstanceActivity(value) {
-		return Selection{Kind: eventmatcher.SelectionInstanceActivity, Action: value}
-	}
 	if slices.Contains(systemevent.OperationalWebhookActions, value) {
 		return Selection{Kind: eventmatcher.SelectionOperational, Action: value}
 	}
-	return Selection{Kind: eventmatcher.SelectionCustomer, Action: value}
+	return Selection{Kind: eventmatcher.KindOf(value), Action: value}
 }
 
 // IsSuppressionAction reports whether a subscription or sample needs Suppression management.

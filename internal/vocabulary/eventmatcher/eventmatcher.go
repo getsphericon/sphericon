@@ -4,6 +4,9 @@
 package eventmatcher
 
 import (
+	"slices"
+	"strings"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -41,12 +44,42 @@ type Selection struct {
 func (m Matcher) Selection() Selection {
 	kind := m.Kind
 	if kind == "" {
-		kind = SelectionCustomer
-		if _, system := systemevent.ForAction(m.Action); system {
-			kind = SelectionSystem
-		} else if systemevent.IsInstanceActivity(m.Action) {
-			kind = SelectionInstanceActivity
-		}
+		kind = KindOf(m.Action)
 	}
 	return Selection{Kind: kind, Action: m.Action, Channels: m.Channels}
+}
+
+// KindOf infers the family an action belongs to: a System action, an Instance activity action, or
+// else a customer's own.
+func KindOf(action string) SelectionKind {
+	if _, system := systemevent.ForAction(action); system {
+		return SelectionSystem
+	}
+	if systemevent.IsInstanceActivity(action) {
+		return SelectionInstanceActivity
+	}
+	return SelectionCustomer
+}
+
+// Valid reports whether the selection is a legal choice for use: a System action that allows use on
+// its Channels, a declared Instance activity action or an operational Webhook action (no
+// Channels), or a customer action outside the system's namespaces (no Channels).
+func (s Selection) Valid(use systemevent.Use) bool {
+	if strings.TrimSpace(s.Action) == "" {
+		return false
+	}
+	switch s.Kind {
+	case SelectionSystem:
+		capability, known := systemevent.ForAction(s.Action)
+		return known && capability.Allows(use, s.Channels)
+	case SelectionInstanceActivity:
+		return len(s.Channels) == 0 && systemevent.IsInstanceActivity(s.Action)
+	case SelectionOperational:
+		return use == systemevent.UseWebhook && len(s.Channels) == 0 &&
+			slices.Contains(systemevent.OperationalWebhookActions, s.Action)
+	case SelectionCustomer:
+		return len(s.Channels) == 0 && !systemevent.ReservedAction(s.Action)
+	default:
+		return false
+	}
 }

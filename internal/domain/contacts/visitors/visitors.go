@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -160,7 +161,7 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 		if err := checkEvent(evt); err != nil {
 			return err
 		}
-		if events.ReservedAction(evt.Action) {
+		if systemevent.ReservedAction(evt.Action) {
 			return eventintake.CheckAction(evt.Action)
 		}
 	}

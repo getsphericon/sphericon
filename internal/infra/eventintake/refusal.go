@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // ErrRejected is the refusal of a customer's Event the platform refuses, worded for the caller. It
@@ -35,7 +36,7 @@ func CheckAction(action string) error {
 	switch {
 	case strings.TrimSpace(action) == "":
 		return Reject("subject id and action are required")
-	case events.ReservedAction(action):
+	case systemevent.ReservedAction(action):
 		return &rejection{
 			refusal: errRejected.Args(nil).With(fmt.Sprintf("action %q is reserved for the system", action)),
 			cause:   events.ErrReservedAction,
