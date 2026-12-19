@@ -155,6 +155,8 @@ the subdomain root mirrors the binary's `/api` path (RudderStack-style edge; the
 stays path-based). In prod the ingress in front of the binary does the same rewrite for
 `api.sphericon.app`. Daemons: `db`, `dns` (CoreDNS for Sending domain and Join domain verification: `dev/Corefile`, zones in `dev/dns/`, UDP and TCP on :16353, offset in a linked worktree; the backend reads it through `SPHERICON_DNS_ADDR`), `mailpit` (web UI at :8025, behind Caddy at **https://mailpit.localhost** (`SPHERICON_MAIL_HOST`); SMTP :1025),
 `backend` (real Go server under air on `:3300`, hot reload), `frontend` (Vite on `:5173`),
+`spotlight` (Sentry's local dev server, `sentry local`, on `:18969`: the dev app's Sentry SDK sends it
+every browser error, see "Reading the stack's errors"),
 `demo` (Vite on `:5373`: the Brightpath site, `demo/brightpath`, a customer site on its
 own origin `brightpath.localhost` that sends events through `@sphericon/analytics` and the
 `@sphericon/node` SDK; it is not part of the release image), `caddy` (:443). Inspect with `mise daemons ls|logs|status`. Migrations run via goose
@@ -174,7 +176,13 @@ included, nothing changes. `SPHERICON_DEV_PANES=0` turns it off inside Rex.
 **Reading the stack's errors.** `dev` empties the logs of a stack that is not running, so they hold
 the current run only. An agent reads the warnings and errors of every daemon with
 `sh mise/scripts/dev-panes.sh errors --once` (it prints and exits; the pane's own command follows
-them and never exits). `dev` returns once Vite transforms `/src/main.tsx` (`ready_cmd`), so the
+them and never exits). A browser error comes with its context from the `spotlight` daemon: in development
+the app's Sentry SDK sends it every uncaught error and unhandled rejection, its log gets one line
+per error (`mise daemons logs spotlight`), and the full events, each with its stack and the
+requests (URL and status, an aborted one included), navigations and console lines before it, are
+read from the server's stream: `curl -sN -m 2 "$SENTRY_SPOTLIGHT"` prints the events it keeps as
+`data:` lines of JSON (`breadcrumbs` holds that context), and the viewer whose link `dev` prints
+shows them to a person. `dev` returns once Vite transforms `/src/main.tsx` (`ready_cmd`), so the
 first page opened after `dev` or `dev:restart` renders.
 
 **Which stack wrote a line.** Log lines name no checkout, and every worktree has its own database in

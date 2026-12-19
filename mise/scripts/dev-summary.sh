@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
 
+# The viewer of the Sentry local server takes the server's stream URL, encoded, as its `url`.
+spotlight_viewer="https://local.sentry.dev/?url=$(printf %s "$SENTRY_SPOTLIGHT" | sed 's#:#%3A#g; s#/#%2F#g')"
+
 port=""
 if [ "$CADDY_PORT" != 443 ]; then
   port=":$CADDY_PORT"
@@ -13,6 +16,7 @@ Open in your browser
   Staff sign-in               $SPHERICON_APP_URL/console/login
   Mailpit · captured email    https://$SPHERICON_MAIL_HOST$port
   Brightpath · demo site      https://$SPHERICON_DEMO_HOST$port
+  Sentry · browser errors     $spotlight_viewer
 
 Connect from your code
   External API base URL       $SPHERICON_DEMO_API_URL
@@ -21,6 +25,7 @@ Connect from your code
 Running services
   Caddy (HTTPS :$CADDY_PORT), Go backend (:$BACKEND_PORT), Vite frontend (:$FRONTEND_PORT)
   Brightpath (:$DEMO_PORT), Mailpit (SMTP :$SPHERICON_SMTP_PORT), CoreDNS (:$DNS_PORT)
+  Sentry local server (:$SPOTLIGHT_PORT)
   PostgreSQL at $PGHOST:$PGPORT, database $PGDATABASE
 
   Stack logs     mise daemons logs --group stack
