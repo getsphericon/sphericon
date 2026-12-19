@@ -3355,6 +3355,20 @@ export const ConnectionCheckState = {
 export type ConnectionCheckState = typeof ConnectionCheckState[keyof typeof ConnectionCheckState];
 
 /**
+ * The first business rule preventing a Connection from being deleted.
+ */
+export const ConnectionDeleteBlocker = {
+  MANAGED: 'managed',
+  ORDER_SUBSCRIPTION: 'orderSubscription',
+  SENDERS: 'senders'
+} as const;
+
+/**
+ * The first business rule preventing a Connection from being deleted.
+ */
+export type ConnectionDeleteBlocker = typeof ConnectionDeleteBlocker[keyof typeof ConnectionDeleteBlocker];
+
+/**
  * Dependencies that prevent removal of the Connection.
  */
 export type ConnectionDependencies = {
@@ -5379,6 +5393,13 @@ export type CountSystemEventSelectionInput = {
  */
 export type CountryCode = string;
 
+export type CreateAccountSetupInput = {
+  submissionId: SendingSetupSubmissionId;
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+};
+
 /**
  * Request body for creating an automation (always created inactive)
  */
@@ -5540,6 +5561,14 @@ export type CreateIntegrationInput = {
   inbound?: CreateInboundInput | null;
 };
 
+export type CreateKnownSenderSetupInput = {
+  submissionId: SendingSetupSubmissionId;
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+  sender: KnownSenderSetupInput;
+};
+
 /**
  * Mailgun's Inbound adapter as a create writes it
  */
@@ -5594,6 +5623,11 @@ export type CreateSegmentInput = {
    * Segment condition: the tree of tests; an empty group matches all contacts
    */
   condition: SegmentConditionInput;
+};
+
+export type CreateSenderSetupInput = {
+  submissionId: SendingSetupSubmissionId;
+  sender: SiteCreateIntegrationInput;
 };
 
 /**
@@ -6244,6 +6278,46 @@ export type DryRunRuleInput = {
    * The stored Event to try the Rule on
    */
   eventId: EntityId;
+};
+
+export type EditableSenderConfig = ({
+  kind: 'connectedSmtp';
+} & EditableSmtpSenderSettings) | ({
+  kind: 'connectedSes';
+} & EditableSesSenderSettings) | ({
+  kind: 'connectedSms';
+} & EditableSmsSenderSettings) | ({
+  kind: 'connectedTelegram';
+} & EditableTelegramSenderSettings);
+
+export type EditableSenderSettings = {
+  config: EditableSenderConfig;
+};
+
+export type EditableSesSenderSettings = {
+  kind: 'connectedSes';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SiteSesConfigurationSet;
+};
+
+export type EditableSmsSenderSettings = {
+  kind: 'connectedSms';
+  connectionId: EntityId;
+  settings: SmsSenderSettings;
+};
+
+export type EditableSmtpSenderSettings = {
+  kind: 'connectedSmtp';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+};
+
+export type EditableTelegramSenderSettings = {
+  kind: 'connectedTelegram';
+  connectionId: EntityId;
 };
 
 /**
@@ -7235,6 +7309,29 @@ export type EnrollmentResource = {
    */
   updatedAt: Timestamp;
 };
+
+/**
+ * An Automation offered as an enrollment target.
+ */
+export type EnrollmentTarget = {
+  id: EntityId;
+  name: Name;
+};
+
+/**
+ * Why a saved target cannot be newly selected.
+ */
+export const EnrollmentTargetUnavailableReason = {
+  SELF: 'self',
+  ARCHIVED: 'archived',
+  SEGMENT_ENTRY: 'segmentEntry',
+  DATE_TRIGGER: 'dateTrigger'
+} as const;
+
+/**
+ * Why a saved target cannot be newly selected.
+ */
+export type EnrollmentTargetUnavailableReason = typeof EnrollmentTargetUnavailableReason[keyof typeof EnrollmentTargetUnavailableReason];
 
 export type EnrollmentTerminalProperties = {
   /**
@@ -8406,6 +8503,43 @@ export type KeptResponse = {
  * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
  */
 export type KeptSecret = string;
+
+/**
+ * A sender whose Connection will be supplied by this submission.
+ */
+export type KnownSenderConfigInput = ({
+  kind: 'connectedSmtp';
+} & SetupSmtpSenderConfig) | ({
+  kind: 'connectedSes';
+} & SetupSesSenderConfig) | ({
+  kind: 'connectedSms';
+} & SetupSmsSenderConfig) | ({
+  kind: 'connectedTelegram';
+} & SetupTelegramSenderConfig);
+
+export type KnownSenderSetupInput = {
+  /**
+   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
+   */
+  name?: Name;
+  /**
+   * Whether it may be used for sending; true when omitted
+   */
+  enabled?: boolean;
+  /**
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+   */
+  isDefault?: boolean;
+  /**
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
+   */
+  maxPerDay?: MaxPerDay | null;
+  config: KnownSenderConfigInput;
+};
 
 /**
  * The label a Staff member gives a published Legal document version, unique per item
@@ -11412,6 +11546,15 @@ export type RuleVersion = {
 };
 
 /**
+ * A saved target of the Workspace, including one that is no longer offered.
+ */
+export type SavedEnrollmentTarget = {
+  id: EntityId;
+  name: Name;
+  unavailableReason: EnrollmentTargetUnavailableReason | null;
+};
+
+/**
  * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
 export type ScheduleBroadcastInput = {
@@ -11598,6 +11741,24 @@ export const SendScope = {
  */
 export type SendScope = typeof SendScope[keyof typeof SendScope];
 
+export type SenderAttachmentSettings = ({
+  kind: 'connectedSmtp';
+} & SmtpAttachmentSettings) | ({
+  kind: 'connectedSes';
+} & SesAttachmentSettings) | ({
+  kind: 'connectedTelegram';
+} & TelegramAttachmentSettings);
+
+/**
+ * When the first sender can be supplied.
+ */
+export const SenderSetupMode = { KNOWN: 'known', AFTER_ACCOUNT: 'afterAccount' } as const;
+
+/**
+ * When the first sender can be supplied.
+ */
+export type SenderSetupMode = typeof SenderSetupMode[keyof typeof SenderSetupMode];
+
 /**
  * The envelope one email Integration of the Workspace sends the Sending domain's mail with
  * (ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by
@@ -11766,6 +11927,88 @@ export type SendingRules = {
    * The Sending windows
    */
   sendingWindows: Array<SendingWindow>;
+};
+
+export type SendingSetupConnected = {
+  state: 'connected';
+  connectionId: EntityId;
+  senderId: EntityId;
+};
+
+export type SendingSetupExpired = {
+  state: 'expired';
+};
+
+export type SendingSetupMissing = {
+  state: 'missing';
+};
+
+export const SendingSetupOperation = {
+  ACCOUNT: 'account',
+  SENDER: 'sender',
+  KNOWN_SENDER: 'knownSender'
+} as const;
+
+export type SendingSetupOperation = typeof SendingSetupOperation[keyof typeof SendingSetupOperation];
+
+export type SendingSetupOutcome = ({
+  state: 'missing';
+} & SendingSetupMissing) | ({
+  state: 'pending';
+} & SendingSetupPending) | ({
+  state: 'retryable';
+} & SendingSetupRetryable) | ({
+  state: 'saved';
+} & SendingSetupSaved) | ({
+  state: 'rejected';
+} & SendingSetupRejected) | ({
+  state: 'expired';
+} & SendingSetupExpired) | ({
+  state: 'connected';
+} & SendingSetupConnected) | ({
+  state: 'senderRequired';
+} & SendingSetupSenderRequired) | ({
+  state: 'unconfirmed';
+} & SendingSetupUnconfirmed);
+
+export type SendingSetupPending = {
+  state: 'pending';
+  connectionId?: EntityId;
+};
+
+export type SendingSetupRejected = {
+  state: 'rejected';
+};
+
+export type SendingSetupRetryable = {
+  state: 'retryable';
+  connectionId?: EntityId;
+};
+
+export type SendingSetupSaved = {
+  state: 'saved';
+  connectionId: EntityId;
+};
+
+export type SendingSetupSenderRequired = {
+  state: 'senderRequired';
+  connectionId: EntityId;
+  /**
+   * Safe field reasons from a refused sender setup.
+   */
+  errors: {
+    [key: string]: Array<string>;
+  };
+};
+
+/**
+ * The opaque ID minted by the console for one sending setup submission.
+ */
+export type SendingSetupSubmissionId = string;
+
+export type SendingSetupUnconfirmed = {
+  state: 'unconfirmed';
+  connectionId: EntityId;
 };
 
 /**
@@ -11983,6 +12226,13 @@ export type SentByLeafInput = {
    * The Broadcast's or the Automation's id
    */
   id: EntityId;
+};
+
+export type SesAttachmentSettings = {
+  kind: 'connectedSes';
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SiteSesConfigurationSet;
 };
 
 /**
@@ -12429,6 +12679,40 @@ export const SetupScope = {
  * apart from the send class: they are no send-class scope and bring no mcp:send.
  */
 export type SetupScope = typeof SetupScope[keyof typeof SetupScope];
+
+/**
+ * The template for omitting properties.
+ */
+export type SetupSesSenderConfig = {
+  kind: 'connectedSes';
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SiteSesConfigurationSet;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type SetupSmsSenderConfig = {
+  kind: 'connectedSms';
+  settings: SmsSenderSettings;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type SetupSmtpSenderConfig = {
+  kind: 'connectedSmtp';
+  from: EmailAddress;
+  fromName: string;
+};
+
+/**
+ * The template for omitting properties.
+ */
+export type SetupTelegramSenderConfig = {
+  kind: 'connectedTelegram';
+};
 
 /**
  * A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as
@@ -13780,6 +14064,29 @@ export type SiteAuditRetentionInput = {
 };
 
 /**
+ * The review and its publication decision, read at the same revision.
+ */
+export type SiteAutomationDraftReview = {
+  /**
+   * The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft
+   */
+  authors: Array<Author>;
+  /**
+   * Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL
+   */
+  hosts: Array<ReviewHost>;
+  /**
+   * Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+   */
+  structuralWarnings?: Array<AutomationStructuralWarning>;
+  publicationDecision: SitePublicationDecision;
+};
+
+/**
  * Automation resource used by the site UI
  */
 export type SiteAutomationResource = {
@@ -13803,6 +14110,10 @@ export type SiteAutomationResource = {
    * Whether it acts: active enrolls Contacts, inactive enrolls nobody
    */
   activityState: AutomationActivityState;
+  /**
+   * The publication action available for this saved version.
+   */
+  publicationDecision: SitePublicationDecision;
   /**
    * What it does now: the version new enrollments begin on; null until first published
    */
@@ -14612,6 +14923,18 @@ export type SiteConnectedSmtpConfigInput = {
   connectionId: EntityId;
   from: EmailAddress;
   fromName: string;
+};
+
+export type SiteConnectionDependencies = {
+  senders: Array<ConnectionSender>;
+  /**
+   * An order subscription must be released before the Connection can be removed.
+   */
+  orderSubscription: boolean;
+  /**
+   * Null when there is no business blocker.
+   */
+  deleteBlockedBy: ConnectionDeleteBlocker | null;
 };
 
 export type SiteConnectionOAuthRedirect = {
@@ -16494,8 +16817,6 @@ export type SiteIntegrationConfig = ({
 export type SiteIntegrationConfigInput = ({
   kind: 'connectedSmtp';
 } & SiteConnectedSmtpConfigInput) | ({
-  kind: 'inbox';
-} & InboxConfigInput) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfigInput) | ({
   kind: 'connectedSms';
@@ -16551,6 +16872,14 @@ export type SiteIntegrationResource = {
    * Provider config, its secrets blank
    */
   config: SiteIntegrationConfig;
+  /**
+   * Current sender settings in the save operation's shape, when this Member may edit them.
+   */
+  editableSettings?: EditableSenderSettings;
+  /**
+   * Initial sender settings when the Member must explicitly attach a Connection.
+   */
+  attachmentSettings?: SenderAttachmentSettings;
   /**
    * The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none
    */
@@ -18151,6 +18480,7 @@ export type SiteProviderCatalogEntry = {
   setup: ProviderSetup;
   accountSchema: string;
   smsSendSchema: string;
+  senderSetupMode?: SenderSetupMode;
   /**
    * SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
    */
@@ -18191,6 +18521,22 @@ export type SitePublicBrand = {
    */
   logoUrl: string;
 };
+
+/**
+ * The action offered for the saved definition, or why no action is offered.
+ */
+export const SitePublicationDecision = {
+  PUBLISH: 'publish',
+  RESUME: 'resume',
+  NOTHING_TO_PUBLISH: 'nothingToPublish',
+  ARCHIVED: 'archived',
+  DISCARDED: 'discarded'
+} as const;
+
+/**
+ * The action offered for the saved definition, or why no action is offered.
+ */
+export type SitePublicationDecision = typeof SitePublicationDecision[keyof typeof SitePublicationDecision];
 
 export type SiteRecentActivity = {
   day: string;
@@ -18842,6 +19188,25 @@ export type SiteRuleActionInput = {
 };
 
 /**
+ * The review and its publication decision, read at the same revision.
+ */
+export type SiteRuleDraftReview = {
+  /**
+   * The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves
+   */
+  revision: Revision;
+  /**
+   * Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft
+   */
+  authors: Array<Author>;
+  /**
+   * The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL
+   */
+  hosts: Array<ReviewHost>;
+  publicationDecision: SitePublicationDecision;
+};
+
+/**
  * The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to
  * its draft, with a new Rule's defaults.
  */
@@ -18943,6 +19308,10 @@ export type SiteRuleResource = {
    * Whether it acts: active reacts to Events, inactive acts on nothing
    */
   activityState: RuleActivityState;
+  /**
+   * The publication action available for this saved version.
+   */
+  publicationDecision: SitePublicationDecision;
   /**
    * What the Rule does now; null until it is first published
    */
@@ -21460,6 +21829,10 @@ export type SiteUpdateAutomationInput = {
    */
   activityState?: unknown;
   /**
+   * The resource's `publicationDecision` as read: taken and ignored
+   */
+  publicationDecision?: unknown;
+  /**
    * The resource's `live` as read: taken and ignored
    */
   live?: unknown;
@@ -21820,6 +22193,14 @@ export type SiteUpdateIntegrationInput = {
    */
   config?: unknown;
   /**
+   * The resource's `editableSettings` as read: taken and ignored
+   */
+  editableSettings?: unknown;
+  /**
+   * The resource's `attachmentSettings` as read: taken and ignored
+   */
+  attachmentSettings?: unknown;
+  /**
    * The resource's `inboundAdapters` as read: taken and ignored
    */
   inboundAdapters?: unknown;
@@ -21981,6 +22362,10 @@ export type SiteUpdateRuleInput = {
    * The resource's `activityState` as read: taken and ignored
    */
   activityState?: unknown;
+  /**
+   * The resource's `publicationDecision` as read: taken and ignored
+   */
+  publicationDecision?: unknown;
   /**
    * The resource's `live` as read: taken and ignored
    */
@@ -23442,6 +23827,12 @@ export type SmsUnsubscribedHistoryEvent = {
   redacted?: boolean;
 };
 
+export type SmtpAttachmentSettings = {
+  kind: 'connectedSmtp';
+  from: EmailAddress;
+  fromName: string;
+};
+
 /**
  * SMTP config without the password
  */
@@ -24112,6 +24503,10 @@ export type TagLeafInput = {
   operator: HasOperator;
 };
 
+export type TelegramAttachmentSettings = {
+  kind: 'connectedTelegram';
+};
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
@@ -24312,6 +24707,13 @@ export type TelegramReturnEventProperties = {
   destination: string;
   topicId?: number;
   automationId?: number;
+};
+
+export type TelegramSetupRepairStatus = {
+  /**
+   * The account has an unresolved attempt to register its bot's webhook.
+   */
+  required: boolean;
 };
 
 /**
@@ -24745,6 +25147,13 @@ export const TwilioSecret = { AUTH_TOKEN: 'authToken' } as const;
  * The name of a secret setting of the Twilio adapter
  */
 export type TwilioSecret = typeof TwilioSecret[keyof typeof TwilioSecret];
+
+export type TwilioSetupRepairStatus = {
+  /**
+   * The account has an unresolved attempt to configure a sender's callback.
+   */
+  required: boolean;
+};
 
 /**
  * Request body for updating an automation. The name changes at once; the trigger, exit and
@@ -29322,6 +29731,105 @@ export type SiteAutomationsDryRunHttpStepResponses = {
 
 export type SiteAutomationsDryRunHttpStepResponse = SiteAutomationsDryRunHttpStepResponses[keyof SiteAutomationsDryRunHttpStepResponses];
 
+export type SiteAutomationEnrollmentTargetsListData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    pageSize?: number;
+    sourceAutomationId?: EntityId;
+    search?: string;
+  };
+  url: '/workspaces/{workspaceId}/automations/enrollment-targets';
+};
+
+export type SiteAutomationEnrollmentTargetsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationEnrollmentTargetsListError = SiteAutomationEnrollmentTargetsListErrors[keyof SiteAutomationEnrollmentTargetsListErrors];
+
+export type SiteAutomationEnrollmentTargetsListResponses = {
+  /**
+   * Paginated response
+   */
+  200: {
+    /**
+     * List of items
+     */
+    items: Array<EnrollmentTarget>;
+    /**
+     * Page number (1-based)
+     */
+    page: number;
+    /**
+     * Page size
+     */
+    pageSize: number;
+    /**
+     * Total number of elements
+     */
+    totalItems: number;
+    /**
+     * Total number of pages
+     */
+    totalPages: number;
+  };
+};
+
+export type SiteAutomationEnrollmentTargetsListResponse = SiteAutomationEnrollmentTargetsListResponses[keyof SiteAutomationEnrollmentTargetsListResponses];
+
+export type SiteAutomationEnrollmentTargetsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    targetId: EntityId;
+  };
+  query?: {
+    sourceAutomationId?: EntityId;
+  };
+  url: '/workspaces/{workspaceId}/automations/enrollment-targets/{targetId}';
+};
+
+export type SiteAutomationEnrollmentTargetsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationEnrollmentTargetsGetError = SiteAutomationEnrollmentTargetsGetErrors[keyof SiteAutomationEnrollmentTargetsGetErrors];
+
+export type SiteAutomationEnrollmentTargetsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SavedEnrollmentTarget;
+};
+
+export type SiteAutomationEnrollmentTargetsGetResponse = SiteAutomationEnrollmentTargetsGetResponses[keyof SiteAutomationEnrollmentTargetsGetResponses];
+
 export type SiteAutomationsUnknownPathData = {
   body: BranchUnknownPathInput;
   path: {
@@ -29884,7 +30392,7 @@ export type SiteAutomationsReviewResponses = {
   /**
    * The request has succeeded.
    */
-  200: AutomationDraftReview;
+  200: SiteAutomationDraftReview;
 };
 
 export type SiteAutomationsReviewResponse = SiteAutomationsReviewResponses[keyof SiteAutomationsReviewResponses];
@@ -31458,7 +31966,7 @@ export type SiteConnectionsDependenciesResponses = {
   /**
    * The request has succeeded.
    */
-  200: ConnectionDependencies;
+  200: SiteConnectionDependencies;
 };
 
 export type SiteConnectionsDependenciesResponse = SiteConnectionsDependenciesResponses[keyof SiteConnectionsDependenciesResponses];
@@ -31872,6 +32380,154 @@ export type SiteConnectionsSetPauseResponses = {
 };
 
 export type SiteConnectionsSetPauseResponse = SiteConnectionsSetPauseResponses[keyof SiteConnectionsSetPauseResponses];
+
+export type SiteSendingSetupTelegramRepairStatusData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair';
+};
+
+export type SiteSendingSetupTelegramRepairStatusErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupTelegramRepairStatusError = SiteSendingSetupTelegramRepairStatusErrors[keyof SiteSendingSetupTelegramRepairStatusErrors];
+
+export type SiteSendingSetupTelegramRepairStatusResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: TelegramSetupRepairStatus;
+};
+
+export type SiteSendingSetupTelegramRepairStatusResponse = SiteSendingSetupTelegramRepairStatusResponses[keyof SiteSendingSetupTelegramRepairStatusResponses];
+
+export type SiteSendingSetupTelegramRepairData = {
+  body: SiteCreateIntegrationInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair';
+};
+
+export type SiteSendingSetupTelegramRepairErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupTelegramRepairError = SiteSendingSetupTelegramRepairErrors[keyof SiteSendingSetupTelegramRepairErrors];
+
+export type SiteSendingSetupTelegramRepairResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SendingSetupOutcome;
+};
+
+export type SiteSendingSetupTelegramRepairResponse = SiteSendingSetupTelegramRepairResponses[keyof SiteSendingSetupTelegramRepairResponses];
+
+export type SiteSendingSetupTwilioRepairStatusData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair';
+};
+
+export type SiteSendingSetupTwilioRepairStatusErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupTwilioRepairStatusError = SiteSendingSetupTwilioRepairStatusErrors[keyof SiteSendingSetupTwilioRepairStatusErrors];
+
+export type SiteSendingSetupTwilioRepairStatusResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: TwilioSetupRepairStatus;
+};
+
+export type SiteSendingSetupTwilioRepairStatusResponse = SiteSendingSetupTwilioRepairStatusResponses[keyof SiteSendingSetupTwilioRepairStatusResponses];
+
+export type SiteSendingSetupTwilioRepairData = {
+  body: SiteCreateIntegrationInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair';
+};
+
+export type SiteSendingSetupTwilioRepairErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupTwilioRepairError = SiteSendingSetupTwilioRepairErrors[keyof SiteSendingSetupTwilioRepairErrors];
+
+export type SiteSendingSetupTwilioRepairResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SendingSetupOutcome;
+};
+
+export type SiteSendingSetupTwilioRepairResponse = SiteSendingSetupTwilioRepairResponses[keyof SiteSendingSetupTwilioRepairResponses];
 
 export type SiteWorkspacesStateConsentData = {
   body?: never;
@@ -36283,7 +36939,7 @@ export type SiteRulesReviewResponses = {
   /**
    * The request has succeeded.
    */
-  200: RuleDraftReview;
+  200: SiteRuleDraftReview;
 };
 
 export type SiteRulesReviewResponse = SiteRulesReviewResponses[keyof SiteRulesReviewResponses];
@@ -36901,6 +37557,10 @@ export type SiteSendingDomainsListData = {
      * Match one exact domain, ignoring case.
      */
     domain?: string;
+    /**
+     * Filter by current verification status.
+     */
+    verified?: boolean;
   };
   url: '/workspaces/{workspaceId}/sending-domains';
 };
@@ -37208,6 +37868,136 @@ export type SiteWorkspacesReplaceSendingRulesResponses = {
 };
 
 export type SiteWorkspacesReplaceSendingRulesResponse = SiteWorkspacesReplaceSendingRulesResponses[keyof SiteWorkspacesReplaceSendingRulesResponses];
+
+export type SiteSendingSetupCreateAccountData = {
+  body: CreateAccountSetupInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sending-setup/account-submissions';
+};
+
+export type SiteSendingSetupCreateAccountErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupCreateAccountError = SiteSendingSetupCreateAccountErrors[keyof SiteSendingSetupCreateAccountErrors];
+
+export type SiteSendingSetupCreateAccountResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SendingSetupOutcome;
+};
+
+export type SiteSendingSetupCreateAccountResponse = SiteSendingSetupCreateAccountResponses[keyof SiteSendingSetupCreateAccountResponses];
+
+export type SiteSendingSetupCreateKnownSenderData = {
+  body: CreateKnownSenderSetupInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sending-setup/known-sender-submissions';
+};
+
+export type SiteSendingSetupCreateKnownSenderErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupCreateKnownSenderError = SiteSendingSetupCreateKnownSenderErrors[keyof SiteSendingSetupCreateKnownSenderErrors];
+
+export type SiteSendingSetupCreateKnownSenderResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SendingSetupOutcome;
+};
+
+export type SiteSendingSetupCreateKnownSenderResponse = SiteSendingSetupCreateKnownSenderResponses[keyof SiteSendingSetupCreateKnownSenderResponses];
+
+export type SiteSendingSetupCreateSenderData = {
+  body: CreateSenderSetupInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sending-setup/sender-submissions';
+};
+
+export type SiteSendingSetupCreateSenderErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupCreateSenderError = SiteSendingSetupCreateSenderErrors[keyof SiteSendingSetupCreateSenderErrors];
+
+export type SiteSendingSetupCreateSenderResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SendingSetupOutcome;
+};
+
+export type SiteSendingSetupCreateSenderResponse = SiteSendingSetupCreateSenderResponses[keyof SiteSendingSetupCreateSenderResponses];
+
+export type SiteSendingSetupOutcomeData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    operation: SendingSetupOperation;
+    submissionId: SendingSetupSubmissionId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}';
+};
+
+export type SiteSendingSetupOutcomeErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingSetupOutcomeError = SiteSendingSetupOutcomeErrors[keyof SiteSendingSetupOutcomeErrors];
+
+export type SiteSendingSetupOutcomeResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SendingSetupOutcome;
+};
+
+export type SiteSendingSetupOutcomeResponse = SiteSendingSetupOutcomeResponses[keyof SiteSendingSetupOutcomeResponses];
 
 export type SiteSetupChecklistGetData = {
   body?: never;

@@ -45,7 +45,7 @@ export function placeFieldErrors(form: AnyFormApi, fieldErrors: Record<string, s
   const fields = Object.fromEntries(
     [...refusals].map(([name, list]) => [name, list.toSorted((a, b) => ownFirst(a, b))]),
   )
-  const unplaced = omit(fieldErrors, placed)
+  const unplaced: Record<string, string[]> = omit(fieldErrors, placed)
   return {
     fields,
     unplaced: placed.length > 0 && Object.keys(unplaced).length === 0 ? undefined : unplaced,

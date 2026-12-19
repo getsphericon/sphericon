@@ -43,7 +43,7 @@ import {
   eventActions,
   hex,
   inAppAuthor,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   NO_CONTACT_FIELDS,
   NO_CHANNEL_STATES,
   TIMESTAMPS,
@@ -817,6 +817,7 @@ test('the builder edits the draft and shows it pending above the live version', 
       goalEvent: null,
       steps: { id: stepId(1), steps: [] },
     },
+    publicationDecision: 'publish',
     draft: {
       number: 2,
       trigger: {
@@ -843,7 +844,11 @@ test('the builder edits the draft and shows it pending above the live version', 
 // which has no Edit, instead of a builder whose Save would answer 409.
 test('an archived automation opens its page instead of the builder', async () => {
   // Mounted by hand rather than through renderEditor, for the router it navigates.
-  worker.use(handleSiteAutomationsGet({ body: { ...STORED, archivedAt: NOW } }))
+  worker.use(
+    handleSiteAutomationsGet({
+      body: { ...STORED, publicationDecision: 'archived', archivedAt: NOW },
+    }),
+  )
 
   const { screen, router } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
 
@@ -1004,13 +1009,16 @@ test('Publish shows the warnings of the email steps beside the review, and still
   const published: string[] = []
   const { screen } = await renderEditor(
     WARNED,
-    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada')] } }),
+    handleSiteAutomationsReview({
+      body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada')] },
+    }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json({
         ...WARNED,
         activityState: 'active',
         live: WARNED.draft,
+        publicationDecision: 'nothingToPublish',
         draft: null,
       })
     }),
@@ -1046,7 +1054,7 @@ test('Publish tells which topic the automation is in and that it is fixed once i
   const { screen } = await renderEditor(
     { ...WARNED, topicId: promotions.id },
     handleSiteTopicsList({ body: page([promotions]) }),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
 
@@ -1072,7 +1080,7 @@ test('a purchase ending warning points to its settings and appears in Publish re
   const { screen } = await renderEditor(
     automation,
     handleSiteAutomationsReview({
-      body: { ...NO_DRAFT_REVIEW, structuralWarnings: [...warnings] },
+      body: { ...EMPTY_PUBLICATION_REVIEW, structuralWarnings: [...warnings] },
     }),
   )
 
@@ -1112,7 +1120,7 @@ test('a repeat Order warning points to the entry settings and appears in Publish
   const { screen } = await renderEditor(
     automation,
     handleSiteAutomationsReview({
-      body: { ...NO_DRAFT_REVIEW, structuralWarnings: [...warnings] },
+      body: { ...EMPTY_PUBLICATION_REVIEW, structuralWarnings: [...warnings] },
     }),
   )
 
@@ -1153,7 +1161,7 @@ test('a send-before-wait warning identifies the send Step in the builder and Pub
   const { screen } = await renderEditor(
     automation,
     handleSiteAutomationsReview({
-      body: { ...NO_DRAFT_REVIEW, structuralWarnings: [...warnings] },
+      body: { ...EMPTY_PUBLICATION_REVIEW, structuralWarnings: [...warnings] },
     }),
   )
 
@@ -1177,9 +1185,10 @@ test('structural warnings follow the saved definition after an edit', async () =
     structuralWarnings: [{ code: 'purchase_ending_missing', setting: 'exitEvents' }],
   } satisfies NonNullable<SiteAutomationResource['draft']>
   const initial = { ...draftAutomation([]), draft }
-  const saved = {
+  const saved: SiteAutomationResource = {
     ...initial,
     revision: initial.revision + 1,
+    publicationDecision: 'publish',
     draft: {
       ...draft,
       trigger: eventTrigger('Order Completed'),
@@ -1204,7 +1213,7 @@ test('Publish names the revision its review was read on, and a refusal is said',
   const bodies: unknown[] = []
   const { screen } = await renderEditor(
     WARNED,
-    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 7 } }),
+    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 7 } }),
     handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
@@ -1219,7 +1228,7 @@ test('Publish names the revision its review was read on, and a refusal is said',
 test('a Publish refused for an unverified From links to Domains', async () => {
   const { screen } = await renderEditor(
     WARNED,
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(() =>
       problem(409, {
         code: 'unverified_from',

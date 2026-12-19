@@ -19,6 +19,7 @@ import type {
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   attentionItem,
@@ -33,7 +34,7 @@ import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
 import { DataSourcesPage } from './data-sources.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
-import { PlatformSourcePage } from './platform-source.tsx'
+import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 
 const segment: SiteProviderCatalogEntry = {
   providerId: 'segment',
@@ -211,14 +212,21 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
-    destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
+    destinations: [{ route: platformInputRoute, ui: <PlatformInputPage /> }],
   })
 
   const row = screen.getByRole('row', { name: /Segment/ })
   await expect.element(row.getByText('Quiet', { exact: true })).toBeVisible()
   await expect.element(row.getByText('Connected', { exact: true })).not.toBeInTheDocument()
   await expect.element(row.getByRole('time')).toHaveAttribute('datetime', '2026-01-02T00:00:00Z')
-  await screen.getByRole('link', { name: 'Segment' }).click()
+  const sourceLink = screen.getByRole('link', { name: 'Segment' })
+  await expect
+    .element(sourceLink)
+    .toHaveAttribute(
+      'href',
+      `/workspaces/101/settings/data-sources/platforms/segment/${listed.inputId}`,
+    )
+  await sourceLink.click()
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Default' }))

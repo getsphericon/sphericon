@@ -17,7 +17,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type {
-  AutomationDraftReview,
+  SiteAutomationDraftReview,
   AutomationVersion,
   SiteAutomationResource,
   AutomationResults,
@@ -31,7 +31,7 @@ import {
   emailIntegration,
   inAppAuthor,
   NO_AUTOMATION_REPORT,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   NO_AUTOMATION_RESULTS,
   NO_REVENUE_PER_RECIPIENT,
   page,
@@ -83,6 +83,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
           goalEvent: null,
           steps: { id: stepId(1), steps: [] },
         },
+        publicationDecision: 'nothingToPublish',
         draft: null,
         revision: 1,
         ...TIMESTAMPS,
@@ -169,6 +170,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
           goalEvent: null,
           steps: { id: stepId(1), steps: [] },
         },
+        publicationDecision: 'nothingToPublish',
         draft: null,
         revision: 1,
         ...TIMESTAMPS,
@@ -292,6 +294,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
           goalEvent: null,
           steps: { id: stepId(1), steps: [] },
         },
+        publicationDecision: 'nothingToPublish',
         draft: null,
         revision: 1,
         ...TIMESTAMPS,
@@ -353,6 +356,7 @@ test('hides the revenue per recipient with the revenue until the reporting curre
           goalEvent: null,
           steps: { id: stepId(1), steps: [] },
         },
+        publicationDecision: 'nothingToPublish',
         draft: null,
         revision: 1,
         ...TIMESTAMPS,
@@ -409,6 +413,7 @@ const PENDING: SiteAutomationResource = {
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
   },
+  publicationDecision: 'publish',
   draft: {
     number: 2,
     trigger: {
@@ -426,13 +431,19 @@ const PENDING: SiteAutomationResource = {
   ...TIMESTAMPS,
 }
 
-const PUBLISHED: SiteAutomationResource = { ...PENDING, live: PENDING.draft, draft: null }
+const PUBLISHED: SiteAutomationResource = {
+  ...PENDING,
+  live: PENDING.draft,
+  publicationDecision: 'nothingToPublish',
+  draft: null,
+}
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
 // The review of a draft an agent wrote and a User touched, which calls a new host from an HTTP
 // step and links to a known one (ADR 0132).
-const REVIEW: AutomationDraftReview = {
+const REVIEW: SiteAutomationDraftReview = {
+  publicationDecision: 'publish',
   revision: 1,
   authors: [agentConnectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
   hosts: [
@@ -528,6 +539,7 @@ test('shows what the live version does, its exit and goal events included, not t
             ],
           },
         },
+        publicationDecision: 'publish',
         draft: {
           number: 2,
           trigger: {
@@ -639,7 +651,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
       current = PUBLISHED
@@ -680,12 +692,12 @@ test('the automation actions menu deactivates after a confirmation and archives 
     ),
     handleSiteAutomationsDeactivate(({ params }) => {
       deactivated.push(params.id)
-      current = { ...PUBLISHED, activityState: 'inactive' }
+      current = { ...PUBLISHED, publicationDecision: 'resume', activityState: 'inactive' }
       return HttpResponse.json({ ...current, ended: 3 })
     }),
     handleSiteAutomationsArchive(({ params }) => {
       archived.push(params.id)
-      current = { ...current, archivedAt: TIMESTAMPS.updatedAt }
+      current = { ...current, publicationDecision: 'archived', archivedAt: TIMESTAMPS.updatedAt }
       return HttpResponse.json(current)
     }),
   )
@@ -717,7 +729,11 @@ test('the automation actions menu deactivates after a confirmation and archives 
 // alone with its label (docs/standards/ui.md, "Page header").
 test('an archived automation offers Restore alone, in a menu that shows its label', async () => {
   const restored: string[] = []
-  let current: SiteAutomationResource = { ...PUBLISHED, archivedAt: TIMESTAMPS.updatedAt }
+  let current: SiteAutomationResource = {
+    ...PUBLISHED,
+    publicationDecision: 'archived',
+    archivedAt: TIMESTAMPS.updatedAt,
+  }
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
@@ -740,7 +756,11 @@ test('an archived automation offers Restore alone, in a menu that shows its labe
 
 test('Revert drops the draft', async () => {
   const reverted: string[] = []
-  const live: SiteAutomationResource = { ...PENDING, draft: null }
+  const live: SiteAutomationResource = {
+    ...PENDING,
+    publicationDecision: 'nothingToPublish',
+    draft: null,
+  }
   let current = PENDING
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
@@ -771,7 +791,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
+    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
 
@@ -789,7 +809,7 @@ test('a refused publish shows the reason', async () => {
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(() => problem(400, { detail: 'integration not found' })),
   )
 
@@ -1008,7 +1028,9 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
     unsubscribed: 0,
   }
   worker.use(
-    handleSiteAutomationsGet({ body: { ...PENDING, live, draft: null } }),
+    handleSiteAutomationsGet({
+      body: { ...PENDING, live, publicationDecision: 'nothingToPublish', draft: null },
+    }),
     handleSiteAutomationReportsGet({
       body: {
         ...NO_AUTOMATION_REPORT,
@@ -1165,6 +1187,7 @@ test('an archived automation is read-only: it offers no edit and no publish', as
           goalEvent: null,
           steps: { id: stepId(1), steps: [] },
         },
+        publicationDecision: 'archived',
         archivedAt: TIMESTAMPS.updatedAt,
         revision: 1,
         ...TIMESTAMPS,
@@ -1219,7 +1242,9 @@ test('shows what each Set field, Notify, Enroll and Record opt-out step did and 
     },
   }
   worker.use(
-    handleSiteAutomationsGet({ body: { ...PENDING, live, draft: null } }),
+    handleSiteAutomationsGet({
+      body: { ...PENDING, live, publicationDecision: 'nothingToPublish', draft: null },
+    }),
     handleSiteAutomationReportsGet({
       body: {
         ...NO_AUTOMATION_REPORT,
@@ -1335,7 +1360,9 @@ const NESTED_LIVE: AutomationVersion = {
 
 test('the live version lists its Steps inside forks, and the report names them', async () => {
   worker.use(
-    handleSiteAutomationsGet({ body: { ...PENDING, live: NESTED_LIVE, draft: null } }),
+    handleSiteAutomationsGet({
+      body: { ...PENDING, live: NESTED_LIVE, publicationDecision: 'nothingToPublish', draft: null },
+    }),
     handleSiteAutomationReportsGet({
       body: {
         ...NO_AUTOMATION_REPORT,
@@ -1383,7 +1410,9 @@ test('the live version lists its Steps inside forks, and the report names them',
 
 test('an email Step inside a fork shows the missing postal address', async () => {
   worker.use(
-    handleSiteAutomationsGet({ body: { ...PENDING, live: NESTED_LIVE, draft: null } }),
+    handleSiteAutomationsGet({
+      body: { ...PENDING, live: NESTED_LIVE, publicationDecision: 'nothingToPublish', draft: null },
+    }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteWorkspacesList({ body: [workspace({ postalAddress: null })] }),
@@ -1405,6 +1434,7 @@ test('Publish shows the Content checks of the draft saved since the page loaded'
   const saved: SiteAutomationResource = {
     ...PENDING,
     revision: 2,
+    publicationDecision: 'publish',
     draft: {
       ...NESTED_LIVE,
       steps: {
@@ -1432,7 +1462,7 @@ test('Publish shows the Content checks of the draft saved since the page loaded'
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteTopicsList({ body: page([]) }),
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 2 } }),
+    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 2 } }),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)

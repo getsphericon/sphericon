@@ -38,7 +38,7 @@ var agentAuthor = shown{
 	TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example"),
 }
 
-func automationReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.AutomationDraftReview {
+func automationReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteAutomationDraftReview {
 	t.Helper()
 	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
 		siteapi.SiteAutomationsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
@@ -46,7 +46,7 @@ func automationReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.
 	return r
 }
 
-func ruleReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.RuleDraftReview {
+func ruleReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteRuleDraftReview {
 	t.Helper()
 	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
 		siteapi.SiteRulesReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})

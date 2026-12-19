@@ -124,7 +124,11 @@ export function FormPublication({
     <Stack gap="xs">
       <DraftActions
         pending={hasDraft && hasLive}
-        publishable={hasDraft || (hasLive && form.activityState === 'inactive')}
+        decision={
+          hasDraft || (hasLive && form.activityState === 'inactive')
+            ? 'publish'
+            : 'nothingToPublish'
+        }
         publishing={publish.isPending || review.reading}
         reverting={revert.isPending}
         disabled={dirty || saving}

@@ -4,14 +4,18 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
+  handleSiteConnectionsCheck,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
+  handleSiteConnectionsGet,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsUpdate,
   handleSiteIntegrationsTestSend,
   handleSiteIntegrationsList,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
+  handleSiteSendingSetupTelegramRepair,
+  handleSiteSendingSetupTelegramRepairStatus,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -21,6 +25,10 @@ import type {
   SiteSetupSenderStatus,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
+import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
+import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -33,7 +41,11 @@ import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
+import { RepairSendingAccountSenderPage } from './new-sending-account-sender.tsx'
+import { SendingAccountPage } from './sending-account.tsx'
 import { SendingProvidersPage } from './sending-providers.tsx'
+import { SendingSenderPage } from './sending-sender.tsx'
 
 const account: ConnectionResource = {
   id: testId(10),
@@ -152,7 +164,7 @@ test('groups senders and shows an unused sending account', async () => {
   await expect
     .poll(() => linkTarget(senderLink.element()))
     .toEqual({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${account.id}`,
+      path: `/workspaces/${workspace.id}/settings/sending-providers/senders/${testId(1)}`,
       search: {},
     })
   await expect.element(newsletter.getByText('Email')).toBeVisible()
@@ -225,16 +237,16 @@ test('adds a sender on its own page, resumes DNS on the account page and repairs
     catalog,
   )
 
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
+  const { screen, router } = await renderWithRouter(<SendingProvidersPage />, {
+    ...routeMount(Route, { workspaceId: workspace.id }),
+    destinations: [{ route: noticesRoute, ui: <DeliveryNotificationsPage /> }],
+  })
   const group = screen.getByRole('region', { name: 'Backup relay' })
   await expect
     .poll(() => linkTarget(group.getByRole('link', { name: 'Add sender' }).element()))
     .toMatchObject({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/connect/smtp`,
-      search: { account: backup.id },
+      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${backup.id}/senders/new`,
+      search: {},
     })
   await expectAccessible()
 
@@ -246,15 +258,28 @@ test('adds a sender on its own page, resumes DNS on the account page and repairs
     })
   await expect.element(row.getByText('Bounces and complaints are not configured')).toBeVisible()
 
-  const repair = row.getByRole('button', { name: 'Set up delivery notifications' })
+  const repair = row.getByRole('link', { name: 'Set up delivery notifications' })
   await repair.click()
-  const feedback = screen.getByRole('dialog', { name: /Inbound callbacks/ })
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      `/workspaces/${workspace.id}/settings/sending-providers/senders/${added.id}/delivery-notifications`,
+    )
+  router.history.back()
+  await expect.element(repair).toBeVisible()
+  await repair.click()
+  await screen.getByRole('link', { name: 'Close', exact: true }).click()
+  await expect.element(repair).toBeVisible()
+  await repair.click()
+  await expect.element(screen.getByRole('heading', { name: /Inbound callbacks/ })).toBeVisible()
+  const feedback = screen
   await feedback.getByRole('combobox', { name: 'Inbound adapter' }).click()
   await screen.getByRole('option', { name: 'Postmark' }).click()
   await expect.element(feedback.getByText(/message stream’s webhook/)).toBeVisible()
   await feedback.getByLabelText(/^Basic auth user name/).fill('notices')
   await feedback.getByLabelText(/^Basic auth password/).fill('provider-password')
   await feedback.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.element(row).toBeVisible()
   await expect.element(repair).not.toBeInTheDocument()
 })
 
@@ -318,7 +343,11 @@ test('reviews dependencies before removing an account with senders', async () =>
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [account] }),
     handleSiteConnectionsDependencies({
-      body: { senders: [{ id: newsletter.id, name: newsletter.name }], orderSubscription: false },
+      body: {
+        senders: [{ id: newsletter.id, name: newsletter.name }],
+        orderSubscription: false,
+        deleteBlockedBy: 'senders',
+      },
     }),
     handleSiteIntegrationsList({ body: [newsletter] }),
     handleSiteSetupChecklistGet({ body: checklist([], 'ready') }),
@@ -431,7 +460,7 @@ test('offers a test send only on the email account when a bot is ready too', asy
   await expect
     .poll(() => linkTarget(botLink.element()))
     .toMatchObject({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${bot.id}`,
+      path: `/workspaces/${workspace.id}/settings/sending-providers/senders/${telegram.id}`,
     })
   await expect.element(botRow.getByRole('link', { name: 'Test sender' })).not.toBeInTheDocument()
 })
@@ -444,6 +473,7 @@ test('opens settings for a bot that has no account yet', async () => {
     config: { kind: 'telegram', token: '', botId: 7, username: 'study_bot' },
     inbound: { adapter: 'telegram' },
     inboundAdapters: [],
+    attachmentSettings: { kind: 'connectedTelegram' },
   })
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
@@ -454,13 +484,121 @@ test('opens settings for a bot that has no account yet', async () => {
     catalog,
   )
   const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    withSearch(routeMount(Route, { workspaceId: workspace.id }), { sender: bot.id }),
+    <SendingSenderPage />,
+    routeMount(senderRoute, { workspaceId: workspace.id, senderId: bot.id }),
   )
   await expect.element(screen.getByRole('heading', { name: bot.name })).toBeVisible()
   await expect.element(screen.getByText('@study_bot')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'View webhook' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'View webhook' })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('button', { name: 'Edit sender' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Edit sender' }))
+    .toHaveAttribute(
+      'href',
+      `/workspaces/${workspace.id}/settings/sending-providers/senders/${bot.id}/edit`,
+    )
+})
+
+test('opens and submits a Telegram repair from the affected account', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const bot = { ...account, providerId: 'telegram', name: 'Study club' }
+  const repairPaths: Array<{ workspaceId: string; id: string }> = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsGet({ body: bot }),
+    handleSiteConnectionsCheck({ body: { access: 'available', permissions: [], features: [] } }),
+    handleSiteIntegrationsList({ body: [] }),
+    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS([], undefined))),
+    handleSiteSendingSetupTelegramRepairStatus(({ params }) => {
+      expect(params).toMatchObject({ workspaceId: workspace.id, id: bot.id })
+      return HttpResponse.json({ required: true })
+    }),
+    handleSiteSendingSetupTelegramRepair(({ params }) => {
+      expect(params).toMatchObject({ workspaceId: workspace.id, id: bot.id })
+      repairPaths.push({ workspaceId: params.workspaceId, id: params.id })
+      return HttpResponse.json({ state: 'unconfirmed', connectionId: bot.id })
+    }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'telegram',
+          displayName: 'Telegram',
+          description: '',
+          documentationUrl: '',
+          categories: ['chat'],
+          capabilities: ['telegramBot'],
+          setup: 'telegram',
+          senderSetupMode: 'known',
+          accountSchema: JSON.stringify({
+            type: 'object',
+            required: ['token'],
+            properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
+          }),
+          smsSendSchema: '',
+          logoHash: '',
+        },
+      ],
+    }),
+  )
+  const params = { workspaceId: workspace.id, connectionId: bot.id }
+  const { screen } = await renderWithRouter(<SendingAccountPage />, {
+    ...routeMount(accountRoute, params),
+    destinations: [{ route: repairRoute, ui: <RepairSendingAccountSenderPage /> }],
+  })
+
+  const repair = screen.getByRole('link', { name: 'Repair Telegram webhook' })
+  await repair.click()
+  await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
+  await expect.element(screen.getByText(/keeping queued Telegram updates/)).toBeVisible()
+  expect(repairPaths).toEqual([])
+  await screen.getByRole('button', { name: 'Repair Telegram webhook' }).click()
+  await expect
+    .element(screen.getByText(/could not confirm the webhook for this account/))
+    .toBeVisible()
+  expect(repairPaths).toEqual([{ workspaceId: workspace.id, id: bot.id }])
+})
+
+test('opens delivery notifications directly with read-only access', async () => {
+  const workspace = workspacePayload({ permissions: [] })
+  const record = sender(2, 'Announcements', 'updates@example.com')
+  const reads: string[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteIntegrationsGet(({ params }) => {
+      reads.push(params.id)
+      return HttpResponse.json(record)
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <DeliveryNotificationsPage />,
+    routeMount(noticesRoute, { workspaceId: workspace.id, senderId: record.id }),
+  )
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Inbound callbacks: Announcements' }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Regenerate URL' }))
+    .not.toBeInTheDocument()
+  expect(reads).toEqual([record.id])
+})
+
+test('shows an unavailable sender at its direct address', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const reads: string[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteIntegrationsGet(({ params }) => {
+      reads.push(params.id)
+      return problem(404)
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingSenderPage />,
+    routeMount(senderRoute, { workspaceId: workspace.id, senderId: testId(99) }),
+  )
+
+  await expect.element(screen.getByText('404', { exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Edit sender' })).not.toBeInTheDocument()
+  expect(reads).toEqual([testId(99)])
 })

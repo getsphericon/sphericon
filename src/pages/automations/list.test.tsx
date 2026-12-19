@@ -28,7 +28,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   agentConnectionAuthor,
   inAppAuthor,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   page,
   stepId,
   testId,
@@ -75,6 +75,7 @@ const WELCOME: SiteAutomationResource = {
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
   },
+  publicationDecision: 'nothingToPublish',
   draft: null,
   counts: { inProgress: 1234, entered: 5, failed: 2 },
   holdReason: null,
@@ -89,6 +90,7 @@ const NURTURE: SiteAutomationResource = {
   live: null,
   counts: null,
   holdReason: null,
+  publicationDecision: 'publish',
   draft: {
     number: 1,
     trigger: {
@@ -108,6 +110,7 @@ const PAUSED: SiteAutomationResource = {
   ...WELCOME,
   id: testId(3),
   name: 'Paused flow',
+  publicationDecision: 'resume',
   activityState: 'inactive',
   counts: { inProgress: 0, entered: 0, failed: 0 },
   holdReason: null,
@@ -127,6 +130,32 @@ test('lists automations with their status: Draft until first published', async (
   await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Draft', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Inactive', { exact: true })).toBeInTheDocument()
+})
+
+test('a paused automation resumes the reviewed revision from its row menu', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAutomationsList({ body: page([PAUSED]) }),
+    handleSiteAutomationsGet({ body: PAUSED }),
+    handleSiteTopicsList({ body: page([]) }),
+    handleSiteAutomationsReview({
+      body: { ...EMPTY_PUBLICATION_REVIEW, publicationDecision: 'resume', revision: 7 },
+    }),
+    handleSiteAutomationsPublish(
+      recording(bodies, {
+        ...PAUSED,
+        activityState: 'active',
+        publicationDecision: 'nothingToPublish',
+      }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Resume' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Resume this automation?' })
+  await dialog.getByRole('button', { name: 'Resume' }).click()
+  await expect.poll(() => bodies).toEqual([{ revision: 7 }])
 })
 
 test('shows the Enrollment counts, the failed ones under Entered only above zero, and a dash for a Draft', async () => {
@@ -229,7 +258,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
       return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -254,7 +283,7 @@ test('Publish from the row menu names the revision its review was read on, and a
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
+    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
@@ -278,6 +307,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
     handleSiteAutomationsReview(({ params }) => {
       reviewed.push(params.id)
       return HttpResponse.json({
+        publicationDecision: 'publish',
         revision: 1,
         authors: [agentConnectionAuthor(null), inAppAuthor('Ada Lovelace')],
         hosts: [{ host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] }],
@@ -329,6 +359,7 @@ test('Publish from the row menu shows the Content checks beside the review', asy
   }
   const warned: SiteAutomationResource = {
     ...NURTURE,
+    publicationDecision: 'publish',
     draft: {
       number: 1,
       trigger: {
@@ -361,7 +392,9 @@ test('Publish from the row menu shows the Content checks beside the review', asy
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada')] } }),
+    handleSiteAutomationsReview({
+      body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada')] },
+    }),
     handleSiteAutomationsGet({ body: warned }),
   )
 
@@ -382,7 +415,7 @@ test('a Publish refused for the missing postal address links to the setting', as
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(() =>
       problem(409, {
@@ -408,7 +441,7 @@ test('a Publish refused for an unverified From links to Domains', async () => {
   worker.use(
     handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteTopicsList({ body: page([]) }),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(() =>
       problem(409, {
@@ -443,7 +476,12 @@ test('deactivating an active automation asks first with the active enrollments i
     }),
     handleSiteAutomationsDeactivate(({ params }) => {
       deactivated.push(params.id)
-      return HttpResponse.json({ ...WELCOME, activityState: 'inactive', ended: 7 })
+      return HttpResponse.json({
+        ...WELCOME,
+        publicationDecision: 'resume',
+        activityState: 'inactive',
+        ended: 7,
+      })
     }),
   )
 
@@ -487,7 +525,9 @@ test('the archived filter lists archived automations and restores one', async ()
   worker.use(
     handleSiteAutomationsList(({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
-      return HttpResponse.json(page([{ ...NURTURE, archivedAt: NOW }]))
+      return HttpResponse.json(
+        page([{ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW }]),
+      )
     }),
     handleSiteAutomationsUnarchive(({ params }) => {
       restored.push(params.id)
@@ -518,7 +558,7 @@ test('archiving an automation calls archive and refreshes the list', async () =>
     }),
     handleSiteAutomationsArchive(({ params }) => {
       archived.push(params.id)
-      return HttpResponse.json({ ...NURTURE, archivedAt: NOW })
+      return HttpResponse.json({ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW })
     }),
   )
 
@@ -684,7 +724,13 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
   // lets it go.
   const views = new Map<string | null, { list: object; ready: () => unknown }>([
     [null, { list: page([WELCOME]), ready: () => undefined }],
-    ['true', { list: page([{ ...NURTURE, archivedAt: NOW }]), ready: gate.hold }],
+    [
+      'true',
+      {
+        list: page([{ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW }]),
+        ready: gate.hold,
+      },
+    ],
   ])
   worker.use(
     ...appShell(),

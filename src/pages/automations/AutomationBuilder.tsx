@@ -467,10 +467,7 @@ export function AutomationBuilder({
                     names the revision its review was read on (ADR 0205). */}
                 <DraftActions
                   pending={automation.live !== null && automation.draft !== null}
-                  publishable={
-                    automation.draft !== null ||
-                    (automation.live !== null && automation.activityState !== 'active')
-                  }
+                  decision={automation.publicationDecision}
                   publishing={publish.isPending || publishReview.reading}
                   reverting={revert.isPending}
                   disabled={unsaved || held}

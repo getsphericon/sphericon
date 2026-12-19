@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -137,6 +138,7 @@ import (
 // goverter:extend inboundPtrIn
 // goverter:extend inboundPatch
 // goverter:extend integrationCreateConfigIn
+// goverter:extend knownSenderConfigIn
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
 // goverter:extend int32ToInt
@@ -182,6 +184,22 @@ type Inputs interface {
 
 	// goverter:map ProviderId ProviderID
 	ConnectionCreate(input *siteapi.CreateConnectionInput) connections.CreateInput
+
+	// goverter:map ProviderId ProviderID
+	AccountSetupCreate(input *siteapi.CreateAccountSetupInput) connections.CreateInput
+
+	// goverter:map . Account
+	KnownSenderSetup(source *siteapi.CreateKnownSenderSetupInput) (integrations.KnownSenderInput, error)
+
+	// goverter:map ProviderId ProviderID
+	KnownSenderAccount(source siteapi.CreateKnownSenderSetupInput) connections.CreateInput
+
+	// goverter:ignore Inbound
+	KnownSenderCreate(source siteapi.KnownSenderSetupInput) (integrations.CreateInput, error)
+
+	// goverter:enum:transform value
+	SendingSetupOperation(source siteapi.SendingSetupOperation) sendingsetupsubmission.Operation
+
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
 	// goverter:map ProviderId ProviderID
@@ -434,6 +452,8 @@ type Inputs interface {
 	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
 	// goverter:map State States
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
+	// goverter:map SourceAutomationId SourceAutomationID
+	EnrollmentTargetFilter(source siteapi.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter
 	// goverter:map State States
 	RulesListFilter(source siteapi.SiteRulesListParams) rules.ListFilter
 	// goverter:map AutomationId AutomationID
@@ -1401,8 +1421,6 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 	case siteapi.SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.SiteConnectedSmtpConfigInput
 		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
-	case siteapi.InboxConfigInputSiteIntegrationConfigInputSum:
-		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
@@ -1430,6 +1448,26 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 	case siteapi.ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
+	}
+	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+// knownSenderConfigIn maps settings supplied before a Connection exists.
+func knownSenderConfigIn(in siteapi.KnownSenderConfigInput) (integrations.ConfigInput, error) {
+	switch in.OneOf.Type {
+	case siteapi.SetupSesSenderConfigKnownSenderConfigInputSum:
+		cfg := in.OneOf.SetupSesSenderConfig
+		return integrations.ConfigInput{SES: &integrations.SESConfig{
+			From: string(cfg.From), FromName: cfg.FromName, ConfigurationSet: string(cfg.ConfigurationSet),
+		}}, nil
+	case siteapi.SetupSmsSenderConfigKnownSenderConfigInputSum:
+		cfg := in.OneOf.SetupSmsSenderConfig
+		return integrations.ConfigInput{SMS: &integrations.SMSConfig{Settings: cfg.Settings}}, nil
+	case siteapi.SetupSmtpSenderConfigKnownSenderConfigInputSum:
+		cfg := in.OneOf.SetupSmtpSenderConfig
+		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{From: string(cfg.From), FromName: cfg.FromName}}, nil
+	case siteapi.SetupTelegramSenderConfigKnownSenderConfigInputSum:
+		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }

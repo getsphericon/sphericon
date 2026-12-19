@@ -3054,6 +3054,29 @@ func HasSendingDomainsWith(preds ...predicate.SendingDomain) predicate.Workspace
 	})
 }
 
+// HasSendingSetupSubmissions applies the HasEdge predicate on the "sending_setup_submissions" edge.
+func HasSendingSetupSubmissions() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, SendingSetupSubmissionsTable, SendingSetupSubmissionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSendingSetupSubmissionsWith applies the HasEdge predicate on the "sending_setup_submissions" edge with a given conditions (other predicates).
+func HasSendingSetupSubmissionsWith(preds ...predicate.SendingSetupSubmission) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newSendingSetupSubmissionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasJoinDomains applies the HasEdge predicate on the "join_domains" edge.
 func HasJoinDomains() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

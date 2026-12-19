@@ -1,19 +1,18 @@
 import { ActionIcon, Button, Fieldset, Group, Input, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
+import { EnrollmentTargetSelect } from '../../components/EnrollmentTargetSelect.tsx'
+import { shownError } from '../../forms/fieldState.ts'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { siteAutomationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionType } from '../../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
-import { ruleActionKinds, takesAutomation } from './actions.ts'
+import { ruleActionKinds } from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
 import { NotifyActionFields } from './NotifyActionFields.tsx'
 import { RecordOptOutActionFields } from './RecordOptOutActionFields.tsx'
@@ -37,25 +36,10 @@ export const RuleFields = withForm({
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
-    const types = useSelector(form.store, (state) => state.values.actions.map(({ type }) => type))
-
-    // The automations an enroll action can pick from; read only once an action needs them.
-    const automationsQuery = useQuery({
-      ...siteAutomationsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteAutomationsListQuery) },
-      }),
-      enabled: types.some(takesAutomation),
-    })
-    // An Action's current choice stays in the list so the field can show a server refusal.
-    const automationOptions = (picked: string | null | undefined) =>
-      (automationsQuery.data?.items ?? [])
-        .filter(
-          ({ id, live, draft }) =>
-            id === picked ||
-            (live?.trigger.kind !== 'date' && (live ?? draft)?.trigger.kind !== 'segment'),
-        )
-        .map(({ id, name }) => ({ value: id, label: name }))
+    // Array mode tracks inserts and removals. Changing a kind also replaces the fields in that row.
+    const actionTypes = useSelector(form.store, (state) =>
+      state.values.actions.map(({ type }) => type),
+    )
 
     // The fields each kind of Action shows, beside its type or under it: an exhaustive table, so a
     // new kind of the contract's enum is refused here until it has its fields.
@@ -71,11 +55,12 @@ export const RuleFields = withForm({
         beside: (
           <form.AppField name={`actions[${index}].automationId`}>
             {(field) => (
-              <field.SelectField
+              <EnrollmentTargetSelect
+                workspaceId={workspaceId}
                 label={t(($) => $.rules.actionAutomationLabel)}
-                searchable
-                allowDeselect={false}
-                data={automationOptions(field.state.value)}
+                value={field.state.value ?? ''}
+                onChange={field.handleChange}
+                error={shownError(field.state.meta)}
               />
             )}
           </form.AppField>
@@ -135,7 +120,7 @@ export const RuleFields = withForm({
           <form.AppField name="actions" mode="array">
             {(actions) => (
               <Stack gap="xs">
-                {actions.state.value.map(({ type }, index) => (
+                {actionTypes.map((type, index) => (
                   // Each Action is a fieldset named by its place, the number a refusal of it
                   // speaks of; its Remove is in that name, since it removes the whole Action.
                   // The key has to be the index: a shared field group (HttpHeaderFields and its kin)

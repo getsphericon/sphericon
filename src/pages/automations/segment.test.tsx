@@ -25,7 +25,7 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { NO_DRAFT_REVIEW, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { EMPTY_PUBLICATION_REVIEW, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 
 const EDITED: SiteSegmentResource = {
   id: testId(12),
@@ -72,6 +72,7 @@ test('keeps the live Segment copy until the refreshed draft is published', async
     ...initial,
     activityState: 'active',
     live: initial.draft,
+    publicationDecision: 'nothingToPublish',
     draft: null,
   }
   const publications: unknown[] = []
@@ -82,19 +83,21 @@ test('keeps the live Segment copy until the refreshed draft is published', async
       updates.push(await request.json())
       stored = {
         ...stored,
+        publicationDecision: 'publish',
         draft: revised.draft && { ...revised.draft, number: 2 },
         revision: 2,
       }
       return HttpResponse.json(stored)
     }),
     handleSiteAutomationsReview(() =>
-      HttpResponse.json({ ...NO_DRAFT_REVIEW, revision: stored.revision }),
+      HttpResponse.json({ ...EMPTY_PUBLICATION_REVIEW, revision: stored.revision }),
     ),
     handleSiteAutomationsPublish(async ({ request }) => {
       publications.push(await request.json())
       stored = {
         ...stored,
         live: stored.draft,
+        publicationDecision: 'nothingToPublish',
         draft: null,
         revision: 3,
         segmentObservation: { startedAt: TIMESTAMPS.updatedAt },
@@ -217,6 +220,7 @@ test.each(observationCases)(
         ...draft,
         activityState: 'active',
         live: draft.draft,
+        publicationDecision: 'nothingToPublish',
         draft: null,
         segmentObservation: observation,
       },

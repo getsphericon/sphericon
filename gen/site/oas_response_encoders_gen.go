@@ -634,6 +634,32 @@ func encodeSiteAuthVerifyEmailResponse(response *SiteVerifyEmailResultHeaders, w
 	return nil
 }
 
+func encodeSiteAutomationEnrollmentTargetsGetResponse(response *SavedEnrollmentTarget, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteAutomationEnrollmentTargetsListResponse(response *SiteAutomationEnrollmentTargetsListOK, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteAutomationPathPreviewsPreviewResponse(response *PathPreviewResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -764,7 +790,7 @@ func encodeSiteAutomationsRevertResponse(response *SiteAutomationResource, w htt
 	return nil
 }
 
-func encodeSiteAutomationsReviewResponse(response *AutomationDraftReview, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAutomationsReviewResponse(response *SiteAutomationDraftReview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1133,7 +1159,7 @@ func encodeSiteConnectionsDeleteResponse(response *SiteConnectionsDeleteNoConten
 	return nil
 }
 
-func encodeSiteConnectionsDependenciesResponse(response *ConnectionDependencies, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsDependenciesResponse(response *SiteConnectionDependencies, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3249,7 +3275,7 @@ func encodeSiteRulesRevertResponse(response *SiteRuleResource, w http.ResponseWr
 	return nil
 }
 
-func encodeSiteRulesReviewResponse(response *RuleDraftReview, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteRulesReviewResponse(response *SiteRuleDraftReview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3592,6 +3618,110 @@ func encodeSiteSendingDomainsUpdateResponse(response *SendingDomainResource, w h
 }
 
 func encodeSiteSendingDomainsVerifyResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupCreateAccountResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupCreateKnownSenderResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupCreateSenderResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupOutcomeResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupTelegramRepairResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupTelegramRepairStatusResponse(response *TelegramSetupRepairStatus, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupTwilioRepairResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSendingSetupTwilioRepairStatusResponse(response *TwilioSetupRepairStatus, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

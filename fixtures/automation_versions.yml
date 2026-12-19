@@ -4792,3 +4792,85 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904706","steps":[]}'
+
+- id: 940001
+  automation_id: 940001
+  trigger_action: ''
+  trigger_date: '{"field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}'
+  version: 1
+  publication_state: draft
+  workspace_id: 940000
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000940001","steps":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 940002
+  automation_id: 940002
+  trigger_action: enrollment_target_event
+  version: 1
+  publication_state: live
+  workspace_id: 940000
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000940002","steps":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 940012
+  automation_id: 940002
+  trigger_action: ''
+  trigger_segment: '{"segmentId":940000,"name":"Enrollment target audience","revision":1,"condition":{"kind":"group","combinator":"and","entries":[]}}'
+  version: 2
+  publication_state: draft
+  workspace_id: 940000
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000940012","steps":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 940003
+  automation_id: 940003
+  trigger_action: ''
+  trigger_date: '{"field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}'
+  version: 1
+  publication_state: live
+  workspace_id: 940000
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000940003","steps":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 940013
+  automation_id: 940003
+  trigger_action: enrollment_target_event
+  version: 2
+  publication_state: draft
+  workspace_id: 940000
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000940013","steps":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 940004
+  automation_id: 940004
+  trigger_action: ''
+  trigger_segment: '{"segmentId":940000,"name":"Enrollment target audience","revision":1,"condition":{"kind":"group","combinator":"and","entries":[]}}'
+  version: 1
+  publication_state: draft
+  workspace_id: 940000
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000940004","steps":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 940005
+  automation_id: 940005
+  trigger_action: enrollment_target_event
+  version: 1
+  publication_state: draft
+  workspace_id: 940000
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000000940005","steps":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

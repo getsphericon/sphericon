@@ -152,6 +152,7 @@ type script struct {
 	chatID string // "" for any chat
 	once   bool
 	fail   Failure
+	apply  bool
 }
 
 // Server is the fake Bot API.
@@ -267,6 +268,11 @@ func (s *Server) FailChat(method string, chatID int64, f Failure) {
 	s.add(script{method: method, chatID: strconv.FormatInt(chatID, 10), fail: f})
 }
 
+// LoseWebhookReplyOnce applies the next registration before losing its reply.
+func (s *Server) LoseWebhookReplyOnce() {
+	s.add(script{method: SetWebhook, once: true, apply: true, fail: Failure{Code: http.StatusBadGateway}})
+}
+
 // Clear drops every scripted failure.
 func (s *Server) Clear() {
 	s.mu.Lock()
@@ -334,20 +340,23 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	s.calls = append(s.calls, call)
 	bot, known := s.bots[call.Token]
 	failure, failed := s.scripted(call)
+	if known && failure.apply {
+		s.webhooks[bot.ID] = call.String("url")
+	}
 	s.mu.Unlock()
 
 	switch {
 	case !known:
 		answer(w, Unauthorized)
 	case failed:
-		answer(w, failure)
+		answer(w, failure.fail)
 	default:
 		s.succeed(w, call, bot)
 	}
 }
 
 // scripted is the failure the call meets, consuming a one-time one. The caller holds mu.
-func (s *Server) scripted(call Request) (Failure, bool) {
+func (s *Server) scripted(call Request) (script, bool) {
 	for i, sc := range s.scripts {
 		if sc.method != call.Method || (sc.chatID != "" && sc.chatID != call.String("chat_id")) {
 			continue
@@ -355,9 +364,9 @@ func (s *Server) scripted(call Request) (Failure, bool) {
 		if sc.once {
 			s.scripts = slices.Delete(s.scripts, i, i+1)
 		}
-		return sc.fail, true
+		return sc, true
 	}
-	return Failure{}, false
+	return script{}, false
 }
 
 func (s *Server) succeed(w http.ResponseWriter, call Request, bot Bot) {

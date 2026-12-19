@@ -71,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -283,6 +284,9 @@ import (
 // goverter:extend nilSmsOptOut
 // goverter:extend connectionAccountBalance
 type Converter interface {
+	// goverter:enum:transform value
+	PublicationDecisionToResource(source versioneddefinition.PublicationDecision) siteapi.SitePublicationDecision
+
 	// goverter:enum:transform value
 	OnsiteFormFormat(source onsiteform.Format) siteapi.SiteOnsiteFormFormat
 
@@ -765,6 +769,7 @@ type Converter interface {
 	// Only the list counts Enrollments (AutomationsListPage).
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map . PublicationDecision | automationPublicationDecision
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
 	// (ADR 0040), which read the Brand kit.
@@ -775,6 +780,7 @@ type Converter interface {
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
 	// An Automation Deactivate answers, with how many Enrollments it ended (ADR 0212). It reads as
 	// a row does, with no lint warnings of its email steps.
@@ -786,6 +792,7 @@ type Converter interface {
 	// goverter:map Ended | endedCount
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
@@ -800,6 +807,7 @@ type Converter interface {
 	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Counts | enrollmentCountsOrNull
 	// goverter:map Hold HoldReason | holdOrNull
+	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
@@ -874,6 +882,10 @@ type Converter interface {
 	// goverter:map ProviderID ProviderId
 	// goverter:map LastOrderConflictAt | optTimestamp
 	ConnectionToResource(source *ent.Connection) siteapi.ConnectionResource
+
+	// goverter:map . OneOf | sendingSetupOutcome
+	SendingSetupOutcomeToResource(source connections.SetupOutcome) (*siteapi.SendingSetupOutcome, error)
+
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderId
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
@@ -917,8 +929,11 @@ type Converter interface {
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []siteapi.StoreOrderEvent
 	ConnectionsToResources(source []*ent.Connection) []siteapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
+	// goverter:enum:transform value
+	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:useEmptyOnNil:slice
-	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.ConnectionDependencies
+	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
+	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.SiteConnectionDependencies
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) siteapi.OrderSubscriptionState
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
@@ -926,6 +941,7 @@ type Converter interface {
 	// goverter:map . EventSourcePaths | eventSourcePaths
 	// goverter:map IconURL IconUrl | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
+	// goverter:map . SenderSetupMode | senderSetupMode
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
@@ -938,8 +954,12 @@ type Converter interface {
 	// goverter:map Inbound | inboundResource
 	// goverter:map LastDeliveryNoticeAt | nilTimestamp
 	// goverter:map AuthorizationRefused | optTrue
-	IntegrationToResource(source integrations.View) (siteapi.SiteIntegrationResource, error)
-	IntegrationsToResources(source []integrations.View) ([]siteapi.SiteIntegrationResource, error)
+	// goverter:context canManage
+	// goverter:map . EditableSettings | editableSenderSettings
+	// goverter:map . AttachmentSettings | senderAttachmentSettings
+	IntegrationToResource(source integrations.View, canManage bool) (siteapi.SiteIntegrationResource, error)
+	// goverter:context canManage
+	IntegrationsToResources(source []integrations.View, canManage bool) ([]siteapi.SiteIntegrationResource, error)
 	// The redacted provider configs: the handler only wraps the one that is set in the
 	// contract's oneOf, which goverter cannot express. A secret is never read back: it is blank,
 	// as a write that keeps it sends it (ADR 0206).
@@ -1214,6 +1234,7 @@ type Converter interface {
 	// goverter:map . Actions | ruleEditedActions
 	// Only the list reads when a Rule last fired (RuleListedToResource).
 	// goverter:map LastFiredAt | noLastFired
+	// goverter:map . PublicationDecision | rulePublicationDecision
 	RuleToResource(source *ent.Rule) (siteapi.SiteRuleResource, error)
 	// A Rule of the list, with when it last fired.
 	// goverter:autoMap Rule
@@ -1223,6 +1244,7 @@ type Converter interface {
 	// goverter:map Rule Condition | ruleEditedCondition
 	// goverter:map Rule Actions | ruleEditedActions
 	// goverter:map LastFiredAt | nilTimestamp
+	// goverter:map Rule PublicationDecision | rulePublicationDecision
 	RuleListedToResource(source rules.Listed) (siteapi.SiteRuleResource, error)
 	// goverter:useEmptyOnNil:slice
 	RulesToResources(source []*ent.Rule) ([]siteapi.SiteRuleResource, error)
@@ -1487,10 +1509,10 @@ type Converter interface {
 	// authors and the hosts the version would reach.
 	// goverter:useEmptyOnNil:slice
 	// goverter:autoMap Review
-	AutomationDraftReviewToResource(source automations.Review) siteapi.AutomationDraftReview
+	AutomationDraftReviewToResource(source automations.Review) siteapi.SiteAutomationDraftReview
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
 	// goverter:useEmptyOnNil:slice
-	RuleDraftReviewToResource(source rules.Review) siteapi.RuleDraftReview
+	RuleDraftReviewToResource(source rules.Review) siteapi.SiteRuleDraftReview
 	// goverter:useEmptyOnNil:slice
 	OnsiteFormReviewToResource(source versioneddefinition.Review) siteapi.SiteOnsiteFormReview
 	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
@@ -1592,6 +1614,13 @@ type Converter interface {
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
 	// goverter:useEmptyOnNil:slice
 	AutomationsListPage(source pagination.Page[automations.Listed]) (*siteapi.SiteAutomationsListOK, error)
+	// goverter:useEmptyOnNil:slice
+	EnrollmentTargetsListPage(source pagination.Page[*ent.Automation]) *siteapi.SiteAutomationEnrollmentTargetsListOK
+	EnrollmentTarget(source *ent.Automation) siteapi.EnrollmentTarget
+	// goverter:enum:transform value
+	EnrollmentTargetReasonToResource(source enrollmenttarget.Reason) siteapi.EnrollmentTargetUnavailableReason
+	// goverter:map UnavailableReason | enrollmentTargetReason
+	SavedEnrollmentTarget(source automations.SavedEnrollmentTarget) *siteapi.SavedEnrollmentTarget
 	// goverter:useEmptyOnNil:slice
 	EventsListPage(source pagination.Page[eventlog.Entry]) *siteapi.SiteEventsListOK
 	// goverter:useEmptyOnNil:slice
@@ -1850,6 +1879,16 @@ func count(n int) int32 { return narrow.Int32(n) }
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }
 
+func senderSetupMode(entry providercatalog.Entry) siteapi.OptSenderSetupMode {
+	if !providercatalog.UsesAccountSettings(entry.Setup) {
+		return siteapi.OptSenderSetupMode{}
+	}
+	if entry.SenderOptionsRequired() {
+		return siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeAfterAccount)
+	}
+	return siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeKnown)
+}
+
 // textOf is a text a form edits: ” for one not set (ADR 0206).
 func textOf(v *string) string { return lo.FromPtr(v) }
 
@@ -2090,6 +2129,36 @@ func optStepID(v *automationstep.ID) siteapi.OptStepId {
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) siteapi.NilStepId {
 	return siteapi.NewNilStepIdFromPtr((*siteapi.StepId)(v))
+}
+
+func sendingSetupOutcome(source connections.SetupOutcome) (siteapi.SendingSetupOutcomeSum, error) {
+	connectionID := optEntityID(source.ConnectionID)
+	switch source.State {
+	case connections.SetupMissing:
+		return siteapi.NewSendingSetupMissingSendingSetupOutcomeSum(siteapi.SendingSetupMissing{State: siteapi.SendingSetupMissingStateMissing}), nil
+	case connections.SetupPending:
+		return siteapi.NewSendingSetupPendingSendingSetupOutcomeSum(siteapi.SendingSetupPending{State: siteapi.SendingSetupPendingStatePending, ConnectionId: connectionID}), nil
+	case connections.SetupRetryable:
+		return siteapi.NewSendingSetupRetryableSendingSetupOutcomeSum(siteapi.SendingSetupRetryable{State: siteapi.SendingSetupRetryableStateRetryable, ConnectionId: connectionID}), nil
+	case connections.SetupSaved:
+		return siteapi.NewSendingSetupSavedSendingSetupOutcomeSum(siteapi.SendingSetupSaved{State: siteapi.SendingSetupSavedStateSaved, ConnectionId: connectionID.Value}), nil
+	case connections.SetupRejected:
+		return siteapi.NewSendingSetupRejectedSendingSetupOutcomeSum(siteapi.SendingSetupRejected{State: siteapi.SendingSetupRejectedStateRejected}), nil
+	case connections.SetupExpired:
+		return siteapi.NewSendingSetupExpiredSendingSetupOutcomeSum(siteapi.SendingSetupExpired{State: siteapi.SendingSetupExpiredStateExpired}), nil
+	case connections.SetupConnected:
+		return siteapi.NewSendingSetupConnectedSendingSetupOutcomeSum(siteapi.SendingSetupConnected{
+			State: siteapi.SendingSetupConnectedStateConnected, ConnectionId: connectionID.Value, SenderId: optEntityID(source.SenderID).Value,
+		}), nil
+	case connections.SetupSenderRequired:
+		return siteapi.NewSendingSetupSenderRequiredSendingSetupOutcomeSum(siteapi.SendingSetupSenderRequired{
+			State: siteapi.SendingSetupSenderRequiredStateSenderRequired, ConnectionId: connectionID.Value, Errors: source.Errors,
+		}), nil
+	case connections.SetupUnconfirmed:
+		return siteapi.NewSendingSetupUnconfirmedSendingSetupOutcomeSum(siteapi.SendingSetupUnconfirmed{State: siteapi.SendingSetupUnconfirmedStateUnconfirmed, ConnectionId: connectionID.Value}), nil
+	default:
+		return siteapi.SendingSetupOutcomeSum{}, fmt.Errorf("unknown sender setup outcome %q", source.State)
+	}
 }
 
 // optEntityID is an id absent when there is none.
@@ -3720,5 +3789,27 @@ func segmentEnrollmentEntry(entry *segmenttrigger.Entry) siteapi.OptSegmentEnrol
 	})
 }
 
+func enrollmentTargetReason(c Converter, reason enrollmenttarget.Reason) siteapi.NilEnrollmentTargetUnavailableReason {
+	if reason == "" {
+		return siteapi.NilEnrollmentTargetUnavailableReason{Null: true}
+	}
+	return siteapi.NewNilEnrollmentTargetUnavailableReason(c.EnrollmentTargetReasonToResource(reason))
+}
+
 // providerIDOut is an adapter id as the contract carries it, a plain string.
 func providerIDOut(v providers.ID) string { return string(v) }
+
+func connectionDeleteBlocker(c Converter, source connections.DeleteBlocker) siteapi.NilConnectionDeleteBlocker {
+	if source == "" {
+		return siteapi.NilConnectionDeleteBlocker{Null: true}
+	}
+	return siteapi.NewNilConnectionDeleteBlocker(c.ConnectionDeleteBlockerToResource(source))
+}
+
+func automationPublicationDecision(c Converter, row *ent.Automation) siteapi.SitePublicationDecision {
+	return c.PublicationDecisionToResource(automations.PublicationDecision(row))
+}
+
+func rulePublicationDecision(c Converter, row *ent.Rule) siteapi.SitePublicationDecision {
+	return c.PublicationDecisionToResource(rules.PublicationDecision(row))
+}

@@ -10,7 +10,7 @@ import (
 )
 
 func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteConnectionsCatalogParams) ([]siteapi.SiteProviderCatalogEntry, error) {
-	entries, err := h.ProviderCatalog.Entries(ctx)
+	entries, err := h.ProviderCatalog.SetupEntries(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +77,7 @@ func (h *Handlers) SiteConnectionsSetPause(ctx context.Context, req *siteapi.Set
 	return &resource, nil
 }
 
-func (h *Handlers) SiteConnectionsDependencies(ctx context.Context, params siteapi.SiteConnectionsDependenciesParams) (*siteapi.ConnectionDependencies, error) {
+func (h *Handlers) SiteConnectionsDependencies(ctx context.Context, params siteapi.SiteConnectionsDependenciesParams) (*siteapi.SiteConnectionDependencies, error) {
 	uses, err := h.Connections.Dependencies(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err

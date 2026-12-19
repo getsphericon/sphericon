@@ -494,6 +494,7 @@ var (
 	ErrorsSegmentSenderUnknown                            = ID{key: "errors.segment_sender_unknown"}
 	ErrorsSendCapsAbsent                                  = ID{key: "errors.send_caps_absent"}
 	ErrorsSendRouteHeld                                   = ID{key: "errors.send_route_held"}
+	ErrorsSenderSetupRepairMismatch                       = ID{key: "errors.sender_setup_repair_mismatch"}
 	ErrorsSendingDomainExists                             = ID{key: "errors.sending_domain_exists"}
 	ErrorsSendingDomainInvalid                            = ID{key: "errors.sending_domain_invalid"}
 	ErrorsSendingDomainNotFound                           = ID{key: "errors.sending_domain_not_found"}

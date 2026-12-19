@@ -5,7 +5,8 @@ import { userEvent } from 'vitest/browser'
 
 import { siteRulesGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
-  handleSiteAutomationsList,
+  handleSiteAutomationEnrollmentTargetsGet,
+  handleSiteAutomationEnrollmentTargetsList,
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
   handleSiteEventsList,
@@ -18,24 +19,20 @@ import {
   handleSiteRulesRevert,
   handleSiteRulesUpdate,
 } from '../../generated/site/msw.gen.ts'
-import type {
-  SiteAutomationResource,
-  RuleCondition,
-  SiteRuleResource,
-} from '../../generated/site/types.gen.ts'
+import type { RuleCondition, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
   eventActions,
   inAppAuthor,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   page,
   ruleAction,
   ruleRead,
-  stepId,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
@@ -218,7 +215,9 @@ test('Publish from the editor confirms with the draft review', async () => {
   serveCatalogue()
   worker.use(
     handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada Lovelace')] } }),
+    handleSiteRulesReview({
+      body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada Lovelace')] },
+    }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json(
@@ -253,7 +252,7 @@ test('Publish from the editor names the revision its review was read on, and a r
   serveCatalogue()
   worker.use(
     handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
+    handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteRulesPublish(async ({ request }) => {
       bodies.push(await request.json())
       return problem(409, { title: 'Changed', code: 'revision_changed' })
@@ -268,32 +267,9 @@ test('Publish from the editor names the revision its review was read on, and a r
   await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
 })
 
-const automation = (id: string, name: string): SiteAutomationResource => ({
-  archivedAt: null,
-  id,
-  name,
-  publicName: null,
-  counts: null,
-  holdReason: null,
-  activityState: 'active',
-  topicId: null,
-  live: {
-    number: 1,
-    trigger: {
-      kind: 'event',
-      selection: { kind: 'customer', action: 'signed_up' },
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
-    exitEvents: [],
-    goalEvent: null,
-    steps: { id: stepId(1), steps: [] },
-  },
-  draft: null,
-  revision: 1,
-  ...TIMESTAMPS,
-})
+const welcomeTarget = { id: testId(5), name: 'Welcome flow' }
+const nurtureTarget = { id: testId(6), name: 'Nurture flow' }
+const birthdayTarget = { id: testId(7), name: 'Birthday flow' }
 
 const ENROLLING = ruleRead({
   ...STORED,
@@ -311,7 +287,10 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
   const published: string[] = []
   serveCatalogue()
   worker.use(
-    handleSiteAutomationsList({ body: page([automation(testId(5), 'Welcome flow')]) }),
+    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget]) }),
+    handleSiteAutomationEnrollmentTargetsGet({
+      body: { ...welcomeTarget, unavailableReason: null },
+    }),
     handleSiteRulesGet({ body: ENROLLING }),
     handleSiteRulesReview(() =>
       problem(400, { errors: { 'actions[0].automationId': ['automation not found'] } }),
@@ -337,11 +316,16 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
 
 test('an enroll action picks one of the automations and saves it', async () => {
   const bodies: unknown[] = []
+  const targets = new Map([welcomeTarget, nurtureTarget].map((target) => [target.id, target]))
   serveCatalogue()
   worker.use(
-    handleSiteAutomationsList({
-      body: page([automation(testId(5), 'Welcome flow'), automation(testId(6), 'Nurture flow')]),
-    }),
+    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget, nurtureTarget]) }),
+    handleSiteAutomationEnrollmentTargetsGet(({ params }) =>
+      HttpResponse.json({
+        ...answerOf(targets, params.targetId),
+        unavailableReason: null,
+      }),
+    ),
     handleSiteRulesGet({ body: ENROLLING }),
     handleSiteRulesUpdate(recording(bodies, STORED)),
   )
@@ -365,29 +349,36 @@ test('an enroll action picks one of the automations and saves it', async () => {
     ])
 })
 
-// A rule cannot enroll into an Automation a date starts (ADR 0126): the server refuses it.
-const birthdays: SiteAutomationResource = {
-  ...automation(testId(7), 'Birthday flow'),
-  live: {
-    number: 1,
-    trigger: {
-      kind: 'date',
-      field: { kind: 'birthday' },
-      recurrence: 'yearly',
-      offsetDays: 0,
-      localTime: '10:00',
-    },
-    exitEvents: [],
-    goalEvent: null,
-    steps: { id: stepId(1), steps: [] },
-  },
-}
+test('an inaccessible target loses its label even when a cached page still offers it', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteRulesGet({ body: ENROLLING }),
+    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget, nurtureTarget]) }),
+    handleSiteAutomationEnrollmentTargetsGet({
+      body: { ...welcomeTarget, unavailableReason: null },
+    }),
+  )
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  const picker = screen.getByRole('combobox', { name: 'Automation' })
+  await expect.element(picker).toHaveValue(welcomeTarget.name)
+  await picker.click()
+  worker.use(handleSiteAutomationEnrollmentTargetsGet(() => problem(404)))
+  await screen.getByRole('option', { name: nurtureTarget.name }).click()
+  await expect.element(screen.getByText(/saved automation is no longer available/)).toBeVisible()
+  await expect.element(picker).toHaveValue('')
+  await picker.click()
+  await expect.element(screen.getByRole('option', { name: welcomeTarget.name })).toBeVisible()
+  await expect
+    .element(screen.getByRole('option', { name: nurtureTarget.name }))
+    .not.toBeInTheDocument()
+})
 
 test('an enroll action does not offer an automation a date starts', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteAutomationsList({
-      body: page([automation(testId(5), 'Welcome flow'), birthdays]),
+    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget]) }),
+    handleSiteAutomationEnrollmentTargetsGet({
+      body: { ...welcomeTarget, unavailableReason: null },
     }),
     handleSiteRulesGet({ body: ENROLLING }),
   )
@@ -404,7 +395,10 @@ test('an enroll action does not offer an automation a date starts', async () => 
 test('a stored enroll action shows the name of an automation that a date starts by now', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteAutomationsList({ body: page([birthdays]) }),
+    handleSiteAutomationEnrollmentTargetsList({ body: page([]) }),
+    handleSiteAutomationEnrollmentTargetsGet({
+      body: { ...birthdayTarget, unavailableReason: 'dateTrigger' },
+    }),
     handleSiteRulesGet({
       body: ruleRead({
         ...STORED,
@@ -412,7 +406,7 @@ test('a stored enroll action shows the name of an automation that a date starts 
           number: 1,
           triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
           condition: CONDITION,
-          actions: [ruleAction({ type: 'enroll', automationId: birthdays.id })],
+          actions: [ruleAction({ type: 'enroll', automationId: birthdayTarget.id })],
         },
       }),
     }),
@@ -719,6 +713,20 @@ test.each([
     await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
   },
 )
+
+test('the editor offers Resume for a paused live rule until it has unsaved changes', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteRulesGet({ body: ruleRead({ ...EDITED, activityState: 'inactive', draft: null }) }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+
+  const resume = screen.getByRole('button', { name: 'Resume' })
+  await expect.element(resume).toBeEnabled()
+  await screen.getByLabelText('Tag').fill('edited')
+  await expect.element(resume).toBeDisabled()
+})
 
 test('Publish and Revert wait while Save is pending', async () => {
   serveCatalogue()

@@ -126,6 +126,28 @@ func TestSiteSendingDomainsExactMatch(t *testing.T) {
 	assert.Empty(t, suffix.Items)
 }
 
+func TestSiteSendingDomainsFilterVerificationBeforePaging(t *testing.T) {
+	c := testhelper.Setup(t).SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsListParams{
+		WorkspaceId: acme(),
+		Search:      siteapi.NewOptString(".ACME.COM"),
+		Verified:    siteapi.NewOptBool(true),
+		PageSize:    siteapi.NewOptInt32(1),
+		Page:        siteapi.NewOptInt32(1),
+	}
+	verified, err := c.SiteSendingDomainsList(t.Context(), params)
+	require.NoError(t, err)
+	assert.EqualValues(t, 1, verified.TotalItems)
+	assert.Equal(t, []string{"mail.acme.com"}, lo.Map(verified.Items, func(d siteapi.SendingDomainResource, _ int) string { return d.Domain }))
+
+	params.Verified = siteapi.NewOptBool(false)
+	params.Page = siteapi.NewOptInt32(3)
+	unverified, err := c.SiteSendingDomainsList(t.Context(), params)
+	require.NoError(t, err)
+	assert.EqualValues(t, 3, unverified.TotalItems)
+	assert.Equal(t, []string{"lost.acme.com"}, lo.Map(unverified.Items, func(d siteapi.SendingDomainResource, _ int) string { return d.Domain }))
+}
+
 func TestSiteSendingDomainsRequireMembership(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

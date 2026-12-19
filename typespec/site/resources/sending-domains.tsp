@@ -39,6 +39,9 @@ interface SiteSendingDomains {
 
     /** Match one exact domain, ignoring case. */
     @query domain?: string,
+
+    /** Filter by current verification status. */
+    @query verified?: boolean,
   ): Page<SendingDomainResource> | Problem;
 
   /** Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only. */

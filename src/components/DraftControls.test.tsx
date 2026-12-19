@@ -11,7 +11,7 @@ test('a draft above a live version shows the pending badge, Revert and Publish',
   const screen = await renderWithProviders(
     <DraftControls
       workspaceId="101"
-      resource={{ id: testId(1), activityState: 'active', live: {}, draft: {} }}
+      resource={{ id: testId(1), publicationDecision: 'publish', live: {}, draft: {} }}
       publishMutation={NOOP}
       revertMutation={NOOP}
       messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
@@ -30,7 +30,7 @@ test('Revert asks first and drops the draft only once the confirmation is accept
   const screen = await renderWithProviders(
     <DraftControls
       workspaceId="101"
-      resource={{ id: testId(1), activityState: 'active', live: {}, draft: {} }}
+      resource={{ id: testId(1), publicationDecision: 'publish', live: {}, draft: {} }}
       publishMutation={NOOP}
       revertMutation={{
         mutationFn: async (variables) => {
@@ -60,7 +60,7 @@ test('with nothing to publish, Publish says when it is available and does nothin
   const screen = await renderWithProviders(
     <DraftControls
       workspaceId="101"
-      resource={{ id: testId(1), activityState: 'active', live: {}, draft: null }}
+      resource={{ id: testId(1), publicationDecision: 'nothingToPublish', live: {}, draft: null }}
       publishMutation={NOOP}
       revertMutation={NOOP}
       messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}

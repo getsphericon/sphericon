@@ -279,7 +279,8 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 			"endpoint": "http://relay.example.com",
 		},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization/endpoint")
 }
 
 func TestSiteIntegrationsUsesSESConnection(t *testing.T) {

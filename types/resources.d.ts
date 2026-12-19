@@ -635,7 +635,7 @@ export default interface Resources {
       "endingActionLabel": "Event",
       "endingRemove": "Remove",
       "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Delivered, bounced and complained count each message once.",
-      "enrollAutomationHint": "The automation the contact is enrolled in while this one goes on. One that starts on a date cannot be enrolled into.",
+      "enrollAutomationHint": "The automation the contact enters while this one continues.",
       "enrollAutomationLabel": "Automation",
       "enrolledAt": "Enrolled at",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
@@ -646,6 +646,19 @@ export default interface Resources {
         "exited": "Exited",
         "failed": "Failed",
         "goal_reached": "Reached goal"
+      },
+      "enrollmentTarget": {
+        "archived": "This automation is archived. Choose another target before publishing.",
+        "archivedRule": "This automation is archived. Choose another target.",
+        "dateTrigger": "This automation starts on a date. Choose another target.",
+        "empty": "No eligible automations found",
+        "loading": "Loading automations",
+        "missing": "The saved automation is no longer available. Choose another target.",
+        "more": "Load more",
+        "readFailed": "Could not check the saved automation.",
+        "retry": "Retry loading automations",
+        "segmentEntry": "This automation starts on segment entry. Choose another target.",
+        "self": "An automation cannot enroll contacts in itself. Choose another target."
       },
       "enrollmentTimeline": "Enrollment timeline",
       "enrollmentsTitle": "Enrollments",
@@ -775,10 +788,11 @@ export default interface Resources {
       "previewRenderedHtml": "Rendered HTML",
       "previewVersion": "Version",
       "previewWaitOutcome": "Assumed outcome for {{name}}",
-      "publish": "Publish",
       "publishReview": {
         "consequence": "It goes live as soon as you confirm: new enrollments start on this version",
         "description": "Some of its email steps have content warnings. They do not stop it from being published.",
+        "resumeConsequence": "The saved live version will become active again.",
+        "resumeTitle": "Resume this automation?",
         "title": "Publish this automation?",
         "topicFixed": "Topic: {{name}}. It cannot be changed or removed once this automation has sent a marketing message, so check it before you publish."
       },
@@ -1131,15 +1145,24 @@ export default interface Resources {
       "actions": "Broadcast actions",
       "addBroadcast": "Add broadcast",
       "audience": {
+        "choicesFailed": "Could not load segment choices",
         "copied": "Its audience is the segment's conditions as they were when it was scheduled or sent: editing the segment since changes nothing for it",
         "create": "Create a segment",
         "description": "To send to everyone, choose a segment with no conditions",
         "label": "Audience",
+        "loading": "Loading selected segment",
+        "loadingChoices": "Loading segments",
+        "lookupFailed": "Could not load selected segment",
+        "more": "Load more segments",
+        "noChoices": "No segments found",
         "placeholder": "Choose a segment",
+        "retryLookup": "Retry loading selected segment",
+        "search": "Search segments",
         "segment": "Audience: segment {{name}}",
         "topicDescription": "A person who leaves the topic, or all broadcasts, is not sent this broadcast, and its unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and applies to email and Telegram: an SMS broadcast is stopped by leaving SMS, not by a topic.",
         "topicLabel": "Topic",
-        "topicPlaceholder": "No topic"
+        "topicPlaceholder": "No topic",
+        "unavailable": "Segment unavailable"
       },
       "bounceHold": {
         "continue": "Continue sending",
@@ -1201,8 +1224,13 @@ export default interface Resources {
       },
       "editTitle": "Edit broadcast",
       "edited": "Edited <when />",
+      "fromDomainCheckFailed": "Could not check verification for {{domain}}.",
+      "fromDomainChecking": "Checking verification for {{domain}}",
       "fromDomainLabel": "Sending domain",
       "fromDomainUnverified": "Verify {{domain}} to send from this address.",
+      "fromDomainsFailed": "Could not load verified sending domains.",
+      "fromDomainsLoading": "Loading sending domains",
+      "fromDomainsMore": "Load more sending domains",
       "fromEmailLabel": "From address",
       "fromNameLabel": "From name",
       "fromNoDomain": "A sending domain must be verified to send a broadcast. Verify one to choose a From address.",
@@ -2160,6 +2188,7 @@ export default interface Resources {
           "telegram": "Telegram"
         },
         "chooseColumn": "Choose a column",
+        "chooseRefusal": "Choose a refusal",
         "chooseTopic": "Choose a topic",
         "consentValues": "Values that mean consent",
         "countsRefusals": "{{optedOut}} opt-outs and {{suppressed}} suppressions recorded",
@@ -2426,10 +2455,13 @@ export default interface Resources {
       "value": "Value"
     },
     "draft": {
+      "archived": "Restore this automation to publish or resume it",
+      "discarded": "This rule has been deleted",
       "notPublished": "Not published yet",
       "nothingToPublish": "Available when there are changes to publish",
       "pending": "Unpublished changes",
       "publish": "Publish",
+      "resume": "Resume",
       "revert": "Revert",
       "revertDescription": "The unpublished changes are discarded for good. The live version stays as it is.",
       "revertTitle": "Revert to the live version?"
@@ -3373,9 +3405,10 @@ export default interface Resources {
       },
       "or": "or",
       "pendingDetails": "It runs its last published version: the changes made since then are not published yet",
-      "publish": "Publish",
       "publishReview": {
         "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",
+        "resumeConsequence": "The saved live version will become active again.",
+        "resumeTitle": "Resume this rule?",
         "title": "Publish this rule?"
       },
       "recordOptOut": {
@@ -3722,6 +3755,9 @@ export default interface Resources {
         "checkError": "Could not complete the connection check. Try again.",
         "checking": "Checking connection",
         "createError": "Failed to add the connection",
+        "deleteBlockedManaged": "An operator manages whether this connection can be deleted.",
+        "deleteBlockedOrders": "Stop live orders before deleting this connection.",
+        "deleteBlockedSenders": "Move or remove dependent senders before deleting this connection.",
         "deleteDescription": "The connection and its saved credentials will be removed.",
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
@@ -3739,8 +3775,8 @@ export default interface Resources {
         "pauseDescription": "Pausing suspends these uses until you resume the connection.",
         "pauseError": "Failed to change the connection’s status",
         "paused": "Paused",
+        "pendingSenderSetup": "Repair the unresolved sender setup before removing this connection",
         "remove": "Delete connection",
-        "removeUsesFirst": "Move or remove dependent senders and stop live orders before deleting the connection.",
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
         "reviewUses": "Review uses",
@@ -4032,13 +4068,16 @@ export default interface Resources {
         "create": "Connect provider",
         "createError": "Failed to save provider",
         "credentials": {
+          "attachAccount": "Choose the account this sender will use.",
           "cancel": "Cancel",
           "editSender": "Edit sender",
           "forbidden": "You need permission to manage integrations in this workspace to edit a sender",
+          "repairTitle": "Repair sender credentials",
           "save": "Save sender",
           "saveError": "Failed to save the sender",
           "saved": "Sender saved",
-          "senderTitle": "Sender settings for {{name}}"
+          "senderTitle": "Sender settings for {{name}}",
+          "unavailable": "Credential changes are unavailable for this sender."
         },
         "default": "Default",
         "defaultChanged": "Default provider changed",
@@ -4366,16 +4405,18 @@ export default interface Resources {
         "errors": {
           "format": "{{field}} must be a valid {{format}}. Check it for typos.",
           "invalid": "{{field}} is not a value this provider takes. Check it against the provider's instructions.",
-          "maxLength": "{{field}} must be at most {{count}} character. Shorten it." | "{{field}} must be at most {{count}} characters. Shorten it.",
-          "minLength": "{{field}} must be at least {{count}} character." | "{{field}} must be at least {{count}} characters.",
+          "maxLength": "{{field}} must be at most {{count, number}} character. Shorten it." | "{{field}} must be at most {{count, number}} characters. Shorten it.",
+          "minLength": "{{field}} must be at least {{count, number}} character." | "{{field}} must be at least {{count, number}} characters.",
           "offered": "{{field}} must be one of the offered values. Choose one from the list.",
           "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
           "required": "{{field}} is required. Fill it in."
         },
         "loadError": "Could not load installed providers",
         "setupFailed": "The setup form of this provider could not be shown. Reload the page, and if it fails again, ask your administrator to check the provider's setup.",
+        "setupUnavailable": "Setup is unavailable for this provider.",
         "smsSend": "Send SMS",
-        "unsupported": "This provider cannot be set up from the console: its setup form is not one this version of Sphericon can draw. Pick another provider, or ask your administrator to update Sphericon or the provider's adapter."
+        "unsupported": "This provider cannot be set up from the console: its setup form is not one this version of Sphericon can draw. Pick another provider, or ask your administrator to update Sphericon or the provider's adapter.",
+        "upgradeRequired": "This provider requires a newer version of Sphericon."
       },
       "revenue": {
         "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",
@@ -4494,12 +4535,23 @@ export default interface Resources {
           "hookVerified": "Verified by Telegram",
           "masked": "••••••••",
           "noSenders": "This account has no senders yet.",
-          "saveUnconfirmed": "The server did not confirm the save. Check the list of senders before adding it again.",
           "sendersHeading": "Senders",
           "sendingSettings": "Sending settings",
           "title": "Sending account",
           "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders",
           "viewWebhook": "View webhook"
+        },
+        "accountSubmission": {
+          "checking": "Checking this account submission.",
+          "expired": "This submission has expired. Check your saved accounts before starting over.",
+          "failed": "The account submission could not be checked. Check again.",
+          "inspectAccounts": "Inspect saved accounts",
+          "missing": "This submission has no saved account yet.",
+          "pending": "This account submission is still in progress.",
+          "rejected": "The Provider refused the credentials. Start over with corrected credentials.",
+          "retry": "Retry this submission",
+          "retryable": "This account submission can be retried with the original details.",
+          "saved": "This submission saved an account."
         },
         "accounts": "Accounts",
         "addSender": "Add sender",
@@ -4514,7 +4566,6 @@ export default interface Resources {
         "connect": {
           "accountName": "Account name",
           "accountNameHint": "How this account is listed. It starts as the Provider's name.",
-          "alreadyConnected": "@{{username}} is already connected. Open the bot to change its token.",
           "bots": "Connected bots",
           "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
           "submit": "Connect"
@@ -4536,10 +4587,21 @@ export default interface Resources {
         },
         "messengers": "Messengers",
         "noAvailableProviders": "No sending providers are available.",
-        "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
-        "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
+        "senderSubmission": {
+          "checking": "Checking this sender submission.",
+          "connected": "This submission saved a sender. Check its readiness on the account.",
+          "correct": "Correct sender settings",
+          "expired": "This submission has expired. Inspect the account and its senders before starting over.",
+          "failed": "The sender submission could not be checked. Check again.",
+          "inspect": "Inspect the account and its senders",
+          "missing": "This submission has no saved sender yet.",
+          "pending": "This sender submission is still in progress.",
+          "rejected": "The sender was refused. Correct its settings and submit again.",
+          "retryable": "This sender submission can be retried with the original settings.",
+          "unconfirmed": "The Provider change could not be confirmed. Inspect the account to continue recovery."
+        },
         "setup": {
           "businessDetailsDone": "The postal address and the Consent statement are in place.",
           "businessDetailsTitle": "Business details for marketing email",
@@ -4555,9 +4617,23 @@ export default interface Resources {
           "toDo": "To do",
           "transactionalNotReady": "Not ready for transactional email"
         },
+        "setupRepair": "Repair sender setup",
+        "setupRepairNotRequired": "This account has no unresolved sender setup",
         "setupSender": "Set up sender",
         "startSetupOver": "Start a new attempt",
-        "title": "Sending providers"
+        "telegramSetupRepair": {
+          "action": "Repair Telegram webhook",
+          "confirm": "Enter the original sender settings. This checks the webhook, updates its secret, and saves the sender while keeping queued Telegram updates.",
+          "title": "Telegram webhook setup is unconfirmed",
+          "unconfirmed": "Telegram could not confirm the webhook for this account."
+        },
+        "title": "Sending providers",
+        "twilioSetupRepair": {
+          "action": "Repair Twilio callback",
+          "confirm": "Select the number and enter its original sender settings. This checks the number on this account, registers a callback if it is unassigned, and saves the sender when the callback is confirmed.",
+          "title": "Twilio callback setup is unconfirmed",
+          "unconfirmed": "Twilio could not confirm a usable callback for this number. Check the number’s incoming message settings in Twilio and try again."
+        }
       },
       "sendingRules": {
         "addCap": "Add cap",

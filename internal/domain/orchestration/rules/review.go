@@ -9,6 +9,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
+// PublicationDecision describes the saved Rule's publication action.
+func PublicationDecision(row *ent.Rule) versioneddefinition.PublicationDecision {
+	return versioneddefinition.PublicationDecisionFor(row.VersionState().VersionPosition)
+}
+
 // Review is what a Publish of a Rule would approve (versioneddefinition.Review, ADR 0132): its
 // Hosts are the host of every HTTP Action URL its draft adds.
 type Review = versioneddefinition.Review

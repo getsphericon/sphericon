@@ -29,17 +29,25 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 		return got
 	}
 
+	draftOnly, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{
+		WorkspaceId: workspaceID, ID: idStr(fixtures.AutomationWinBackID),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SitePublicationDecisionPublish, draftOnly.PublicationDecision)
+
 	before := get()
 	assert.EqualValues(t, 1, before.Live.Value.Number)
+	assert.Equal(t, siteapi.SitePublicationDecisionNothingToPublish, before.PublicationDecision)
 	assert.True(t, before.Draft.Null, "a published Automation with no edit has no draft")
 
-	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name:    siteapi.NewOptName("Hold demo, edited"),
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("hold_demo_v2")),
 		Steps:   testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	edited := get()
+	assert.Equal(t, siteapi.SitePublicationDecisionPublish, edited.PublicationDecision)
 	assert.Equal(t, "Hold demo, edited", edited.Name, "the name is not versioned")
 	assert.Equal(t, before.Live.Value, edited.Live.Value, "the live version is untouched")
 	assert.EqualValues(t, 2, edited.Draft.Value.Number)
@@ -49,15 +57,27 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitStepAutomationStepSum}, draftTypes)
 	assert.EqualValues(t, 60, draftSteps[0].OneOf.WaitStep.Seconds)
 
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
+	reviewed := automationReview(t, env, fixtures.AutomationHoldDemoID)
+	assert.Equal(t, siteapi.SitePublicationDecisionPublish, reviewed.PublicationDecision)
+	changed, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Name: siteapi.NewOptName("Changed after review"),
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: id})
+	require.NoError(t, err)
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: reviewed.Revision}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, before.Live.Value, get().Live.Value)
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: changed.Revision}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	published := get()
 	assert.Equal(t, edited.Draft.Value, published.Live.Value, "the draft became live")
 	assert.True(t, published.Draft.Null)
 
-	_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: workspaceID, ID: id})
+	paused, err := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
+	assert.Equal(t, siteapi.SitePublicationDecisionResume, paused.PublicationDecision)
+	resumeReview := automationReview(t, env, fixtures.AutomationHoldDemoID)
+	assert.Equal(t, siteapi.SitePublicationDecisionResume, resumeReview.PublicationDecision)
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: resumeReview.Revision}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	resumed := get()
 	assert.Equal(t, siteapi.AutomationActivityStateActive, resumed.ActivityState)

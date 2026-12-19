@@ -28,7 +28,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as apiAccessRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
@@ -182,12 +182,7 @@ function ChecklistBlock({
               </Stack>
               {canManage &&
                 (status === 'unavailable' ? (
-                  <AnchorLink
-                    to={sendingProvidersRoute.to}
-                    params={params}
-                    search={{ sender: id }}
-                    size="sm"
-                  >
+                  <AnchorLink to={senderRoute.to} params={{ workspaceId, senderId: id }} size="sm">
                     {t(($) => $.setupChecklist.manageSender)}
                   </AnchorLink>
                 ) : (

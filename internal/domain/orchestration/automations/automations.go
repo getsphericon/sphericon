@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -1403,18 +1404,22 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 	held := lo.KeyBy(found, func(a *ent.Automation) int64 { return a.ID })
 	for id, st := range named {
 		target, ok := held[id]
-		switch {
-		case id == self:
-			return refuseAt(st, fieldname.AutomationID, "an enroll step cannot enroll the Contact in its own automation")
-		case !ok:
+		if !ok {
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d not found", id))
-		case publish && target.ArchivedAt != nil:
+		}
+		reason := enrollmenttarget.Unavailable(target, self)
+		if !publish && reason == enrollmenttarget.Archived {
+			// A draft can keep an archived reference, subject to the same Trigger restrictions.
+			reason = enrollmenttarget.TriggerReason(target)
+		}
+		switch reason {
+		case enrollmenttarget.Self:
+			return refuseAt(st, fieldname.AutomationID, "an enroll step cannot enroll the Contact in its own automation")
+		case enrollmenttarget.Archived:
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d is archived", id))
-		}
-		if version := cmp.Or(target.LiveVersion(), target.DraftVersion()); version != nil && version.TriggerSegment != nil {
+		case enrollmenttarget.SegmentEntry:
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on Segment entry, and an enroll step cannot enroll the Contact in it", target.Name))
-		}
-		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
+		case enrollmenttarget.DateTrigger:
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
 		}
 	}

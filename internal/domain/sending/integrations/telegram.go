@@ -116,17 +116,21 @@ func (m *Module) identify(ctx context.Context, token string) (messaging.Telegram
 // register points token's bot at the hook of key, with the Integration's secret. drop clears the
 // updates waiting for the bot: only the first connect of a new Integration passes it, so that no
 // queued /stop, block or button press of a known bot is lost later.
-func (m *Module) register(ctx context.Context, token, key, secret string, drop bool) error {
+func (m *Module) setTelegramWebhook(ctx context.Context, token, key, secret string, drop bool) error {
 	b, err := m.bot(token)
 	if err != nil {
 		return tokenFormatError()
 	}
 	ctx, cancel := context.WithTimeout(ctx, telegramTimeout)
 	defer cancel()
-	err = b.SetWebhook(ctx, messaging.TelegramWebhook{
+	return b.SetWebhook(ctx, messaging.TelegramWebhook{
 		URL: m.hookURL(key), SecretToken: secret, DropPendingUpdates: drop,
 	})
-	if err != nil {
+}
+
+// register translates a direct edit's Provider error for display.
+func (m *Module) register(ctx context.Context, token, key, secret string, drop bool) error {
+	if err := m.setTelegramWebhook(ctx, token, key, secret, drop); err != nil {
 		return telegramRefusal(err, i18n.ErrorsIntegrationTelegramWebhookRefused)
 	}
 	return nil
@@ -222,7 +226,7 @@ func (m *Module) releaseToken(ctx context.Context, integrationID int64, token, k
 // webhook if the save then fails.
 func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error) {
 	defer func() { err = telegramSenderError(err, true) }()
-	token, err := m.accounts.AuthorizeTelegram(ctx, s, *c.connectionID, false)
+	token, err := m.accounts.AuthorizeTelegram(ctx, s, *c.connectionID, c.setup != nil && c.setup.repair)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -231,17 +235,13 @@ func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connectio
 	}
 	info, err := m.identify(ctx, token)
 	if err != nil {
+		if c.setup != nil {
+			return nil, nil, setupTelegramRefusal(err)
+		}
 		return nil, nil, err
 	}
 	if c.enabled {
-		if err := m.claimTelegram(ctx, s, 0, token); err != nil {
-			return nil, nil, err
-		}
-		hook, ok := c.settings.(inbound.TelegramSettings)
-		if !ok {
-			return nil, nil, errors.New("a Telegram Integration is created with the webhook settings the app generated")
-		}
-		if err := m.register(ctx, token, c.key, hook.Secret.Current, true); err != nil {
+		if err := m.connectTelegramWebhook(ctx, s, c, token); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -249,7 +249,7 @@ func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connectio
 	if err != nil || !c.enabled {
 		return plaintext, nil, err
 	}
-	return plaintext, func() { m.releaseToken(ctx, 0, token, c.key) }, nil
+	return plaintext, func() { m.releaseToken(ctx, 0, token, *c.key) }, nil
 }
 
 // editTelegram validates an Update of a Telegram Integration and connects its bot as the edit asks,
@@ -299,6 +299,9 @@ func (m *Module) editTelegram(ctx context.Context, s *ent.Scoped, row *ent.Integ
 		if err := m.claimTelegram(ctx, s, row.ID, token); err != nil {
 			return configEdit{}, telegramSenderError(err, configGiven)
 		}
+		if err := m.beginSenderRemote(ctx, s, nil, telegramClaimKey(token), row.IngestKey); err != nil {
+			return configEdit{}, err
+		}
 		if err := m.reconnect(ctx, row, token, row.IngestKey); err != nil {
 			return configEdit{}, telegramSenderError(err, configGiven)
 		}
@@ -334,6 +337,9 @@ func (m *Module) repointTelegram(ctx context.Context, s *ent.Scoped, row *ent.In
 		return nil, err
 	}
 	if err := m.claimTelegram(ctx, s, row.ID, token); err != nil {
+		return nil, err
+	}
+	if err := m.beginSenderRemote(ctx, s, nil, telegramClaimKey(token), key); err != nil {
 		return nil, err
 	}
 	return nil, m.reconnect(ctx, row, token, key)

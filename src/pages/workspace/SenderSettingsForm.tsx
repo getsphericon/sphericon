@@ -1,22 +1,18 @@
-import { Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ConfigFields, FromNameField } from '../../components/sending-setup/integrationFields.tsx'
 import { useSmsSenderSetup } from '../../components/sending-setup/providerSetup.ts'
-import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteIntegrationsGetOptions,
   siteIntegrationsRegenerateKeyMutation,
   siteIntegrationsSaveCredentialsMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -28,60 +24,20 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 
 type CredentialsValues = z.input<typeof zSiteSaveIntegrationCredentialsInput>
 
-function senderSettings(config: SiteIntegrationResource['config']): CredentialsValues['config'] {
-  // Each case names the input's fields one by one: the read model also carries keys the input
-  // refuses (`callbacksSet`, `configurationSetMissing`, `compatible`, `botId`, `username`).
-  switch (config.kind) {
-    case 'smtp': {
-      const { from, fromName } = config
-      return { kind: 'connectedSmtp', connectionId: '', from, fromName }
-    }
-    case 'ses':
-    case 'sesCompatible': {
-      const { from, fromName, configurationSet } = config
-      return { kind: 'connectedSes', connectionId: '', from, fromName, configurationSet }
-    }
-    case 'telegram':
-      return { kind: 'connectedTelegram', connectionId: '' }
-    case 'twilioApiKey':
-    case 'twilioAuthToken':
-    case 'inbox':
-      return { kind: 'inbox' }
-    case 'connectedSmtp': {
-      const { connectionId, from, fromName } = config
-      return { kind: 'connectedSmtp', connectionId, from, fromName }
-    }
-    case 'connectedSes': {
-      const { connectionId, from, fromName, configurationSet } = config
-      return { kind: 'connectedSes', connectionId, from, fromName, configurationSet }
-    }
-    case 'connectedSms': {
-      const { connectionId, settings } = config
-      return { kind: 'connectedSms', connectionId, settings }
-    }
-    case 'connectedTelegram': {
-      const { connectionId } = config
-      return { kind: 'connectedTelegram', connectionId }
-    }
-  }
-  // Every kind is named above, so `config` is `never` here: a new kind fails the build.
-  return config
-}
-
-function CredentialsForm({
+export function SenderSettingsForm({
   workspaceId,
-  id,
+  sender,
+  values,
   onClose,
 }: {
   workspaceId: string
-  id: string
+  sender: SiteIntegrationResource
+  values: CredentialsValues
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, id }
-  const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
-  const values: CredentialsValues = { config: senderSettings(data.config) }
-  const senderSetup = useSmsSenderSetup(workspaceId, data.config.kind === 'connectedSms')
+  const path = { workspaceId, id: sender.id }
+  const senderSetup = useSmsSenderSetup(workspaceId, values.config.kind === 'connectedSms')
   const form = useAppForm({
     defaultValues: values,
     validators: {
@@ -96,7 +52,7 @@ function CredentialsForm({
     mutation: siteIntegrationsSaveCredentialsMutation(),
     successMessage: t(($) => $.settings.integrations.credentials.saved),
     errorTitle,
-    // An Integration deleted while the modal was open closes it, and the list drops it.
+    // A stale sender closes the form.
     handleError: (error) => gone(error, errorTitle),
     form,
     onDone: onClose,
@@ -107,7 +63,9 @@ function CredentialsForm({
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const { config } = data
+  const config = useSelector(form.store, (state) => state.values.config)
+  const missingSmsSchema =
+    config.kind === 'connectedSms' && !senderSetup.schemaFor(config.connectionId)
   const confirm = useConfirmation()
   const regenerate = useResourceMutation({
     mutation: siteIntegrationsRegenerateKeyMutation(),
@@ -123,6 +81,10 @@ function CredentialsForm({
     })
   }
 
+  if (senderSetup.failed) {
+    return <Alert color="red">{t(($) => $.settings.providerCatalog.loadError)}</Alert>
+  }
+
   return (
     <>
       <SaveForm form={form} pending={mutation.isPending}>
@@ -136,11 +98,14 @@ function CredentialsForm({
             smsSetup={senderSetup}
           />
           <FromNameField form={form} fields={{ config: 'config' }} section="all" />
+          {missingSmsSchema && !senderSetup.loading && (
+            <Alert>{t(($) => $.settings.providerCatalog.setupUnavailable)}</Alert>
+          )}
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>
               {t(($) => $.settings.integrations.credentials.cancel)}
             </Button>
-            <Button type="submit" loading={mutation.isPending}>
+            <Button type="submit" loading={mutation.isPending} disabled={missingSmsSchema}>
               {t(($) => $.settings.integrations.credentials.save)}
             </Button>
           </Group>
@@ -151,9 +116,9 @@ function CredentialsForm({
           <Text size="sm" fw={500}>
             {t(($) => $.settings.integrations.inbound.hookUrl)}
           </Text>
-          <CodeBlock>{data.hookUrl}</CodeBlock>
+          <CodeBlock>{sender.hookUrl}</CodeBlock>
           <Group>
-            <CopyTextButton value={data.hookUrl} size="compact-sm" />
+            <CopyTextButton value={sender.hookUrl} size="compact-sm" />
             <Button
               size="compact-sm"
               variant="light"
@@ -169,34 +134,5 @@ function CredentialsForm({
       {/* A pending Save carries the changes: leaving then loses nothing. */}
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
     </>
-  )
-}
-
-interface CredentialsModalProps {
-  workspaceId: string
-  integration: SiteIntegrationResource
-  onClose: () => void
-}
-
-// Saves the Integration's selected Connection and sender settings.
-export function CredentialsModal({ workspaceId, integration, onClose }: CredentialsModalProps) {
-  const { t } = useTranslation()
-  const { kind } = integration.config
-  if (kind === 'inbox' || kind === 'twilioApiKey' || kind === 'twilioAuthToken') {
-    return null
-  }
-  return (
-    <Modal
-      opened
-      onClose={onClose}
-      title={t(($) => $.settings.integrations.credentials.senderTitle, { name: integration.name })}
-    >
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.settings.integrations.loadError)}
-      >
-        <CredentialsForm workspaceId={workspaceId} id={integration.id} onClose={onClose} />
-      </QueryBoundary>
-    </Modal>
   )
 }

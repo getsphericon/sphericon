@@ -99,3 +99,31 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		assert.True(t, archived, "archived, not removed")
 	})
 }
+
+func TestSiteSenderSettingsRespectCurrentPermission(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+	workspaceID := idStr(fixtures.AcmeID)
+	senderID := idStr(fixtures.IntegrationAcmeGenericAID)
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: workspaceID, ID: senderID}
+
+	sender, err := admin.SiteIntegrationsGet(ctx, params)
+	require.NoError(t, err)
+	require.True(t, sender.AttachmentSettings.IsSet())
+
+	_, err = owner.SiteMembershipsUpdate(ctx,
+		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.AcmeAdminMembershipID)})
+	require.NoError(t, err)
+
+	sender, err = admin.SiteIntegrationsGet(ctx, params)
+	require.NoError(t, err)
+	assert.False(t, sender.AttachmentSettings.IsSet())
+	assert.False(t, sender.EditableSettings.IsSet())
+	_, err = admin.SiteIntegrationsSaveCredentials(ctx,
+		&siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(idStr(99999), "sender@example.com")},
+		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspaceID, ID: senderID})
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+}

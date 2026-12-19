@@ -14,6 +14,7 @@ import (
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
+	sendingsetupsubmission "github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
@@ -78,6 +79,15 @@ import (
 
 type InputsImpl struct{}
 
+func (c *InputsImpl) AccountSetupCreate(source *site.CreateAccountSetupInput) connections.CreateInput {
+	var connectionsCreateInput connections.CreateInput
+	if source != nil {
+		connectionsCreateInput.Name = nameIn((*source).Name)
+		connectionsCreateInput.ProviderID = providerIDIn((*source).ProviderId)
+		connectionsCreateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
+	}
+	return connectionsCreateInput
+}
 func (c *InputsImpl) AnalyticsWindow(source site.SiteAnalyticsRange) analyticsreport.Window {
 	var analyticsreportWindow analyticsreport.Window
 	switch source {
@@ -970,6 +980,12 @@ func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.En
 	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
 	return automationstepEnroll
 }
+func (c *InputsImpl) EnrollmentTargetFilter(source site.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter {
+	var automationsEnrollmentTargetFilter automations.EnrollmentTargetFilter
+	automationsEnrollmentTargetFilter.SourceAutomationID = entityIDIn(source.SourceAutomationId)
+	automationsEnrollmentTargetFilter.Search = stringIn(source.Search)
+	return automationsEnrollmentTargetFilter
+}
 func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
@@ -1129,6 +1145,40 @@ func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) in
 		// invitationsInviteInput.InvitedBy: ignore
 	}
 	return invitationsInviteInput
+}
+func (c *InputsImpl) KnownSenderAccount(source site.CreateKnownSenderSetupInput) connections.CreateInput {
+	var connectionsCreateInput connections.CreateInput
+	connectionsCreateInput.Name = nameIn(source.Name)
+	connectionsCreateInput.ProviderID = providerIDIn(source.ProviderId)
+	connectionsCreateInput.Authorization = c.siteapiConnectionSettingsToMapStringString(source.Authorization)
+	return connectionsCreateInput
+}
+func (c *InputsImpl) KnownSenderCreate(source site.KnownSenderSetupInput) (integrations.CreateInput, error) {
+	var integrationsCreateInput integrations.CreateInput
+	integrationsCreateInput.Name = optNameIn(source.Name)
+	integrationsCreateInput.Enabled = boolPtrIn(source.Enabled)
+	integrationsCreateInput.IsDefault = boolIn(source.IsDefault)
+	integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn(source.MaxPerSecond)
+	integrationsCreateInput.MaxPerDay = maxPerDayPtrIn(source.MaxPerDay)
+	integrationsConfigInput, err := knownSenderConfigIn(source.Config)
+	if err != nil {
+		return integrationsCreateInput, err
+	}
+	integrationsCreateInput.Config = integrationsConfigInput
+	// integrationsCreateInput.Inbound: ignore
+	return integrationsCreateInput, nil
+}
+func (c *InputsImpl) KnownSenderSetup(source *site.CreateKnownSenderSetupInput) (integrations.KnownSenderInput, error) {
+	var integrationsKnownSenderInput integrations.KnownSenderInput
+	if source != nil {
+		integrationsKnownSenderInput.Account = c.KnownSenderAccount((*source))
+		integrationsCreateInput, err := c.KnownSenderCreate((*source).Sender)
+		if err != nil {
+			return integrationsKnownSenderInput, err
+		}
+		integrationsKnownSenderInput.Sender = integrationsCreateInput
+	}
+	return integrationsKnownSenderInput, nil
 }
 func (c *InputsImpl) LinkIdentitySet(source *site.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput {
 	var workspaceviewSetLinkIdentityInput workspaceview.SetLinkIdentityInput
@@ -1760,6 +1810,7 @@ func (c *InputsImpl) SendingDomainsListFilter(source site.SiteSendingDomainsList
 	var sendingdomainsListFilter sendingdomains.ListFilter
 	sendingdomainsListFilter.Search = stringIn(source.Search)
 	sendingdomainsListFilter.Domain = stringIn(source.Domain)
+	sendingdomainsListFilter.Verified = boolPtrIn(source.Verified)
 	return sendingdomainsListFilter
 }
 func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput {
@@ -1780,6 +1831,20 @@ func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInp
 		}
 	}
 	return workspacesReplaceSendingRulesInput
+}
+func (c *InputsImpl) SendingSetupOperation(source site.SendingSetupOperation) sendingsetupsubmission.Operation {
+	var sendingsetupsubmissionOperation sendingsetupsubmission.Operation
+	switch source {
+	case site.SendingSetupOperationAccount:
+		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationAccount
+	case site.SendingSetupOperationKnownSender:
+		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationKnownSender
+	case site.SendingSetupOperationSender:
+		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationSender
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return sendingsetupsubmissionOperation
 }
 func (c *InputsImpl) SendingSourceKindIn(source site.SendingSourceKind) sendingsource.Kind {
 	var sendingsourceKind sendingsource.Kind

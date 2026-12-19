@@ -100,9 +100,11 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		"$schema":"https://json-schema.org/draft/2020-12/schema",
 		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret","region"],
 		"properties":{
-			"apiKey":{"type":"string","writeOnly":true,"minLength":1},
+			"apiKey":{"type":"string","writeOnly":true,"minLength":1,"default":"private-default"},
 			"apiSecret":{"type":"string","writeOnly":true,"minLength":1,"pattern":"^[a-z-]+$"},
-			"region":{"type":"string","oneOf":[{"const":"eu","title":"Europe"},{"const":"us","title":"United States"}]}
+			"region":{"type":"string","oneOf":[{"const":"eu","title":"Europe"},{"const":"us","title":"United States"}]},
+			"optional":{"type":"string","maxLength":0,"default":""},
+			"alias":{"type":"string","maxLength":1,"examples":["😀"]}
 		}
 	}`
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
@@ -117,6 +119,8 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	assert.True(t, catalog[0].EventSourceAvailable.Value)
 	assert.Equal(t, siteapi.ProviderSetupSMS, catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
+	assert.NotContains(t, catalog[0].AccountSchema, "private-default")
+	assert.Contains(t, catalog[0].AccountSchema, `"default":""`)
 	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
 
 	createParams := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID}
@@ -136,6 +140,13 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/authorization/apiSecret"}, webhookRefusalFields(refusal.Errors))
 	input.Authorization["apiSecret"] = "fixture-secret"
+
+	input.Authorization["optional"] = "nonempty"
+	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
+	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/authorization/optional"}, webhookRefusalFields(refusal.Errors))
+	input.Authorization["optional"] = ""
+	input.Authorization["alias"] = "😀"
 
 	// test writes: configure an account with the additional field and update it while keeping its secrets.
 	input.Authorization["region"] = "eu"

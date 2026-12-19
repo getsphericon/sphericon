@@ -62,27 +62,45 @@ type CreateInput struct {
 }
 
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (*ent.Connection, error) {
+	prepared, err := m.prepareCreate(ctx, input)
+	if err != nil {
+		return nil, err
+	}
+	return prepared.save(ctx, s)
+}
+
+type preparedCreate struct {
+	name, sealed    string
+	provider        providers.ID
+	settingsVersion int32
+}
+
+func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (preparedCreate, error) {
 	provider, authorization := input.ProviderID, input.Authorization
 	name, err := validation.Name(input.Name)
 	if err != nil {
-		return nil, err
+		return preparedCreate{}, err
 	}
 	setup, err := m.catalog.AccountSetup(ctx, provider)
 	if err != nil {
-		return nil, err
+		return preparedCreate{}, err
 	}
 	sealed, err := m.sealSettings(provider, setup, authorization)
 	if err != nil {
-		return nil, err
+		return preparedCreate{}, err
 	}
-	// Outside any transaction: the Provider is asked before anything is written.
+	// Outside any transaction: the Provider is asked before the account is written.
 	if err := m.refuseRejected(ctx, setup, authorization); err != nil {
-		return nil, err
+		return preparedCreate{}, err
 	}
+	return preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version))}, nil
+}
+
+func (p preparedCreate) save(ctx context.Context, s *ent.Scoped) (*ent.Connection, error) {
 	return s.Connection().Create().
-		SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).SetName(name).SetProviderID(provider).
+		SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).SetName(p.name).SetProviderID(p.provider).
 		SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
-		SetSettingsVersion(narrow.Int32(int64(setup.Version))).SetAuthorizationEncrypted(sealed).Save(ctx)
+		SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).Save(ctx)
 }
 
 // refuseRejected asks the Provider about candidate settings that are not stored yet and refuses only
@@ -338,9 +356,18 @@ func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 	return row, err
 }
 
+type DeleteBlocker string
+
+const (
+	DeleteBlockerManaged           DeleteBlocker = "managed"
+	DeleteBlockerOrderSubscription DeleteBlocker = "orderSubscription"
+	DeleteBlockerSenders           DeleteBlocker = "senders"
+)
+
 type Dependencies struct {
 	Senders           []*ent.Integration
 	OrderSubscription bool
+	DeleteBlockedBy   DeleteBlocker
 }
 
 func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dependencies, error) {
@@ -350,7 +377,19 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	}
 	rows, err := senders(s, id).Order(ent.Asc(integration.FieldName), ent.Asc(integration.FieldID)).
 		Select(integration.FieldID, integration.FieldName).All(ctx)
-	return Dependencies{Senders: rows, OrderSubscription: current.OrderSubscriptionState != connection.OrderSubscriptionStateInactive}, err
+	if err != nil {
+		return Dependencies{}, err
+	}
+	pending, err := hasRemoteSetup(ctx, s, id)
+	if err != nil {
+		return Dependencies{}, err
+	}
+	hasOrderSubscription := orderSubscriptionInUse(current)
+	return Dependencies{
+		Senders:           rows,
+		OrderSubscription: hasOrderSubscription,
+		DeleteBlockedBy:   deleteBlocker(current, len(rows) > 0 || pending),
+	}, nil
 }
 
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
@@ -366,17 +405,18 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err != nil {
 			return err
 		}
-		if !current.CanDelete {
-			return errManagedAction
-		}
-		if current.OrderSubscriptionState != connection.OrderSubscriptionStateInactive {
-			return errInUse
-		}
 		used, err := senders(scope, id).Exist(ctx)
 		if err != nil {
 			return err
 		}
-		if used {
+		pending, err := hasRemoteSetup(ctx, scope, id)
+		if err != nil {
+			return err
+		}
+		switch deleteBlocker(current, used || pending) {
+		case DeleteBlockerManaged:
+			return errManagedAction
+		case DeleteBlockerOrderSubscription, DeleteBlockerSenders:
 			return errInUse
 		}
 		// Archived senders retain their account reference for delivery history. Remove
@@ -386,6 +426,23 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		}
 		return scope.Connection().Discard(ctx, id, m.now())
 	})
+}
+
+func deleteBlocker(current *ent.Connection, hasSenders bool) DeleteBlocker {
+	switch {
+	case !current.CanDelete:
+		return DeleteBlockerManaged
+	case orderSubscriptionInUse(current):
+		return DeleteBlockerOrderSubscription
+	case hasSenders:
+		return DeleteBlockerSenders
+	default:
+		return ""
+	}
+}
+
+func orderSubscriptionInUse(current *ent.Connection) bool {
+	return current.OrderSubscriptionState != connection.OrderSubscriptionStateInactive
 }
 
 func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {

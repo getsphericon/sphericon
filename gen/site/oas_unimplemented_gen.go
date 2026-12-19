@@ -419,6 +419,24 @@ func (UnimplementedHandler) SiteAuthVerifyEmail(ctx context.Context, req *SiteVe
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAutomationEnrollmentTargetsGet implements SiteAutomationEnrollmentTargets_get operation.
+//
+// Read a saved target independently of suggestions, with its current availability.
+//
+// GET /workspaces/{workspaceId}/automations/enrollment-targets/{targetId}
+func (UnimplementedHandler) SiteAutomationEnrollmentTargetsGet(ctx context.Context, params SiteAutomationEnrollmentTargetsGetParams) (r *SavedEnrollmentTarget, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAutomationEnrollmentTargetsList implements SiteAutomationEnrollmentTargets_list operation.
+//
+// Search Automations that can be selected as an enrollment target, ordered by name and ID.
+//
+// GET /workspaces/{workspaceId}/automations/enrollment-targets
+func (UnimplementedHandler) SiteAutomationEnrollmentTargetsList(ctx context.Context, params SiteAutomationEnrollmentTargetsListParams) (r *SiteAutomationEnrollmentTargetsListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAutomationPathPreviewsPreview implements SiteAutomationPathPreviews_preview operation.
 //
 // Preview one Contact's path through a draft or live Automation without running it.
@@ -535,7 +553,7 @@ func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, params Si
 // would refuse the draft, with the same problem and field (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/automations/{id}/review
-func (UnimplementedHandler) SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (r *AutomationDraftReview, _ error) {
+func (UnimplementedHandler) SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (r *SiteAutomationDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -834,10 +852,10 @@ func (UnimplementedHandler) SiteConnectionsDelete(ctx context.Context, params Si
 
 // SiteConnectionsDependencies implements SiteConnections_dependencies operation.
 //
-// List uses that must be moved or removed before deleting the Connection.
+// List affected uses and explain what currently blocks deletion.
 //
 // GET /workspaces/{workspaceId}/connections/{id}/dependencies
-func (UnimplementedHandler) SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (r *ConnectionDependencies, _ error) {
+func (UnimplementedHandler) SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (r *SiteConnectionDependencies, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2331,7 +2349,7 @@ func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, params SiteRule
 // same problem and field (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/rules/{id}/review
-func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (r *RuleDraftReview, _ error) {
+func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (r *SiteRuleDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2574,6 +2592,78 @@ func (UnimplementedHandler) SiteSendingDomainsUpdate(ctx context.Context, req *U
 //
 // POST /workspaces/{workspaceId}/sending-domains/{id}/verify
 func (UnimplementedHandler) SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (r *SendingDomainResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupCreateAccount implements SiteSendingSetup_createAccount operation.
+//
+// Save one account for a sender whose choices require authorization first.
+//
+// POST /workspaces/{workspaceId}/sending-setup/account-submissions
+func (UnimplementedHandler) SiteSendingSetupCreateAccount(ctx context.Context, req *CreateAccountSetupInput, params SiteSendingSetupCreateAccountParams) (r *SendingSetupOutcome, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupCreateKnownSender implements SiteSendingSetup_createKnownSender operation.
+//
+// Save one account and its known first sender.
+//
+// POST /workspaces/{workspaceId}/sending-setup/known-sender-submissions
+func (UnimplementedHandler) SiteSendingSetupCreateKnownSender(ctx context.Context, req *CreateKnownSenderSetupInput, params SiteSendingSetupCreateKnownSenderParams) (r *SendingSetupOutcome, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupCreateSender implements SiteSendingSetup_createSender operation.
+//
+// Save a sender on an existing Connection.
+//
+// POST /workspaces/{workspaceId}/sending-setup/sender-submissions
+func (UnimplementedHandler) SiteSendingSetupCreateSender(ctx context.Context, req *CreateSenderSetupInput, params SiteSendingSetupCreateSenderParams) (r *SendingSetupOutcome, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupOutcome implements SiteSendingSetup_outcome operation.
+//
+// Recover the outcome of a sending setup submission made by the current caller.
+//
+// GET /workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}
+func (UnimplementedHandler) SiteSendingSetupOutcome(ctx context.Context, params SiteSendingSetupOutcomeParams) (r *SendingSetupOutcome, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupTelegramRepair implements SiteSendingSetup_telegramRepair operation.
+//
+// Repair the webhook on this account without clearing updates, and save its sender.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
+func (UnimplementedHandler) SiteSendingSetupTelegramRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupTelegramRepairParams) (r *SendingSetupOutcome, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupTelegramRepairStatus implements SiteSendingSetup_telegramRepairStatus operation.
+//
+// Find an unresolved webhook setup on the exact saved Telegram account.
+//
+// GET /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
+func (UnimplementedHandler) SiteSendingSetupTelegramRepairStatus(ctx context.Context, params SiteSendingSetupTelegramRepairStatusParams) (r *TelegramSetupRepairStatus, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupTwilioRepair implements SiteSendingSetup_twilioRepair operation.
+//
+// Reconcile a number's callback on the saved account and save the sender.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
+func (UnimplementedHandler) SiteSendingSetupTwilioRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupTwilioRepairParams) (r *SendingSetupOutcome, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSendingSetupTwilioRepairStatus implements SiteSendingSetup_twilioRepairStatus operation.
+//
+// Find an unresolved callback setup on the exact saved Twilio account.
+//
+// GET /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
+func (UnimplementedHandler) SiteSendingSetupTwilioRepairStatus(ctx context.Context, params SiteSendingSetupTwilioRepairStatusParams) (r *TwilioSetupRepairStatus, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

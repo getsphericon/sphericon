@@ -2,7 +2,6 @@ import { defaultParseSearch } from '@tanstack/react-router'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import type { Locator } from 'vitest/browser'
 
 import {
   handleSiteAuditList,
@@ -29,6 +28,8 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as noticesRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
+import { Route as editSenderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
 import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -43,6 +44,8 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { DeliveryNotificationsPage } from './settings/delivery-notifications.tsx'
+import { EditSenderSettingsPage } from './settings/sender-credentials.tsx'
 import { SendingProvidersPage } from './settings/sending-providers.tsx'
 
 const smtp = emailIntegration(testId(1), 'Primary SMTP', {
@@ -61,10 +64,13 @@ const manager = workspaceWith(['integrations:manage'])
 
 async function render(workspace = manager) {
   worker.use(handleSiteWorkspacesList({ body: [workspace] }))
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(sendingProvidersRoute, { workspaceId: workspace.id }),
-  )
+  const { screen } = await renderWithRouter(<SendingProvidersPage />, {
+    ...routeMount(sendingProvidersRoute, { workspaceId: workspace.id }),
+    destinations: [
+      { route: noticesRoute, ui: <DeliveryNotificationsPage /> },
+      { route: editSenderRoute, ui: <EditSenderSettingsPage /> },
+    ],
+  })
   return screen
 }
 
@@ -121,8 +127,8 @@ function senderConnection(id: string, providerId: string, name: string): Connect
   }
 }
 
-async function chooseConnection(screen: Screen, dialog: Locator, name: string) {
-  await dialog.getByLabelText(/^Connection/).click()
+async function chooseConnection(screen: Screen, dialog: Screen, name: string) {
+  await dialog.getByRole('combobox', { name: 'Connection' }).click()
   await screen.getByRole('option', { name }).click()
 }
 
@@ -395,6 +401,7 @@ test('moves an existing SMTP sender to a Connection and preserves its From setti
   const bodies: unknown[] = []
   const sender: SiteIntegrationResource = {
     ...smtp,
+    attachmentSettings: { kind: 'connectedSmtp', from: 'a@acme.com', fromName: 'Acme' },
     config: {
       kind: 'smtp',
       host: 'smtp.example.com',
@@ -412,7 +419,7 @@ test('moves an existing SMTP sender to a Connection and preserves its From setti
   await expect.element(dialog.getByLabelText(/^From address/)).toHaveValue('a@acme.com')
   await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Save sender' }).click()
-  await expect.element(dialog.getByLabelText(/^Connection/)).toBeInvalid()
+  await expect.element(dialog.getByRole('combobox', { name: 'Connection' })).toBeInvalid()
   expect(bodies).toEqual([])
 
   await chooseConnection(screen, dialog, relayConnection.name)
@@ -435,7 +442,19 @@ test('moves an existing SMTP sender to a Connection and preserves its From setti
 test('moves an existing SES sender to an SES Connection', async () => {
   const bodies: unknown[] = []
   worker.use(
-    ...list([{ ...smtp, provider: 'ses', config: { ...amazonConfig, configurationSet: 'news' } }]),
+    ...list([
+      {
+        ...smtp,
+        provider: 'ses',
+        config: { ...amazonConfig, configurationSet: 'news' },
+        attachmentSettings: {
+          kind: 'connectedSes',
+          from: 'hi@acme.com',
+          fromName: '',
+          configurationSet: 'news',
+        },
+      },
+    ]),
     saveCredentials(bodies),
   )
   const screen = await render()
@@ -927,7 +946,7 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
   await expect.element(secret).toHaveValue('')
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => bodies).toEqual([stored])
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Sending providers' })).toBeVisible()
 
   await openInbound(screen)
   await screen.getByLabelText(/^Basic auth password/).fill('new-password')
@@ -961,7 +980,7 @@ test('retires the old secrets of a rotating adapter', async () => {
   await screen.getByRole('button', { name: 'Retire old secrets' }).click()
 
   await expect.poll(() => bodies).toEqual([{ retireSecrets: true }])
-  await expect.element(screen.getByRole('dialog', { name: /^Inbound/ })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: /^Inbound/ })).toBeInTheDocument()
 })
 
 test('regenerates the hook URL after a confirmation', async () => {
@@ -996,7 +1015,7 @@ test('the operations on the hook wait while the form holds a change', async () =
   worker.use(...list([withPostmark]))
   const screen = await render()
   await openInbound(screen)
-  const dialog = screen.getByRole('dialog', { name: /^Inbound/ })
+  const dialog = screen
 
   await expectAccessible()
   await expect.element(dialog.getByRole('button', { name: 'Retire old secrets' })).toBeEnabled()
@@ -1026,6 +1045,7 @@ const telegramBot: SiteIntegrationResource = {
     sentLast24h: 0,
     warnings: [],
   },
+  attachmentSettings: { kind: 'connectedTelegram' },
   config: telegramConfig,
   inbound: { adapter: 'telegram' },
   lastDeliveryNoticeAt: null,
@@ -1047,7 +1067,7 @@ test("a Telegram bot's inbound settings offer no adapter to choose", async () =>
 async function openCredentials(screen: Screen) {
   await openRowActions(screen)
   await screen.getByRole('menuitem', { name: 'Edit sender' }).click()
-  return screen.getByRole('dialog')
+  return screen
 }
 
 test('moves a Telegram sender to its bot Connection', async () => {
@@ -1159,6 +1179,13 @@ test('moving an SMS sender to another Connection clears its sender and region', 
       {
         ...twilioAccount,
         provider: 'sms',
+        editableSettings: {
+          config: {
+            kind: 'connectedSms',
+            connectionId: account.id,
+            settings: { from: 'EastShop', region: 'East' },
+          },
+        },
         config: {
           kind: 'connectedSms',
           connectionId: account.id,
@@ -1176,11 +1203,11 @@ test('moving an SMS sender to another Connection clears its sender and region', 
   const screen = await render()
   const dialog = await openCredentials(screen)
   const region = dialog.getByRole('combobox', { name: /^Region/ })
-  const sender = dialog.getByLabelText(/^Approved sender/)
+  const sender = dialog.getByRole('combobox', { name: /^Approved sender/ })
   await expect.element(region).toHaveValue('East')
   await expect.element(sender).toHaveValue('EastShop')
 
-  await dialog.getByLabelText(/^Connection/).click()
+  await dialog.getByRole('combobox', { name: /^Connection/ }).click()
   await expect.element(screen.getByRole('option', { name: spare.name })).toBeVisible()
   await expect
     .element(screen.getByRole('option', { name: relayConnection.name }))
@@ -1193,9 +1220,26 @@ test('moving an SMS sender to another Connection clears its sender and region', 
 })
 
 test.each([
-  { sender: smtp, link: 'Connect an SMTP, Mailgun or Postmark account', setup: 'email' },
   {
-    sender: { ...smtp, provider: 'ses' as const, config: amazonConfig },
+    sender: {
+      ...smtp,
+      attachmentSettings: { kind: 'connectedSmtp' as const, from: 'a@acme.com', fromName: '' },
+    },
+    link: 'Connect an SMTP, Mailgun or Postmark account',
+    setup: 'email',
+  },
+  {
+    sender: {
+      ...smtp,
+      provider: 'ses' as const,
+      config: amazonConfig,
+      attachmentSettings: {
+        kind: 'connectedSes' as const,
+        from: 'hi@acme.com',
+        fromName: '',
+        configurationSet: '',
+      },
+    },
     link: 'Connect an SES account',
     setup: 'email',
   },
@@ -1203,6 +1247,13 @@ test.each([
   {
     sender: {
       ...twilioAccount,
+      editableSettings: {
+        config: {
+          kind: 'connectedSms' as const,
+          connectionId: twilioConnection.id,
+          settings: { from: '+15017250604' },
+        },
+      },
       config: {
         kind: 'connectedSms' as const,
         connectionId: twilioConnection.id,
@@ -1314,4 +1365,16 @@ test('disables one Vonage sender without changing the other sender on its connec
   const main = screen.getByRole('row', { name: /Primary sender/ })
   await main.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
+})
+
+test('shows an email feedback warning without offering an unavailable repair', async () => {
+  worker.use(...list([{ ...smtp, inboundAdapters: [] }]))
+  const screen = await render()
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Bounces and complaints are not configured' }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Set up delivery notifications' }))
+    .not.toBeInTheDocument()
 })

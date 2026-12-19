@@ -5453,3 +5453,13 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+
+# A Workspace for the paginated Enroll target search.
+- id: 940000 # fixture: EnrollmentTargetWorkspace
+  revision: 1
+  name: Enrollment targets
+  collect_key: omck_test_enrollment_targets_collect_key
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

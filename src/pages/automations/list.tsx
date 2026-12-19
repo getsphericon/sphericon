@@ -32,8 +32,8 @@ import { Route as automationsEditRoute } from '../../routes/workspaces/$workspac
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { draftState } from '../../utils/draftState.ts'
 import { automationsListQuery } from '../../utils/listQueries.ts'
+import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
@@ -119,7 +119,7 @@ export function AutomationsListPage() {
   }
 
   // A row's actions in the order of docs/standards/ui.md: view, edit, the others. Publish and
-  // Deactivate follow the detail page's DraftControls (draftState), so an active automation with
+  // Deactivate follow the detail page's DraftControls, so an active automation with
   // unpublished changes offers both. An automation is archived, never deleted (ADR 0100), and
   // Archive is undone by Restore, so no action is red; an archived one is read-only until then.
   const rowActions = (record: SiteAutomationResource) => {
@@ -147,12 +147,6 @@ export function AutomationsListPage() {
         </>
       )
     }
-    const { publishable } = draftState({
-      active: record.activityState === 'active',
-      hasLive: record.live !== null,
-      hasDraft: record.draft !== null,
-      dirty: false,
-    })
     return (
       <>
         {reportLink}
@@ -163,7 +157,7 @@ export function AutomationsListPage() {
         >
           {t(($) => $.actions.edit)}
         </MenuItemLink>
-        {publishable ? (
+        {offersPublication(record.publicationDecision) ? (
           <Menu.Item
             leftSection={<IconUpload size={16} />}
             onClick={() =>
@@ -173,7 +167,7 @@ export function AutomationsListPage() {
               })
             }
           >
-            {t(($) => $.automations.publish)}
+            {publicationLabel(t, record.publicationDecision)}
           </Menu.Item>
         ) : null}
         {record.activityState === 'active' ? (

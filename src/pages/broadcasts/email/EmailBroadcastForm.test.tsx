@@ -8,6 +8,7 @@ import {
   handleSiteEmailBroadcastsGet,
   handleSiteEmailBroadcastsUpdate,
   handleSiteIntegrationsList,
+  handleSiteSegmentsGet,
   handleSiteSegmentsList,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
@@ -141,6 +142,7 @@ function serve({
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(draft)),
     handleSiteEmailBroadcastsUpdate(recording(bodies, draft)),
     handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteSegmentsList(() =>
       HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),

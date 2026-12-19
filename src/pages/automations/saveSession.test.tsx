@@ -21,7 +21,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   eventActions,
   NO_AUTOMATION_REPORT,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   page as pageOf,
   stepId,
   testId,
@@ -59,6 +59,7 @@ const STORED: SiteAutomationResource = {
   holdReason: null,
   activityState: 'active',
   topicId: null,
+  publicationDecision: 'nothingToPublish',
   draft: null,
   live: LIVE,
   ...TIMESTAMPS,
@@ -80,13 +81,17 @@ function noEnrollmentsOrIntegrations() {
 }
 
 test.each([
-  { label: 'the first draft', draft: null },
-  { label: 'an existing draft', draft: DRAFT },
+  { label: 'the first draft', draft: null, decision: 'nothingToPublish' as const },
+  { label: 'an existing draft', draft: DRAFT, decision: 'publish' as const },
 ])(
   'saving $label blocks the editor until it is answered, then shows what was saved',
-  async ({ draft }) => {
+  async ({ draft, decision }) => {
     const gate = requestGate()
-    let stored = { ...STORED, draft }
+    let stored: SiteAutomationResource = {
+      ...STORED,
+      draft,
+      publicationDecision: decision,
+    }
     noEnrollmentsOrIntegrations()
     worker.use(
       handleSiteAutomationsGet(() => HttpResponse.json(stored)),
@@ -96,6 +101,7 @@ test.each([
           ...STORED,
           revision: 2,
           name: 'Submitted name',
+          publicationDecision: 'publish',
           draft: {
             ...DRAFT,
             trigger: eventTrigger('course_completed'),
@@ -135,7 +141,7 @@ test('a refused save keeps the canvas as it was sent', async () => {
   const gate = requestGate()
   noEnrollmentsOrIntegrations()
   worker.use(
-    handleSiteAutomationsGet({ body: { ...STORED, draft: DRAFT } }),
+    handleSiteAutomationsGet({ body: { ...STORED, publicationDecision: 'publish', draft: DRAFT } }),
     handleSiteAutomationsUpdate(async () => {
       await gate.hold()
       return problem(400, 'The definition was refused')
@@ -167,6 +173,7 @@ test('Revert waits for the canvas to be saved, then puts the live version on it'
   // The stored automation, which the Revert sets back to its live version.
   let current: SiteAutomationResource = {
     ...STORED,
+    publicationDecision: 'publish',
     draft: { ...DRAFT, trigger: eventTrigger('course_completed') },
   }
   worker.use(
@@ -214,13 +221,13 @@ test('Publish serializes operations and preserves the current canvas', async () 
   noEnrollmentsOrIntegrations()
   // The stored automation, whose draft the Publish makes live: the editor reads it again once the
   // Publish is in.
-  let current: SiteAutomationResource = { ...STORED, draft }
+  let current: SiteAutomationResource = { ...STORED, draft, publicationDecision: 'publish' }
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteAutomationsPublish(async () => {
       await gate.hold()
-      current = { ...STORED, live: draft, draft: null }
+      current = { ...STORED, live: draft, publicationDecision: 'nothingToPublish', draft: null }
       return HttpResponse.json(current)
     }),
   )

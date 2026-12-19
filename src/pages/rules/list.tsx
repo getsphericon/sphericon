@@ -27,6 +27,7 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { rulesListQuery } from '../../utils/listQueries.ts'
+import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
 import { RuleDoesCell } from './RuleDoesCell.tsx'
 import { RuleStateBadge } from './RuleStateBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -190,7 +191,8 @@ export function RulesListPage() {
                   >
                     {t(($) => $.rules.deactivate)}
                   </Menu.Item>
-                ) : (
+                ) : null}
+                {offersPublication(record.publicationDecision) ? (
                   <Menu.Item
                     leftSection={<IconUpload size={16} />}
                     onClick={() =>
@@ -204,9 +206,9 @@ export function RulesListPage() {
                       })
                     }
                   >
-                    {t(($) => $.rules.publish)}
+                    {publicationLabel(t, record.publicationDecision)}
                   </Menu.Item>
-                )}
+                ) : null}
                 <MenuItemLink
                   leftSection={<IconPencil size={16} />}
                   to={rulesEditRoute.to}

@@ -187,6 +187,7 @@ var owners = map[string]string{
 	"SendCapLimiter":                "internal/domain/sending/providerlimit",
 	"SendingDomain":                 "internal/domain/sending/sendingdomains",
 	"SendingDomainEnvelope":         "internal/domain/sending/sendingdomains",
+	"SendingSetupSubmission":        "internal/domain/sending/connections",
 	"SendingWindow":                 workspacesPath,
 	"ServiceCredential":             "ee/domain/identity/servicecredentials",
 	"SignupItem":                    "internal/domain/identity/signupitems",

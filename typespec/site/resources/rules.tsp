@@ -220,6 +220,12 @@ model SiteRulesListFilter {
   @query direction?: SortDirection;
 }
 
+/** The review and its publication decision, read at the same revision. */
+model SiteRuleDraftReview {
+  ...RuleDraftReview;
+  publicationDecision: SitePublicationDecision;
+}
+
 /** Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's. */
 @resource("rules")
 @segment("rules")
@@ -233,6 +239,9 @@ model SiteRuleResource {
 
   /** Whether it acts: active reacts to Events, inactive acts on nothing */
   activityState: RuleActivityState;
+
+  /** The publication action available for this saved version. */
+  publicationDecision: SitePublicationDecision;
 
   /** What the Rule does now; null until it is first published */
   live: SiteRuleVersion | null;
@@ -294,7 +303,9 @@ interface SiteRules
   @get
   @autoRoute
   @requiresPermissions(#[])
-  review(...ResourceParameters<SiteRuleResource>): RuleDraftReview | Problem;
+  review(...ResourceParameters<SiteRuleResource>):
+    | SiteRuleDraftReview
+    | Problem;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
   @action("dry-run")

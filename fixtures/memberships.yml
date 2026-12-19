@@ -1691,3 +1691,11 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+- id: 940000
+  source: creator
+  user_id: 7700
+  workspace_id: 940000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

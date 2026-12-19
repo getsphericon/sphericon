@@ -93,6 +93,18 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 
+	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ID: account.ID}
+	remove := siteapi.SiteConnectionsDeleteParams(dependencyParams)
+	deps, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
+	require.NoError(t, err)
+	assert.True(t, deps.DeleteBlockedBy.Null)
+
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	deps, err = member.SiteConnectionsDependencies(ctx, dependencyParams)
+	require.NoError(t, err)
+	assert.True(t, deps.DeleteBlockedBy.Null)
+	testhelper.SiteRefusal(t, member.SiteConnectionsDelete(ctx, remove), http.StatusForbidden)
+
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
 			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": "Globex"}},
@@ -100,12 +112,16 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 
-	deps, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ID: account.ID})
+	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx, remove), http.StatusConflict)
+	deps, err = owner.SiteConnectionsDependencies(ctx, dependencyParams)
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.ConnectionSender{{ID: sender.ID, Name: siteapi.Name(sender.Name)}}, deps.Senders)
 
-	remove := siteapi.SiteConnectionsDeleteParams{WorkspaceId: workspace, ID: account.ID}
-	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx, remove), http.StatusConflict)
+	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerSenders), deps.DeleteBlockedBy)
+	_, err = owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams(dependencyParams))
+	require.NoError(t, err)
+	_, err = owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: sender.ID})
+	require.NoError(t, err)
 	require.NoError(t, owner.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, ID: sender.ID}))
 	require.NoError(t, owner.SiteConnectionsDelete(ctx, remove))
 	_, err = owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: account.ID})
@@ -126,6 +142,17 @@ func TestSiteManagedConnectionEnforcesMemberControls(t *testing.T) {
 	assert.False(t, account.CanChangeAuthorization)
 	assert.False(t, account.CanSetPause)
 	assert.False(t, account.CanDelete)
+
+	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
+			siteapi.ConnectedSmsConfigInput{ConnectionId: id, Settings: siteapi.SmsSenderSettings{"from": "Globex"}},
+		)},
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	deps, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.ConnectionSender{{ID: sender.ID, Name: siteapi.Name(sender.Name)}}, deps.Senders)
+	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerManaged), deps.DeleteBlockedBy)
 
 	update := siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ID: id}
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{

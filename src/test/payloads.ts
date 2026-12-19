@@ -4,7 +4,7 @@ import type {
   ChannelConsent,
   ConsentHistoryEntry,
   ContactConsent,
-  AutomationDraftReview,
+  SiteAutomationDraftReview,
   AutomationPeriodResults,
   ContactImportCounts,
   ContactImportMapping,
@@ -167,21 +167,38 @@ export const EMPTY_CONDITION = {
   entries: [],
 } satisfies SegmentCondition & RuleCondition
 
+type RuleVersions = Omit<
+  SiteRuleResource,
+  'triggerEvents' | 'condition' | 'actions' | 'lastFiredAt' | 'publicationDecision'
+> &
+  Partial<Pick<SiteRuleResource, 'lastFiredAt' | 'publicationDecision'>>
+
 // A Rule as /site reads it (ADR 0206): its Trigger events, Condition and Actions are those an edit
 // starts from, its draft's, else its live version's. A payload gives the versions; this fills them.
 // When it last fired is read on the list only: null unless the payload gives it.
-export function ruleRead(
-  rule: Omit<SiteRuleResource, 'triggerEvents' | 'condition' | 'actions' | 'lastFiredAt'> &
-    Partial<Pick<SiteRuleResource, 'lastFiredAt'>>,
-): SiteRuleResource {
+export function ruleRead(rule: RuleVersions): SiteRuleResource {
   const edited = rule.draft ?? rule.live
   return {
     ...rule,
     lastFiredAt: rule.lastFiredAt ?? null,
+    publicationDecision: ruleDecision(rule),
     triggerEvents: edited?.triggerEvents ?? [],
     condition: edited?.condition ?? EMPTY_CONDITION,
     actions: edited?.actions ?? [],
   }
+}
+
+function ruleDecision(rule: RuleVersions): SiteRuleResource['publicationDecision'] {
+  if (rule.discardedAt) {
+    return 'discarded'
+  }
+  if (rule.draft) {
+    return 'publish'
+  }
+  if (rule.activityState === 'inactive' && rule.live) {
+    return 'resume'
+  }
+  return 'nothingToPublish'
 }
 
 // A Rule's Action as /site reads it (ADR 0206): the fields of every kind, blank but for the ones
@@ -557,7 +574,12 @@ export function contactImport({
 
 // The review of a draft no one wrote and that reaches no host (ADR 0132): what an Automation's or
 // a Rule's Publish confirmation reads when a test is not about the review.
-export const NO_DRAFT_REVIEW: AutomationDraftReview = { revision: 1, authors: [], hosts: [] }
+export const EMPTY_PUBLICATION_REVIEW: SiteAutomationDraftReview = {
+  revision: 1,
+  authors: [],
+  hosts: [],
+  publicationDecision: 'publish',
+}
 
 const WRITES = { firstWriteAt: '2030-01-01T10:00:00Z', lastWriteAt: '2030-01-02T10:00:00Z' }
 
@@ -785,6 +807,7 @@ export function liveAutomation(
     name: 'Welcome series',
     publicName: 'Welcome messages',
     activityState: 'active',
+    publicationDecision: automationDecision(fields),
     topicId: null,
     live: {
       number: 1,
@@ -800,6 +823,21 @@ export function liveAutomation(
     ...TIMESTAMPS,
     ...fields,
   }
+}
+
+function automationDecision(
+  fields: Partial<SiteAutomationResource>,
+): SiteAutomationResource['publicationDecision'] {
+  if (fields.archivedAt) {
+    return 'archived'
+  }
+  if (fields.draft) {
+    return 'publish'
+  }
+  if (fields.activityState === 'inactive') {
+    return 'resume'
+  }
+  return 'nothingToPublish'
 }
 
 // A Condition group of the entries given, matching when all of them do: a Segment's or a Rule's

@@ -26,6 +26,20 @@ model ConnectionDetails {
   oauthMetadata?: ConnectionOAuthMetadata;
 }
 
+/** The first business rule preventing a Connection from being deleted. */
+enum ConnectionDeleteBlocker {
+  managed,
+  orderSubscription,
+  senders,
+}
+
+model SiteConnectionDependencies {
+  ...ConnectionDependencies;
+
+  /** Null when there is no business blocker. */
+  deleteBlockedBy: ConnectionDeleteBlocker | null;
+}
+
 @tag("Site Connections")
 namespace SiteConnections {
   /** List the Workspace's Connections. */
@@ -103,13 +117,13 @@ namespace SiteConnections {
     | ConnectionCheck
     | Problem;
 
-  /** List uses that must be moved or removed before deleting the Connection. */
+  /** List affected uses and explain what currently blocks deletion. */
   @segment("dependencies")
   @get
   @autoRoute
   @requiresPermissions(#[])
   op dependencies(...ResourceParameters<ConnectionResource>):
-    | ConnectionDependencies
+    | SiteConnectionDependencies
     | Problem;
 
   /** Read the sender choices authorized for this Connection and the selected use settings. */
@@ -139,8 +153,15 @@ model SiteEventSourcePaths {
   testDelivery: string;
 }
 
+/** When the first sender can be supplied. */
+enum SenderSetupMode {
+  known,
+  afterAccount,
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
+  senderSetupMode?: SenderSetupMode;
 
   /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
   logoHash: string;
@@ -304,4 +325,199 @@ namespace SiteConnections {
     ...ResourceParameters<ConnectionResource>,
     @path eventId: EntityId,
   ): NoContentResponse | Problem;
+}
+
+/** The opaque ID minted by the console for one sending setup submission. */
+@format("uuid")
+scalar SendingSetupSubmissionID extends string;
+
+enum SendingSetupOperation {
+  account: "account",
+  sender: "sender",
+  knownSender: "knownSender",
+}
+
+model SendingSetupMissing {
+  state: "missing";
+}
+model SendingSetupPending {
+  state: "pending";
+  connectionId?: EntityId;
+}
+model SendingSetupRetryable {
+  state: "retryable";
+  connectionId?: EntityId;
+}
+model SendingSetupSaved {
+  state: "saved";
+  connectionId: EntityId;
+}
+model SendingSetupRejected {
+  state: "rejected";
+}
+model SendingSetupExpired {
+  state: "expired";
+}
+model SendingSetupConnected {
+  state: "connected";
+  connectionId: EntityId;
+  senderId: EntityId;
+}
+model SendingSetupSenderRequired {
+  state: "senderRequired";
+  connectionId: EntityId;
+
+  /** Safe field reasons from a refused sender setup. */
+  errors: Record<string[]>;
+}
+model SendingSetupUnconfirmed {
+  state: "unconfirmed";
+  connectionId: EntityId;
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "state" })
+union SendingSetupOutcome {
+  missing: SendingSetupMissing,
+  pending: SendingSetupPending,
+  retryable: SendingSetupRetryable,
+  saved: SendingSetupSaved,
+  rejected: SendingSetupRejected,
+  expired: SendingSetupExpired,
+  connected: SendingSetupConnected,
+  senderRequired: SendingSetupSenderRequired,
+  unconfirmed: SendingSetupUnconfirmed,
+}
+
+model CreateAccountSetupInput {
+  submissionId: SendingSetupSubmissionID;
+  ...CreateConnectionInput;
+}
+
+model CreateSenderSetupInput {
+  submissionId: SendingSetupSubmissionID;
+  sender: SiteCreateIntegrationInput;
+}
+
+model SetupSmtpSenderConfig is OmitProperties<
+  SiteConnectedSmtpConfigInput,
+  "connectionId"
+>;
+model SetupSesSenderConfig is OmitProperties<
+  SiteConnectedSesConfigInput,
+  "connectionId"
+>;
+model SetupSmsSenderConfig is OmitProperties<
+  ConnectedSmsConfigInput,
+  "connectionId"
+>;
+model SetupTelegramSenderConfig is OmitProperties<
+  ConnectedTelegramConfigInput,
+  "connectionId"
+>;
+
+/** A sender whose Connection will be supplied by this submission. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union KnownSenderConfigInput {
+  connectedSmtp: SetupSmtpSenderConfig,
+  connectedSes: SetupSesSenderConfig,
+  connectedSms: SetupSmsSenderConfig,
+  connectedTelegram: SetupTelegramSenderConfig,
+}
+
+model KnownSenderSetupInput {
+  ...OmitProperties<SiteCreateIntegrationInput, "config" | "inbound">;
+  config: KnownSenderConfigInput;
+}
+
+model CreateKnownSenderSetupInput {
+  ...CreateAccountSetupInput;
+  sender: KnownSenderSetupInput;
+}
+
+@tag("Site Sending Setup")
+namespace SiteSendingSetup {
+  /** Save one account for a sender whose choices require authorization first. */
+  @route("/workspaces/{workspaceId}/sending-setup/account-submissions")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op createAccount(
+    @path workspaceId: EntityId,
+    @body body: CreateAccountSetupInput,
+  ): SendingSetupOutcome | Problem;
+
+  /** Save a sender on an existing Connection. */
+  @route("/workspaces/{workspaceId}/sending-setup/sender-submissions")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op createSender(
+    @path workspaceId: EntityId,
+    @body body: CreateSenderSetupInput,
+  ): SendingSetupOutcome | Problem;
+
+  /** Save one account and its known first sender. */
+  @route("/workspaces/{workspaceId}/sending-setup/known-sender-submissions")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op createKnownSender(
+    @path workspaceId: EntityId,
+    @body body: CreateKnownSenderSetupInput,
+  ): SendingSetupOutcome | Problem;
+
+  /** Recover the outcome of a sending setup submission made by the current caller. */
+  @route("/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}")
+  @get
+  @requiresPermissions(#[Permission.integrationsManage])
+  op outcome(
+    @path workspaceId: EntityId,
+    @path operation: SendingSetupOperation,
+    @path submissionId: SendingSetupSubmissionID,
+  ): SendingSetupOutcome | Problem;
+}
+
+model TelegramSetupRepairStatus {
+  /** The account has an unresolved attempt to register its bot's webhook. */
+  required: boolean;
+}
+
+namespace SiteSendingSetup {
+  /** Find an unresolved webhook setup on the exact saved Telegram account. */
+  @route("/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair")
+  @get
+  @requiresPermissions(#[Permission.integrationsManage])
+  op telegramRepairStatus(...ResourceParameters<ConnectionResource>):
+    | TelegramSetupRepairStatus
+    | Problem;
+
+  /** Repair the webhook on this account without clearing updates, and save its sender. */
+  @route("/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op telegramRepair(
+    ...ResourceParameters<ConnectionResource>,
+    @body body: SiteCreateIntegrationInput,
+  ): SendingSetupOutcome | Problem;
+}
+
+model TwilioSetupRepairStatus {
+  /** The account has an unresolved attempt to configure a sender's callback. */
+  required: boolean;
+}
+
+namespace SiteSendingSetup {
+  /** Find an unresolved callback setup on the exact saved Twilio account. */
+  @route("/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair")
+  @get
+  @requiresPermissions(#[Permission.integrationsManage])
+  op twilioRepairStatus(...ResourceParameters<ConnectionResource>):
+    | TwilioSetupRepairStatus
+    | Problem;
+
+  /** Reconcile a number's callback on the saved account and save the sender. */
+  @route("/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op twilioRepair(
+    ...ResourceParameters<ConnectionResource>,
+    @body body: SiteCreateIntegrationInput,
+  ): SendingSetupOutcome | Problem;
 }

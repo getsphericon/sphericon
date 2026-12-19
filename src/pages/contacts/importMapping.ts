@@ -5,6 +5,8 @@ import type {
   ContactImportColumnInput,
   ContactImportKey,
   ContactImportMappingInput,
+  ContactImportRefusalColumnInput,
+  ContactImportRefusalValueInput,
   CustomFieldType,
 } from '../../generated/site/types.gen.ts'
 import { zContactImportAttribute, zContactImportKey } from '../../generated/site/zod.gen.ts'
@@ -27,9 +29,20 @@ export const ignore: Target = 'ignore'
 export const tags: Target = 'tags'
 export const newCustomField: Target = 'newCustomField'
 
+// A refusal choice can be blank while editing. The API requires an explicit choice on save.
+type DraftRefusalColumn = Omit<ContactImportRefusalColumnInput, 'values'> & {
+  values: (Omit<ContactImportRefusalValueInput, 'refusal'> & {
+    refusal: ContactImportRefusalValueInput['refusal'] | null
+  })[]
+}
+export type MappingColumn =
+  | Exclude<ContactImportColumnInput, { kind: 'refusal' }>
+  | DraftRefusalColumn
+export type MappingDraft = Omit<ContactImportMappingInput, 'columns'> & { columns: MappingColumn[] }
+
 // The values a mapping form's fields are typed by (withForm); a page's form starts from the
 // import's mapping as read.
-export const blankMapping: ContactImportMappingInput = {
+export const blankMapping: MappingDraft = {
   columns: [],
   decimalSeparator: 'point',
   defaultCountry: null,
@@ -68,7 +81,7 @@ export function targets(fields: readonly FieldOption[]): {
 }
 
 // The target a column writes, as its type control shows it.
-export function targetOf(column: ContactImportColumnInput): Target {
+export function targetOf(column: MappingColumn): Target {
   if (column.kind === 'key') {
     return `key:${column.key}`
   }
@@ -82,11 +95,7 @@ export function targetOf(column: ContactImportColumnInput): Target {
 // column: a fact kind starts with its settings blank, a new Custom field with the one proposed from
 // the header, and a column that writes a date keeps the format the column had. Fields of the column
 // the target leaves are dropped with it.
-export function columnFor(
-  target: Target,
-  header: string,
-  column: ContactImportColumnInput,
-): ContactImportColumnInput {
+export function columnFor(target: Target, header: string, column: MappingColumn): MappingColumn {
   const dateFormat = 'dateFormat' in column ? column.dateFormat : null
   const at = target.indexOf(':')
   const name = target.slice(at + 1)
@@ -133,7 +142,7 @@ export function columnFor(
 // Whether a column writes a date, which needs its format: the birthday, a time column, or a
 // datetime Custom field, new or the Workspace's. Any other column's format is not read by the
 // server (ADR 0206), and its control is not shown.
-export function writesDate(column: ContactImportColumnInput, fields: readonly FieldOption[]) {
+export function writesDate(column: MappingColumn, fields: readonly FieldOption[]) {
   if (column.kind === 'attribute') {
     return column.attribute === 'birthday'
   }

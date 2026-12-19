@@ -31,6 +31,33 @@ type Change struct {
 	Stale   bool
 }
 
+// PublicationDecision is the action of the saved definition, or the reason it offers none.
+type PublicationDecision string
+
+const (
+	PublishDraft         PublicationDecision = "publish"
+	ResumeLive           PublicationDecision = "resume"
+	NothingToPublish     PublicationDecision = "nothingToPublish"
+	ArchivedPublication  PublicationDecision = "archived"
+	DiscardedPublication PublicationDecision = "discarded"
+)
+
+// PublicationDecisionFor describes the lifecycle move before dependency and revision checks.
+func PublicationDecisionFor(before ent.VersionPosition) PublicationDecision {
+	switch {
+	case before.Discarded:
+		return DiscardedPublication
+	case before.Archived:
+		return ArchivedPublication
+	case before.DraftID != 0:
+		return PublishDraft
+	case before.LiveID != 0 && !before.Active:
+		return ResumeLive
+	default:
+		return NothingToPublish
+	}
+}
+
 // Machine configures the activity transitions for one Change against a loaded snapshot. Fire
 // change.Trigger once, inside the transaction that loaded before and owns the remaining effects.
 // Versions and deletion markers are guards and transition data, not additional machine states.
@@ -75,14 +102,15 @@ func Machine(before ent.VersionPosition, change Change, errs Errors, write func(
 			cfg.InternalTransition(Revert, internal, unlessDiscarded, unlessArchived, unlessStale, nothingToRevert)
 		}
 	case Publish:
-		if before.DraftID != 0 {
+		decision := PublicationDecisionFor(before)
+		if decision == PublishDraft {
 			after.LiveID = before.DraftID
 			after.DraftID = 0
 		}
 		nothingToPublish := refuse.Unless(before.LiveID == 0 && before.DraftID == 0, errs.NothingToPublish)
 		off.Permit(Publish, active, unlessDiscarded, unlessArchived, unlessStale, nothingToPublish)
-		on.InternalTransition(Publish, internal, unlessDiscarded, unlessArchived, unlessStale, when(before.DraftID != 0))
-		on.Ignore(Publish, unlessDiscarded, unlessArchived, unlessStale, when(before.LiveID != 0 && before.DraftID == 0))
+		on.InternalTransition(Publish, internal, unlessDiscarded, unlessArchived, unlessStale, when(decision == PublishDraft))
+		on.Ignore(Publish, unlessDiscarded, unlessArchived, unlessStale, when(before.LiveID != 0 && decision == NothingToPublish))
 	case Deactivate:
 		on.Permit(Deactivate, inactive, unlessDiscarded, unlessArchived, hasDefinition)
 		off.Ignore(Deactivate, unlessDiscarded, unlessArchived, hasDefinition)

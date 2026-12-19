@@ -27,8 +27,31 @@ export function editorSendersOptions(
   }
 }
 
-export function missingSenderFeedback(sender: SiteIntegrationResource) {
-  return sender.channel === 'email' && sender.provider !== 'inbox' && sender.inbound === null
+export function deliveryFeedback(
+  sender: SiteIntegrationResource,
+): { warning: 'twilioCallbacks' | 'missing' | 'noAdapter'; canSetUp: boolean } | undefined {
+  const { config } = sender
+  const legacyTwilio = config.kind === 'twilioApiKey' || config.kind === 'twilioAuthToken'
+  const connectedTwilio = config.kind === 'connectedSms' && sender.provider === 'twilio'
+  if ((legacyTwilio || connectedTwilio) && !config.callbacksSet) {
+    return { warning: 'twilioCallbacks', canSetUp: connectedTwilio }
+  }
+  switch (sender.channel) {
+    case 'email': {
+      if (sender.provider === 'inbox' || sender.inbound !== null) {
+        return undefined
+      }
+      const hasAdapter = sender.inboundAdapters.length > 0
+      return {
+        warning: hasAdapter ? 'missing' : 'noAdapter',
+        canSetUp: sender.enabled && hasAdapter,
+      }
+    }
+    case 'sms':
+    case 'telegram':
+      break
+  }
+  return undefined
 }
 
 export function isTwilioSms(sender: SiteIntegrationResource) {
@@ -43,8 +66,5 @@ export function takesDeliveryNotices(sender: SiteIntegrationResource) {
 }
 
 export function deliveryNoticesSet(sender: SiteIntegrationResource) {
-  if (isTwilioSms(sender)) {
-    return sender.config.kind === 'connectedSms' && sender.config.callbacksSet
-  }
-  return !missingSenderFeedback(sender)
+  return deliveryFeedback(sender) === undefined
 }

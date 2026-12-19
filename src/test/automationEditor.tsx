@@ -32,7 +32,7 @@ import {
   eventActions,
   eventTrigger,
   NO_AUTOMATION_REPORT,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   page as pageOf,
   stepId,
   testId,
@@ -70,6 +70,7 @@ export function draftAutomation(
     activityState: 'inactive',
     topicId: null,
     live: null,
+    publicationDecision: 'publish',
     draft: { number: 1, trigger, exitEvents: [], goalEvent: null, steps: { id: stepId(1), steps } },
     revision: 1,
     ...TIMESTAMPS,
@@ -90,7 +91,7 @@ function emptyReads() {
     handleSiteContactsList({ body: pageOf([]) }),
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteEnrollmentsList({ body: pageOf([]) }),
-    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteTemplatesList({ body: pageOf([]) }),
     handleSiteTopicsList({ body: pageOf([]) }),
   ]
@@ -156,6 +157,7 @@ function savedOver(
     ...(body.name !== undefined && { name: body.name.trim() }),
     ...(body.publicName !== undefined && { publicName: body.publicName?.trim() ?? null }),
     revision: current.revision + 1,
+    publicationDecision: 'publish',
     draft: {
       number: current.draft?.number ?? base.number + 1,
       trigger,

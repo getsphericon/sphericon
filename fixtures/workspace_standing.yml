@@ -1551,3 +1551,8 @@
   workspace_id: 971000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EnrollmentTargetWorkspace.
+- id: 940000
+  workspace_id: 940000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

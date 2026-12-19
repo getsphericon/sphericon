@@ -1,8 +1,8 @@
 import type { ButtonProps } from '@mantine/core'
 import type { ReactNode } from 'react'
 
-import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { ButtonLink } from '../RouterLink.tsx'
 
 // Where a sender's setup is finished: the page of the account it sends through. A sender with no
@@ -23,12 +23,7 @@ export function ContinueSetupLink({
 }) {
   if (connectionId === undefined) {
     return (
-      <ButtonLink
-        {...button}
-        to={sendingProvidersRoute.to}
-        params={{ workspaceId }}
-        search={{ sender: senderId }}
-      >
+      <ButtonLink {...button} to={senderRoute.to} params={{ workspaceId, senderId }}>
         {children}
       </ButtonLink>
     )

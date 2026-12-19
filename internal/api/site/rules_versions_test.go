@@ -22,6 +22,7 @@ func TestSiteRuleReadsItsLiveVersionAndItsDraft(t *testing.T) {
 
 	require.NoError(t, err)
 	res := got
+	assert.Equal(t, siteapi.SitePublicationDecisionPublish, res.PublicationDecision)
 	live, isLive := res.Live.Get()
 	draft, drafted := res.Draft.Get()
 	require.True(t, isLive)
@@ -65,4 +66,40 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "no unpublished changes to revert", refused.Detail.Or(""))
+}
+
+func TestSiteRulePublicationDecisionAndReviewedRevision(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	draftID := testhelper.EID[siteapi.EntityId](fixtures.RuleInactiveID)
+	draft, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, ID: draftID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SitePublicationDecisionPublish, draft.PublicationDecision)
+
+	id := testhelper.EID[siteapi.EntityId](fixtures.RuleMultiTriggerID)
+	active, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SitePublicationDecisionNothingToPublish, active.PublicationDecision)
+
+	paused, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SitePublicationDecisionResume, paused.PublicationDecision)
+	resumeReview := ruleReview(t, env, fixtures.RuleMultiTriggerID)
+	assert.Equal(t, siteapi.SitePublicationDecisionResume, resumeReview.PublicationDecision)
+
+	edit := ruleEdit(t, c, id)
+	edit.TriggerEvents = testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_review_changed")
+	// test writes: the saved draft changes the action and makes the Resume review stale
+	changed, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SitePublicationDecisionPublish, changed.PublicationDecision)
+	_, err = c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: resumeReview.Revision}, siteapi.SiteRulesPublishParams{WorkspaceId: workspace, ID: id})
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	after, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Equal(t, paused.ActivityState, after.ActivityState)
+	assert.Equal(t, paused.Live, after.Live)
+	assert.Equal(t, changed.Draft, after.Draft)
 }

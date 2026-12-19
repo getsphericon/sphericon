@@ -1,18 +1,18 @@
 import { Select, Stack } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { EnrollmentTargetSelect } from '../../components/EnrollmentTargetSelect.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { RecordOptOutFields } from '../../components/RecordOptOutFields.tsx'
 import { SetFieldFields } from '../../components/SetFieldFields.tsx'
-import { siteAutomationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { shownError } from '../../forms/fieldState.ts'
 import { SetFieldValueKind } from '../../generated/site/types.gen.ts'
-import { zNotifyStepInput, zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
+import { zNotifyStepInput } from '../../generated/site/zod.gen.ts'
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { maxItemsOf, maxPageSize } from '../../utils/bounds.ts'
+import { maxItemsOf } from '../../utils/bounds.ts'
 import {
   awaitedEvent,
   CONTACT_TAGS,
@@ -37,40 +37,26 @@ export interface EffectFormProps<K extends EditedStep['kind']> {
   onEdit: (step: StepOf<K>) => void
 }
 
-// An Enroll's panel: the Workspace's Automations, but this one, which a save refuses, and one whose
-// live version has a date Trigger, which cannot be enrolled into (ADR 0126).
 export function EnrollForm({ step, onEdit }: EffectFormProps<'enroll'>) {
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsEditRoute.useParams()
-  const automations = useQuery(
-    siteAutomationsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteAutomationsListQuery) },
-    }),
-  )
   const form = usePanelForm({
     draft: step.draft,
     schema: stepSchemas.enroll,
     onEdit: (draft) => onEdit({ ...step, draft }),
   })
-  const options = (automations.data?.items ?? [])
-    .filter(
-      ({ id, live, draft }) =>
-        id !== automationId &&
-        live?.trigger.kind !== 'date' &&
-        (live ?? draft)?.trigger.kind !== 'segment',
-    )
-    .map(({ id, name }) => ({ value: id, label: name }))
 
   return (
     <form.AppField name="automationId">
       {(field) => (
-        <field.SelectField
+        <EnrollmentTargetSelect
+          workspaceId={workspaceId}
+          sourceAutomationId={automationId}
           label={t(($) => $.automations.enrollAutomationLabel)}
           description={t(($) => $.automations.enrollAutomationHint)}
-          searchable
-          allowDeselect={false}
-          data={options}
+          value={field.state.value}
+          onChange={field.handleChange}
+          error={shownError(field.state.meta)}
         />
       )}
     </form.AppField>

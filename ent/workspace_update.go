@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
+	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -1320,6 +1321,21 @@ func (_u *WorkspaceUpdate) AddSendingDomains(v ...*SendingDomain) *WorkspaceUpda
 		ids[i] = v[i].ID
 	}
 	return _u.AddSendingDomainIDs(ids...)
+}
+
+// AddSendingSetupSubmissionIDs adds the "sending_setup_submissions" edge to the SendingSetupSubmission entity by IDs.
+func (_u *WorkspaceUpdate) AddSendingSetupSubmissionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddSendingSetupSubmissionIDs(ids...)
+	return _u
+}
+
+// AddSendingSetupSubmissions adds the "sending_setup_submissions" edges to the SendingSetupSubmission entity.
+func (_u *WorkspaceUpdate) AddSendingSetupSubmissions(v ...*SendingSetupSubmission) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSendingSetupSubmissionIDs(ids...)
 }
 
 // AddJoinDomainIDs adds the "join_domains" edge to the JoinDomain entity by IDs.
@@ -2953,6 +2969,27 @@ func (_u *WorkspaceUpdate) RemoveSendingDomains(v ...*SendingDomain) *WorkspaceU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSendingDomainIDs(ids...)
+}
+
+// ClearSendingSetupSubmissions clears all "sending_setup_submissions" edges to the SendingSetupSubmission entity.
+func (_u *WorkspaceUpdate) ClearSendingSetupSubmissions() *WorkspaceUpdate {
+	_u.mutation.ClearSendingSetupSubmissions()
+	return _u
+}
+
+// RemoveSendingSetupSubmissionIDs removes the "sending_setup_submissions" edge to SendingSetupSubmission entities by IDs.
+func (_u *WorkspaceUpdate) RemoveSendingSetupSubmissionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveSendingSetupSubmissionIDs(ids...)
+	return _u
+}
+
+// RemoveSendingSetupSubmissions removes "sending_setup_submissions" edges to SendingSetupSubmission entities.
+func (_u *WorkspaceUpdate) RemoveSendingSetupSubmissions(v ...*SendingSetupSubmission) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSendingSetupSubmissionIDs(ids...)
 }
 
 // ClearJoinDomains clears all "join_domains" edges to the JoinDomain entity.
@@ -6038,6 +6075,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sendingdomain.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SendingSetupSubmissionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SendingSetupSubmissionsTable,
+			Columns: []string{workspace.SendingSetupSubmissionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sendingsetupsubmission.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSendingSetupSubmissionsIDs(); len(nodes) > 0 && !_u.mutation.SendingSetupSubmissionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SendingSetupSubmissionsTable,
+			Columns: []string{workspace.SendingSetupSubmissionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sendingsetupsubmission.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SendingSetupSubmissionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SendingSetupSubmissionsTable,
+			Columns: []string{workspace.SendingSetupSubmissionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sendingsetupsubmission.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -10199,6 +10281,21 @@ func (_u *WorkspaceUpdateOne) AddSendingDomains(v ...*SendingDomain) *WorkspaceU
 	return _u.AddSendingDomainIDs(ids...)
 }
 
+// AddSendingSetupSubmissionIDs adds the "sending_setup_submissions" edge to the SendingSetupSubmission entity by IDs.
+func (_u *WorkspaceUpdateOne) AddSendingSetupSubmissionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddSendingSetupSubmissionIDs(ids...)
+	return _u
+}
+
+// AddSendingSetupSubmissions adds the "sending_setup_submissions" edges to the SendingSetupSubmission entity.
+func (_u *WorkspaceUpdateOne) AddSendingSetupSubmissions(v ...*SendingSetupSubmission) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSendingSetupSubmissionIDs(ids...)
+}
+
 // AddJoinDomainIDs adds the "join_domains" edge to the JoinDomain entity by IDs.
 func (_u *WorkspaceUpdateOne) AddJoinDomainIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddJoinDomainIDs(ids...)
@@ -11830,6 +11927,27 @@ func (_u *WorkspaceUpdateOne) RemoveSendingDomains(v ...*SendingDomain) *Workspa
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSendingDomainIDs(ids...)
+}
+
+// ClearSendingSetupSubmissions clears all "sending_setup_submissions" edges to the SendingSetupSubmission entity.
+func (_u *WorkspaceUpdateOne) ClearSendingSetupSubmissions() *WorkspaceUpdateOne {
+	_u.mutation.ClearSendingSetupSubmissions()
+	return _u
+}
+
+// RemoveSendingSetupSubmissionIDs removes the "sending_setup_submissions" edge to SendingSetupSubmission entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveSendingSetupSubmissionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveSendingSetupSubmissionIDs(ids...)
+	return _u
+}
+
+// RemoveSendingSetupSubmissions removes "sending_setup_submissions" edges to SendingSetupSubmission entities.
+func (_u *WorkspaceUpdateOne) RemoveSendingSetupSubmissions(v ...*SendingSetupSubmission) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSendingSetupSubmissionIDs(ids...)
 }
 
 // ClearJoinDomains clears all "join_domains" edges to the JoinDomain entity.
@@ -14945,6 +15063,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sendingdomain.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SendingSetupSubmissionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SendingSetupSubmissionsTable,
+			Columns: []string{workspace.SendingSetupSubmissionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sendingsetupsubmission.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSendingSetupSubmissionsIDs(); len(nodes) > 0 && !_u.mutation.SendingSetupSubmissionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SendingSetupSubmissionsTable,
+			Columns: []string{workspace.SendingSetupSubmissionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sendingsetupsubmission.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SendingSetupSubmissionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SendingSetupSubmissionsTable,
+			Columns: []string{workspace.SendingSetupSubmissionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sendingsetupsubmission.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
