@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 
@@ -278,16 +279,16 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 	first, stepping := automationstep.First(a.row.LiveVersion().Steps)
 	var arrived automationstep.Due
 	if stepping && endedBy == nil {
-		arrived, err = arrive(first, now, arrival{
-			contact: func() (automationstep.Contact, error) { return calendarOf(ctx, s, held.Contact()) },
+		arrived, err = arrival.Arrive(first, now, arrival.Facts{
+			Contact: func() (automationstep.Contact, error) { return calendarOf(ctx, s, held.Contact()) },
 			// An Enrollment that begins has passed no send Step: it was sent no message.
-			message: func(automationstep.AwaitedMessage) (heard, error) { return heard{}, nil },
+			Message: func(automationstep.AwaitedMessage) (arrival.Heard, error) { return arrival.Heard{}, nil },
 		})
 		if err != nil {
 			return entered{}, err
 		}
 	}
-	begun, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, dueAt(arrived), endedBy == nil)
+	begun, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, arrival.DueAt(arrived), endedBy == nil)
 	if err != nil || !inserted {
 		return entered{}, err
 	}

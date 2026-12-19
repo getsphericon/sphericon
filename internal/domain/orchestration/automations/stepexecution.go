@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -777,14 +778,14 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		var arrived automationstep.Due
 		if more {
 			var err error
-			arrived, err = arrive(next, now, arrival{
-				contact: func() (automationstep.Contact, error) { return runCalendar(ctx, ts, runID) },
-				message: func(a automationstep.AwaitedMessage) (heard, error) { return runHeard(ctx, ts, runID, a) },
+			arrived, err = arrival.Arrive(next, now, arrival.Facts{
+				Contact: func() (automationstep.Contact, error) { return runCalendar(ctx, ts, runID) },
+				Message: func(a automationstep.AwaitedMessage) (arrival.Heard, error) { return runHeard(ctx, ts, runID, a) },
 			})
 			if err != nil {
 				return err
 			}
-			if err := advanceRun(ctx, ts, runID, from.step, next.ID, dueAt(arrived)); err != nil {
+			if err := advanceRun(ctx, ts, runID, from.step, next.ID, arrival.DueAt(arrived)); err != nil {
 				return err
 			}
 			if err := leave(ctx, ts, runID, from.step, now, how); err != nil {
@@ -804,7 +805,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		if err := reach(ctx, ts, runID, next.ID, now, arrived); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: runID, StepID: next.ID}, scheduled(dueAt(arrived)))
+		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: runID, StepID: next.ID}, scheduled(arrival.DueAt(arrived)))
 	})
 	return quiet(err)
 }
