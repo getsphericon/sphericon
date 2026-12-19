@@ -7,8 +7,10 @@
 # --- setup & dev stack ----------------------------------------------------------
 
 [install]
-description = "Install the agent skills, frontend and Go dependencies"
-depends = ["skills"]
+# No `skills` step: it costs 20-50 s, and a worktree without .claude/skills loads the primary
+# checkout's skills. `setup`, which a fresh clone runs, copies them; `mise run skills` gives a
+# worktree its own.
+description = "Install the frontend and Go dependencies and the Playwright browser"
 run = ["pnpm install", "go mod download", "pnpm exec playwright install chromium"]
 
 ["skills"]
@@ -76,7 +78,7 @@ mise skills sync --quiet
 
 [setup]
 description = "Install deps, start Postgres, create this checkout's DBs, migrate and seed, drop the databases of deleted worktrees"
-depends = ["install", "db:seed"]
+depends = ["install", "skills", "db:seed"]
 run = [{ task = "worktrees:gc --apply" }]
 
 [dev]
