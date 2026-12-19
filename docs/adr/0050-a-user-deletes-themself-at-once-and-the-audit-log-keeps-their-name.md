@@ -4,6 +4,9 @@ status: accepted
 
 # A User deletes themself at once, and the Audit log keeps their name
 
+> **Amended by [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]]:** removing another member is a Deactivation that keeps the
+> Membership; Leaving and User deletion still delete it, User deletion the deactivated ones too.
+
 A User could not leave a Workspace or delete themself: only an Owner removed a Membership, and the
 only deleted Users were Unverified ones. A person has to be able to take themself out of the
 system, in the core as well as in a hosted install (ADR 0014), without the core learning anything

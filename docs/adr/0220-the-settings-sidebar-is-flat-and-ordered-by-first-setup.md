@@ -5,6 +5,8 @@ build: [2298]
 
 # The settings sidebar is flat and ordered by first setup
 
+> **Amended by [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]]:** the Join domain moves from Security to Team > Access.
+
 > **Amended by [ADR 0227](0227-the-setup-checklist-covers-basic-workspace-setup.md):**
 > the Setup checklist offers every Channel and drops the Sending domain step.
 

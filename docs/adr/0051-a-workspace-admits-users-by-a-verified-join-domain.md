@@ -4,6 +4,12 @@ status: accepted
 
 # A Workspace admits Users by a verified Join domain
 
+> **Amended by [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]]:** the Join domains and the Domain join switch live on Team > Access, and
+> each Domain join sends a Notice to the member who last turned the switch on, if they asked for it.
+
+> **Amended by [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]]:** a Domain join skips a Deactivated member, so a removed member no longer
+> rejoins by proving the address again.
+
 > **Amended by [[0158-an-invitation-link-verifies-an-address-but-proves-nothing]]:** accepting an
 > Invitation proves no address, so it is no Domain join step; the Invitation accept below is gone
 > from the proof points, and so is the cost it brought.

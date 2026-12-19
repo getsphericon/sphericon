@@ -5,6 +5,8 @@ build: [2485, 2486, 2487, 2488, 2489, 2490, 2491]
 
 # Sign-up follows the Mode, and a bot check guards what anyone can trigger
 
+> **Amended by [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]]:** a Join link also opens a closed sign-up, behind the bot check.
+
 > Amends [[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]: sign-up is open by
 > default only in `saas`; a Staff member opens or closes it on any Instance. Amends
 > [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] and

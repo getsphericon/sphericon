@@ -32,6 +32,11 @@ Brevo and Linear for the bulk invite.
   normalization count once. An address that already has a Membership is skipped and named in the
   answer. Every other address is invited, or its pending Invitation renewed, as today, and the
   answer carries each one's Invitation link to copy.
+- **An Invitation link is shown once, and a pending Invitation is resent.** The link of one
+  Invitation is shown only when it is created, as today. A pending Invitation's row has Resend,
+  which renews it (a fresh link that ends the old one), mails it, shows the new link once to copy and
+  counts against the daily limit below. Zulip, Slack, Mattermost, Mautic and Notifuse offer resend
+  and revoke only; Discourse and PostHog alone copy the link again.
 - **A Workspace invites at most a daily number of addresses.** Invitations created or renewed in the
   last 24 hours count against `SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY`, 100 by default (Zulip's
   number). A request that would pass it is refused whole, saying how many remain. Every Invitation
@@ -43,7 +48,8 @@ Brevo and Linear for the bulk invite.
   use limit, and is revoked or replaced by a new one at any time, which ends the old one at once.
   Its Role is always `member`, as in four of the five products that say: a leaked link must not
   hand out admin. Its token is stored encrypted under the Encryption key, not hashed, so the invite
-  dialog can show it again to copy.
+  dialog and the Access tab show it again to copy, as Zulip, Mattermost, Discourse, Rocket.Chat and
+  Notion do; none of the products we read stores a shared link hashed.
 - **Following a Join link joins only a Verified User.** A Verified User who is signed in joins at
   once. A new person signs up or signs in from the link, and the Membership is made when the
   address is verified (the verify link, or a Sign-in provider's proof), as Zulip and Discourse do;
@@ -61,11 +67,15 @@ Brevo and Linear for the bulk invite.
 - **A join by link is a Membership of source `link`.** It is audited as `membership.link_join`, with
   the joiner as the actor and the link's creator in the diff. Creating, replacing and revoking the
   link are audited as `join_link.create` and `join_link.revoke`.
-- **Members who manage the team are told who joined without an invitation.** A join by link and a
-  Domain join each send a Notice to every member holding `members:manage`, naming the person and the
-  way in. ADR 0051's "nobody is mailed" is reversed for the Owners and Admins; the joiner is still
-  not mailed. Every product that says anything about this tells someone: Zulip, Mattermost,
-  Discourse, Slack and PostHog.
+- **The member who opened the way is told who came in.** A join by link sends a Notice to the
+  member who created the link, and a Domain join to the member who last turned Domain join on,
+  naming the person and the way in, one Notice per join. Each of them chose it with a "Tell me when
+  someone joins" box, ticked by default, when creating the link or turning the switch on, and the
+  Workspace keeps that choice with the link and with the switch. When that member has left, nobody
+  is told. ADR 0051's "nobody is mailed" is reversed for that one member; the joiner is still not
+  mailed. Every product that says anything about this tells someone once per join, and none sends a
+  digest: the inviter in Zulip, Discourse and Slack, everyone present in Mattermost and PostHog, and
+  four of the five let it be turned off. Slack's link creator ticks the same box.
 
 ## Considered options
 
@@ -79,10 +89,17 @@ Brevo and Linear for the bulk invite.
   the link to copy would still let a Workspace mass-invite.
 - **No bot check on the Join link** (none of the products we read has one). Rejected: ADR 0237's rule
   is ours and holds for everything anyone can trigger.
+- **A Notice to every member holding `members:manage`.** Rejected: a Domain join on a company of
+  three hundred would mail each Owner and Admin three hundred times, and only two products tell
+  more than the inviter.
+- **No Notice, the members list and the Audit log only** (ADR 0051 as it was). Rejected: every
+  product that answers tells someone.
 
 ## Consequences
 
 - An Instance with no outbound mail admits a team by one Join link instead of one copied Invitation
   link per address; the copied Invitation link stays for inviting one address.
+- A member removed by an Owner or Admin cannot come back through the Join link or a Domain join:
+  [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]].
 - None of the eleven email marketing products we read has a shared invite link. Ours exists because
   a Workspace is a team's workspace, as in the team products that have one.

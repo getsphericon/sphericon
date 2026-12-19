@@ -1933,13 +1933,33 @@ Unverified User until its address is proven.
 _Avoid_: Registration, register, signup (one word)
 
 **Leaving**:
-A User's own removal of their Membership in one Workspace, with no action by an Owner. The last
+A User's own removal of their Membership in one Workspace, with no action by an Owner. The
+Membership is deleted, so the User may join again. The last
 Owner cannot leave: another Member must become Owner first, or the Workspace is deleted. A User
 left with no Workspace is taken to create one.
-_Avoid_: Quit, unjoin, self-removal (removal is what an Owner does to another Member)
+_Avoid_: Quit, unjoin, self-removal (what an Owner or Admin does to another member is a Deactivation)
+
+**Deactivation**:
+What an Owner or Admin does to remove another member from a Workspace (ADR 0318): the Membership
+stays, marked deactivated, and the member loses access at once, with their Personal tokens and
+Agent connections in the Workspace. The only Owner is never deactivated, and only a Role holding
+`owners:manage` deactivates an Owner.
+_Avoid_: Removal, kick, ban, suspension (that is a Workspace's)
+
+**Deactivated member**:
+A member whose Membership is deactivated (ADR 0318). They do not see the Workspace, count as no
+Owner and are not held to its Two-factor requirement; the Members list keeps them, marked. A Join
+link, a Domain join and an Invitation never bring them back: only a Reactivation does, or Delete for
+good, which deletes the Membership so that they may join again like anyone.
+_Avoid_: Removed member, suspended member, banned member, former member
+
+**Reactivation**:
+Returning a Deactivated member's access, with the Role the Membership had, by an Owner or Admin
+under the rules of Deactivation (ADR 0318). Revoked tokens and connections are not restored.
+_Avoid_: Restore, unban, re-invite
 
 **User deletion**:
-A User's own immediate and irreversible removal of themself: their Memberships, Linked
+A User's own immediate and irreversible removal of themself: their Memberships (deactivated ones included), Linked
 identities, Second factor, Recovery codes and Passkeys go, every session ends, and the address can sign up
 again as a new User. Refused while the User is the only Owner of any Workspace. Invitations the
 User sent stay valid without a sender; Audit entries that name the User keep the id and the name
@@ -1978,8 +1998,9 @@ A Membership created because its member proved an address on a Workspace's verif
 an Owner or an Admin changes. It happens at the moment an address becomes a Proven email and never later
 (accepting an Invitation proves no address, ADR 0158):
 an address proven before the switch was turned on joins nobody, and turning it on adds and invites
-no one. It ignores a suspended Workspace or one in its deletion window. The joiner is not mailed;
-the members who manage the team get a Notice (ADR 0317). It is audited as `membership.domain_join`
+no one. It ignores a suspended Workspace or one in its deletion window, and a Deactivated member.
+The joiner is not mailed; the member who last turned the switch on gets a Notice of each join, if
+they ticked it then (ADR 0317). It is audited as `membership.domain_join`
 with the system as the actor.
 _Avoid_: Auto-join, domain capture, domain-based signup
 
@@ -1988,7 +2009,8 @@ One shared link of a Workspace that admits anyone who follows it as a `member` (
 an Invitation, which names one address. A Workspace has none until a member who manages the team
 creates it, and at most one at a time; it ends 30 days after it is created, or sooner when it is
 revoked or replaced. A person joins once their address is a Verified email, and the Membership's
-source is `link`. It opens a closed sign-up, behind the bot check, and proves no address.
+source is `link`; its creator gets a Notice of each join, if they ticked it when creating it. It
+admits no Deactivated member, opens a closed sign-up behind the bot check, and proves no address.
 _Avoid_: Invite link, invitation link (the link of one Invitation), share link, team link
 
 **Sign-in provider**:
@@ -2101,7 +2123,7 @@ _Avoid_: Team, seat, collaborator, ownership
 **Role**:
 The named set of Permissions a Membership holds in a Workspace: owner, admin or member. A
 Workspace always keeps at least one owner, and only a Role holding `owners:manage` (the owner)
-grants the owner Role or changes or removes another owner's Membership. No code compares a Role to
+grants the owner Role or changes or deactivates another owner's Membership. No code compares a Role to
 decide access: it asks a Permission.
 _Avoid_: Permission (a Role holds Permissions, it is not one), scope (scope is the API-token term)
 
