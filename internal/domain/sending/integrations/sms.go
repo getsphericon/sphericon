@@ -45,6 +45,10 @@ func (m *Module) CallbacksOfConnection(row *ent.Integration) bool {
 	return row.Provider == providers.SMS
 }
 
+// ErrNoCallbackAccount means the Integration has nothing to verify callbacks with (a Twilio one
+// with no Auth Token): it reads no callbacks.
+var ErrNoCallbackAccount = errors.New("integrations: no account to verify callbacks with")
+
 // CallbackAccount is what the Integration's configuration adds to its Inbound adapter's settings
 // when a callback is verified: the Twilio account and sender. Another Integration adds none.
 func (m *Module) CallbackAccount(row *ent.Integration) (inbound.Account, error) {
@@ -54,6 +58,13 @@ func (m *Module) CallbackAccount(row *ent.Integration) (inbound.Account, error) 
 	cfg, err := m.twilioConfigOf(row)
 	if err != nil {
 		return inbound.Account{}, err
+	}
+	settings, err := m.InboundSettings(row)
+	if err != nil {
+		return inbound.Account{}, err
+	}
+	if twilio, ok := settings.(inbound.TwilioSettings); !ok || len(twilio.AuthToken.Accepted()) == 0 {
+		return inbound.Account{}, ErrNoCallbackAccount
 	}
 	return inbound.Account{Credentials: map[string]string{"accountSid": cfg.AccountSID}, Settings: cfg.Settings()}, nil
 }

@@ -114,6 +114,9 @@ func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Cal
 		return adapter, inbound.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
 	account, err := m.integ.CallbackAccount(row)
+	if errors.Is(err, integrations.ErrNoCallbackAccount) {
+		return adapter, inbound.Result{}, ErrNoHook
+	}
 	if err != nil {
 		return adapter, inbound.Result{}, fmt.Errorf("open the account of integration %d: %w", row.ID, err)
 	}
