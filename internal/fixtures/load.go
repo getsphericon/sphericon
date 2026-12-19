@@ -22,7 +22,7 @@ func Load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 	if err != nil {
 		return err
 	}
-	return load(ctx, sqlDB, cipher, dir, now, nil)
+	return load(ctx, sqlDB, cipher, dir, now, false, nil)
 }
 
 // LoadKeepingSequences is Load that leaves every sequence where it stands, for a load inside a
@@ -41,7 +41,7 @@ func LoadKeepingSequences(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Ci
 // the day a fixture fell on from that instant, not from a clock that may have passed midnight
 // since the load. Named datasets opt in to fixture blocks that are expensive to load.
 func LoadAt(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets ...string) error {
-	return load(ctx, sqlDB, cipher, dir, now, datasets)
+	return load(ctx, sqlDB, cipher, dir, now, true, datasets)
 }
 
 // DatabaseNow is the database's clock, which dates the fixtures, not Go's: the first test of a
@@ -66,13 +66,21 @@ func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 	// A linked checkout runs its own Mailpit on a port assigned by mise.
 	funcs := TemplateFuncs(cipher, now)
 	funcs["mailpitPort"] = func() int { return mailpitPort }
-	return load(ctx, sqlDB, cipher, dir, now, nil, testfixtures.TemplateFuncs(funcs), testfixtures.DangerousSkipTestDatabaseCheck())
+	return load(ctx, sqlDB, cipher, dir, now, true, nil, testfixtures.TemplateFuncs(funcs), testfixtures.DangerousSkipTestDatabaseCheck())
 }
 
-// load is LoadAt with the extra options of the fixture library opts.
-func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets []string, opts ...func(*testfixtures.Loader) error) error {
+// load is LoadAt with the extra options of the fixture library opts. A load of the whole fixture
+// directory (rules true) adds the SMS rules every Workspace without its own is unlimited by
+// (unlimitedByDefault, before the sequences are moved past its ids); Load leaves them out, as it
+// also loads the partial directories of a migration test, whose schema may not have the tables.
+func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, rules bool, datasets []string, opts ...func(*testfixtures.Loader) error) error {
 	if err := loadRows(sqlDB, cipher, dir, now, datasets, append(opts, testfixtures.ResetSequencesTo(100000))...); err != nil {
 		return err
+	}
+	if rules {
+		if err := unlimitedByDefault(ctx, sqlDB); err != nil {
+			return err
+		}
 	}
 	// raw sql: sequences are database state, which ent has no API for
 	_, err := sqlDB.ExecContext(ctx, keepSequencesAheadOfRows)

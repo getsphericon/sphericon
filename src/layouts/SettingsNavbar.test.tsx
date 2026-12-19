@@ -34,7 +34,8 @@ test('Settings exposes the available tasks in order', async () => {
     routeMount(teamRoute, { workspaceId: '1' }),
   )
 
-  await expect.element(screen.getByRole('link', { name: 'Privacy requests' })).toBeVisible()
+  // Audit log needs a Permission: it shows once the Workspace is read.
+  await expect.element(screen.getByRole('link', { name: 'Audit log' })).toBeVisible()
   await expectAccessible()
   expect(
     screen
@@ -53,7 +54,7 @@ test('Settings exposes the available tasks in order', async () => {
     ['Webhooks', '/workspaces/1/settings/webhooks'],
     ['Security', '/workspaces/1/settings/security'],
     ['Audit log', '/workspaces/1/settings/audit-log'],
-    ['Privacy requests', '/workspaces/1/settings/privacy'],
+    ['Privacy and consent', '/workspaces/1/settings/privacy'],
   ])
 })
 
@@ -82,7 +83,7 @@ test('General is not current on a page under settings', async () => {
     .not.toHaveAttribute('aria-current')
 })
 
-test('without their Permissions the Audit log, Webhooks and Privacy requests are not offered', async () => {
+test('without their Permissions the Audit log and Webhooks are not offered, Privacy and consent is', async () => {
   worker.use(handleSiteWorkspacesList({ body: [workspace([])] }))
 
   const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />)
@@ -97,6 +98,6 @@ test('without their Permissions the Audit log, Webhooks and Privacy requests are
     .element(screen.getByRole('link', { name: 'Webhooks', exact: true }))
     .not.toBeInTheDocument()
   await expect
-    .element(screen.getByRole('link', { name: 'Privacy requests', exact: true }))
-    .not.toBeInTheDocument()
+    .element(screen.getByRole('link', { name: 'Privacy and consent', exact: true }))
+    .toBeInTheDocument()
 })

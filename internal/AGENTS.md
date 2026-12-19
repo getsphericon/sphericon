@@ -80,7 +80,15 @@ rows already in the state it needs** (review rule 10): a scenario the fixtures d
 fixture rows in that state, in a Workspace of its own when the state reaches other tests (an active
 Hold, a suppression, a default bot, a suspension) or when the test counts rows; `fixtures/workspaces.yml`
 says what each scenario Workspace is for, and a Workspace whose figures a test asserts takes no rows of
-another scenario. A fixture Image's stored file is `fixtures/images/<key>`: `Setup` puts it in the test's
+another scenario.
+
+**A fixture Workspace sends unlimited by default.** The load gives every Workspace of `workspaces.yml` that holds no SMS Sending window
+row, or no SMS Frequency cap row, of its own a window open all day and a cap with no maximum
+(`fixtures.unlimitedByDefault`, `internal/fixtures/rules.go`): a new Workspace writes no row for them. A Workspace
+with rules of its own holds a row for the whole Channel (a country's row does not count) in `sending_windows.yml` or `frequency_caps.yml`, which takes it out of the
+default; one that must read the ADR 0134 and ADR 0137 defaults is listed in `fixtures.ReadsDefaultRules` (`DomNoSendingRules`).
+
+A fixture Image's stored file is `fixtures/images/<key>`: `Setup` puts it in the test's
 storage, so its address serves; a test that needs a stored picture takes one. Anchor rows flagged "DO NOT change" in the YAML are referenced across the suite —
 leave them. The fixture Staff holds and the pending Outbound message are lapsed and stale; a test
 that wants a Workspace frozen by those holds stands the clock in their window

@@ -193,7 +193,8 @@ The rest of this file is for maintainers and the agents they run: how work lands
 - **For maintainers, documentation-only changes and simple one-file fixes land directly on `main`.**
   Run the checks that cover the change, then push from its worktree with `git fetch origin && git
   rebase origin/main && git push origin HEAD:main`. Verify the push with
-  `git ls-remote origin refs/heads/main`, and run `mise run ci:wait -- <sha>` in the background. Use a pull request for larger changes and for changes to
+  `git ls-remote origin refs/heads/main`. A documentation-only change lands there, with no pull request and no wait
+  for CI; a one-file fix of code also runs `mise run ci:wait -- <sha>` in the background. Use a pull request for larger changes and for changes to
   contracts, schemas or paths requiring owner review.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched

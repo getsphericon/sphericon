@@ -51,11 +51,6 @@ func receives(filter []string, delivery events.WebhookDelivery) bool {
 // attentionEvents are the events a filter names to subscribe to Needs attention (ADR 0187).
 var attentionEvents = []string{orchestrationevents.NameAttentionOpened, orchestrationevents.NameAttentionResolved}
 
-// NamesAttention reports whether an event filter explicitly names an attention event.
-func NamesAttention(eventTypes []string) bool {
-	return slices.ContainsFunc(attentionEvents, func(name string) bool { return slices.Contains(eventTypes, name) })
-}
-
 // AttentionSubscriber selects enabled endpoints whose filter explicitly names an attention event.
 func AttentionSubscriber() predicate.WebhookEndpoint {
 	return webhookendpoint.And(webhookendpoint.DisabledAtIsNil(), func(s *sql.Selector) {

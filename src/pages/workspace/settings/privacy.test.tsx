@@ -172,9 +172,11 @@ test('Export is disabled when the address has no Contact', async () => {
   await expect.element(screen.getByRole('button', { name: 'Export data' })).toBeDisabled()
 })
 
-test('without contacts:erase the section is not offered', async () => {
+test('without contacts:erase the requests are not offered and confirmed opt-in is shown', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, role: 'member', permissions: [] }] }),
+    handleSiteWorkspacesList({
+      body: [{ ...workspace, role: 'member', permissions: [], requireConfirmedOptIn: true }],
+    }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -183,6 +185,11 @@ test('without contacts:erase the section is not offered', async () => {
   await expect
     .element(screen.getByLabelText('Email address or phone number'))
     .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Confirmed opt-in' })).toBeVisible()
+  await expect
+    .element(screen.getByText('On: email reaches an address only once it confirms'))
+    .toBeVisible()
+  await expectAccessible()
 })
 
 test('Erase asks for a confirmation that says what is removed, anonymized and kept, then erases', async () => {

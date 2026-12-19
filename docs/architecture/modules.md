@@ -209,9 +209,9 @@ Contact, which reads Outbound messages and Broadcast recipients and so sits abov
 `attentionobservation`, which owns the items the Needs attention webhooks diff (`AttentionItem`, `AttentionBaseline`;
 ADR 0187) and publishes each opening and resolution. The `needsattentionreport` use case records an observation
 through it and asks `webhookendpoints` who subscribes; `webhookendpoints` knows no observation. The
-`webhookendpointediting` use case drops it before a create or an edit that may begin a subscription
-while nobody subscribes, so a gap between two observations starts the next subscription from a silent
-baseline.
+`webhookendpointediting` use case drops it, while nobody subscribes, in the transaction of a create or an
+update (a `Guard` that `webhookendpoints` runs under the Workspace lock before the write and requires of
+every caller), so a gap between two observations starts the next subscription from a silent baseline.
 Instance, the top context (`domain-instance`), is `instancestates` and `instanceauditentries`,
 which hold the raw client, `upgrade`, `upgradenote`, `orderofmagnitude` (the one place the Telemetry report drops an exact number: a count goes out as the band it falls in, ADR 0032) and `activityfacts` (which events tell the
 Instance activity a fact, a pure mapping the consumer's filter and its use case both ask). The Release check and the

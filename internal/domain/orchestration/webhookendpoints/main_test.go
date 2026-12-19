@@ -1,9 +1,12 @@
 package webhookendpoints_test
 
 import (
+	"context"
 	"testing"
 
 	"go.uber.org/goleak"
+
+	"github.com/getsphericon/sphericon/ent"
 )
 
 // A test that leaves a goroutine running fails the package, so a server or worker that does not
@@ -11,3 +14,6 @@ import (
 func TestMain(m *testing.M) {
 	goleak.VerifyTestMain(m)
 }
+
+// noGuard is the Guard of a test of the module alone, which has no observation to drop.
+func noGuard(context.Context, *ent.WorkspaceLocked) error { return nil }
