@@ -2142,6 +2142,15 @@ specifiers = ["latest"]
 [tools."npm:@sourcegraph/scip-typescript".provenance]
 repository = "github.com/sourcegraph/scip-typescript"
 
+[[tools."npm:sentry"]]
+version = "4.9.0"
+aube = { path = ".mise/locks/npm-sentry/4.9.0", digest = "sha256:e42699db0e103460c9c2a6bbaf37591d0bea8dd8d9fb92d87295747f45432a7f" }
+backend = "npm:sentry"
+specifiers = ["4.9.0"]
+
+[tools."npm:sentry".provenance]
+repository = "github.com/getsentry/toolkit"
+
 [[tools.pinact]]
 version = "5.0.2"
 backend = "aqua:suzuki-shunsuke/pinact"

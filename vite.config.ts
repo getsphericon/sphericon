@@ -81,6 +81,9 @@ const BROWSER_LOGIC = [
 ]
 
 export default defineConfig({
+  // SENTRY_SPOTLIGHT, the dev stack's Sentry local server (.mise.toml), reaches the app as
+  // import.meta.env.SENTRY_SPOTLIGHT; src/main.tsx reads it in development only.
+  envPrefix: ['VITE_', 'SENTRY_SPOTLIGHT'],
   // The router plugin generates src/routeTree.gen.ts from src/routes and splits each route's
   // component into its own chunk; it must run before the React plugin. The React plugin memoizes
   // components and hooks with React Compiler's oxc port (oxc-transform-react).

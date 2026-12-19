@@ -39,6 +39,9 @@ shellcheck = "latest"
 "github:mokevnin/easement" = "0.11.4"
 "go:github.com/scip-code/scip-go/cmd/scip-go" = "latest"
 "npm:@sourcegraph/scip-typescript" = "latest"
+# Sentry's CLI, for its local dev server (`sentry local`, Spotlight's successor): the dev stack's
+# `spotlight` daemon. Pinned: the CLI is young and its flags still move between releases.
+"npm:sentry" = "4.9.0"
 
 # Agent skills: releases (or, where a repository has none, commits) of the skill repositories,
 # locked in mise.lock and copied into .agents/skills by `mise run skills`. mise links only the
@@ -148,6 +151,9 @@ SPHERICON_APP_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_PORT !=
 CADDY_ADMIN = "127.0.0.1:{{ env.CADDY_PORT | int - 443 + 2019 }}"
 SPHERICON_CADDY_HTTP_PORT = "{% if env.CADDY_PORT == '443' %}80{% else %}{{ env.CADDY_PORT | int + 3557 }}{% endif %}"
 SPHERICON_APP_LOCALE = "en"
+# The dev stack's Sentry local server (the `spotlight` daemon), where the dev app's Sentry SDK sends
+# every browser error (src/main.tsx). Sentry's own name for it: an SDK reads SENTRY_SPOTLIGHT.
+SENTRY_SPOTLIGHT = "http://127.0.0.1:{{ env.SPOTLIGHT_PORT }}/stream"
 PORT = "{{ env.BACKEND_PORT }}"
 # Opt-in Prometheus listener (ADR 0018); never reachable through Caddy. Every daemon port is
 # its base plus the checkout's slot offset (0 in the primary checkout, one offset for all
@@ -255,6 +261,18 @@ ready_cmd = "nc -z 127.0.0.1 $BACKEND_PORT"
 depends = ["mailpit", "dns"]
 proxy = false
 
+# Sentry's local dev server (`sentry local`, formerly Spotlight). The dev app's Sentry SDK sends it
+# every browser error with the requests, navigations and console lines that came before it: the
+# log gets one line per error, and the server keeps the full events for its SSE stream and the
+# viewer at https://local.sentry.dev (docs/agents/dev-environment.md). -A lets the app's origin send
+# to it. The base sits above the DNS range, clear of every other base + offset. The CLI's own
+# telemetry and update check are off: the dev stack sends nothing to sentry.io.
+[daemons.spotlight]
+run = "SENTRY_CLI_NO_TELEMETRY=1 SENTRY_CLI_NO_UPDATE_CHECK=1 exec sentry local serve -H 127.0.0.1 -p $SPOTLIGHT_PORT -A $SPHERICON_APP_URL"
+port = { auto = true, base = 18969 }
+ready_cmd = "nc -z 127.0.0.1 $SPOTLIGHT_PORT"
+proxy = false
+
 [daemons.frontend]
 run = "exec pnpm exec vite"
 port = { auto = true, base = 5173 }
@@ -262,6 +280,7 @@ port = { auto = true, base = 5173 }
 # optimized its dependencies, and a page opened then is blank. The request waits for the
 # optimizer, and server.warmup (vite.config.ts) starts that work at startup.
 ready_cmd = "curl -sf -o /dev/null http://127.0.0.1:$FRONTEND_PORT/src/main.tsx"
+depends = ["spotlight"]
 proxy = false
 
 # The Brightpath site. NODE_USE_SYSTEM_CA makes Node trust the certificate `caddy trust` installed.
@@ -298,7 +317,7 @@ proxy = false
 # This checkout's dev stack: what dev:down stops. db is the shared Postgres and contract the
 # nightly's server, so neither is in it.
 [daemon_groups]
-stack = ["caddy", "backend", "frontend", "demo", "mailpit", "dns"]
+stack = ["caddy", "backend", "frontend", "spotlight", "demo", "mailpit", "dns"]
 
 # Resources shipped by packslip tools (hk, pitchfork, ...): agent skills are linked into
 # .agents/skills, next to the ones `mise run skills` copies, and kept in sync with the pinned tool
