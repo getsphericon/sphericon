@@ -4378,6 +4378,7 @@ export default interface Resources {
         "membersOnly": "Only owners and admins can handle privacy requests",
         "nothingFound": "Nothing found for this address. It may have been erased already.",
         "nothingHeld": "Nothing is held for this address",
+        "open": "Look up an address",
         "optedOutOfAutomation": "Opted out of {{name}}",
         "optedOutOfBroadcasts": "Opted out of all Broadcasts",
         "optedOutOfEverything": "Opted out of everything",

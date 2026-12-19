@@ -45,9 +45,22 @@ function tableCells(screen: Screen): string[][] {
     .map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent.trim()))
 }
 
+// Looks the address up in the lookup's modal, opening it first when it is closed.
 async function lookUp(screen: Screen, address: string) {
-  await screen.getByLabelText('Email address or phone number').fill(address)
-  await screen.getByRole('button', { name: 'Look up' }).click()
+  const field = screen.getByLabelText('Email address or phone number')
+  if (field.query() === null) {
+    await screen.getByRole('button', { name: 'Look up an address' }).click()
+  }
+  await field.fill(address)
+  await screen.getByRole('button', { name: 'Look up', exact: true }).click()
+}
+
+// Confirms an Erase in its confirmation, which opens over the lookup's modal.
+async function confirmErase(screen: Screen) {
+  await screen
+    .getByRole('dialog', { name: /^Erase / })
+    .getByRole('button', { name: 'Erase' })
+    .click()
 }
 
 test('contacts:erase looks up an address and sees what is held as counts', async () => {
@@ -73,6 +86,29 @@ test('contacts:erase looks up an address and sees what is held as counts', async
   expect(asked).toEqual(['alice@example.com'])
 })
 
+test('the lookup opens in a modal, and closing it drops the address and its result', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteContactsLookup({ body: held }),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await expect
+    .element(screen.getByLabelText('Email address or phone number'))
+    .not.toBeInTheDocument()
+  await lookUp(screen, 'alice@example.com')
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Look up an address' }).getByText('Contact: held'))
+    .toBeVisible()
+
+  await screen.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Look up an address' }).click()
+
+  await expect.element(screen.getByLabelText('Email address or phone number')).toHaveValue('')
+  await expect.element(screen.getByText('Contact: held')).not.toBeInTheDocument()
+})
+
 test('an address nothing holds says nothing is held', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
@@ -96,7 +132,8 @@ test('a blank address is required, and nothing is looked up', async () => {
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
-  await screen.getByRole('button', { name: 'Look up' }).click()
+  await screen.getByRole('button', { name: 'Look up an address' }).click()
+  await screen.getByRole('button', { name: 'Look up', exact: true }).click()
 
   await expect
     .element(screen.getByLabelText('Email address or phone number'))
@@ -183,7 +220,7 @@ test('without contacts:erase the requests are not offered and confirmed opt-in i
 
   await expect.element(screen.getByText(/Only owners and admins/)).toBeInTheDocument()
   await expect
-    .element(screen.getByLabelText('Email address or phone number'))
+    .element(screen.getByRole('button', { name: 'Look up an address' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('heading', { name: 'Confirmed opt-in' })).toBeVisible()
   await expect
@@ -215,7 +252,7 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
     .element(screen.getByText(/Unsubscribes and suppressions are kept/))
     .toBeInTheDocument()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
+  await confirmErase(screen)
 
   await expect.element(screen.getByText('Address erased')).toBeInTheDocument()
   await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
@@ -237,7 +274,7 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'alice@example.com')
   await screen.getByRole('button', { name: 'Erase' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
+  await confirmErase(screen)
 
   await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
   await expect.element(screen.getByText('Events: 0')).toBeInTheDocument()
@@ -298,7 +335,7 @@ test('a not-found answer says nothing was found and refreshes the lookup', async
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'alice@example.com')
   await screen.getByRole('button', { name: 'Erase' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
+  await confirmErase(screen)
 
   await expect.element(screen.getByText(/Nothing found for this address/)).toBeInTheDocument()
   await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()

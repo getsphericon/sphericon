@@ -585,6 +585,9 @@ several Save buttons, and nothing on it is a disabled field.
   toast and focus goes back to the pencil; a refusal shows under its field and keeps it open.
 - What acts on the click or after a confirmation (a switch, a reset, the Engagement tracking
   default, a Danger zone's delete) stays a control of its section and opens no form.
+- A task the page offers that is no setting (a Privacy request's lookup, with its result and the
+  Export and Erase it leads to) is a button of its section that opens the task in a modal, never a
+  form on the page. The modal holds the task's form and its result, and both go when it closes.
 
 A departure from Cloudscape, which edits a container's several properties in one modal: a settings
 page is a list of settings that do not depend on one another, so each is edited alone and its
