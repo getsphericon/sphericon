@@ -112,7 +112,7 @@ test('the counter measures a text longer than the provider sends', async () => {
 
 test("the form's error at the text shows on it, from its schema and from a refusal", async () => {
   const schema = zSitePreviewSmsInput.refine(({ text }) => text !== '', {
-    message: 'Write the text',
+    error: 'Write the text',
     path: ['text'],
   })
   const checked = await render('', { schema })

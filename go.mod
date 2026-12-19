@@ -46,7 +46,7 @@ require (
 	github.com/mjl-/mox v0.0.17
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.95.0
+	github.com/monperrus/crawler-user-agents v1.96.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers v1.8.1
 	github.com/ogen-go/ogen v1.27.0
@@ -75,7 +75,7 @@ require (
 	github.com/standard-webhooks/standard-webhooks/libraries v1.4.2
 	github.com/stretchr/testify v1.12.1
 	github.com/tdewolff/parse/v2 v2.25.0
-	github.com/tidwall/sjson v1.2.9
+	github.com/tidwall/sjson v1.2.12
 	github.com/tink-crypto/tink-go/v2 v2.9.0
 	github.com/urfave/cli/v3 v3.16.0
 	github.com/veqryn/slog-context v0.9.0
@@ -238,9 +238,9 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/smartystreets/assertions v1.1.0 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.9.0 // indirect
-	github.com/tidwall/gjson v1.20.2 // indirect
+	github.com/tidwall/gjson v1.21.2 // indirect
 	github.com/tidwall/match v1.2.0 // indirect
-	github.com/tidwall/pretty v1.3.0 // indirect
+	github.com/tidwall/pretty v1.3.1 // indirect
 	github.com/tinylib/msgp v1.6.5 // indirect
 	github.com/twilio/twilio-go v1.34.1 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect

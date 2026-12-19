@@ -45,7 +45,7 @@ const binaryBodies = (spec: object): void => {
 // validation, react-query options, zod schemas and MSW handlers.
 const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
   input: `./openapi/${name}.openapi.json`,
-  output: { header, importFileExtension: '.ts', path: `./src/generated/${name}` },
+  output: { header, module: { extension: '.ts' }, path: `./src/generated/${name}` },
   parser: { patch: { input: binaryBodies } },
   plugins: [
     {
@@ -80,7 +80,7 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
     },
     {
       name: 'zod',
-      '~resolvers': {
+      $resolvers: {
         // An EntityId is a decimal string on the wire (the contract's `format: int64` on a
         // string, so the Go server parses it) and a `string` in the generated types. The
         // stock output for int64 is a coerced bigint, which JSON cannot carry: keep the string.
@@ -137,7 +137,7 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
 const externalSdk: UserConfig = {
   input: './openapi/external.openapi.json',
   parser: { patch: { input: binaryBodies } },
-  output: { header, importFileExtension: '.ts', path: './packages/node/src/generated/external' },
+  output: { header, module: { extension: '.ts' }, path: './packages/node/src/generated/external' },
   plugins: [
     {
       enums: 'javascript',
@@ -175,7 +175,7 @@ export default defineConfig([
     },
     output: {
       header,
-      importFileExtension: '.ts',
+      module: { extension: '.ts' },
       path: './libs/email-editor/editor/src/generated',
     },
     plugins: ['@hey-api/typescript'],
@@ -187,7 +187,7 @@ export default defineConfig([
     input: './openapi/forms.openapi.json',
     output: {
       header,
-      importFileExtension: '.ts',
+      module: { extension: '.ts' },
       path: './packages/analytics/src/generated/forms',
     },
     plugins: [{ enums: 'javascript', name: '@hey-api/typescript' }],
@@ -198,7 +198,7 @@ export default defineConfig([
     input: './openapi/collect.openapi.json',
     output: {
       header,
-      importFileExtension: '.ts',
+      module: { extension: '.ts' },
       path: './packages/analytics/src/generated/collect',
     },
     plugins: [

@@ -7,6 +7,6 @@ export function passwordSchema(mismatch: string) {
     .object({ password: z.string().min(1), confirm: z.string() })
     .refine(({ password, confirm }) => password === confirm, {
       path: ['confirm'],
-      message: mismatch,
+      error: mismatch,
     })
 }
