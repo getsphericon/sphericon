@@ -51,7 +51,10 @@ func (c *checker) reads(files []*ast.File) {
 }
 
 func (c *checker) read(stack []ast.Node, in string) {
-	call := stack[len(stack)-1].(*ast.CallExpr)
+	call, ok := stack[len(stack)-1].(*ast.CallExpr)
+	if !ok {
+		return
+	}
 	sel, ok := call.Fun.(*ast.SelectorExpr)
 	if !ok {
 		return
@@ -89,33 +92,33 @@ func (c *checker) scopeLookup(stack []ast.Node, pkg string) bool {
 		return false
 	}
 	// The terminal call is the outermost of the chain.
-	last, ok := c.nextAny(stack, &i)
-	return ok && scopeTerminals[last.Fun.(*ast.SelectorExpr).Sel.Name]
+	_, last, ok := c.nextAny(stack, &i)
+	return ok && scopeTerminals[last]
 }
 
 // next moves *i to the call that invokes the method name on the call at *i.
 func (c *checker) next(stack []ast.Node, i *int, name string) (*ast.CallExpr, bool) {
-	call, ok := c.nextAny(stack, i)
-	if !ok || call.Fun.(*ast.SelectorExpr).Sel.Name != name {
+	call, method, ok := c.nextAny(stack, i)
+	if !ok || method != name {
 		return nil, false
 	}
 	return call, true
 }
 
-func (c *checker) nextAny(stack []ast.Node, i *int) (*ast.CallExpr, bool) {
+func (c *checker) nextAny(stack []ast.Node, i *int) (*ast.CallExpr, string, bool) {
 	if *i < 2 {
-		return nil, false
+		return nil, "", false
 	}
 	sel, ok := stack[*i-1].(*ast.SelectorExpr)
 	if !ok || sel.X != stack[*i] {
-		return nil, false
+		return nil, "", false
 	}
 	call, ok := stack[*i-2].(*ast.CallExpr)
 	if !ok || call.Fun != sel {
-		return nil, false
+		return nil, "", false
 	}
 	*i -= 2
-	return call, true
+	return call, sel.Sel.Name, true
 }
 
 // names holds when e is a call of, or a reference to, the name of the entity's generated package.
