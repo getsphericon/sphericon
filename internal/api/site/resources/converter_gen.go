@@ -96,7 +96,6 @@ import (
 	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	orderimport "github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -4804,7 +4803,7 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 	}
 	return siteapiOrderFeed
 }
-func (c *ConverterImpl) OrderImportProgressToResource(source orderimport.Progress) site.OrderImportProgress {
+func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) site.OrderImportProgress {
 	var siteapiOrderImportProgress site.OrderImportProgress
 	siteapiOrderImportProgress.Started = source.Started
 	siteapiOrderImportProgress.Complete = source.Complete

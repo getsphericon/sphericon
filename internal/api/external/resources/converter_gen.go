@@ -70,7 +70,6 @@ import (
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	orderimport "github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -3122,7 +3121,7 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 	externalapiConnectionOption.Label = source.Label
 	return externalapiConnectionOption
 }
-func (c *ConverterImpl) OrderImportProgressToResource(source orderimport.Progress) external.OrderImportProgress {
+func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) external.OrderImportProgress {
 	var externalapiOrderImportProgress external.OrderImportProgress
 	externalapiOrderImportProgress.Started = source.Started
 	externalapiOrderImportProgress.Complete = source.Complete

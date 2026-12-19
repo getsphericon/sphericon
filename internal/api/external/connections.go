@@ -129,7 +129,7 @@ func (h *Handlers) ConnectionsRunCustomerImport(ctx context.Context, req *extern
 }
 
 func (h *Handlers) ConnectionsGetOrderImport(ctx context.Context, params externalapi.ConnectionsGetOrderImportParams) (*externalapi.OrderImportProgress, error) {
-	progress, err := h.OrderImport.Progress(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	progress, err := h.Connections.ReadOrderImportProgress(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +137,7 @@ func (h *Handlers) ConnectionsGetOrderImport(ctx context.Context, params externa
 }
 
 func (h *Handlers) ConnectionsRunOrderImport(ctx context.Context, params externalapi.ConnectionsRunOrderImportParams) (*externalapi.OrderImportProgress, error) {
-	progress, err := h.OrderImport.Run(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	progress, err := h.Connections.RunOrderImport(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

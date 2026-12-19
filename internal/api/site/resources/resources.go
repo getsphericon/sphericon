@@ -112,7 +112,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -926,7 +925,7 @@ type Converter interface {
 	CustomerImportModeToResource(source connection.CustomerImportMode) siteapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
 	CustomerImportPageToResource(source customerimport.Page) siteapi.CustomerImportPage
-	OrderImportProgressToResource(source orderimport.Progress) siteapi.OrderImportProgress
+	OrderImportProgressToResource(source connections.OrderImportProgress) siteapi.OrderImportProgress
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
