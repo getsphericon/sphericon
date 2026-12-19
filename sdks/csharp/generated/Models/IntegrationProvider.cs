@@ -27,5 +27,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Sms,
         #pragma warning restore CS1591
+        [EnumMember(Value = "generic")]
+        #pragma warning disable CS1591
+        Generic,
+        #pragma warning restore CS1591
     }
 }

@@ -60767,6 +60767,8 @@ func (s *IntegrationProvider) Decode(d *jx.Decoder) error {
 		*s = IntegrationProviderTelegram
 	case IntegrationProviderSMS:
 		*s = IntegrationProviderSMS
+	case IntegrationProviderGeneric:
+		*s = IntegrationProviderGeneric
 	default:
 		*s = IntegrationProvider(v)
 	}

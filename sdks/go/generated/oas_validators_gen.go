@@ -21163,6 +21163,8 @@ func (s IntegrationProvider) Validate() error {
 		return nil
 	case "sms":
 		return nil
+	case "generic":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

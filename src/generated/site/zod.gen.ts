@@ -2757,7 +2757,8 @@ export const zIntegrationProvider = z.enum([
   'ses',
   'inbox',
   'telegram',
-  'sms'
+  'sms',
+  'generic'
 ]);
 
 /**
@@ -7022,6 +7023,42 @@ export const zSiteSegmentErasure = z.object({
 });
 
 /**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export const zSiteSenderValues = z.record(z.string(), z.string());
+
+export const zEditableGenericSenderSettings = z.object({
+  kind: z.enum(['generic']),
+  providerId: z.string(),
+  connectionId: zEntityId.exactOptional(),
+  channel: zIntegrationChannel,
+  values: zSiteSenderValues
+});
+
+/**
+ * A sender of any Provider as the console reads it.
+ */
+export const zSiteGenericConfig = z.object({
+  kind: z.enum(['generic']),
+  providerId: z.string(),
+  connectionId: zEntityId.exactOptional(),
+  channel: zIntegrationChannel,
+  values: zSiteSenderValues,
+  address: z.string()
+});
+
+/**
+ * A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
+ */
+export const zSiteGenericConfigInput = z.strictObject({
+  kind: z.enum(['generic']),
+  providerId: z.string(),
+  connectionId: zEntityId.exactOptional(),
+  channel: zIntegrationChannel,
+  values: zSiteSenderValues
+});
+
+/**
  * The Complaint, Bounce and sender rejection rates of one Sending domain over a window
  */
 export const zSiteSendingDomainRates = z.object({
@@ -8061,6 +8098,7 @@ export const zEditableSmsSenderSettings = z.object({
 });
 
 export const zEditableSenderConfig = z.discriminatedUnion('kind', [
+  zEditableGenericSenderSettings.extend({ kind: z.literal('generic') }),
   zEditableSmtpSenderSettings.extend({ kind: z.literal('connectedSmtp') }),
   zEditableSesSenderSettings.extend({ kind: z.literal('connectedSes') }),
   zEditableSmsSenderSettings.extend({ kind: z.literal('connectedSms') }),
@@ -8125,7 +8163,8 @@ export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
-  zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') })
+  zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
+  zSiteGenericConfigInput.extend({ kind: z.literal('generic') })
 ]);
 
 /**
@@ -8140,7 +8179,8 @@ export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
   zSiteTelegramConfig.extend({ kind: z.literal('telegram') }),
   zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') }),
-  zSiteConnectedSesConfig.extend({ kind: z.literal('connectedSes') })
+  zSiteConnectedSesConfig.extend({ kind: z.literal('connectedSes') }),
+  zSiteGenericConfig.extend({ kind: z.literal('generic') })
 ]);
 
 /**
@@ -8150,7 +8190,8 @@ export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSiteConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
-  zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') })
+  zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
+  zSiteGenericConfigInput.extend({ kind: z.literal('generic') })
 ]);
 
 /**
