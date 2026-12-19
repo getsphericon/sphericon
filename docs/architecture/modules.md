@@ -156,10 +156,10 @@ Content, above contacts, is one component too (`domain-content`, the glob of
 ADR 0078: the Image rows and the files in the storage the operator configures, read by key for the
 image route). `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
-`brandkitsaving` (ADR 0195). An upload's address is built on an origin the use case `imageupload`
+`brandkitsaving` (ADR 0195). The Template edit an Agent connection without `mcp:send` is refused once a Transactional send used the Template (ADR 0132) is the use case `templateediting`, over the `templateuse` latch of sending. An upload's address is built on an origin the use case `imageupload`
 chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
-`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `mailboxproviders` (the
+`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `templateuse` (the Templates a Transactional send used, ADR 0132), `mailboxproviders` (the
 Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with three packages
 placed by the same rule: `inbound`, the seam of the Inbound adapters that read an Integration's callbacks
 (the facts and the `Adapter` interface, with one subpackage per

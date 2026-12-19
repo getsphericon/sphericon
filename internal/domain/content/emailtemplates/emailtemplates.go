@@ -275,12 +275,8 @@ func create(ctx context.Context, s *ent.Scoped, name string, purpose templatepur
 // was made on (ADR 0119): ErrRevisionChanged when the Template has moved past it. A new name is
 // held to the name rule (validation.Name). A change of the content renders the body again from the
 // stored content with the change (emailrender.Build) and writes all of it, so a body always is the
-// render of the content stored beside it. Through an Agent connection without mcp:send, a Template a
-// Transactional send has referenced is ErrSendLocked (ADR 0132).
+// render of the content stored beside it.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.EmailTemplate, error) {
-	if err := refuseSendLocked(ctx, s, id); err != nil {
-		return nil, err
-	}
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
 		return nil, err

@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -110,8 +111,11 @@ type Shared struct {
 	Templates *emailtemplates.Module
 	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
 	BrandKitSaving *brandkitsaving.UseCase
-	Webhooks       *webhookendpoints.Module
-	Outbound       *outboundmessages.Module
+	// TemplateEditing edits a Template, refused to an Agent connection without mcp:send once a
+	// Transactional send used it (a use case, ADR 0132).
+	TemplateEditing *templateediting.UseCase
+	Webhooks        *webhookendpoints.Module
+	Outbound        *outboundmessages.Module
 
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or

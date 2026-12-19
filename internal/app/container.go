@@ -123,6 +123,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -173,6 +174,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -1387,6 +1389,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*brandkitsaving.UseCase, error) {
 		return brandkitsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*templateediting.UseCase, error) {
+		return templateediting.New(do.MustInvoke[*emailtemplates.Module](i), templateuse.New()), nil
+	}),
 	do.Lazy(func(i do.Injector) (*emailpreview.UseCase, error) {
 		return emailpreview.New(brandkits.New(), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
@@ -1662,6 +1667,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Consent:              do.MustInvoke[*consentview.UseCase](i),
 		Templates:            do.MustInvoke[*emailtemplates.Module](i),
 		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
+		TemplateEditing:      do.MustInvoke[*templateediting.UseCase](i),
 		Webhooks:             do.MustInvoke[*webhookendpoints.Module](i),
 		Outbound:             do.MustInvoke[*outboundmessages.Module](i),
 
