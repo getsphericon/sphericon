@@ -26,6 +26,7 @@ func New(catalog *providercatalog.Module, inputs *eventsources.Module, stores *c
 
 type Summary struct {
 	datasourcehealth.Totals
+
 	ProviderID        providers.ID
 	CanViewLiveEvents bool
 	StoreActivity     []connections.StoreActivity
@@ -45,16 +46,18 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		return nil, err
 	}
 	stalledIDs := make(map[int64]bool, len(stalled))
-	for _, input := range stalled {
-		stalledIDs[input.InputID] = true
+	for i := range stalled {
+		stalledIDs[stalled[i].InputID] = true
 	}
 
 	available := make(map[providers.ID]bool, len(catalog))
-	for _, entry := range catalog {
+	for i := range catalog {
+		entry := &catalog[i]
 		available[entry.ProviderID] = entry.EventSourceAvailable
 	}
 	grouped := make(map[providers.ID]Summary)
-	for _, input := range inputs {
+	for i := range inputs {
+		input := &inputs[i]
 		if input.ArchivedAt != nil {
 			continue
 		}
