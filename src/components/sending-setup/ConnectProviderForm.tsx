@@ -8,7 +8,13 @@ import * as z from 'zod'
 import { placeRefusals, refusalsAt } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { optionsOf, parseSchema, schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
+import {
+  breaksRules,
+  optionsOf,
+  parseSchema,
+  schemaDefaults,
+  useSchemaParts,
+} from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteConnectionsCreateMutation,
@@ -101,7 +107,7 @@ export function ConnectProviderForm({
   const sender = zSiteCreateIntegrationInput.shape
 
   const defaultValues: ConnectValues = {
-    ...omit(blankSender(tile, ''), ['name']),
+    ...omit(blankSender(tile, '', provider.smsSendSchema), ['name']),
     name: accountNameFor(provider.displayName, accountNames),
     authorization: schemaDefaults(provider.accountSchema),
     [SENDER_NAME]: '',
@@ -210,6 +216,14 @@ export function ConnectProviderForm({
       sections.advanced.includes(path),
     ),
   )
+  // A failed check of the client's own, as a server's refusal, opens Advanced settings after the
+  // first submit (ADR 0228): an error there would otherwise be out of sight.
+  const accountInvalidInAdvanced = useSelector(
+    form.store,
+    (state) =>
+      state.submissionAttempts > 0 &&
+      breaksRules(provider.accountSchema, sections.advanced, state.values.authorization),
+  )
   const senderProps = {
     form,
     fields: FORM_SENDER_FIELDS,
@@ -248,7 +262,11 @@ export function ConnectProviderForm({
             )}
           </form.AppField>
           {!deferred && <SenderFields {...senderProps} section="required" />}
-          <AdvancedSettings form={form} fields={advancedNames} refused={accountRefusedInAdvanced}>
+          <AdvancedSettings
+            form={form}
+            fields={advancedNames}
+            refused={accountRefusedInAdvanced || accountInvalidInAdvanced}
+          >
             {!bot && (
               <form.AppField name="name">
                 {(field) => (

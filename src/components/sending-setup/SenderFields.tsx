@@ -2,6 +2,7 @@ import { Alert } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { schemaDefaults } from '../../forms/schemaForm.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
@@ -28,14 +29,23 @@ const BLANK_CONFIG: Record<
   connectedTelegram: { kind: 'connectedTelegram', connectionId: '' },
 }
 
-// The sender a form starts from, on the account `connectionId`.
-export function blankSender(tile: ConnectTile, connectionId: string): SenderValues {
+// The sender a form starts from, on the account `connectionId`. An SMS sender starts from the
+// defaults of the Provider's SMS use schema (`smsSchema`), as a new account does (ADR 0307).
+export function blankSender(
+  tile: ConnectTile,
+  connectionId: string,
+  smsSchema?: string,
+): SenderValues {
+  const config = { ...BLANK_CONFIG[tile], connectionId }
   return {
     name: '',
     isDefault: false,
     maxPerSecond: null,
     maxPerDay: null,
-    config: { ...BLANK_CONFIG[tile], connectionId },
+    config:
+      config.kind === 'connectedSms'
+        ? { ...config, settings: schemaDefaults(smsSchema ?? '') }
+        : config,
   }
 }
 

@@ -1,9 +1,15 @@
 ---
 status: accepted
-build: [3122, 3125, 3126, 3127, 3128, 3129, 3130, 3131, 3132, 3133, 3134, 3135, 3136, 3137, 3138]
+# prettier-ignore
+build: [3122, 3125, 3126, 3127, 3128, 3129, 3130, 3131, 3132, 3133, 3134, 3135, 3136, 3138, 3146, 3147, 3148, 3149]
 ---
 
 # The console reads business decisions and submits one operation
+
+> **Amended by [[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]:**
+> its paragraph on installed Providers (the server exposing ordered, typed fields for the console to
+> draw) no longer holds. The manifest's JSON Schema reaches the console, RJSF draws it, and the
+> server checks the values with a standard 2020-12 validator.
 
 A Broadcast editor looking for its selected Segment on the first page of choices can show
 an empty audience even though the draft names a Segment. Filtering the first page of

@@ -4444,10 +4444,21 @@
       "beta": "Beta",
       "deliveryCallbacks": "Delivery reports",
       "emailSend": "Send email",
+      "errors": {
+        "format": "{{field}} must be a valid {{format}}. Check it for typos.",
+        "invalid": "{{field}} is not a value this provider takes. Check it against the provider's instructions.",
+        "maxLength_one": "{{field}} must be at most {{count}} character. Shorten it.",
+        "maxLength_other": "{{field}} must be at most {{count}} characters. Shorten it.",
+        "minLength_one": "{{field}} must be at least {{count}} character.",
+        "minLength_other": "{{field}} must be at least {{count}} characters.",
+        "offered": "{{field}} must be one of the offered values. Choose one from the list.",
+        "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
+        "required": "{{field}} is required. Fill it in."
+      },
       "loadError": "Could not load installed providers",
-      "setupFailed": "The setup form of this provider failed to show",
+      "setupFailed": "The setup form of this provider could not be shown. Reload the page, and if it fails again, ask your administrator to check the provider's setup.",
       "smsSend": "Send SMS",
-      "unsupported": "This provider cannot be set up here: its setup is described in a way this version of Sphericon cannot take"
+      "unsupported": "This provider cannot be set up from the console: its setup form is not one this version of Sphericon can draw. Pick another provider, or ask your administrator to update Sphericon or the provider's adapter."
     },
     "revenue": {
       "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",

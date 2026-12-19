@@ -56,11 +56,7 @@ export function ConnectionForm({
   const pending = update.isPending
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(body: UpdateConnectionInput) {
-    const authorization = Object.fromEntries(
-      Object.entries(body.authorization ?? {}).filter(([, value]) => value !== ''),
-    )
-    const settings = { ...body, authorization }
-    await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })
+    await update.mutateAsync({ path: { workspaceId, id: record.id }, body })
   }
 
   return (

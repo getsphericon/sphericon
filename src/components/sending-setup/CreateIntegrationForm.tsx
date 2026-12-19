@@ -41,7 +41,7 @@ export function CreateIntegrationForm({
 }) {
   const { t } = useTranslation()
   const senderSetup = useSmsSenderSetup(workspaceId, tile === 'connectedSms')
-  const defaultValues = blankSender(tile, connection.id)
+  const defaultValues = blankSender(tile, connection.id, senderSetup.schemaFor(connection.id))
   if (tile === 'connectedTelegram') {
     defaultValues.name = connection.name
   }

@@ -334,12 +334,11 @@ test('takes a value that is not among the known ones as typed', async () => {
     .toMatchObject([{ authorization: { region: 'eu-compatible-1' } }])
 })
 
-test('draws a field without known values as a plain text field', async () => {
+test('offers no named suggestions for a field without known values', async () => {
   const screen = await connectKnown([])
-  await expect.element(screen.getByRole('textbox', { name: 'Server host' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Server host' }))
-    .not.toBeInTheDocument()
+  await screen.getByRole('textbox', { name: 'Server host' }).fill('frank')
+  await expect.element(screen.getByRole('option')).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Frankfurt/)).not.toBeVisible()
 })
 
 test('shows no error before the first submit, then one that clears as the value is fixed', async () => {
@@ -347,12 +346,15 @@ test('shows no error before the first submit, then one that clears as the value 
     ['integrations:manage'],
     [handleSiteConnectionsCatalog({ body: [described] })],
   )
-  await expect.element(screen.getByText(/must have required property/)).not.toBeInTheDocument()
+  const host = screen.getByRole('textbox', { name: 'Server host' })
+  await expect.element(host).not.toHaveAttribute('aria-invalid', 'true')
   await screen.getByRole('button', { name: 'Connect' }).click()
-  await expect.element(screen.getByText("must have required property 'Server host'")).toBeVisible()
-  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await expect.element(host).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByText('Server host is required. Fill it in.')).toBeVisible()
+  await host.fill('relay.example.com')
+  await expect.element(host).not.toHaveAttribute('aria-invalid', 'true')
   await expect
-    .element(screen.getByText("must have required property 'Server host'"))
+    .element(screen.getByText('Server host is required. Fill it in.'))
     .not.toBeInTheDocument()
 })
 
@@ -393,7 +395,7 @@ test('shows a Provider whose setup the app cannot take as one that cannot be set
     [handleSiteConnectionsCatalog({ body: [{ ...smtp, setup: 'unsupportedProvider' }] })],
   )
   await expect.element(screen.getByRole('heading', { level: 1, name: 'SMTP' })).toBeVisible()
-  await expect.element(screen.getByText(/cannot be set up here/)).toBeVisible()
+  await expect.element(screen.getByText(/cannot be set up from the console/)).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'Server host' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Connect' })).not.toBeInTheDocument()
   await expectAccessible()
@@ -567,15 +569,22 @@ const vonage: SiteProviderCatalogEntry = {
   }),
 }
 
-test("asks for a sender picked from the Provider's own list only once the account is saved", async () => {
+// A Twilio sender is picked from the Provider's own list of numbers.
+const twilioNumbers: SiteProviderCatalogEntry = {
+  ...vonage,
+  providerId: 'twilio',
+  displayName: 'Twilio',
+}
+
+test("asks for a Twilio sender picked from the Provider's own list only once the account is saved", async () => {
   const number = '+15550100'
-  const text = { ...relay, providerId: 'vonage', name: 'Vonage' }
+  const text = { ...relay, providerId: 'twilio', name: 'Twilio' }
   const connections: ConnectionResource[] = []
   const senders: unknown[] = []
   const { screen, router } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCatalog({ body: [vonage] }),
+      handleSiteConnectionsCatalog({ body: [twilioNumbers] }),
       handleSiteConnectionsList(() => HttpResponse.json(connections)),
       handleSiteConnectionsCreate(() => {
         connections.push(text)
@@ -589,7 +598,7 @@ test("asks for a sender picked from the Provider's own list only once the accoun
         return HttpResponse.json(sender, { status: 201 })
       }),
     ],
-    { providerId: 'vonage' },
+    { providerId: 'twilio' },
   )
   await screen.getByLabelText(/^API key/).fill('secret')
   await expect.element(screen.getByRole('combobox', { name: 'Number' })).not.toBeInTheDocument()
@@ -662,6 +671,30 @@ const regional: SiteProviderCatalogEntry = {
         type: 'string',
         title: 'Approved sender',
         'x-options': { source: 'senders', dependsOn: ['region'] },
+      },
+    },
+  }),
+}
+
+// A Provider whose senders depend on the kind of sender chosen first.
+const typed: SiteProviderCatalogEntry = {
+  ...vonage,
+  smsSendSchema: JSON.stringify({
+    type: 'object',
+    required: ['senderType', 'from'],
+    properties: {
+      senderType: {
+        type: 'string',
+        title: 'Sender type',
+        oneOf: [
+          { const: 'number', title: 'Phone number' },
+          { const: 'service', title: 'Messaging service' },
+        ],
+      },
+      from: {
+        type: 'string',
+        title: 'Approved sender',
+        'x-options': { source: 'senders', dependsOn: ['senderType'] },
       },
     },
   }),
@@ -992,4 +1025,86 @@ test('replaces the available sender choices when the region changes', async () =
         { id: account.id, scope: 'West//' },
       ]),
     )
+})
+
+test('replaces the available sender choices when the sender type changes', async () => {
+  const requests: string[] = []
+  const offered = new Map([
+    ['number', '+15550100'],
+    ['service', 'MessagingService1'],
+  ])
+  const { screen } = await addSenderTo(typed, [
+    handleSiteConnectionsSenderOptions(async ({ request }) => {
+      const { dependencies } = await request.json()
+      const kind = dependencies?.senderType ?? ''
+      requests.push(kind)
+      const option = answerOf(offered, kind)
+      return HttpResponse.json({ options: [{ value: option, label: option }], nextPageToken: '' })
+    }),
+  ])
+
+  const senderType = screen.getByRole('combobox', { name: /^Sender type/ })
+  await senderType.click()
+  await screen.getByRole('option', { name: 'Phone number' }).click()
+  const approved = screen.getByRole('combobox', { name: /^Approved sender/ })
+  await approved.click()
+  await screen.getByRole('option', { name: '+15550100' }).click()
+  await expect.element(approved).toHaveValue('+15550100')
+  await senderType.click()
+  await screen.getByRole('option', { name: 'Messaging service' }).click()
+  await expect.element(approved).toHaveValue('')
+  await approved.click()
+  await expect.element(screen.getByRole('option', { name: 'MessagingService1' })).toBeVisible()
+  await expect.element(screen.getByRole('option', { name: '+15550100' })).not.toBeInTheDocument()
+  await expect.poll(() => requests).toEqual(expect.arrayContaining(['number', 'service']))
+})
+
+test('starts a new sender from the defaults of the Provider schema', async () => {
+  const bodies: unknown[] = []
+  const defaulted: SiteProviderCatalogEntry = {
+    ...twilio,
+    smsSendSchema: JSON.stringify({
+      type: 'object',
+      required: ['from'],
+      properties: { from: { type: 'string', title: 'Send from', default: 'Globex' } },
+    }),
+  }
+  const { screen } = await addSenderTo(defaulted, [recordSenders(bodies)])
+
+  await expect.element(screen.getByLabelText(/^Send from/)).toHaveValue('Globex')
+  await screen.getByRole('button', { name: 'Add sender' }).click()
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([{ config: { kind: 'connectedSms', settings: { from: 'Globex' } } }])
+})
+
+test('opens Advanced settings for a field there that breaks its own format', async () => {
+  const withContact: SiteProviderCatalogEntry = {
+    ...smtp,
+    accountSchema: JSON.stringify({
+      $schema: 'https://json-schema.org/draft/2020-12/schema',
+      type: 'object',
+      required: ['host'],
+      properties: {
+        host: { type: 'string', title: 'Server host' },
+        contact: { type: 'string', title: 'Contact email', format: 'email' },
+      },
+    }),
+  }
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsCatalog({ body: [withContact] })],
+  )
+  const advanced = screen.getByRole('button', { name: 'Advanced settings' })
+  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await advanced.click()
+  await screen.getByRole('textbox', { name: 'Contact email' }).fill('not-an-address')
+  await advanced.click()
+  await expect.element(advanced).toHaveAttribute('aria-expanded', 'false')
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect.element(advanced).toHaveAttribute('aria-expanded', 'true')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Contact email' }))
+    .toHaveAttribute('aria-invalid', 'true')
 })

@@ -154,7 +154,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
   await key.fill(authorization.apiKey)
   await dialog.getByLabelText(/^API secret/).fill(authorization.apiSecret)
   await dialog.getByRole('button', { name: 'Connect' }).click()
-  await expect.element(dialog.getByText(/must have required property/).first()).toBeVisible()
+  await expect.element(dialog.getByText('Account region is required. Fill it in.')).toBeVisible()
   expect(requested).toEqual([])
 
   const region = dialog.getByRole('combobox', { name: 'Account region' })

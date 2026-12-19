@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3146, 3147, 3149]
+build: [3146, 3147, 3148, 3149]
 ---
 
 # A Provider's setup is standard JSON Schema, drawn by RJSF and checked by a validator
@@ -11,6 +11,11 @@ build: [3146, 3147, 3149]
 > [[0228-a-form-shows-its-errors-after-its-first-submit]],
 > [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
 > [[0299-sending-setup-has-a-page-of-its-own]].
+>
+> Amends [[0305-the-console-reads-business-decisions-and-submits-one-operation]]: its paragraph on
+> installed Providers (the server exposing ordered, typed fields with their labels, requirements,
+> defaults, write-only flags and choice dependencies, and the console picking the controls) is
+> replaced by the decisions below. The rest of ADR 0305 stands.
 
 A Provider's manifest describes the fields a Member fills in (an account's credentials, a sender's
 settings) in JSON Schema, and sphericon read it through two hand-written subsets, one on the server
@@ -34,8 +39,11 @@ other way: a ready-made library draws a dynamic schema.
   `dependsOn`, `exclusive`), and the Provider-specific sender rules.
 - **A refusal names its fields.** A Connection's `authorization` is checked with the compiled schema;
   each refused field is reported at its own path (`/authorization/region`, ADR 0206), and a problem
-  with no field is a refusal of the whole. Errors are worded from the kind of the failure and never
-  carry the value. A sender option lookup uses the same schema with the looked-up field left out of
+  with no field (a rule of the root, such as `not` or `dependentRequired`) is a refusal of the whole,
+  reported at `/authorization`. The validator asserts `format`, as the console's does. Errors are
+  worded from the kind of the failure, with the field's `title`, and never carry the value; a
+  refusal is a 400 (rule 15), never a 422. The console words its own validation errors the same
+  way, from the kind of each failure, not with Ajv's text. A sender option lookup uses the same schema with the looked-up field left out of
   what is required.
 - **`x-i18n` is removed**: no manifest fills it, and field text is the manifest's `title` and
   `description` as given.
@@ -69,8 +77,7 @@ other way: a ready-made library draws a dynamic schema.
   same schema over the same field.
 - **The uiSchema is generated from the schema, never written per Provider**: `writeOnly` gives the
   password widget (RJSF does not read `writeOnly`), `examples` gives our known-values widget,
-  `x-options` gives our options widget, and RJSF's submit button is hidden. Until the
-  known-values widget is built, RJSF draws `examples` as a browser `datalist`.
+  `x-options` gives our options widget, and RJSF's submit button is hidden.
 - **Two widgets of our own, each for what RJSF cannot meet.** Known values: a Mantine `Autocomplete`
   over `examples`, named by `x-labels`, taking any other value; RJSF's theme draws `examples` as a
   browser `datalist` without names. Options: the searchable, paged list loaded from the saved
@@ -80,11 +87,12 @@ other way: a ready-made library draws a dynamic schema.
 - **An SMS sender's settings are one object** of string settings as the Provider's SMS use schema
   describes it (`from` and the fields it depends on), replacing `from` plus `dependencies` in
   `ConnectedSmsConfigInput` and `ConnectedSmsConfig`; the form holds it as it is (ADR 0206).
-- **An editing form keeps stored secrets**: they start blank and not required, and a blank field is
-  not sent. A render that throws is caught by an error boundary and shown as the setup failing. The
+- **An editing form keeps stored secrets**: they start blank and not required. RJSF leaves an
+  emptied field out of its data, so the console filters nothing of its own and a blank secret is not
+  sent; that the server then keeps the stored one is #3136's. A render that throws is caught by an error boundary and shown as the setup failing. The
   console no longer decides whether a schema is supported: it draws the form for a Provider whose
-  setup status is a setup flow. A Provider with `unsupportedProvider` stays in the picker with the
-  reason, and its page says so and shows no form.
+  setup status is a setup flow. A Provider with `unsupportedProvider` stays in the picker marked
+  as one that cannot be set up, and its page says so and shows no form.
 
 ## Consequences
 

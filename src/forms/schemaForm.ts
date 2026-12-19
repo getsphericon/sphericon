@@ -1,8 +1,8 @@
 import type { FormRef } from '@rjsf/core'
 import { createSchemaUtils, ERRORS_KEY } from '@rjsf/utils'
-import type { ErrorSchema, RJSFSchema, UiSchema } from '@rjsf/utils'
+import type { ErrorSchema, RJSFSchema, RJSFValidationError, UiSchema } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8/2020'
-import { omit } from 'es-toolkit'
+import { omit, pick } from 'es-toolkit'
 import { useState } from 'react'
 import * as z from 'zod'
 
@@ -19,11 +19,6 @@ export type Data = Record<string, unknown>
 // The 2020-12 entry of the validator: a manifest declares that draft, and the package's root entry
 // fails every validation on it. One for every form, since RJSF compares its props shallowly.
 export { validator }
-
-// The values with a blank one dropped: a blank value is no value, as a field never filled is absent.
-export function withoutBlank(values: Values): Values {
-  return Object.fromEntries(Object.entries(values).filter(([, text]) => text !== ''))
-}
 
 // The strings of what RJSF holds as data.
 export function stringsOf(data: unknown): Values {
@@ -43,6 +38,18 @@ export function parseSchema(text: string): RJSFSchema {
 export function schemaDefaults(text: string): Values {
   const schema = parseSchema(text)
   return stringsOf(createSchemaUtils({ validator }, schema).getDefaultFormState(schema))
+}
+
+// Whether the values break the schema's rules on the properties `names`: what a part of a form
+// that is out of sight (Advanced settings) tells the form before the person has seen it.
+export function breaksRules(manifest: string, names: readonly string[], values: Values) {
+  const schema = partSchema({
+    schema: parseSchema(manifest),
+    names,
+    whole: false,
+    editing: undefined,
+  })
+  return validator.validateFormData(pick(values, [...names]), schema).errors.length > 0
 }
 
 // What a form that changes an account holds back: its secrets and fields start blank and none is
@@ -156,6 +163,73 @@ export function optionsOf(property: unknown) {
       'x-options': z.object({ source: z.string(), dependsOn: z.array(z.string()).default([]) }),
     })
     .safeParse(property).data?.['x-options']
+}
+
+// The `x-labels` of a property: the name a person is shown for each of its `examples`.
+export function labelsOf(property: unknown): Record<string, string> {
+  return (
+    z.object({ 'x-labels': z.record(z.string(), z.string()) }).safeParse(property).data?.[
+      'x-labels'
+    ] ?? {}
+  )
+}
+
+// What a message about a failed field is worded with: the field's title and, where the failure has
+// one, the limit it broke or the format it asked for.
+export interface ErrorArgs {
+  field: string
+  limit: number
+  format: string
+}
+
+// The wording of each kind of failure, in the console's language (ADR 0307).
+export type ErrorWords = Record<
+  'required' | 'pattern' | 'format' | 'minLength' | 'maxLength' | 'offered' | 'invalid',
+  (args: ErrorArgs) => string
+>
+
+// RJSF's `transformErrors`: Ajv's own text ("must have required property 'Server host'") is for
+// developers, so each failure is worded by its kind (a person is told what is wrong with the
+// field and, in the words, what to do). Several failures of one field that read the same (each
+// branch of a `oneOf` list) are shown once.
+export function readableErrors(schema: RJSFSchema, words: ErrorWords) {
+  return (errors: RJSFValidationError[]): RJSFValidationError[] => {
+    const seen = new Set<string>()
+    return errors.flatMap((error) => {
+      const missing = z.string().safeParse(error.params?.['missingProperty']).data
+      const key = missing ?? error.property?.replace(/^\./, '') ?? ''
+      const property = schema.properties?.[key]
+      const title =
+        (typeof property === 'object' ? property.title : undefined) ?? error.title ?? key
+      const limit = z.number().safeParse(error.params?.['limit']).data ?? 0
+      const format = z.string().safeParse(error.params?.['format']).data ?? ''
+      const message = words[kindOfFailure(error.name)]({ field: title, limit, format })
+      const id = `${error.property ?? ''}\u0000${message}`
+      if (seen.has(id)) {
+        return []
+      }
+      seen.add(id)
+      return [{ ...error, message, stack: message }]
+    })
+  }
+}
+
+// The kind of wording a validator keyword gets: a closed list's keywords all say it is not among the
+// offered values, and any other keyword says the value is not one the Provider takes.
+const FAILURE_KINDS: Record<string, keyof ErrorWords> = {
+  required: 'required',
+  pattern: 'pattern',
+  format: 'format',
+  minLength: 'minLength',
+  maxLength: 'maxLength',
+  enum: 'offered',
+  const: 'offered',
+  oneOf: 'offered',
+  anyOf: 'offered',
+}
+
+function kindOfFailure(keyword: string | undefined): keyof ErrorWords {
+  return (keyword && FAILURE_KINDS[keyword]) || 'invalid'
 }
 
 // The data after an edit, without a field whose options depend on a field that the edit changed: a

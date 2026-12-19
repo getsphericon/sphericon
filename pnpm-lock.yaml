@@ -70,10 +70,10 @@ importers:
         version: 8.29.3(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/dates@10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-querybuilder@8.29.3(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       '@rjsf/core':
         specifier: 7.0.0-beta.5
-        version: 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(markdown-to-jsx@9.10.3(react@19.3.1)(solid-js@1.9.21))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
+        version: 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       '@rjsf/mantine':
         specifier: 7.0.0-beta.5
-        version: 7.0.0-beta.5(927408ca4ed0ef4f566a4ffd461a1437)
+        version: 7.0.0-beta.5(8cc6d155edf674614872803950696665)
       '@rjsf/utils':
         specifier: 7.0.0-beta.5
         version: 7.0.0-beta.5(react@19.3.1)
@@ -164,9 +164,6 @@ importers:
       libphonenumber-js:
         specifier: ^1.13.18
         version: 1.13.18
-      markdown-to-jsx:
-        specifier: 9.10.3
-        version: 9.10.3(react@19.3.1)(solid-js@1.9.21)
       preact:
         specifier: ^11.3.0
         version: 11.3.0
@@ -4362,24 +4359,6 @@ packages:
     resolution: {integrity: sha512-vUEFS8bf/dNIJm63whqq0fMbyOBtNkzyaph7AGs3TD5Mv7NHxWNw6FnG7lpHozWUVlG4gHKnZSI9ldUPDaDPHw==}
     hasBin: true
 
-  markdown-to-jsx@9.10.3:
-    resolution: {integrity: sha512-J5/NCmNYQ0ExsnThzvF3F1fSzNYLgROcW2diUqRqoIoiyhoy8DSI06jLuMYk0c86SQd/FiVYJrV6tIgci9S2tQ==}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      react: '>= 16.0.0'
-      react-native: '*'
-      solid-js: '>=1.0.0'
-      vue: '>=3.0.0'
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-native:
-        optional: true
-      solid-js:
-        optional: true
-      vue:
-        optional: true
-
   mdast-util-from-markdown@2.1.0:
     resolution: {integrity: sha512-KRLgmPaP2H1ul2bpoJkOS+9pAcDAAj9Nu1mqLnh8NLeJG5tlvj42TH80PIGBpROWlRXLk0lDrWNuZCFy/tsB4A==}
 
@@ -7145,21 +7124,20 @@ snapshots:
 
   '@remix-run/route-pattern@0.22.1': {}
 
-  '@rjsf/core@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(markdown-to-jsx@9.10.3(react@19.3.1)(solid-js@1.9.21))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)':
+  '@rjsf/core@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@rjsf/utils': 7.0.0-beta.5(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1)
     optionalDependencies:
       '@rjsf/validator-ajv8': 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))
-      markdown-to-jsx: 9.10.3(react@19.3.1)(solid-js@1.9.21)
 
-  '@rjsf/mantine@7.0.0-beta.5(927408ca4ed0ef4f566a4ffd461a1437)':
+  '@rjsf/mantine@7.0.0-beta.5(8cc6d155edf674614872803950696665)':
     dependencies:
       '@mantine/core': 10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       '@mantine/dates': 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       '@mantine/hooks': 10.0.0-alpha.0(react@19.3.1)
-      '@rjsf/core': 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(markdown-to-jsx@9.10.3(react@19.3.1)(solid-js@1.9.21))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
+      '@rjsf/core': 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       '@rjsf/utils': 7.0.0-beta.5(react@19.3.1)
       dayjs: 1.11.23
       react: 19.3.1
@@ -9295,11 +9273,6 @@ snapshots:
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 2.1.0
-
-  markdown-to-jsx@9.10.3(react@19.3.1)(solid-js@1.9.21):
-    optionalDependencies:
-      react: 19.3.1
-      solid-js: 1.9.21
 
   mdast-util-from-markdown@2.1.0:
     dependencies:

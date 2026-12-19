@@ -38,18 +38,39 @@ function contextOf(formContext: unknown): OptionsContext {
 // Own widget because RJSF has no pattern for options loaded from a server; it draws its own label
 // and description (RJSF's plan for a widget under a key of ours), and RJSF draws its errors.
 export function OptionsWidget(props: WidgetProps) {
-  const { connectionId, values } = contextOf(props.registry.formContext)
-  const dependencies = pick(values, optionsOf(props.schema)?.dependsOn ?? [])
+  const context = contextOf(props.registry.formContext)
+  const { dependsOn, source } = optionsOf(props.schema) ?? { dependsOn: [], source: '' }
+  const dependencies = pick(context.values, dependsOn)
   // Another list starts with no search typed.
-  return <Options key={JSON.stringify([connectionId, dependencies])} {...props} />
+  return (
+    <Options
+      key={JSON.stringify([context.connectionId, dependencies])}
+      {...props}
+      {...{ context, dependsOn, source, dependencies }}
+    />
+  )
 }
 
-function Options({ registry, schema, label, required, value, id, onChange }: WidgetProps) {
+interface OptionsProps extends WidgetProps {
+  context: OptionsContext
+  dependsOn: string[]
+  source: string
+  dependencies: Values
+}
+
+function Options({
+  context: { workspaceId, connectionId },
+  dependsOn,
+  source,
+  dependencies,
+  schema,
+  label,
+  required,
+  value,
+  id,
+  onChange,
+}: OptionsProps) {
   const { t } = useTranslation()
-  const { workspaceId, connectionId, values } = contextOf(registry.formContext)
-  const dependsOn = optionsOf(schema)?.dependsOn ?? []
-  const source = optionsOf(schema)?.source ?? ''
-  const dependencies = pick(values, dependsOn)
   const ready = dependsOn.every((name) => Boolean(dependencies[name]?.trim()))
   const [search, setSearch] = useState('')
   const [term] = useDebouncedValue(search, 250)

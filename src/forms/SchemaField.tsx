@@ -14,10 +14,10 @@ import {
   OPTIONS_WIDGET,
   parseSchema,
   partSchema,
+  readableErrors,
   stringsOf,
   uiSchemaOf,
   validator,
-  withoutBlank,
   withoutStaleChoices,
 } from './schemaForm.ts'
 import type { Data, Editing, SchemaParts, Values } from './schemaForm.ts'
@@ -74,6 +74,7 @@ function SchemaPart({
   editing,
   connection,
 }: SchemaFieldProps) {
+  const { t } = useTranslation()
   const { field } = useBoundField<Values>()
   const refusals = useRefusals()
   const attempts = useSelector(field.form.store, (state) => state.submissionAttempts)
@@ -82,10 +83,32 @@ function SchemaPart({
     const part = partSchema({ schema: parseSchema(manifest), names, whole, editing })
     return { schema: part, uiSchema: uiSchemaOf(part) }
   })
-  // A submit stops at the fields the form's own schema refuses, before it asks this field's
-  // validator, so the first submit would show the errors of the others and none of these. The
-  // submit is counted before it stops: each one has the form show its errors, as the submit does
-  // of every field (ADR 0228).
+  const transformErrors = useMemo(
+    () =>
+      readableErrors(drawn.schema, {
+        required: ({ field: name }) =>
+          t(($) => $.settings.providerCatalog.errors.required, { field: name }),
+        pattern: ({ field: name }) =>
+          t(($) => $.settings.providerCatalog.errors.pattern, { field: name }),
+        format: ({ field: name, format }) =>
+          t(($) => $.settings.providerCatalog.errors.format, { field: name, format }),
+        minLength: ({ field: name, limit }) =>
+          t(($) => $.settings.providerCatalog.errors.minLength, { field: name, count: limit }),
+        maxLength: ({ field: name, limit }) =>
+          t(($) => $.settings.providerCatalog.errors.maxLength, { field: name, count: limit }),
+        offered: ({ field: name }) =>
+          t(($) => $.settings.providerCatalog.errors.offered, { field: name }),
+        invalid: ({ field: name }) =>
+          t(($) => $.settings.providerCatalog.errors.invalid, { field: name }),
+      }),
+    [drawn.schema, t],
+  )
+  // Work-around for TanStack Form, not RJSF: a submit stops at the fields the step's own schema
+  // refuses before it runs this field's validator, so the first submit would show the errors of
+  // the other fields and none of these. The submit is counted before it stops, so each one has
+  // the form show its errors, as the submit does of every field (ADR 0228). Drop it when TanStack
+  // Form runs a field's submit validators even when the form's own validator refused (re-check
+  // at each @tanstack/react-form bump).
   useEffect(() => {
     if (attempts > 0) {
       handle.current?.validateForm()
@@ -119,16 +142,22 @@ function SchemaPart({
       formContext={formContext}
       validator={validator}
       formData={shown}
-      // A blank value is no value: the key is dropped, as a field never filled is absent.
+      // RJSF leaves an emptied field out of its data, so a blank value is never sent.
       onChange={({ formData }) =>
         field.handleChange({
           ...(names ? omit(value, [...names]) : {}),
-          ...withoutStaleChoices(drawn.schema, value, withoutBlank(stringsOf(formData))),
+          ...withoutStaleChoices(drawn.schema, value, stringsOf(formData)),
         })
       }
       liveValidate={attempts > 0 ? 'onChange' : undefined}
+      transformErrors={transformErrors}
       showErrorList={false}
-      // The refusal is the server's to say again: a warning does not hold the next submit back.
+      // Work-around for @rjsf/core 7.0.0-beta.5, where `extraErrors` block every submit until the
+      // parent clears them (the beta's `extra-errors-block-submit-by-default` change; 6.x did not)
+      // and the field's own validator runs before this form has dropped the last refusal, so a
+      // second submit of unchanged values would never reach the server. The refusal is the
+      // server's to say again: as a warning it shows the same and holds nothing back. Drop it when
+      // a release lets a submit of unchanged values past the refusals it shows.
       extraErrors={extraErrorsOf(refusals, whole)}
       extraErrorsAreWarnings
     />

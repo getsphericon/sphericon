@@ -2,6 +2,8 @@ import { Autocomplete, Text } from '@mantine/core'
 import { getWidgetDescription, labelValue, toInputValue, widgetDrawsLabel } from '@rjsf/utils'
 import type { WidgetProps } from '@rjsf/utils'
 
+import { labelsOf } from './schemaForm.ts'
+
 // The widget of a field with `examples` (ADR 0307): a Mantine Autocomplete over them, each named by
 // `x-labels`, found by its name or its value, and taking any other value as typed. It is our own
 // because RJSF's Mantine theme draws `examples` as a browser `datalist`, which shows no names.
@@ -10,11 +12,8 @@ export function ExamplesWidget(props: WidgetProps) {
   const examples = Array.isArray(schema.examples)
     ? schema.examples.filter((example) => typeof example === 'string')
     : []
-  const labels: unknown = Reflect.get(schema, 'x-labels')
-  const nameOf = (example: string) => {
-    const name = typeof labels === 'object' && labels !== null ? Reflect.get(labels, example) : null
-    return typeof name === 'string' ? name : example
-  }
+  const labels = labelsOf(schema)
+  const nameOf = (example: string) => labels[example] ?? example
   return (
     <Autocomplete
       id={id}

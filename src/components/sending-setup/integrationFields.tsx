@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { schemaDefaults } from '../../forms/schemaForm.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
@@ -58,7 +59,7 @@ export const ConfigFields = withFieldGroup({
 
     // The choice of the sender's Connection and the guide to its Provider. The step that fixes the
     // Connection heads the form with both (ProviderHeader).
-    const connection = (listeners: { onChange?: () => void } = {}) =>
+    const connection = (onChange?: (connectionId: string) => void) =>
       fixedConnection || !shows('connectionId') ? null : (
         <>
           <QueryBoundary
@@ -71,7 +72,10 @@ export const ConfigFields = withFieldGroup({
               smsSchemaFor={smsSetup?.schemaFor}
             >
               {(options) => (
-                <group.AppField name="config.connectionId" listeners={listeners}>
+                <group.AppField
+                  name="config.connectionId"
+                  listeners={{ onChange: ({ value }) => onChange?.(value) }}
+                >
                   {(field) => (
                     <field.SelectField
                       label={t(($) => $.settings.integrations.fields.connection)}
@@ -93,14 +97,20 @@ export const ConfigFields = withFieldGroup({
         return connection()
       case 'connectedSms': {
         // The sender's settings are the fields of the Provider's SMS use schema, drawn as one form
-        // (ADR 0307); they start over with another Connection, whose Provider has its own.
+        // (ADR 0307); they start over, from its defaults, with another Connection, whose Provider
+        // has its own.
         const schema = smsSetup?.schemaFor(currentConfig.connectionId)
         if (!shows('settings')) {
           return null
         }
         return (
           <>
-            {connection({ onChange: () => group.setFieldValue('config.settings', {}) })}
+            {connection((connectionId) =>
+              group.setFieldValue(
+                'config.settings',
+                schemaDefaults(smsSetup?.schemaFor(connectionId) ?? ''),
+              ),
+            )}
             {smsSetup && schema && (
               <group.AppField name="config.settings" validators={smsSetup.validators}>
                 {(field) => (
