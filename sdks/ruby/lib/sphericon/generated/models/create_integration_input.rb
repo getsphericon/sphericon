@@ -97,7 +97,7 @@ module Sphericon
           {
             "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateIntegrationConfigInput.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
-            "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateInboundInput.create_from_discriminator_value(pn) })) },
+            "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundInput.create_from_discriminator_value(pn) })) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerSecond.create_from_discriminator_value(pn) })) },

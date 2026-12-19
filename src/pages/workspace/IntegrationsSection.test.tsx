@@ -289,7 +289,7 @@ test('a provider warning opens details for its row, including for a read-only me
     ...smtp,
     inbound: {
       adapter: 'mailgun',
-      signingKey: '',
+      values: {},
       secretsSet: ['signingKey'],
       secretsRetiring: [],
     },
@@ -602,15 +602,14 @@ test('a member who reads the Audit log but cannot manage providers gets only the
   expect(deleteMenuitem).toEqual([])
 })
 
-// An SMTP provider that reads its callbacks with Postmark, its secret rotating.
+// An SMTP provider that reads its callbacks with Postmark, its password rotating.
 const withPostmark: SiteIntegrationResource = {
   ...smtp,
   inbound: {
     adapter: 'postmark',
-    user: 'hook',
-    secret: '',
-    secretsSet: ['secret'],
-    secretsRetiring: ['secret'],
+    values: { user: 'hook' },
+    secretsSet: ['password'],
+    secretsRetiring: ['password'],
   },
 }
 
@@ -635,127 +634,78 @@ test.each([
   },
 )
 
-// The inbound settings of the only provider listed, opened on a server that refuses every save with
-// the problem given.
-async function openInboundRefusing(refusal: Record<string, unknown>) {
-  worker.use(
-    ...list([smtp]),
-    handleSiteIntegrationsUpdate(() => problem(400, refusal)),
-  )
-  const screen = await render()
-  await openInbound(screen)
-  return screen
-}
-
 const updates = (bodies: unknown[], answer = withPostmark) =>
   handleSiteIntegrationsUpdate(recording(bodies, answer))
+
+// Opens the dialog of the Inbound adapter from the inbound settings.
+async function openAdapterDialog(screen: Screen) {
+  await screen.getByRole('button', { name: 'Change the inbound adapter' }).click()
+}
 
 async function chooseAdapter(screen: Screen, name: string) {
   await screen.getByRole('combobox', { name: 'Inbound adapter' }).click()
   await screen.getByRole('option', { name }).click()
 }
 
-const TOPIC = 'arn:aws:sns:eu-west-1:123456789012:ses-events'
-
-async function chooseSesForm(screen: Screen, name: string) {
-  await screen.getByRole('combobox', { name: 'How SES delivers its events' }).click()
-  await screen.getByRole('option', { name }).click()
+// The inbound settings of the only provider listed, its adapter dialog open, on a server that
+// refuses every save with the problem given.
+async function openAdapterRefusing(refusal: Record<string, unknown>) {
+  worker.use(
+    ...list([smtp]),
+    handleSiteIntegrationsUpdate(() => problem(400, refusal)),
+  )
+  const screen = await render()
+  await openInbound(screen)
+  await openAdapterDialog(screen)
+  return screen
 }
 
-test('chooses the SES inbound adapter and sends it with its topic', async () => {
+const TOPIC = 'arn:aws:sns:eu-west-1:123456789012:ses-events'
+
+test('a provider without an adapter shows none and sets one from the manifest alone', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), updates(bodies))
   const screen = await render()
 
   await openInbound(screen)
-  await chooseAdapter(screen, 'Amazon SES')
+  await expect.element(screen.getByText('No inbound adapter')).toBeInTheDocument()
+  await openAdapterDialog(screen)
+  await chooseAdapter(screen, 'sns')
   await screen.getByLabelText(/^SNS topic ARN/).fill(TOPIC)
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ ...smtp, inbound: { adapter: 'ses', form: { form: 'sns', topic: TOPIC } } }])
+    .toEqual([{ inbound: { adapter: 'sns', values: { topic: TOPIC } } }])
+})
+
+test('chooses the Postmark adapter and sends its user name and password', async () => {
+  const bodies: unknown[] = []
+  worker.use(...list([smtp]), updates(bodies))
+  const screen = await render()
+
+  await openInbound(screen)
+  await openAdapterDialog(screen)
+  await chooseAdapter(screen, 'postmark')
+  await expect.element(screen.getByLabelText(/^SNS topic ARN/)).not.toBeInTheDocument()
+  await screen.getByLabelText(/^Webhook username/).fill('pm-user')
+  await screen.getByLabelText(/^Webhook password/).fill('pm-password')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      { inbound: { adapter: 'postmark', values: { user: 'pm-user', password: 'pm-password' } } },
+    ])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
-test('chooses the SES event-publishing form and sends its user name and password', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), updates(bodies))
-  const screen = await render()
-
-  await openInbound(screen)
-  await chooseAdapter(screen, 'Amazon SES')
-  await chooseSesForm(screen, 'Event publishing, basic auth')
-  await expect.element(screen.getByLabelText(/^SNS topic ARN/)).not.toBeInTheDocument()
-  await screen.getByLabelText(/^Basic auth user name/).fill('hook')
-  await screen.getByLabelText(/^Basic auth password/).fill('pw')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...smtp,
-        inbound: {
-          adapter: 'ses',
-          form: { form: 'eventPublishing', user: 'hook', secret: 'pw' },
-        },
-      },
-    ])
-})
-
-const savedEventPublishing: SiteIntegrationResource = {
-  ...smtp,
-  inbound: {
-    adapter: 'ses',
-    form: {
-      form: 'eventPublishing',
-      user: 'hook',
-      secret: '',
-      secretsSet: ['secret'],
-      secretsRetiring: [],
-    },
-  },
-}
-
-test('a saved event-publishing form shows its user name and keeps the password on a blank', async () => {
-  worker.use(...list([savedEventPublishing]))
-  const screen = await render()
-  await openInbound(screen)
-
-  await expect.element(screen.getByLabelText(/^Basic auth user name/)).toHaveValue('hook')
-  await expect
-    .element(screen.getByLabelText(/^Basic auth password/))
-    .toHaveAttribute('placeholder', 'Stored. Leave blank to keep it.')
-})
-
-test('switching the SES form starts the other form blank and sends it in full', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([savedEventPublishing]), updates(bodies))
-  const screen = await render()
-  await openInbound(screen)
-
-  await chooseSesForm(screen, 'SNS notifications')
-  await expect.element(screen.getByLabelText(/^SNS topic ARN/)).toHaveValue('')
-  await screen.getByLabelText(/^SNS topic ARN/).fill(TOPIC)
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...savedEventPublishing,
-        inbound: { adapter: 'ses', form: { form: 'sns', topic: TOPIC } },
-      },
-    ])
-})
-
-test("the server's refusal of the topic lands on its field", async () => {
-  const screen = await openInboundRefusing({
-    errors: { 'inbound.form.topic': ['is not an SNS topic ARN'] },
+test("the server's refusal of a field lands on that field", async () => {
+  const screen = await openAdapterRefusing({
+    errors: { 'inbound.values.topic': ['is not an SNS topic ARN'] },
   })
 
-  await chooseAdapter(screen, 'Amazon SES')
+  await chooseAdapter(screen, 'sns')
   await screen.getByLabelText(/^SNS topic ARN/).fill(TOPIC)
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -764,28 +714,12 @@ test("the server's refusal of the topic lands on its field", async () => {
     .toHaveAccessibleDescription(/is not an SNS topic ARN/)
 })
 
-// A refusal of the form as a whole has no field of its own below it: it shows on the field that
-// holds it, the SES form's choice, or the adapter's choice for the adapter as a whole.
-test('a refusal of the whole SES form shows in the form', async () => {
-  const screen = await openInboundRefusing({
-    errors: { 'inbound.form': ['needs the settings of its form in full'] },
-  })
-
-  await chooseAdapter(screen, 'Amazon SES')
-  await screen.getByLabelText(/^SNS topic ARN/).fill(TOPIC)
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'How SES delivers its events' }))
-    .toHaveAccessibleDescription(/needs the settings of its form in full/)
-})
-
 test('a refusal of the adapter as a whole shows on the adapter choice', async () => {
-  const screen = await openInboundRefusing({
+  const screen = await openAdapterRefusing({
     errors: { 'inbound.adapter': ['this provider does not take that adapter'] },
   })
 
-  await chooseAdapter(screen, 'Amazon SES')
+  await chooseAdapter(screen, 'sns')
   await screen.getByLabelText(/^SNS topic ARN/).fill(TOPIC)
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -794,149 +728,41 @@ test('a refusal of the adapter as a whole shows on the adapter choice', async ()
     .toHaveAccessibleDescription(/this provider does not take that adapter/)
 })
 
-test('a saved SES adapter shows its topic', async () => {
-  const saved: SiteIntegrationResource = {
-    ...smtp,
-    inbound: { adapter: 'ses', form: { form: 'sns', topic: TOPIC } },
-  }
-  worker.use(...list([saved]))
-  const screen = await render()
-  await openInbound(screen)
-
-  await expect.element(screen.getByLabelText(/^SNS topic ARN/)).toHaveValue(TOPIC)
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Inbound adapter' }))
-    .toHaveValue('Amazon SES')
-})
-
-test('changing the adapter starts the new one blank, with nothing carried over', async () => {
+test('a saved adapter shows its values and keeps its stored secret when left blank', async () => {
   const bodies: unknown[] = []
   const saved: SiteIntegrationResource = {
     ...smtp,
     inbound: {
       adapter: 'postmark',
-      user: 'pm-user',
-      secret: '',
-      secretsSet: ['secret'],
+      values: { user: 'pm-user' },
+      secretsSet: ['password'],
       secretsRetiring: [],
     },
   }
   worker.use(...list([saved]), updates(bodies))
   const screen = await render()
   await openInbound(screen)
+  await expect.element(screen.getByText('postmark')).toBeInTheDocument()
+  await openAdapterDialog(screen)
 
-  await chooseAdapter(screen, 'Amazon SES')
-  await chooseSesForm(screen, 'Event publishing, basic auth')
-  await expect.element(screen.getByLabelText(/^Basic auth user name/)).toHaveValue('')
-  await expect
-    .element(screen.getByLabelText(/^Basic auth password/))
-    .not.toHaveAttribute('placeholder', 'Stored. Leave blank to keep it.')
-  await screen.getByLabelText(/^Basic auth user name/).fill('hook')
-  await screen.getByLabelText(/^Basic auth password/).fill('pw')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...saved,
-        inbound: { adapter: 'ses', form: { form: 'eventPublishing', user: 'hook', secret: 'pw' } },
-      },
-    ])
-})
-
-test('the server refuses a secret on its field', async () => {
-  const screen = await openInboundRefusing({
-    errors: { 'inbound.secret': ['is required'] },
-  })
-
-  await chooseAdapter(screen, 'Postmark')
-  await screen.getByLabelText(/^Basic auth user name/).fill('hook')
-  await screen.getByLabelText(/^Basic auth password/).fill('nope')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .element(screen.getByLabelText(/^Basic auth password/))
-    .toHaveAccessibleDescription(/is required/)
-})
-
-test('chooses the Postmark inbound adapter and sends it with its basic auth', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), updates(bodies))
-  const screen = await render()
-
-  await openInbound(screen)
-  await chooseAdapter(screen, 'Postmark')
-  await screen.getByLabelText(/^Basic auth user name/).fill('pm-user')
-  await screen.getByLabelText(/^Basic auth password/).fill('pm-password')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...smtp,
-        inbound: { adapter: 'postmark', user: 'pm-user', secret: 'pm-password' },
-      },
-    ])
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-})
-
-test('chooses the Mailgun inbound adapter and sends it with its signing key', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), updates(bodies))
-  const screen = await render()
-
-  await openInbound(screen)
-  await chooseAdapter(screen, 'Mailgun')
-  await screen.getByLabelText(/^HTTP webhook signing key/).fill('signing-value')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...smtp,
-        inbound: { adapter: 'mailgun', signingKey: 'signing-value' },
-      },
-    ])
-})
-
-test('a saved Postmark adapter shows its user and keeps its stored password when left blank', async () => {
-  const bodies: unknown[] = []
-  const saved: SiteIntegrationResource = {
-    ...smtp,
-    inbound: {
-      adapter: 'postmark',
-      user: 'pm-user',
-      secret: '',
-      secretsSet: ['secret'],
-      secretsRetiring: [],
-    },
-  }
-  worker.use(...list([saved]), updates(bodies))
-  const screen = await render()
-  await openInbound(screen)
-
-  await expect.element(screen.getByLabelText(/^Basic auth user name/)).toHaveValue('pm-user')
-  await expect.element(screen.getByLabelText(/^Basic auth password/)).toHaveValue('')
-  await screen.getByLabelText(/^Basic auth user name/).fill('pm-user-2')
+  await expect.element(screen.getByLabelText(/^Webhook username/)).toHaveValue('pm-user')
+  await expect.element(screen.getByLabelText(/^Webhook password/)).toHaveValue('')
+  await screen.getByLabelText(/^Webhook username/).fill('pm-user-2')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
     // The saved adapter is sent as it was read, its secret blank: the server keeps the stored one.
-    .toEqual([{ ...saved, inbound: { ...saved.inbound, user: 'pm-user-2' } }])
+    .toEqual([{ inbound: { adapter: 'postmark', values: { user: 'pm-user-2' } } }])
 })
 
-test('a saved secret shows blank, a blank keeps it and a new value starts a rotation', async () => {
+test('a new value of a saved secret is sent to start a rotation', async () => {
   const stored: SiteIntegrationResource = {
     ...smtp,
     inbound: {
       adapter: 'postmark',
-      user: 'hook',
-      secret: '',
-      secretsSet: ['secret'],
+      values: { user: 'hook' },
+      secretsSet: ['password'],
       secretsRetiring: [],
     },
   }
@@ -944,19 +770,51 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
   worker.use(...list([stored]), updates(bodies))
   const screen = await render()
   await openInbound(screen)
+  await openAdapterDialog(screen)
 
-  const secret = screen.getByLabelText(/^Basic auth password/)
-  await expect.element(secret).toHaveValue('')
+  await screen.getByLabelText(/^Webhook password/).fill('new-password')
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => bodies).toEqual([stored])
-  await expect.element(screen.getByRole('heading', { name: 'Sending providers' })).toBeVisible()
 
-  await openInbound(screen)
-  await screen.getByLabelText(/^Basic auth password/).fill('new-password')
-  await screen.getByRole('button', { name: 'Save' }).click()
   await expect
     .poll(() => bodies)
-    .toEqual([stored, { ...stored, inbound: { ...stored.inbound, secret: 'new-password' } }])
+    .toEqual([
+      { inbound: { adapter: 'postmark', values: { user: 'hook', password: 'new-password' } } },
+    ])
+})
+
+test('changing the adapter starts the new one blank, with nothing carried over', async () => {
+  const saved: SiteIntegrationResource = {
+    ...smtp,
+    inbound: {
+      adapter: 'postmark',
+      values: { user: 'pm-user' },
+      secretsSet: ['password'],
+      secretsRetiring: [],
+    },
+  }
+  worker.use(...list([saved]))
+  const screen = await render()
+  await openInbound(screen)
+  await openAdapterDialog(screen)
+
+  await chooseAdapter(screen, 'mailgun')
+
+  await expect.element(screen.getByLabelText(/^Webhook username/)).not.toBeInTheDocument()
+  await expect.element(screen.getByLabelText(/^Webhook signing key/)).toHaveValue('')
+})
+
+test('the adapter can be removed', async () => {
+  const bodies: unknown[] = []
+  worker.use(...list([withPostmark]), updates(bodies, smtp))
+  const screen = await render()
+  await openInbound(screen)
+  await openAdapterDialog(screen)
+
+  await screen.getByRole('combobox', { name: 'Inbound adapter' }).click()
+  await screen.getByRole('button', { name: 'Clear', includeHidden: true }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ inbound: null }])
 })
 
 test('retires the old secrets of a rotating adapter', async () => {
@@ -968,9 +826,8 @@ test('retires the old secrets of a rotating adapter', async () => {
         ...withPostmark,
         inbound: {
           adapter: 'postmark',
-          user: 'hook',
-          secret: '',
-          secretsSet: ['secret'],
+          values: { user: 'hook' },
+          secretsSet: ['password'],
           secretsRetiring: [],
         },
       }),
@@ -978,8 +835,7 @@ test('retires the old secrets of a rotating adapter', async () => {
   )
   const screen = await render()
 
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Inbound' }).click()
+  await openInbound(screen)
   await screen.getByRole('button', { name: 'Retire old secrets' }).click()
 
   await expect.poll(() => bodies).toEqual([{ retireSecrets: true }])
@@ -1012,22 +868,6 @@ test('regenerates the hook URL after a confirmation', async () => {
   await expect.poll(() => calls).toEqual([testId(1)])
 })
 
-// Retiring a rotation's old secrets and a new hook key act on the stored provider: they wait while
-// the form holds a change, which a Save sends first.
-test('the operations on the hook wait while the form holds a change', async () => {
-  worker.use(...list([withPostmark]))
-  const screen = await render()
-  await openInbound(screen)
-  const dialog = screen
-
-  await expectAccessible()
-  await expect.element(dialog.getByRole('button', { name: 'Retire old secrets' })).toBeEnabled()
-  await dialog.getByLabelText(/^Basic auth password/).fill('new-password')
-
-  await expect.element(dialog.getByRole('button', { name: 'Retire old secrets' })).toBeDisabled()
-  await expect.element(dialog.getByRole('button', { name: 'Regenerate URL' })).toBeDisabled()
-})
-
 const telegramConfig: SiteTelegramConfig = {
   kind: 'telegram',
   token: '',
@@ -1050,7 +890,7 @@ const telegramBot: SiteIntegrationResource = {
   },
   attachmentSettings: { kind: 'connectedTelegram' },
   config: telegramConfig,
-  inbound: { adapter: 'telegram' },
+  inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,
   warnings: [],
   inboundAdapters: [],
@@ -1064,7 +904,7 @@ test("a Telegram bot's inbound settings offer no adapter to choose", async () =>
 
   await expect.element(screen.getByText('https://app.test/hooks/omik_one')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('combobox', { name: 'Inbound adapter' }))
+    .element(screen.getByRole('button', { name: 'Change the inbound adapter' }))
     .not.toBeInTheDocument()
 })
 

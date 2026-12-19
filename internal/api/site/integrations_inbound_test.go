@@ -12,40 +12,37 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Inbound adapter of an Integration (ADR 0254) through the Site API: the typed `inbound` object
-// with one variant per adapter, and its refusals on the setting's own field.
+// The Inbound adapter of an Integration (ADR 0254, ADR 0319) through the Site API: one generic
+// `inbound` object, the adapter's name and the value of each of its fields, whichever the adapter
+// is; its refusals name the setting's own field.
 
 const acmeTopic = "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"
 
-// createWith is the inbound arm of a create, updateWith that of an update: the two unions differ in
-// the secrets, which a create requires and an update may leave blank to keep the saved one.
-func createWith(sum siteapi.SiteCreateInboundInputSum) siteapi.OptNilSiteCreateInboundInput {
-	return siteapi.NewOptNilSiteCreateInboundInput(siteapi.SiteCreateInboundInput{OneOf: sum})
+func inboundOf(adapter string, values map[string]string) siteapi.SiteInboundInput {
+	return siteapi.SiteInboundInput{Adapter: adapter, Values: siteapi.InboundValues(values)}
 }
 
-func updateWith(sum siteapi.SiteInboundInputSum) siteapi.OptNilSiteInboundInput {
-	return siteapi.NewOptNilSiteInboundInput(siteapi.SiteInboundInput{OneOf: sum})
+func createWith(in siteapi.SiteInboundInput) siteapi.OptNilSiteInboundInput {
+	return siteapi.NewOptNilSiteInboundInput(in)
 }
 
-func snsForm(topic string) siteapi.SiteSesSnsFormInput {
-	return siteapi.SiteSesSnsFormInput{Form: siteapi.SiteSesSnsFormInputFormSns, Topic: siteapi.SnsTopicArn(topic)}
+func snsInbound(topic string) siteapi.OptNilSiteInboundInput {
+	return createWith(inboundOf("sns", map[string]string{"topic": topic}))
 }
 
-func snsInbound(topic string) siteapi.OptNilSiteCreateInboundInput {
-	return createWith(siteapi.NewSiteCreateSesInboundInputSiteCreateInboundInputSum(siteapi.SiteCreateSesInboundInput{
-		Adapter: siteapi.SiteCreateSesInboundInputAdapterSes,
-		Form:    siteapi.SiteCreateSesFormInput{OneOf: siteapi.NewSiteSesSnsFormInputSiteCreateSesFormInputSum(snsForm(topic))},
-	}))
+func eventPublishingInbound(user, secret string) siteapi.OptNilSiteInboundInput {
+	return createWith(inboundOf("eventPublishing", map[string]string{"user": user, "password": secret}))
 }
 
-func snsInboundUpdate(topic string) siteapi.OptNilSiteInboundInput {
-	return updateWith(siteapi.NewSiteSesInboundInputSiteInboundInputSum(siteapi.SiteSesInboundInput{
-		Adapter: siteapi.SiteSesInboundInputAdapterSes,
-		Form:    siteapi.SiteSesFormInput{OneOf: siteapi.NewSiteSesSnsFormInputSiteSesFormInputSum(snsForm(topic))},
-	}))
+func postmarkInbound(user, secret string) siteapi.OptNilSiteInboundInput {
+	return createWith(inboundOf("postmark", map[string]string{"user": user, "password": secret}))
 }
 
-func createSES(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteCreateInboundInput) (*siteapi.SiteIntegrationResource, error) {
+func mailgunInbound(signingKey string) siteapi.OptNilSiteInboundInput {
+	return createWith(inboundOf("mailgun", map[string]string{"signingKey": signingKey}))
+}
+
+func createSES(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteInboundInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
 	// test writes: the SES Integration create with an inbound adapter is the operation under test
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
@@ -53,49 +50,52 @@ func createSES(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteCreateInbou
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
-func sesOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteSesInbound {
+func createSMTPWith(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteInboundInput) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	provider := "smtp"
+	if in.Set && (in.Value.Adapter == "postmark" || in.Value.Adapter == "mailgun") {
+		provider = in.Value.Adapter
+	}
+	return createRelayWith(t, c, provider, in)
+}
+
+// createRelayWith creates an Integration through the SMTP Connection of the provider.
+func createRelayWith(t *testing.T, c *siteapi.Client, provider string, in siteapi.OptNilSiteInboundInput) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	// test writes: the SMTP Integration create with an inbound adapter is the operation under test
+	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Relay"), Config: smtpInputAt(t, c, workspace, provider, "relay.example.com", "pw"), Inbound: in,
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+}
+
+func inboundRead(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.InboundResource {
 	t.Helper()
 	require.False(t, row.Inbound.Null, "the Integration names an inbound adapter")
-	ses, ok := row.Inbound.Value.OneOf.GetSiteSesInbound()
-	require.True(t, ok, "the inbound object is the ses variant")
-	return ses
+	return row.Inbound.Value
 }
 
-func snsOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteSesSnsForm {
-	t.Helper()
-	sns, ok := sesOf(t, row).Form.OneOf.GetSiteSesSnsForm()
-	require.True(t, ok, "the ses form is sns")
-	return sns
+func updateParams(id siteapi.EntityId) siteapi.SiteIntegrationsUpdateParams {
+	return siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id}
 }
 
-func eventPublishingOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteSesEventPublishingForm {
-	t.Helper()
-	ep, ok := sesOf(t, row).Form.OneOf.GetSiteSesEventPublishingForm()
-	require.True(t, ok, "the ses form is eventPublishing")
-	return ep
-}
-
-// secretSet is the one secret an event-publishing form names.
-var secretSet = []siteapi.SesEventPublishingSecret{siteapi.SesEventPublishingSecretSecret}
-
-func TestSiteSESIntegrationTakesTheSesAdapterInItsSnsForm(t *testing.T) {
+func TestSiteSESIntegrationTakesTheSnsAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := createSES(t, c, snsInbound(acmeTopic))
 	require.NoError(t, err)
 
-	sns := snsOf(t, created)
-	assert.Equal(t, acmeTopic, sns.Topic)
 	read, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID,
 	})
 	require.NoError(t, err)
-	readTopic := snsOf(t, read).Topic
-	assert.Equal(t, acmeTopic, readTopic, "a read gives back what was saved")
+	in := inboundRead(t, read)
+	assert.Equal(t, "sns", in.Adapter)
+	assert.Equal(t, acmeTopic, in.Values["topic"], "a read gives back what was saved")
 }
 
-func TestSiteSesSnsFormWithoutAValidTopicCannotBeSaved(t *testing.T) {
+func TestSiteSnsAdapterWithoutAValidTopicCannotBeSaved(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
@@ -104,8 +104,8 @@ func TestSiteSesSnsFormWithoutAValidTopicCannotBeSaved(t *testing.T) {
 
 	missingDetails := testhelper.FieldDetails(testhelper.SiteRefusal(t, missing, http.StatusBadRequest).Errors)
 	malformedDetails := testhelper.FieldDetails(testhelper.SiteRefusal(t, malformed, http.StatusBadRequest).Errors)
-	assert.Contains(t, missingDetails, "/inbound/form/topic", "the refusal names the field")
-	assert.Contains(t, malformedDetails, "/inbound/form/topic")
+	assert.Contains(t, missingDetails, "/inbound/values/topic", "the refusal names the field")
+	assert.Contains(t, malformedDetails, "/inbound/values/topic")
 }
 
 // An update that leaves the adapter out keeps it, naming one sets it, and null clears it.
@@ -117,21 +117,19 @@ func TestSiteAnUpdateKeepsSetsAndClearsTheAdapter(t *testing.T) {
 	update := func(in *siteapi.SiteUpdateIntegrationInput) *siteapi.SiteIntegrationResource {
 		t.Helper()
 		// test writes: the update is the operation under test
-		got, err := c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID,
-		})
+		got, err := c.SiteIntegrationsUpdate(t.Context(), in, updateParams(created.ID))
 		require.NoError(t, err)
 		return got
 	}
 
 	kept := update(&siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")})
-	keptTopic := snsOf(t, kept).Topic
-	assert.Equal(t, acmeTopic, keptTopic, "an update that leaves it out keeps the adapter")
+	keptSide := inboundRead(t, kept)
+	assert.Equal(t, acmeTopic, keptSide.Values["topic"], "an update that leaves it out keeps the adapter")
 	cleared := update(&siteapi.SiteUpdateIntegrationInput{Inbound: siteapi.OptNilSiteInboundInput{Set: true, Null: true}})
 	assert.True(t, cleared.Inbound.Null)
-	back := update(&siteapi.SiteUpdateIntegrationInput{Inbound: snsInboundUpdate(acmeTopic)})
-	backTopic := snsOf(t, back).Topic
-	assert.Equal(t, acmeTopic, backTopic)
+	back := update(&siteapi.SiteUpdateIntegrationInput{Inbound: snsInbound(acmeTopic)})
+	backSide := inboundRead(t, back)
+	assert.Equal(t, acmeTopic, backSide.Values["topic"])
 }
 
 func TestSiteTestInboxTakesNoAdapter(t *testing.T) {
@@ -150,41 +148,24 @@ func TestSiteTestInboxTakesNoAdapter(t *testing.T) {
 	assert.Contains(t, errFields, "/inbound/adapter")
 }
 
-func eventPublishingInbound(user, secret string) siteapi.OptNilSiteCreateInboundInput {
-	return createWith(siteapi.NewSiteCreateSesInboundInputSiteCreateInboundInputSum(siteapi.SiteCreateSesInboundInput{
-		Adapter: siteapi.SiteCreateSesInboundInputAdapterSes,
-		Form: siteapi.SiteCreateSesFormInput{OneOf: siteapi.NewSiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum(siteapi.SiteCreateSesEventPublishingFormInput{
-			Form: siteapi.SiteCreateSesEventPublishingFormInputFormEventPublishing, User: siteapi.BasicAuthUser(user), Secret: siteapi.NewSecret(secret),
-		})},
-	}))
-}
-
-func eventPublishingInboundUpdate(user, secret string) siteapi.OptNilSiteInboundInput {
-	return updateWith(siteapi.NewSiteSesInboundInputSiteInboundInputSum(siteapi.SiteSesInboundInput{
-		Adapter: siteapi.SiteSesInboundInputAdapterSes,
-		Form: siteapi.SiteSesFormInput{OneOf: siteapi.NewSiteSesEventPublishingFormInputSiteSesFormInputSum(siteapi.SiteSesEventPublishingFormInput{
-			Form: siteapi.SiteSesEventPublishingFormInputFormEventPublishing, User: siteapi.BasicAuthUser(user), Secret: siteapi.KeptSecret(secret),
-		})},
-	}))
-}
-
-func TestSiteSESIntegrationTakesTheSesAdapterInItsEventPublishingForm(t *testing.T) {
+func TestSiteEventPublishingAdapterNeverShowsItsSecret(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := createSES(t, c, eventPublishingInbound("hook", "s3cret-pw"))
 	require.NoError(t, err)
 
-	ep := eventPublishingOf(t, created)
-	assert.Equal(t, "hook", ep.User)
-	assert.Equal(t, secretSet, ep.SecretsSet)
-	assert.Empty(t, ep.SecretsRetiring)
-	raw, err := ep.MarshalJSON()
+	in := inboundRead(t, created)
+	assert.Equal(t, "hook", in.Values["user"])
+	assert.Equal(t, []string{"password"}, in.SecretsSet)
+	assert.Empty(t, in.SecretsRetiring)
+	assert.NotContains(t, in.Values, "password")
+	raw, err := in.MarshalJSON()
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), "s3cret-pw", "a read never returns the secret")
 }
 
-func TestSiteSesEventPublishingFormWithoutAUserOrPasswordCannotBeSaved(t *testing.T) {
+func TestSiteEventPublishingWithoutAUserOrPasswordCannotBeSaved(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
@@ -193,81 +174,44 @@ func TestSiteSesEventPublishingFormWithoutAUserOrPasswordCannotBeSaved(t *testin
 
 	noUserFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, noUser, http.StatusBadRequest).Errors)
 	noPasswordFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, noPassword, http.StatusBadRequest).Errors)
-	assert.Contains(t, noUserFields, "/inbound/form/user")
-	assert.Contains(t, noPasswordFields, "/inbound/form/secret")
+	assert.Contains(t, noUserFields, "/inbound/values/user")
+	assert.Contains(t, noPasswordFields, "/inbound/values/password")
 }
 
-func TestSiteSesEventPublishingPasswordRotatesAndAnUpdateMayLeaveItBlank(t *testing.T) {
+func TestSiteEventPublishingPasswordRotatesAndAnUpdateMayLeaveItBlank(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	created, err := createSES(t, c, eventPublishingInbound("hook", "old-pw"))
 	require.NoError(t, err)
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
+	params := updateParams(created.ID)
 
 	// test writes: the updates are the operations under test
-	kept, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInboundUpdate("renamed", "")}, params)
+	kept, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInbound("renamed", "")}, params)
 	require.NoError(t, err)
-	keptSide := eventPublishingOf(t, kept)
-	assert.Equal(t, "renamed", keptSide.User)
+	keptSide := inboundRead(t, kept)
+	assert.Equal(t, "renamed", keptSide.Values["user"])
 	assert.Empty(t, keptSide.SecretsRetiring, "a blank secret keeps the saved one without rotating it")
 
-	rotated, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInboundUpdate("renamed", "new-pw")}, params)
+	rotated, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInbound("renamed", "new-pw")}, params)
 	require.NoError(t, err)
-	rotatedSide := eventPublishingOf(t, rotated)
-	assert.Equal(t, secretSet, rotatedSide.SecretsRetiring)
+	rotatedSide := inboundRead(t, rotated)
+	assert.Equal(t, []string{"password"}, rotatedSide.SecretsRetiring)
 }
 
 // Changing the adapter requires its settings in full: no secret carries over from another adapter.
 func TestSiteChangingTheAdapterCarriesNoSecretOver(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	created, err := createSMTPWith(t, c, postmarkInbound("pm-user", "pm-password"))
+	created, err := createRelayWith(t, c, "smtp", postmarkInbound("pm-user", "pm-password"))
 	require.NoError(t, err)
 
 	// test writes: the update is the operation under test
 	_, err = c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Inbound: eventPublishingInboundUpdate("pm-user", ""),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+		Inbound: eventPublishingInbound("pm-user", ""),
+	}, updateParams(created.ID))
 
 	fields := testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
-	assert.Contains(t, fields, "/inbound/form/secret", "the Postmark password does not stand in for the event publishing one")
-}
-
-func createSMTPWith(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteCreateInboundInput) (*siteapi.SiteIntegrationResource, error) {
-	t.Helper()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	provider := "smtp"
-	switch in.Value.OneOf.Type {
-	case siteapi.SiteCreatePostmarkInboundInputSiteCreateInboundInputSum:
-		provider = "postmark"
-	case siteapi.SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
-		provider = "mailgun"
-	case siteapi.SiteCreateSesInboundInputSiteCreateInboundInputSum,
-		siteapi.SiteTelegramInboundInputSiteCreateInboundInputSum:
-		// The plain SMTP Connection is used to exercise unsupported adapters.
-	}
-	// test writes: the SMTP Integration create with an inbound adapter is the operation under test
-	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Relay"), Config: smtpInputAt(t, c, workspace, provider, "relay.example.com", "pw"), Inbound: in,
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
-}
-
-func postmarkInbound(user, secret string) siteapi.OptNilSiteCreateInboundInput {
-	return createWith(siteapi.NewSiteCreatePostmarkInboundInputSiteCreateInboundInputSum(siteapi.SiteCreatePostmarkInboundInput{
-		Adapter: siteapi.SiteCreatePostmarkInboundInputAdapterPostmark, User: siteapi.BasicAuthUser(user), Secret: siteapi.NewSecret(secret),
-	}))
-}
-
-func postmarkInboundUpdate(user, secret string) siteapi.OptNilSiteInboundInput {
-	return updateWith(siteapi.NewSitePostmarkInboundInputSiteInboundInputSum(siteapi.SitePostmarkInboundInput{
-		Adapter: siteapi.SitePostmarkInboundInputAdapterPostmark, User: siteapi.BasicAuthUser(user), Secret: siteapi.KeptSecret(secret),
-	}))
-}
-
-func mailgunInbound(signingKey string) siteapi.OptNilSiteCreateInboundInput {
-	return createWith(siteapi.NewSiteCreateMailgunInboundInputSiteCreateInboundInputSum(siteapi.SiteCreateMailgunInboundInput{
-		Adapter: siteapi.SiteCreateMailgunInboundInputAdapterMailgun, SigningKey: siteapi.NewSecret(signingKey),
-	}))
+	assert.Contains(t, fields, "/inbound/values/password", "the Postmark password does not stand in for the event publishing one")
 }
 
 func TestSiteSMTPIntegrationTakesThePostmarkAdapterAndNeverShowsItsSecret(t *testing.T) {
@@ -277,21 +221,20 @@ func TestSiteSMTPIntegrationTakesThePostmarkAdapterAndNeverShowsItsSecret(t *tes
 	created, err := createSMTPWith(t, c, postmarkInbound("pm-user", "pm-password"))
 	require.NoError(t, err)
 
-	require.False(t, created.Inbound.Null)
-	pm, ok := created.Inbound.Value.OneOf.GetSitePostmarkInbound()
-	require.True(t, ok, "the inbound object is the postmark variant")
-	assert.Equal(t, "pm-user", pm.User)
-	assert.Equal(t, []siteapi.PostmarkSecret{siteapi.PostmarkSecretSecret}, pm.SecretsSet)
+	pm := inboundRead(t, created)
+	assert.Equal(t, "postmark", pm.Adapter)
+	assert.Equal(t, "pm-user", pm.Values["user"])
+	assert.Equal(t, []string{"password"}, pm.SecretsSet)
 	assert.Empty(t, pm.SecretsRetiring)
 
 	// A new password rotates: the old one is retiring until it is retired.
 	// test writes: the update is the operation under test
 	rotated, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Inbound: postmarkInboundUpdate("pm-user", "pm-password-2"),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+		Inbound: postmarkInbound("pm-user", "pm-password-2"),
+	}, updateParams(created.ID))
 	require.NoError(t, err)
-	rotatedPM, _ := rotated.Inbound.Value.OneOf.GetSitePostmarkInbound()
-	assert.Equal(t, []siteapi.PostmarkSecret{siteapi.PostmarkSecretSecret}, rotatedPM.SecretsRetiring)
+	rotatedSide := inboundRead(t, rotated)
+	assert.Equal(t, []string{"password"}, rotatedSide.SecretsRetiring)
 }
 
 func TestSitePostmarkAdapterRefusesAMissingPasswordOnItsField(t *testing.T) {
@@ -301,7 +244,7 @@ func TestSitePostmarkAdapterRefusesAMissingPasswordOnItsField(t *testing.T) {
 	_, err := createSMTPWith(t, c, postmarkInbound("pm-user", ""))
 
 	fields := testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
-	assert.Contains(t, fields, "/inbound/secret")
+	assert.Contains(t, fields, "/inbound/values/password")
 }
 
 func TestSiteSMTPIntegrationTakesTheMailgunAdapter(t *testing.T) {
@@ -309,14 +252,13 @@ func TestSiteSMTPIntegrationTakesTheMailgunAdapter(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, missing := createSMTPWith(t, c, mailgunInbound(""))
-	created, err := createSMTPWith(t, c, mailgunInbound("key-0123456789"))
+	created, err := createSMTPWith(t, c, mailgunInbound("mailgun-signing-value"))
 	require.NoError(t, err)
 
 	missingFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, missing, http.StatusBadRequest).Errors)
-	assert.Contains(t, missingFields, "/inbound/signingKey")
-	mg, ok := created.Inbound.Value.OneOf.GetSiteMailgunInbound()
-	require.True(t, ok, "the inbound object is the mailgun variant")
-	assert.Equal(t, []siteapi.MailgunSecret{siteapi.MailgunSecretSigningKey}, mg.SecretsSet)
+	assert.Contains(t, missingFields, "/inbound/values/signingKey")
+	createdSide := inboundRead(t, created)
+	assert.Equal(t, []string{"signingKey"}, createdSide.SecretsSet)
 }
 
 func TestSiteAnSESIntegrationTakesNoPostmarkOrMailgunAdapter(t *testing.T) {
@@ -332,33 +274,34 @@ func TestSiteAnSESIntegrationTakesNoPostmarkOrMailgunAdapter(t *testing.T) {
 	assert.Contains(t, mailgunFields, "/inbound/adapter")
 }
 
-// The form of SES's callbacks is part of the settings: switching it needs the new form's in full, and
-// the secret of the old form is not carried to the new one, nor back.
-func TestSiteSwitchingTheSesFormNeedsTheNewFormsSettingsInFullAndCarriesNoSecret(t *testing.T) {
+// Switching the adapter of an Integration needs the new adapter's settings in full, and the secret
+// of the old one is not carried to the new one, nor back.
+func TestSiteSwitchingTheSesAdapterNeedsTheNewSettingsInFullAndCarriesNoSecret(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	created, err := createSES(t, c, eventPublishingInbound("hook", "ep-password"))
 	require.NoError(t, err)
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
+	params := updateParams(created.ID)
 
 	// test writes: the updates are the operations under test
-	sns, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: snsInboundUpdate(acmeTopic)}, params)
+	sns, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: snsInbound(acmeTopic)}, params)
 	require.NoError(t, err)
-	switchedTopic := snsOf(t, sns).Topic
-	assert.Equal(t, acmeTopic, switchedTopic)
+	snsSide := inboundRead(t, sns)
+	assert.Equal(t, acmeTopic, snsSide.Values["topic"])
 
-	_, back := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInboundUpdate("hook", "")}, params)
+	_, back := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInbound("hook", "")}, params)
 	backFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, back, http.StatusBadRequest).Errors)
-	assert.Contains(t, backFields, "/inbound/form/secret", "the old password was not carried through the sns form")
+	assert.Contains(t, backFields, "/inbound/values/password", "the old password was not carried through the sns adapter")
 
-	again, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInboundUpdate("hook", "new-password")}, params)
+	again, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: eventPublishingInbound("hook", "new-password")}, params)
 	require.NoError(t, err)
-	ep := eventPublishingOf(t, again)
-	assert.Equal(t, secretSet, ep.SecretsSet)
-	assert.Empty(t, ep.SecretsRetiring, "a new form starts without a retiring secret")
+	ep := inboundRead(t, again)
+	assert.Equal(t, []string{"password"}, ep.SecretsSet)
+	assert.Empty(t, ep.SecretsRetiring, "a new adapter starts without a retiring secret")
 }
 
-// An Integration reads the adapters its provider lets a caller choose among from the server.
+// An Integration reads the adapters its provider lets a caller choose among, each with its secret
+// schema, from the server.
 func TestSiteAnIntegrationListsTheAdaptersItsProviderTakes(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -368,6 +311,14 @@ func TestSiteAnIntegrationListsTheAdaptersItsProviderTakes(t *testing.T) {
 	postmark, err := createSMTPWith(t, c, postmarkInbound("pm-user", "pm-password"))
 	require.NoError(t, err)
 
-	assert.Equal(t, []siteapi.InboundAdapterName{siteapi.InboundAdapterNameSes}, ses.InboundAdapters)
-	assert.Equal(t, []siteapi.InboundAdapterName{siteapi.InboundAdapterNamePostmark}, postmark.InboundAdapters)
+	names := func(row *siteapi.SiteIntegrationResource) []string {
+		var out []string
+		for _, a := range row.InboundAdapters {
+			assert.NotEmpty(t, a.SecretSchema)
+			out = append(out, a.Name)
+		}
+		return out
+	}
+	assert.ElementsMatch(t, []string{"sns", "eventPublishing"}, names(ses))
+	assert.Equal(t, []string{"postmark"}, names(postmark))
 }

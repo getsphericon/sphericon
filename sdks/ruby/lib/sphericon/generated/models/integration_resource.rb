@@ -96,7 +96,7 @@ module Sphericon
           @backing_store.set("inbound", value)
         end
 
-        # The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+        # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
         def inbound_adapters
           @backing_store.get("inboundAdapters")
         end
@@ -214,7 +214,7 @@ module Sphericon
             "hookUrl" => ->(n) { @backing_store.set("hookUrl", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundResource.create_from_discriminator_value(pn) })) },
-            "inboundAdapters" => ->(n) { @backing_store.set("inboundAdapters", n.get_collection_of_enum_values(Sphericon::Generated::Models::InboundAdapterName)) },
+            "inboundAdapters" => ->(n) { @backing_store.set("inboundAdapters", n.get_collection_of_primitive_values(String)) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
@@ -241,7 +241,7 @@ module Sphericon
           writer.write_string_value("hookUrl", @backing_store.get("hookUrl"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_object_value("inbound", @backing_store.get("inbound"))
-          writer.write_collection_of_enum_values("inboundAdapters", @backing_store.get("inboundAdapters"))
+          writer.write_collection_of_primitive_values("inboundAdapters", @backing_store.get("inboundAdapters"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
           writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
           writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))

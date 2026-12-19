@@ -68,7 +68,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(CreateIntegrationConfigInput::createFromDiscriminatorValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
-        deserializerMap.put("inbound", (n) -> { this.setInbound(n.getObjectValue(CreateInboundInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("inbound", (n) -> { this.setInbound(n.getObjectValue(InboundInput::createFromDiscriminatorValue)); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(MaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(MaxPerSecond::createFromDiscriminatorValue)); });
@@ -77,10 +77,10 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
     }
     /**
      * Gets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
-     * @return a {@link CreateInboundInput}
+     * @return a {@link InboundInput}
      */
     @jakarta.annotation.Nullable
-    public CreateInboundInput getInbound() {
+    public InboundInput getInbound() {
         return this.backingStore.get("inbound");
     }
     /**
@@ -155,7 +155,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
      * Sets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
      * @param value Value to set for the inbound property.
      */
-    public void setInbound(@jakarta.annotation.Nullable final CreateInboundInput value) {
+    public void setInbound(@jakarta.annotation.Nullable final InboundInput value) {
         this.backingStore.set("inbound", value);
     }
     /**

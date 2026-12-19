@@ -76,7 +76,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
         return  [
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([CreateIntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
-            'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([CreateInboundInput::class, 'createFromDiscriminatorValue'])),
+            'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([InboundInput::class, 'createFromDiscriminatorValue'])),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
@@ -86,11 +86,11 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
-     * @return CreateInboundInput|null
+     * @return InboundInput|null
     */
-    public function getInbound(): ?CreateInboundInput {
+    public function getInbound(): ?InboundInput {
         $val = $this->getBackingStore()->get('inbound');
-        if (is_null($val) || $val instanceof CreateInboundInput) {
+        if (is_null($val) || $val instanceof InboundInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'inbound'");
@@ -184,9 +184,9 @@ class CreateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Sets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
-     * @param CreateInboundInput|null $value Value to set for the inbound property.
+     * @param InboundInput|null $value Value to set for the inbound property.
     */
-    public function setInbound(?CreateInboundInput $value): void {
+    public function setInbound(?InboundInput $value): void {
         $this->getBackingStore()->set('inbound', $value);
     }
 

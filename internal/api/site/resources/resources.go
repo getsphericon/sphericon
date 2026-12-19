@@ -113,7 +113,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -427,10 +426,6 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) siteapi.ControlGroupComparison
-	// The Inbound adapters a provider lets a caller choose among, as the contract names them.
-	// goverter:enum:transform value
-	// goverter:useEmptyOnNil:slice
-	InboundAdapterNameToResource(source inboundadapter.Adapter) siteapi.InboundAdapterName
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source sendingrules.Rules) siteapi.SiteSendingRulesResource

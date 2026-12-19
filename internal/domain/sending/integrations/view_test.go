@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // An Integration is read with its config and Inbound adapter without a secret, the hook URL its provider
@@ -29,7 +30,7 @@ func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 	}, v.Config.SES, "the access key id shows its last four characters, the secret key nothing")
 	assert.Equal(t, env.AppURL+"/hooks/omik_test_integrationacmeses", v.HookURL)
 	require.NotNil(t, v.Inbound, "the SES Integration reads its callbacks with an SES adapter")
-	assert.Equal(t, inbound.SESSettings{Form: inbound.SESSNSForm{Topic: "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}, v.Inbound.Settings)
+	assert.Equal(t, inbound.Settings{Adapter: inboundadapter.SNS, Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}, v.Inbound.Settings)
 	assert.Empty(t, v.Inbound.SecretsRetiring)
 	assert.Equal(t, providerlimit.Status{Sent24h: 1, Warnings: []providerlimit.Warning{providerlimit.WarningUnlimited}}, v.ProviderLimit,
 		"the SES Integration sent one message over the last 24 hours and has no ceiling")

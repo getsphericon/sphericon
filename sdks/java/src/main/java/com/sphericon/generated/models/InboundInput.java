@@ -1,6 +1,5 @@
 package com.sphericon.generated.models;
 
-import com.microsoft.kiota.serialization.AdditionalDataHolder;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
 import com.microsoft.kiota.serialization.SerializationWriter;
@@ -11,10 +10,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+ * The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable {
+public class InboundInput implements BackedModel, Parsable {
     /**
      * Stores model information.
      */
@@ -25,7 +24,6 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
      */
     public InboundInput() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
-        this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
@@ -38,25 +36,12 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
         return new InboundInput();
     }
     /**
-     * Gets the adapter property value. The adapter property
-     * @return a {@link InboundInputAdapter}
+     * Gets the adapter property value. The adapter&apos;s name, as the Provider&apos;s manifest in the provider catalog lists it
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public InboundInputAdapter getAdapter() {
+    public String getAdapter() {
         return this.backingStore.get("adapter");
-    }
-    /**
-     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @return a {@link Map<String, Object>}
-     */
-    @jakarta.annotation.Nonnull
-    public Map<String, Object> getAdditionalData() {
-        Map<String, Object> value = this.backingStore.get("additionalData");
-        if(value == null) {
-            value = new HashMap<>();
-            this.setAdditionalData(value);
-        }
-        return value;
     }
     /**
      * Gets the backingStore property value. Stores model information.
@@ -72,45 +57,18 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
-        deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(InboundInputAdapter::forValue)); });
-        deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(SesFormInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("secret", (n) -> { this.setSecret(n.getStringValue()); });
-        deserializerMap.put("signingKey", (n) -> { this.setSigningKey(n.getStringValue()); });
-        deserializerMap.put("user", (n) -> { this.setUser(n.getStringValue()); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getStringValue()); });
+        deserializerMap.put("values", (n) -> { this.setValues(n.getObjectValue(InboundValues::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the form property value. The form SES&apos;s callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form&apos;s settings in full: no secret carries over
-     * @return a {@link SesFormInput}
+     * Gets the values property value. The value of each field of an Inbound adapter, by the property names of the adapter&apos;s schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+     * @return a {@link InboundValues}
      */
     @jakarta.annotation.Nullable
-    public SesFormInput getForm() {
-        return this.backingStore.get("form");
-    }
-    /**
-     * Gets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES&apos;s event-publishing form does
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getSecret() {
-        return this.backingStore.get("secret");
-    }
-    /**
-     * Gets the signingKey property value. The account-wide HTTP webhook signing key (Mailgun&apos;s Settings, API Security; not an API key). Rotates as `secret` of SES&apos;s event-publishing form does
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getSigningKey() {
-        return this.backingStore.get("signingKey");
-    }
-    /**
-     * Gets the user property value. The basic auth user name set in the webhook URL
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getUser() {
-        return this.backingStore.get("user");
+    public InboundValues getValues() {
+        return this.backingStore.get("values");
     }
     /**
      * Serializes information the current object
@@ -118,26 +76,15 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeEnumValue("adapter", this.getAdapter());
-        writer.writeObjectValue("form", this.getForm());
-        writer.writeStringValue("secret", this.getSecret());
-        writer.writeStringValue("signingKey", this.getSigningKey());
-        writer.writeStringValue("user", this.getUser());
-        writer.writeAdditionalData(this.getAdditionalData());
+        writer.writeStringValue("adapter", this.getAdapter());
+        writer.writeObjectValue("values", this.getValues());
     }
     /**
-     * Sets the adapter property value. The adapter property
+     * Sets the adapter property value. The adapter&apos;s name, as the Provider&apos;s manifest in the provider catalog lists it
      * @param value Value to set for the adapter property.
      */
-    public void setAdapter(@jakarta.annotation.Nullable final InboundInputAdapter value) {
+    public void setAdapter(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("adapter", value);
-    }
-    /**
-     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-     * @param value Value to set for the AdditionalData property.
-     */
-    public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
-        this.backingStore.set("additionalData", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -148,31 +95,10 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
         this.backingStore = value;
     }
     /**
-     * Sets the form property value. The form SES&apos;s callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form&apos;s settings in full: no secret carries over
-     * @param value Value to set for the form property.
+     * Sets the values property value. The value of each field of an Inbound adapter, by the property names of the adapter&apos;s schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+     * @param value Value to set for the values property.
      */
-    public void setForm(@jakarta.annotation.Nullable final SesFormInput value) {
-        this.backingStore.set("form", value);
-    }
-    /**
-     * Sets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES&apos;s event-publishing form does
-     * @param value Value to set for the secret property.
-     */
-    public void setSecret(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("secret", value);
-    }
-    /**
-     * Sets the signingKey property value. The account-wide HTTP webhook signing key (Mailgun&apos;s Settings, API Security; not an API key). Rotates as `secret` of SES&apos;s event-publishing form does
-     * @param value Value to set for the signingKey property.
-     */
-    public void setSigningKey(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("signingKey", value);
-    }
-    /**
-     * Sets the user property value. The basic auth user name set in the webhook URL
-     * @param value Value to set for the user property.
-     */
-    public void setUser(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("user", value);
+    public void setValues(@jakarta.annotation.Nullable final InboundValues value) {
+        this.backingStore.set("values", value);
     }
 }

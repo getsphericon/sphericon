@@ -38,8 +38,6 @@ var enums = []struct{ path, name string }{
 	{path: tier.Module + "internal/vocabulary/channels", name: "Channel"},
 	{path: tier.Module + "internal/vocabulary/deferralcause", name: "Cause"},
 	{path: tier.Module + "internal/vocabulary/holdreason", name: "Reason"},
-	{path: tier.Module + "internal/vocabulary/inboundadapter", name: "Adapter"},
-	{path: tier.Module + "internal/vocabulary/inboundadapter", name: "Form"},
 	{path: tier.Module + "internal/vocabulary/mailboxprovider", name: "Provider"},
 	{path: tier.Module + "internal/vocabulary/orderfactkind", name: "Kind"},
 	{path: tier.Module + "internal/vocabulary/providers", name: "Provider"},
@@ -50,7 +48,6 @@ var enums = []struct{ path, name string }{
 	{path: tier.Module + "internal/vocabulary/deliverystate", name: "State"},
 	{path: tier.Module + "internal/vocabulary/messagekind", name: "Kind"},
 	{path: tier.Module + "internal/domain/sending/outboundmessages", name: "DeliveryState"},
-	{path: tier.Module + "internal/domain/sending/inbound", name: "SecretName"},
 	{path: tier.Module + "internal/domain/sending/inbound", name: "Report"},
 }
 
@@ -58,7 +55,7 @@ var enums = []struct{ path, name string }{
 // map literal keyed by one that leaves a member out.
 var Analyzer = &analysis.Analyzer{
 	Name:      "closedenum",
-	Doc:       "refuses a switch over a closed enum (authorkind.Kind, channels.Channel, deferralcause.Cause, holdreason.Reason, inbound.Report, inbound.SecretName, inboundadapter.Adapter, inboundadapter.Form, mailboxprovider.Provider, messagekind.Kind, deliverystate.State, outboundmessages.DeliveryState, orderfactkind.Kind, providers.Provider, sendingsource.Kind, skipreason.Reason, templatepurpose.Purpose) with a default or a member left out, and a map literal keyed by one that misses a member, or an if deciding by a Channel member",
+	Doc:       "refuses a switch over a closed enum (authorkind.Kind, channels.Channel, deferralcause.Cause, holdreason.Reason, inbound.Report, mailboxprovider.Provider, messagekind.Kind, deliverystate.State, outboundmessages.DeliveryState, orderfactkind.Kind, providers.Provider, sendingsource.Kind, skipreason.Reason, templatepurpose.Purpose) with a default or a member left out, and a map literal keyed by one that misses a member, or an if deciding by a Channel member",
 	Requires:  []*analysis.Analyzer{inspect.Analyzer},
 	Run:       run,
 	FactTypes: []analysis.Fact{new(Derived)},

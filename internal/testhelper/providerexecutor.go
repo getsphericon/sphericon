@@ -29,7 +29,20 @@ import (
 // connection check would reach the Provider's network (and be answered, for the fixture credentials
 // a test saves, by a real refusal) answer that they offer no check, as an unsupported one does.
 // Telegram and Twilio are checked against their fakes.
-type offlineChecks struct{ *providerexec.Registry }
+type offlineChecks struct {
+	*providerexec.Registry
+	// certs are where the `ses` adapter gets an SNS signing certificate: the offline fixtures'.
+	certs inbound.Certificates
+}
+
+// VerifyCallback reads SES's notifications against the test certificates, so a test posts one
+// signed offline; every other callback goes to the registry.
+func (o offlineChecks) VerifyCallback(ctx context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
+	if req.GetProviderId() == sharedses.ID {
+		return sharedses.New(nil).WithCertificates(o.certs).VerifyCallback(ctx, req)
+	}
+	return o.Registry.VerifyCallback(ctx, req)
+}
 
 func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	switch req.GetProviderId() {
@@ -53,7 +66,7 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 		do.OverrideValue(injector, s.providerExecutor)
 	default:
 		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
-			return offlineChecks{r}
+			return offlineChecks{Registry: r, certs: certs}
 		}))
 	}
 	do.Override(injector, fakeSES.providerCatalog)

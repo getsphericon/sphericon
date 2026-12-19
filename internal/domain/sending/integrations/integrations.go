@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/handler"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -124,22 +125,22 @@ type Module struct {
 	accounts         *connections.Module
 	smsCallbacks     providerexec.SMSCallbackConfigurer
 	telegramWebhooks *telegram.Webhooks
-	// adapters are the Inbound adapters the Instance has built in (ADR 0254).
-	adapters *inbound.Registry
-	appURL   origin.Origin
-	confirm  Confirmer
-	chats    *bindings.Chats
-	limits   *providerlimit.Module
-	now      func() time.Time
+	// handler passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
+	handler *handler.Handler
+	appURL  origin.Origin
+	confirm Confirmer
+	chats   *bindings.Chats
+	limits  *providerlimit.Module
+	now     func() time.Time
 }
 
 // New builds the module. adapters is the Instance's Inbound adapters, appURL the public origin the
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, telegramWebhooks *telegram.Webhooks) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, handler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, telegramWebhooks *telegram.Webhooks) *Module {
 	return &Module{
-		bus: bus, cipher: cipher, catalog: catalog, adapters: adapters, appURL: appURL, confirm: confirm,
+		bus: bus, cipher: cipher, catalog: catalog, handler: handler, appURL: appURL, confirm: confirm,
 		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, telegramWebhooks: telegramWebhooks,
 	}
 }
@@ -207,8 +208,9 @@ type CreateInput struct {
 	MaxPerSecond *int
 	MaxPerDay    *int
 	Config       ConfigInput
-	// Inbound is the Inbound adapter to read callbacks with, and its settings (ADR 0254).
-	Inbound inbound.Settings
+	// Inbound is the Inbound adapter to read callbacks with, and its settings (ADR 0254); the zero
+	// value names none.
+	Inbound inbound.Input
 }
 
 // UpdateInput is a patch of an Integration: a field that keeps leaves the stored value. A Provider
@@ -226,7 +228,7 @@ type UpdateInput struct {
 	Config       patch.Field[ConfigInput]
 	// Inbound sets the Inbound adapter and its settings in full, or clears it; RetireSecrets drops
 	// the retiring value of every rotating secret (see sealInbound).
-	Inbound       patch.Field[inbound.Settings]
+	Inbound       patch.Field[inbound.Input]
 	RetireSecrets bool
 }
 
@@ -267,9 +269,11 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	}
 	enabled := lo.FromPtrOr(in.Enabled, true)
 	adapter, settings := kind.adapters.created(in.Inbound)
-	inb, err := m.sealInbound(nil, inboundChange{
-		adapter: setIf(adapter), adapterRule: kind.adapters,
-	})
+	providerID, err := m.providerOf(ctx, s, provider, senderConnection(&in.Config), in.Config.Generic)
+	if err != nil {
+		return View{}, err
+	}
+	inb, err := m.sealInbound(ctx, nil, inboundChange{adapter: setIf(adapter), provider: providerID})
 	if err != nil {
 		return View{}, err
 	}
@@ -305,7 +309,6 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 			SetConfigEncrypted(sealed).
 			SetIngestKey(key).
 			SetNillableInboundAdapter(inb.adapter).
-			SetNillableInboundForm(inb.form).
 			SetEnabled(enabled).
 			SetIsDefault(isDefault).
 			SetNillableMaxPerSecond(in.MaxPerSecond).
@@ -442,8 +445,12 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err := m.keepsProviderLimit(kind, row, sealed, in); err != nil {
 			return err
 		}
-		inb, err := m.sealInbound(row, inboundChange{
-			adapter: in.Inbound, retireSecrets: in.RetireSecrets, adapterRule: kind.adapters,
+		providerID, err := m.ProviderOf(ctx, wl.Scope(), row)
+		if err != nil {
+			return err
+		}
+		inb, err := m.sealInbound(ctx, row, inboundChange{
+			adapter: in.Inbound, retireSecrets: in.RetireSecrets, provider: providerID,
 		})
 		if err != nil {
 			return err
@@ -625,12 +632,9 @@ func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed
 	}
 	if inb.apply {
 		if inb.adapter == nil {
-			upd.ClearInboundAdapter().ClearInboundForm().ClearInboundSettingsEncrypted()
+			upd.ClearInboundAdapter().ClearInboundSettingsEncrypted()
 		} else {
-			upd.SetInboundAdapter(*inb.adapter).SetNillableInboundForm(inb.form).SetInboundSettingsEncrypted(*inb.sealed)
-			if inb.form == nil {
-				upd.ClearInboundForm()
-			}
+			upd.SetInboundAdapter(*inb.adapter).SetInboundSettingsEncrypted(*inb.sealed)
 		}
 	}
 	in.MaxPerSecond.Apply(upd.SetMaxPerSecond, upd.ClearMaxPerSecond)
@@ -1040,11 +1044,11 @@ func parseFrom(raw string) (emailaddress.Address, error) {
 }
 
 // setIf is a patch that sets the settings a create names, and keeps (names nothing) when it names none.
-func setIf(s inbound.Settings) patch.Field[inbound.Settings] {
-	if s == nil {
-		return patch.Keep[inbound.Settings]()
+func setIf(in inbound.Input) patch.Field[inbound.Input] {
+	if in.Adapter == "" {
+		return patch.Keep[inbound.Input]()
 	}
-	return patch.Set(s)
+	return patch.Set(in)
 }
 
 func senderConnection(in *ConfigInput) *int64 {

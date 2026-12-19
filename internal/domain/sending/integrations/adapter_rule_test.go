@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // A Telegram Integration reads its callbacks with the telegram adapter; no other Integration reads
@@ -38,7 +39,7 @@ func edit(t *testing.T, env *testhelper.TestEnv, id int64, in integrations.Updat
 func TestAnSMSSenderTakesNoInboundAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := edit(t, env, fixtures.IntegrationAcmeSmsID, integrations.UpdateInput{Inbound: patch.Set[inbound.Settings](inbound.SESSettings{Form: inbound.SESSNSForm{Topic: "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}})})
+	_, err := edit(t, env, fixtures.IntegrationAcmeSmsID, integrations.UpdateInput{Inbound: patch.Set[inbound.Input](inbound.Input{Adapter: inboundadapter.SNS, Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}})})
 
 	field, text := refusal(t, err)
 	assert.Equal(t, "inbound.adapter", field)

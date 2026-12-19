@@ -16399,46 +16399,6 @@ func (s *AwaitedSourceKind) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes BasicAuthUser as json.
-func (s BasicAuthUser) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes BasicAuthUser from json.
-func (s *BasicAuthUser) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode BasicAuthUser to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = BasicAuthUser(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s BasicAuthUser) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *BasicAuthUser) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *BindingEventProperties) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -61013,50 +60973,6 @@ func (s *ImageType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes InboundAdapterName as json.
-func (s InboundAdapterName) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes InboundAdapterName from json.
-func (s *InboundAdapterName) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode InboundAdapterName to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch InboundAdapterName(v) {
-	case InboundAdapterNameSes:
-		*s = InboundAdapterNameSes
-	case InboundAdapterNamePostmark:
-		*s = InboundAdapterNamePostmark
-	case InboundAdapterNameMailgun:
-		*s = InboundAdapterNameMailgun
-	case InboundAdapterNameTelegram:
-		*s = InboundAdapterNameTelegram
-	default:
-		*s = InboundAdapterName(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s InboundAdapterName) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *InboundAdapterName) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *InboundEventProperties) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -61166,6 +61082,231 @@ func (s *InboundEventProperties) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *InboundEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *InboundResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *InboundResource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("adapter")
+		e.Str(s.Adapter)
+	}
+	{
+		e.FieldStart("values")
+		s.Values.Encode(e)
+	}
+	{
+		e.FieldStart("secretsSet")
+		e.ArrStart()
+		for _, elem := range s.SecretsSet {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("secretsRetiring")
+		e.ArrStart()
+		for _, elem := range s.SecretsRetiring {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfInboundResource = [4]string{
+	0: "adapter",
+	1: "values",
+	2: "secretsSet",
+	3: "secretsRetiring",
+}
+
+// Decode decodes InboundResource from json.
+func (s *InboundResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InboundResource to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "adapter":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Adapter = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"adapter\"")
+			}
+		case "values":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Values.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"values\"")
+			}
+		case "secretsSet":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.SecretsSet = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.SecretsSet = append(s.SecretsSet, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretsSet\"")
+			}
+		case "secretsRetiring":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				s.SecretsRetiring = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.SecretsRetiring = append(s.SecretsRetiring, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretsRetiring\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode InboundResource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfInboundResource) {
+					name = jsonFieldsNameOfInboundResource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *InboundResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InboundResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s InboundValues) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s InboundValues) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		e.Str(elem)
+	}
+}
+
+// Decode decodes InboundValues from json.
+func (s *InboundValues) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InboundValues to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem string
+		if err := func() error {
+			v, err := d.Str()
+			elem = string(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode InboundValues")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s InboundValues) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InboundValues) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -62612,46 +62753,6 @@ func (s *KeptResponse) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *KeptResponse) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes KeptSecret as json.
-func (s KeptSecret) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes KeptSecret from json.
-func (s *KeptSecret) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode KeptSecret to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = KeptSecret(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s KeptSecret) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *KeptSecret) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -65753,44 +65854,6 @@ func (s *MailboxProviderFigures) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *MailboxProviderFigures) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes MailgunSecret as json.
-func (s MailgunSecret) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes MailgunSecret from json.
-func (s *MailgunSecret) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode MailgunSecret to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch MailgunSecret(v) {
-	case MailgunSecretSigningKey:
-		*s = MailgunSecretSigningKey
-	default:
-		*s = MailgunSecret(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s MailgunSecret) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *MailgunSecret) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -69483,46 +69546,6 @@ func (s *Name) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes NewSecret as json.
-func (s NewSecret) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes NewSecret from json.
-func (s *NewSecret) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode NewSecret to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = NewSecret(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NewSecret) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NewSecret) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes AbuseWarning as json.
 func (o NilAbuseWarning) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -71465,6 +71488,50 @@ func (s *NilInboundEventProperties) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes InboundResource as json.
+func (o NilInboundResource) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes InboundResource from json.
+func (o *NilInboundResource) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilInboundResource to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v InboundResource
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilInboundResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilInboundResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes int32 as json.
 func (o NilInt32) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -72434,50 +72501,6 @@ func (s NilSiteEventReference) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilSiteEventReference) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteInbound as json.
-func (o NilSiteInbound) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes SiteInbound from json.
-func (o *NilSiteInbound) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilSiteInbound to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v SiteInbound
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilSiteInbound) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilSiteInbound) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -79133,58 +79156,6 @@ func (s OptNilSignupSource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptNilSignupSource) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteCreateInboundInput as json.
-func (o OptNilSiteCreateInboundInput) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes SiteCreateInboundInput from json.
-func (o *OptNilSiteCreateInboundInput) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilSiteCreateInboundInput to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v SiteCreateInboundInput
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilSiteCreateInboundInput) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilSiteCreateInboundInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -87970,44 +87941,6 @@ func (s *PostalAddressRegion) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *PostalAddressRegion) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes PostmarkSecret as json.
-func (s PostmarkSecret) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes PostmarkSecret from json.
-func (s *PostmarkSecret) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode PostmarkSecret to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch PostmarkSecret(v) {
-	case PostmarkSecretSecret:
-		*s = PostmarkSecretSecret
-	default:
-		*s = PostmarkSecret(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s PostmarkSecret) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *PostmarkSecret) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -102189,44 +102122,6 @@ func (s SesAttachmentSettingsKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SesAttachmentSettingsKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SesEventPublishingSecret as json.
-func (s SesEventPublishingSecret) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SesEventPublishingSecret from json.
-func (s *SesEventPublishingSecret) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SesEventPublishingSecret to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SesEventPublishingSecret(v) {
-	case SesEventPublishingSecretSecret:
-		*s = SesEventPublishingSecretSecret
-	default:
-		*s = SesEventPublishingSecret(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SesEventPublishingSecret) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SesEventPublishingSecret) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -121796,213 +121691,6 @@ func (s *SiteCreateEventSourceInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SiteCreateInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteCreateInboundInput) encodeFields(e *jx.Encoder) {
-	s.OneOf.encodeFields(e)
-}
-
-var jsonFieldsNameOfSiteCreateInboundInput = [0]string{}
-
-// Decode decodes SiteCreateInboundInput from json.
-func (s *SiteCreateInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateInboundInput to nil")
-	}
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return s.OneOf.Decode(d)
-	}); err != nil {
-		return errors.Wrap(err, "decode field OneOf")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		default:
-			return d.Skip()
-		}
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteCreateInboundInput")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteCreateInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteCreateInboundInputSum as json.
-func (s SiteCreateInboundInputSum) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-func (s SiteCreateInboundInputSum) encodeFields(e *jx.Encoder) {
-	switch s.Type {
-	case SiteCreateSesInboundInputSiteCreateInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("ses")
-		{
-			s := s.SiteCreateSesInboundInput
-			{
-				e.FieldStart("form")
-				s.Form.Encode(e)
-			}
-		}
-	case SiteCreatePostmarkInboundInputSiteCreateInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("postmark")
-		{
-			s := s.SiteCreatePostmarkInboundInput
-			{
-				e.FieldStart("user")
-				s.User.Encode(e)
-			}
-			{
-				e.FieldStart("secret")
-				s.Secret.Encode(e)
-			}
-			{
-				if len(s.SecretsSet) != 0 {
-					e.FieldStart("secretsSet")
-					e.Raw(s.SecretsSet)
-				}
-			}
-			{
-				if len(s.SecretsRetiring) != 0 {
-					e.FieldStart("secretsRetiring")
-					e.Raw(s.SecretsRetiring)
-				}
-			}
-		}
-	case SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("mailgun")
-		{
-			s := s.SiteCreateMailgunInboundInput
-			{
-				e.FieldStart("signingKey")
-				s.SigningKey.Encode(e)
-			}
-			{
-				if len(s.SecretsSet) != 0 {
-					e.FieldStart("secretsSet")
-					e.Raw(s.SecretsSet)
-				}
-			}
-			{
-				if len(s.SecretsRetiring) != 0 {
-					e.FieldStart("secretsRetiring")
-					e.Raw(s.SecretsRetiring)
-				}
-			}
-		}
-	case SiteTelegramInboundInputSiteCreateInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("telegram")
-	}
-}
-
-// Decode decodes SiteCreateInboundInputSum from json.
-func (s *SiteCreateInboundInputSum) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateInboundInputSum to nil")
-	}
-	// Sum type discriminator.
-	if typ := d.Next(); typ != jx.Object {
-		return errors.Errorf("unexpected json type %q", typ)
-	}
-
-	var found bool
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
-			if found {
-				return d.Skip()
-			}
-			switch string(key) {
-			case "adapter":
-				typ, err := d.Str()
-				if err != nil {
-					return err
-				}
-				switch typ {
-				case "ses":
-					s.Type = SiteCreateSesInboundInputSiteCreateInboundInputSum
-					found = true
-				case "postmark":
-					s.Type = SiteCreatePostmarkInboundInputSiteCreateInboundInputSum
-					found = true
-				case "mailgun":
-					s.Type = SiteCreateMailgunInboundInputSiteCreateInboundInputSum
-					found = true
-				case "telegram":
-					s.Type = SiteTelegramInboundInputSiteCreateInboundInputSum
-					found = true
-				default:
-					return errors.Errorf("unknown type %s", typ)
-				}
-				return nil
-			}
-			return d.Skip()
-		})
-	}); err != nil {
-		return errors.Wrap(err, "capture")
-	}
-	if !found {
-		return errors.New("unable to detect sum type variant")
-	}
-	switch s.Type {
-	case SiteCreateSesInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteCreateSesInboundInput.Decode(d); err != nil {
-			return err
-		}
-	case SiteCreatePostmarkInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteCreatePostmarkInboundInput.Decode(d); err != nil {
-			return err
-		}
-	case SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteCreateMailgunInboundInput.Decode(d); err != nil {
-			return err
-		}
-	case SiteTelegramInboundInputSiteCreateInboundInputSum:
-		if err := s.SiteTelegramInboundInput.Decode(d); err != nil {
-			return err
-		}
-	default:
-		return errors.Errorf("inferred invalid type: %s", s.Type)
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteCreateInboundInputSum) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateInboundInputSum) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *SiteCreateIntegrationConfigInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -122672,189 +122360,6 @@ func (s *SiteCreateInvitationResponse) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SiteCreateMailgunInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteCreateMailgunInboundInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("signingKey")
-		s.SigningKey.Encode(e)
-	}
-	{
-		if len(s.SecretsSet) != 0 {
-			e.FieldStart("secretsSet")
-			e.Raw(s.SecretsSet)
-		}
-	}
-	{
-		if len(s.SecretsRetiring) != 0 {
-			e.FieldStart("secretsRetiring")
-			e.Raw(s.SecretsRetiring)
-		}
-	}
-}
-
-var jsonFieldsNameOfSiteCreateMailgunInboundInput = [4]string{
-	0: "adapter",
-	1: "signingKey",
-	2: "secretsSet",
-	3: "secretsRetiring",
-}
-
-// Decode decodes SiteCreateMailgunInboundInput from json.
-func (s *SiteCreateMailgunInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateMailgunInboundInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "signingKey":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.SigningKey.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"signingKey\"")
-			}
-		case "secretsSet":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsSet = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsRetiring = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteCreateMailgunInboundInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteCreateMailgunInboundInput) {
-					name = jsonFieldsNameOfSiteCreateMailgunInboundInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteCreateMailgunInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateMailgunInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteCreateMailgunInboundInputAdapter as json.
-func (s SiteCreateMailgunInboundInputAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteCreateMailgunInboundInputAdapter from json.
-func (s *SiteCreateMailgunInboundInputAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateMailgunInboundInputAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteCreateMailgunInboundInputAdapter(v) {
-	case SiteCreateMailgunInboundInputAdapterMailgun:
-		*s = SiteCreateMailgunInboundInputAdapterMailgun
-	default:
-		*s = SiteCreateMailgunInboundInputAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteCreateMailgunInboundInputAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateMailgunInboundInputAdapter) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *SiteCreatePersonalTokenInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -123104,204 +122609,6 @@ func (s *SiteCreatePersonalTokenResponse) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SiteCreatePostmarkInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteCreatePostmarkInboundInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("user")
-		s.User.Encode(e)
-	}
-	{
-		e.FieldStart("secret")
-		s.Secret.Encode(e)
-	}
-	{
-		if len(s.SecretsSet) != 0 {
-			e.FieldStart("secretsSet")
-			e.Raw(s.SecretsSet)
-		}
-	}
-	{
-		if len(s.SecretsRetiring) != 0 {
-			e.FieldStart("secretsRetiring")
-			e.Raw(s.SecretsRetiring)
-		}
-	}
-}
-
-var jsonFieldsNameOfSiteCreatePostmarkInboundInput = [5]string{
-	0: "adapter",
-	1: "user",
-	2: "secret",
-	3: "secretsSet",
-	4: "secretsRetiring",
-}
-
-// Decode decodes SiteCreatePostmarkInboundInput from json.
-func (s *SiteCreatePostmarkInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreatePostmarkInboundInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "user":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.User.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user\"")
-			}
-		case "secret":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Secret.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secret\"")
-			}
-		case "secretsSet":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsSet = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsRetiring = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteCreatePostmarkInboundInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteCreatePostmarkInboundInput) {
-					name = jsonFieldsNameOfSiteCreatePostmarkInboundInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteCreatePostmarkInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreatePostmarkInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteCreatePostmarkInboundInputAdapter as json.
-func (s SiteCreatePostmarkInboundInputAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteCreatePostmarkInboundInputAdapter from json.
-func (s *SiteCreatePostmarkInboundInputAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreatePostmarkInboundInputAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteCreatePostmarkInboundInputAdapter(v) {
-	case SiteCreatePostmarkInboundInputAdapterPostmark:
-		*s = SiteCreatePostmarkInboundInputAdapterPostmark
-	default:
-		*s = SiteCreatePostmarkInboundInputAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteCreatePostmarkInboundInputAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreatePostmarkInboundInputAdapter) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *SiteCreateRuleInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -123434,519 +122741,6 @@ func (s *SiteCreateRuleInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteCreateRuleInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteCreateSesEventPublishingFormInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteCreateSesEventPublishingFormInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-	{
-		e.FieldStart("user")
-		s.User.Encode(e)
-	}
-	{
-		e.FieldStart("secret")
-		s.Secret.Encode(e)
-	}
-	{
-		if len(s.SecretsSet) != 0 {
-			e.FieldStart("secretsSet")
-			e.Raw(s.SecretsSet)
-		}
-	}
-	{
-		if len(s.SecretsRetiring) != 0 {
-			e.FieldStart("secretsRetiring")
-			e.Raw(s.SecretsRetiring)
-		}
-	}
-}
-
-var jsonFieldsNameOfSiteCreateSesEventPublishingFormInput = [5]string{
-	0: "form",
-	1: "user",
-	2: "secret",
-	3: "secretsSet",
-	4: "secretsRetiring",
-}
-
-// Decode decodes SiteCreateSesEventPublishingFormInput from json.
-func (s *SiteCreateSesEventPublishingFormInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateSesEventPublishingFormInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "form":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		case "user":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.User.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user\"")
-			}
-		case "secret":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Secret.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secret\"")
-			}
-		case "secretsSet":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsSet = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsRetiring = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteCreateSesEventPublishingFormInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteCreateSesEventPublishingFormInput) {
-					name = jsonFieldsNameOfSiteCreateSesEventPublishingFormInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteCreateSesEventPublishingFormInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateSesEventPublishingFormInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteCreateSesEventPublishingFormInputForm as json.
-func (s SiteCreateSesEventPublishingFormInputForm) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteCreateSesEventPublishingFormInputForm from json.
-func (s *SiteCreateSesEventPublishingFormInputForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateSesEventPublishingFormInputForm to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteCreateSesEventPublishingFormInputForm(v) {
-	case SiteCreateSesEventPublishingFormInputFormEventPublishing:
-		*s = SiteCreateSesEventPublishingFormInputFormEventPublishing
-	default:
-		*s = SiteCreateSesEventPublishingFormInputForm(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteCreateSesEventPublishingFormInputForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateSesEventPublishingFormInputForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteCreateSesFormInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteCreateSesFormInput) encodeFields(e *jx.Encoder) {
-	s.OneOf.encodeFields(e)
-}
-
-var jsonFieldsNameOfSiteCreateSesFormInput = [0]string{}
-
-// Decode decodes SiteCreateSesFormInput from json.
-func (s *SiteCreateSesFormInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateSesFormInput to nil")
-	}
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return s.OneOf.Decode(d)
-	}); err != nil {
-		return errors.Wrap(err, "decode field OneOf")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		default:
-			return d.Skip()
-		}
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteCreateSesFormInput")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteCreateSesFormInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateSesFormInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteCreateSesFormInputSum as json.
-func (s SiteCreateSesFormInputSum) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-func (s SiteCreateSesFormInputSum) encodeFields(e *jx.Encoder) {
-	switch s.Type {
-	case SiteSesSnsFormInputSiteCreateSesFormInputSum:
-		e.FieldStart("form")
-		e.Str("sns")
-		{
-			s := s.SiteSesSnsFormInput
-			{
-				e.FieldStart("topic")
-				s.Topic.Encode(e)
-			}
-		}
-	case SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum:
-		e.FieldStart("form")
-		e.Str("eventPublishing")
-		{
-			s := s.SiteCreateSesEventPublishingFormInput
-			{
-				e.FieldStart("user")
-				s.User.Encode(e)
-			}
-			{
-				e.FieldStart("secret")
-				s.Secret.Encode(e)
-			}
-			{
-				if len(s.SecretsSet) != 0 {
-					e.FieldStart("secretsSet")
-					e.Raw(s.SecretsSet)
-				}
-			}
-			{
-				if len(s.SecretsRetiring) != 0 {
-					e.FieldStart("secretsRetiring")
-					e.Raw(s.SecretsRetiring)
-				}
-			}
-		}
-	}
-}
-
-// Decode decodes SiteCreateSesFormInputSum from json.
-func (s *SiteCreateSesFormInputSum) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateSesFormInputSum to nil")
-	}
-	// Sum type discriminator.
-	if typ := d.Next(); typ != jx.Object {
-		return errors.Errorf("unexpected json type %q", typ)
-	}
-
-	var found bool
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
-			if found {
-				return d.Skip()
-			}
-			switch string(key) {
-			case "form":
-				typ, err := d.Str()
-				if err != nil {
-					return err
-				}
-				switch typ {
-				case "sns":
-					s.Type = SiteSesSnsFormInputSiteCreateSesFormInputSum
-					found = true
-				case "eventPublishing":
-					s.Type = SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum
-					found = true
-				default:
-					return errors.Errorf("unknown type %s", typ)
-				}
-				return nil
-			}
-			return d.Skip()
-		})
-	}); err != nil {
-		return errors.Wrap(err, "capture")
-	}
-	if !found {
-		return errors.New("unable to detect sum type variant")
-	}
-	switch s.Type {
-	case SiteSesSnsFormInputSiteCreateSesFormInputSum:
-		if err := s.SiteSesSnsFormInput.Decode(d); err != nil {
-			return err
-		}
-	case SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum:
-		if err := s.SiteCreateSesEventPublishingFormInput.Decode(d); err != nil {
-			return err
-		}
-	default:
-		return errors.Errorf("inferred invalid type: %s", s.Type)
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteCreateSesFormInputSum) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateSesFormInputSum) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteCreateSesInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteCreateSesInboundInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSiteCreateSesInboundInput = [2]string{
-	0: "adapter",
-	1: "form",
-}
-
-// Decode decodes SiteCreateSesInboundInput from json.
-func (s *SiteCreateSesInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateSesInboundInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "form":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteCreateSesInboundInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteCreateSesInboundInput) {
-					name = jsonFieldsNameOfSiteCreateSesInboundInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteCreateSesInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateSesInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteCreateSesInboundInputAdapter as json.
-func (s SiteCreateSesInboundInputAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteCreateSesInboundInputAdapter from json.
-func (s *SiteCreateSesInboundInputAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteCreateSesInboundInputAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteCreateSesInboundInputAdapter(v) {
-	case SiteCreateSesInboundInputAdapterSes:
-		*s = SiteCreateSesInboundInputAdapterSes
-	default:
-		*s = SiteCreateSesInboundInputAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteCreateSesInboundInputAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteCreateSesInboundInputAdapter) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -131674,56 +130468,6 @@ func (s *SiteImagesListOK) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SiteInbound) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteInbound) encodeFields(e *jx.Encoder) {
-	s.OneOf.encodeFields(e)
-}
-
-var jsonFieldsNameOfSiteInbound = [0]string{}
-
-// Decode decodes SiteInbound from json.
-func (s *SiteInbound) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteInbound to nil")
-	}
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return s.OneOf.Decode(d)
-	}); err != nil {
-		return errors.Wrap(err, "decode field OneOf")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		default:
-			return d.Skip()
-		}
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteInbound")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteInbound) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteInbound) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *SiteInboundInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -131732,29 +130476,126 @@ func (s *SiteInboundInput) Encode(e *jx.Encoder) {
 
 // encodeFields encodes fields.
 func (s *SiteInboundInput) encodeFields(e *jx.Encoder) {
-	s.OneOf.encodeFields(e)
+	{
+		e.FieldStart("adapter")
+		e.Str(s.Adapter)
+	}
+	{
+		e.FieldStart("values")
+		s.Values.Encode(e)
+	}
+	{
+		if len(s.SecretsSet) != 0 {
+			e.FieldStart("secretsSet")
+			e.Raw(s.SecretsSet)
+		}
+	}
+	{
+		if len(s.SecretsRetiring) != 0 {
+			e.FieldStart("secretsRetiring")
+			e.Raw(s.SecretsRetiring)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteInboundInput = [0]string{}
+var jsonFieldsNameOfSiteInboundInput = [4]string{
+	0: "adapter",
+	1: "values",
+	2: "secretsSet",
+	3: "secretsRetiring",
+}
 
 // Decode decodes SiteInboundInput from json.
 func (s *SiteInboundInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteInboundInput to nil")
 	}
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return s.OneOf.Decode(d)
-	}); err != nil {
-		return errors.Wrap(err, "decode field OneOf")
-	}
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
+		case "adapter":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Adapter = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"adapter\"")
+			}
+		case "values":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Values.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"values\"")
+			}
+		case "secretsSet":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SecretsSet = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretsSet\"")
+			}
+		case "secretsRetiring":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SecretsRetiring = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretsRetiring\"")
+			}
 		default:
-			return d.Skip()
+			return errors.Errorf("unexpected field %q", k)
 		}
+		return nil
 	}); err != nil {
 		return errors.Wrap(err, "decode SiteInboundInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteInboundInput) {
+					name = jsonFieldsNameOfSiteInboundInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 
 	return nil
@@ -131769,328 +130610,6 @@ func (s *SiteInboundInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteInboundInputSum as json.
-func (s SiteInboundInputSum) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-func (s SiteInboundInputSum) encodeFields(e *jx.Encoder) {
-	switch s.Type {
-	case SiteSesInboundInputSiteInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("ses")
-		{
-			s := s.SiteSesInboundInput
-			{
-				e.FieldStart("form")
-				s.Form.Encode(e)
-			}
-		}
-	case SitePostmarkInboundInputSiteInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("postmark")
-		{
-			s := s.SitePostmarkInboundInput
-			{
-				e.FieldStart("user")
-				s.User.Encode(e)
-			}
-			{
-				e.FieldStart("secret")
-				s.Secret.Encode(e)
-			}
-			{
-				if len(s.SecretsSet) != 0 {
-					e.FieldStart("secretsSet")
-					e.Raw(s.SecretsSet)
-				}
-			}
-			{
-				if len(s.SecretsRetiring) != 0 {
-					e.FieldStart("secretsRetiring")
-					e.Raw(s.SecretsRetiring)
-				}
-			}
-		}
-	case SiteMailgunInboundInputSiteInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("mailgun")
-		{
-			s := s.SiteMailgunInboundInput
-			{
-				e.FieldStart("signingKey")
-				s.SigningKey.Encode(e)
-			}
-			{
-				if len(s.SecretsSet) != 0 {
-					e.FieldStart("secretsSet")
-					e.Raw(s.SecretsSet)
-				}
-			}
-			{
-				if len(s.SecretsRetiring) != 0 {
-					e.FieldStart("secretsRetiring")
-					e.Raw(s.SecretsRetiring)
-				}
-			}
-		}
-	case SiteTelegramInboundInputSiteInboundInputSum:
-		e.FieldStart("adapter")
-		e.Str("telegram")
-	}
-}
-
-// Decode decodes SiteInboundInputSum from json.
-func (s *SiteInboundInputSum) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteInboundInputSum to nil")
-	}
-	// Sum type discriminator.
-	if typ := d.Next(); typ != jx.Object {
-		return errors.Errorf("unexpected json type %q", typ)
-	}
-
-	var found bool
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
-			if found {
-				return d.Skip()
-			}
-			switch string(key) {
-			case "adapter":
-				typ, err := d.Str()
-				if err != nil {
-					return err
-				}
-				switch typ {
-				case "ses":
-					s.Type = SiteSesInboundInputSiteInboundInputSum
-					found = true
-				case "postmark":
-					s.Type = SitePostmarkInboundInputSiteInboundInputSum
-					found = true
-				case "mailgun":
-					s.Type = SiteMailgunInboundInputSiteInboundInputSum
-					found = true
-				case "telegram":
-					s.Type = SiteTelegramInboundInputSiteInboundInputSum
-					found = true
-				default:
-					return errors.Errorf("unknown type %s", typ)
-				}
-				return nil
-			}
-			return d.Skip()
-		})
-	}); err != nil {
-		return errors.Wrap(err, "capture")
-	}
-	if !found {
-		return errors.New("unable to detect sum type variant")
-	}
-	switch s.Type {
-	case SiteSesInboundInputSiteInboundInputSum:
-		if err := s.SiteSesInboundInput.Decode(d); err != nil {
-			return err
-		}
-	case SitePostmarkInboundInputSiteInboundInputSum:
-		if err := s.SitePostmarkInboundInput.Decode(d); err != nil {
-			return err
-		}
-	case SiteMailgunInboundInputSiteInboundInputSum:
-		if err := s.SiteMailgunInboundInput.Decode(d); err != nil {
-			return err
-		}
-	case SiteTelegramInboundInputSiteInboundInputSum:
-		if err := s.SiteTelegramInboundInput.Decode(d); err != nil {
-			return err
-		}
-	default:
-		return errors.Errorf("inferred invalid type: %s", s.Type)
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteInboundInputSum) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteInboundInputSum) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteInboundSum as json.
-func (s SiteInboundSum) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-func (s SiteInboundSum) encodeFields(e *jx.Encoder) {
-	switch s.Type {
-	case SiteSesInboundSiteInboundSum:
-		e.FieldStart("adapter")
-		e.Str("ses")
-		{
-			s := s.SiteSesInbound
-			{
-				e.FieldStart("form")
-				s.Form.Encode(e)
-			}
-		}
-	case SitePostmarkInboundSiteInboundSum:
-		e.FieldStart("adapter")
-		e.Str("postmark")
-		{
-			s := s.SitePostmarkInbound
-			{
-				e.FieldStart("user")
-				e.Str(s.User)
-			}
-			{
-				e.FieldStart("secret")
-				e.Str(s.Secret)
-			}
-			{
-				e.FieldStart("secretsSet")
-				e.ArrStart()
-				for _, elem := range s.SecretsSet {
-					elem.Encode(e)
-				}
-				e.ArrEnd()
-			}
-			{
-				e.FieldStart("secretsRetiring")
-				e.ArrStart()
-				for _, elem := range s.SecretsRetiring {
-					elem.Encode(e)
-				}
-				e.ArrEnd()
-			}
-		}
-	case SiteMailgunInboundSiteInboundSum:
-		e.FieldStart("adapter")
-		e.Str("mailgun")
-		{
-			s := s.SiteMailgunInbound
-			{
-				e.FieldStart("signingKey")
-				e.Str(s.SigningKey)
-			}
-			{
-				e.FieldStart("secretsSet")
-				e.ArrStart()
-				for _, elem := range s.SecretsSet {
-					elem.Encode(e)
-				}
-				e.ArrEnd()
-			}
-			{
-				e.FieldStart("secretsRetiring")
-				e.ArrStart()
-				for _, elem := range s.SecretsRetiring {
-					elem.Encode(e)
-				}
-				e.ArrEnd()
-			}
-		}
-	case SiteTelegramInboundSiteInboundSum:
-		e.FieldStart("adapter")
-		e.Str("telegram")
-	}
-}
-
-// Decode decodes SiteInboundSum from json.
-func (s *SiteInboundSum) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteInboundSum to nil")
-	}
-	// Sum type discriminator.
-	if typ := d.Next(); typ != jx.Object {
-		return errors.Errorf("unexpected json type %q", typ)
-	}
-
-	var found bool
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
-			if found {
-				return d.Skip()
-			}
-			switch string(key) {
-			case "adapter":
-				typ, err := d.Str()
-				if err != nil {
-					return err
-				}
-				switch typ {
-				case "ses":
-					s.Type = SiteSesInboundSiteInboundSum
-					found = true
-				case "postmark":
-					s.Type = SitePostmarkInboundSiteInboundSum
-					found = true
-				case "mailgun":
-					s.Type = SiteMailgunInboundSiteInboundSum
-					found = true
-				case "telegram":
-					s.Type = SiteTelegramInboundSiteInboundSum
-					found = true
-				default:
-					return errors.Errorf("unknown type %s", typ)
-				}
-				return nil
-			}
-			return d.Skip()
-		})
-	}); err != nil {
-		return errors.Wrap(err, "capture")
-	}
-	if !found {
-		return errors.New("unable to detect sum type variant")
-	}
-	switch s.Type {
-	case SiteSesInboundSiteInboundSum:
-		if err := s.SiteSesInbound.Decode(d); err != nil {
-			return err
-		}
-	case SitePostmarkInboundSiteInboundSum:
-		if err := s.SitePostmarkInbound.Decode(d); err != nil {
-			return err
-		}
-	case SiteMailgunInboundSiteInboundSum:
-		if err := s.SiteMailgunInbound.Decode(d); err != nil {
-			return err
-		}
-	case SiteTelegramInboundSiteInboundSum:
-		if err := s.SiteTelegramInbound.Decode(d); err != nil {
-			return err
-		}
-	default:
-		return errors.Errorf("inferred invalid type: %s", s.Type)
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteInboundSum) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteInboundSum) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -133134,9 +131653,9 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 		case "inboundAdapters":
 			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
-				s.InboundAdapters = make([]InboundAdapterName, 0)
+				s.InboundAdapters = make([]SiteProviderInboundAdapter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem InboundAdapterName
+					var elem SiteProviderInboundAdapter
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -134778,392 +133297,6 @@ func (s *SiteLoginSecondFactorInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteLoginSecondFactorInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteMailgunInbound) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteMailgunInbound) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("signingKey")
-		e.Str(s.SigningKey)
-	}
-	{
-		e.FieldStart("secretsSet")
-		e.ArrStart()
-		for _, elem := range s.SecretsSet {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
-		e.FieldStart("secretsRetiring")
-		e.ArrStart()
-		for _, elem := range s.SecretsRetiring {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfSiteMailgunInbound = [4]string{
-	0: "adapter",
-	1: "signingKey",
-	2: "secretsSet",
-	3: "secretsRetiring",
-}
-
-// Decode decodes SiteMailgunInbound from json.
-func (s *SiteMailgunInbound) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteMailgunInbound to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "signingKey":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.SigningKey = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"signingKey\"")
-			}
-		case "secretsSet":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				s.SecretsSet = make([]MailgunSecret, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem MailgunSecret
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.SecretsSet = append(s.SecretsSet, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				s.SecretsRetiring = make([]MailgunSecret, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem MailgunSecret
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.SecretsRetiring = append(s.SecretsRetiring, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteMailgunInbound")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteMailgunInbound) {
-					name = jsonFieldsNameOfSiteMailgunInbound[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteMailgunInbound) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteMailgunInbound) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteMailgunInboundAdapter as json.
-func (s SiteMailgunInboundAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteMailgunInboundAdapter from json.
-func (s *SiteMailgunInboundAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteMailgunInboundAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteMailgunInboundAdapter(v) {
-	case SiteMailgunInboundAdapterMailgun:
-		*s = SiteMailgunInboundAdapterMailgun
-	default:
-		*s = SiteMailgunInboundAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteMailgunInboundAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteMailgunInboundAdapter) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteMailgunInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteMailgunInboundInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("signingKey")
-		s.SigningKey.Encode(e)
-	}
-	{
-		if len(s.SecretsSet) != 0 {
-			e.FieldStart("secretsSet")
-			e.Raw(s.SecretsSet)
-		}
-	}
-	{
-		if len(s.SecretsRetiring) != 0 {
-			e.FieldStart("secretsRetiring")
-			e.Raw(s.SecretsRetiring)
-		}
-	}
-}
-
-var jsonFieldsNameOfSiteMailgunInboundInput = [4]string{
-	0: "adapter",
-	1: "signingKey",
-	2: "secretsSet",
-	3: "secretsRetiring",
-}
-
-// Decode decodes SiteMailgunInboundInput from json.
-func (s *SiteMailgunInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteMailgunInboundInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "signingKey":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.SigningKey.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"signingKey\"")
-			}
-		case "secretsSet":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsSet = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsRetiring = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteMailgunInboundInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteMailgunInboundInput) {
-					name = jsonFieldsNameOfSiteMailgunInboundInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteMailgunInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteMailgunInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteMailgunInboundInputAdapter as json.
-func (s SiteMailgunInboundInputAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteMailgunInboundInputAdapter from json.
-func (s *SiteMailgunInboundInputAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteMailgunInboundInputAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteMailgunInboundInputAdapter(v) {
-	case SiteMailgunInboundInputAdapterMailgun:
-		*s = SiteMailgunInboundInputAdapterMailgun
-	default:
-		*s = SiteMailgunInboundInputAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteMailgunInboundInputAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteMailgunInboundInputAdapter) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -143508,424 +141641,6 @@ func (s *SitePostalAddress) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SitePostalAddress) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SitePostmarkInbound) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SitePostmarkInbound) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("user")
-		e.Str(s.User)
-	}
-	{
-		e.FieldStart("secret")
-		e.Str(s.Secret)
-	}
-	{
-		e.FieldStart("secretsSet")
-		e.ArrStart()
-		for _, elem := range s.SecretsSet {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
-		e.FieldStart("secretsRetiring")
-		e.ArrStart()
-		for _, elem := range s.SecretsRetiring {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfSitePostmarkInbound = [5]string{
-	0: "adapter",
-	1: "user",
-	2: "secret",
-	3: "secretsSet",
-	4: "secretsRetiring",
-}
-
-// Decode decodes SitePostmarkInbound from json.
-func (s *SitePostmarkInbound) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SitePostmarkInbound to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "user":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.User = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user\"")
-			}
-		case "secret":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Secret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secret\"")
-			}
-		case "secretsSet":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				s.SecretsSet = make([]PostmarkSecret, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem PostmarkSecret
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.SecretsSet = append(s.SecretsSet, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				s.SecretsRetiring = make([]PostmarkSecret, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem PostmarkSecret
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.SecretsRetiring = append(s.SecretsRetiring, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SitePostmarkInbound")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00011111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSitePostmarkInbound) {
-					name = jsonFieldsNameOfSitePostmarkInbound[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SitePostmarkInbound) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SitePostmarkInbound) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SitePostmarkInboundAdapter as json.
-func (s SitePostmarkInboundAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SitePostmarkInboundAdapter from json.
-func (s *SitePostmarkInboundAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SitePostmarkInboundAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SitePostmarkInboundAdapter(v) {
-	case SitePostmarkInboundAdapterPostmark:
-		*s = SitePostmarkInboundAdapterPostmark
-	default:
-		*s = SitePostmarkInboundAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SitePostmarkInboundAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SitePostmarkInboundAdapter) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SitePostmarkInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SitePostmarkInboundInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("user")
-		s.User.Encode(e)
-	}
-	{
-		e.FieldStart("secret")
-		s.Secret.Encode(e)
-	}
-	{
-		if len(s.SecretsSet) != 0 {
-			e.FieldStart("secretsSet")
-			e.Raw(s.SecretsSet)
-		}
-	}
-	{
-		if len(s.SecretsRetiring) != 0 {
-			e.FieldStart("secretsRetiring")
-			e.Raw(s.SecretsRetiring)
-		}
-	}
-}
-
-var jsonFieldsNameOfSitePostmarkInboundInput = [5]string{
-	0: "adapter",
-	1: "user",
-	2: "secret",
-	3: "secretsSet",
-	4: "secretsRetiring",
-}
-
-// Decode decodes SitePostmarkInboundInput from json.
-func (s *SitePostmarkInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SitePostmarkInboundInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "user":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.User.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user\"")
-			}
-		case "secret":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Secret.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secret\"")
-			}
-		case "secretsSet":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsSet = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsRetiring = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SitePostmarkInboundInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSitePostmarkInboundInput) {
-					name = jsonFieldsNameOfSitePostmarkInboundInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SitePostmarkInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SitePostmarkInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SitePostmarkInboundInputAdapter as json.
-func (s SitePostmarkInboundInputAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SitePostmarkInboundInputAdapter from json.
-func (s *SitePostmarkInboundInputAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SitePostmarkInboundInputAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SitePostmarkInboundInputAdapter(v) {
-	case SitePostmarkInboundInputAdapterPostmark:
-		*s = SitePostmarkInboundInputAdapterPostmark
-	default:
-		*s = SitePostmarkInboundInputAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SitePostmarkInboundInputAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SitePostmarkInboundInputAdapter) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -155204,1354 +152919,6 @@ func (s *SiteSesConfigurationSet) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SiteSesEventPublishingForm) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesEventPublishingForm) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-	{
-		e.FieldStart("user")
-		e.Str(s.User)
-	}
-	{
-		e.FieldStart("secret")
-		e.Str(s.Secret)
-	}
-	{
-		e.FieldStart("secretsSet")
-		e.ArrStart()
-		for _, elem := range s.SecretsSet {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-	{
-		e.FieldStart("secretsRetiring")
-		e.ArrStart()
-		for _, elem := range s.SecretsRetiring {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfSiteSesEventPublishingForm = [5]string{
-	0: "form",
-	1: "user",
-	2: "secret",
-	3: "secretsSet",
-	4: "secretsRetiring",
-}
-
-// Decode decodes SiteSesEventPublishingForm from json.
-func (s *SiteSesEventPublishingForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesEventPublishingForm to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "form":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		case "user":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.User = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user\"")
-			}
-		case "secret":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Secret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secret\"")
-			}
-		case "secretsSet":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				s.SecretsSet = make([]SesEventPublishingSecret, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem SesEventPublishingSecret
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.SecretsSet = append(s.SecretsSet, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				s.SecretsRetiring = make([]SesEventPublishingSecret, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem SesEventPublishingSecret
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.SecretsRetiring = append(s.SecretsRetiring, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesEventPublishingForm")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00011111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteSesEventPublishingForm) {
-					name = jsonFieldsNameOfSiteSesEventPublishingForm[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesEventPublishingForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesEventPublishingForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesEventPublishingFormForm as json.
-func (s SiteSesEventPublishingFormForm) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteSesEventPublishingFormForm from json.
-func (s *SiteSesEventPublishingFormForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesEventPublishingFormForm to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteSesEventPublishingFormForm(v) {
-	case SiteSesEventPublishingFormFormEventPublishing:
-		*s = SiteSesEventPublishingFormFormEventPublishing
-	default:
-		*s = SiteSesEventPublishingFormForm(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesEventPublishingFormForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesEventPublishingFormForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteSesEventPublishingFormInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesEventPublishingFormInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-	{
-		e.FieldStart("user")
-		s.User.Encode(e)
-	}
-	{
-		e.FieldStart("secret")
-		s.Secret.Encode(e)
-	}
-	{
-		if len(s.SecretsSet) != 0 {
-			e.FieldStart("secretsSet")
-			e.Raw(s.SecretsSet)
-		}
-	}
-	{
-		if len(s.SecretsRetiring) != 0 {
-			e.FieldStart("secretsRetiring")
-			e.Raw(s.SecretsRetiring)
-		}
-	}
-}
-
-var jsonFieldsNameOfSiteSesEventPublishingFormInput = [5]string{
-	0: "form",
-	1: "user",
-	2: "secret",
-	3: "secretsSet",
-	4: "secretsRetiring",
-}
-
-// Decode decodes SiteSesEventPublishingFormInput from json.
-func (s *SiteSesEventPublishingFormInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesEventPublishingFormInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "form":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		case "user":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.User.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user\"")
-			}
-		case "secret":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Secret.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secret\"")
-			}
-		case "secretsSet":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsSet = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsSet\"")
-			}
-		case "secretsRetiring":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.SecretsRetiring = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"secretsRetiring\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesEventPublishingFormInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteSesEventPublishingFormInput) {
-					name = jsonFieldsNameOfSiteSesEventPublishingFormInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesEventPublishingFormInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesEventPublishingFormInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesEventPublishingFormInputForm as json.
-func (s SiteSesEventPublishingFormInputForm) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteSesEventPublishingFormInputForm from json.
-func (s *SiteSesEventPublishingFormInputForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesEventPublishingFormInputForm to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteSesEventPublishingFormInputForm(v) {
-	case SiteSesEventPublishingFormInputFormEventPublishing:
-		*s = SiteSesEventPublishingFormInputFormEventPublishing
-	default:
-		*s = SiteSesEventPublishingFormInputForm(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesEventPublishingFormInputForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesEventPublishingFormInputForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteSesForm) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesForm) encodeFields(e *jx.Encoder) {
-	s.OneOf.encodeFields(e)
-}
-
-var jsonFieldsNameOfSiteSesForm = [0]string{}
-
-// Decode decodes SiteSesForm from json.
-func (s *SiteSesForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesForm to nil")
-	}
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return s.OneOf.Decode(d)
-	}); err != nil {
-		return errors.Wrap(err, "decode field OneOf")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		default:
-			return d.Skip()
-		}
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesForm")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteSesFormInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesFormInput) encodeFields(e *jx.Encoder) {
-	s.OneOf.encodeFields(e)
-}
-
-var jsonFieldsNameOfSiteSesFormInput = [0]string{}
-
-// Decode decodes SiteSesFormInput from json.
-func (s *SiteSesFormInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesFormInput to nil")
-	}
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return s.OneOf.Decode(d)
-	}); err != nil {
-		return errors.Wrap(err, "decode field OneOf")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		default:
-			return d.Skip()
-		}
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesFormInput")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesFormInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesFormInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesFormInputSum as json.
-func (s SiteSesFormInputSum) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-func (s SiteSesFormInputSum) encodeFields(e *jx.Encoder) {
-	switch s.Type {
-	case SiteSesSnsFormInputSiteSesFormInputSum:
-		e.FieldStart("form")
-		e.Str("sns")
-		{
-			s := s.SiteSesSnsFormInput
-			{
-				e.FieldStart("topic")
-				s.Topic.Encode(e)
-			}
-		}
-	case SiteSesEventPublishingFormInputSiteSesFormInputSum:
-		e.FieldStart("form")
-		e.Str("eventPublishing")
-		{
-			s := s.SiteSesEventPublishingFormInput
-			{
-				e.FieldStart("user")
-				s.User.Encode(e)
-			}
-			{
-				e.FieldStart("secret")
-				s.Secret.Encode(e)
-			}
-			{
-				if len(s.SecretsSet) != 0 {
-					e.FieldStart("secretsSet")
-					e.Raw(s.SecretsSet)
-				}
-			}
-			{
-				if len(s.SecretsRetiring) != 0 {
-					e.FieldStart("secretsRetiring")
-					e.Raw(s.SecretsRetiring)
-				}
-			}
-		}
-	}
-}
-
-// Decode decodes SiteSesFormInputSum from json.
-func (s *SiteSesFormInputSum) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesFormInputSum to nil")
-	}
-	// Sum type discriminator.
-	if typ := d.Next(); typ != jx.Object {
-		return errors.Errorf("unexpected json type %q", typ)
-	}
-
-	var found bool
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
-			if found {
-				return d.Skip()
-			}
-			switch string(key) {
-			case "form":
-				typ, err := d.Str()
-				if err != nil {
-					return err
-				}
-				switch typ {
-				case "sns":
-					s.Type = SiteSesSnsFormInputSiteSesFormInputSum
-					found = true
-				case "eventPublishing":
-					s.Type = SiteSesEventPublishingFormInputSiteSesFormInputSum
-					found = true
-				default:
-					return errors.Errorf("unknown type %s", typ)
-				}
-				return nil
-			}
-			return d.Skip()
-		})
-	}); err != nil {
-		return errors.Wrap(err, "capture")
-	}
-	if !found {
-		return errors.New("unable to detect sum type variant")
-	}
-	switch s.Type {
-	case SiteSesSnsFormInputSiteSesFormInputSum:
-		if err := s.SiteSesSnsFormInput.Decode(d); err != nil {
-			return err
-		}
-	case SiteSesEventPublishingFormInputSiteSesFormInputSum:
-		if err := s.SiteSesEventPublishingFormInput.Decode(d); err != nil {
-			return err
-		}
-	default:
-		return errors.Errorf("inferred invalid type: %s", s.Type)
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesFormInputSum) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesFormInputSum) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesFormSum as json.
-func (s SiteSesFormSum) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-func (s SiteSesFormSum) encodeFields(e *jx.Encoder) {
-	switch s.Type {
-	case SiteSesSnsFormSiteSesFormSum:
-		e.FieldStart("form")
-		e.Str("sns")
-		{
-			s := s.SiteSesSnsForm
-			{
-				e.FieldStart("topic")
-				e.Str(s.Topic)
-			}
-		}
-	case SiteSesEventPublishingFormSiteSesFormSum:
-		e.FieldStart("form")
-		e.Str("eventPublishing")
-		{
-			s := s.SiteSesEventPublishingForm
-			{
-				e.FieldStart("user")
-				e.Str(s.User)
-			}
-			{
-				e.FieldStart("secret")
-				e.Str(s.Secret)
-			}
-			{
-				e.FieldStart("secretsSet")
-				e.ArrStart()
-				for _, elem := range s.SecretsSet {
-					elem.Encode(e)
-				}
-				e.ArrEnd()
-			}
-			{
-				e.FieldStart("secretsRetiring")
-				e.ArrStart()
-				for _, elem := range s.SecretsRetiring {
-					elem.Encode(e)
-				}
-				e.ArrEnd()
-			}
-		}
-	}
-}
-
-// Decode decodes SiteSesFormSum from json.
-func (s *SiteSesFormSum) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesFormSum to nil")
-	}
-	// Sum type discriminator.
-	if typ := d.Next(); typ != jx.Object {
-		return errors.Errorf("unexpected json type %q", typ)
-	}
-
-	var found bool
-	if err := d.Capture(func(d *jx.Decoder) error {
-		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
-			if found {
-				return d.Skip()
-			}
-			switch string(key) {
-			case "form":
-				typ, err := d.Str()
-				if err != nil {
-					return err
-				}
-				switch typ {
-				case "sns":
-					s.Type = SiteSesSnsFormSiteSesFormSum
-					found = true
-				case "eventPublishing":
-					s.Type = SiteSesEventPublishingFormSiteSesFormSum
-					found = true
-				default:
-					return errors.Errorf("unknown type %s", typ)
-				}
-				return nil
-			}
-			return d.Skip()
-		})
-	}); err != nil {
-		return errors.Wrap(err, "capture")
-	}
-	if !found {
-		return errors.New("unable to detect sum type variant")
-	}
-	switch s.Type {
-	case SiteSesSnsFormSiteSesFormSum:
-		if err := s.SiteSesSnsForm.Decode(d); err != nil {
-			return err
-		}
-	case SiteSesEventPublishingFormSiteSesFormSum:
-		if err := s.SiteSesEventPublishingForm.Decode(d); err != nil {
-			return err
-		}
-	default:
-		return errors.Errorf("inferred invalid type: %s", s.Type)
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesFormSum) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesFormSum) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteSesInbound) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesInbound) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSiteSesInbound = [2]string{
-	0: "adapter",
-	1: "form",
-}
-
-// Decode decodes SiteSesInbound from json.
-func (s *SiteSesInbound) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesInbound to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "form":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesInbound")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteSesInbound) {
-					name = jsonFieldsNameOfSiteSesInbound[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesInbound) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesInbound) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesInboundAdapter as json.
-func (s SiteSesInboundAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteSesInboundAdapter from json.
-func (s *SiteSesInboundAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesInboundAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteSesInboundAdapter(v) {
-	case SiteSesInboundAdapterSes:
-		*s = SiteSesInboundAdapterSes
-	default:
-		*s = SiteSesInboundAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesInboundAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesInboundAdapter) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteSesInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesInboundInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSiteSesInboundInput = [2]string{
-	0: "adapter",
-	1: "form",
-}
-
-// Decode decodes SiteSesInboundInput from json.
-func (s *SiteSesInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesInboundInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		case "form":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesInboundInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteSesInboundInput) {
-					name = jsonFieldsNameOfSiteSesInboundInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesInboundInputAdapter as json.
-func (s SiteSesInboundInputAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteSesInboundInputAdapter from json.
-func (s *SiteSesInboundInputAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesInboundInputAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteSesInboundInputAdapter(v) {
-	case SiteSesInboundInputAdapterSes:
-		*s = SiteSesInboundInputAdapterSes
-	default:
-		*s = SiteSesInboundInputAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesInboundInputAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesInboundInputAdapter) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteSesSnsForm) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesSnsForm) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-	{
-		e.FieldStart("topic")
-		e.Str(s.Topic)
-	}
-}
-
-var jsonFieldsNameOfSiteSesSnsForm = [2]string{
-	0: "form",
-	1: "topic",
-}
-
-// Decode decodes SiteSesSnsForm from json.
-func (s *SiteSesSnsForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesSnsForm to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "form":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		case "topic":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Topic = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"topic\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesSnsForm")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteSesSnsForm) {
-					name = jsonFieldsNameOfSiteSesSnsForm[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesSnsForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesSnsForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesSnsFormForm as json.
-func (s SiteSesSnsFormForm) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteSesSnsFormForm from json.
-func (s *SiteSesSnsFormForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesSnsFormForm to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteSesSnsFormForm(v) {
-	case SiteSesSnsFormFormSns:
-		*s = SiteSesSnsFormFormSns
-	default:
-		*s = SiteSesSnsFormForm(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesSnsFormForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesSnsFormForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteSesSnsFormInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteSesSnsFormInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("form")
-		s.Form.Encode(e)
-	}
-	{
-		e.FieldStart("topic")
-		s.Topic.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSiteSesSnsFormInput = [2]string{
-	0: "form",
-	1: "topic",
-}
-
-// Decode decodes SiteSesSnsFormInput from json.
-func (s *SiteSesSnsFormInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesSnsFormInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "form":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		case "topic":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Topic.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"topic\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteSesSnsFormInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteSesSnsFormInput) {
-					name = jsonFieldsNameOfSiteSesSnsFormInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteSesSnsFormInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesSnsFormInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteSesSnsFormInputForm as json.
-func (s SiteSesSnsFormInputForm) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteSesSnsFormInputForm from json.
-func (s *SiteSesSnsFormInputForm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteSesSnsFormInputForm to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteSesSnsFormInputForm(v) {
-	case SiteSesSnsFormInputFormSns:
-		*s = SiteSesSnsFormInputFormSns
-	default:
-		*s = SiteSesSnsFormInputForm(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteSesSnsFormInputForm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteSesSnsFormInputForm) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *SiteSetConfirmedOptInInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -165610,270 +161977,6 @@ func (s SiteTelegramConfigKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteTelegramConfigKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteTelegramInbound) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteTelegramInbound) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSiteTelegramInbound = [1]string{
-	0: "adapter",
-}
-
-// Decode decodes SiteTelegramInbound from json.
-func (s *SiteTelegramInbound) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteTelegramInbound to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteTelegramInbound")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteTelegramInbound) {
-					name = jsonFieldsNameOfSiteTelegramInbound[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteTelegramInbound) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteTelegramInbound) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteTelegramInboundAdapter as json.
-func (s SiteTelegramInboundAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteTelegramInboundAdapter from json.
-func (s *SiteTelegramInboundAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteTelegramInboundAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteTelegramInboundAdapter(v) {
-	case SiteTelegramInboundAdapterTelegram:
-		*s = SiteTelegramInboundAdapterTelegram
-	default:
-		*s = SiteTelegramInboundAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteTelegramInboundAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteTelegramInboundAdapter) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteTelegramInboundInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteTelegramInboundInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("adapter")
-		s.Adapter.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSiteTelegramInboundInput = [1]string{
-	0: "adapter",
-}
-
-// Decode decodes SiteTelegramInboundInput from json.
-func (s *SiteTelegramInboundInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteTelegramInboundInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "adapter":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Adapter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"adapter\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteTelegramInboundInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSiteTelegramInboundInput) {
-					name = jsonFieldsNameOfSiteTelegramInboundInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteTelegramInboundInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteTelegramInboundInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteTelegramInboundInputAdapter as json.
-func (s SiteTelegramInboundInputAdapter) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SiteTelegramInboundInputAdapter from json.
-func (s *SiteTelegramInboundInputAdapter) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteTelegramInboundInputAdapter to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SiteTelegramInboundInputAdapter(v) {
-	case SiteTelegramInboundInputAdapterTelegram:
-		*s = SiteTelegramInboundInputAdapterTelegram
-	default:
-		*s = SiteTelegramInboundInputAdapter(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SiteTelegramInboundInputAdapter) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteTelegramInboundInputAdapter) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -179406,46 +175509,6 @@ func (s SmtpAttachmentSettingsKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SmtpAttachmentSettingsKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SnsTopicArn as json.
-func (s SnsTopicArn) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes SnsTopicArn from json.
-func (s *SnsTopicArn) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SnsTopicArn to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = SnsTopicArn(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SnsTopicArn) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SnsTopicArn) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

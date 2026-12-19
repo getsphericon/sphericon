@@ -9,87 +9,43 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+    /// The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class InboundInput : IAdditionalDataHolder, IBackedModel, IParsable
+    public partial class InboundInput : IBackedModel, IParsable
     {
-        /// <summary>The adapter property</summary>
-        public global::Sphericon.Generated.Models.InboundInput_adapter? Adapter
+        /// <summary>The adapter&apos;s name, as the Provider&apos;s manifest in the provider catalog lists it</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Adapter
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundInput_adapter?>("adapter"); }
+            get { return BackingStore?.Get<string?>("adapter"); }
             set { BackingStore?.Set("adapter", value); }
         }
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData
+#nullable restore
+#else
+        public string Adapter
         {
-            get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
-            set { BackingStore.Set("AdditionalData", value); }
+            get { return BackingStore?.Get<string>("adapter"); }
+            set { BackingStore?.Set("adapter", value); }
         }
+#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The form SES&apos;s callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form&apos;s settings in full: no secret carries over</summary>
+        /// <summary>The value of each field of an Inbound adapter, by the property names of the adapter&apos;s schema in the provider catalog; a secret is a field the schema marks `writeOnly`</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.SesFormInput? Form
+        public global::Sphericon.Generated.Models.InboundValues? Values
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesFormInput?>("form"); }
-            set { BackingStore?.Set("form", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundValues?>("values"); }
+            set { BackingStore?.Set("values", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.SesFormInput Form
+        public global::Sphericon.Generated.Models.InboundValues Values
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesFormInput>("form"); }
-            set { BackingStore?.Set("form", value); }
-        }
-#endif
-        /// <summary>The basic auth password set in the webhook URL. Rotates as `secret` of SES&apos;s event-publishing form does</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Secret
-        {
-            get { return BackingStore?.Get<string?>("secret"); }
-            set { BackingStore?.Set("secret", value); }
-        }
-#nullable restore
-#else
-        public string Secret
-        {
-            get { return BackingStore?.Get<string>("secret"); }
-            set { BackingStore?.Set("secret", value); }
-        }
-#endif
-        /// <summary>The account-wide HTTP webhook signing key (Mailgun&apos;s Settings, API Security; not an API key). Rotates as `secret` of SES&apos;s event-publishing form does</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? SigningKey
-        {
-            get { return BackingStore?.Get<string?>("signingKey"); }
-            set { BackingStore?.Set("signingKey", value); }
-        }
-#nullable restore
-#else
-        public string SigningKey
-        {
-            get { return BackingStore?.Get<string>("signingKey"); }
-            set { BackingStore?.Set("signingKey", value); }
-        }
-#endif
-        /// <summary>The basic auth user name set in the webhook URL</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? User
-        {
-            get { return BackingStore?.Get<string?>("user"); }
-            set { BackingStore?.Set("user", value); }
-        }
-#nullable restore
-#else
-        public string User
-        {
-            get { return BackingStore?.Get<string>("user"); }
-            set { BackingStore?.Set("user", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundValues>("values"); }
+            set { BackingStore?.Set("values", value); }
         }
 #endif
         /// <summary>
@@ -98,7 +54,6 @@ namespace Sphericon.Generated.Models
         public InboundInput()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -118,11 +73,8 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "adapter", n => { Adapter = n.GetEnumValue<global::Sphericon.Generated.Models.InboundInput_adapter>(); } },
-                { "form", n => { Form = n.GetObjectValue<global::Sphericon.Generated.Models.SesFormInput>(global::Sphericon.Generated.Models.SesFormInput.CreateFromDiscriminatorValue); } },
-                { "secret", n => { Secret = n.GetStringValue(); } },
-                { "signingKey", n => { SigningKey = n.GetStringValue(); } },
-                { "user", n => { User = n.GetStringValue(); } },
+                { "adapter", n => { Adapter = n.GetStringValue(); } },
+                { "values", n => { Values = n.GetObjectValue<global::Sphericon.Generated.Models.InboundValues>(global::Sphericon.Generated.Models.InboundValues.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -132,12 +84,8 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.InboundInput_adapter>("adapter", Adapter);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SesFormInput>("form", Form);
-            writer.WriteStringValue("secret", Secret);
-            writer.WriteStringValue("signingKey", SigningKey);
-            writer.WriteStringValue("user", User);
-            writer.WriteAdditionalData(AdditionalData);
+            writer.WriteStringValue("adapter", Adapter);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundValues>("values", Values);
         }
     }
 }

@@ -98,6 +98,12 @@ func ConnectionID(v int64) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldConnectionID, v))
 }
 
+// InboundAdapter applies equality check predicate on the "inbound_adapter" field. It's identical to InboundAdapterEQ.
+func InboundAdapter(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldEQ(FieldInboundAdapter, vc))
+}
+
 // InboundSettingsEncrypted applies equality check predicate on the "inbound_settings_encrypted" field. It's identical to InboundSettingsEncryptedEQ.
 func InboundSettingsEncrypted(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldInboundSettingsEncrypted, v))
@@ -540,13 +546,13 @@ func ConnectionIDNotNil() predicate.Integration {
 
 // InboundAdapterEQ applies the EQ predicate on the "inbound_adapter" field.
 func InboundAdapterEQ(v inboundadapter.Adapter) predicate.Integration {
-	vc := v
+	vc := string(v)
 	return predicate.Integration(sql.FieldEQ(FieldInboundAdapter, vc))
 }
 
 // InboundAdapterNEQ applies the NEQ predicate on the "inbound_adapter" field.
 func InboundAdapterNEQ(v inboundadapter.Adapter) predicate.Integration {
-	vc := v
+	vc := string(v)
 	return predicate.Integration(sql.FieldNEQ(FieldInboundAdapter, vc))
 }
 
@@ -554,7 +560,7 @@ func InboundAdapterNEQ(v inboundadapter.Adapter) predicate.Integration {
 func InboundAdapterIn(vs ...inboundadapter.Adapter) predicate.Integration {
 	v := make([]any, len(vs))
 	for i := range v {
-		v[i] = vs[i]
+		v[i] = string(vs[i])
 	}
 	return predicate.Integration(sql.FieldIn(FieldInboundAdapter, v...))
 }
@@ -563,9 +569,51 @@ func InboundAdapterIn(vs ...inboundadapter.Adapter) predicate.Integration {
 func InboundAdapterNotIn(vs ...inboundadapter.Adapter) predicate.Integration {
 	v := make([]any, len(vs))
 	for i := range v {
-		v[i] = vs[i]
+		v[i] = string(vs[i])
 	}
 	return predicate.Integration(sql.FieldNotIn(FieldInboundAdapter, v...))
+}
+
+// InboundAdapterGT applies the GT predicate on the "inbound_adapter" field.
+func InboundAdapterGT(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldGT(FieldInboundAdapter, vc))
+}
+
+// InboundAdapterGTE applies the GTE predicate on the "inbound_adapter" field.
+func InboundAdapterGTE(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldGTE(FieldInboundAdapter, vc))
+}
+
+// InboundAdapterLT applies the LT predicate on the "inbound_adapter" field.
+func InboundAdapterLT(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldLT(FieldInboundAdapter, vc))
+}
+
+// InboundAdapterLTE applies the LTE predicate on the "inbound_adapter" field.
+func InboundAdapterLTE(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldLTE(FieldInboundAdapter, vc))
+}
+
+// InboundAdapterContains applies the Contains predicate on the "inbound_adapter" field.
+func InboundAdapterContains(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldContains(FieldInboundAdapter, vc))
+}
+
+// InboundAdapterHasPrefix applies the HasPrefix predicate on the "inbound_adapter" field.
+func InboundAdapterHasPrefix(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldHasPrefix(FieldInboundAdapter, vc))
+}
+
+// InboundAdapterHasSuffix applies the HasSuffix predicate on the "inbound_adapter" field.
+func InboundAdapterHasSuffix(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldHasSuffix(FieldInboundAdapter, vc))
 }
 
 // InboundAdapterIsNil applies the IsNil predicate on the "inbound_adapter" field.
@@ -578,44 +626,16 @@ func InboundAdapterNotNil() predicate.Integration {
 	return predicate.Integration(sql.FieldNotNull(FieldInboundAdapter))
 }
 
-// InboundFormEQ applies the EQ predicate on the "inbound_form" field.
-func InboundFormEQ(v inboundadapter.Form) predicate.Integration {
-	vc := v
-	return predicate.Integration(sql.FieldEQ(FieldInboundForm, vc))
+// InboundAdapterEqualFold applies the EqualFold predicate on the "inbound_adapter" field.
+func InboundAdapterEqualFold(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldEqualFold(FieldInboundAdapter, vc))
 }
 
-// InboundFormNEQ applies the NEQ predicate on the "inbound_form" field.
-func InboundFormNEQ(v inboundadapter.Form) predicate.Integration {
-	vc := v
-	return predicate.Integration(sql.FieldNEQ(FieldInboundForm, vc))
-}
-
-// InboundFormIn applies the In predicate on the "inbound_form" field.
-func InboundFormIn(vs ...inboundadapter.Form) predicate.Integration {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Integration(sql.FieldIn(FieldInboundForm, v...))
-}
-
-// InboundFormNotIn applies the NotIn predicate on the "inbound_form" field.
-func InboundFormNotIn(vs ...inboundadapter.Form) predicate.Integration {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Integration(sql.FieldNotIn(FieldInboundForm, v...))
-}
-
-// InboundFormIsNil applies the IsNil predicate on the "inbound_form" field.
-func InboundFormIsNil() predicate.Integration {
-	return predicate.Integration(sql.FieldIsNull(FieldInboundForm))
-}
-
-// InboundFormNotNil applies the NotNil predicate on the "inbound_form" field.
-func InboundFormNotNil() predicate.Integration {
-	return predicate.Integration(sql.FieldNotNull(FieldInboundForm))
+// InboundAdapterContainsFold applies the ContainsFold predicate on the "inbound_adapter" field.
+func InboundAdapterContainsFold(v inboundadapter.Adapter) predicate.Integration {
+	vc := string(v)
+	return predicate.Integration(sql.FieldContainsFold(FieldInboundAdapter, vc))
 }
 
 // InboundSettingsEncryptedEQ applies the EQ predicate on the "inbound_settings_encrypted" field.

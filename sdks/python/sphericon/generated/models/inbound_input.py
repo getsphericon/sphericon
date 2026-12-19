@@ -1,34 +1,25 @@
 from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.serialization import Parsable, ParseNode, SerializationWriter
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .inbound_input_adapter import InboundInput_adapter
-    from .ses_form_input import SesFormInput
+    from .inbound_values import InboundValues
 
 @dataclass
-class InboundInput(AdditionalDataHolder, BackedModel, Parsable):
+class InboundInput(BackedModel, Parsable):
     """
-    The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+    The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
-    additional_data: dict[str, Any] = field(default_factory=dict)
-    # The adapter property
-    adapter: Optional[InboundInput_adapter] = None
-    # The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
-    form: Optional[SesFormInput] = None
-    # The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-    secret: Optional[str] = None
-    # The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-    signing_key: Optional[str] = None
-    # The basic auth user name set in the webhook URL
-    user: Optional[str] = None
+    # The adapter's name, as the Provider's manifest in the provider catalog lists it
+    adapter: Optional[str] = None
+    # The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+    values: Optional[InboundValues] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> InboundInput:
@@ -46,18 +37,13 @@ class InboundInput(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .inbound_input_adapter import InboundInput_adapter
-        from .ses_form_input import SesFormInput
+        from .inbound_values import InboundValues
 
-        from .inbound_input_adapter import InboundInput_adapter
-        from .ses_form_input import SesFormInput
+        from .inbound_values import InboundValues
 
         fields: dict[str, Callable[[Any], None]] = {
-            "adapter": lambda n : setattr(self, 'adapter', n.get_enum_value(InboundInput_adapter)),
-            "form": lambda n : setattr(self, 'form', n.get_object_value(SesFormInput)),
-            "secret": lambda n : setattr(self, 'secret', n.get_str_value()),
-            "signingKey": lambda n : setattr(self, 'signing_key', n.get_str_value()),
-            "user": lambda n : setattr(self, 'user', n.get_str_value()),
+            "adapter": lambda n : setattr(self, 'adapter', n.get_str_value()),
+            "values": lambda n : setattr(self, 'values', n.get_object_value(InboundValues)),
         }
         return fields
     
@@ -69,11 +55,7 @@ class InboundInput(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_enum_value("adapter", self.adapter)
-        writer.write_object_value("form", self.form)
-        writer.write_str_value("secret", self.secret)
-        writer.write_str_value("signingKey", self.signing_key)
-        writer.write_str_value("user", self.user)
-        writer.write_additional_data_value(self.additional_data)
+        writer.write_str_value("adapter", self.adapter)
+        writer.write_object_value("values", self.values)
     
 

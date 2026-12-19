@@ -71,7 +71,6 @@ import (
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	ordersubscription "github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -2700,22 +2699,6 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	externalapiHttpStep.HasSecret = source.HasSecret
 	return externalapiHttpStep
 }
-func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) external.InboundAdapterName {
-	var externalapiInboundAdapterName external.InboundAdapterName
-	switch source {
-	case inboundadapter.Mailgun:
-		externalapiInboundAdapterName = external.InboundAdapterNameMailgun
-	case inboundadapter.Postmark:
-		externalapiInboundAdapterName = external.InboundAdapterNamePostmark
-	case inboundadapter.SES:
-		externalapiInboundAdapterName = external.InboundAdapterNameSes
-	case inboundadapter.Telegram:
-		externalapiInboundAdapterName = external.InboundAdapterNameTelegram
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiInboundAdapterName
-}
 func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) external.IntegrationChannel {
 	var externalapiIntegrationChannel external.IntegrationChannel
 	switch source {
@@ -2837,12 +2820,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 		}
 	}
 	externalapiIntegrationResource.Inbound = inboundResource(c, source.Inbound)
-	if source.InboundAdapters != nil {
-		externalapiIntegrationResource.InboundAdapters = make([]external.InboundAdapterName, len(source.InboundAdapters))
-		for j := 0; j < len(source.InboundAdapters); j++ {
-			externalapiIntegrationResource.InboundAdapters[j] = c.InboundAdapterNameToResource(source.InboundAdapters[j])
-		}
-	}
+	externalapiIntegrationResource.InboundAdapters = inboundAdapterNames(source.InboundAdapters)
 	externalapiIntegrationResource.HookUrl = source.HookURL
 	var pTimeTime *time.Time
 	if source.Row != nil {

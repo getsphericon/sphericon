@@ -194,187 +194,10 @@ union SiteCreateIntegrationConfigInput {
   generic: SiteGenericConfigInput,
 }
 
-// The console reads an Integration's Inbound adapter in the shape it writes it, as it does its
-// previous inline config (ADR 0206): a secret is never read back, so the read gives it blank (`''`), which an update
-// takes as keeping the saved one. What only a read shows (which secrets are set or rotating) is
-// taken back and ignored.
-
-/** SES's SNS form as the console reads it */
-model SiteSesSnsForm {
-  form: "sns";
-
-  /** The topic the notifications are read from */
-  topic: string;
-}
-
-/** SES's event-publishing form as the console reads it */
-model SiteSesEventPublishingForm {
-  form: "eventPublishing";
-
-  /** The HTTP basic auth user name */
-  user: string;
-
-  /** Never read back: always `''` */
-  secret: string;
-
-  /** The secret settings that have a stored value */
-  secretsSet: SesEventPublishingSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: SesEventPublishingSecret[];
-}
-
-/** The form SES's callbacks are read in, as the console reads it */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union SiteSesForm {
-  sns: SiteSesSnsForm,
-  eventPublishing: SiteSesEventPublishingForm,
-}
-
-/** Amazon SES's Inbound adapter as the console reads it */
-model SiteSesInbound {
-  adapter: "ses";
-  form: SiteSesForm;
-}
-
-/** Postmark's Inbound adapter as the console reads it */
-model SitePostmarkInbound {
-  adapter: "postmark";
-
-  /** The basic auth user name the webhook is verified with */
-  user: string;
-
-  /** Never read back: always `''` */
-  secret: string;
-
-  /** The secret settings that have a stored value */
-  secretsSet: PostmarkSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: PostmarkSecret[];
-}
-
-/** Mailgun's Inbound adapter as the console reads it */
-model SiteMailgunInbound {
-  adapter: "mailgun";
-
-  /** Never read back: always `''` */
-  signingKey: string;
-
-  /** The secret settings that have a stored value */
-  secretsSet: MailgunSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: MailgunSecret[];
-}
-
-/** Telegram's Inbound adapter as the console reads it: it has no setting */
-model SiteTelegramInbound {
-  adapter: "telegram";
-}
-
-/** An Integration's Inbound adapter as the console reads it, discriminated by `adapter` */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union SiteInbound {
-  ses: SiteSesInbound,
-  postmark: SitePostmarkInbound,
-  mailgun: SiteMailgunInbound,
-  telegram: SiteTelegramInbound,
-}
-
-/** SES's SNS form as the console writes it */
-@takesTheRead(SiteSesSnsForm)
-model SiteSesSnsFormInput {
-  ...SesSnsFormInput;
-}
-
-/** SES's event-publishing form as the console writes it */
-@takesTheRead(SiteSesEventPublishingForm)
-model SiteSesEventPublishingFormInputOf<Secret extends string> {
-  ...SesEventPublishingFormInputOf<Secret>;
-}
-
-/** SES's event-publishing form as an update writes it: a blank secret keeps the saved one */
-model SiteSesEventPublishingFormInput
-  is SiteSesEventPublishingFormInputOf<KeptSecret>;
-
-/** SES's event-publishing form as a create writes it: its secret is required */
-model SiteCreateSesEventPublishingFormInput
-  is SiteSesEventPublishingFormInputOf<NewSecret>;
-
-/** The form SES's callbacks are read in, as an update writes it */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union SiteSesFormInput {
-  sns: SiteSesSnsFormInput,
-  eventPublishing: SiteSesEventPublishingFormInput,
-}
-
-/** The form SES's callbacks are read in, as a create writes it */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union SiteCreateSesFormInput {
-  sns: SiteSesSnsFormInput,
-  eventPublishing: SiteCreateSesEventPublishingFormInput,
-}
-
-/** Amazon SES's Inbound adapter as the console writes it */
-@takesTheRead(SiteSesInbound)
-model SiteSesInboundInput {
-  adapter: "ses";
-  form: SiteSesFormInput;
-}
-
-/** Amazon SES's Inbound adapter as a create writes it */
-model SiteCreateSesInboundInput {
-  adapter: "ses";
-  form: SiteCreateSesFormInput;
-}
-
-/** Postmark's Inbound adapter as the console writes it */
-@takesTheRead(SitePostmarkInbound)
-model SitePostmarkInboundInputOf<Secret extends string> {
-  ...PostmarkInboundInputOf<Secret>;
-}
-
-/** Postmark's Inbound adapter as an update writes it: a blank secret keeps the saved one */
-model SitePostmarkInboundInput is SitePostmarkInboundInputOf<KeptSecret>;
-
-/** Postmark's Inbound adapter as a create writes it: its secret is required */
-model SiteCreatePostmarkInboundInput is SitePostmarkInboundInputOf<NewSecret>;
-
-/** Mailgun's Inbound adapter as the console writes it */
-@takesTheRead(SiteMailgunInbound)
-model SiteMailgunInboundInputOf<Secret extends string> {
-  ...MailgunInboundInputOf<Secret>;
-}
-
-/** Mailgun's Inbound adapter as an update writes it: a blank signing key keeps the saved one */
-model SiteMailgunInboundInput is SiteMailgunInboundInputOf<KeptSecret>;
-
-/** Mailgun's Inbound adapter as a create writes it: its signing key is required */
-model SiteCreateMailgunInboundInput is SiteMailgunInboundInputOf<NewSecret>;
-
-/** Telegram's Inbound adapter as the console writes it */
-@takesTheRead(SiteTelegramInbound)
-model SiteTelegramInboundInput {
-  ...TelegramInboundInput;
-}
-
-/** An Integration's Inbound adapter as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union SiteInboundInput {
-  ses: SiteSesInboundInput,
-  postmark: SitePostmarkInboundInput,
-  mailgun: SiteMailgunInboundInput,
-  telegram: SiteTelegramInboundInput,
-}
-
-/** An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union SiteCreateInboundInput {
-  ses: SiteCreateSesInboundInput,
-  postmark: SiteCreatePostmarkInboundInput,
-  mailgun: SiteCreateMailgunInboundInput,
-  telegram: SiteTelegramInboundInput,
+/** The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored */
+@takesTheRead(InboundResource)
+model SiteInboundInput {
+  ...InboundInput;
 }
 
 /** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
@@ -397,7 +220,7 @@ model SiteCreateIntegrationInput {
   config: SiteCreateIntegrationConfigInput;
 
   /** The Inbound adapter to read provider callbacks with, and its settings. */
-  inbound?: SiteCreateInboundInput | null;
+  inbound?: SiteInboundInput | null;
 }
 
 /** Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound` */
@@ -513,10 +336,10 @@ model SiteIntegrationResource {
   attachmentSettings?: SenderAttachmentSettings;
 
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none */
-  inbound: SiteInbound | null;
+  inbound: InboundResource | null;
 
-  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
-  inboundAdapters: InboundAdapterName[];
+  /** The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
+  inboundAdapters: SiteProviderInboundAdapter[];
 
   /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
   hookUrl: string;

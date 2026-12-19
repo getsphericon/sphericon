@@ -7,17 +7,16 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // providerKind is what the life of an Integration does differently per provider: the Inbound
-// adapters it reads its callbacks with, the provider's own send rate, how a stored config is
+// adapter the app sets up itself, the provider's own send rate, how a stored config is
 // shown, what an SES config is checked for, and how a provider that posts to the Integration's hook is
 // pointed at it and let go of. Create, Update, RegenerateKey, the
 // deletion and the reads take it from kindOf, never from a branch of their own on the provider.
 type providerKind struct {
-	// adapters are the Inbound adapters an Integration of the provider takes (ADR 0254).
+	// adapters is the Inbound adapter the app sets up itself for the provider, if any (ADR 0254).
 	adapters adapterRule
 	// perSecond is the provider's own send rate, stored as its side of the Provider limit (ADR
 	// 0023) when the Integration is created and whenever its hook connects it again; nil: the
@@ -67,7 +66,7 @@ type connection struct {
 	plaintext    []byte
 	connectionID *int64
 	key          *string
-	settings     inbound.Settings
+	settings     inbound.Input
 	enabled      bool
 	setup        *senderSetup
 }
@@ -86,17 +85,11 @@ func kindOf(p providers.Provider) (providerKind, error) {
 	switch p {
 	case providers.SMTP:
 		return providerKind{
-			// An SMTP relay may be any of the providers that echo a Test send's origin back, or the one
-			// extension point.
-			adapters: adapterRule{takes: []inboundadapter.Adapter{
-				inboundadapter.SES, inboundadapter.Postmark, inboundadapter.Mailgun,
-			}},
 			redact: redactSMTP,
 		}, nil
 	case providers.SES:
 		return providerKind{
 			// An SES Integration reads no callbacks until the member chooses an adapter (ADR 0232).
-			adapters:      adapterRule{takes: []inboundadapter.Adapter{inboundadapter.SES}},
 			redact:        redactSES,
 			limitRequired: sesLimitRequired, checkConfig: (*Module).checkConfigurationSet,
 		}, nil
@@ -104,11 +97,9 @@ func kindOf(p providers.Provider) (providerKind, error) {
 		return providerKind{redact: redactInbox}, nil
 	case providers.Telegram:
 		return providerKind{
-			// A Telegram Integration always reads its bot's updates with the `telegram` adapter, its
-			// webhook secret generated here (ADR 0254). No other Integration takes the `telegram` one.
-			adapters: adapterRule{
-				takes: []inboundadapter.Adapter{inboundadapter.Telegram}, fixed: inboundadapter.Telegram, generate: telegramSettings,
-			},
+			// A Telegram Integration always reads its bot's updates with its one adapter, its webhook
+			// secret generated here (ADR 0254).
+			adapters:  adapterRule{fixed: telegramAdapter, generate: telegramSettings},
 			perSecond: new(telegramPerSecond),
 			redact:    redactTelegram,
 			hook: &hookLink{

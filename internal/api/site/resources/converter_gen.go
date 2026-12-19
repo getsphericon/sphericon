@@ -96,7 +96,6 @@ import (
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
-	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	membershipsource "github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
@@ -4059,22 +4058,6 @@ func (c *ConverterImpl) ImagesListPage(source pagination.Page[*ent.Image]) *site
 	siteapiSiteImagesListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteImagesListOK
 }
-func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) site.InboundAdapterName {
-	var siteapiInboundAdapterName site.InboundAdapterName
-	switch source {
-	case inboundadapter.Mailgun:
-		siteapiInboundAdapterName = site.InboundAdapterNameMailgun
-	case inboundadapter.Postmark:
-		siteapiInboundAdapterName = site.InboundAdapterNamePostmark
-	case inboundadapter.SES:
-		siteapiInboundAdapterName = site.InboundAdapterNameSes
-	case inboundadapter.Telegram:
-		siteapiInboundAdapterName = site.InboundAdapterNameTelegram
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiInboundAdapterName
-}
 func (c *ConverterImpl) InstanceReleaseToResource(source instancestates.Release) site.SiteInstanceRelease {
 	var siteapiSiteInstanceRelease site.SiteInstanceRelease
 	siteapiSiteInstanceRelease.LatestRelease = site.NewOptStringFromPtr(source.LatestRelease)
@@ -4179,9 +4162,9 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(source, context)
 	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	if source.InboundAdapters != nil {
-		siteapiSiteIntegrationResource.InboundAdapters = make([]site.InboundAdapterName, len(source.InboundAdapters))
+		siteapiSiteIntegrationResource.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
 		for j := 0; j < len(source.InboundAdapters); j++ {
-			siteapiSiteIntegrationResource.InboundAdapters[j] = c.InboundAdapterNameToResource(source.InboundAdapters[j])
+			siteapiSiteIntegrationResource.InboundAdapters[j] = c.ProviderInboundAdapterToResource(source.InboundAdapters[j])
 		}
 	}
 	siteapiSiteIntegrationResource.HookUrl = source.HookURL

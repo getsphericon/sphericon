@@ -209,15 +209,17 @@ test('adds a sender on its own page, resumes DNS on the account page and repairs
     handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
     handleSiteIntegrationsUpdate(async ({ request }) => {
       expect(await request.json()).toMatchObject({
-        inbound: { adapter: 'postmark', user: 'notices', secret: 'provider-password' },
+        inbound: {
+          adapter: 'postmark',
+          values: { user: 'notices', password: 'provider-password' },
+        },
       })
       stored = {
         ...added,
         inbound: {
           adapter: 'postmark',
-          user: 'notices',
-          secret: '',
-          secretsSet: ['secret'],
+          values: { user: 'notices' },
+          secretsSet: ['password'],
           secretsRetiring: [],
         },
       }
@@ -274,12 +276,12 @@ test('adds a sender on its own page, resumes DNS on the account page and repairs
   await repair.click()
   await expect.element(screen.getByRole('heading', { name: /Inbound callbacks/ })).toBeVisible()
   const feedback = screen
-  await feedback.getByRole('combobox', { name: 'Inbound adapter' }).click()
-  await screen.getByRole('option', { name: 'Postmark' }).click()
-  await expect.element(feedback.getByText(/message stream’s webhook/)).toBeVisible()
-  await feedback.getByLabelText(/^Basic auth user name/).fill('notices')
-  await feedback.getByLabelText(/^Basic auth password/).fill('provider-password')
-  await feedback.getByRole('button', { name: 'Save', exact: true }).click()
+  await feedback.getByRole('button', { name: 'Change the inbound adapter' }).click()
+  await screen.getByRole('combobox', { name: 'Inbound adapter' }).click()
+  await screen.getByRole('option', { name: 'postmark' }).click()
+  await screen.getByLabelText(/^Webhook username/).fill('notices')
+  await screen.getByLabelText(/^Webhook password/).fill('provider-password')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
   await expect.element(row).toBeVisible()
   await expect.element(repair).not.toBeInTheDocument()
 })
@@ -469,7 +471,7 @@ test('opens settings for a bot that has no account yet', async () => {
     channel: 'telegram',
     provider: 'telegram',
     config: { kind: 'telegram', token: '', botId: 7, username: 'study_bot' },
-    inbound: { adapter: 'telegram' },
+    inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
     warnings: [],
     inboundAdapters: [],
     attachmentSettings: { kind: 'connectedTelegram' },

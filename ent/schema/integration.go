@@ -54,21 +54,15 @@ func (Integration) Fields() []ent.Field {
 			Annotations(Sensitive{}),
 		// The Provider account authorized for this send route.
 		field.Int64("connection_id").Optional().Nillable(),
-		// The Inbound adapter this Integration's provider callbacks are read with (ADR 0254); nil
-		// when it names none. The Integration's provider decides which adapters it takes.
-		field.Enum("inbound_adapter").
+		// The Inbound adapter this Integration's provider callbacks are read with (ADR 0254), by the
+		// name its Provider's manifest gives it; nil when it names none. The manifest of the
+		// Integration's Provider lists the adapters it takes (ADR 0319).
+		field.String("inbound_adapter").
 			GoType(inboundadapter.Adapter("")).
 			Optional().
 			Nillable(),
-		// The Form of the adapter's callbacks, set with the SES adapter alone (the only one that
-		// reads more than one); nil with every other.
-		field.Enum("inbound_form").
-			GoType(inboundadapter.Form("")).
-			Optional().
-			Nillable(),
-		// Encrypted JSON of the adapter's settings, the typed settings of its adapter (inbound.Settings:
-		// secrets included; a secret that is rotating holds the current and the retiring value),
-		// decoded strictly on every read. Never returned by a read.
+		// Encrypted JSON of the adapter's settings (inbound.Settings): its values, and its secrets, a
+		// secret that is rotating holding the current and the retiring value. Never returned by a read.
 		field.String("inbound_settings_encrypted").
 			Optional().
 			Sensitive().
