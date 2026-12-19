@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 )
 
 // AutomationSegmentObservation is the last verdict and the consumed evidence for one Contact
@@ -21,7 +23,7 @@ func (AutomationSegmentObservation) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		field.Int64("cursor_id").Immutable(),
 		field.Int64("contact_id").Immutable(),
-		field.Enum("verdict").Values("unknown", "outside", "inside"),
+		field.Enum("verdict").GoType(segmentverdict.Verdict("")),
 		field.Time("observed_at").Annotations(Attribute("the Instance time used to evaluate the verdict")),
 		field.Int64("event_watermark").Comment("Latest evidence read under the Contact lock"),
 	}

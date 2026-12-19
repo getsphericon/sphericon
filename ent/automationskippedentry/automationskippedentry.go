@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 const (
@@ -130,29 +131,10 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Reason defines the type for the "reason" enum field.
-type Reason string
-
-// Reason values.
-const (
-	ReasonNoEnrollmentKey   Reason = "no_enrollment_key"
-	ReasonCycle             Reason = "cycle"
-	ReasonActiveEnrollment  Reason = "active_enrollment"
-	ReasonOnce              Reason = "once"
-	ReasonCooldown          Reason = "cooldown"
-	ReasonEnrollmentCeiling Reason = "enrollment_ceiling"
-	ReasonMissed            Reason = "missed"
-	ReasonSendLocked        Reason = "send_locked"
-)
-
-func (r Reason) String() string {
-	return string(r)
-}
-
 // ReasonValidator is a validator for the "reason" field enum values. It is called by the builders before save.
-func ReasonValidator(r Reason) error {
+func ReasonValidator(r automationstep.SkipReason) error {
 	switch r {
-	case ReasonNoEnrollmentKey, ReasonCycle, ReasonActiveEnrollment, ReasonOnce, ReasonCooldown, ReasonEnrollmentCeiling, ReasonMissed, ReasonSendLocked:
+	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed", "missed", "send_locked":
 		return nil
 	default:
 		return fmt.Errorf("automationskippedentry: invalid enum value for reason field: %q", r)
@@ -321,8 +303,3 @@ const (
 	ReadsOf_HasFiringWith         = "RuleFiring"
 	ReadsOf_ByFiringField         = "RuleFiring"
 )
-
-// Values is every value of the Reason enum, in the schema's order.
-func (Reason) Values() []string {
-	return []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "missed", "send_locked"}
-}

@@ -3,6 +3,8 @@ package automations
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -93,7 +95,7 @@ func (m *Module) countsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automati
 		return map[int64]*Counts{}, nil
 	}
 	since := m.now().Add(-RecentWindow)
-	active := automationrun.ProgressStateEQ(automationrun.ProgressStateActive)
+	active := automationrun.ProgressStateEQ(runstate.ProgressStateActive)
 	entered := automationrun.BeganAtGTE(since)
 
 	var rows []enrollmentCount

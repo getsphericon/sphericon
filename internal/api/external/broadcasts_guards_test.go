@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 
 	"github.com/stretchr/testify/assert"
@@ -64,7 +66,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	assert.Contains(t, failed.Detail.Value, "check the integration's settings")
 	assert.NotContains(t, failed.Detail.Value, "smtp unavailable", "the refusal names no cause")
 	assert.Empty(t, env.CustomerMail.Messages())
-	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
+	assert.Equal(t, sendstate.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
 
 // The report carries the reason a broadcast is held.

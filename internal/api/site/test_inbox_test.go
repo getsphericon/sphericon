@@ -6,12 +6,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -290,7 +291,7 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	assert.Equal(t, siteapi.CapturedMessageSurfaceBroadcast, captured.Surface)
 	assert.False(t, captured.SendingSource.Null, "a marketing send carries its Sending source")
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedInboxID).SendState
-	assert.Equal(t, broadcast.SendStateSent, status)
+	assert.Equal(t, sendstate.SendStateSent, status)
 }
 
 func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCaptured(t *testing.T) {
@@ -312,7 +313,7 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 	require.NoError(t, delivered, "nothing was queued")
 	assert.Empty(t, captured)
 	row := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedSmtpID)
-	assert.Equal(t, broadcast.SendStateDraft, row.SendState)
+	assert.Equal(t, sendstate.SendStateDraft, row.SendState)
 }
 
 // A Broadcast through the Test inbox is never refused for its From: the inbox keeps its mail and

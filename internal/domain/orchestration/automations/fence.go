@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -41,7 +43,7 @@ func FenceOn(client *ent.Unscoped) Fencer {
 		defer func() { _ = tx.Rollback() }()
 
 		locked, err := s.InTx(tx.Client(), nil).AutomationRun().Query().
-			Where(automationrun.ID(runID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+			Where(automationrun.ID(runID), automationrun.ProgressStateEQ(runstate.ProgressStateActive)).
 			ForShare().
 			IDs(ctx)
 		if err != nil {

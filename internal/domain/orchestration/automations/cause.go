@@ -31,7 +31,7 @@ type cause interface {
 	insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error)
 	// insertSkip writes the skipped entry create builds, of the cause, for the reason: an entry
 	// handled again records nothing new.
-	insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, reason automationskippedentry.Reason) error
+	insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, reason automationstep.SkipReason) error
 }
 
 // byEvent is the Event of a Trigger, by its source id: it enrolls once per Automation.
@@ -125,19 +125,19 @@ func (noCause) insertRun(ctx context.Context, create *ent.AutomationRunScopedCre
 	return run.ID, nil
 }
 
-func (c byEvent) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationskippedentry.Reason) error {
+func (c byEvent) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.SetSourceID(c.sourceID).
 		OnConflictColumns(automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldSourceID).
 		DoNothing().Exec(ctx)
 }
 
-func (c byFiring) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationskippedentry.Reason) error {
+func (c byFiring) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.SetFiringID(c.firingID).
 		OnConflictColumns(automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldFiringID).
 		DoNothing().Exec(ctx)
 }
 
-func (c byOccurrence) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, reason automationskippedentry.Reason) error {
+func (c byOccurrence) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, reason automationstep.SkipReason) error {
 	return create.SetOccurrence(datetrigger.Stored(c.occurrence)).
 		OnConflictColumnsWhere(occurrenceSkipIndexOf(reason),
 			automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID,
@@ -145,23 +145,23 @@ func (c byOccurrence) insertSkip(ctx context.Context, create *ent.AutomationSkip
 		DoNothing().Exec(ctx)
 }
 
-func (c byStep) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationskippedentry.Reason) error {
+func (c byStep) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.SetEnrollingRunID(c.runID).SetEnrollingStepID(c.step).
 		OnConflictColumns(automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID,
 			automationskippedentry.FieldEnrollingRunID, automationskippedentry.FieldEnrollingStepID).
 		DoNothing().Exec(ctx)
 }
 
-func (noCause) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationskippedentry.Reason) error {
+func (noCause) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.Exec(ctx)
 }
 
 // occurrenceSkipIndexOf is the predicate of the partial unique index a skipped entry of an
 // occurrence for the reason is written on, as the schema declares it: the one of `send_locked`, or
 // the one of the reasons that decide the occurrence.
-func occurrenceSkipIndexOf(reason automationskippedentry.Reason) *sql.Predicate {
+func occurrenceSkipIndexOf(reason automationstep.SkipReason) *sql.Predicate {
 	where := automationindex.OccurrenceSkipWhere
-	if reason == automationskippedentry.ReasonSendLocked {
+	if reason == automationstep.SkipSendLocked {
 		where = automationindex.OccurrenceSendLockedWhere
 	}
 	// raw sql: Postgres infers a partial index from the ON CONFLICT predicate only when that
@@ -180,6 +180,6 @@ func (c bySegment) insertRun(ctx context.Context, create *ent.AutomationRunScope
 	return noCause{}.insertRun(ctx, create.SetSegmentEntry(&c.observation))
 }
 
-func (c bySegment) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationskippedentry.Reason) error {
+func (c bySegment) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.SetSegmentEntry(&c.observation).Exec(ctx)
 }

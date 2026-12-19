@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
@@ -92,19 +93,19 @@ func (_c *AutomationRunCreate) SetVersionID(v int64) *AutomationRunCreate {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_c *AutomationRunCreate) SetProgressState(v automationrun.ProgressState) *AutomationRunCreate {
+func (_c *AutomationRunCreate) SetProgressState(v runstate.ProgressState) *AutomationRunCreate {
 	_c.mutation.SetProgressState(v)
 	return _c
 }
 
 // SetExitReason sets the "exit_reason" field.
-func (_c *AutomationRunCreate) SetExitReason(v automationrun.ExitReason) *AutomationRunCreate {
+func (_c *AutomationRunCreate) SetExitReason(v runstate.ExitReason) *AutomationRunCreate {
 	_c.mutation.SetExitReason(v)
 	return _c
 }
 
 // SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (_c *AutomationRunCreate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunCreate {
+func (_c *AutomationRunCreate) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunCreate {
 	if v != nil {
 		_c.SetExitReason(*v)
 	}
@@ -326,13 +327,13 @@ func (_c *AutomationRunCreate) SetNillableDeferralCause(v *deferralcause.Cause) 
 }
 
 // SetFailureKind sets the "failure_kind" field.
-func (_c *AutomationRunCreate) SetFailureKind(v automationrun.FailureKind) *AutomationRunCreate {
+func (_c *AutomationRunCreate) SetFailureKind(v runstate.FailureKind) *AutomationRunCreate {
 	_c.mutation.SetFailureKind(v)
 	return _c
 }
 
 // SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (_c *AutomationRunCreate) SetNillableFailureKind(v *automationrun.FailureKind) *AutomationRunCreate {
+func (_c *AutomationRunCreate) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunCreate {
 	if v != nil {
 		_c.SetFailureKind(*v)
 	}
@@ -868,7 +869,7 @@ func (u *AutomationRunUpsert) UpdateContactID() *AutomationRunUpsert {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (u *AutomationRunUpsert) SetProgressState(v automationrun.ProgressState) *AutomationRunUpsert {
+func (u *AutomationRunUpsert) SetProgressState(v runstate.ProgressState) *AutomationRunUpsert {
 	u.Set(automationrun.FieldProgressState, v)
 	return u
 }
@@ -880,7 +881,7 @@ func (u *AutomationRunUpsert) UpdateProgressState() *AutomationRunUpsert {
 }
 
 // SetExitReason sets the "exit_reason" field.
-func (u *AutomationRunUpsert) SetExitReason(v automationrun.ExitReason) *AutomationRunUpsert {
+func (u *AutomationRunUpsert) SetExitReason(v runstate.ExitReason) *AutomationRunUpsert {
 	u.Set(automationrun.FieldExitReason, v)
 	return u
 }
@@ -1006,7 +1007,7 @@ func (u *AutomationRunUpsert) ClearDeferralCause() *AutomationRunUpsert {
 }
 
 // SetFailureKind sets the "failure_kind" field.
-func (u *AutomationRunUpsert) SetFailureKind(v automationrun.FailureKind) *AutomationRunUpsert {
+func (u *AutomationRunUpsert) SetFailureKind(v runstate.FailureKind) *AutomationRunUpsert {
 	u.Set(automationrun.FieldFailureKind, v)
 	return u
 }
@@ -1190,7 +1191,7 @@ func (u *AutomationRunUpsertOne) UpdateContactID() *AutomationRunUpsertOne {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (u *AutomationRunUpsertOne) SetProgressState(v automationrun.ProgressState) *AutomationRunUpsertOne {
+func (u *AutomationRunUpsertOne) SetProgressState(v runstate.ProgressState) *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetProgressState(v)
 	})
@@ -1204,7 +1205,7 @@ func (u *AutomationRunUpsertOne) UpdateProgressState() *AutomationRunUpsertOne {
 }
 
 // SetExitReason sets the "exit_reason" field.
-func (u *AutomationRunUpsertOne) SetExitReason(v automationrun.ExitReason) *AutomationRunUpsertOne {
+func (u *AutomationRunUpsertOne) SetExitReason(v runstate.ExitReason) *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetExitReason(v)
 	})
@@ -1351,7 +1352,7 @@ func (u *AutomationRunUpsertOne) ClearDeferralCause() *AutomationRunUpsertOne {
 }
 
 // SetFailureKind sets the "failure_kind" field.
-func (u *AutomationRunUpsertOne) SetFailureKind(v automationrun.FailureKind) *AutomationRunUpsertOne {
+func (u *AutomationRunUpsertOne) SetFailureKind(v runstate.FailureKind) *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetFailureKind(v)
 	})
@@ -1711,7 +1712,7 @@ func (u *AutomationRunUpsertBulk) UpdateContactID() *AutomationRunUpsertBulk {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (u *AutomationRunUpsertBulk) SetProgressState(v automationrun.ProgressState) *AutomationRunUpsertBulk {
+func (u *AutomationRunUpsertBulk) SetProgressState(v runstate.ProgressState) *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetProgressState(v)
 	})
@@ -1725,7 +1726,7 @@ func (u *AutomationRunUpsertBulk) UpdateProgressState() *AutomationRunUpsertBulk
 }
 
 // SetExitReason sets the "exit_reason" field.
-func (u *AutomationRunUpsertBulk) SetExitReason(v automationrun.ExitReason) *AutomationRunUpsertBulk {
+func (u *AutomationRunUpsertBulk) SetExitReason(v runstate.ExitReason) *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetExitReason(v)
 	})
@@ -1872,7 +1873,7 @@ func (u *AutomationRunUpsertBulk) ClearDeferralCause() *AutomationRunUpsertBulk 
 }
 
 // SetFailureKind sets the "failure_kind" field.
-func (u *AutomationRunUpsertBulk) SetFailureKind(v automationrun.FailureKind) *AutomationRunUpsertBulk {
+func (u *AutomationRunUpsertBulk) SetFailureKind(v runstate.FailureKind) *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetFailureKind(v)
 	})

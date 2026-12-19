@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 )
 
 // AutomationSegmentObservationUpdate is the builder for updating AutomationSegmentObservation entities.
@@ -36,13 +37,13 @@ func (_u *AutomationSegmentObservationUpdate) SetUpdatedAt(v time.Time) *Automat
 }
 
 // SetVerdict sets the "verdict" field.
-func (_u *AutomationSegmentObservationUpdate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationUpdate {
+func (_u *AutomationSegmentObservationUpdate) SetVerdict(v segmentverdict.Verdict) *AutomationSegmentObservationUpdate {
 	_u.mutation.SetVerdict(v)
 	return _u
 }
 
 // SetNillableVerdict sets the "verdict" field if the given value is not nil.
-func (_u *AutomationSegmentObservationUpdate) SetNillableVerdict(v *automationsegmentobservation.Verdict) *AutomationSegmentObservationUpdate {
+func (_u *AutomationSegmentObservationUpdate) SetNillableVerdict(v *segmentverdict.Verdict) *AutomationSegmentObservationUpdate {
 	if v != nil {
 		_u.SetVerdict(*v)
 	}
@@ -206,13 +207,13 @@ func (_u *AutomationSegmentObservationUpdateOne) SetUpdatedAt(v time.Time) *Auto
 }
 
 // SetVerdict sets the "verdict" field.
-func (_u *AutomationSegmentObservationUpdateOne) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationUpdateOne {
+func (_u *AutomationSegmentObservationUpdateOne) SetVerdict(v segmentverdict.Verdict) *AutomationSegmentObservationUpdateOne {
 	_u.mutation.SetVerdict(v)
 	return _u
 }
 
 // SetNillableVerdict sets the "verdict" field if the given value is not nil.
-func (_u *AutomationSegmentObservationUpdateOne) SetNillableVerdict(v *automationsegmentobservation.Verdict) *AutomationSegmentObservationUpdateOne {
+func (_u *AutomationSegmentObservationUpdateOne) SetNillableVerdict(v *segmentverdict.Verdict) *AutomationSegmentObservationUpdateOne {
 	if v != nil {
 		_u.SetVerdict(*v)
 	}

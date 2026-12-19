@@ -11,6 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // OnsiteForm is the model entity for the OnsiteForm schema.
@@ -29,13 +31,13 @@ type OnsiteForm struct {
 	// Revision holds the value of the "revision" field.
 	Revision int64 `json:"revision,omitempty"`
 	// ActivityState holds the value of the "activity_state" field.
-	ActivityState onsiteform.ActivityState `json:"activity_state,omitempty"`
+	ActivityState definitionstate.ActivityState `json:"activity_state,omitempty"`
 	// ActivatedAt holds the value of the "activated_at" field.
 	ActivatedAt *time.Time `json:"activated_at,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// Format holds the value of the "format" field.
-	Format onsiteform.Format `json:"format,omitempty"`
+	Format onsiteformdef.Format `json:"format,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OnsiteFormQuery when eager-loading is set.
 	Edges        OnsiteFormEdges `json:"edges"`
@@ -140,7 +142,7 @@ func (_m *OnsiteForm) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field activity_state", values[i])
 			} else if value.Valid {
-				_m.ActivityState = onsiteform.ActivityState(value.String)
+				_m.ActivityState = definitionstate.ActivityState(value.String)
 			}
 		case onsiteform.FieldActivatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -159,7 +161,7 @@ func (_m *OnsiteForm) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field format", values[i])
 			} else if value.Valid {
-				_m.Format = onsiteform.Format(value.String)
+				_m.Format = onsiteformdef.Format(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

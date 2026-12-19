@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -73,7 +74,7 @@ func (_c *RuleVersionCreate) SetVersion(v int) *RuleVersionCreate {
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_c *RuleVersionCreate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionCreate {
+func (_c *RuleVersionCreate) SetPublicationState(v definitionstate.PublicationState) *RuleVersionCreate {
 	_c.mutation.SetPublicationState(v)
 	return _c
 }

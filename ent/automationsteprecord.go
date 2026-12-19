@@ -37,7 +37,7 @@ type AutomationStepRecord struct {
 	// LeftAt holds the value of the "left_at" field.
 	LeftAt *time.Time `json:"left_at,omitempty"`
 	// Outcome holds the value of the "outcome" field.
-	Outcome *automationsteprecord.Outcome `json:"outcome,omitempty"`
+	Outcome *automationstep.Outcome `json:"outcome,omitempty"`
 	// SkipReason holds the value of the "skip_reason" field.
 	SkipReason *automationstep.SkipReason `json:"skip_reason,omitempty"`
 	// PathID holds the value of the "path_id" field.
@@ -190,8 +190,8 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field outcome", values[i])
 			} else if value.Valid {
-				_m.Outcome = new(automationsteprecord.Outcome)
-				*_m.Outcome = automationsteprecord.Outcome(value.String)
+				_m.Outcome = new(automationstep.Outcome)
+				*_m.Outcome = automationstep.Outcome(value.String)
 			}
 		case automationsteprecord.FieldSkipReason:
 			if value, ok := values[i].(*sql.NullString); !ok {

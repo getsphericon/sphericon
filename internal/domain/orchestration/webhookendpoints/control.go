@@ -3,8 +3,9 @@ package webhookendpoints
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -22,7 +23,7 @@ func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEn
 	if revision != nil && before.Revision != *revision {
 		return nil, ErrRevisionChanged
 	}
-	change := HealthChange{Trigger: Disable, At: m.now(), Reason: webhookendpoint.DisabledReasonOwner}
+	change := HealthChange{Trigger: Disable, At: m.now(), Reason: webhookdisabled.ReasonOwner}
 	if enabled {
 		change = HealthChange{Trigger: Enable, At: m.now()}
 	}

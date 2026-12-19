@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // Automation is the model entity for the Automation schema.
@@ -29,7 +30,7 @@ type Automation struct {
 	// ArchivedAt holds the value of the "archived_at" field.
 	ArchivedAt *time.Time `json:"archived_at,omitempty"`
 	// ActivityState holds the value of the "activity_state" field.
-	ActivityState automation.ActivityState `json:"activity_state,omitempty"`
+	ActivityState definitionstate.ActivityState `json:"activity_state,omitempty"`
 	// ActivatedAt holds the value of the "activated_at" field.
 	ActivatedAt *time.Time `json:"activated_at,omitempty"`
 	// Revision holds the value of the "revision" field.
@@ -175,7 +176,7 @@ func (_m *Automation) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field activity_state", values[i])
 			} else if value.Valid {
-				_m.ActivityState = automation.ActivityState(value.String)
+				_m.ActivityState = definitionstate.ActivityState(value.String)
 			}
 		case automation.FieldActivatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

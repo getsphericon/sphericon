@@ -7,10 +7,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -173,7 +174,7 @@ func TestExternalBroadcastScheduleRefusesWhatIsNotAMoment(t *testing.T) {
 
 		assert.Equal(t, http.StatusBadRequest, res.Code, name+": "+res.Body.String())
 	}
-	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
+	assert.Equal(t, sendstate.SendStateDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
 }
 
 // A merge patch keeps the field it leaves out and clears the one it sets to null (RFC 7396).

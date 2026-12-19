@@ -4,11 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -31,7 +32,7 @@ func TestAClearingOfThePostalAddressQueuedFirstRefusesTheSchedule(t *testing.T) 
 	require.NoError(t, errs["clear"])
 	require.ErrorIs(t, errs["schedule"], outboundmessages.ErrPostalAddressRequired)
 	status := r.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostmasterID).SendState
-	assert.Equal(t, broadcast.SendStateDraft, status)
+	assert.Equal(t, sendstate.SendStateDraft, status)
 }
 
 func TestAScheduleQueuedFirstRefusesTheClearingOfThePostalAddress(t *testing.T) {

@@ -51,7 +51,7 @@ type AutomationSkippedEntry struct {
 	// Occurrence holds the value of the "occurrence" field.
 	Occurrence *datetrigger.StoredOccurrence `json:"occurrence,omitempty"`
 	// Reason holds the value of the "reason" field.
-	Reason automationskippedentry.Reason `json:"reason,omitempty"`
+	Reason automationstep.SkipReason `json:"reason,omitempty"`
 	// OccurredAt holds the value of the "occurred_at" field.
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -252,7 +252,7 @@ func (_m *AutomationSkippedEntry) assignValues(columns []string, values []any) e
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
-				_m.Reason = automationskippedentry.Reason(value.String)
+				_m.Reason = automationstep.SkipReason(value.String)
 			}
 		case automationskippedentry.FieldOccurredAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

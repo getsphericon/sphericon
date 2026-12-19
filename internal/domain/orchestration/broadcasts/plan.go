@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -222,7 +224,7 @@ func (d *Delivery) freezeAudience(ctx context.Context, s *ent.Scoped, b *ent.Bro
 		if err != nil {
 			return err
 		}
-		if current.SendState != broadcast.SendStateSending {
+		if current.SendState != sendstate.SendStateSending {
 			return lifecycle.ErrInvalidTransition
 		}
 		if current.FirstDueAt != nil {

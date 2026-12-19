@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 )
 
 const (
@@ -94,24 +95,10 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Verdict defines the type for the "verdict" enum field.
-type Verdict string
-
-// Verdict values.
-const (
-	VerdictUnknown Verdict = "unknown"
-	VerdictOutside Verdict = "outside"
-	VerdictInside  Verdict = "inside"
-)
-
-func (v Verdict) String() string {
-	return string(v)
-}
-
 // VerdictValidator is a validator for the "verdict" field enum values. It is called by the builders before save.
-func VerdictValidator(v Verdict) error {
+func VerdictValidator(v segmentverdict.Verdict) error {
 	switch v {
-	case VerdictUnknown, VerdictOutside, VerdictInside:
+	case "unknown", "outside", "inside":
 		return nil
 	default:
 		return fmt.Errorf("automationsegmentobservation: invalid enum value for verdict field: %q", v)
@@ -221,8 +208,3 @@ const (
 	ReadsOf_HasContactWith   = "Contact"
 	ReadsOf_ByContactField   = "Contact"
 )
-
-// Values is every value of the Verdict enum, in the schema's order.
-func (Verdict) Values() []string {
-	return []string{"unknown", "outside", "inside"}
-}

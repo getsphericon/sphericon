@@ -2,7 +2,6 @@
 package resources
 
 import (
-	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -16,7 +15,7 @@ import (
 // goverter:extend optionalString
 type Converter interface {
 	// goverter:enum:transform value
-	ObservationDevice(source collectapi.OnsiteFormObservationDevice) onsiteformdailyfigures.Device
+	ObservationDevice(source collectapi.OnsiteFormObservationDevice) onsiteformdef.FigureDevice
 
 	// goverter:enum:transform value
 	ObservationKind(source collectapi.OnsiteFormObservationKind) onsiteformdef.ObservationKind

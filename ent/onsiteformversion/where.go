@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -257,23 +258,33 @@ func VersionLTE(v int) predicate.OnsiteFormVersion {
 }
 
 // PublicationStateEQ applies the EQ predicate on the "publication_state" field.
-func PublicationStateEQ(v PublicationState) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldEQ(FieldPublicationState, v))
+func PublicationStateEQ(v definitionstate.PublicationState) predicate.OnsiteFormVersion {
+	vc := v
+	return predicate.OnsiteFormVersion(sql.FieldEQ(FieldPublicationState, vc))
 }
 
 // PublicationStateNEQ applies the NEQ predicate on the "publication_state" field.
-func PublicationStateNEQ(v PublicationState) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldNEQ(FieldPublicationState, v))
+func PublicationStateNEQ(v definitionstate.PublicationState) predicate.OnsiteFormVersion {
+	vc := v
+	return predicate.OnsiteFormVersion(sql.FieldNEQ(FieldPublicationState, vc))
 }
 
 // PublicationStateIn applies the In predicate on the "publication_state" field.
-func PublicationStateIn(vs ...PublicationState) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldIn(FieldPublicationState, vs...))
+func PublicationStateIn(vs ...definitionstate.PublicationState) predicate.OnsiteFormVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteFormVersion(sql.FieldIn(FieldPublicationState, v...))
 }
 
 // PublicationStateNotIn applies the NotIn predicate on the "publication_state" field.
-func PublicationStateNotIn(vs ...PublicationState) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldNotIn(FieldPublicationState, vs...))
+func PublicationStateNotIn(vs ...definitionstate.PublicationState) predicate.OnsiteFormVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteFormVersion(sql.FieldNotIn(FieldPublicationState, v...))
 }
 
 // PublishedAtEQ applies the EQ predicate on the "published_at" field.
