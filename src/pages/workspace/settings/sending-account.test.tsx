@@ -41,6 +41,7 @@ import {
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
+  siteProvider,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -65,7 +66,7 @@ const account: ConnectionResource = {
 
 const catalog = handleSiteConnectionsCatalog({
   body: [
-    {
+    siteProvider({
       providerId: 'smtp',
       displayName: 'SMTP',
       description: 'Send through any SMTP server.',
@@ -81,8 +82,8 @@ const catalog = handleSiteConnectionsCatalog({
       }),
       smsSendSchema: '',
       logoHash: '',
-    },
-    {
+    }),
+    siteProvider({
       providerId: 'vonage',
       displayName: 'Vonage',
       description: 'Send texts through Vonage.',
@@ -94,7 +95,7 @@ const catalog = handleSiteConnectionsCatalog({
       accountSchema: '',
       smsSendSchema: '',
       logoHash: '',
-    },
+    }),
   ],
 })
 
@@ -208,7 +209,7 @@ test('replaces the token of the selected bot and checks its access again', async
     [
       handleSiteConnectionsCatalog({
         body: [
-          {
+          siteProvider({
             providerId: 'telegram',
             displayName: 'Telegram',
             description: '',
@@ -223,7 +224,7 @@ test('replaces the token of the selected bot and checks its access again', async
             }),
             smsSendSchema: '',
             logoHash: '',
-          },
+          }),
         ],
       }),
       handleSiteConnectionsCheck(({ params }) =>

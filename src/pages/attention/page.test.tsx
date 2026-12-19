@@ -7,7 +7,7 @@ import {
 import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { attentionItem, testId } from '../../test/payloads.ts'
+import { attentionItem, testId, siteProvider } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
@@ -676,18 +676,20 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
       body: [
         { providerId: 'segment', displayName: 'Renamed Segment' },
         { providerId: 'rudderstack', displayName: 'RudderStack' },
-      ].map((entry) => ({
-        ...entry,
-        logoHash: '',
-        description: '',
-        documentationUrl: '',
-        categories: ['eventSources'],
-        capabilities: ['eventSource'],
-        accountSchema: '',
-        smsSendSchema: '',
-        maturity: 'stable',
-        setup: 'eventSource',
-      })),
+      ].map((entry) =>
+        siteProvider({
+          ...entry,
+          logoHash: '',
+          description: '',
+          documentationUrl: '',
+          categories: ['eventSources'],
+          capabilities: ['eventSource'],
+          accountSchema: '',
+          smsSendSchema: '',
+          maturity: 'stable',
+          setup: 'eventSource',
+        }),
+      ),
     }),
     handleSiteAttentionGet({
       body: {

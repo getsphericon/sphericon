@@ -372,7 +372,32 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
   }
 }
 
-export const SMTP_SETUP_PROVIDER: SiteProviderCatalogEntry = {
+// A catalog entry as the API returns it: the fields every entry carries, with the defaults of a
+// plain account-schema Provider; a test names only what it asserts on.
+export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProviderCatalogEntry {
+  return {
+    providerId: 'example',
+    displayName: 'Example',
+    description: '',
+    documentationUrl: '',
+    categories: [],
+    capabilities: [],
+    setup: 'smtp',
+    accountSchema: '',
+    smsSendSchema: '',
+    useSchemas: {},
+    sendersPerAccount: 'one',
+    accountNoun: 'account',
+    accountNounPlural: 'accounts',
+    builtIn: false,
+    inboundAdapters: [],
+    setupKind: 'accountSchema',
+    logoHash: '',
+    ...entry,
+  }
+}
+
+export const SMTP_SETUP_PROVIDER = siteProvider({
   providerId: 'smtp',
   displayName: 'SMTP',
   description: '',
@@ -387,7 +412,7 @@ export const SMTP_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   }),
   smsSendSchema: '',
   logoHash: '',
-}
+})
 
 // An enabled SMTP Integration of the email Channel, not the default, as the API returns it.
 export function emailIntegration(
@@ -882,7 +907,7 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
   }
 }
 
-export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
+export const SHOPIFY_SETUP_PROVIDER = siteProvider({
   providerId: 'shopify',
   displayName: 'Shopify',
   capabilities: ['commerceSync', 'businessEvents'],
@@ -895,4 +920,4 @@ export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   smsSendSchema: '',
   logoHash: '',
   maturity: 'stable',
-}
+})
