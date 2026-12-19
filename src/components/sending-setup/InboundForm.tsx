@@ -1,12 +1,15 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { ActionIcon, Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { IconPencil } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
+import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteIntegrationsGetOptions,
@@ -14,12 +17,7 @@ import {
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { IntegrationProvider } from '../../generated/site/types.gen.ts'
-import type {
-  InboundAdapterName,
-  SiteInbound,
-  SiteInboundInput,
-  SiteIntegrationResource,
-} from '../../generated/site/types.gen.ts'
+import type { SiteInboundInput, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -27,46 +25,11 @@ import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 import { CopyTextButton } from '../CopyTextButton.tsx'
-import { LeaveDialog } from '../LeaveDialog.tsx'
 import { useProviderName } from './useProviderName.ts'
 
-// The Integration as the form holds it: the update's input, which the read is (ADR 0206). The
-// adapter's secrets are read blank, and a secret left blank keeps the stored one.
-type InboundValues = z.input<typeof zSiteUpdateIntegrationInput>
-
-type Adapter = SiteInboundInput['adapter']
-type SesForm = Extract<SiteInboundInput, { adapter: 'ses' }>['form']['form']
-
-// What a form of SES's callbacks newly chosen starts from, as blank as an adapter's.
-const BLANK_SES_FORM = {
-  sns: () => ({ form: 'sns', topic: '' }),
-  eventPublishing: () => ({ form: 'eventPublishing', user: '', secret: '' }),
-} satisfies Record<SesForm, () => Extract<SiteInboundInput, { adapter: 'ses' }>['form']>
-
-// What an adapter newly chosen starts from: its settings blank. No setting of another adapter
-// carries over, and a secret is required. A table keyed by every adapter the contract names, so
-// one it adds fails to compile until it has its blank.
-const BLANK = {
-  ses: () => ({ adapter: 'ses', form: BLANK_SES_FORM.sns() }),
-  postmark: () => ({ adapter: 'postmark', user: '', secret: '' }),
-  mailgun: () => ({ adapter: 'mailgun', signingKey: '' }),
-  telegram: () => ({ adapter: 'telegram' }),
-} satisfies Record<Adapter, () => SiteInboundInput>
-
-// The secrets the saved adapter reads as rotating, which the form's alert names.
-function retiringOf(saved: SiteInbound | null): readonly string[] {
-  switch (saved?.adapter) {
-    case 'ses':
-      return saved.form.form === 'eventPublishing' ? saved.form.secretsRetiring : []
-    case 'postmark':
-    case 'mailgun':
-      return saved.secretsRetiring
-    case 'telegram':
-    case undefined:
-      break
-  }
-  return []
-}
+// What the adapter's form holds: the update's input, of which only `inbound` is written (ADR 0206).
+// The adapter's secrets are read blank, and a secret left blank keeps the stored one.
+type AdapterValues = z.input<typeof zSiteUpdateIntegrationInput>
 
 function useInboundTexts(telegram: boolean) {
   const { t } = useTranslation()
@@ -80,10 +43,10 @@ function useInboundTexts(telegram: boolean) {
   }
 }
 
-// The inbound side of the Integration as read (ADR 0254): its hook URL with the operations on it,
-// and the Inbound adapter its provider callbacks are read with. A Telegram bot's adapter is
-// fixed. A
-// Save the server accepts calls onSaved.
+// The inbound side of the Integration as read (ADR 0254, ADR 0319): its hook URL with the operations
+// on it, and the Inbound adapter its provider callbacks are read with, which a pencil opens in a
+// dialog. The adapter's name and fields come from its Provider's manifest, so the console knows no
+// adapter. A Telegram bot's adapter is fixed. A Save the server accepts calls onSaved.
 export function InboundForm({
   workspaceId,
   id,
@@ -102,34 +65,10 @@ export function InboundForm({
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
   const telegram = data.provider === IntegrationProvider.TELEGRAM
-  // The read is the write's shape: its secrets are blank and its secretsSet and secretsRetiring
-  // are taken and ignored by a write.
-  const values: InboundValues = data
-  const form = useAppForm({
-    defaultValues: values,
-    validators: {
-      onDynamic: zSiteUpdateIntegrationInput,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, save(value)),
-    },
-  })
+  const [editing, setEditing] = useState(false)
   const gone = useIntegrationGone(onClose)
   const saveError = t(($) => $.settings.integrations.inbound.saveError)
-  const mutation = useResourceMutation({
-    mutation: siteIntegrationsUpdateMutation(),
-    successMessage: t(($) => $.settings.integrations.inbound.saved),
-    errorTitle: saveError,
-    // Leave the form if its Integration was deleted.
-    handleError: (error) => gone(error, saveError),
-    form,
-    onDone: onSaved,
-  })
-  // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  async function save(body: InboundValues) {
-    await mutation.mutateAsync({ path, body })
-  }
-  // Retiring the old secrets of a rotation and a new hook key act on the stored Integration: they
-  // wait while the form holds a change or a write is under way.
+  // Retiring the old secrets of a rotation and a new hook key act on the stored Integration.
   const retire = useResourceMutation({
     mutation: siteIntegrationsUpdateMutation(),
     successMessage: t(($) => $.settings.integrations.inbound.retired),
@@ -143,161 +82,10 @@ export function InboundForm({
     errorTitle: regenerateError,
     handleError: (error) => gone(error, regenerateError),
   })
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const held = useSelector(form.store, (state) => state.values.inbound ?? null)
-  const adapters = data.inboundAdapters
-  const busy = changed || mutation.isPending || retire.isPending || regenerate.isPending
+  const busy = retire.isPending || regenerate.isPending
   const saved = data.inbound
-  const retiring = retiringOf(saved)
+  const retiring = saved?.secretsRetiring ?? []
   const texts = useInboundTexts(telegram)
-
-  // A secret the saved adapter holds says a blank keeps it and a new one starts a rotation; one of
-  // another adapter (or form) is not stored, and is required.
-  const secretProps = (stored: boolean) =>
-    stored
-      ? {
-          placeholder: t(($) => $.settings.integrations.inbound.secretKeep),
-          description: t(($) => $.settings.integrations.inbound.secretRotates),
-        }
-      : { required: true }
-  const adapterLabels = {
-    ses: t(($) => $.settings.integrations.inbound.adapterSes),
-    postmark: t(($) => $.settings.integrations.inbound.adapterPostmark),
-    mailgun: t(($) => $.settings.integrations.inbound.adapterMailgun),
-    telegram: t(($) => $.settings.integrations.inbound.adapterTelegram),
-  } satisfies Record<InboundAdapterName, string>
-  const sesFormLabels = {
-    sns: t(($) => $.settings.integrations.inbound.sesFormSns),
-    eventPublishing: t(($) => $.settings.integrations.inbound.sesFormEventPublishing),
-  } satisfies Record<SesForm, string>
-
-  // The fields of SES's form the form holds.
-  const sesFields = (ses: Extract<SiteInboundInput, { adapter: 'ses' }>) => {
-    switch (ses.form.form) {
-      case 'sns':
-        return (
-          <>
-            <Text size="sm">{t(($) => $.settings.integrations.inbound.sesSnsSetup)}</Text>
-            <form.AppField name="inbound.form.topic">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.inbound.sesTopic)}
-                  description={t(($) => $.settings.integrations.inbound.sesTopicHint)}
-                  placeholder="arn:aws:sns:eu-west-1:123456789012:ses-events"
-                  required
-                />
-              )}
-            </form.AppField>
-          </>
-        )
-      case 'eventPublishing':
-        return (
-          <>
-            <Text size="sm">
-              {t(($) => $.settings.integrations.inbound.sesEventPublishingSetup)}
-            </Text>
-            <form.AppField name="inbound.form.user">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.inbound.sesUser)}
-                  description={t(($) => $.settings.integrations.inbound.sesUserHint)}
-                  required
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="inbound.form.secret">
-              {(field) => (
-                <field.PasswordField
-                  label={t(($) => $.settings.integrations.inbound.sesSecret)}
-                  description={t(($) => $.settings.integrations.inbound.sesSecretHint)}
-                  {...secretProps(
-                    saved?.adapter === 'ses' &&
-                      saved.form.form === 'eventPublishing' &&
-                      saved.form.secretsSet.includes('secret'),
-                  )}
-                />
-              )}
-            </form.AppField>
-          </>
-        )
-    }
-    return null
-  }
-
-  // The fields of the adapter the form holds.
-  const adapterFields = () => {
-    switch (held?.adapter) {
-      case 'ses':
-        return (
-          <>
-            <form.AppField name="inbound.form">
-              {(field) => (
-                <field.SelectOfField<typeof held.form>
-                  label={t(($) => $.settings.integrations.inbound.sesForm)}
-                  data={Object.entries(sesFormLabels).map(([value, label]) => ({ value, label }))}
-                  toOption={(value) => value.form}
-                  // A newly chosen form starts blank: nothing of the other carries over.
-                  fromOption={(option) =>
-                    option === 'eventPublishing'
-                      ? BLANK_SES_FORM.eventPublishing()
-                      : BLANK_SES_FORM.sns()
-                  }
-                  allowDeselect={false}
-                />
-              )}
-            </form.AppField>
-            {sesFields(held)}
-          </>
-        )
-      case 'postmark':
-        return (
-          <>
-            <Text size="sm">{t(($) => $.settings.integrations.inbound.postmarkSetup)}</Text>
-            <form.AppField name="inbound.user">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.inbound.postmarkUser)}
-                  description={t(($) => $.settings.integrations.inbound.postmarkUserHint)}
-                  required
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="inbound.secret">
-              {(field) => (
-                <field.PasswordField
-                  label={t(($) => $.settings.integrations.inbound.postmarkSecret)}
-                  {...secretProps(
-                    saved?.adapter === 'postmark' && saved.secretsSet.includes('secret'),
-                  )}
-                />
-              )}
-            </form.AppField>
-          </>
-        )
-      case 'mailgun':
-        return (
-          <>
-            <Text size="sm">{t(($) => $.settings.integrations.inbound.mailgunSetup)}</Text>
-            <form.AppField name="inbound.signingKey">
-              {(field) => (
-                <field.PasswordField
-                  label={t(($) => $.settings.integrations.inbound.mailgunSigningKey)}
-                  description={t(($) => $.settings.integrations.inbound.mailgunSigningKeyHint)}
-                  {...secretProps(
-                    saved?.adapter === 'mailgun' && saved.secretsSet.includes('signingKey'),
-                  )}
-                />
-              )}
-            </form.AppField>
-          </>
-        )
-      case 'telegram':
-      case undefined:
-        break
-    }
-    return null
-  }
 
   const onRegenerate = () => {
     confirm({
@@ -365,50 +153,152 @@ export function InboundForm({
           </Alert>
         ) : null}
         {telegram ? null : (
-          <SaveForm form={form} pending={mutation.isPending}>
-            <Stack>
-              {adapters.length === 0 ? null : (
-                <form.AppField name="inbound">
-                  {(field) => (
-                    <field.SelectOfField<SiteInboundInput | null | undefined>
-                      label={t(($) => $.settings.integrations.inbound.adapter)}
-                      placeholder={t(($) => $.settings.integrations.inbound.noAdapter)}
-                      data={adapters.map((a) => ({ value: a, label: adapterLabels[a] }))}
-                      toOption={(value) => value?.adapter ?? null}
-                      // A newly chosen adapter starts blank: nothing of another carries over.
-                      fromOption={(option) => {
-                        const chosen = adapters.find((a) => a === option)
-                        return chosen === undefined ? null : BLANK[chosen]()
-                      }}
-                      clearable
-                    />
-                  )}
-                </form.AppField>
-              )}
-              {adapterFields()}
-              <Group justify="flex-end">
-                {onSkip && (
-                  <Button variant="default" onClick={() => onSkip(data)}>
-                    {t(($) => $.settings.integrations.feedback.skip)}
-                  </Button>
-                )}
-                {(!onSkip || held) && (
-                  <Button type="submit" loading={mutation.isPending}>
-                    {t(($) =>
-                      onSkip
-                        ? $.settings.integrations.feedback.save
-                        : $.settings.integrations.inbound.save,
-                    )}
-                  </Button>
-                )}
-              </Group>
-            </Stack>
-          </SaveForm>
+          <Group gap="xs">
+            <Text size="sm" fw={500}>
+              {t(($) => $.settings.integrations.inbound.adapter)}
+            </Text>
+            <Text size="sm">
+              {saved?.adapter ?? t(($) => $.settings.integrations.inbound.noAdapter)}
+            </Text>
+            {data.inboundAdapters.length > 0 && (
+              <ActionIcon
+                variant="subtle"
+                aria-label={t(($) => $.settings.integrations.inbound.change)}
+                disabled={busy}
+                onClick={() => setEditing(true)}
+              >
+                <IconPencil size={16} />
+              </ActionIcon>
+            )}
+            {onSkip && (
+              <Button variant="default" ml="auto" onClick={() => onSkip(data)}>
+                {t(($) => $.settings.integrations.feedback.skip)}
+              </Button>
+            )}
+          </Group>
         )}
       </Stack>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <Modal
+        opened={editing}
+        onClose={() => setEditing(false)}
+        title={t(($) => $.settings.integrations.inbound.change)}
+      >
+        <AdapterForm
+          path={path}
+          data={data}
+          onCancel={() => setEditing(false)}
+          onSaved={(sender) => {
+            setEditing(false)
+            onSaved(sender)
+          }}
+        />
+      </Modal>
     </>
+  )
+}
+
+// The form of the Inbound adapter: the adapter chosen among the ones the Provider's manifest lists
+// (none clears it), and its fields drawn from the adapter's schema (ADR 0307). A newly chosen adapter
+// starts from its own defaults: nothing of another carries over, and its secrets are required. The
+// saved adapter starts from what the read shows, its secrets blank: a blank one keeps the stored one
+// and a new value starts a rotation.
+function AdapterForm({
+  path,
+  data,
+  onCancel,
+  onSaved,
+}: {
+  path: { workspaceId: string; id: string }
+  data: SiteIntegrationResource
+  onCancel: () => void
+  onSaved: (sender: SiteIntegrationResource) => void
+}) {
+  const { t } = useTranslation()
+  const setup = useSchemaParts()
+  const saved = data.inbound
+  const defaultValues: AdapterValues = {
+    inbound: saved ? { adapter: saved.adapter, values: saved.values } : null,
+  }
+  const form = useAppForm({
+    defaultValues,
+    validators: {
+      onDynamic: zSiteUpdateIntegrationInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
+  })
+  const gone = useIntegrationGone(onCancel)
+  const saveError = t(($) => $.settings.integrations.inbound.saveError)
+  const mutation = useResourceMutation({
+    mutation: siteIntegrationsUpdateMutation(),
+    successMessage: t(($) => $.settings.integrations.inbound.saved),
+    errorTitle: saveError,
+    // Leave the form if its Integration was deleted.
+    handleError: (error) => gone(error, saveError),
+    form,
+    onDone: onSaved,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  async function save(body: AdapterValues) {
+    await mutation.mutateAsync({ path, body })
+  }
+  const held = useSelector(form.store, (state) => state.values.inbound ?? null)
+  const adapters = data.inboundAdapters
+  const chosen = adapters.find((a) => a.name === held?.adapter)
+  const stored = held !== null && saved?.adapter === held.adapter
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="inbound">
+          {(field) => (
+            <field.SelectOfField<SiteInboundInput | null | undefined>
+              label={t(($) => $.settings.integrations.inbound.adapter)}
+              placeholder={t(($) => $.settings.integrations.inbound.noAdapter)}
+              data={adapters.map((a) => ({ value: a.name, label: a.name }))}
+              toOption={(value) => value?.adapter ?? null}
+              fromOption={(option) => {
+                const next = adapters.find((a) => a.name === option)
+                if (next === undefined) {
+                  return null
+                }
+                // The saved adapter comes back as it was read; another starts from its defaults.
+                return saved?.adapter === next.name
+                  ? { adapter: next.name, values: saved.values }
+                  : { adapter: next.name, values: schemaDefaults(next.secretSchema) }
+              }}
+              clearable
+              clearButtonProps={{ 'aria-label': t(($) => $.actions.clear) }}
+            />
+          )}
+        </form.AppField>
+        {chosen && (
+          <form.AppField name="inbound.values" validators={setup.validators}>
+            {(field) => (
+              <field.SchemaField
+                // A newly chosen adapter draws its own fields afresh.
+                key={chosen.name}
+                schema={chosen.secretSchema}
+                parts={setup.parts}
+                editing={
+                  stored
+                    ? { secretNote: t(($) => $.settings.integrations.inbound.secretRotates) }
+                    : undefined
+                }
+              />
+            )}
+          </form.AppField>
+        )}
+        <Group justify="flex-end">
+          <Button variant="default" disabled={mutation.isPending} onClick={onCancel}>
+            {t(($) => $.actions.cancel)}
+          </Button>
+          <Button type="submit" loading={mutation.isPending}>
+            {t(($) => $.settings.integrations.inbound.save)}
+          </Button>
+        </Group>
+      </Stack>
+    </SaveForm>
   )
 }
 

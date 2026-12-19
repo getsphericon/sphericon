@@ -153,26 +153,6 @@ func (_u *IntegrationUpdate) ClearInboundAdapter() *IntegrationUpdate {
 	return _u
 }
 
-// SetInboundForm sets the "inbound_form" field.
-func (_u *IntegrationUpdate) SetInboundForm(v inboundadapter.Form) *IntegrationUpdate {
-	_u.mutation.SetInboundForm(v)
-	return _u
-}
-
-// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationUpdate {
-	if v != nil {
-		_u.SetInboundForm(*v)
-	}
-	return _u
-}
-
-// ClearInboundForm clears the value of the "inbound_form" field.
-func (_u *IntegrationUpdate) ClearInboundForm() *IntegrationUpdate {
-	_u.mutation.ClearInboundForm()
-	return _u
-}
-
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
 func (_u *IntegrationUpdate) SetInboundSettingsEncrypted(v string) *IntegrationUpdate {
 	_u.mutation.SetInboundSettingsEncrypted(v)
@@ -583,16 +563,6 @@ func (_u *IntegrationUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Integration.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.InboundAdapter(); ok {
-		if err := integration.InboundAdapterValidator(v); err != nil {
-			return &ValidationError{Name: "inbound_adapter", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_adapter": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.InboundForm(); ok {
-		if err := integration.InboundFormValidator(v); err != nil {
-			return &ValidationError{Name: "inbound_form", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_form": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.IngestKey(); ok {
 		if err := integration.IngestKeyValidator(v); err != nil {
 			return &ValidationError{Name: "ingest_key", err: fmt.Errorf(`ent: validator failed for field "Integration.ingest_key": %w`, err)}
@@ -654,16 +624,10 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.InboundAdapter(); ok {
-		_spec.SetField(integration.FieldInboundAdapter, field.TypeEnum, value)
+		_spec.SetField(integration.FieldInboundAdapter, field.TypeString, value)
 	}
 	if _u.mutation.InboundAdapterCleared() {
-		_spec.ClearField(integration.FieldInboundAdapter, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.InboundForm(); ok {
-		_spec.SetField(integration.FieldInboundForm, field.TypeEnum, value)
-	}
-	if _u.mutation.InboundFormCleared() {
-		_spec.ClearField(integration.FieldInboundForm, field.TypeEnum)
+		_spec.ClearField(integration.FieldInboundAdapter, field.TypeString)
 	}
 	if value, ok := _u.mutation.InboundSettingsEncrypted(); ok {
 		_spec.SetField(integration.FieldInboundSettingsEncrypted, field.TypeString, value)
@@ -1147,26 +1111,6 @@ func (_u *IntegrationUpdateOne) ClearInboundAdapter() *IntegrationUpdateOne {
 	return _u
 }
 
-// SetInboundForm sets the "inbound_form" field.
-func (_u *IntegrationUpdateOne) SetInboundForm(v inboundadapter.Form) *IntegrationUpdateOne {
-	_u.mutation.SetInboundForm(v)
-	return _u
-}
-
-// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetInboundForm(*v)
-	}
-	return _u
-}
-
-// ClearInboundForm clears the value of the "inbound_form" field.
-func (_u *IntegrationUpdateOne) ClearInboundForm() *IntegrationUpdateOne {
-	_u.mutation.ClearInboundForm()
-	return _u
-}
-
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
 func (_u *IntegrationUpdateOne) SetInboundSettingsEncrypted(v string) *IntegrationUpdateOne {
 	_u.mutation.SetInboundSettingsEncrypted(v)
@@ -1590,16 +1534,6 @@ func (_u *IntegrationUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Integration.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.InboundAdapter(); ok {
-		if err := integration.InboundAdapterValidator(v); err != nil {
-			return &ValidationError{Name: "inbound_adapter", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_adapter": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.InboundForm(); ok {
-		if err := integration.InboundFormValidator(v); err != nil {
-			return &ValidationError{Name: "inbound_form", err: fmt.Errorf(`ent: validator failed for field "Integration.inbound_form": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.IngestKey(); ok {
 		if err := integration.IngestKeyValidator(v); err != nil {
 			return &ValidationError{Name: "ingest_key", err: fmt.Errorf(`ent: validator failed for field "Integration.ingest_key": %w`, err)}
@@ -1678,16 +1612,10 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.InboundAdapter(); ok {
-		_spec.SetField(integration.FieldInboundAdapter, field.TypeEnum, value)
+		_spec.SetField(integration.FieldInboundAdapter, field.TypeString, value)
 	}
 	if _u.mutation.InboundAdapterCleared() {
-		_spec.ClearField(integration.FieldInboundAdapter, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.InboundForm(); ok {
-		_spec.SetField(integration.FieldInboundForm, field.TypeEnum, value)
-	}
-	if _u.mutation.InboundFormCleared() {
-		_spec.ClearField(integration.FieldInboundForm, field.TypeEnum)
+		_spec.ClearField(integration.FieldInboundAdapter, field.TypeString)
 	}
 	if value, ok := _u.mutation.InboundSettingsEncrypted(); ok {
 		_spec.SetField(integration.FieldInboundSettingsEncrypted, field.TypeString, value)

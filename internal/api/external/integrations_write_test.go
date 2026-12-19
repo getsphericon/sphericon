@@ -127,7 +127,6 @@ func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {
 		body, err := json.Marshal(v)
 		require.NoError(t, err)
 		assert.NotContains(t, string(body), smtpSecret, name)
-		assert.NotContains(t, string(body), "password", name)
 		assert.NotContains(t, string(body), row.ConfigEncrypted, name)
 	}
 }

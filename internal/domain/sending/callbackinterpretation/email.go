@@ -52,7 +52,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deliver
 		WorkspaceID:       tx.Scoped.WorkspaceID(),
 		ContactID:         contactID,
 		Email:             address,
-		Provider:          string(tx.Adapter),
+		Provider:          string(tx.Provider),
 		SendingDomain:     n.SendingDomain,
 		Reason:            n.Reason,
 		ProviderMessageID: n.MessageID,

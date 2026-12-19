@@ -38,11 +38,11 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
         return new InboundResource();
     }
     /**
-     * Gets the adapter property value. The adapter property
-     * @return a {@link InboundResourceAdapter}
+     * Gets the adapter property value. The adapter&apos;s name, as the Provider&apos;s manifest in the provider catalog lists it
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public InboundResourceAdapter getAdapter() {
+    public String getAdapter() {
         return this.backingStore.get("adapter");
     }
     /**
@@ -72,45 +72,36 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
-        deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(InboundResourceAdapter::forValue)); });
-        deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(SesFormResource::createFromDiscriminatorValue)); });
-        deserializerMap.put("secretsRetiring", (n) -> { this.setSecretsRetiring(n.getCollectionOfEnumValues(PostmarkSecret::forValue)); });
-        deserializerMap.put("secretsSet", (n) -> { this.setSecretsSet(n.getCollectionOfEnumValues(PostmarkSecret::forValue)); });
-        deserializerMap.put("user", (n) -> { this.setUser(n.getStringValue()); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getStringValue()); });
+        deserializerMap.put("secretsRetiring", (n) -> { this.setSecretsRetiring(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("secretsSet", (n) -> { this.setSecretsSet(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("values", (n) -> { this.setValues(n.getObjectValue(InboundValues::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the form property value. The form SES&apos;s callbacks are read in, as saved
-     * @return a {@link SesFormResource}
+     * Gets the secretsRetiring property value. The names of the secret fields that are rotating: their old value is still accepted
+     * @return a {@link java.util.List<String>}
      */
     @jakarta.annotation.Nullable
-    public SesFormResource getForm() {
-        return this.backingStore.get("form");
-    }
-    /**
-     * Gets the secretsRetiring property value. The secret settings that are rotating: a retiring value is still accepted beside the current one
-     * @return a {@link java.util.List<PostmarkSecret>}
-     */
-    @jakarta.annotation.Nullable
-    public java.util.List<PostmarkSecret> getSecretsRetiring() {
+    public java.util.List<String> getSecretsRetiring() {
         return this.backingStore.get("secretsRetiring");
     }
     /**
-     * Gets the secretsSet property value. The secret settings that have a stored value, which no read shows
-     * @return a {@link java.util.List<PostmarkSecret>}
+     * Gets the secretsSet property value. The names of the secret fields that have a saved value, which no read shows
+     * @return a {@link java.util.List<String>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<PostmarkSecret> getSecretsSet() {
+    public java.util.List<String> getSecretsSet() {
         return this.backingStore.get("secretsSet");
     }
     /**
-     * Gets the user property value. The basic auth user name the webhook is verified with
-     * @return a {@link String}
+     * Gets the values property value. The settings that are not secrets, by field name
+     * @return a {@link InboundValues}
      */
     @jakarta.annotation.Nullable
-    public String getUser() {
-        return this.backingStore.get("user");
+    public InboundValues getValues() {
+        return this.backingStore.get("values");
     }
     /**
      * Serializes information the current object
@@ -118,18 +109,17 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeEnumValue("adapter", this.getAdapter());
-        writer.writeObjectValue("form", this.getForm());
-        writer.writeCollectionOfEnumValues("secretsRetiring", this.getSecretsRetiring());
-        writer.writeCollectionOfEnumValues("secretsSet", this.getSecretsSet());
-        writer.writeStringValue("user", this.getUser());
+        writer.writeStringValue("adapter", this.getAdapter());
+        writer.writeCollectionOfPrimitiveValues("secretsRetiring", this.getSecretsRetiring());
+        writer.writeCollectionOfPrimitiveValues("secretsSet", this.getSecretsSet());
+        writer.writeObjectValue("values", this.getValues());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
-     * Sets the adapter property value. The adapter property
+     * Sets the adapter property value. The adapter&apos;s name, as the Provider&apos;s manifest in the provider catalog lists it
      * @param value Value to set for the adapter property.
      */
-    public void setAdapter(@jakarta.annotation.Nullable final InboundResourceAdapter value) {
+    public void setAdapter(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("adapter", value);
     }
     /**
@@ -148,31 +138,24 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore = value;
     }
     /**
-     * Sets the form property value. The form SES&apos;s callbacks are read in, as saved
-     * @param value Value to set for the form property.
-     */
-    public void setForm(@jakarta.annotation.Nullable final SesFormResource value) {
-        this.backingStore.set("form", value);
-    }
-    /**
-     * Sets the secretsRetiring property value. The secret settings that are rotating: a retiring value is still accepted beside the current one
+     * Sets the secretsRetiring property value. The names of the secret fields that are rotating: their old value is still accepted
      * @param value Value to set for the secretsRetiring property.
      */
-    public void setSecretsRetiring(@jakarta.annotation.Nullable final java.util.List<PostmarkSecret> value) {
+    public void setSecretsRetiring(@jakarta.annotation.Nullable final java.util.List<String> value) {
         this.backingStore.set("secretsRetiring", value);
     }
     /**
-     * Sets the secretsSet property value. The secret settings that have a stored value, which no read shows
+     * Sets the secretsSet property value. The names of the secret fields that have a saved value, which no read shows
      * @param value Value to set for the secretsSet property.
      */
-    public void setSecretsSet(@jakarta.annotation.Nullable final java.util.List<PostmarkSecret> value) {
+    public void setSecretsSet(@jakarta.annotation.Nullable final java.util.List<String> value) {
         this.backingStore.set("secretsSet", value);
     }
     /**
-     * Sets the user property value. The basic auth user name the webhook is verified with
-     * @param value Value to set for the user property.
+     * Sets the values property value. The settings that are not secrets, by field name
+     * @param value Value to set for the values property.
      */
-    public void setUser(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("user", value);
+    public void setValues(@jakarta.annotation.Nullable final InboundValues value) {
+        this.backingStore.set("values", value);
     }
 }

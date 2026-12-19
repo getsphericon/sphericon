@@ -54,8 +54,8 @@ model IntegrationResource {
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none */
   inbound: InboundResource | null;
 
-  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
-  inboundAdapters: InboundAdapterName[];
+  /** The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
+  inboundAdapters: string[];
 
   /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
   hookUrl: string;
@@ -140,11 +140,7 @@ const integrationExample: IntegrationResource = #{
   },
   warnings: #[],
   inbound: null,
-  inboundAdapters: #[
-    InboundAdapterName.ses,
-    InboundAdapterName.postmark,
-    InboundAdapterName.mailgun
-  ],
+  inboundAdapters: #[],
   hookUrl: "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
   discardedAt: null,
   revision: 1,

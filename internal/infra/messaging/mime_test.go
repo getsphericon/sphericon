@@ -119,7 +119,7 @@ func TestBuildMIMETestSendOriginByCallbackSource(t *testing.T) {
 	for source, want := range map[inboundadapter.Adapter]string{
 		inboundadapter.Postmark: "X-PM-Metadata-Sphericon-Origin: test",
 		inboundadapter.Mailgun:  `X-Mailgun-Variables: {"sphericon-origin":"test"}`,
-		inboundadapter.SES:      "X-SES-MESSAGE-TAGS: sphericon-origin=test",
+		inboundadapter.SNS:      "X-SES-MESSAGE-TAGS: sphericon-origin=test",
 	} {
 		t.Run(string(source), func(t *testing.T) {
 			raw := render(t, messaging.EmailMessage{

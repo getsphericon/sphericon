@@ -18974,23 +18974,6 @@ func (m *IntegrationMutation) OldInboundAdapter(ctx context.Context) (v *inbound
 	return oldValue.InboundAdapter, nil
 }
 
-// OldInboundForm returns the old "inbound_form" field's value of the Integration entity.
-// If the Integration object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IntegrationMutation) OldInboundForm(ctx context.Context) (v *inboundadapter.Form, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldInboundForm is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldInboundForm requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldInboundForm: %w", err)
-	}
-	return oldValue.InboundForm, nil
-}
-
 // OldInboundSettingsEncrypted returns the old "inbound_settings_encrypted" field's value of the Integration entity.
 // If the Integration object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -19120,8 +19103,6 @@ func (m *IntegrationMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldConnectionID(ctx)
 	case integration.FieldInboundAdapter:
 		return m.OldInboundAdapter(ctx)
-	case integration.FieldInboundForm:
-		return m.OldInboundForm(ctx)
 	case integration.FieldInboundSettingsEncrypted:
 		return m.OldInboundSettingsEncrypted(ctx)
 	case integration.FieldIngestKey:

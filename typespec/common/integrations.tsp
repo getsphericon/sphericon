@@ -148,7 +148,7 @@ model CreateIntegrationInput {
   config: CreateIntegrationConfigInput;
 
   /** The Inbound adapter to read provider callbacks with, and its settings. */
-  inbound?: CreateInboundInput | null;
+  inbound?: InboundInput | null;
 }
 
 /** Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret. */
@@ -315,223 +315,38 @@ union IntegrationConfig {
   connectedSms: ConnectedSmsConfig,
 }
 
-// --- Inbound adapter (ADR 0254) ---
+// --- Inbound adapter (ADR 0254, ADR 0319) ---
 //
-// An Integration reads its provider's callbacks with a built-in Inbound adapter and that adapter's
-// own typed settings. They are written as an Integration's `config` is: a union on the adapter's
-// name, each arm declaring only its own settings (SES's is itself a union on its `form`), with the
-// secrets generic over `KeptSecret` (an update) and `NewSecret` (a create), ADR 0234. A provider's
-// adapter is one more arm of each union (docs/architecture/inbound-adapters.md).
+// An Integration reads its provider's callbacks with one of the Inbound adapters its Provider's
+// manifest lists, and the adapter's settings are the values of the fields of the adapter's
+// secret schema. The contract names no adapter and no field: the provider catalog carries the list
+// and the schemas (docs/architecture/inbound-adapters.md).
 
-/** The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>` */
-@pattern("^arn:aws[a-z-]*:sns:[a-z0-9-]+:\\d+:[A-Za-z0-9_-]+$")
-scalar SnsTopicArn extends string;
+/** The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly` */
+@openMap
+model InboundValues is Record<string>;
 
-/** The user name an HTTP basic auth callback is posted with */
-@minLength(1)
-scalar BasicAuthUser extends string;
+/** The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it */
+model InboundInput {
+  /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
+  adapter: string;
 
-/** The Inbound adapter names, as an Integration's provider lists the ones it takes */
-enum InboundAdapterName {
-  ses,
-  postmark,
-  mailgun,
-  telegram,
-}
-
-/** The name of a secret setting of the SES adapter's event-publishing form */
-enum SesEventPublishingSecret {
-  secret,
-}
-
-/** The name of a secret setting of the Postmark adapter */
-enum PostmarkSecret {
-  secret,
-}
-
-/** The name of a secret setting of the Mailgun adapter */
-enum MailgunSecret {
-  signingKey,
-}
-
-/** SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused */
-model SesSnsFormInput {
-  form: "sns";
-
-  /** The SNS topic your SES events are published to */
-  topic: SnsTopicArn;
-}
-
-/** SES's event-publishing form (`eventPublishing`): the Amazon EventBridge event that carries an SES event, posted to the hook URL by an EventBridge API destination (or by your own forwarder in the same shape: the SES event as `detail`, and an `id` that stays the same on a retry), verified by HTTP basic auth */
-model SesEventPublishingFormInputOf<Secret extends string> {
-  form: "eventPublishing";
-
-  /** The HTTP basic auth user name the sender posts with */
-  user: BasicAuthUser;
-
-  /** The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it */
-  secret: Secret;
-}
-
-/** SES's event-publishing form as an update writes it */
-model SesEventPublishingFormInput is SesEventPublishingFormInputOf<KeptSecret>;
-
-/** SES's event-publishing form as a create writes it */
-model CreateSesEventPublishingFormInput
-  is SesEventPublishingFormInputOf<NewSecret>;
-
-/** The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union SesFormInput {
-  sns: SesSnsFormInput,
-  eventPublishing: SesEventPublishingFormInput,
-}
-
-/** The form SES's callbacks are read in, as a create writes it */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union CreateSesFormInput {
-  sns: SesSnsFormInput,
-  eventPublishing: CreateSesEventPublishingFormInput,
-}
-
-/** Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form` */
-model SesInboundInput {
-  adapter: "ses";
-  form: SesFormInput;
-}
-
-/** Amazon SES's Inbound adapter as a create writes it */
-model CreateSesInboundInput {
-  adapter: "ses";
-  form: CreateSesFormInput;
-}
-
-/** Postmark's Inbound adapter: the basic auth user name and password its webhook URL carries. Postmark does not sign webhooks, so basic auth is its documented protection */
-model PostmarkInboundInputOf<Secret extends string> {
-  adapter: "postmark";
-
-  /** The basic auth user name set in the webhook URL */
-  user: BasicAuthUser;
-
-  /** The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does */
-  secret: Secret;
-}
-
-/** Postmark's Inbound adapter as an update writes it */
-model PostmarkInboundInput is PostmarkInboundInputOf<KeptSecret>;
-
-/** Postmark's Inbound adapter as a create writes it */
-model CreatePostmarkInboundInput is PostmarkInboundInputOf<NewSecret>;
-
-/** Mailgun's Inbound adapter */
-model MailgunInboundInputOf<Secret extends string> {
-  adapter: "mailgun";
-
-  /** The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does */
-  signingKey: Secret;
-}
-
-/** Mailgun's Inbound adapter as an update writes it */
-model MailgunInboundInput is MailgunInboundInputOf<KeptSecret>;
-
-/** Mailgun's Inbound adapter as a create writes it */
-model CreateMailgunInboundInput is MailgunInboundInputOf<NewSecret>;
-
-/** Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it */
-model TelegramInboundInput {
-  adapter: "telegram";
-}
-
-/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram` */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union InboundInput {
-  ses: SesInboundInput,
-  postmark: PostmarkInboundInput,
-  mailgun: MailgunInboundInput,
-  telegram: TelegramInboundInput,
-}
-
-/** The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union CreateInboundInput {
-  ses: CreateSesInboundInput,
-  postmark: CreatePostmarkInboundInput,
-  mailgun: CreateMailgunInboundInput,
-  telegram: TelegramInboundInput,
-}
-
-/** SES's SNS form as saved */
-model SesSnsFormResource {
-  form: "sns";
-
-  /** The topic the notifications are read from */
-  topic: string;
-}
-
-/** SES's event-publishing form as saved */
-model SesEventPublishingFormResource {
-  form: "eventPublishing";
-
-  /** The HTTP basic auth user name */
-  user: string;
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: SesEventPublishingSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: SesEventPublishingSecret[];
-}
-
-/** The form SES's callbacks are read in, as saved */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
-union SesFormResource {
-  sns: SesSnsFormResource,
-  eventPublishing: SesEventPublishingFormResource,
-}
-
-/** Amazon SES's Inbound adapter as saved */
-model SesInboundResource {
-  adapter: "ses";
-  form: SesFormResource;
-}
-
-/** Postmark's Inbound adapter as saved */
-model PostmarkInboundResource {
-  adapter: "postmark";
-
-  /** The basic auth user name the webhook is verified with */
-  user: string;
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: PostmarkSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: PostmarkSecret[];
-}
-
-/** Mailgun's Inbound adapter as saved */
-model MailgunInboundResource {
-  adapter: "mailgun";
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: MailgunSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: MailgunSecret[];
-}
-
-/** Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown */
-model TelegramInboundResource {
-  adapter: "telegram";
+  values: InboundValues;
 }
 
 /** The Inbound adapter an Integration reads its callbacks with, as saved */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
-union InboundResource {
-  ses: SesInboundResource,
-  postmark: PostmarkInboundResource,
-  mailgun: MailgunInboundResource,
-  telegram: TelegramInboundResource,
+model InboundResource {
+  /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
+  adapter: string;
+
+  /** The settings that are not secrets, by field name */
+  values: InboundValues;
+
+  /** The names of the secret fields that have a saved value, which no read shows */
+  secretsSet: string[];
+
+  /** The names of the secret fields that are rotating: their old value is still accepted */
+  secretsRetiring: string[];
 }
 
 /** An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on). */

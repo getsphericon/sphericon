@@ -55219,24 +55219,6 @@ func (x *IntegrationScopedCreate) SetNillableInboundAdapter(v *inboundadapter.Ad
 
 const RoleOf_IntegrationScopedCreate_SetNillableInboundAdapter = RoleStep
 
-// SetInboundForm sets the "inbound_form" field.
-func (x *IntegrationScopedCreate) SetInboundForm(v inboundadapter.Form) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetInboundForm(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetInboundForm = RoleStep
-
-// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationScopedCreate {
-	if v != nil {
-		x.SetInboundForm(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillableInboundForm = RoleStep
-
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
 func (x *IntegrationScopedCreate) SetInboundSettingsEncrypted(v string) *IntegrationScopedCreate {
 	x.set = append(x.set, func(b *IntegrationCreate) { b.SetInboundSettingsEncrypted(v) })
@@ -55813,32 +55795,6 @@ func (x *IntegrationScopedUpdateOne) ClearInboundAdapter() *IntegrationScopedUpd
 }
 
 const RoleOf_IntegrationScopedUpdateOne_ClearInboundAdapter = RoleStep
-
-// SetInboundForm sets the "inbound_form" field.
-func (x *IntegrationScopedUpdateOne) SetInboundForm(v inboundadapter.Form) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetInboundForm(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetInboundForm = RoleStep
-
-// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetInboundForm(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillableInboundForm = RoleStep
-
-// ClearInboundForm clears the value of the "inbound_form" field.
-func (x *IntegrationScopedUpdateOne) ClearInboundForm() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearInboundForm() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_ClearInboundForm = RoleStep
 
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
 func (x *IntegrationScopedUpdateOne) SetInboundSettingsEncrypted(v string) *IntegrationScopedUpdateOne {
@@ -56490,32 +56446,6 @@ func (x *IntegrationScopedUpdate) ClearInboundAdapter() *IntegrationScopedUpdate
 }
 
 const RoleOf_IntegrationScopedUpdate_ClearInboundAdapter = RoleStep
-
-// SetInboundForm sets the "inbound_form" field.
-func (x *IntegrationScopedUpdate) SetInboundForm(v inboundadapter.Form) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetInboundForm(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetInboundForm = RoleStep
-
-// SetNillableInboundForm sets the "inbound_form" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableInboundForm(v *inboundadapter.Form) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetInboundForm(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillableInboundForm = RoleStep
-
-// ClearInboundForm clears the value of the "inbound_form" field.
-func (x *IntegrationScopedUpdate) ClearInboundForm() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearInboundForm() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_ClearInboundForm = RoleStep
 
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
 func (x *IntegrationScopedUpdate) SetInboundSettingsEncrypted(v string) *IntegrationScopedUpdate {

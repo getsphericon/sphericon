@@ -12,29 +12,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Inbound adapter of an Integration (ADR 0254) through /api: the typed `inbound` object with
-// one variant per adapter, read back, switched and refused as on the Site API.
+// The Inbound adapter of an Integration (ADR 0254, ADR 0319) through /api: one generic `inbound`
+// object, the adapter's name and its values, read back, switched and refused as on the Site API.
 
-func createWith(sum externalapi.CreateInboundInputSum) externalapi.OptNilCreateInboundInput {
-	return externalapi.NewOptNilCreateInboundInput(externalapi.CreateInboundInput{OneOf: sum})
+func inboundWith(adapter string, values map[string]string) externalapi.OptNilInboundInput {
+	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{Adapter: adapter, Values: externalapi.InboundValues(values)})
 }
 
-func snsInbound(topic string) externalapi.OptNilCreateInboundInput {
-	return createWith(externalapi.NewCreateSesInboundInputCreateInboundInputSum(externalapi.CreateSesInboundInput{
-		Adapter: externalapi.CreateSesInboundInputAdapterSes,
-		Form: externalapi.CreateSesFormInput{OneOf: externalapi.NewSesSnsFormInputCreateSesFormInputSum(externalapi.SesSnsFormInput{
-			Form: externalapi.SesSnsFormInputFormSns, Topic: externalapi.SnsTopicArn(topic),
-		})},
-	}))
-}
-
-func TestExternalIntegrationsSESTakesTheSesAdapterInItsSnsForm(t *testing.T) {
+func TestExternalIntegrationsSESTakesTheSnsAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	const topic = "arn:aws:sns:eu-west-1:123456789012:ses-events"
 	sender := sesSender(sesAccount(t, c, ""))
-	create := func(inbound externalapi.OptNilCreateInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
+	create := func(inbound externalapi.OptNilInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
 		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 			Name:    externalapi.Name("SES inbound"),
 			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sender)},
@@ -42,17 +33,14 @@ func TestExternalIntegrationsSESTakesTheSesAdapterInItsSnsForm(t *testing.T) {
 		}, externalapi.IntegrationsCreateParams{})
 	}
 
-	_, noTopic := create(snsInbound(""))
+	_, noTopic := create(inboundWith("sns", map[string]string{"topic": ""}))
 	refused := testhelper.ExternalRefusal(t, noTopic, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/inbound/form/topic")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/inbound/values/topic")
 
-	created, err := create(snsInbound(topic))
+	created, err := create(inboundWith("sns", map[string]string{"topic": topic}))
 	require.NoError(t, err)
-	ses, ok := created.Response.Inbound.Value.OneOf.GetSesInboundResource()
-	require.True(t, ok, "the inbound object is the ses variant")
-	sns, ok := ses.Form.OneOf.GetSesSnsFormResource()
-	require.True(t, ok, "the form is sns")
-	assert.Equal(t, topic, sns.Topic)
+	assert.Equal(t, "sns", created.Response.Inbound.Value.Adapter)
+	assert.Equal(t, topic, created.Response.Inbound.Value.Values["topic"])
 
 	cleared, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}},
 		externalapi.IntegrationsUpdateParams{ID: created.Response.ID, IfMatch: created.ETag})
@@ -60,22 +48,16 @@ func TestExternalIntegrationsSESTakesTheSesAdapterInItsSnsForm(t *testing.T) {
 	assert.True(t, cleared.Response.Inbound.Null)
 }
 
-func TestExternalIntegrationsSESTakesTheSesAdapterInItsEventPublishingForm(t *testing.T) {
+func TestExternalIntegrationsSESTakesTheEventPublishingAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	sender := sesSender(sesAccount(t, c, ""))
 	create := func(user, secret string) (*externalapi.IntegrationResourceHeaders, error) {
-		in := externalapi.CreateSesInboundInput{
-			Adapter: externalapi.CreateSesInboundInputAdapterSes,
-			Form: externalapi.CreateSesFormInput{OneOf: externalapi.NewCreateSesEventPublishingFormInputCreateSesFormInputSum(externalapi.CreateSesEventPublishingFormInput{
-				Form: externalapi.CreateSesEventPublishingFormInputFormEventPublishing, User: externalapi.BasicAuthUser(user), Secret: externalapi.NewSecret(secret),
-			})},
-		}
 		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 			Name:    externalapi.Name("SES event publishing"),
 			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sender)},
-			Inbound: createWith(externalapi.NewCreateSesInboundInputCreateInboundInputSum(in)),
+			Inbound: inboundWith("eventPublishing", map[string]string{"user": user, "password": secret}),
 		}, externalapi.IntegrationsCreateParams{})
 	}
 
@@ -85,46 +67,34 @@ func TestExternalIntegrationsSESTakesTheSesAdapterInItsEventPublishingForm(t *te
 
 	noUserFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, noUser, http.StatusBadRequest).Errors)
 	noPasswordFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, noPassword, http.StatusBadRequest).Errors)
-	assert.Contains(t, noUserFields, "/inbound/form/user")
-	assert.Contains(t, noPasswordFields, "/inbound/form/secret")
+	assert.Contains(t, noUserFields, "/inbound/values/user")
+	assert.Contains(t, noPasswordFields, "/inbound/values/password")
 	require.NoError(t, err)
-	ses, ok := created.Response.Inbound.Value.OneOf.GetSesInboundResource()
-	require.True(t, ok)
-	ep, ok := ses.Form.OneOf.GetSesEventPublishingFormResource()
-	require.True(t, ok, "the form is eventPublishing")
-	assert.Equal(t, "hook", ep.User)
-	assert.Equal(t, []externalapi.SesEventPublishingSecret{externalapi.SesEventPublishingSecretSecret}, ep.SecretsSet)
+	assert.Equal(t, "hook", created.Response.Inbound.Value.Values["user"])
+	assert.Equal(t, []string{"password"}, created.Response.Inbound.Value.SecretsSet)
 }
 
 func TestExternalIntegrationsSMTPTakesThePostmarkAndMailgunAdapters(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	create := func(provider string, inbound externalapi.CreateInboundInputSum) (*externalapi.IntegrationResourceHeaders, error) {
+	create := func(provider string, inbound externalapi.OptNilInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
 		return c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-			Name: externalapi.Name("Relay"), Config: smtpInput(smtpAccount(t, c, provider)), Inbound: createWith(inbound),
+			Name: externalapi.Name("Relay"), Config: smtpInput(smtpAccount(t, c, provider)), Inbound: inbound,
 		}, externalapi.IntegrationsCreateParams{})
 	}
-	postmarkIn := func(secret string) externalapi.CreateInboundInputSum {
-		return externalapi.NewCreatePostmarkInboundInputCreateInboundInputSum(externalapi.CreatePostmarkInboundInput{
-			Adapter: externalapi.CreatePostmarkInboundInputAdapterPostmark, User: "pm-user", Secret: externalapi.NewSecret(secret),
-		})
+	postmarkIn := func(secret string) externalapi.OptNilInboundInput {
+		return inboundWith("postmark", map[string]string{"user": "pm-user", "password": secret})
 	}
 
 	_, noPassword := create("postmark", postmarkIn(""))
 	postmark, err := create("postmark", postmarkIn("pm-password"))
 	require.NoError(t, err)
-	mailgun, err := create("mailgun", externalapi.NewCreateMailgunInboundInputCreateInboundInputSum(externalapi.CreateMailgunInboundInput{
-		Adapter: externalapi.CreateMailgunInboundInputAdapterMailgun, SigningKey: externalapi.NewSecret("key-0123456789"),
-	}))
+	mailgun, err := create("mailgun", inboundWith("mailgun", map[string]string{"signingKey": "mailgun-signing-value"}))
 	require.NoError(t, err)
 
 	noPasswordFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, noPassword, http.StatusBadRequest).Errors)
-	assert.Contains(t, noPasswordFields, "/inbound/secret")
-	pm, ok := postmark.Response.Inbound.Value.OneOf.GetPostmarkInboundResource()
-	require.True(t, ok)
-	assert.Equal(t, "pm-user", pm.User)
-	assert.Equal(t, []externalapi.PostmarkSecret{externalapi.PostmarkSecretSecret}, pm.SecretsSet)
-	mg, ok := mailgun.Response.Inbound.Value.OneOf.GetMailgunInboundResource()
-	require.True(t, ok)
-	assert.Equal(t, []externalapi.MailgunSecret{externalapi.MailgunSecretSigningKey}, mg.SecretsSet)
+	assert.Contains(t, noPasswordFields, "/inbound/values/password")
+	assert.Equal(t, "pm-user", postmark.Response.Inbound.Value.Values["user"])
+	assert.Equal(t, []string{"password"}, postmark.Response.Inbound.Value.SecretsSet)
+	assert.Equal(t, []string{"signingKey"}, mailgun.Response.Inbound.Value.SecretsSet)
 }
