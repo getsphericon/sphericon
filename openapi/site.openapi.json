@@ -42218,7 +42218,8 @@
           "deliveryCallbacks",
           "smsCallbackSetup",
           "telegramBot",
-          "emailSend"
+          "emailSend",
+          "httpApiGuide"
         ],
         "description": "A capability an installed adapter offers."
       },
@@ -42398,6 +42399,7 @@
           "ses",
           "sms",
           "eventSource",
+          "guideOnly",
           "unsupportedProvider",
           "unavailable",
           "upgradeRequired",
@@ -53805,8 +53807,39 @@
           },
           "eventSourcePaths": {
             "$ref": "#/components/schemas/SiteEventSourcePaths"
+          },
+          "eventSourceSetup": {
+            "$ref": "#/components/schemas/ProviderSetup",
+            "description": "The Event source setup status, independently of other Capabilities."
+          },
+          "canAddEventSourceInput": {
+            "type": "boolean",
+            "description": "Whether this Member can add an Event source input now."
+          },
+          "canAuthorizeAccount": {
+            "type": "boolean",
+            "description": "Whether this Member can start account authorization now."
+          },
+          "setupSections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteProviderSetupSection"
+            }
           }
         }
+      },
+      "SiteProviderSetupSection": {
+        "type": "object",
+        "required": ["title", "body"],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "description": "Ordered, plain-text instructions supplied by the Provider."
       },
       "SitePublicBrand": {
         "type": "object",

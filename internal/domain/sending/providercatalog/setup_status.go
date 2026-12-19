@@ -14,6 +14,7 @@ const (
 	SetupSES                 SetupStatus = "ses"
 	SetupSMS                 SetupStatus = "sms"
 	SetupEventSource         SetupStatus = "eventSource"
+	SetupGuideOnly           SetupStatus = "guideOnly"
 	SetupUnsupportedProvider SetupStatus = "unsupportedProvider"
 	// SetupUnavailable is a deprecated adapter.
 	SetupUnavailable SetupStatus = "unavailable"

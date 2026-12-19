@@ -33,7 +33,7 @@ func TestTwoAuthorizationsCannotClaimTheSameStore(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(nil)))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(storeExecutor{registry}), testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", rand.Text()
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: rand.Text()}}
 	}))
 	ctx := t.Context()
 	scope := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})

@@ -13,7 +13,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/getsphericon/integrations/providers/smtp"
 	"github.com/tidwall/sjson"
 
@@ -58,6 +57,12 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provid
 	return result, nil
 }
 
+// SetupSection is one piece of an installed Provider's setup guide.
+type SetupSection struct {
+	Title string
+	Body  string
+}
+
 // Entry describes a Provider's installed implementation and the setup this app understands.
 type Entry struct {
 	LogoHash             string
@@ -68,6 +73,8 @@ type Entry struct {
 	IconURL              string
 	SetupInstructions    string
 	EventSourceAvailable bool
+	EventSourceSetup     *SetupStatus
+	SetupSections        []SetupSection
 	Maturity             *Maturity
 	Categories           []Category
 	Capabilities         []Capability
@@ -149,11 +156,19 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
 		}
 		if status == SetupOAuth {
-			if app := m.oauthApps[id]; app.ClientID == "" || app.ClientSecret == "" {
+			if app := m.oauthApps[id]; app.ClientID == "" || app.ClientSecret == "" || app.RedirectURI == "" {
 				status = SetupOAuthNotConfigured
 			}
 		} else if !UsesAccountSettings(status) {
 			accountJSON, smsJSON = "", ""
+		}
+		var eventSetup *SetupStatus
+		if isEventSource {
+			eventStatus := eventSourceSetup(manifest)
+			if observation.Status != "" {
+				eventStatus = setupOf(observation.Status)
+			}
+			eventSetup = &eventStatus
 		}
 		if observation.Status != "" {
 			status = setupOf(observation.Status)
@@ -179,7 +194,9 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			Categories:           categories,
 			IconURL:              documentationURL(manifest.GetIconUrl()),
 			SetupInstructions:    manifest.GetSetupInstructions(),
-			EventSourceAvailable: observation.Status == "" && supportsEventSource(manifest),
+			EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
+			EventSourceSetup:     eventSetup,
+			SetupSections:        setupSections(manifest),
 			Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
 			Setup:                status,
 			Unsupported:          unsupported,
@@ -195,6 +212,17 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		m.logos.Store(&logos)
 	}
 	return entries, nil
+}
+
+func setupSections(manifest *integrationv1.ProviderManifest) []SetupSection {
+	var sections []SetupSection
+	for _, section := range manifest.GetSetupSections() {
+		item := SetupSection{Title: section.GetTitle(), Body: section.GetBody()}
+		if item.Title != "" && item.Body != "" && !slices.Contains(sections, item) {
+			sections = append(sections, item)
+		}
+	}
+	return sections
 }
 
 func (m *Module) observations(ctx context.Context, refresh bool) ([]providerexecutor.Observation, error) {
@@ -239,10 +267,14 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 		if !slices.Contains(entry.Capabilities, CapabilityEventSource) {
 			return errEventSourceUnknown
 		}
-		if entry.EventSourceAvailable {
+		switch *entry.EventSourceSetup {
+		case SetupEventSource:
 			return nil
+		case SetupExecutorUnavailable:
+			return errCatalogUnavailable
+		default:
+			return errSetupUnsupported
 		}
-		return errCatalogUnavailable
 	}
 	if router, ok := m.executor.(*providerexecutor.Router); ok && router.ResolutionStatus(ctx, platform) == providerexecutor.Unavailable {
 		return errCatalogUnavailable
@@ -341,6 +373,7 @@ const (
 	CapabilitySMSCallbackSetup  Capability = "smsCallbackSetup"
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
+	CapabilityHTTPAPIGuide      Capability = "httpApiGuide"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
@@ -352,6 +385,7 @@ var capabilityNames = map[integrationv1.Capability]Capability{
 	integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP: CapabilitySMSCallbackSetup,
 	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:       CapabilityTelegramBot,
 	integrationv1.Capability_CAPABILITY_EMAIL_SEND:         CapabilityEmailSend,
+	integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE:     CapabilityHTTPAPIGuide,
 }
 
 func knownNames[T comparable, N ~string](values []T, names map[T]N) []N {
@@ -393,18 +427,27 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	status := setupStatus(manifest)
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that
 	// cannot be set up, and nothing of the schema is dropped silently.
-	if (accountErr != nil || smsErr != nil) && slices.Contains(accountKinds, status) {
+	if (accountErr != nil || smsErr != nil) && (status == SetupOAuth || UsesAccountSettings(status)) {
 		return manifestReading{
 			settings: Setup{ProviderID: settings.ProviderID, Version: settings.Version},
 			status:   SetupUnsupportedProvider,
 			problem:  errors.Join(accountErr, smsErr),
 		}
 	}
+	if status == SetupOAuth && !oauthAccountSupported(settings.Account) {
+		return manifestReading{settings: settings, status: SetupUnsupportedProvider}
+	}
 	if ((status == SetupSES || status == SetupSMTP || status == SetupTelegram) && settings.Account == nil) ||
 		(status == SetupSMS && !settings.compatibleSMS()) {
 		return manifestReading{settings: settings, status: SetupUpgradeRequired}
 	}
 	return manifestReading{settings: settings, status: status}
+}
+
+// The OAuth operation takes one account identifier.
+func oauthAccountSupported(schema *Schema) bool {
+	return schema != nil && len(schema.Properties) == 1 && len(schema.Required) == 1 &&
+		!schema.Properties[schema.Required[0]].WriteOnly
 }
 
 func manifestStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
@@ -425,22 +468,28 @@ func manifestStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	}
 }
 
-func supportsEventSource(manifest *integrationv1.ProviderManifest) bool {
-	return manifestStatus(manifest) == "" &&
-		slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) &&
-		manifest.GetSettingsVersion() == providerexecutor.EventSourceSettingsVersion &&
-		visitornamespace.ValidPlatformID(string(ManifestID(manifest)))
+func eventSourceSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
+	if status := manifestStatus(manifest); status != "" {
+		return status
+	}
+	if manifest.GetSettingsVersion() == providerexecutor.EventSourceSettingsVersion &&
+		visitornamespace.ValidPlatformID(string(ManifestID(manifest))) {
+		return SetupEventSource
+	}
+	return SetupUpgradeRequired
 }
 
 func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if status := manifestStatus(manifest); status != "" {
 		return status
 	}
-	if ManifestID(manifest) == shopify.ID {
-		if manifest.GetSettingsVersion() == shopify.SettingsVersion && manifest.GetOauth() != nil {
+	capabilities := manifest.GetCapabilities()
+	if slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_COMMERCE_SYNC) ||
+		slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS) {
+		if manifest.GetSettingsVersion() != 0 && manifest.GetOauth() != nil {
 			return SetupOAuth
 		}
-		return SetupUpgradeRequired
+		return SetupUnsupportedProvider
 	}
 	if ManifestID(manifest) == providers.Telegram.ID() {
 		if manifest.GetSettingsVersion() != 1 ||
@@ -463,10 +512,10 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupSMS
 	}
 	if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
-		if supportsEventSource(manifest) {
-			return SetupEventSource
-		}
-		return SetupUpgradeRequired
+		return eventSourceSetup(manifest)
+	}
+	if slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE) {
+		return SetupGuideOnly
 	}
 	return SetupUnsupportedProvider
 }

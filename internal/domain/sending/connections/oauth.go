@@ -82,6 +82,9 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	if err != nil {
 		return "", err
 	}
+	if err := config.ValidateAccount(input.Account); err != nil {
+		return "", err
+	}
 	state := strconv.FormatInt(s.WorkspaceID(), 10) + "." + rand.Text()
 	start := &v1.OAuthBegin{State: state, RedirectUri: app.RedirectURI}
 	if manifest.GetOauth().GetSupportsIncrementalScopes() {

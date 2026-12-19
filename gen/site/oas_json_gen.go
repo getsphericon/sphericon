@@ -79593,6 +79593,46 @@ func (s *OptProviderMaturity) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderSetup as json.
+func (o OptProviderSetup) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ProviderSetup from json.
+func (o *OptProviderSetup) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptProviderSetup to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptProviderSetup) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptProviderSetup) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptProviderSetup{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ProviderUnsupported as json.
 func (o OptProviderUnsupported) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -89395,6 +89435,8 @@ func (s *ProviderCapability) Decode(d *jx.Decoder) error {
 		*s = ProviderCapabilityTelegramBot
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+	case ProviderCapabilityHttpApiGuide:
+		*s = ProviderCapabilityHttpApiGuide
 	default:
 		*s = ProviderCapability(v)
 	}
@@ -89935,6 +89977,8 @@ func (s *ProviderSetup) Decode(d *jx.Decoder) error {
 		*s = ProviderSetupSMS
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
+	case ProviderSetupGuideOnly:
+		*s = ProviderSetupGuideOnly
 	case ProviderSetupUnsupportedProvider:
 		*s = ProviderSetupUnsupportedProvider
 	case ProviderSetupUnavailable:
@@ -144790,9 +144834,37 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 			s.EventSourcePaths.Encode(e)
 		}
 	}
+	{
+		if s.EventSourceSetup.Set {
+			e.FieldStart("eventSourceSetup")
+			s.EventSourceSetup.Encode(e)
+		}
+	}
+	{
+		if s.CanAddEventSourceInput.Set {
+			e.FieldStart("canAddEventSourceInput")
+			s.CanAddEventSourceInput.Encode(e)
+		}
+	}
+	{
+		if s.CanAuthorizeAccount.Set {
+			e.FieldStart("canAuthorizeAccount")
+			s.CanAuthorizeAccount.Encode(e)
+		}
+	}
+	{
+		if s.SetupSections != nil {
+			e.FieldStart("setupSections")
+			e.ArrStart()
+			for _, elem := range s.SetupSections {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [17]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [21]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -144810,6 +144882,10 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [17]string{
 	14: "senderSetupMode",
 	15: "logoHash",
 	16: "eventSourcePaths",
+	17: "eventSourceSetup",
+	18: "canAddEventSourceInput",
+	19: "canAuthorizeAccount",
+	20: "setupSections",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -145021,6 +145097,53 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"eventSourcePaths\"")
 			}
+		case "eventSourceSetup":
+			if err := func() error {
+				s.EventSourceSetup.Reset()
+				if err := s.EventSourceSetup.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"eventSourceSetup\"")
+			}
+		case "canAddEventSourceInput":
+			if err := func() error {
+				s.CanAddEventSourceInput.Reset()
+				if err := s.CanAddEventSourceInput.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"canAddEventSourceInput\"")
+			}
+		case "canAuthorizeAccount":
+			if err := func() error {
+				s.CanAuthorizeAccount.Reset()
+				if err := s.CanAuthorizeAccount.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"canAuthorizeAccount\"")
+			}
+		case "setupSections":
+			if err := func() error {
+				s.SetupSections = make([]SiteProviderSetupSection, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteProviderSetupSection
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SetupSections = append(s.SetupSections, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setupSections\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -145075,6 +145198,119 @@ func (s *SiteProviderCatalogEntry) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteProviderCatalogEntry) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteProviderSetupSection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteProviderSetupSection) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("title")
+		e.Str(s.Title)
+	}
+	{
+		e.FieldStart("body")
+		e.Str(s.Body)
+	}
+}
+
+var jsonFieldsNameOfSiteProviderSetupSection = [2]string{
+	0: "title",
+	1: "body",
+}
+
+// Decode decodes SiteProviderSetupSection from json.
+func (s *SiteProviderSetupSection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteProviderSetupSection to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "title":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Title = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"title\"")
+			}
+		case "body":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Body = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"body\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteProviderSetupSection")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteProviderSetupSection) {
+					name = jsonFieldsNameOfSiteProviderSetupSection[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteProviderSetupSection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteProviderSetupSection) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

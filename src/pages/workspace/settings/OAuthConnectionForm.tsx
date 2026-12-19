@@ -3,11 +3,10 @@ import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
-import { fieldDescription } from '../../../components/sending-setup/providerSetup.ts'
-import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { parseSchema } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { siteConnectionsStartOAuthMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteStartConnectionOAuthInput } from '../../../generated/site/zod.gen.ts'
@@ -29,6 +28,10 @@ export function OAuthConnectionForm({
   accountSchema: string
 }) {
   const { t } = useTranslation()
+  const schema = parseSchema(accountSchema)
+  const [accountName] = schema.required ?? []
+  const fieldSchema = accountName ? schema.properties?.[accountName] : undefined
+  const account = typeof fieldSchema === 'object' ? fieldSchema : undefined
   const form = useAppForm({
     defaultValues: { name: draft?.name ?? '', account: draft?.account ?? '', providerId },
     validators: {
@@ -54,7 +57,6 @@ export function OAuthConnectionForm({
     <>
       <SaveForm form={form} pending={start.isPending}>
         <Stack>
-          <SetupGuideLink workspaceId={workspaceId} providerId={providerId} />
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -68,9 +70,8 @@ export function OAuthConnectionForm({
             {(field) => (
               <field.TextField
                 required
-                label={t(($) => $.settings.connectionOAuth.account)}
-                description={fieldDescription(accountSchema, 'shop')}
-                placeholder="example.myshopify.com"
+                label={account?.title ?? t(($) => $.settings.connectionOAuth.account)}
+                description={account?.description}
               />
             )}
           </form.AppField>

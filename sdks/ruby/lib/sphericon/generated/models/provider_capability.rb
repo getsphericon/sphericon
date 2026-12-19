@@ -12,7 +12,8 @@ module Sphericon
         DeliveryCallbacks: "deliveryCallbacks",
         SmsCallbackSetup: "smsCallbackSetup",
         TelegramBot: "telegramBot",
-        EmailSend: "emailSend"
+        EmailSend: "emailSend",
+        HttpApiGuide: "httpApiGuide"
       }.freeze
     end
   end

@@ -51303,6 +51303,71 @@ func (o OptProviderMaturity) Ptr() *ProviderMaturity {
 	return &v
 }
 
+// NewOptProviderSetup returns new OptProviderSetup with value set to v.
+func NewOptProviderSetup(v ProviderSetup) OptProviderSetup {
+	return OptProviderSetup{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptProviderSetup is optional ProviderSetup.
+type OptProviderSetup struct {
+	Value ProviderSetup
+	Set   bool
+}
+
+// IsSet returns true if OptProviderSetup was set.
+func (o OptProviderSetup) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptProviderSetup) Reset() {
+	var v ProviderSetup
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptProviderSetup) SetTo(v ProviderSetup) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptProviderSetup) Get() (v ProviderSetup, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptProviderSetup) Or(d ProviderSetup) ProviderSetup {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptProviderSetupFromPtr returns new OptProviderSetup with value set to *v.
+//
+// A nil v is not set.
+func NewOptProviderSetupFromPtr(v *ProviderSetup) OptProviderSetup {
+	if v == nil {
+		return OptProviderSetup{}
+	}
+	return NewOptProviderSetup(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProviderSetup) Ptr() *ProviderSetup {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptProviderUnsupported returns new OptProviderUnsupported with value set to v.
 func NewOptProviderUnsupported(v ProviderUnsupported) OptProviderUnsupported {
 	return OptProviderUnsupported{
@@ -60122,6 +60187,7 @@ const (
 	ProviderCapabilitySmsCallbackSetup  ProviderCapability = "smsCallbackSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
+	ProviderCapabilityHttpApiGuide      ProviderCapability = "httpApiGuide"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -60135,6 +60201,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilitySmsCallbackSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
+		ProviderCapabilityHttpApiGuide,
 	}
 }
 
@@ -60156,6 +60223,8 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 	case ProviderCapabilityTelegramBot:
 		return []byte(s), nil
 	case ProviderCapabilityEmailSend:
+		return []byte(s), nil
+	case ProviderCapabilityHttpApiGuide:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -60188,6 +60257,9 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+		return nil
+	case ProviderCapabilityHttpApiGuide:
+		*s = ProviderCapabilityHttpApiGuide
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -60602,6 +60674,7 @@ const (
 	ProviderSetupSes                   ProviderSetup = "ses"
 	ProviderSetupSMS                   ProviderSetup = "sms"
 	ProviderSetupEventSource           ProviderSetup = "eventSource"
+	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
 	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
 	ProviderSetupUnavailable           ProviderSetup = "unavailable"
 	ProviderSetupUpgradeRequired       ProviderSetup = "upgradeRequired"
@@ -60623,6 +60696,7 @@ func (ProviderSetup) AllValues() []ProviderSetup {
 		ProviderSetupSes,
 		ProviderSetupSMS,
 		ProviderSetupEventSource,
+		ProviderSetupGuideOnly,
 		ProviderSetupUnsupportedProvider,
 		ProviderSetupUnavailable,
 		ProviderSetupUpgradeRequired,
@@ -60651,6 +60725,8 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 	case ProviderSetupSMS:
 		return []byte(s), nil
 	case ProviderSetupEventSource:
+		return []byte(s), nil
+	case ProviderSetupGuideOnly:
 		return []byte(s), nil
 	case ProviderSetupUnsupportedProvider:
 		return []byte(s), nil
@@ -60698,6 +60774,9 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
+		return nil
+	case ProviderSetupGuideOnly:
+		*s = ProviderSetupGuideOnly
 		return nil
 	case ProviderSetupUnsupportedProvider:
 		*s = ProviderSetupUnsupportedProvider
@@ -87029,6 +87108,13 @@ type SiteProviderCatalogEntry struct {
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash         string                  `json:"logoHash"`
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
+	// The Event source setup status, independently of other Capabilities.
+	EventSourceSetup OptProviderSetup `json:"eventSourceSetup"`
+	// Whether this Member can add an Event source input now.
+	CanAddEventSourceInput OptBool `json:"canAddEventSourceInput"`
+	// Whether this Member can start account authorization now.
+	CanAuthorizeAccount OptBool                    `json:"canAuthorizeAccount"`
+	SetupSections       []SiteProviderSetupSection `json:"setupSections"`
 }
 
 // GetIconUrl returns the value of IconUrl.
@@ -87116,6 +87202,26 @@ func (s *SiteProviderCatalogEntry) GetEventSourcePaths() OptSiteEventSourcePaths
 	return s.EventSourcePaths
 }
 
+// GetEventSourceSetup returns the value of EventSourceSetup.
+func (s *SiteProviderCatalogEntry) GetEventSourceSetup() OptProviderSetup {
+	return s.EventSourceSetup
+}
+
+// GetCanAddEventSourceInput returns the value of CanAddEventSourceInput.
+func (s *SiteProviderCatalogEntry) GetCanAddEventSourceInput() OptBool {
+	return s.CanAddEventSourceInput
+}
+
+// GetCanAuthorizeAccount returns the value of CanAuthorizeAccount.
+func (s *SiteProviderCatalogEntry) GetCanAuthorizeAccount() OptBool {
+	return s.CanAuthorizeAccount
+}
+
+// GetSetupSections returns the value of SetupSections.
+func (s *SiteProviderCatalogEntry) GetSetupSections() []SiteProviderSetupSection {
+	return s.SetupSections
+}
+
 // SetIconUrl sets the value of IconUrl.
 func (s *SiteProviderCatalogEntry) SetIconUrl(val OptString) {
 	s.IconUrl = val
@@ -87199,6 +87305,53 @@ func (s *SiteProviderCatalogEntry) SetLogoHash(val string) {
 // SetEventSourcePaths sets the value of EventSourcePaths.
 func (s *SiteProviderCatalogEntry) SetEventSourcePaths(val OptSiteEventSourcePaths) {
 	s.EventSourcePaths = val
+}
+
+// SetEventSourceSetup sets the value of EventSourceSetup.
+func (s *SiteProviderCatalogEntry) SetEventSourceSetup(val OptProviderSetup) {
+	s.EventSourceSetup = val
+}
+
+// SetCanAddEventSourceInput sets the value of CanAddEventSourceInput.
+func (s *SiteProviderCatalogEntry) SetCanAddEventSourceInput(val OptBool) {
+	s.CanAddEventSourceInput = val
+}
+
+// SetCanAuthorizeAccount sets the value of CanAuthorizeAccount.
+func (s *SiteProviderCatalogEntry) SetCanAuthorizeAccount(val OptBool) {
+	s.CanAuthorizeAccount = val
+}
+
+// SetSetupSections sets the value of SetupSections.
+func (s *SiteProviderCatalogEntry) SetSetupSections(val []SiteProviderSetupSection) {
+	s.SetupSections = val
+}
+
+// Ordered, plain-text instructions supplied by the Provider.
+// Ref: #/components/schemas/SiteProviderSetupSection
+type SiteProviderSetupSection struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+// GetTitle returns the value of Title.
+func (s *SiteProviderSetupSection) GetTitle() string {
+	return s.Title
+}
+
+// GetBody returns the value of Body.
+func (s *SiteProviderSetupSection) GetBody() string {
+	return s.Body
+}
+
+// SetTitle sets the value of Title.
+func (s *SiteProviderSetupSection) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteProviderSetupSection) SetBody(val string) {
+	s.Body = val
 }
 
 // The Brand kit of a public page, as it stands.

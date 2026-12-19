@@ -159,6 +159,12 @@ enum SenderSetupMode {
   afterAccount,
 }
 
+/** Ordered, plain-text instructions supplied by the Provider. */
+model SiteProviderSetupSection {
+  title: string;
+  body: string;
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
   senderSetupMode?: SenderSetupMode;
@@ -167,6 +173,17 @@ model SiteProviderCatalogEntry {
   logoHash: string;
 
   eventSourcePaths?: SiteEventSourcePaths;
+
+  /** The Event source setup status, independently of other Capabilities. */
+  eventSourceSetup?: ProviderSetup;
+
+  /** Whether this Member can add an Event source input now. */
+  canAddEventSourceInput?: boolean;
+
+  /** Whether this Member can start account authorization now. */
+  canAuthorizeAccount?: boolean;
+
+  setupSections?: SiteProviderSetupSection[];
 }
 
 namespace SiteConnections {

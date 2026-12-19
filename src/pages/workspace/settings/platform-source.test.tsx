@@ -52,6 +52,7 @@ function sourceEntry(
     maturity: 'stable',
     setup: 'eventSource',
     eventSourceAvailable: true,
+    eventSourceSetup: 'eventSource',
     eventSourcePaths: {
       delivery: `/sources/${providerId}`,
       testAuth: `/sources/${providerId}/test-auth`,
@@ -337,15 +338,20 @@ test('a Member opening a manual-only platform directly can read how to authorize
   await expectAccessible()
 })
 
-test('changing the guide keeps the open platform, Key and activity', async () => {
+test('changing the guide keeps the open platform and activity', async () => {
   worker.use(
     handleSiteEventSourcesList({ body: [{ ...segment, lastDeliveredAt: TIMESTAMPS.createdAt }] }),
     handleSiteConnectionsCatalog({
       body: [
         {
           ...sourceEntry('segment', 'Segment', ''),
-          setupInstructions:
-            'Create a webhook with the URL above.\n\nCatalog destination: Select the compatible destination and provide the same URL and Key.',
+          setupSections: [
+            { title: 'Manual webhook', body: 'Create a webhook with the URL above.' },
+            {
+              title: 'Catalog destination',
+              body: 'Select the compatible destination and provide the same URL and Key.',
+            },
+          ],
         },
       ],
     }),
@@ -365,13 +371,6 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
     .toBeVisible()
   await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
   await expect
-    .element(
-      screen.getByText(
-        'If the destination lets you set a URL for its test action, use the test delivery URL there.',
-      ),
-    )
-    .toBeVisible()
-  await expect
     .element(screen.getByRole('textbox', { name: 'Test delivery URL' }))
     .toHaveValue(`${window.location.origin}/sources/segment/test`)
   await expect
@@ -385,6 +384,29 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
   await expectAccessible()
 })
 
+test('a platform that requires an upgrade still shows its setup guide', async () => {
+  worker.use(
+    handleSiteEventSourcesList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...sourceEntry('new-platform', 'New Platform', ''),
+          setup: 'upgradeRequired',
+          eventSourceSetup: 'upgradeRequired',
+          eventSourceAvailable: false,
+          setupInstructions: 'Add an event forwarding destination.',
+        },
+      ],
+    }),
+  )
+
+  const { screen } = await renderPlatform('new-platform')
+  await expect
+    .element(screen.getByText('This provider requires a newer version of Sphericon.'))
+    .toBeVisible()
+  await expect.element(screen.getByText('Add an event forwarding destination.')).toBeVisible()
+})
+
 test('an unavailable executor preserves a connected Event source and its controls', async () => {
   worker.use(
     handleSiteEventSourcesList({
@@ -395,6 +417,7 @@ test('an unavailable executor preserves a connected Event source and its control
         {
           ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
           setup: 'executorUnavailable',
+          eventSourceSetup: 'executorUnavailable',
           eventSourceAvailable: false,
         },
       ],

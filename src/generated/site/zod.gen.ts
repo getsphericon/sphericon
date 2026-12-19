@@ -4005,7 +4005,8 @@ export const zProviderCapability = z.enum([
   'deliveryCallbacks',
   'smsCallbackSetup',
   'telegramBot',
-  'emailSend'
+  'emailSend',
+  'httpApiGuide'
 ]);
 
 export const zConnectionFeatureCheck = z.object({
@@ -4106,6 +4107,7 @@ export const zProviderSetup = z.enum([
   'ses',
   'sms',
   'eventSource',
+  'guideOnly',
   'unsupportedProvider',
   'unavailable',
   'upgradeRequired',
@@ -6552,6 +6554,14 @@ export const zSitePreviewTelegramResult = z.object({
   text: z.string()
 });
 
+/**
+ * Ordered, plain-text instructions supplied by the Provider.
+ */
+export const zSiteProviderSetupSection = z.object({
+  title: z.string(),
+  body: z.string()
+});
+
 export const zSiteProviderCatalogEntry = z.object({
   iconUrl: z.string().exactOptional(),
   setupInstructions: z.string().exactOptional(),
@@ -6569,7 +6579,11 @@ export const zSiteProviderCatalogEntry = z.object({
   smsSendSchema: z.string(),
   senderSetupMode: zSenderSetupMode.exactOptional(),
   logoHash: z.string(),
-  eventSourcePaths: zSiteEventSourcePaths.exactOptional()
+  eventSourcePaths: zSiteEventSourcePaths.exactOptional(),
+  eventSourceSetup: zProviderSetup.exactOptional(),
+  canAddEventSourceInput: z.boolean().exactOptional(),
+  canAuthorizeAccount: z.boolean().exactOptional(),
+  setupSections: z.array(zSiteProviderSetupSection).exactOptional()
 });
 
 /**

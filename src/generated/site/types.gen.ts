@@ -10610,7 +10610,8 @@ export const ProviderCapability = {
   DELIVERY_CALLBACKS: 'deliveryCallbacks',
   SMS_CALLBACK_SETUP: 'smsCallbackSetup',
   TELEGRAM_BOT: 'telegramBot',
-  EMAIL_SEND: 'emailSend'
+  EMAIL_SEND: 'emailSend',
+  HTTP_API_GUIDE: 'httpApiGuide'
 } as const;
 
 /**
@@ -10770,6 +10771,7 @@ export const ProviderSetup = {
   SES: 'ses',
   SMS: 'sms',
   EVENT_SOURCE: 'eventSource',
+  GUIDE_ONLY: 'guideOnly',
   UNSUPPORTED_PROVIDER: 'unsupportedProvider',
   UNAVAILABLE: 'unavailable',
   UPGRADE_REQUIRED: 'upgradeRequired',
@@ -18498,6 +18500,27 @@ export type SiteProviderCatalogEntry = {
    */
   logoHash: string;
   eventSourcePaths?: SiteEventSourcePaths;
+  /**
+   * The Event source setup status, independently of other Capabilities.
+   */
+  eventSourceSetup?: ProviderSetup;
+  /**
+   * Whether this Member can add an Event source input now.
+   */
+  canAddEventSourceInput?: boolean;
+  /**
+   * Whether this Member can start account authorization now.
+   */
+  canAuthorizeAccount?: boolean;
+  setupSections?: Array<SiteProviderSetupSection>;
+};
+
+/**
+ * Ordered, plain-text instructions supplied by the Provider.
+ */
+export type SiteProviderSetupSection = {
+  title: string;
+  body: string;
 };
 
 /**

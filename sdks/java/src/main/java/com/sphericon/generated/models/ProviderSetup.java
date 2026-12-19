@@ -15,6 +15,7 @@ public enum ProviderSetup implements ValuedEnum {
     Ses("ses"),
     Sms("sms"),
     EventSource("eventSource"),
+    GuideOnly("guideOnly"),
     UnsupportedProvider("unsupportedProvider"),
     Unavailable("unavailable"),
     UpgradeRequired("upgradeRequired"),
@@ -41,6 +42,7 @@ public enum ProviderSetup implements ValuedEnum {
             case "ses": return Ses;
             case "sms": return Sms;
             case "eventSource": return EventSource;
+            case "guideOnly": return GuideOnly;
             case "unsupportedProvider": return UnsupportedProvider;
             case "unavailable": return Unavailable;
             case "upgradeRequired": return UpgradeRequired;
