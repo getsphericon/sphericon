@@ -63,7 +63,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
@@ -163,7 +162,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
-	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
@@ -1405,9 +1403,6 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*templateediting.UseCase, error) {
 		return templateediting.New(do.MustInvoke[*emailtemplates.Module](i), templateuse.New()), nil
 	}),
-	do.Lazy(func(i do.Injector) (*emailpreview.UseCase, error) {
-		return emailpreview.New(brandkits.New(), do.MustInvoke[*outboundmessages.Module](i)), nil
-	}),
 	do.Lazy(func(i do.Injector) (*segmentpreview.UseCase, error) {
 		return segmentpreview.New(do.MustInvoke[*segments.Module](i)), nil
 	}),
@@ -1667,7 +1662,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Topics:               do.MustInvoke[*topics.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
 		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
-		EmailPreview:         do.MustInvoke[*emailpreview.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
 		CustomFieldRetyping:  do.MustInvoke[*customfieldretyping.UseCase](i),
