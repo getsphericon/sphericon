@@ -566,8 +566,18 @@ func (s eventCountSelection) validate() error {
 	if strings.TrimSpace(s.Action) == "" {
 		return errors.New("event action is required")
 	}
+	// Channels is nil unless the selection is a System one: an empty set is no absent one.
 	if s.Channels != nil && s.Kind != eventmatcher.SelectionSystem || !eventmatcher.Selection(s).Valid(systemevent.UseCount) {
-		return fmt.Errorf("action %q is not a valid event to count on the selected Channels", s.Action)
+		switch s.Kind {
+		case eventmatcher.SelectionCustomer:
+			return errors.New("a customer action must use a customer namespace and has no Channels")
+		case eventmatcher.SelectionInstanceActivity:
+			return errors.New("an Instance activity count requires a declared action and no Channels")
+		case eventmatcher.SelectionSystem:
+			return fmt.Errorf("action %q does not permit Count on the selected Channels", s.Action)
+		default:
+			return fmt.Errorf("unknown event selection kind %q", s.Kind)
+		}
 	}
 	if s.Kind == eventmatcher.SelectionSystem {
 		capability, _ := systemevent.ForAction(s.Action)

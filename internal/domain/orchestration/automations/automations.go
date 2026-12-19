@@ -783,66 +783,13 @@ func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automati
 	return nil
 }
 
-// validateSelection checks the structural choice independently of its property filter.
-func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, problem string) {
-	if m.Action == "" {
-		return fieldname.Action, "the event is empty"
-	}
-	if m.Selection().Valid(use) && !(use == systemevent.UseStart && m.Action == systemevent.MessageUndelivered && len(m.Channels) == 0) {
-		return "", ""
-	}
-	// The selection is refused: what follows names the field and the reason.
-	capability, system := systemevent.ForAction(m.Action)
-	switch m.Kind {
-	case "", eventmatcher.SelectionSystem:
-		if system {
-			if use == systemevent.UseStart && m.Action == systemevent.MessageUndelivered && len(m.Channels) == 0 {
-				return fieldname.Channels, "select SMS for a delivery Trigger"
-			}
-			if !capability.Allows(use, m.Channels) {
-				if len(m.Channels) > 0 || slices.ContainsFunc(capability.ApplicableChannels(), func(channel channels.Channel) bool {
-					return capability.Allows(use, []channels.Channel{channel})
-				}) {
-					return fieldname.Channels, "the selected Channels do not all allow this action"
-				}
-				return fieldname.Action, "this System action does not permit this Automation use"
-			}
-			return "", ""
-		}
-		if m.Kind == eventmatcher.SelectionSystem {
-			return fieldname.Action, "the System action is unknown"
-		}
-	case eventmatcher.SelectionInstanceActivity:
-		if !systemevent.IsInstanceActivity(m.Action) {
-			return fieldname.Action, "the Instance activity action is unknown"
-		}
-		if len(m.Channels) > 0 {
-			return fieldname.Channels, "an Instance activity action takes no Channels"
-		}
-		return "", ""
-	case eventmatcher.SelectionCustomer:
-	default:
-		return fieldname.Kind, "choose a System or customer action"
-	}
-	if m.Kind == "" && systemevent.IsInstanceActivity(m.Action) {
-		return "", ""
-	}
-	if systemevent.ReservedAction(m.Action) {
-		return fieldname.Action, "the event name belongs to the system"
-	}
-	if len(m.Channels) > 0 {
-		return fieldname.Channels, "a customer action takes no Channels"
-	}
-	return "", ""
-}
-
 func validateStartMatcher(m eventmatcher.Matcher) error {
 	return validateMatcher(m, systemevent.UseStart, fieldname.Trigger, ErrInvalidTrigger)
 }
 
 func validateMatcher(m eventmatcher.Matcher, use systemevent.Use, at string, refusal *validation.RefusalError) error {
-	if field, problem := validateSelection(m, use); problem != "" {
-		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), field), problem, "")
+	if wrong := m.Selection().Check(use); wrong != nil {
+		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), wrong.Field), wrong.Reason, "")
 	}
 	if m.Filter == nil {
 		return nil
