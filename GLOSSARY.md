@@ -485,17 +485,18 @@ _Avoid_: Holdout (the group of one test), global holdout, suppression list
 
 **Channel**:
 The medium a message travels by. Each Channel has its own Destinations, consent and Message
-content. The app sends through `email`, `sms` and `telegram`. The design also covers three
+content. The app sends through `email`, `sms` and `telegram`. The design also covers four
 Channels the app cannot yet send through. WhatsApp (`whatsapp`) has its own consent even when
 it shares a phone number with SMS. Web push (`web_push`) reaches a browser and mobile push
-(`mobile_push`) reaches an app.
+(`mobile_push`) reaches an app. Site (`site`) reaches a known Contact on the customer's own
+website (ADR 0320).
 _Avoid_: Medium, transport, provider (that is what an Integration sends through), messenger (names
 Telegram and WhatsApp together, which are two Channels)
 
 **Destination**:
 The channel-specific address a message is sent to: the Contact's email on email, its phone number
 (always in international form) on SMS and on WhatsApp (where the **WhatsApp user id** is a second key
-of it), its subject_id on mobile push, and a
+of it), its subject_id on mobile push, the Contact itself on site (no address), and a
 **Binding** on Telegram and web push (there the hash of the browser's push endpoint). Suppression and Unsubscribe are keyed by
 (channel, destination); a Contact may have several (its email, its phone, its Bindings).
 _Avoid_: Address (unqualified), recipient, endpoint
@@ -530,6 +531,32 @@ Whatever gives a Binding to a Contact records `telegram.bound` or `web_push.boun
 whatever takes it from a Contact records `telegram.unbound` or `web_push.unbound` for that one; the
 same Contact binding again records nothing.
 _Avoid_: Subscription (a rejected concept), endpoint, device, channel identity
+
+**Site message**:
+An Outbound message on the `site` Channel: one message to a known Contact, shown on the customer's
+own website as a **Display**, an **Inbox item** or both, as its Message content says. Its
+Destination is the Contact itself, and it is sent through the Workspace's one `site` Integration,
+a Built-in provider. It has no fields: collecting data is an On-site form's (ADR 0320).
+_Avoid_: On-site message, in-app message, web message, banner, notification
+
+**Presentation**:
+A place a Site message is seen: its **Display** or its **Inbox item**. A Site message has one or
+both, and each is measured on its own while the message counts once.
+_Avoid_: Copy, format, placement (a **Placement** is an element the site names)
+
+**Display** (of a Site message):
+The Presentation of a Site message on a page of the customer's site, inline or over the page.
+Closing it leaves the message's Inbox item.
+_Avoid_: Popup, banner, in-app message; Display rules (an On-site form's)
+
+**Inbox item**:
+The Presentation of a Site message in its Contact's **Inbox**.
+_Avoid_: Card, feed item, notification
+
+**Inbox**:
+The list of one Contact's Site messages on the customer's own website, which the person returns
+to on any device. Not the Workspace's **Test inbox**.
+_Avoid_: Notification center, message center, feed, Test inbox
 
 **Suppression**:
 The workspace's authoritative, (channel, destination)-keyed do-not-send registry for hard,
@@ -1286,7 +1313,8 @@ What one message on one Channel says, its shape fixed by the Channel and never s
 Channels: on email a subject, a preview text (shown beside the subject in the inbox), a style (its
 background, fonts, colors and button style) and a body of email-ready HTML; on SMS a text; on Telegram a
 formatted text with an optional image and link buttons; on web and mobile push a title, a text, a
-link and an optional image; on WhatsApp a WhatsApp template reference. Every Channel uses the same
+link and an optional image; on WhatsApp a WhatsApp template reference; on site the Presentations it is shown as, and one title,
+text, image, link and button they share. Every Channel uses the same
 Liquid merge tags. An email's image is referenced by its address, never carried inside the email, and may be an **Image** of the Workspace's image library; the other Channels' images are https URLs. A Telegram text is Telegram's HTML subset (`b strong i em u ins s strike del a code pre tg-spoiler blockquote`, `a` with an http(s) `href` only): merge-tag values are HTML-escaped, then the whole text is sanitized to the subset and balanced, and its length is checked as written (Publish of an Automation and Schedule of a Broadcast refuse it, by the same rule) and as rendered (`content_too_long` fails that one message): 4096 characters, or 1024 when the message has an image, where the text is the image's caption. A Telegram message may also carry an `https` image (sent by `sendPhoto`), up to 8 link buttons (one per row, an inline keyboard) and a link-preview switch (on by default). `{{ unsubscribe_url }}` is a merge tag on Telegram: it renders a source-scoped unsubscribe link whose token names the Channel, so it opts the chat's Telegram user id out of that source on Telegram only and leaves email untouched. An SMS text is plain: merge-tag values are written as they are, nothing is appended to it, and `{{ unsubscribe_url }}` renders the same source-scoped link for the phone number on SMS only. An SMS text is counted as written in characters and segments (the parts it is sent in): GSM-7 is 160 characters in one segment or 153 per segment, with an extension character (`€ { } [ ] ~ | \ ^`) counting two; one character outside GSM-7 (any Cyrillic, any emoji) makes the whole text UCS-2, 70 or 67 per segment. The editor shows the count as the text is typed and flags a text longer than the provider sends, and a save refuses it: the provider's length limit is in characters of the text's encoding, counted the same way (Twilio's: 1,600 in GSM-7, 700 in UCS-2; it caps no number of segments). A Telegram Broadcast holds the same Message content as a Telegram step (text, image, link buttons, link preview, unsubscribe button): its columns are the step's fields. One shared editor edits it, in the Automation step and the Broadcast. On email the message is the editor's document, written on every surface (ADR 0216), and its body
 is the HTML the server renders from it and keeps with it. On email a Template is the saved,
 named instance of it; a Broadcast and each email Automation send step each hold their own
@@ -1442,7 +1470,8 @@ A Built-in provider that sends nothing outside: the messages of an Outbound send
 kept as Captured messages and read in the app. It is chosen, set as default and rate-limited like any
 other Integration, and the send path has no case of its own for it. The way to see what a Workspace's
 mail would look like and do before any real provider or DNS exists.
-_Avoid_: Sandbox (a provider's own test mode), Mailpit, fake provider
+_Avoid_: Sandbox (a provider's own test mode), Mailpit, fake provider, Inbox (a Contact's list of
+Site messages)
 
 **Captured message**:
 The kept copy of one message sent through a Test inbox: its headers, HTML and text parts and the links
@@ -2554,10 +2583,10 @@ An **On-site form** shows shared content on the customer's site. The Form host s
 browser SDK and accepts Form submits. A visitor can respond to a public form even when tracking
 is blocked. Checking Segment membership requires Tracker consent (ADR 0296).
 
-**Site Message** and **Inbox** are working names for a separate design. A Broadcast or
-Automation would address a message to a known Contact on the customer's site. The Contact
-could return to messages in the Inbox. Workspace members use the **Test inbox** to inspect
-Captured messages before sending anything to a real recipient (ADR 0058).
+A **Site message** is designed, not built (ADR 0320): a Broadcast or an Automation sends it to a
+known Contact on the customer's site, as a Display, an Inbox item or both, and the Contact
+returns to it in the **Inbox**. Workspace members use the **Test inbox** to inspect Captured
+messages before sending anything to a real recipient (ADR 0058).
 
 An **On-site chatbot** would share the same identity model. Two-way conversations remain
 outside the sending, eligibility and sequence model.

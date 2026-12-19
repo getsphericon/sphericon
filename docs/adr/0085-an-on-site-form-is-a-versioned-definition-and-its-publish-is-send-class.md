@@ -5,6 +5,10 @@ build: [3058, 3060, 3061, 3063, 3064]
 
 # An On-site form is a versioned definition, and its Publish is send-class
 
+> **Amended by [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]]:**
+> the Site message is designed as an Outbound message on the `site` Channel; it has no fields, so
+> collecting data stays an On-site form's.
+
 ADR 0084 decided that sphericon shows popups, banners and forms on the customer's site through its
 tracker, designed by a map of their own (getsphericon/sphericon#948). Its first ticket
 (getsphericon/sphericon#952) settled what the thing is. The research for that map found that the

@@ -1,0 +1,60 @@
+---
+status: accepted
+build: none
+terms: [Site message, Inbox item]
+---
+
+# A Site message is one Outbound message with a Display and an Inbox item, addressed to the Contact
+
+Amends [[0074-one-integration-per-channel-and-integration-bound-destinations]] and
+[[0085-an-on-site-form-is-a-versioned-definition-and-its-publish-is-send-class]].
+
+A Broadcast or an Automation should reach a known Contact on the customer's own website, on a page
+and in a list the person returns to (getsphericon/sphericon#3036, decided in
+getsphericon/sphericon#3037). A marketer wants an offer on the home page that stays in that list
+after it is closed, and an announcement that only goes to the list. Products split on this: some
+make the on-page message and the list item two channels linked only by being sent together, others
+keep one message with a setting that also saves it to the list.
+
+## Decisions
+
+- **A seventh Channel, `site`.** A **Site message** is an Outbound message on it, sent by a
+  Broadcast or a send step like any other (ADRs 0079, 0080, 0081).
+- **One Outbound message, one or two Presentations.** A Site message is shown as a **Display** (on a
+  page of the site), an **Inbox item** (in the Contact's **Inbox**) or both. The Presentations are
+  part of its Message content, with one title, text, image, link and button shared by them, so a
+  Broadcast's Variants may differ in them too (ADR 0152). The same offer across Presentations and
+  devices is the same Outbound message: it counts once in reach, and each Presentation is measured
+  on its own. Closing the Display leaves the Inbox item.
+- **The Destination is the Contact itself.** No address and no Binding: the message waits for the
+  person, and any browser that proves it is that Contact reads it (how it proves is decided in
+  getsphericon/sphericon#3040). Suppression and Unsubscribe are keyed by (`site`, Contact). A
+  message sent while the person used a laptop is in the Inbox on their phone.
+- **One Built-in provider Integration per Workspace.** The Send route, the Provider limit and holds
+  work as on every Channel (ADR 0079). The Workspace creates the Integration when it sets up Site
+  messages, and its Destinations are not bound to it. A Workspace with several sites has one Inbox
+  per Contact; where a Display may appear is decided with the page rules.
+- **It collects nothing.** A Site message has no fields and never reaches an anonymous Visitor.
+  Collecting data and consent stays an On-site form's, which stays outside the Channel model; the
+  two may share a renderer (ADR 0094).
+- **The Test inbox stays email's** (ADR 0058). Previewing and testing a Site message is decided
+  with its authoring (getsphericon/sphericon#3048).
+
+## Considered options
+
+- **Two Channels, a display and an Inbox.** An offer in both places would be two sends written
+  twice (ADR 0078), count twice in reach and in the Send cap, and a close, a purchase or an expiry
+  in one copy could not reach the other.
+- **A shared versioned definition, like an On-site form.** It keeps no row per person, so it has no
+  Liquid per recipient, no Send-eligibility, no Suppression and nothing to recall.
+- **The `subject_id` as the Destination, as on mobile push.** An Identity token may name only the
+  email, so a store whose customers have no `subject_id` would skip them.
+- **A Binding per browser, as on web push.** The Inbox would not follow the person across devices.
+- **An Integration per site.** A Contact would have one Inbox per site, for no need the decision
+  found.
+
+## Consequences
+
+- ADR 0074's six Channels become seven.
+- What counts as delivered when a message has two Presentations is left to
+  getsphericon/sphericon#3051.

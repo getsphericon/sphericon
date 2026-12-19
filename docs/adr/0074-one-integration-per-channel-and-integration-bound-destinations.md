@@ -4,6 +4,10 @@ status: accepted
 
 # One Integration per Channel, and Destinations bound to their Integration
 
+> **Amended by [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]]:**
+> a seventh Channel, `site`, whose Destination is the Contact itself, sent through one Built-in
+> provider Integration per Workspace.
+
 > **Amended by [[0289-an-sms-provider-the-app-does-not-ship-is-reached-over-http]]:**
 > an SMS provider the app does not ship is reached over HTTP, so a Self-hoster can add one.
 
