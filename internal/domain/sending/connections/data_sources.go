@@ -23,11 +23,12 @@ type StoreActivity struct {
 
 // DataSourceActivity reads safe activity and health facts for the current store accounts.
 func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry) ([]StoreActivity, error) {
-	storeProviders := make(map[providers.ID]providercatalog.Entry)
+	oauthAvailable := make(map[providers.ID]bool)
 	ids := make([]providers.ID, 0)
-	for _, entry := range catalog {
+	for i := range catalog {
+		entry := &catalog[i]
 		if entry.StoreProvider {
-			storeProviders[entry.ProviderID] = entry
+			oauthAvailable[entry.ProviderID] = entry.Setup == providercatalog.SetupOAuth
 			ids = append(ids, entry.ProviderID)
 		}
 	}
@@ -65,12 +66,11 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 
 	result := make([]StoreActivity, 0, len(rows))
 	for _, row := range rows {
-		entry := storeProviders[row.ProviderID]
 		result = append(result, StoreActivity{
 			ConnectionID: row.ID,
 			ProviderID:   row.ProviderID,
 			Enabled:      !row.Paused,
-			NeedsAttention: datasourcehealth.StoreNeedsAttention(entry.Setup == providercatalog.SetupOAuth && row.AuthorizationEncrypted != "",
+			NeedsAttention: datasourcehealth.StoreNeedsAttention(oauthAvailable[row.ProviderID] && row.AuthorizationEncrypted != "",
 				row.OrderSubscriptionState, row.LastOrderConflictAt != nil, failedIDs[row.ID]),
 			LastActivityAt: datasourcehealth.LastActivity(row.LastStoreSyncAt, deliveries[row.ID]),
 		})

@@ -166,7 +166,9 @@ func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Respon
 	response := httptest.NewRecorder()
 	switch req.URL.Path {
 	case "/admin/oauth/access_token":
-		assert.NoError(t, req.ParseForm())
+		if err := req.ParseForm(); err != nil {
+			return nil, err
+		}
 		assert.Equal(t, shopifyFixtureSecret, req.PostForm.Get("client_secret"))
 		token := "fixture-access"
 		if req.PostForm.Get("grant_type") == "refresh_token" {
@@ -182,18 +184,24 @@ func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Respon
 			`{"access_token":%q,"refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_customers"}`, token)
 	case "/admin/api/2026-10/graphql.json":
 		body, err := io.ReadAll(req.Body)
-		assert.NoError(t, err)
+		if err != nil {
+			return nil, err
+		}
 		if strings.Contains(string(body), "appUninstall") {
 			f.revocations.Add(1)
 			assert.Equal(t, "fixture-renewed-access", req.Header.Get("X-Shopify-Access-Token"))
 			_, writeErr := response.WriteString(`{"data":{"appUninstall":{"userErrors":[]}}}`)
-			assert.NoError(t, writeErr)
+			if writeErr != nil {
+				return nil, writeErr
+			}
 		} else {
 			if f.refreshes.Load() > 0 {
 				assert.Equal(t, "fixture-renewed-access", req.Header.Get("X-Shopify-Access-Token"))
 			}
 			_, writeErr := response.WriteString(`{"data":{"currentAppInstallation":{"accessScopes":[{"handle":"read_customers"}]}}}`)
-			assert.NoError(t, writeErr)
+			if writeErr != nil {
+				return nil, writeErr
+			}
 		}
 	default:
 		t.Errorf("unexpected provider request %v", req.URL)
