@@ -58,19 +58,8 @@ func NewRefreshIntegrationQuotaWorker(unscoped *ent.Unscoped, mod *integrations.
 	return &RefreshIntegrationQuotaWorker{ent: unscoped, integrations: mod}
 }
 
-// Work reads the Integration's provider quota and stores it (integrations.Module.RefreshQuota). The
-// Integration may have been deleted since the tick queued it, which is nothing to do: the job
-// checks again when it runs (ADR 0099).
+// Work reads the Integration's provider quota and stores it (integrations.Module.RefreshQuota),
+// which skips an Integration deleted since the tick queued it (ADR 0099).
 func (w *RefreshIntegrationQuotaWorker) Work(ctx context.Context, job *river.Job[integrations.RefreshQuotaArgs]) error {
-	row, err := w.ent.Integration.Get(ctx, job.Args.IntegrationID)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	if row.DiscardedAt != nil {
-		return nil
-	}
-	return w.integrations.RefreshQuota(ctx, w.ent.Scoped(row.WorkspaceID), row)
+	return w.integrations.RefreshQuota(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.IntegrationID)
 }

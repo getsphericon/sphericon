@@ -32,9 +32,7 @@ func reload(t *testing.T, s *ent.Scoped, id int64) *ent.Integration {
 // test on an error.
 func refreshQuota(t *testing.T, m *integrations.Module, s *ent.Scoped, id int64) {
 	t.Helper()
-	integ := reload(t, s, id)
-	// test writes: RefreshQuota is the operation under test: every caller asserts the quota it stored
-	err := m.RefreshQuota(t.Context(), s, integ)
+	err := m.RefreshQuota(t.Context(), s, id)
 	require.NoError(t, err)
 }
 
@@ -68,7 +66,7 @@ func TestRefreshQuotaFailureKeepsManualOrUnlimitedAndRecordsAWarning(t *testing.
 	ses.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 	logs := testhelper.CaptureLogs(t)
 
-	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, reload(t, s, fixtures.IntegrationQuotasPerDayID))
+	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, fixtures.IntegrationQuotasPerDayID)
 	require.NoError(t, err, "a failed lookup is recorded, never returned: it must not fail a save or a job")
 	logged := logs.String()
 	assert.Contains(t, logged, "provider send quota unavailable", "the operator sees why the warning is up")
@@ -93,7 +91,7 @@ func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
 	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesID)
 	first := reload(t, s, fixtures.IntegrationAcmeSesID)
 
-	require.NoError(t, module.RefreshQuota(t.Context(), s, first))
+	require.NoError(t, module.RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID))
 
 	second := reload(t, s, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, first.Edges.ProviderState.ProviderQuotaFailedAt, second.Edges.ProviderState.ProviderQuotaFailedAt, "a further failure keeps the first moment")
@@ -182,10 +180,10 @@ func TestRefreshQuotaReturnsAnErrorWhenTheStoredConfigCannotBeRead(t *testing.T)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	ses := env.SES
 	ses.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	integ := reload(t, s, fixtures.IntegrationAcmeSesID)
-	integ.ConfigEncrypted = "not a ciphertext"
+	// test writes: a stored config that is no ciphertext is the case under test
+	require.NoError(t, env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetConfigEncrypted("not a ciphertext").Exec(t.Context()))
 
-	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, integ)
+	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID)
 
 	require.ErrorContains(t, err, "decrypt integration")
 	require.ErrorIs(t, err, secrets.ErrCiphertext)
@@ -282,10 +280,9 @@ func TestRefreshQuotaReturnsAWriteItCannotMake(t *testing.T) {
 			ses := env.SES
 			ses.SetQuota(messaging.Quota{PerSecond: new(14)})
 			ses.SetQuotaErr(tc.lookupErr)
-			integ := reload(t, s, fixtures.IntegrationAcmeSesID)
 			failStateWrites(env, tc.which, injected)
 
-			err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, integ)
+			err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID)
 
 			require.ErrorIs(t, err, injected)
 		})
@@ -303,7 +300,7 @@ func TestRefreshQuotaReturnsAConfigTheProviderCannotBuildFrom(t *testing.T) {
 		Build:    func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
 	})
 
-	err := integrations.New(nil, env.Cipher, catalog, nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil, nil, nil, nil).RefreshQuota(t.Context(), s, reload(t, s, fixtures.IntegrationAcmeSesID))
+	err := integrations.New(nil, env.Cipher, catalog, nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil, nil, nil, nil).RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID)
 
 	require.ErrorIs(t, err, unbuildable)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)
