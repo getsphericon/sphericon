@@ -76228,6 +76228,34 @@ func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentI
 	s.Content = val
 }
 
+// Ref: #/components/schemas/SiteCreateEventSourceInput
+type SiteCreateEventSourceInput struct {
+	Name EventSourceInputLabel `json:"name"`
+	// True only when all senders for this input run on servers. Their Identify calls can prove identity.
+	// Defaults to false.
+	ServerOnly OptBool `json:"serverOnly"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateEventSourceInput) GetName() EventSourceInputLabel {
+	return s.Name
+}
+
+// GetServerOnly returns the value of ServerOnly.
+func (s *SiteCreateEventSourceInput) GetServerOnly() OptBool {
+	return s.ServerOnly
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateEventSourceInput) SetName(val EventSourceInputLabel) {
+	s.Name = val
+}
+
+// SetServerOnly sets the value of ServerOnly.
+func (s *SiteCreateEventSourceInput) SetServerOnly(val OptBool) {
+	s.ServerOnly = val
+}
+
 // An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a
 // create has no stored one of required (ADR 0234).
 // Ref: #/components/schemas/SiteCreateInboundInput

@@ -1,0 +1,106 @@
+import { Modal, Stack } from '@mantine/core'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { AddButton } from '../../../components/PageHeader.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
+import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { useAppForm } from '../../../forms/useAppForm.ts'
+import { siteEventSourcesAddInputMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteCreateEventSourceInput } from '../../../generated/site/types.gen.ts'
+import {
+  zEventSourceInputLabel,
+  zSiteCreateEventSourceInput,
+} from '../../../generated/site/zod.gen.ts'
+import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { OneTimeSecret } from '../OneTimeSecret.tsx'
+
+export function AddPlatformConnection({
+  workspaceId,
+  platform,
+  canAdd,
+}: {
+  workspaceId: string
+  platform: string
+  canAdd: boolean
+}) {
+  const { t } = useTranslation()
+  const label = t(($) => $.settings.eventSources.addConnection)
+  const [opened, setOpened] = useState(false)
+  const [issuedKey, setIssuedKey] = useState<string | null>(null)
+  const form = useAppForm({
+    defaultValues: { name: '', serverOnly: false },
+    validators: {
+      onDynamic: zSiteCreateEventSourceInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
+  })
+  const add = useResourceMutation({
+    form,
+    mutation: siteEventSourcesAddInputMutation(),
+    errorTitle: t(($) => $.settings.eventSources.addInputError),
+    onDone: ({ key }) => setIssuedKey(key),
+  })
+
+  async function save(value: SiteCreateEventSourceInput) {
+    await add.mutateAsync({ path: { workspaceId, platform }, body: value })
+  }
+
+  function close() {
+    setOpened(false)
+    setIssuedKey(null)
+  }
+
+  return (
+    <>
+      {canAdd && (
+        <AddButton
+          label={label}
+          onClick={() => {
+            form.reset()
+            setOpened(true)
+          }}
+        />
+      )}
+      <Modal
+        opened={opened}
+        onClose={close}
+        title={label}
+        closeOnEscape={!add.isPending}
+        closeOnClickOutside={!add.isPending}
+        withCloseButton={!add.isPending}
+      >
+        {issuedKey === null ? (
+          <SaveForm form={form} pending={add.isPending}>
+            <Stack>
+              <form.AppField name="name">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.eventSources.inputName)}
+                    required
+                    maxLength={zEventSourceInputLabel.maxLength ?? undefined}
+                    data-autofocus
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="serverOnly">
+                {(field) => (
+                  <field.SwitchField
+                    label={t(($) => $.settings.eventSources.serverOnly)}
+                    description={t(($) => $.settings.eventSources.serverOnlyDescription)}
+                  />
+                )}
+              </form.AppField>
+              <FormActions submitLabel={label} loading={add.isPending} onCancel={close} />
+            </Stack>
+          </SaveForm>
+        ) : (
+          <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issuedKey} />
+        )}
+      </Modal>
+    </>
+  )
+}

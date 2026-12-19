@@ -3961,7 +3961,6 @@ export default interface Resources {
       "eventSources": {
         "actions": "Source actions",
         "addConnection": "Add connection",
-        "addInput": "Add input",
         "addInputError": "Failed to add the input",
         "archive": "Archive input",
         "archiveDescription": "All Keys stop working immediately. The input and its delivery history are kept. After restoring it, issue a fresh Key to accept new messages.",

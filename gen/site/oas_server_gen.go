@@ -974,10 +974,10 @@ type Handler interface {
 	SiteEnrollmentsList(ctx context.Context, params SiteEnrollmentsListParams) (*SiteEnrollmentsListOK, error)
 	// SiteEventSourcesAddInput implements SiteEventSources_addInput operation.
 	//
-	// Add a named input under a connected platform and issue its first Key.
+	// Create a named input with its first Key, creating the platform source when needed.
 	//
 	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs
-	SiteEventSourcesAddInput(ctx context.Context, req *SiteEventSourceInputName, params SiteEventSourcesAddInputParams) (*SiteEventSourceKeyResponse, error)
+	SiteEventSourcesAddInput(ctx context.Context, req *SiteCreateEventSourceInput, params SiteEventSourcesAddInputParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesArchive implements SiteEventSources_archive operation.
 	//
 	// Archive the input and immediately revoke all its Keys.
@@ -996,13 +996,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
 	SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error
-	// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
-	//
-	// Connect a platform, create Default and issue its Key once. Concurrent connects cannot replace the
-	// winning Key.
-	//
-	// POST /workspaces/{workspaceId}/event-sources/{platform}/key
-	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList implements SiteEventSources_list operation.
 	//
 	// List the Workspace's Event source inputs and safe Key metadata.

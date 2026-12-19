@@ -138,7 +138,6 @@ const (
 	SiteEventSourcesArchiveOperation                    OperationName = "SiteEventSourcesArchive"
 	SiteEventSourcesDisableOperation                    OperationName = "SiteEventSourcesDisable"
 	SiteEventSourcesEnableOperation                     OperationName = "SiteEventSourcesEnable"
-	SiteEventSourcesIssueKeyOperation                   OperationName = "SiteEventSourcesIssueKey"
 	SiteEventSourcesListOperation                       OperationName = "SiteEventSourcesList"
 	SiteEventSourcesReissueKeyOperation                 OperationName = "SiteEventSourcesReissueKey"
 	SiteEventSourcesRenameInputOperation                OperationName = "SiteEventSourcesRenameInput"

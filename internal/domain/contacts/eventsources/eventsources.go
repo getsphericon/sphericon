@@ -32,8 +32,8 @@ var (
 
 var constraints = db.Declare(
 	db.Fault("event_source_identifies_input_message_key", "Identify intake claims the message ID with ON CONFLICT DO NOTHING"),
-	db.Refusal("eventsource_workspace_id_platform", ErrKeyExists),
-	db.Fault("eventsourceinput_workspace_id_event_source_id_is_default", "first connection creates Default while holding the Workspace lock"),
+	db.Fault("eventsource_workspace_id_platform", "the Workspace lock serializes creation of the platform source"),
+	db.Fault("eventsourceinput_workspace_id_event_source_id_is_default", "new inputs never use the historical Default namespace"),
 	db.Fault("event_source_keys_prefix_key", "the prefix is drawn at random (credentials.EventSourceKey.Generate)"),
 )
 
@@ -137,33 +137,6 @@ func findInput(ctx context.Context, s *ent.Scoped, platform Platform, inputID in
 	return input, db.NotFoundAs(err, ErrNotFound)
 }
 
-// IssueKey creates the source, Default and its first Key together, or issues a Key after revocation.
-// A duplicate request cannot replace the Key that won issuance.
-func (m *Module) IssueKey(ctx context.Context, s *ent.Scoped, platform Platform) (Issued, error) {
-	platformErr := m.checkPlatform(ctx, platform)
-	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		ts := l.Scope()
-		return constraints.Write(ctx, ts, func() error {
-			now := m.now()
-			source, err := ts.EventSource().Create().SetPlatform(platform).Save(ctx)
-			if err != nil {
-				return err
-			}
-			if platformErr != nil {
-				return platformErr
-			}
-			input, err := createInput(ctx, ts, source, "Default", true)
-			if err != nil {
-				return err
-			}
-			out, err = issueIn(ctx, ts, input, now)
-			return err
-		})
-	})
-	return out, err
-}
-
 // ReissueKey restores an input's access when no valid Key remains.
 func (m *Module) ReissueKey(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) (Issued, error) {
 	var out Issued
@@ -235,10 +208,7 @@ func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, change SetSer
 			if err != nil {
 				return err
 			}
-			state := inputtrust.Claim
-			if change.ServerOnly {
-				state = inputtrust.ServerOnly
-			}
+			state := inputTrust(change.ServerOnly)
 			if input.TrustState == state {
 				out.Source = inputView(input)
 				return nil

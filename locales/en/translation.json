@@ -4040,7 +4040,6 @@
     "eventSources": {
       "actions": "Source actions",
       "addConnection": "Add connection",
-      "addInput": "Add input",
       "addInputError": "Failed to add the input",
       "archive": "Archive input",
       "archived": "Archived",
@@ -4053,8 +4052,8 @@
       "catalogDestination": "Catalog destination",
       "catalogTestDelivery": "If the destination lets you set a URL for its test action, use the test delivery URL there.",
       "connected": "Connected",
-      "connectionSettings": "Connection settings",
       "connections": "Connections",
+      "connectionSettings": "Connection settings",
       "description": "Send the platform's messages to this URL with the Event source Key in the Authorization header.",
       "disable": "Disable intake",
       "disabled": "Disabled",

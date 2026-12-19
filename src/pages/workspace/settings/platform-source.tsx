@@ -30,7 +30,6 @@ import { StatusLine } from '../../../components/StatusLine.tsx'
 import {
   siteAttentionGetOptions,
   siteConnectionsCatalogOptions,
-  siteEventSourcesIssueKeyMutation,
   siteEventSourcesListOptions,
   siteEventSourcesReissueKeyMutation,
   siteEventSourcesRevokeKeyMutation,
@@ -49,6 +48,7 @@ import { Route as platformInputRoute } from '../../../routes/workspaces/$workspa
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
+import { AddPlatformConnection } from './AddPlatformConnection.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import {
   EventSourceLifecycleActions,
@@ -140,12 +140,10 @@ function PlatformOverview({
 }: PlatformProps & Pick<PlatformAddress, 'inputId'>) {
   const { t } = useTranslation()
   const navigate = platformRoute.useNavigate()
-  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
   const available = entry?.eventSourceAvailable === true
   const active = inputs.filter((input) => input.archivedAt === null)
   const archived = inputs.filter((input) => input.archivedAt !== null)
   const selected = inputs.find((input) => input.inputId === inputId)
-  const connected = inputs.find((input) => input.inputId === issuedKey?.resource.inputId)
   const showInput = (input?: SiteEventSourceResource) =>
     void navigate({
       to: platformRoute.to,
@@ -154,26 +152,19 @@ function PlatformOverview({
       replace: input === undefined,
       resetScroll: false,
     })
-  const openInput = (input: SiteEventSourceResource) => {
-    setIssuedKey(null)
-    showInput(input)
-  }
+  const openInput = (input: SiteEventSourceResource) => showInput(input)
   const closeInput = () => showInput()
 
   return (
     <Stack>
       <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
-        {canManage &&
-          (inputs.length === 0 ? (
-            <ConnectPlatform
-              workspaceId={workspaceId}
-              platform={platform}
-              available={available}
-              onKeyChange={setIssuedKey}
-            />
-          ) : (
-            <PlatformInputNameAction workspaceId={workspaceId} platform={platform} />
-          ))}
+        {canManage && (
+          <AddPlatformConnection
+            workspaceId={workspaceId}
+            platform={platform}
+            canAdd={entry?.canAddEventSourceInput === true}
+          />
+        )}
       </PlatformHeader>
       <DataTable
         striped
@@ -254,7 +245,6 @@ function PlatformOverview({
         </Stack>
       )}
       {!available && <Alert>{t(($) => $.settings.eventSources.executorUnavailable)}</Alert>}
-      {canManage && <CurrentInputSecret source={connected} issued={issuedKey} />}
       <PlatformSetup entry={entry} />
       <Modal
         opened={inputId !== undefined}
@@ -428,32 +418,6 @@ function KeyMetadata({ source, prefix }: { source: SiteEventSourceResource; pref
         )}
       </Text>
     </Stack>
-  )
-}
-
-function ConnectPlatform({
-  workspaceId,
-  platform,
-  available,
-  onKeyChange,
-}: Omit<PlatformAddress, 'inputId'> & {
-  available: boolean
-  onKeyChange: (issued: SiteEventSourceKeyResponse) => void
-}) {
-  const { t } = useTranslation()
-  const issue = useResourceMutation({
-    mutation: siteEventSourcesIssueKeyMutation(),
-    errorTitle: t(($) => $.settings.eventSources.issueError),
-    onDone: onKeyChange,
-  })
-  return (
-    <Button
-      loading={issue.isPending}
-      disabled={!available}
-      onClick={() => issue.mutate({ path: { workspaceId, platform } })}
-    >
-      {t(($) => $.settings.eventSources.addConnection)}
-    </Button>
   )
 }
 

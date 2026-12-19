@@ -144,7 +144,6 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteEventSourcesArchiveOperation:                    {workspace: true, permissions: []memberships.Permission{memberships.PermEventSourcesManage}},
 	siteapi.SiteEventSourcesDisableOperation:                    {workspace: true, permissions: []memberships.Permission{memberships.PermEventSourcesManage}},
 	siteapi.SiteEventSourcesEnableOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermEventSourcesManage}},
-	siteapi.SiteEventSourcesIssueKeyOperation:                   {workspace: true, permissions: []memberships.Permission{memberships.PermEventSourcesManage}},
 	siteapi.SiteEventSourcesListOperation:                       {workspace: true},
 	siteapi.SiteEventSourcesReissueKeyOperation:                 {workspace: true, permissions: []memberships.Permission{memberships.PermEventSourcesManage}},
 	siteapi.SiteEventSourcesRenameInputOperation:                {workspace: true, permissions: []memberships.Permission{memberships.PermEventSourcesManage}},

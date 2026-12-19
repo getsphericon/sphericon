@@ -31,12 +31,12 @@ func (w *Workspace) eventSourceCatalog(platform string) siteapi.SiteProviderCata
 
 func (w *Workspace) connectEventSource(platform string) eventSourceSender {
 	w.t.Helper()
-	issued, err := w.site.SiteEventSourcesIssueKey(w.t.Context(), siteapi.SiteEventSourcesIssueKeyParams{
+	issued, err := w.site.SiteEventSourcesAddInput(w.t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"}, siteapi.SiteEventSourcesAddInputParams{
 		WorkspaceId: w.workspaceID, Platform: platform,
 	})
 	require.NoError(w.t, err)
 	require.NotEmpty(w.t, issued.Key)
-	require.Equal(w.t, "Default", issued.Resource.InputName)
+	require.Equal(w.t, "Website", issued.Resource.InputName)
 	return eventSourceSender{w: w, url: w.env.BaseURL + "/sources/" + issued.Resource.Platform, key: issued.Key}
 }
 

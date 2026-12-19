@@ -14757,7 +14757,7 @@
     "/workspaces/{workspaceId}/event-sources/{platform}/inputs": {
       "post": {
         "operationId": "SiteEventSources_addInput",
-        "description": "Add a named input under a connected platform and issue its first Key.",
+        "description": "Create a named input with its first Key, creating the platform source when needed.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -14828,7 +14828,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteEventSourceInputName"
+                "$ref": "#/components/schemas/SiteCreateEventSourceInput"
               }
             }
           }
@@ -15572,78 +15572,6 @@
         "responses": {
           "204": {
             "description": "There is no content to send for this request, but the headers may be useful."
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Event Sources"],
-        "x-required-permissions": ["event_sources:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/event-sources/{platform}/key": {
-      "post": {
-        "operationId": "SiteEventSources_issueKey",
-        "description": "Connect a platform, create Default and issue its Key once. Concurrent connects cannot replace the winning Key.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "platform",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "The request has succeeded and a new resource has been created as a result.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteEventSourceKeyResponse"
-                }
-              }
-            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -49533,6 +49461,20 @@
           }
         },
         "description": "Request body for creating an email broadcast: an omitted field takes its default",
+        "additionalProperties": false
+      },
+      "SiteCreateEventSourceInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/EventSourceInputLabel"
+          },
+          "serverOnly": {
+            "type": "boolean",
+            "description": "True only when all senders for this input run on servers. Their Identify calls can prove identity. Defaults to false."
+          }
+        },
         "additionalProperties": false
       },
       "SiteCreateInboundInput": {

@@ -8,7 +8,6 @@ import {
   handleSiteEventSourcesArchive,
   handleSiteEventSourcesDisable,
   handleSiteEventSourcesEnable,
-  handleSiteEventSourcesIssueKey,
   handleSiteEventSourcesAddInput,
   handleSiteEventSourcesRenameInput,
   handleSiteEventSourcesList,
@@ -52,6 +51,7 @@ function sourceEntry(
     maturity: 'stable',
     setup: 'eventSource',
     eventSourceAvailable: true,
+    canAddEventSourceInput: true,
     eventSourcePaths: {
       delivery: `/sources/${providerId}`,
       testAuth: `/sources/${providerId}/test-auth`,
@@ -101,14 +101,18 @@ const segment: SiteEventSourceResource = {
 
 const disconnected: SiteEventSourceResource = { ...segment, keyPrefix: null, keyIssuedAt: null }
 
-test('connects Segment and shows its URL and Key once', async () => {
+test('names the first connection and sees its Key only in the creation dialog', async () => {
   let listed: SiteEventSourceResource[] = []
+  const writes: unknown[] = []
   worker.use(
     handleSiteEventSourcesList(() => HttpResponse.json(listed)),
-    handleSiteEventSourcesIssueKey(() => {
-      listed = [segment]
+    handleSiteEventSourcesAddInput(async ({ request }) => {
+      const body = await request.json()
+      writes.push(body)
+      const website = { ...segment, inputName: body.name }
+      listed = [website]
       return HttpResponse.json(
-        { key: 'omes_abcdefghij12_secret', resource: segment },
+        { key: 'omes_abcdefghij12_secret', resource: website },
         { status: 201 },
       )
     }),
@@ -122,11 +126,29 @@ test('connects Segment and shows its URL and Key once', async () => {
   await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Add connection' }).click()
 
-  await expect.element(screen.getByText('Connected', { exact: true })).toBeInTheDocument()
+  const add = screen.getByRole('dialog', { name: 'Add connection' })
+  await add.getByRole('textbox', { name: 'Input name' }).fill('Cancelled')
+  await add.getByRole('button', { name: 'Cancel' }).click()
+  expect(writes).toEqual([])
 
+  await screen.getByRole('button', { name: 'Add connection' }).click()
+  await add.getByRole('button', { name: 'Add connection' }).click()
+  await expect.element(add.getByRole('textbox', { name: 'Input name' })).toBeInvalid()
+  expect(writes).toEqual([])
+  await add.getByRole('textbox', { name: 'Input name' }).fill('Website')
+  await add.getByRole('button', { name: 'Add connection' }).click()
   await expect
-    .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
+    .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_abcdefghij12_secret')
+  expect(writes).toEqual([{ name: 'Website', serverOnly: false }])
+  await add.getByRole('button', { name: 'Close' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByText('Connected', { exact: true })).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Add connection' }).click()
+  await expect
+    .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))
+    .not.toBeInTheDocument()
+  await add.getByRole('button', { name: 'Cancel' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
     .toHaveValue(`${window.location.origin}/sources/segment`)
@@ -282,6 +304,14 @@ test('names the platform once, with the instructions of a discovered Event sourc
 test('a Member can inspect Default and activity without access to controls', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+          canAddEventSourceInput: false,
+        },
+      ],
+    }),
     handleSiteEventSourcesList({ body: [segment] }),
   )
 
@@ -304,6 +334,14 @@ test('a Member can inspect Default and activity without access to controls', asy
 test('a Member opening a manual-only platform directly can read how to authorize a sender', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+          canAddEventSourceInput: false,
+        },
+      ],
+    }),
     handleSiteEventSourcesList({ body: [] }),
   )
 
@@ -386,6 +424,7 @@ test('an unavailable executor preserves a connected Event source and its control
           ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
           setup: 'executorUnavailable',
           eventSourceAvailable: false,
+          canAddEventSourceInput: false,
         },
       ],
     }),
@@ -430,8 +469,8 @@ test('adds and renames inputs on one platform page', async () => {
       return HttpResponse.json(renamed)
     }),
     handleSiteEventSourcesAddInput(async ({ request }) => {
-      const { name } = await request.json()
-      const created = { ...backend, inputName: name }
+      const { name, serverOnly = false } = await request.json()
+      const created = { ...backend, inputName: name, serverOnly }
       listed = [...listed, created]
       return HttpResponse.json(
         { key: 'omes_backendkey12_secret', resource: created },
@@ -452,12 +491,13 @@ test('adds and renames inputs on one platform page', async () => {
     .getByRole('button', { name: 'Close' })
     .click()
 
-  await screen.getByRole('button', { name: 'Add input' }).click()
-  const add = screen.getByRole('dialog', { name: 'Add input' })
+  await screen.getByRole('button', { name: 'Add connection' }).click()
+  const add = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(add.getByRole('textbox', { name: 'Input name' })).toBeVisible()
   await expectAccessible()
   await add.getByRole('textbox', { name: 'Input name' }).fill('Backend')
-  await add.getByRole('button', { name: 'Add input' }).click()
+  await add.getByRole('switch', { name: /^Only server-side sources are connected/ }).click()
+  await add.getByRole('button', { name: 'Add connection' }).click()
   await expect
     .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_backendkey12_secret')
@@ -465,6 +505,9 @@ test('adds and renames inputs on one platform page', async () => {
   await add.getByRole('button', { name: 'Close' }).click()
   await screen.getByRole('button', { name: 'Backend' }).click()
   await expect.element(screen.getByText('Key starting omes_backendkey12')).toBeVisible()
+  await expect
+    .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
+    .toBeChecked()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .not.toBeInTheDocument()

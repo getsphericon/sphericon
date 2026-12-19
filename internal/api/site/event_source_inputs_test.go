@@ -20,6 +20,30 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+func TestEventSourceCreatesItsFirstNamedInputOnlyAfterValidation(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
+	name := &siteapi.SiteCreateEventSourceInput{Name: "Website"}
+
+	_, err := member.SiteEventSourcesAddInput(ctx, name, create)
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	invalid := send(t, env, fixtures.AdminAliceEmail, http.MethodPost,
+		acmePath("/event-sources/segment/inputs"), `{"name":" "}`)
+	assert.Equal(t, rejected, invalid)
+
+	first, err := admin.SiteEventSourcesAddInput(ctx, name, create)
+	require.NoError(t, err)
+	assert.Equal(t, "Website", first.Resource.InputName)
+	assert.NotEmpty(t, first.Key)
+	inputs := lo.Filter(listEventSources(t, member), func(input siteapi.SiteEventSourceResource, _ int) bool {
+		return input.Platform == "segment"
+	})
+	assert.Equal(t, []siteapi.SiteEventSourceResource{first.Resource}, inputs)
+}
+
 func TestEventSourceInputsKeepTheirIdentityWhenRenamed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -27,7 +51,7 @@ func TestEventSourceInputsKeepTheirIdentityWhenRenamed(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	first := issueKey(t, admin, "segment")
 	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
-	name := &siteapi.SiteEventSourceInputName{Name: "Backend"}
+	name := &siteapi.SiteCreateEventSourceInput{Name: "Backend"}
 	_, err := member.SiteEventSourcesAddInput(ctx, name, create)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	second, err := admin.SiteEventSourcesAddInput(ctx, name, create)
@@ -38,22 +62,22 @@ func TestEventSourceInputsKeepTheirIdentityWhenRenamed(t *testing.T) {
 	assert.False(t, second.Resource.ServerOnly)
 
 	rename := siteapi.SiteEventSourcesRenameInputParams{WorkspaceId: acme(), Platform: "segment", InputId: first.Resource.InputId}
-	_, err = member.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Website"}, rename)
+	_, err = member.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Frontend"}, rename)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	otherWorkspace := rename
 	otherWorkspace.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	_, err = env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesRenameInput(ctx,
-		&siteapi.SiteEventSourceInputName{Name: "Website"}, otherWorkspace)
+		&siteapi.SiteEventSourceInputName{Name: "Frontend"}, otherWorkspace)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	website, err := admin.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Website"}, rename)
+	renamed, err := admin.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Frontend"}, rename)
 	require.NoError(t, err)
-	assert.Equal(t, first.Resource.InputId, website.InputId)
-	assert.Equal(t, first.Resource.KeyPrefix, website.KeyPrefix)
+	assert.Equal(t, first.Resource.InputId, renamed.InputId)
+	assert.Equal(t, first.Resource.KeyPrefix, renamed.KeyPrefix)
 	listed := listEventSources(t, member)
 	segmentInputs := lo.Filter(listed, func(input siteapi.SiteEventSourceResource, _ int) bool {
 		return input.Platform == "segment"
 	})
-	assert.ElementsMatch(t, []siteapi.SiteEventSourceResource{*website, second.Resource}, segmentInputs)
+	assert.ElementsMatch(t, []siteapi.SiteEventSourceResource{*renamed, second.Resource}, segmentInputs)
 }
 
 func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T) {
@@ -62,17 +86,19 @@ func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T
 	ctx := t.Context()
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	first := issueKey(t, admin, "segment")
-	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Backend"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"})
+	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{
+		Name: "Backend", ServerOnly: siteapi.NewOptBool(true),
+	}, siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"})
 	require.NoError(t, err)
-	trusted, err := declareServerOnly(t, admin, "segment", backend.Resource.InputId, true)
-	require.NoError(t, err)
+	assert.True(t, backend.Resource.ServerOnly)
+	assert.Equal(t, first.Resource.ID, backend.Resource.ID)
+	assert.False(t, backend.Resource.PreviousKey.Set)
 
 	track := fixtureInputMessage(t, "segment", "track_anonymous", nil)
 	sendInputMessage(t, env, "segment", first.Key, track)
-	sendInputMessage(t, env, "segment", trusted.Key.Value, track)
+	sendInputMessage(t, env, "segment", backend.Key, track)
 
-	_, err = admin.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Website"},
+	_, err = admin.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Frontend"},
 		siteapi.SiteEventSourcesRenameInputParams{WorkspaceId: acme(), Platform: "segment", InputId: first.Resource.InputId})
 	require.NoError(t, err)
 	sendInputMessage(t, env, "segment", first.Key, track)
@@ -85,8 +111,8 @@ func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T
 		"userId": "input-retries-alice", "traits": map[string]string{"email": fixtures.ContactAliceEmail},
 	})
 	sendInputMessage(t, env, "segment", first.Key, claim)
-	sendInputMessage(t, env, "segment", trusted.Key.Value, proven)
-	sendInputMessage(t, env, "segment", trusted.Key.Value, proven)
+	sendInputMessage(t, env, "segment", backend.Key, proven)
+	sendInputMessage(t, env, "segment", backend.Key, proven)
 
 	rudder := issueKey(t, admin, "rudderstack")
 	named := fixtureInputMessage(t, "rudderstack", "track_browser", map[string]any{"userId": "input-retries-alice"})

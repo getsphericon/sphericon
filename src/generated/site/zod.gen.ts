@@ -5591,6 +5591,11 @@ export const zSiteCreateEmailBroadcastInput = z.strictObject({
   content: zEmailBroadcastContentInput.exactOptional()
 });
 
+export const zSiteCreateEventSourceInput = z.strictObject({
+  name: zEventSourceInputLabel,
+  serverOnly: z.boolean().exactOptional()
+});
+
 /**
  * Mailgun's Inbound adapter as a create writes it: its signing key is required
  */
@@ -17037,7 +17042,7 @@ export const zSiteEventSourcesListPath = z.object({
  */
 export const zSiteEventSourcesListResponse = z.array(zSiteEventSourceResource);
 
-export const zSiteEventSourcesAddInputBody = zSiteEventSourceInputName;
+export const zSiteEventSourcesAddInputBody = zSiteCreateEventSourceInput;
 
 export const zSiteEventSourcesAddInputPath = z.object({
   workspaceId: zEntityId,
@@ -17162,16 +17167,6 @@ export const zSiteEventSourcesUnarchivePath = z.object({
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteEventSourcesUnarchiveResponse = z.void();
-
-export const zSiteEventSourcesIssueKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string()
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteEventSourcesIssueKeyResponse = zSiteEventSourceKeyResponse;
 
 export const zSiteEventsListPath = z.object({
   workspaceId: zEntityId
