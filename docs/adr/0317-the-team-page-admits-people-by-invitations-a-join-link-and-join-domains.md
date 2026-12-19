@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3306, 3307, 3308, 3309]
+build: [3312]
 ---
 
 # The Team page admits people by Invitations, a Join link and Join domains

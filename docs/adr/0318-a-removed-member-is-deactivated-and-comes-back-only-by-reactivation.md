@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3310]
+build: [3312]
 ---
 
 # A removed member is deactivated and comes back only by Reactivation
