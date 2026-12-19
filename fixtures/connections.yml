@@ -71,6 +71,26 @@
   authorization_encrypted: ''
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# A store whose paid order subscription is active, read by the order hook's tests through
+# https://app.example.com (callbackinterpretation). Paused, so no sweep of other tests reconciles it.
+- id: 985007 # fixture: ConnectionAcmeSubscribedShopify
+  workspace_id: 1
+  name: Acme subscribed Shopify store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  customer_import_mode: disabled
+  order_subscription_state: active
+  order_subscription_url: https://app.example.com/hooks/orders/985007/fixture-order-key
+  order_subscription_since: '{{daysAgo 5}}'
+  provider_id: shopify
+  external_account: acme-subscribed.myshopify.com
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-subscribed-access\",\"RefreshToken\":\"fixture-subscribed-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 - id: 985003
   workspace_id: 2
   name: Globex Shopify store

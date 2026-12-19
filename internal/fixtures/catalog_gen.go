@@ -5453,6 +5453,10 @@ const (
 	ConnectionAcmeSmtpID = 985004
 	// ConnectionAcmeSmtpName is from fixtures/connections.
 	ConnectionAcmeSmtpName = "Acme relay"
+	// ConnectionAcmeSubscribedShopifyID is from fixtures/connections.
+	ConnectionAcmeSubscribedShopifyID = 985007
+	// ConnectionAcmeSubscribedShopifyName is from fixtures/connections.
+	ConnectionAcmeSubscribedShopifyName = "Acme subscribed Shopify store"
 	// ConnectionAcmeVonageID is from fixtures/connections.
 	ConnectionAcmeVonageID = 1
 	// ConnectionAcmeVonageName is from fixtures/connections.
