@@ -518,6 +518,7 @@ module Sphericon
       autoload :BroadcastReview, ::File.expand_path("broadcast_review", __dir__)
       autoload :BroadcastSchedule, ::File.expand_path("broadcast_schedule", __dir__)
       autoload :BroadcastScheduleInput, ::File.expand_path("broadcast_schedule_input", __dir__)
+      autoload :BroadcastSegment, ::File.expand_path("broadcast_segment", __dir__)
       autoload :BroadcastSummary, ::File.expand_path("broadcast_summary", __dir__)
       autoload :CapturedMessageHeader, ::File.expand_path("captured_message_header", __dir__)
       autoload :CapturedMessageList, ::File.expand_path("captured_message_list", __dir__)

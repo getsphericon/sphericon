@@ -3679,6 +3679,24 @@ export type BroadcastScheduleInput = ({
 } & LocalTimeScheduleInput);
 
 /**
+ * The segment a broadcast goes to as its summary names it (ADR 0316)
+ */
+export type BroadcastSegment = {
+  /**
+   * Unique identifier of the segment
+   */
+  id: EntityId;
+  /**
+   * The segment's current name
+   */
+  name: string;
+  /**
+   * When the segment was archived; null while it is not
+   */
+  archivedAt: Timestamp | null;
+};
+
+/**
  * Where a Broadcast is in its sending
  */
 export const BroadcastSendState = {
@@ -3714,9 +3732,9 @@ export type BroadcastSummary = {
    */
   channel: BroadcastChannel;
   /**
-   * Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+   * Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
    */
-  segmentId: EntityId | null;
+  segment: BroadcastSegment | null;
   /**
    * The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
    */

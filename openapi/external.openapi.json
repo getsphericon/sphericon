@@ -23208,7 +23208,11 @@
                 "id": "bc_01HZX3K8M2Q7V4N9P5R6T1WYAB",
                 "name": "Spring sale",
                 "channel": "email",
-                "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+                "segment": {
+                  "id": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+                  "name": "Subscribers",
+                  "archivedAt": null
+                },
                 "topicId": null,
                 "sendState": "sent",
                 "schedule": {
@@ -23856,6 +23860,32 @@
         },
         "description": "What a request schedules a Broadcast by, by `kind` (ADR 0157)"
       },
+      "BroadcastSegment": {
+        "type": "object",
+        "required": ["id", "name", "archivedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier of the segment"
+          },
+          "name": {
+            "type": "string",
+            "description": "The segment's current name"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the segment was archived; null while it is not"
+          }
+        },
+        "description": "The segment a broadcast goes to as its summary names it (ADR 0316)"
+      },
       "BroadcastSendState": {
         "type": "string",
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
@@ -23867,7 +23897,7 @@
           "id",
           "name",
           "channel",
-          "segmentId",
+          "segment",
           "topicId",
           "sendState",
           "schedule",
@@ -23893,16 +23923,16 @@
             "$ref": "#/components/schemas/BroadcastChannel",
             "description": "The Channel the broadcast sends on, fixed when it was created"
           },
-          "segmentId": {
+          "segment": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/EntityId"
+                "$ref": "#/components/schemas/BroadcastSegment"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
+            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. The name is the segment's own, current one (ADR 0316): a rename shows at once."
           },
           "topicId": {
             "anyOf": [
@@ -24007,7 +24037,11 @@
             "id": "bc_01HZX3K8M2Q7V4N9P5R6T1WYAB",
             "name": "Spring sale",
             "channel": "email",
-            "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+            "segment": {
+              "id": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+              "name": "Subscribers",
+              "archivedAt": null
+            },
             "topicId": null,
             "sendState": "sent",
             "schedule": {

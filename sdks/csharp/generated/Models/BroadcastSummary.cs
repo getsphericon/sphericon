@@ -132,20 +132,20 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("schedule", value); }
         }
 #endif
-        /// <summary>Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.</summary>
+        /// <summary>Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from. The name is the segment&apos;s own, current one (ADR 0316): a rename shows at once.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.EntityId? SegmentId
+        public global::Sphericon.Generated.Models.BroadcastSegment? Segment
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("segmentId"); }
-            set { BackingStore?.Set("segmentId", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastSegment?>("segment"); }
+            set { BackingStore?.Set("segment", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.EntityId SegmentId
+        public global::Sphericon.Generated.Models.BroadcastSegment Segment
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("segmentId"); }
-            set { BackingStore?.Set("segmentId", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastSegment>("segment"); }
+            set { BackingStore?.Set("segment", value); }
         }
 #endif
         /// <summary>Where the broadcast is in its sending. Broadcasts created here are always drafts.</summary>
@@ -250,7 +250,7 @@ namespace Sphericon.Generated.Models
                 { "recipients", n => { Recipients = n.GetIntValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "schedule", n => { Schedule = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastSchedule>(global::Sphericon.Generated.Models.BroadcastSchedule.CreateFromDiscriminatorValue); } },
-                { "segmentId", n => { SegmentId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
+                { "segment", n => { Segment = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastSegment>(global::Sphericon.Generated.Models.BroadcastSegment.CreateFromDiscriminatorValue); } },
                 { "sendState", n => { SendState = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>(); } },
                 { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "stats", n => { Stats = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastFigures>(global::Sphericon.Generated.Models.BroadcastFigures.CreateFromDiscriminatorValue); } },
@@ -276,7 +276,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("recipients", Recipients);
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastSchedule>("schedule", Schedule);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("segmentId", SegmentId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastSegment>("segment", Segment);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>("sendState", SendState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastFigures>("stats", Stats);

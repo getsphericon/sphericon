@@ -114,15 +114,15 @@ func TestExternalBroadcastSegmentIsChangedToAnotherSegment(t *testing.T) {
 	b, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: proSegment},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	require.NoError(t, err)
-	id, ok := b.Response.SegmentId.Get()
+	segment, ok := b.Response.Segment.Get()
 	require.True(t, ok)
-	assert.Equal(t, proSegment, id)
+	assert.Equal(t, proSegment, segment.ID)
 	assert.Equal(t, externalapi.BroadcastSendStateDraft, b.Response.SendState, "setting a Segment never sends or schedules")
 
 	changed, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)), changed.Response.SegmentId)
+	assert.Equal(t, entityIDString(fixtures.SegmentAllContactsAcmeID), changed.Response.Segment.Value.ID)
 
 	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(999999)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})

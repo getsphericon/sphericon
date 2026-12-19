@@ -108,7 +108,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("recipients", (n) -> { this.setRecipients(n.getIntegerValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("schedule", (n) -> { this.setSchedule(n.getObjectValue(BroadcastSchedule::createFromDiscriminatorValue)); });
-        deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("segment", (n) -> { this.setSegment(n.getObjectValue(BroadcastSegment::createFromDiscriminatorValue)); });
         deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("stats", (n) -> { this.setStats(n.getObjectValue(BroadcastFigures::createFromDiscriminatorValue)); });
@@ -166,12 +166,12 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("schedule");
     }
     /**
-     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
-     * @return a {@link EntityId}
+     * Gets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from. The name is the segment&apos;s own, current one (ADR 0316): a rename shows at once.
+     * @return a {@link BroadcastSegment}
      */
     @jakarta.annotation.Nullable
-    public EntityId getSegmentId() {
-        return this.backingStore.get("segmentId");
+    public BroadcastSegment getSegment() {
+        return this.backingStore.get("segment");
     }
     /**
      * Gets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
@@ -237,7 +237,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         writer.writeIntegerValue("recipients", this.getRecipients());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("schedule", this.getSchedule());
-        writer.writeObjectValue("segmentId", this.getSegmentId());
+        writer.writeObjectValue("segment", this.getSegment());
         writer.writeEnumValue("sendState", this.getSendState());
         writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeObjectValue("stats", this.getStats());
@@ -332,11 +332,11 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("schedule", value);
     }
     /**
-     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
-     * @param value Value to set for the segmentId property.
+     * Sets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from. The name is the segment&apos;s own, current one (ADR 0316): a rename shows at once.
+     * @param value Value to set for the segment property.
      */
-    public void setSegmentId(@jakarta.annotation.Nullable final EntityId value) {
-        this.backingStore.set("segmentId", value);
+    public void setSegment(@jakarta.annotation.Nullable final BroadcastSegment value) {
+        this.backingStore.set("segment", value);
     }
     /**
      * Sets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.

@@ -124,7 +124,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
             'recipients' => fn(ParseNode $n) => $o->setRecipients($n->getIntegerValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'schedule' => fn(ParseNode $n) => $o->setSchedule($n->getObjectValue([BroadcastSchedule::class, 'createFromDiscriminatorValue'])),
-            'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'segment' => fn(ParseNode $n) => $o->setSegment($n->getObjectValue([BroadcastSegment::class, 'createFromDiscriminatorValue'])),
             'sendState' => fn(ParseNode $n) => $o->setSendState($n->getEnumValue(BroadcastSendState::class)),
             'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'stats' => fn(ParseNode $n) => $o->setStats($n->getObjectValue([BroadcastFigures::class, 'createFromDiscriminatorValue'])),
@@ -207,15 +207,15 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @return EntityId|null
+     * Gets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+     * @return BroadcastSegment|null
     */
-    public function getSegmentId(): ?EntityId {
-        $val = $this->getBackingStore()->get('segmentId');
-        if (is_null($val) || $val instanceof EntityId) {
+    public function getSegment(): ?BroadcastSegment {
+        $val = $this->getBackingStore()->get('segment');
+        if (is_null($val) || $val instanceof BroadcastSegment) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentId'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segment'");
     }
 
     /**
@@ -305,7 +305,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('recipients', $this->getRecipients());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('schedule', $this->getSchedule());
-        $writer->writeObjectValue('segmentId', $this->getSegmentId());
+        $writer->writeObjectValue('segment', $this->getSegment());
         $writer->writeEnumValue('sendState', $this->getSendState());
         $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeObjectValue('stats', $this->getStats());
@@ -412,11 +412,11 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @param EntityId|null $value Value to set for the segmentId property.
+     * Sets the segment property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+     * @param BroadcastSegment|null $value Value to set for the segment property.
     */
-    public function setSegmentId(?EntityId $value): void {
-        $this->getBackingStore()->set('segmentId', $value);
+    public function setSegment(?BroadcastSegment $value): void {
+        $this->getBackingStore()->set('segment', $value);
     }
 
     /**

@@ -619,7 +619,10 @@ type Converter interface {
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
+	// goverter:map Segment | nilBroadcastSegment
 	BroadcastToSummary(source broadcasts.View) externalapi.BroadcastSummary
+	// The Segment a Broadcast goes to as its summary names it (ADR 0316).
+	BroadcastSegmentToResource(source broadcasts.SegmentRef) externalapi.BroadcastSegment
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
 	// goverter:map Sent SentCount
@@ -2396,6 +2399,11 @@ func sendingDomainLocation(id externalapi.EntityId) string {
 // trackingDomainLocation is where the Tracking domain is read.
 func trackingDomainLocation(id externalapi.EntityId) string {
 	return apilinks.TrackingDomainsGet(string(id)).String()
+}
+
+// nilBroadcastSegment is null for a Broadcast whose audience is not chosen.
+func nilBroadcastSegment(c Converter, v *broadcasts.SegmentRef) externalapi.NilBroadcastSegment {
+	return convert.NilVia[externalapi.NilBroadcastSegment](v, c.BroadcastSegmentToResource)
 }
 
 // keepSummary hands the summary on as the answer: goverter would copy its time fields one by one.

@@ -14432,6 +14432,47 @@ func NewLocalTimeScheduleBroadcastScheduleSum(v LocalTimeSchedule) BroadcastSche
 	return s
 }
 
+// The segment a broadcast goes to as its summary names it (ADR 0316).
+// Ref: #/components/schemas/BroadcastSegment
+type BroadcastSegment struct {
+	// Unique identifier of the segment.
+	ID EntityId `json:"id"`
+	// The segment's current name.
+	Name string `json:"name"`
+	// When the segment was archived; null while it is not.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *BroadcastSegment) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *BroadcastSegment) GetName() string {
+	return s.Name
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *BroadcastSegment) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// SetID sets the value of ID.
+func (s *BroadcastSegment) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *BroadcastSegment) SetName(val string) {
+	s.Name = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *BroadcastSegment) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
 // Where a Broadcast is in its sending.
 // Ref: #/components/schemas/BroadcastSendState
 type BroadcastSendState string
@@ -14516,8 +14557,9 @@ type BroadcastSummary struct {
 	Channel BroadcastChannel `json:"channel"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and
-	// this names the segment only as where its audience came from.
-	SegmentId NilEntityId `json:"segmentId"`
+	// this names the segment only as where its audience came from. The name is the segment's own, current
+	// one (ADR 0316): a rename shows at once.
+	Segment NilBroadcastSegment `json:"segment"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
 	// email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It
 	// is chosen while the broadcast is a draft and fixed with its content.
@@ -14569,9 +14611,9 @@ func (s *BroadcastSummary) GetChannel() BroadcastChannel {
 	return s.Channel
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *BroadcastSummary) GetSegmentId() NilEntityId {
-	return s.SegmentId
+// GetSegment returns the value of Segment.
+func (s *BroadcastSummary) GetSegment() NilBroadcastSegment {
+	return s.Segment
 }
 
 // GetTopicId returns the value of TopicId.
@@ -14654,9 +14696,9 @@ func (s *BroadcastSummary) SetChannel(val BroadcastChannel) {
 	s.Channel = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *BroadcastSummary) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
+// SetSegment sets the value of Segment.
+func (s *BroadcastSummary) SetSegment(val NilBroadcastSegment) {
+	s.Segment = val
 }
 
 // SetTopicId sets the value of TopicId.
@@ -37071,6 +37113,72 @@ func NewNilBroadcastScheduleFromPtr(v *BroadcastSchedule) NilBroadcastSchedule {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilBroadcastSchedule) Ptr() *BroadcastSchedule {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilBroadcastSegment returns new NilBroadcastSegment with value set to v.
+func NewNilBroadcastSegment(v BroadcastSegment) NilBroadcastSegment {
+	return NilBroadcastSegment{
+		Value: v,
+	}
+}
+
+// NilBroadcastSegment is nullable BroadcastSegment.
+type NilBroadcastSegment struct {
+	Value BroadcastSegment
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBroadcastSegment) SetTo(v BroadcastSegment) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBroadcastSegment) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBroadcastSegment) SetToNull() {
+	o.Null = true
+	var v BroadcastSegment
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBroadcastSegment) Get() (v BroadcastSegment, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBroadcastSegment) Or(d BroadcastSegment) BroadcastSegment {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBroadcastSegmentFromPtr returns new NilBroadcastSegment with value set to *v.
+//
+// A nil v is null.
+func NewNilBroadcastSegmentFromPtr(v *BroadcastSegment) NilBroadcastSegment {
+	if v == nil {
+		return NilBroadcastSegment{
+			Null: true,
+		}
+	}
+	return NewNilBroadcastSegment(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBroadcastSegment) Ptr() *BroadcastSegment {
 	v, ok := o.Get()
 	if !ok {
 		return nil

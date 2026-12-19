@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .broadcast_channel import BroadcastChannel
     from .broadcast_figures import BroadcastFigures
     from .broadcast_schedule import BroadcastSchedule
+    from .broadcast_segment import BroadcastSegment
     from .broadcast_send_state import BroadcastSendState
     from .entity_id import EntityId
     from .hold_reason import HoldReason
@@ -45,8 +46,8 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # When the broadcast is scheduled to send, or null while it is not scheduled
     schedule: Optional[BroadcastSchedule] = None
-    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-    segment_id: Optional[EntityId] = None
+    # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+    segment: Optional[BroadcastSegment] = None
     # Where the broadcast is in its sending. Broadcasts created here are always drafts.
     send_state: Optional[BroadcastSendState] = None
     # When the broadcast finished sending
@@ -79,6 +80,7 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_channel import BroadcastChannel
         from .broadcast_figures import BroadcastFigures
         from .broadcast_schedule import BroadcastSchedule
+        from .broadcast_segment import BroadcastSegment
         from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
         from .hold_reason import HoldReason
@@ -87,6 +89,7 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_channel import BroadcastChannel
         from .broadcast_figures import BroadcastFigures
         from .broadcast_schedule import BroadcastSchedule
+        from .broadcast_segment import BroadcastSegment
         from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
         from .hold_reason import HoldReason
@@ -103,7 +106,7 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
             "recipients": lambda n : setattr(self, 'recipients', n.get_int_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "schedule": lambda n : setattr(self, 'schedule', n.get_object_value(BroadcastSchedule)),
-            "segmentId": lambda n : setattr(self, 'segment_id', n.get_object_value(EntityId)),
+            "segment": lambda n : setattr(self, 'segment', n.get_object_value(BroadcastSegment)),
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "stats": lambda n : setattr(self, 'stats', n.get_object_value(BroadcastFigures)),
@@ -131,7 +134,7 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("recipients", self.recipients)
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("schedule", self.schedule)
-        writer.write_object_value("segmentId", self.segment_id)
+        writer.write_object_value("segment", self.segment)
         writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("stats", self.stats)

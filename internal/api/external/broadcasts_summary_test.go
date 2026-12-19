@@ -67,7 +67,7 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(revisionOf(t, &read.Response))), ID: id})
 		require.NoError(t, err, "segment %d", id)
-		assert.Equal(t, entityIDString(fixtures.SegmentAllContactsAcmeID), targeted.Response.SegmentId.Value, "broadcast %d", id)
+		assert.Equal(t, entityIDString(fixtures.SegmentAllContactsAcmeID), targeted.Response.Segment.Value.ID, "broadcast %d", id)
 
 		review, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
 		require.NoError(t, err, "review %d", id)
@@ -105,4 +105,22 @@ func revisionOf(t *testing.T, b *externalapi.BroadcastResource) externalapi.Revi
 	case externalapi.EmailBroadcastResourceBroadcastResourceSum:
 	}
 	return b.OneOf.EmailBroadcastResource.Revision
+}
+
+// The summary names the audience (ADR 0316): the list carries each Broadcast's Segment as its id, its
+// current name and its archive time, and null for a draft whose audience is not chosen.
+func TestExternalBroadcastListNamesTheAudience(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, authorScopes...)
+
+	listed, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
+	require.NoError(t, err)
+	byID := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
+	targeted, ok := byID[entityIDString(fixtures.BroadcastProSegmentID)]
+	require.True(t, ok, "the Pro segment draft is listed")
+
+	assert.Equal(t, entityIDString(fixtures.SegmentProPlanID), targeted.Segment.Value.ID)
+	assert.Equal(t, fixtures.SegmentProPlanName, targeted.Segment.Value.Name)
+	assert.True(t, targeted.Segment.Value.ArchivedAt.Null, "a live Segment is not archived")
 }

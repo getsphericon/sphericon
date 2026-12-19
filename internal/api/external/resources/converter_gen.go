@@ -1187,6 +1187,13 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	}
 	return externalapiBroadcastReview
 }
+func (c *ConverterImpl) BroadcastSegmentToResource(source broadcasts.SegmentRef) external.BroadcastSegment {
+	var externalapiBroadcastSegment external.BroadcastSegment
+	externalapiBroadcastSegment.ID = EntityID(source.ID)
+	externalapiBroadcastSegment.Name = source.Name
+	externalapiBroadcastSegment.ArchivedAt = nilTimestamp(source.ArchivedAt)
+	return externalapiBroadcastSegment
+}
 func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState) external.BroadcastSendState {
 	var externalapiBroadcastSendState external.BroadcastSendState
 	switch source {
@@ -1238,16 +1245,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if pChannelsChannel != nil {
 		externalapiBroadcastSummary.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
 	}
+	externalapiBroadcastSummary.Segment = nilBroadcastSegment(c, source.Segment)
 	var pInt642 *int64
 	if source.Broadcast != nil {
-		pInt642 = source.Broadcast.SegmentID
+		pInt642 = source.Broadcast.TopicID
 	}
-	externalapiBroadcastSummary.SegmentId = nilEntityID(pInt642)
-	var pInt643 *int64
-	if source.Broadcast != nil {
-		pInt643 = source.Broadcast.TopicID
-	}
-	externalapiBroadcastSummary.TopicId = nilEntityID(pInt643)
+	externalapiBroadcastSummary.TopicId = nilEntityID(pInt642)
 	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
 		pBroadcastSendState = &source.Broadcast.SendState
@@ -1271,12 +1274,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
 	externalapiBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
-	var pInt644 *int64
+	var pInt643 *int64
 	if source.Broadcast != nil {
-		pInt644 = &source.Broadcast.Revision
+		pInt643 = &source.Broadcast.Revision
 	}
-	if pInt644 != nil {
-		externalapiBroadcastSummary.Revision = revision(*pInt644)
+	if pInt643 != nil {
+		externalapiBroadcastSummary.Revision = revision(*pInt643)
 	}
 	var pTimeTime4 *time.Time
 	if source.Broadcast != nil {

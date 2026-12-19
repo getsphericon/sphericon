@@ -34,6 +34,18 @@ model BroadcastLifecycle {
   updatedAt: Timestamp;
 }
 
+/** The segment a broadcast goes to as its summary names it (ADR 0316) */
+model BroadcastSegment {
+  /** Unique identifier of the segment */
+  id: EntityId;
+
+  /** The segment's current name */
+  name: string;
+
+  /** When the segment was archived; null while it is not */
+  archivedAt: Timestamp | null;
+}
+
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
@@ -53,8 +65,8 @@ model BroadcastSummary {
   /** The Channel the broadcast sends on, fixed when it was created */
   channel: BroadcastChannel;
 
-  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
-  segmentId: EntityId | null;
+  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. The name is the segment's own, current one (ADR 0316): a rename shows at once. */
+  segment: BroadcastSegment | null;
 
   /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
   topicId: EntityId | null;
@@ -617,7 +629,11 @@ const EXAMPLE_BROADCAST_SUMMARY: BroadcastSummary = #{
   id: "bc_01HZX3K8M2Q7V4N9P5R6T1WYAB",
   name: "Spring sale",
   channel: BroadcastChannel.email,
-  segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  segment: #{
+    id: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+    name: "Subscribers",
+    archivedAt: null,
+  },
   topicId: null,
   sendState: BroadcastSendState.sent,
   schedule: #{ kind: "moment", at: "2026-03-20T08:00:00Z" },

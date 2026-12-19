@@ -114,13 +114,13 @@ module Sphericon
           @backing_store.set("schedule", value)
         end
 
-        # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-        def segment_id
-          @backing_store.get("segmentId")
+        # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. The name is the segment's own, current one (ADR 0316): a rename shows at once.
+        def segment
+          @backing_store.get("segment")
         end
 
-        def segment_id=(value)
-          @backing_store.set("segmentId", value)
+        def segment=(value)
+          @backing_store.set("segment", value)
         end
 
         # Where the broadcast is in its sending. Broadcasts created here are always drafts.
@@ -207,7 +207,7 @@ module Sphericon
             "recipients" => ->(n) { @backing_store.set("recipients", n.get_number_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "schedule" => ->(n) { @backing_store.set("schedule", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastSchedule.create_from_discriminator_value(pn) })) },
-            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
+            "segment" => ->(n) { @backing_store.set("segment", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastSegment.create_from_discriminator_value(pn) })) },
             "sendState" => ->(n) { @backing_store.set("sendState", n.get_enum_value(Sphericon::Generated::Models::BroadcastSendState)) },
             "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "stats" => ->(n) { @backing_store.set("stats", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastFigures.create_from_discriminator_value(pn) })) },
@@ -233,7 +233,7 @@ module Sphericon
           writer.write_number_value("recipients", @backing_store.get("recipients"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("schedule", @backing_store.get("schedule"))
-          writer.write_object_value("segmentId", @backing_store.get("segmentId"))
+          writer.write_object_value("segment", @backing_store.get("segment"))
           writer.write_enum_value("sendState", @backing_store.get("sendState"))
           writer.write_object_value("sentAt", @backing_store.get("sentAt"))
           writer.write_object_value("stats", @backing_store.get("stats"))
