@@ -33,6 +33,13 @@ var errCallbackUnavailable = errors.New("the Provider is temporarily unavailable
 // errCallbackRefused is any other issue the Provider answered: the adapter reports an issue, not words.
 var errCallbackRefused = errors.New("the Provider did not accept the callback setup")
 
+// callbackRefusedError is errCallbackRefused with the Provider's own numeric error code.
+type callbackRefusedError int32
+
+func (c callbackRefusedError) Error() string { return errCallbackRefused.Error() }
+
+func (callbackRefusedError) Is(target error) bool { return target == errCallbackRefused }
+
 // smsCallbackCall asks the adapter that declares Callback setup, bounded by callbackTimeout; a
 // deployment without such an executor has no Provider to ask.
 func smsCallbackCall[R any](ctx context.Context, m *Module, call func(context.Context, providerexec.SMSCallbackConfigurer) (R, error)) (R, error) {
@@ -77,13 +84,16 @@ func (m *Module) configureSMSCallback(ctx context.Context, account connections.S
 	case v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
 		return "", errCallbackUnavailable
 	default:
+		if code := reply.GetErrorCode(); code != 0 {
+			return "", callbackRefusedError(code)
+		}
 		return "", errCallbackRefused
 	}
 }
 
 // smsCallbackRefusal turns a Provider failure into a refusal of the write, naming the Provider by
 // its display name: credentials it does not accept at the Connection, a sender the account does
-// not have at the sender field, any other answer at the config, and an unreachable Provider as
+// not have at the sender field, any other answer at the config with the Provider's error code when it gave one, and an unreachable Provider as
 // such. The adapter reports an issue and no words of its own, so the refusal says what the app
 // knows. What one Provider's field means is its documentation's to say.
 func smsCallbackRefusal(err error, account connections.SMSAccount, from string) error {
@@ -94,6 +104,9 @@ func smsCallbackRefusal(err error, account connections.SMSAccount, from string) 
 	case errors.Is(err, messaging.ErrSMSSenderNotFound):
 		return refuse(validation.Nested(fieldname.Config, validation.Nested(fieldname.Settings, fieldname.From)), i18n.ErrorsIntegrationSmsSenderNotFound, map[string]any{providerKey: account.Setup.DisplayName, "From": from})
 	case errors.Is(err, errCallbackRefused), errors.Is(err, errCallbackNotMoved):
+		if code, ok := errors.AsType[callbackRefusedError](err); ok {
+			return refuse(fieldname.Config, i18n.ErrorsIntegrationSmsErrorCode, map[string]any{providerKey: account.Setup.DisplayName, "Code": int32(code)})
+		}
 		return refuse(fieldname.Config, i18n.ErrorsIntegrationSmsError, provider)
 	}
 	// An unavailable Provider, a failed call and a deployment with no executor are the Provider not reached.
