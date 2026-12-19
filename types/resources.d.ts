@@ -1190,8 +1190,6 @@ export default interface Resources {
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
-      "channelsNotSetUp": "Not set up yet",
-      "channelsReady": "Ready to send",
       "checklist": {
         "from": "From",
         "modeAt": "At a time",
