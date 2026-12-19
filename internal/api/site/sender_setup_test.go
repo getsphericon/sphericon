@@ -124,10 +124,6 @@ func TestUnconfirmedSenderSetupDoesNotRepeatTheWebhookChange(t *testing.T) {
 	conflicting, err := owner.SiteSendingSetupCreateSender(ctx, input, post)
 	require.NoError(t, err)
 	assert.Equal(t, first, conflicting)
-	clock.Advance(time.Hour)
-	unavailable, err := owner.SiteSendingSetupCreateSender(ctx, input, post)
-	require.NoError(t, err)
-	assert.Equal(t, first, unavailable)
 
 	clock.Advance(24 * time.Hour)
 	expired, err := owner.SiteSendingSetupCreateSender(ctx, input, post)
@@ -154,8 +150,13 @@ func TestUnconfirmedSenderSetupDoesNotRepeatTheWebhookChange(t *testing.T) {
 	assert.Equal(t, first, repair)
 
 	env.Telegram.SetWebhookURL(acmeBotID, "")
+	env.Telegram.FailOnce(telegramtest.GetWebhookInfo, telegramtest.Failure{Code: http.StatusBadGateway})
+	unavailable, err := owner.SiteSendingSetupTelegramRepair(ctx, &input.Sender, repairPath)
+	require.NoError(t, err)
+	assert.Equal(t, first, unavailable)
+
 	changed := input.Sender
-	changed.Name = "Different sender"
+	changed.Name = siteapi.NewOptName("Different sender")
 	_, err = owner.SiteSendingSetupTelegramRepair(ctx, &changed, repairPath)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	repair, err = owner.SiteSendingSetupTelegramRepair(ctx, &input.Sender, repairPath)
