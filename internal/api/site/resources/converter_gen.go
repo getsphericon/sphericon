@@ -2942,11 +2942,11 @@ func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.Cust
 func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.SiteDataSourceSummary {
 	var siteapiSiteDataSourceSummary site.SiteDataSourceSummary
 	siteapiSiteDataSourceSummary.ProviderId = providerIDOut(source.ProviderID)
-	siteapiSiteDataSourceSummary.ConnectionCount = source.ConnectionCount
-	siteapiSiteDataSourceSummary.EnabledCount = source.EnabledCount
-	siteapiSiteDataSourceSummary.AttentionCount = source.AttentionCount
-	siteapiSiteDataSourceSummary.Disabled = source.Disabled
-	siteapiSiteDataSourceSummary.LastActivityAt = nilTimestamp(source.LastActivityAt)
+	siteapiSiteDataSourceSummary.ConnectionCount = source.Totals.ConnectionCount
+	siteapiSiteDataSourceSummary.EnabledCount = source.Totals.EnabledCount
+	siteapiSiteDataSourceSummary.AttentionCount = source.Totals.AttentionCount
+	siteapiSiteDataSourceSummary.Disabled = source.Totals.Disabled
+	siteapiSiteDataSourceSummary.LastActivityAt = nilTimestamp(source.Totals.LastActivityAt)
 	siteapiSiteDataSourceSummary.CanViewLiveEvents = source.CanViewLiveEvents
 	siteapiSiteDataSourceSummary.StoreActivity = make([]site.SiteStoreActivity, len(source.StoreActivity))
 	for i := 0; i < len(source.StoreActivity); i++ {
@@ -5647,8 +5647,9 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
-	// siteapiSiteProviderCatalogEntry.CanAddEventSourceInput: ignore
-	// siteapiSiteProviderCatalogEntry.CanAuthorizeAccount: ignore
+	siteapiSiteProviderCatalogEntry.StoreProvider = optTrue(source.StoreProvider)
+	siteapiSiteProviderCatalogEntry.CanAddEventSourceInput = optTrue(source.CanAddEventSourceInput)
+	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
 	if source.SetupSections != nil {
 		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
 		for k := 0; k < len(source.SetupSections); k++ {

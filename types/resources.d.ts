@@ -3733,7 +3733,6 @@ export default interface Resources {
         "unsupported": "The selected provider executor cannot check this account."
       },
       "connectionOAuth": {
-        "account": "Account",
         "authorize": "Continue to authorization",
         "businessEvents": "Business events",
         "commerceSync": "Commerce import",
@@ -4685,11 +4684,13 @@ export default interface Resources {
         "connections": "Store connections",
         "continue": "Continue store setup",
         "dataSync": "Data sync",
+        "executorUnavailable": "The store adapter is temporarily unavailable.",
         "grantedPermissions": "Permissions reported by the provider",
         "interrupted": "Authorization was interrupted. Start authorization again to finish connecting the store.",
         "noPermissionsReported": "The provider reported no permissions when it issued the credentials.",
         "oauthAccount": "Account {{account}}",
         "oauthMethod": "A Workspace manager authorizes the store on the provider’s site using OAuth.",
+        "oauthNotConfigured": "Ask your instance operator to configure OAuth for this provider.",
         "oauthRequired": "Authorize the account to grant access.",
         "oauthSaved": "The Connection has a saved authorization.",
         "open": "Open store connections",

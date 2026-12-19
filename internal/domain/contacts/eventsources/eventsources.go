@@ -32,7 +32,7 @@ var (
 
 var constraints = db.Declare(
 	db.Fault("event_source_identifies_input_message_key", "Identify intake claims the message ID with ON CONFLICT DO NOTHING"),
-	db.Fault("eventsource_workspace_id_platform", "the Workspace lock serializes creation of the platform source"),
+	db.Fault("eventsource_workspace_id_platform", "platform setup reuses the Event source with ON CONFLICT DO NOTHING"),
 	db.Fault("eventsourceinput_workspace_id_event_source_id_is_default", "new inputs never use the historical Default namespace"),
 	db.Fault("event_source_keys_prefix_key", "the prefix is drawn at random (credentials.EventSourceKey.Generate)"),
 )
@@ -250,13 +250,21 @@ func (m *Module) RecordKeyUse(ctx context.Context, s *ent.Scoped, key *ent.Event
 		)).SetLastUsedAt(now).Exec(ctx)
 }
 
+// Stalled reports every enabled input whose established delivery has stopped.
+func (m *Module) Stalled(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
+	return m.stalled(ctx, s)
+}
+
 func (m *Module) Quiet(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
+	return m.stalled(ctx, s, eventsourceinput.LastDeliveredAtGTE(m.now().Add(-quietMemory)))
+}
+
+func (m *Module) stalled(ctx context.Context, s *ent.Scoped, extra ...predicate.EventSourceInput) ([]InputView, error) {
 	now := m.now()
 	rows, err := s.EventSourceInput().Query().
 		Where(eventsourceinput.Enabled(true),
 			eventsourceinput.HasKeysWith(validKey(now)),
-			eventsourceinput.LastDeliveredAtLTE(now.Add(-quietAfter)),
-			eventsourceinput.LastDeliveredAtGTE(now.Add(-quietMemory))).
+			eventsourceinput.LastDeliveredAtLTE(now.Add(-quietAfter))).Where(extra...).
 		WithEventSource().Order(ent.Asc(eventsourceinput.FieldEventSourceID, eventsourceinput.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err

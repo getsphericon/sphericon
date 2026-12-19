@@ -53879,6 +53879,10 @@
             "$ref": "#/components/schemas/ProviderSetup",
             "description": "The Event source setup status, independently of other Capabilities."
           },
+          "storeProvider": {
+            "type": "boolean",
+            "description": "Whether this service supports store accounts, regardless of current setup availability."
+          },
           "canAddEventSourceInput": {
             "type": "boolean",
             "description": "Whether this Member can add an Event source input now."

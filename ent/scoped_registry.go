@@ -3206,7 +3206,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:           Kinds["EventSource"],
 			Name:           "EventSource",
 			Wrapper:        reflect.TypeFor[*EventSourceScoped](),
-			Upsert:         false,
+			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceUpdate](), reflect.TypeFor[*EventSourceUpdateOne](), reflect.TypeFor[*EventSourceScopedUpdateOne]()},
 			AuditActions:   []string{"event_source.create", "event_source.update", "event_source.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
@@ -3242,7 +3242,11 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
-					return 0, errReplantNoUpsert
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(eventsource.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

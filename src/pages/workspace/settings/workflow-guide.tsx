@@ -8,6 +8,7 @@ import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
+import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
@@ -35,7 +36,7 @@ function WorkflowGuide() {
   const path = { workspaceId }
   const { data: catalog } = useSuspenseQuery(siteConnectionsCatalogOptions({ path }))
   const entry = catalog.find(
-    (provider) => provider.providerId === providerId && provider.setup === 'guideOnly',
+    (provider) => provider.providerId === providerId && dataSourceKind(provider) === 'guide',
   )
   if (!entry) {
     return <NotFoundPage />

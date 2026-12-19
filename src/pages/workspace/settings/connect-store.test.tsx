@@ -40,6 +40,8 @@ const provider: SiteProviderCatalogEntry = {
         type: 'string',
         title: 'Tenant identifier',
         description: 'Copy the identifier from your account profile.',
+        enum: ['North', 'South'],
+        default: 'North',
       },
     },
   }),
@@ -65,7 +67,9 @@ test('draws OAuth setup for a discovered Provider using its account schema', asy
   await expect.element(screen.getByText('No connections')).toBeVisible()
   await screen.getByRole('button', { name: 'Add connection' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Add connection' })
-  await expect.element(dialog.getByRole('textbox', { name: 'Tenant identifier' })).toBeVisible()
+  await expect
+    .element(dialog.getByRole('combobox', { name: /Tenant identifier/ }))
+    .toHaveValue('North')
   await expect
     .element(screen.getByText('Copy the identifier from your account profile.'))
     .toBeVisible()
@@ -78,7 +82,8 @@ test('draws OAuth setup for a discovered Provider using its account schema', asy
 
 test.each([
   ['unsupportedProvider', /this provider cannot be set up from the console/i],
-  ['executorUnavailable', 'Store authorization is unavailable.'],
+  ['executorUnavailable', 'The store adapter is temporarily unavailable.'],
+  ['oauthNotConfigured', 'Ask your instance operator to configure OAuth for this provider.'],
 ] as const)('shows the guide and saved account through %s', async (setup, message) => {
   const { canAuthorizeAccount: _canAuthorize, ...catalog } = provider
   worker.use(
@@ -217,7 +222,7 @@ test('a single service page lets a manager authorize a store and open Event sour
   await expect.element(screen.getByText(instructions)).toBeVisible()
   await screen.getByRole('button', { name: 'Add store connection' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Add store connection' })
-  await expect.element(dialog.getByRole('textbox', { name: 'Tenant identifier' })).toBeVisible()
+  await expect.element(dialog.getByRole('combobox', { name: /Tenant identifier/ })).toBeVisible()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect

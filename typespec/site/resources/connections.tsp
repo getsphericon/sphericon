@@ -177,6 +177,9 @@ model SiteProviderCatalogEntry {
   /** The Event source setup status, independently of other Capabilities. */
   eventSourceSetup?: ProviderSetup;
 
+  /** Whether this service supports store accounts, regardless of current setup availability. */
+  storeProvider?: boolean;
+
   /** Whether this Member can add an Event source input now. */
   canAddEventSourceInput?: boolean;
 

@@ -1,5 +1,6 @@
 import { Badge, Group, Skeleton, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { IconActivity, IconSettings } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
@@ -147,11 +148,12 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
           meta: { type: 'actions' },
           cell: ({ row: { original: source } }) => (
             <RowActionsMenu>
-              <MenuItemLink {...source.link}>
+              <MenuItemLink {...source.link} leftSection={<IconSettings size={16} />}>
                 {t(($) => $.settings.dataSources.openSetup)}
               </MenuItemLink>
               {source.liveEventsSource && (
                 <MenuItemLink
+                  leftSection={<IconActivity size={16} />}
                   to={liveEventsRoute.to}
                   params={path}
                   search={{ source: source.liveEventsSource }}

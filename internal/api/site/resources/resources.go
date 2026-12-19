@@ -961,12 +961,19 @@ type Converter interface {
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
 	// goverter:map . SenderSetupMode | senderSetupMode
 	// goverter:map EventSourceSetup | optEventSourceSetup
-	// goverter:ignore CanAddEventSourceInput CanAuthorizeAccount
+	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
+	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue
+	// goverter:map StoreProvider StoreProvider | optTrue
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
 	// goverter:useEmptyOnNil:slice
 	// goverter:map ProviderID ProviderId | providerIDOut
+	// goverter:map Totals.ConnectionCount ConnectionCount
+	// goverter:map Totals.EnabledCount EnabledCount
+	// goverter:map Totals.AttentionCount AttentionCount
+	// goverter:map Totals.Disabled Disabled
+	// goverter:map Totals.LastActivityAt LastActivityAt
 	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary
 	// goverter:map ConnectionID ConnectionId | EntityID
 	StoreActivityToResource(source connections.StoreActivity) siteapi.SiteStoreActivity

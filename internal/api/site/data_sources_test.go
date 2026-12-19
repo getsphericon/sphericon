@@ -20,7 +20,7 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
-	// test writes: create the healthy, paused and archived feeds and observe their effect on the summary.
+	// test writes: the summary must follow live deliveries, pausing and archiving as they happen.
 	const body = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"summary"}`
 	quiet, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Quiet"}, params)
 	require.NoError(t, err)
@@ -70,6 +70,22 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	assert.Zero(t, summary.AttentionCount)
 	assert.EqualValues(t, 3, summary.ConnectionCount)
 	assert.WithinDuration(t, latest, time.Time(summary.LastActivityAt.Value), 0)
+}
+
+func TestSiteDataSourcesCountsStalledInputsAfterTheQuietNoticeExpires(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	owner := env.SiteActor(t, fixtures.HushedOwnerEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.HushedID)
+
+	rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceId: workspaceID})
+
+	require.NoError(t, err)
+	segment, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderId == "segment" })
+	require.True(t, found)
+	assert.EqualValues(t, 3, segment.ConnectionCount)
+	assert.EqualValues(t, 3, segment.EnabledCount)
+	assert.EqualValues(t, 2, segment.AttentionCount)
+	assert.WithinDuration(t, env.FixturesNow().AddDate(0, 0, -3), time.Time(segment.LastActivityAt.Value), time.Second)
 }
 
 func dataSourceProviderID(summary siteapi.SiteDataSourceSummary, _ int) string {

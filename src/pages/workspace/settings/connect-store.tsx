@@ -7,11 +7,10 @@ import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
-import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ProviderGuide } from './ProviderGuide.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { AddStoreConnection, StoreConnections } from './StoreConnections.tsx'
+import { StoreConnections } from './StoreConnections.tsx'
 
 export function ConnectStorePage() {
   const { t } = useTranslation()
@@ -34,9 +33,7 @@ function ConnectStore() {
   const { data: catalog } = useSuspenseQuery(
     siteConnectionsCatalogOptions({ path: { workspaceId } }),
   )
-  const provider = catalog.find(
-    (entry) => entry.providerId === providerId && isStoreProvider(entry),
-  )
+  const provider = catalog.find((entry) => entry.providerId === providerId && entry.storeProvider)
   const label = t(($) => $.settings.eventSources.addConnection)
 
   return (
@@ -45,11 +42,6 @@ function ConnectStore() {
       kind={kind}
       logo={<DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" />}
       title={provider?.displayName ?? t(($) => $.settings.store.connect)}
-      renderAdd={() =>
-        provider && (
-          <AddStoreConnection workspaceId={workspaceId} provider={provider} label={label} />
-        )
-      }
     >
       {(workspace) =>
         provider ? (
@@ -57,6 +49,7 @@ function ConnectStore() {
             <StoreConnections
               workspace={workspace}
               provider={provider}
+              addLabel={label}
               connectionId={connectionId}
               onSelect={(id) =>
                 void navigate({

@@ -886,6 +886,7 @@ export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   providerId: 'shopify',
   displayName: 'Shopify',
   capabilities: ['commerceSync', 'businessEvents'],
+  storeProvider: true,
   categories: ['commerce'],
   setup: 'oauth',
   description: '',

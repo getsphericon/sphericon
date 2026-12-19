@@ -6586,6 +6586,7 @@ export const zSiteProviderCatalogEntry = z.object({
   logoHash: z.string(),
   eventSourcePaths: zSiteEventSourcePaths.exactOptional(),
   eventSourceSetup: zProviderSetup.exactOptional(),
+  storeProvider: z.boolean().exactOptional(),
   canAddEventSourceInput: z.boolean().exactOptional(),
   canAuthorizeAccount: z.boolean().exactOptional(),
   setupSections: z.array(zSiteProviderSetupSection).exactOptional()

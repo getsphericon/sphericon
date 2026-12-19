@@ -16,9 +16,12 @@ import (
 	"github.com/getsphericon/integrations/providers/smtp"
 	"github.com/tidwall/sjson"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -65,20 +68,23 @@ type SetupSection struct {
 
 // Entry describes a Provider's installed implementation and the setup this app understands.
 type Entry struct {
-	LogoHash             string
-	ProviderID           providers.ID
-	DisplayName          string
-	Description          string
-	DocumentationURL     string
-	IconURL              string
-	SetupInstructions    string
-	EventSourceAvailable bool
-	EventSourceSetup     *SetupStatus
-	SetupSections        []SetupSection
-	Maturity             *Maturity
-	Categories           []Category
-	Capabilities         []Capability
-	Setup                SetupStatus
+	LogoHash               string
+	ProviderID             providers.ID
+	DisplayName            string
+	Description            string
+	DocumentationURL       string
+	IconURL                string
+	SetupInstructions      string
+	EventSourceAvailable   bool
+	StoreProvider          bool
+	CanAddEventSourceInput bool
+	CanAuthorizeAccount    bool
+	EventSourceSetup       *SetupStatus
+	SetupSections          []SetupSection
+	Maturity               *Maturity
+	Categories             []Category
+	Capabilities           []Capability
+	Setup                  SetupStatus
 	// Unsupported is why Setup is SetupUnsupportedProvider, when a setup schema is the cause.
 	Unsupported   *Unsupported
 	AccountSchema string
@@ -100,13 +106,17 @@ func (m *Module) Entries(ctx context.Context) ([]Entry, error) {
 // SetupEntries keeps the manifest's field order and annotations for the console,
 // but a write-only credential must never arrive as a form default. Schema property
 // names are plain identifiers (checkAppRules), so each is one path component.
-func (m *Module) SetupEntries(ctx context.Context) ([]Entry, error) {
+func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entry, error) {
 	entries, err := m.Entries(ctx)
 	if err != nil {
 		return nil, err
 	}
+	canAddInput := memberships.Require(role, memberships.PermEventSourcesManage) == nil
+	canAuthorize := memberships.Require(role, memberships.PermIntegrationsManage) == nil
 	for i := range entries {
 		entry := &entries[i]
+		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable
+		entry.CanAuthorizeAccount = canAuthorize && entry.Setup == SetupOAuth
 		if entry.settings.Account == nil || entry.AccountSchema == "" {
 			continue
 		}
@@ -156,7 +166,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
 		}
 		if status == SetupOAuth {
-			if app := m.oauthApps[id]; app.ClientID == "" || app.ClientSecret == "" || app.RedirectURI == "" {
+			if !m.oauthApps[id].ready() {
 				status = SetupOAuthNotConfigured
 			}
 		} else if !UsesAccountSettings(status) {
@@ -196,6 +206,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			SetupInstructions:    manifest.GetSetupInstructions(),
 			EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
 			EventSourceSetup:     eventSetup,
+			StoreProvider:        providerfeatures.StoreAccount(manifest.GetCapabilities()),
 			SetupSections:        setupSections(manifest),
 			Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
 			Setup:                status,
@@ -484,8 +495,7 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return status
 	}
 	capabilities := manifest.GetCapabilities()
-	if slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_COMMERCE_SYNC) ||
-		slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS) {
+	if providerfeatures.StoreAccount(manifest.GetCapabilities()) {
 		if manifest.GetSettingsVersion() != 0 && manifest.GetOauth() != nil {
 			return SetupOAuth
 		}

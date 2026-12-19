@@ -51,7 +51,6 @@ import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceI
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 import { AddPlatformConnection } from './AddPlatformConnection.tsx'
@@ -66,7 +65,7 @@ import { EventSourceStatus } from './EventSourceStatus.tsx'
 import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
 import { PlatformSetup } from './PlatformSetup.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
-import { AddStoreConnection, StoreConnections } from './StoreConnections.tsx'
+import { StoreConnections } from './StoreConnections.tsx'
 
 export function PlatformSourcePage() {
   const { workspaceId, platform } = platformRoute.useParams()
@@ -172,9 +171,12 @@ function PlatformOverview({
   const { t } = useTranslation()
   const navigate = platformRoute.useNavigate()
   const available = entry?.eventSourceAvailable === true
+  const [showArchived, setShowArchived] = useState(false)
+  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
   const active = inputs.filter((input) => input.archivedAt === null)
   const archived = inputs.filter((input) => input.archivedAt !== null)
   const selected = inputs.find((input) => input.inputId === inputId)
+  const rotated = inputs.find((input) => input.inputId === issuedKey?.resource.inputId)
   const showInput = (input?: SiteEventSourceResource) =>
     void navigate({
       to: platformRoute.to,
@@ -187,131 +189,141 @@ function PlatformOverview({
   const closeInput = () => showInput()
 
   return (
-    <Stack>
-      <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
-        {canManage && (
-          <AddPlatformConnection
-            workspaceId={workspaceId}
-            platform={platform}
-            canAdd={entry?.canAddEventSourceInput === true}
-          />
-        )}
-      </PlatformHeader>
-      <DataTable
-        striped
-        attributes={{ table: { 'aria-label': t(($) => $.settings.eventSources.connections) } }}
-        data={active}
-        getRowId={(input) => input.inputId}
-        rowClick={{ open: openInput }}
-        search={false}
-        refreshQueryKey={siteEventSourcesListOptions({ path: { workspaceId } }).queryKey}
-        refreshAlsoQueryKeys={[
-          siteConnectionsCatalogOptions({ path: { workspaceId } }).queryKey,
-          siteAttentionGetOptions({ path: { workspaceId } }).queryKey,
-        ]}
-        emptyState={<EmptyState title={t(($) => $.settings.eventSources.noConnections)} />}
-        columns={[
-          {
-            accessorKey: 'inputName',
-            header: t(($) => $.settings.eventSources.inputName),
-            cell: ({ row: { original } }) => (
-              <RowButton onClick={() => openInput(original)}>{original.inputName}</RowButton>
-            ),
-          },
-          {
-            accessorKey: 'lastDeliveredAt',
-            header: t(($) => $.settings.dataSources.lastActivity),
-            cell: ({ row: { original } }) => <DeliveryActivity source={original} />,
-          },
-          {
-            id: 'status',
-            header: t(($) => $.settings.dataSources.columns.status),
-            cell: ({ row: { original } }) => (
-              <Box w="max-content">
-                <EventSourceStatus
-                  workspaceId={workspaceId}
-                  source={original}
-                  available={available}
+    <AddPlatformConnection
+      workspaceId={workspaceId}
+      platform={platform}
+      canAdd={canManage && entry?.canAddEventSourceInput === true}
+    >
+      {(addButton) => (
+        <Stack>
+          <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
+            {active.length > 0 && addButton}
+          </PlatformHeader>
+          <DataTable
+            striped
+            attributes={{ table: { 'aria-label': t(($) => $.settings.eventSources.connections) } }}
+            data={showArchived ? archived : active}
+            toolbarFilter={
+              (archived.length > 0 || showArchived) && (
+                <Switch
+                  label={t(($) => $.settings.eventSources.archivedInputs)}
+                  checked={showArchived}
+                  onChange={(event) => setShowArchived(event.currentTarget.checked)}
                 />
-              </Box>
-            ),
-          },
-          {
-            id: 'actions',
-            header: t(($) => $.table.actions),
-            meta: { type: 'actions' },
-            cell: ({ row: { original } }) => (
-              <PlatformInputRowActions
-                path={{ workspaceId, platform, inputId: original.inputId }}
-                source={original}
-                canManage={canManage}
-                onEdit={() => openInput(original)}
-              />
-            ),
-          },
-        ]}
-      />
-      {archived.length > 0 && (
-        <Stack gap="xs">
-          <Text size="sm" fw={600}>
-            {t(($) => $.settings.eventSources.archivedInputs)}
-          </Text>
-          <Group>
-            {archived.map((input) => (
-              <RowButton key={input.inputId} onClick={() => openInput(input)}>
-                {input.inputName}
-              </RowButton>
-            ))}
-          </Group>
-        </Stack>
-      )}
-      {entry && isStoreProvider(entry) && (
-        <Stack gap="xs">
-          <PageHeader order={2} title={t(($) => $.settings.store.connections)}>
-            <AddStoreConnection
-              workspaceId={workspaceId}
-              provider={entry}
-              label={t(($) => $.settings.store.addConnection)}
-            />
-          </PageHeader>
-          <StoreConnections
-            workspace={workspace}
-            provider={entry}
-            connectionId={inputId === undefined ? connectionId : undefined}
-            onSelect={(id) =>
-              void navigate({
-                to: platformRoute.to,
-                params: { workspaceId, platform },
-                search: { connectionId: id },
-                replace: id === undefined,
-                resetScroll: false,
-              })
+              )
             }
+            noMatch={{ active: showArchived, onClear: () => setShowArchived(false) }}
+            getRowId={(input) => input.inputId}
+            rowClick={{ open: openInput }}
+            search={false}
+            refreshQueryKey={siteEventSourcesListOptions({ path: { workspaceId } }).queryKey}
+            refreshAlsoQueryKeys={[
+              siteConnectionsCatalogOptions({ path: { workspaceId } }).queryKey,
+              siteAttentionGetOptions({ path: { workspaceId } }).queryKey,
+            ]}
+            emptyState={
+              <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
+                {addButton && <EmptyState.Actions>{addButton}</EmptyState.Actions>}
+              </EmptyState>
+            }
+            columns={[
+              {
+                accessorKey: 'inputName',
+                header: t(($) => $.settings.eventSources.inputName),
+                cell: ({ row: { original } }) => (
+                  <RowButton onClick={() => openInput(original)}>{original.inputName}</RowButton>
+                ),
+              },
+              {
+                accessorKey: 'lastDeliveredAt',
+                header: t(($) => $.settings.dataSources.lastActivity),
+                cell: ({ row: { original } }) => <DeliveryActivity source={original} />,
+              },
+              {
+                id: 'status',
+                header: t(($) => $.settings.dataSources.columns.status),
+                cell: ({ row: { original } }) => (
+                  <Box w="max-content">
+                    <EventSourceStatus
+                      workspaceId={workspaceId}
+                      source={original}
+                      available={available}
+                    />
+                  </Box>
+                ),
+              },
+              {
+                id: 'actions',
+                header: t(($) => $.table.actions),
+                meta: { type: 'actions' },
+                cell: ({ row: { original } }) => (
+                  <PlatformInputRowActions
+                    path={{ workspaceId, platform, inputId: original.inputId }}
+                    source={original}
+                    canManage={canManage}
+                    onEdit={() => openInput(original)}
+                    onKeyChange={setIssuedKey}
+                  />
+                ),
+              },
+            ]}
           />
+          {entry && entry.storeProvider && (
+            <Stack gap="xs">
+              <PageHeader order={2} title={t(($) => $.settings.store.connections)} />
+              <StoreConnections
+                workspace={workspace}
+                provider={entry}
+                addLabel={t(($) => $.settings.store.addConnection)}
+                connectionId={inputId === undefined ? connectionId : undefined}
+                onSelect={(id) =>
+                  void navigate({
+                    to: platformRoute.to,
+                    params: { workspaceId, platform },
+                    search: { connectionId: id },
+                    replace: id === undefined,
+                    resetScroll: false,
+                  })
+                }
+              />
+            </Stack>
+          )}
+          {!available && <ProviderSetupNotice entry={entry} eventSource />}
+          <PlatformSetup entry={entry} />
+          <Modal
+            opened={
+              canManage &&
+              rotated !== undefined &&
+              issuedKey !== null &&
+              rotated.keyPrefix === issuedKey.resource.keyPrefix
+            }
+            onClose={() => setIssuedKey(null)}
+            title={rotated?.inputName}
+          >
+            {rotated && <CurrentInputSecret source={rotated} issued={issuedKey} />}
+          </Modal>
+          <Modal
+            opened={inputId !== undefined}
+            title={selected?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
+            onClose={closeInput}
+          >
+            {selected ? (
+              <PlatformInput
+                key={selected.inputId}
+                workspaceId={workspaceId}
+                platform={platform}
+                canManage={canManage}
+                source={selected}
+                available={available}
+                paths={entry?.eventSourcePaths}
+              />
+            ) : (
+              <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
+            )}
+          </Modal>
         </Stack>
       )}
-      {!available && <ProviderSetupNotice entry={entry} eventSource />}
-      <PlatformSetup entry={entry} />
-      <Modal
-        opened={inputId !== undefined}
-        title={selected?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
-        onClose={closeInput}
-      >
-        {selected ? (
-          <PlatformInput
-            key={selected.inputId}
-            workspaceId={workspaceId}
-            platform={platform}
-            canManage={canManage}
-            source={selected}
-            available={available}
-            paths={entry?.eventSourcePaths}
-          />
-        ) : (
-          <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
-        )}
-      </Modal>
-    </Stack>
+    </AddPlatformConnection>
   )
 }
 
@@ -320,52 +332,42 @@ function PlatformInputRowActions({
   source,
   canManage,
   onEdit,
+  onKeyChange,
 }: {
   path: EventSourceInputPath
   source: SiteEventSourceResource
   canManage: boolean
   onEdit: () => void
+  onKeyChange: (issued: SiteEventSourceKeyResponse) => void
 }) {
   const { t } = useTranslation()
-  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
   return (
-    <>
-      <RowActionsMenu>
-        <MenuItemLink
-          leftSection={<IconEye size={16} />}
-          to={liveEventsRoute.to}
-          params={{ workspaceId: path.workspaceId }}
-          search={{ inputId: path.inputId }}
-        >
-          {t(($) => $.liveEvents.title)}
-        </MenuItemLink>
-        <Menu.Item
-          leftSection={canManage ? <IconPencil size={16} /> : <IconEye size={16} />}
-          onClick={onEdit}
-        >
-          {canManage
-            ? t(($) => $.actions.edit)
-            : t(($) => $.settings.eventSources.connectionSettings)}
-        </Menu.Item>
-        {canManage && (
-          <>
-            {source.keyPrefix !== null && !source.previousKey && (
-              <EventSourceRotationActions source={source} path={path} onKeyChange={setIssuedKey} />
-            )}
-            <EventSourceLifecycleActions path={path} source={source} />
-          </>
-        )}
-      </RowActionsMenu>
-      <Modal
-        opened={
-          canManage && issuedKey !== null && source.keyPrefix === issuedKey.resource.keyPrefix
-        }
-        onClose={() => setIssuedKey(null)}
-        title={source.inputName}
+    <RowActionsMenu>
+      <MenuItemLink
+        leftSection={<IconEye size={16} />}
+        to={liveEventsRoute.to}
+        params={{ workspaceId: path.workspaceId }}
+        search={{ inputId: path.inputId }}
       >
-        <CurrentInputSecret source={source} issued={issuedKey} />
-      </Modal>
-    </>
+        {t(($) => $.liveEvents.title)}
+      </MenuItemLink>
+      <Menu.Item
+        leftSection={canManage ? <IconPencil size={16} /> : <IconEye size={16} />}
+        onClick={onEdit}
+      >
+        {canManage
+          ? t(($) => $.actions.edit)
+          : t(($) => $.settings.eventSources.connectionSettings)}
+      </Menu.Item>
+      {canManage && (
+        <>
+          {source.keyPrefix !== null && !source.previousKey && (
+            <EventSourceRotationActions source={source} path={path} onKeyChange={onKeyChange} />
+          )}
+          <EventSourceLifecycleActions path={path} source={source} />
+        </>
+      )}
+    </RowActionsMenu>
   )
 }
 

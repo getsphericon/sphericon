@@ -46014,10 +46014,12 @@ func (x *EventSourceScopedCreate) AddVisitors(v ...*Visitor) *EventSourceScopedC
 const RoleOf_EventSourceScopedCreate_AddVisitors = RoleStep
 
 const (
-	TypeOf_EventSourceScopedCreate      = TypeScopedCreate
-	EntityOf_EventSourceScopedCreate    = "EventSource"
-	RoleOf_EventSourceScopedCreate_Save = RoleStep
-	RoleOf_EventSourceScopedCreate_Exec = RoleStep
+	TypeOf_EventSourceScopedCreate                        = TypeScopedCreate
+	EntityOf_EventSourceScopedCreate                      = "EventSource"
+	RoleOf_EventSourceScopedCreate_Save                   = RoleStep
+	RoleOf_EventSourceScopedCreate_Exec                   = RoleStep
+	RoleOf_EventSourceScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_EventSourceScopedCreate_OnConflictColumnsWhere = RoleStart
 )
 
 // Save creates the EventSource.
@@ -46102,11 +46104,202 @@ func (b *EventSourceScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_EventSourceScopedCreateBulk      = TypeScopedCreate
-	EntityOf_EventSourceScopedCreateBulk    = "EventSource"
-	RoleOf_EventSourceScopedCreateBulk_Save = RoleStep
-	RoleOf_EventSourceScopedCreateBulk_Exec = RoleStep
+	TypeOf_EventSourceScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_EventSourceScopedCreateBulk                 = "EventSource"
+	RoleOf_EventSourceScopedCreateBulk_Save              = RoleStep
+	RoleOf_EventSourceScopedCreateBulk_Exec              = RoleStep
+	RoleOf_EventSourceScopedCreateBulk_OnConflictColumns = RoleStart
 )
+
+// ---------------------------------------------------------------- upsert
+
+// EventSourceScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type EventSourceScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_EventSourceScopedUpsert   = TypeScopedUpsert
+	EntityOf_EventSourceScopedUpsert = "EventSource"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EventSourceScopedUpsert) SetUpdatedAt(v time.Time) *EventSourceScopedUpsert {
+	u.u.Set(eventsource.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EventSourceScopedUpsert) UpdateUpdatedAt() *EventSourceScopedUpsert {
+	u.u.SetExcluded(eventsource.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// EventSourceScopedUpsertOne is the "upsert" of one EventSource: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type EventSourceScopedUpsertOne struct {
+	x        *EventSourceScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*EventSourceUpsertOne)
+	// doNothing: the conflict action is DO NOTHING (the only upsert an audited entity allows).
+	doNothing bool
+}
+
+const (
+	TypeOf_EventSourceScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_EventSourceScopedUpsertOne               = "EventSource"
+	RoleOf_EventSourceScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_EventSourceScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_EventSourceScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_EventSourceScopedUpsertOne_Update          = RoleStep
+	RoleOf_EventSourceScopedUpsertOne_Exec            = RoleStep
+	RoleOf_EventSourceScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *EventSourceScopedCreate) OnConflictColumns(columns ...string) *EventSourceScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *EventSourceScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EventSourceScopedUpsertOne {
+	return &EventSourceScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EventSourceScopedUpsertOne) UpdateNewValues() *EventSourceScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EventSourceScopedUpsertOne) Ignore() *EventSourceScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EventSourceScopedUpsertOne) DoNothing() *EventSourceScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceUpsertOne) { r.DoNothing() })
+	u.doNothing = true
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EventSourceScopedUpsertOne) Update(set func(*EventSourceScopedUpsert)) *EventSourceScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceUpsertOne) {
+		r.Update(func(s *EventSourceUpsert) { set(&EventSourceScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *EventSourceScopedUpsertOne) build(s *Scoped) (*EventSourceUpsertOne, *EventSourceMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *EventSourceScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id. An audited upsert must be DO NOTHING:
+// an insert is a create, a conflict (sql.ErrNoRows) writes nothing and records nothing.
+func (u *EventSourceScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	if u.x.s.auditing() && !u.doNothing {
+		return 0, ErrAuditUpsert
+	}
+	var id int64
+	err := u.x.s.writeEventSource(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EventSource], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsEventSource(ctx, err, m)
+			return wrote[EventSource]{}, err
+		}
+		return wrote[EventSource]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// EventSourceScopedUpsertBulk is the "upsert" of several EventSource entities.
+type EventSourceScopedUpsertBulk struct {
+	b        *EventSourceScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*EventSourceUpsertBulk)
+}
+
+const (
+	TypeOf_EventSourceScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_EventSourceScopedUpsertBulk               = "EventSource"
+	RoleOf_EventSourceScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_EventSourceScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_EventSourceScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_EventSourceScopedUpsertBulk_Update          = RoleStep
+	RoleOf_EventSourceScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *EventSourceScopedCreateBulk) OnConflictColumns(columns ...string) *EventSourceScopedUpsertBulk {
+	return &EventSourceScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EventSourceScopedUpsertBulk) UpdateNewValues() *EventSourceScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EventSourceScopedUpsertBulk) Ignore() *EventSourceScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EventSourceScopedUpsertBulk) DoNothing() *EventSourceScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EventSourceScopedUpsertBulk) Update(set func(*EventSourceScopedUpsert)) *EventSourceScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceUpsertBulk) {
+		r.Update(func(s *EventSourceUpsert) { set(&EventSourceScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert. An audited entity has
+// no bulk upsert: it cannot tell an insert from an update.
+func (u *EventSourceScopedUpsertBulk) Exec(ctx context.Context) error {
+	if u.b.s.auditing() {
+		return ErrAuditUpsert
+	}
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeEventSource(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EventSource], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[EventSource]{}, s.refusedParentsEventSource(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
 
 // ---------------------------------------------------------------- update
 

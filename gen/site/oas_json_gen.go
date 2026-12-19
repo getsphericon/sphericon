@@ -145175,6 +145175,12 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.StoreProvider.Set {
+			e.FieldStart("storeProvider")
+			s.StoreProvider.Encode(e)
+		}
+	}
+	{
 		if s.CanAddEventSourceInput.Set {
 			e.FieldStart("canAddEventSourceInput")
 			s.CanAddEventSourceInput.Encode(e)
@@ -145198,7 +145204,7 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [21]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [22]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -145217,9 +145223,10 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [21]string{
 	15: "logoHash",
 	16: "eventSourcePaths",
 	17: "eventSourceSetup",
-	18: "canAddEventSourceInput",
-	19: "canAuthorizeAccount",
-	20: "setupSections",
+	18: "storeProvider",
+	19: "canAddEventSourceInput",
+	20: "canAuthorizeAccount",
+	21: "setupSections",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -145440,6 +145447,16 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"eventSourceSetup\"")
+			}
+		case "storeProvider":
+			if err := func() error {
+				s.StoreProvider.Reset()
+				if err := s.StoreProvider.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"storeProvider\"")
 			}
 		case "canAddEventSourceInput":
 			if err := func() error {
