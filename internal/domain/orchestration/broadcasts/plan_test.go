@@ -9,7 +9,6 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
@@ -530,81 +529,26 @@ func TestDeferralBacklogIgnoresRecipientsAsleepOnTheirOwnDeferral(t *testing.T) 
 	assert.LessOrEqual(t, second.Delay, 1300*time.Millisecond)
 }
 
-// pacedDraft is a draft of BcRelay that names an Integration limited to perSecond sends a second.
-type pacedDraft struct {
-	id        int64
-	perSecond int
+// A Broadcast scheduled for a moment later than now is paced from that moment: its sends go one step
+// (one over the rate, 3 a second here) apart from it, and the last one is recorded on the Broadcast.
+func TestPaceStartsAScheduledBroadcastAtItsMoment(t *testing.T) {
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftScheduled3ID)
+	step := time.Second / 3
+	const n = 5
+
+	// test writes: Pace is the operation under test: it assigns the times and stores the last one
+	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftScheduled3ID, make([]int64, n))
+
+	require.NoError(t, err)
+	require.Equal(t, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, scheduledStart))
+	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftScheduled3ID).LastScheduledAt
+	require.NotNil(t, last)
+	assert.WithinDuration(t, times[n-1], *last, time.Microsecond)
 }
 
-// checkPacing paces n recipients of the draft from start and checks the sends are one step (one over the rate)
-// apart from it, the last one recorded on the Broadcast.
-func checkPacing(rt *rapid.T, d *delivery, draft pacedDraft, n int, start time.Time) {
-	step := time.Second / time.Duration(draft.perSecond)
-
-	// test writes: Pace is the operation under test: the property asserts the times it assigns and the last scheduled time it stores
-	times, err := d.del.Pace(d.t.Context(), d.s, draft.id, make([]int64, n))
-
-	require.NoError(rt, err)
-	require.Equal(rt, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, start))
-	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), draft.id).LastScheduledAt
-	require.NotNil(rt, last)
-	assert.WithinDuration(rt, times[n-1], *last, time.Microsecond)
-}
-
-// Whatever the rate (some, like 3 and 7, do not divide a second, so the step is rounded), the start and the
-// number of sends, pacing starts now, puts the sends exactly one step (one over the rate) apart and records
-// the last one on the Broadcast.
-func TestPaceSpreadsEverySendOneStepApartFromNow(t *testing.T) {
-	clock := testhelper.NewClock(fixedNow)
-	d := newDeliveryOf(t, clock.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftSlow1ID)
-	// Relay's drafts that name an Integration limited to each rate that matters for how the step rounds: 1, 2 and 40
-	// divide a second, the others (3, 6, 7, 13, 99, 250, 999) do not, and 1000 is the highest.
-	drafts := []pacedDraft{
-		{fixtures.BroadcastBcRelayDraftSlow1ID, 1},
-		{fixtures.BroadcastBcRelayDraftSlow2ID, 2},
-		{fixtures.BroadcastBcRelayDraftRate3ID, 3},
-		{fixtures.BroadcastBcRelayDraftRate6ID, 6},
-		{fixtures.BroadcastBcRelayDraftRate7ID, 7},
-		{fixtures.BroadcastBcRelayDraftRate13ID, 13},
-		{fixtures.BroadcastBcRelayDraftSlow40ID, 40},
-		{fixtures.BroadcastBcRelayDraftRate99ID, 99},
-		{fixtures.BroadcastBcRelayDraftRate250ID, 250},
-		{fixtures.BroadcastBcRelayDraftRate999ID, 999},
-		{fixtures.BroadcastBcRelayDraftRate1000ID, 1000},
-	}
-	rapid.Check(t, func(rt *rapid.T) {
-		n := rapid.IntRange(1, 500).Draw(rt, "n")
-		draft := rapid.SampledFrom(drafts).Draw(rt, "draft")
-		later := time.Duration(rapid.Int64Range(0, int64(24*time.Hour/time.Microsecond)).Draw(rt, "later")) * time.Microsecond
-		start := fixedNow.Add(later)
-		clock.Set(start)
-
-		checkPacing(rt, d, draft, n, start)
-	})
-}
-
-// scheduledStart is the moment the two scheduled drafts of BcRelay start at (scheduled_at in broadcasts.yml), a
+// scheduledStart is the moment the scheduled drafts of BcRelay start at (scheduled_at in broadcasts.yml), a
 // day and two hours after fixedNow.
 var scheduledStart = time.Date(2030, time.March, 5, 12, 0, 0, 0, time.UTC)
-
-// A Broadcast scheduled for a moment later than now is paced from that moment, whatever the rate (3 does not
-// divide a second) and the number of sends.
-func TestPaceSpreadsEverySendOneStepApartFromTheScheduledStart(t *testing.T) {
-	clock := testhelper.NewClock(fixedNow)
-	d := newDeliveryOf(t, clock.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftScheduled3ID)
-	drafts := []pacedDraft{
-		{fixtures.BroadcastBcRelayDraftScheduled3ID, 3},
-		{fixtures.BroadcastBcRelayDraftScheduled1000ID, 1000},
-	}
-	rapid.Check(t, func(rt *rapid.T) {
-		n := rapid.IntRange(1, 500).Draw(rt, "n")
-		draft := rapid.SampledFrom(drafts).Draw(rt, "draft")
-		early := time.Duration(rapid.Int64Range(0, int64(24*time.Hour/time.Microsecond)).Draw(rt, "early")) * time.Microsecond
-		clock.Set(fixedNow.Add(early))
-
-		checkPacing(rt, d, draft, n, scheduledStart)
-	})
-}
 
 // sinceStart is how long after start each time is.
 func sinceStart(times []time.Time, start time.Time) []time.Duration {

@@ -51,7 +51,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/localspan"
 )
@@ -253,19 +252,6 @@ func (l LocalTime) Span() (localspan.Span, error) {
 func (l LocalTime) check() error {
 	_, err := validation.ParseMoment(validation.Nested(fieldname.Schedule, fieldname.Time), localspan.Value(l.Date, l.Time), time.UTC)
 	return err
-}
-
-// dueFor is when a Contact whose time zone is contactZone is due under the schedule: the time on its
-// date in the Contact's zone, else the Workspace's (workspaceZone), else UTC (timezone.Zone: a
-// zone the database does not know is the Workspace's). The plan freezes it on each Recipient and the
-// Sending window question judges each Contact at it, so the two agree.
-func (l LocalTime) dueFor(contactZone, workspaceZone *string) (time.Time, error) {
-	loc, err := timezone.Zone(contactZone, workspaceZone)
-	if err != nil {
-		return time.Time{}, err
-	}
-	due, err := localspan.DueIn(l.Date, l.Time, loc)
-	return due.UTC(), err
 }
 
 // localTimeOf is the Local-time schedule a Broadcast is armed by, if it is.

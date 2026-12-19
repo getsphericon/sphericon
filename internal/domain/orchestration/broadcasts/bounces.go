@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/bouncestop"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -16,22 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
-// The limits of a Broadcast's hold for its bounces (ADR 0269): the core's, the same in every
-// install, and not configurable. A Broadcast is held once at least MinHardBounces of its messages
-// bounced hard and they are at least MinHardBounceShare percent of what it has sent. Ten bounces keep
-// a small send from being held for two dead addresses. Both are our choice, not a provider's figure.
-const (
-	MinHardBounces     = 10
-	MinHardBounceShare = 5
-)
-
 // ErrNotHeldForReview is Continue asked of a Broadcast that is not held for review (409).
 var ErrNotHeldForReview = validation.Conflict("broadcasts: broadcast is not held for review", i18n.ErrorsBroadcastNotHeldForBounces)
-
-// bouncesLimitReached says whether hard bounces out of sent messages reach the limits.
-func bouncesLimitReached(hard, sent int) bool {
-	return hard >= MinHardBounces && hard*100 >= sent*MinHardBounceShare
-}
 
 // heldForBounces says whether the Broadcast b holds for its bounces (ADR 0269).
 func heldForBounces(b *ent.Broadcast) bool {
@@ -44,7 +31,7 @@ func heldForReview(b *ent.Broadcast) bool {
 
 // HoldOnBounces is the check a recorded hard bounce of Outbound message messageID asks of its
 // Broadcast (ADR 0269): the Broadcast is held, with the reason high_bounces, when at least
-// MinHardBounces of its messages bounced hard and they are at least MinHardBounceShare percent of
+// bouncestop.MinHardBounces of its messages bounced hard and they are at least bouncestop.MinHardBounceShare percent of
 // those it has sent, over its whole send, a Split test included. A message that names no Broadcast,
 // a Broadcast that is not an email Broadcast that is sending, and one whose bounces a person has
 // accepted (Continue) change nothing. The time it was held is kept. It is idempotent: a
@@ -81,7 +68,7 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 	if err != nil {
 		return fmt.Errorf("count the messages sent by broadcast %d: %w", b.ID, err)
 	}
-	if !bouncesLimitReached(hard, sent) {
+	if !bouncestop.LimitReached(hard, sent) {
 		return nil
 	}
 	// Fenced on what was read, so a Cancel, a Continue or a finished send that landed meanwhile wins.

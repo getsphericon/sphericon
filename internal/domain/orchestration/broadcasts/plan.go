@@ -16,6 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/localdue"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/pacing"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -299,7 +301,7 @@ func (d *Delivery) recipientsOf(ctx context.Context, s *ent.Scoped, b *ent.Broad
 		return nil, err
 	}
 	for i, r := range rows {
-		at, err := schedule.dueFor(r.TimeZone, ws.Timezone)
+		at, err := localdue.For(schedule.Date, schedule.Time, r.TimeZone, ws.Timezone)
 		if err != nil {
 			return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 		}
@@ -400,22 +402,6 @@ func (m *Module) AudienceSize(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 		return 0, err
 	}
 	return audience.Count(ctx)
-}
-
-// spread is each send's time: a send starts at its earliest moment, or as many steps after the send
-// before it as that one's calls to the provider make, whichever is later, a step being one call's
-// share of the limit. One timeline, so the Provider limit holds across the earliest moments.
-func spread(earliest []time.Time, step time.Duration, calls []int) []time.Time {
-	times := make([]time.Time, len(calls))
-	var next time.Time
-	for i, n := range calls {
-		times[i] = earliest[i]
-		if next.After(times[i]) {
-			times[i] = next
-		}
-		next = times[i].Add(time.Duration(n) * step)
-	}
-	return times
 }
 
 // callsPerRecipient is how many calls to the provider each of the recipients makes, in their
@@ -534,7 +520,7 @@ func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientI
 		if err != nil {
 			return nil, err
 		}
-		times = spread(earliest, step, calls)
+		times = pacing.Spread(earliest, step, calls)
 	} else {
 		// Nothing limits the route, and a Local-time schedule still gives each send its due moment.
 		times = earliest
