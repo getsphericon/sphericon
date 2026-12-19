@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -166,6 +167,7 @@ func (i Item) severity() Severity {
 type UseCase struct {
 	holds        *holds.Holds
 	endpoints    *webhookendpoints.Module
+	observation  *attentionobservation.Module
 	bus          *events.Bus
 	now          func() time.Time
 	out          *outboundmessages.Module
@@ -183,9 +185,9 @@ type UseCase struct {
 // the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; notifier
 // reads when the Workspace's Notify cap was reached; rates reads the Sender rejections of the Sending
 // domains by Mailbox provider; sources reads the Quiet Event sources; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
-// with endpoints in a transaction of the bus.
-func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
-	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs, eventSources: sources}
+// with observation, while endpoints say who subscribes, in a transaction of the bus.
+func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, observation *attentionobservation.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
+	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, observation: observation, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs, eventSources: sources}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a

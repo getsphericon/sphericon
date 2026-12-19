@@ -63,18 +63,23 @@ func (*Module) SubscribesToAttention(ctx context.Context, s *ent.Scoped) (bool, 
 	return s.WebhookEndpoint().Query().Where(AttentionSubscriber()).Exist(ctx)
 }
 
+// AttentionForgetter drops a Workspace's previous Needs attention observation. Its owner sits above
+// this module, so the module is handed it and never imports it.
+type AttentionForgetter interface {
+	Forget(ctx context.Context, l *ent.WorkspaceLocked) error
+}
+
 // forgetUnsubscribed drops the previous observation in the transaction that ends a subscription.
 // Even a gap entirely between observations must start the next subscription with a silent baseline.
 func (m *Module) forgetUnsubscribed(ctx context.Context, l *ent.WorkspaceLocked) error {
+	if m.observation == nil {
+		return nil
+	}
 	subscribed, err := m.SubscribesToAttention(ctx, l.Scope())
 	if err != nil || subscribed {
 		return err
 	}
-	if _, err := l.AttentionItem().Delete().Exec(ctx); err != nil {
-		return err
-	}
-	_, err = l.AttentionBaseline().Delete().Exec(ctx)
-	return err
+	return m.observation.Forget(ctx, l)
 }
 
 // Delivery is where a queued delivery goes: the endpoint's URL and its opened signing secret.

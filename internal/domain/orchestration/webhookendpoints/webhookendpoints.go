@@ -98,15 +98,17 @@ type Module struct {
 	cipher *secrets.Cipher
 	lic    Licensing
 	client webhook.Doer
+	// observation forgets the Needs attention observation when the last subscriber goes; nil when nothing observes.
+	observation AttentionForgetter
 	// now is the Instance clock a test event and a disabled endpoint are dated by.
 	now func() time.Time
 }
 
 // New builds the module. lic may be nil (unlicensed). client is the one hardened
 // outbound client, which a queued delivery (Deliver) and a test delivery (TestSend) both send
-// through. now is the Instance clock.
-func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, now func() time.Time) *Module {
-	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, now: now}
+// through. observation may be nil (nothing observes). now is the Instance clock.
+func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, observation AttentionForgetter, now func() time.Time) *Module {
+	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, observation: observation, now: now}
 }
 
 // TestResult is the outcome of one test delivery: Delivered with the receiver's Status

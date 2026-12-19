@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/userlogin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
@@ -1233,10 +1234,15 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*removalcheck.Module, error) {
 		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i)), nil
 	}),
+	// The Needs attention observation: the items the webhooks diff, forgotten when the last
+	// subscriber goes.
+	do.Lazy(func(i do.Injector) (*attentionobservation.Module, error) {
+		return attentionobservation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
 	// Webhooks, the one module of the test sends and of the delivery worker: the audit.entry rule
 	// asks the Edition whether the license is active.
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
-		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host, when
 	// the operator set one.
@@ -1454,7 +1460,7 @@ var usecasePackage = do.Package(
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
-		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that

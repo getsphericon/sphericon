@@ -1,4 +1,9 @@
-package webhookendpoints
+// Package attentionobservation owns what the Needs attention webhooks diff (ADR 0187): the blocked
+// items a Workspace's last observation saw and the mark that it made a first one. A use case reads
+// the current blocked items and asks Record to compare them with the previous observation. The
+// module publishes the opening and the resolution of each item; which endpoints receive them is the
+// webhook endpoints' own rule.
+package attentionobservation
 
 import (
 	"context"
@@ -6,12 +11,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
 
 var _ = db.Declare(
-	db.Fault("attentionbaseline_workspace_id", "RecordAttention establishes the first baseline under the Workspace lock"),
-	db.Fault("attentionitem_workspace_id_kind_object_type_object_id", "RecordAttention inserts each newly blocked identity once under the Workspace lock"),
+	db.Fault("attentionbaseline_workspace_id", "Record establishes the first baseline under the Workspace lock"),
+	db.Fault("attentionitem_workspace_id_kind_object_type_object_id", "Record inserts each newly blocked identity once under the Workspace lock"),
 )
 
 // attentionIdentity distinguishes items by the kind and the object they describe.
@@ -31,9 +37,29 @@ type BlockedItem struct {
 	Bounces *orchestrationevents.AttentionBounces
 }
 
-// RecordAttention compares this observation with the previous one. The first observation
+// Module records observations.
+type Module struct {
+	bus *events.Bus
+	now func() time.Time
+}
+
+// New builds the module. now is the Instance clock, which dates a start the source does not record.
+func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
+
+// Forget drops the previous observation, so that the next one is a silent baseline again. It runs
+// in the transaction that ends the last subscription: even a gap entirely between two observations
+// must start the next subscription with a silent baseline.
+func (*Module) Forget(ctx context.Context, l *ent.WorkspaceLocked) error {
+	if _, err := l.AttentionItem().Delete().Exec(ctx); err != nil {
+		return err
+	}
+	_, err := l.AttentionBaseline().Delete().Exec(ctx)
+	return err
+}
+
+// Record compares this observation with the previous one. The first observation
 // establishes the baseline silently, including when it has no items.
-func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, blocked []BlockedItem) error {
+func (m *Module) Record(ctx context.Context, l *ent.WorkspaceLocked, blocked []BlockedItem) error {
 	baseline, err := l.AttentionBaseline().Query().Exist(ctx)
 	if err != nil {
 		return err
