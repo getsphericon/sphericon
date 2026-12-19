@@ -1,4 +1,4 @@
-import { mergeTag } from '@sphericon/liquid'
+import { mergeTag, splitLiquid } from '@sphericon/liquid'
 import { uniq } from 'es-toolkit'
 
 import { zStepName } from '../../generated/site/zod.gen.ts'
@@ -51,30 +51,12 @@ export function httpBefore(root: FlowPath, id: string): string[] {
   return keptBefore(root, id, 'http')
 }
 
-// What closes a Liquid output or tag, by its opening.
-const CLOSING: Readonly<Record<string, string>> = { '{{': '}}', '{%': '%}' }
-
 // liquidTexts are the texts of a text's Liquid outputs and tags, `{{ … }}` and `{% … %}`, where a
-// merge tag lives. It finds each closing with indexOf rather than a lazy regexp, which rescans the
-// rest of the text from every opening left unclosed (quadratic in the text being typed); a closing
-// that is not there is looked for once.
+// merge tag lives, found by the one Liquid splitter, which the quoted text of a tag does not end.
 function liquidTexts(text: string): string[] {
-  const texts: string[] = []
-  const unclosed = new Set<string>()
-  const openings = /\{[{%]/g
-  for (let opening = openings.exec(text); opening !== null; opening = openings.exec(text)) {
-    const close = CLOSING[opening[0]] ?? ''
-    const start = opening.index + 2
-    const end = unclosed.has(close) ? -1 : text.indexOf(close, start)
-    if (end === -1) {
-      unclosed.add(close)
-      openings.lastIndex = opening.index + 1
-    } else {
-      texts.push(text.slice(start, end))
-      openings.lastIndex = end + 2
-    }
-  }
-  return texts
+  return splitLiquid(text)
+    .filter((_, i) => i % 2 === 1)
+    .map((tag) => tag.slice(2, -2))
 }
 // `awaited.<word>` or `http.<word>` within it, not as a part of a longer path: a word that is a name
 // of the form the contract takes (zStepName) is a name read.

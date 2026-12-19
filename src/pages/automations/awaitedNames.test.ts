@@ -324,3 +324,9 @@ test("a read of an HTTP step's response a path before it skips is warned of, in 
     ]),
   )
 })
+
+test('a merge tag whose quoted text holds a closing delimiter is read to its real end', () => {
+  const root = rootOf([email(30, '{{ "}}" | append: awaited.ghost }}')])
+
+  expect(keptWarnings(root).get(stepId(30))).toEqual(['awaited.ghost'])
+})
