@@ -43,16 +43,6 @@ type OptOutInput struct {
 	Via string
 }
 
-// ViaOf is how an opt-out recorded through /api reached the Workspace (ADR 0270), for OptOutInput.Via:
-// `api` when an API token (the Workspace's or a Personal one) recorded it, `manual` when an Agent
-// connection did, since an agent's call is not the customer's server mirroring a box the person cleared.
-func ViaOf(agentConnection bool) string {
-	if agentConnection {
-		return events.UnsubscribedByManual
-	}
-	return events.UnsubscribedByAPI
-}
-
 // OptOut records by hand, now, that the destination opted out on the Channel from a sending
 // source: on email Unsubscribe, on telegram the Channel stops' TelegramUnsubscribe, on sms their
 // SMSUnsubscribe. The zero source is `everything` on telegram and sms, where a person stops all of

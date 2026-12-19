@@ -59,19 +59,21 @@ var (
 
 // Module is the Notify.
 type Module struct {
-	bus *events.Bus
-	now func() time.Time
+	bus         *events.Bus
+	memberships *memberships.Module
+	now         func() time.Time
 	// capPerHour is how many queued Notifies a Workspace may have in an hour; at least 1.
 	capPerHour int
 	// systemSender says the Instance has outbound mail: a System sender.
 	systemSender bool
 }
 
-// New builds the Notify over the bus whose transaction carries a Notify's row and event. capPerHour
+// New builds the Notify over the bus whose transaction carries a Notify's row and event, and the
+// Memberships that say who of its recipients is still a Member. capPerHour
 // is the Instance's hourly cap of queued Notifies per Workspace, systemSender whether the Instance
 // has a System sender, and now the Instance clock.
-func New(bus *events.Bus, now func() time.Time, capPerHour int, systemSender bool) *Module {
-	return &Module{bus: bus, now: now, capPerHour: max(capPerHour, 1), systemSender: systemSender}
+func New(bus *events.Bus, ms *memberships.Module, now func() time.Time, capPerHour int, systemSender bool) *Module {
+	return &Module{bus: bus, memberships: ms, now: now, capPerHour: max(capPerHour, 1), systemSender: systemSender}
 }
 
 // Check refuses a Notify that cannot be saved or published: not one to ten Memberships, one twice,
@@ -90,7 +92,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, membershipIDs []int64
 	if _, err := liquid.Render(text, outboundmessages.Bindings(nil, outboundmessages.EventVariables("", nil))); err != nil {
 		return ErrTextUnparsable.Args(map[string]any{"Reason": err.Error()})
 	}
-	found, err := memberships.Known(ctx, s, membershipIDs)
+	found, err := m.memberships.Known(ctx, s, membershipIDs)
 	if err != nil {
 		return fmt.Errorf("read the memberships of a notify: %w", err)
 	}
@@ -291,7 +293,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 		return Outcome{Skipped: reason}, err
 	}
 
-	members, err := memberships.Known(ctx, ts, in.membershipIDs)
+	members, err := m.memberships.Known(ctx, ts, in.membershipIDs)
 	if err != nil {
 		return Outcome{}, err
 	}
@@ -363,7 +365,7 @@ func (m *Module) CapReachedSince(ctx context.Context, s *ent.Scoped) (*time.Time
 
 // PreviewStep reads the existing Members and renders the text in the same way as a queued Notify.
 func (m *Module) PreviewStep(ctx context.Context, s *ent.Scoped, contact *ent.Contact, in StepNotify) (Outcome, error) {
-	members, err := memberships.Known(ctx, s, in.MembershipIDs)
+	members, err := m.memberships.Known(ctx, s, in.MembershipIDs)
 	if err != nil {
 		return Outcome{}, err
 	}

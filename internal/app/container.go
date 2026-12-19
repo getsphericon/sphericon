@@ -1268,7 +1268,7 @@ var orchestrationPackage = do.Package(
 	// The Notify of a Rule's Action and, later, an Automation's Step: it asks whether the Instance
 	// has a System sender and how many Notifies a Workspace may queue in an hour.
 	do.Lazy(func(i do.Injector) (*notifies.Module, error) {
-		return notifies.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).NotifyCapPerHour,
+		return notifies.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).NotifyCapPerHour,
 			do.MustInvoke[SystemSender](i).EmailSender != nil), nil
 	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {

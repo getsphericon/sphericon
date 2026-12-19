@@ -177,9 +177,8 @@ func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership
 }
 
 // Known is the ids among ids of the Memberships the Workspace s has: who of those a caller names
-// (a Notify's recipients) is still a Member. It reads no state of the module, so it is a function of
-// the package.
-func Known(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
+// (a Notify's recipients) is still a Member.
+func (ms *Module) Known(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
 	return s.Membership().Query().Where(membership.IDIn(ids...)).IDs(ctx)
 }
 
