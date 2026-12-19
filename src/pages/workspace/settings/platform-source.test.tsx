@@ -317,8 +317,13 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
       body: [
         {
           ...sourceEntry('segment', 'Segment', ''),
-          setupInstructions:
-            'Create a webhook with the URL above.\n\nCatalog destination: Select the compatible destination and provide the same URL and Key.',
+          setupSections: [
+            { title: 'Manual webhook', body: 'Create a webhook with the URL above.' },
+            {
+              title: 'Catalog destination',
+              body: 'Select the compatible destination and provide the same URL and Key.',
+            },
+          ],
         },
       ],
     }),
@@ -333,18 +338,8 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
       screen.getByText('Select the compatible destination and provide the same URL and Key.'),
     )
     .toBeVisible()
-  await expect
-    .element(screen.getByText(/keep the same input and forward the original message IDs/i))
-    .toBeVisible()
   await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeVisible()
   await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
-  await expect
-    .element(
-      screen.getByText(
-        'If the destination lets you set a URL for its test action, use the test delivery URL there.',
-      ),
-    )
-    .toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: 'Test delivery URL' }))
     .toHaveValue(`${window.location.origin}/sources/segment/test`)

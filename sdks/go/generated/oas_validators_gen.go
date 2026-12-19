@@ -26344,6 +26344,8 @@ func (s ProviderCapability) Validate() error {
 		return nil
 	case "emailSend":
 		return nil
+	case "httpApiGuide":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -26735,6 +26737,8 @@ func (s ProviderSetup) Validate() error {
 	case "sms":
 		return nil
 	case "eventSource":
+		return nil
+	case "guideOnly":
 		return nil
 	case "unsupportedProvider":
 		return nil

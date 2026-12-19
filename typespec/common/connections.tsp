@@ -181,6 +181,7 @@ enum ProviderCapability {
   smsCallbackSetup,
   telegramBot,
   emailSend,
+  httpApiGuide,
 }
 
 /** How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back. */
@@ -192,6 +193,7 @@ enum ProviderSetup {
   ses,
   sms,
   eventSource,
+  guideOnly,
   unsupportedProvider,
 
   /** The adapter is deprecated. */

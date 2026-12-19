@@ -1172,9 +1172,14 @@ var sendingPackage = do.Package(
 		}
 		catalog := providercatalog.New(executor)
 		cfg := do.MustInvoke[*config.Config](i)
-		catalog.ConfigureOAuth(map[providers.ID]providercatalog.OAuthApp{
-			"shopify": {ClientID: cfg.ShopifyClientID, ClientSecret: cfg.ShopifyClientSecret, RedirectURI: pagelinks.OauthProvider().On(cfg.AppURL)},
-		})
+		apps := make(map[providers.ID]providercatalog.OAuthApp, len(cfg.ProviderOAuthApps))
+		for providerID, app := range cfg.ProviderOAuthApps {
+			apps[providerID] = providercatalog.OAuthApp{
+				ClientID: app.ClientID, ClientSecret: app.ClientSecret,
+				RedirectURI: pagelinks.OauthProvider().On(cfg.AppURL),
+			}
+		}
+		catalog.ConfigureOAuth(apps)
 		return catalog, nil
 	}),
 	do.Lazy(func(i do.Injector) (*connections.Withdrawal, error) {

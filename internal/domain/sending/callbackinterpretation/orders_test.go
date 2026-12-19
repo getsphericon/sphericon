@@ -41,7 +41,7 @@ func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testin
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Executor: registry, response: response}),
 				testhelper.WithConfig(func(cfg *config.Config) {
 					cfg.AppURL = origin.HTTPS(hook.Host)
-					cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", "fixture-app-secret"
+					cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}
 				}))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			store := siteapi.SiteConnectionsSetPauseParams{

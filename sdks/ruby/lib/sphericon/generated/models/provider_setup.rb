@@ -12,6 +12,7 @@ module Sphericon
         Ses: "ses",
         Sms: "sms",
         EventSource: "eventSource",
+        GuideOnly: "guideOnly",
         UnsupportedProvider: "unsupportedProvider",
         Unavailable: "unavailable",
         UpgradeRequired: "upgradeRequired",

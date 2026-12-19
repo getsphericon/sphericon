@@ -52485,6 +52485,7 @@ const (
 	ProviderCapabilitySmsCallbackSetup  ProviderCapability = "smsCallbackSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
+	ProviderCapabilityHttpApiGuide      ProviderCapability = "httpApiGuide"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -52498,6 +52499,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilitySmsCallbackSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
+		ProviderCapabilityHttpApiGuide,
 	}
 }
 
@@ -52519,6 +52521,8 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 	case ProviderCapabilityTelegramBot:
 		return []byte(s), nil
 	case ProviderCapabilityEmailSend:
+		return []byte(s), nil
+	case ProviderCapabilityHttpApiGuide:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -52551,6 +52555,9 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+		return nil
+	case ProviderCapabilityHttpApiGuide:
+		*s = ProviderCapabilityHttpApiGuide
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -53145,6 +53152,7 @@ const (
 	ProviderSetupSes                   ProviderSetup = "ses"
 	ProviderSetupSMS                   ProviderSetup = "sms"
 	ProviderSetupEventSource           ProviderSetup = "eventSource"
+	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
 	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
 	ProviderSetupUnavailable           ProviderSetup = "unavailable"
 	ProviderSetupUpgradeRequired       ProviderSetup = "upgradeRequired"
@@ -53166,6 +53174,7 @@ func (ProviderSetup) AllValues() []ProviderSetup {
 		ProviderSetupSes,
 		ProviderSetupSMS,
 		ProviderSetupEventSource,
+		ProviderSetupGuideOnly,
 		ProviderSetupUnsupportedProvider,
 		ProviderSetupUnavailable,
 		ProviderSetupUpgradeRequired,
@@ -53194,6 +53203,8 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 	case ProviderSetupSMS:
 		return []byte(s), nil
 	case ProviderSetupEventSource:
+		return []byte(s), nil
+	case ProviderSetupGuideOnly:
 		return []byte(s), nil
 	case ProviderSetupUnsupportedProvider:
 		return []byte(s), nil
@@ -53241,6 +53252,9 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
+		return nil
+	case ProviderSetupGuideOnly:
+		*s = ProviderSetupGuideOnly
 		return nil
 	case ProviderSetupUnsupportedProvider:
 		*s = ProviderSetupUnsupportedProvider

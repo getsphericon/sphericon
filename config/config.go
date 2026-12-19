@@ -283,12 +283,9 @@ type Environment struct {
 	// Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
 	ProviderExecution string `env:"SPHERICON_PROVIDER_EXECUTION"`
 
-	// Client ID of the standalone Shopify app configured for this Instance.
-	// Register <SPHERICON_APP_URL>/oauth/provider as its redirect URL.
-	ShopifyClientID string `env:"SPHERICON_SHOPIFY_CLIENT_ID"`
-
-	// Client secret for verifying signed Shopify callbacks and authenticating token exchanges.
-	ShopifyClientSecret string `env:"SPHERICON_SHOPIFY_CLIENT_SECRET"`
+	// JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
+	// "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
+	ProviderOAuthApps ProviderOAuthApps `env:"SPHERICON_PROVIDER_OAUTH_APPS"`
 
 	// Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
 	// when configuring remote services. Give each app replica its own file.

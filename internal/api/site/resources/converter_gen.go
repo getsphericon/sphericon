@@ -5580,6 +5580,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		siteapiProviderCapability = site.ProviderCapabilityEmailSend
 	case providercatalog.CapabilityEventSource:
 		siteapiProviderCapability = site.ProviderCapabilityEventSource
+	case providercatalog.CapabilityHTTPAPIGuide:
+		siteapiProviderCapability = site.ProviderCapabilityHttpApiGuide
 	case providercatalog.CapabilitySMSCallbackSetup:
 		siteapiProviderCapability = site.ProviderCapabilitySmsCallbackSetup
 	case providercatalog.CapabilitySMSSend:
@@ -5620,6 +5622,15 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
+	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
+	// siteapiSiteProviderCatalogEntry.CanAddEventSourceInput: ignore
+	// siteapiSiteProviderCatalogEntry.CanAuthorizeAccount: ignore
+	if source.SetupSections != nil {
+		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
+		for k := 0; k < len(source.SetupSections); k++ {
+			siteapiSiteProviderCatalogEntry.SetupSections[k] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[k])
+		}
+	}
 	return siteapiSiteProviderCatalogEntry
 }
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.SiteProviderCatalogEntry {
@@ -5744,6 +5755,8 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		siteapiProviderSetup = site.ProviderSetupExecutorUnavailable
 	case providercatalog.SetupExecutorUnconfigured:
 		siteapiProviderSetup = site.ProviderSetupExecutorUnconfigured
+	case providercatalog.SetupGuideOnly:
+		siteapiProviderSetup = site.ProviderSetupGuideOnly
 	case providercatalog.SetupOAuth:
 		siteapiProviderSetup = site.ProviderSetupOAuth
 	case providercatalog.SetupOAuthNotConfigured:
@@ -8910,6 +8923,12 @@ func (c *ConverterImpl) postaladdressRegionToSiteapiPostalAddressRegion(source p
 	siteapiPostalAddressRegion.Code = source.Code
 	siteapiPostalAddressRegion.Name = source.Name
 	return siteapiPostalAddressRegion
+}
+func (c *ConverterImpl) providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source providercatalog.SetupSection) site.SiteProviderSetupSection {
+	var siteapiSiteProviderSetupSection site.SiteProviderSetupSection
+	siteapiSiteProviderSetupSection.Title = source.Title
+	siteapiSiteProviderSetupSection.Body = source.Body
+	return siteapiSiteProviderSetupSection
 }
 func (c *ConverterImpl) providerlimitValueToSiteapiProviderLimitValue(source providerlimit.Value) site.ProviderLimitValue {
 	var siteapiProviderLimitValue site.ProviderLimitValue
