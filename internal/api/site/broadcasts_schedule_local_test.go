@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // The console schedules a draft at a local date and time, which the server reads on the Workspace's
@@ -82,7 +82,7 @@ func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/schedule/at")
-	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
+	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
 
 // Send now asks the share outside the Sending window without a time: it is now. Windowed's texters

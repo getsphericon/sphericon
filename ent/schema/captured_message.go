@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -46,7 +47,7 @@ func (CapturedMessage) Fields() []ent.Field {
 			Nillable(),
 		// Which surface asked for the send; a Test send of a Broadcast is its own surface.
 		field.Enum("surface").
-			Values("broadcast", "automation", "transactional", "confirmation", "test").
+			GoType(capturedsurface.Surface("")).
 			Immutable(),
 		// The kind of the Sending source of a marketing send; nil for transactional (it carries
 		// none). An `automation` source names its Automation in automation_id and a `topic` source

@@ -11,9 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) {
@@ -37,16 +37,16 @@ func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) 
 func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
 	for name, tc := range map[string]struct {
 		message string
-		call    trackingattempt.Call
+		call    trackingcall.Call
 		action  string
 	}{
-		"a track":                {"track_server", trackingattempt.CallEvent, "Subscription Renewed"},
-		"a page":                 {"page", trackingattempt.CallEvent, "page.view"},
-		"a screen":               {"screen", trackingattempt.CallEvent, "screen.view"},
-		"a track named Identify": {"track_named_identify", trackingattempt.CallEvent, "Identify"},
-		"an identify":            {"identify_new_user", trackingattempt.CallIdentify, ""},
-		"a group":                {"group", trackingattempt.CallGroup, ""},
-		"an alias":               {"alias", trackingattempt.CallAlias, ""},
+		"a track":                {"track_server", trackingcall.Event, "Subscription Renewed"},
+		"a page":                 {"page", trackingcall.Event, "page.view"},
+		"a screen":               {"screen", trackingcall.Event, "screen.view"},
+		"a track named Identify": {"track_named_identify", trackingcall.Event, "Identify"},
+		"an identify":            {"identify_new_user", trackingcall.Identify, ""},
+		"a group":                {"group", trackingcall.Group, ""},
+		"an alias":               {"alias", trackingcall.Alias, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)

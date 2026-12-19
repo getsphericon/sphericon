@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -27,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // The kept Event (ADR 0136): a Wait for event that takes `arrived` on an Event keeps a copy of it,
@@ -255,30 +255,30 @@ func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 	for name, c := range map[string]struct {
 		runID int64
 		end   func(t *testing.T, f awaitedFlow, c *ent.Contact, runID int64)
-		ends  automationrun.ProgressState
+		ends  runstate.ProgressState
 	}{
 		"an exit event": {fixtures.AutomationRunArrivedEndingExitID, func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
 			// test writes: the exit Event's arrival is what ends the Enrollment, the operation under test
 			handStored(t, f.env, c.ID, cancelled, collected(c.ID, cancelled, f.clock.Now(), nil))
-		}, automationrun.ProgressStateExited},
+		}, runstate.ProgressStateExited},
 		"the goal event": {fixtures.AutomationRunArrivedEndingGoalID, func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
 			// test writes: the goal Event's arrival is what ends the Enrollment, the operation under test
 			handStored(t, f.env, c.ID, upgraded, collected(c.ID, upgraded, f.clock.Now(), nil))
-		}, automationrun.ProgressStateGoalReached},
+		}, runstate.ProgressStateGoalReached},
 		"a refused call": {fixtures.AutomationRunArrivedEndingRefusedID, func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
 			t.Helper()
 			f.clock.Advance(2 * time.Hour)
 			f.run(t)
 			f.callHook(t, runID, http.StatusNotFound)
-		}, automationrun.ProgressStateFailed},
+		}, runstate.ProgressStateFailed},
 		"the last step done": {fixtures.AutomationRunArrivedEndingDoneID, func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
 			t.Helper()
 			f.clock.Advance(2 * time.Hour)
 			f.run(t)
 			f.callHook(t, runID, http.StatusOK)
-		}, automationrun.ProgressStateCompleted},
+		}, runstate.ProgressStateCompleted},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env, clock := awaitedEnv(t)
@@ -309,7 +309,7 @@ func TestAWaitForEventThatCompletesTheEnrollmentKeepsNoCopy(t *testing.T) {
 	f.order(t, contact, "Lamp")
 
 	status := statusOf(t, f.env, runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, status)
+	assert.Equal(t, runstate.ProgressStateCompleted, status)
 	kept, path := f.keptOf(t, runID)
 	assert.Nil(t, kept)
 	arrivedPath := f.arrivedPath(t)

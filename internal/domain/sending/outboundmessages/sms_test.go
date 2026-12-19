@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -20,9 +19,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // SMS through the Instance's own send path (ADR 0079): the Provider limit of the Twilio Integration
@@ -116,11 +117,11 @@ func TestATextTwilioRefusesAsOptedOutRecordsTheOptOutAndIsSkipped(t *testing.T) 
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.UnsubscribedEverything, res.SkippedReason)
 	msg := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedEverything, lo.FromPtr(msg.SkippedReason))
 	stop := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.DestinationEQ(fixtures.ContactDomTexterPhone)).OnlyX(ctx)
 	assert.Equal(t, sendingsource.KindEverything, stop.SendingSource)
-	assert.Equal(t, unsubscribe.ViaRefusedSend, lo.FromPtr(stop.Via))
+	assert.Equal(t, unsubscribevia.RefusedSend, lo.FromPtr(stop.Via))
 	assert.Equal(t, int64(fixtures.ContactDomTexterID), lo.FromPtr(stop.ContactID))
 	consented := env.Unscoped.Confirmation.Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(fixtures.ContactDomTexterPhone)).ExistX(ctx)
 	assert.False(t, consented, "the refused number's consent ends with its stop")

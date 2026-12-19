@@ -11,8 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -28,6 +26,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // driveRecipients works the recipient jobs the way river does: a snoozed job is not run again before
@@ -104,7 +105,7 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 		assert.LessOrEqual(t, elapsed.Seconds(), n/2*1.2+2, "close to the limit, not far below it")
 		planned := recipientEmails(t, e.TestEnv, ids)
 		assert.ElementsMatch(t, planned, e.sender.recipients(), "every recipient sent exactly once")
-		assert.Equal(t, broadcast.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedTwoID).SendState)
+		assert.Equal(t, sendstate.Sent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedTwoID).SendState)
 	})
 }
 
@@ -147,7 +148,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		finished := e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID)
 		planned := recipientEmails(t, e.TestEnv, ids)
 		assert.ElementsMatch(t, planned, e.sender.recipients(), "every recipient sent exactly once")
-		assert.Equal(t, broadcast.SendStateSent, finished.SendState)
+		assert.Equal(t, sendstate.Sent, finished.SendState)
 	})
 }
 
@@ -186,7 +187,7 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 		assert.GreaterOrEqual(t, schedules[0].Sub(before), 3*time.Second, "pushed out by the Transactional debt")
 		run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 		emailStep := env.StepIDAt(t, runID, 0)
-		assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+		assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 		assert.Equal(t, emailStep, lo.FromPtr(run.CurrentStepID), "the enrollment keeps its place")
 		assert.Equal(t, transactional, fs.recipients(), "the step has not sent")
 
@@ -195,7 +196,7 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 		require.True(t, ran)
 		withStep := slices.Concat(transactional, []string{fixtures.ContactCappedDanEmail})
 		assert.Equal(t, withStep, fs.recipients(), "the step sends once capacity returns")
-		assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "and leaves its one Step")
+		assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "and leaves its one Step")
 	})
 }
 
@@ -222,7 +223,7 @@ func TestAutomationStepDeferredBySendCapAsksAgainWithinTheBound(t *testing.T) {
 		assert.LessOrEqual(t, wait, 10*time.Minute, "asks again within the bound, not after a day")
 		run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 		emailStep := env.StepIDAt(t, runID, 0)
-		assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+		assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 		assert.Equal(t, emailStep, lo.FromPtr(run.CurrentStepID), "the enrollment keeps its place")
 		assert.Empty(t, fs.sent, "the step has not sent")
 	})
@@ -272,11 +273,11 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		require.True(t, ran)
 		require.Equal(t, []string{fixtures.ContactJcDrainedDanEmail}, fs.recipients(), "the step sends")
 		sent := env.Unscoped.AutomationRun.GetX(ctx, runID)
-		assert.Equal(t, automationrun.ProgressStateCompleted, sent.ProgressState)
+		assert.Equal(t, runstate.ProgressStateCompleted, sent.ProgressState)
 		assert.Nil(t, sent.DeferredSince, "the Enrollment no longer waits")
 		assert.Nil(t, sent.DeferralCause)
 		msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-		assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+		assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 		require.NotNil(t, msg.DeferredSince)
 		assert.WithinDuration(t, first, *msg.DeferredSince, time.Microsecond, "the message keeps since when it waited")
 		assert.Equal(t, deferralcause.SendCap, lo.FromPtr(msg.DeferralCause), "and why")
@@ -295,7 +296,7 @@ func TestAnAutomationSendThatNeverWaitedRecordsNoWait(t *testing.T) {
 	require.True(t, ran)
 
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Nil(t, msg.DeferredSince)
 	assert.Nil(t, msg.DeferralCause)
 }
@@ -309,7 +310,7 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 		runID := standingOn(t, e.TestEnv, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)
 		ran := e.RunNextStep(t, stepperWith(e.TestEnv, mod))
 		require.True(t, ran)
-		require.Equal(t, automationrun.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "the first send takes the only token and the Enrollment moves on")
+		require.Equal(t, runstate.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "the first send takes the only token and the Enrollment moves on")
 		require.Equal(t, []string{fixtures.ContactCappedDanEmail}, e.sender.recipients())
 
 		ids := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCappedHelloID)).IDsX(ctx) // Eli's pending recipient

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // Counts is how many Enrollments an Automation of the list has (ADR 0209), over the RecentWindow
@@ -93,7 +94,7 @@ func (m *Module) countsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automati
 		return map[int64]*Counts{}, nil
 	}
 	since := m.now().Add(-RecentWindow)
-	active := automationrun.ProgressStateEQ(automationrun.ProgressStateActive)
+	active := automationrun.ProgressStateEQ(runstate.ProgressStateActive)
 	entered := automationrun.BeganAtGTE(since)
 
 	var rows []enrollmentCount

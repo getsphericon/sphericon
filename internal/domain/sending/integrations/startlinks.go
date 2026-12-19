@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -127,7 +128,7 @@ func (m *Module) ChatsForContact(ctx context.Context, s *ent.Scoped, contactID i
 		return nil, err
 	}
 	rows, err := s.Binding().Query().
-		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactID(contactID)).
+		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.ContactID(contactID)).
 		WithIntegration().
 		Order(binding.ByBoundAt(), binding.ByID()).
 		All(ctx)

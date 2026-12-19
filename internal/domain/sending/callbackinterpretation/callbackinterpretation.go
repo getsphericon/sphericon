@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -34,9 +35,9 @@ import (
 // the request's one transaction (Tx), so whatever it writes, and every System event it
 // publishes, commits together or not at all.
 type Interpreter interface {
-	DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice) error
-	InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMessage) error
-	ReachabilityChange(ctx context.Context, tx Tx, c inbound.ReachabilityChange) error
+	DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error
+	InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error
+	ReachabilityChange(ctx context.Context, tx Tx, c inboundfacts.ReachabilityChange) error
 }
 
 // ignore is the Interpreter that records nothing. A Channel's Interpreter embeds it and
@@ -44,13 +45,15 @@ type Interpreter interface {
 type ignore struct{}
 
 // DeliveryNotice records nothing.
-func (ignore) DeliveryNotice(context.Context, Tx, inbound.DeliveryNotice) error { return nil }
+func (ignore) DeliveryNotice(context.Context, Tx, inboundfacts.DeliveryNotice) error { return nil }
 
 // InboundMessage records nothing.
-func (ignore) InboundMessage(context.Context, Tx, inbound.InboundMessage) error { return nil }
+func (ignore) InboundMessage(context.Context, Tx, inboundfacts.InboundMessage) error { return nil }
 
 // ReachabilityChange records nothing.
-func (ignore) ReachabilityChange(context.Context, Tx, inbound.ReachabilityChange) error { return nil }
+func (ignore) ReachabilityChange(context.Context, Tx, inboundfacts.ReachabilityChange) error {
+	return nil
+}
 
 // Tx is what one request's facts are interpreted with: the transaction, the Integration the
 // callback came to, the Inbound adapter that parsed it, and the hook's clock.
@@ -128,7 +131,7 @@ func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out 
 type InterpretInput struct {
 	Integration *ent.Integration
 	Adapter     inboundadapter.Adapter
-	Result      inbound.Result
+	Result      inboundfacts.Result
 }
 
 // interpreterFor is the Interpreter of a Channel. A new Channel value fails the exhaustive
@@ -155,7 +158,7 @@ func (m *Module) Interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 }
 
 // interpret is Interpret for the facts read for the attempt-th time before (InterpretLate).
-func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integration, adapter inboundadapter.Adapter, res inbound.Result, now time.Time, attempt int) error {
+func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integration, adapter inboundadapter.Adapter, res inboundfacts.Result, now time.Time, attempt int) error {
 	if res.Empty() {
 		return nil
 	}
@@ -164,7 +167,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	var keys []int64
 	for i := range res.Notices {
 		n := &res.Notices[i]
-		if n.Channel != inbound.ChannelOf(row.Channel) {
+		if n.Channel != inboundfacts.ChannelOf(row.Channel) {
 			continue
 		}
 		switch row.Channel {

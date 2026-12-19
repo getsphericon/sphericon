@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 // EventSourceInputCreate is the builder for creating a EventSourceInput entity.
@@ -96,7 +97,7 @@ func (_c *EventSourceInputCreate) SetEnabled(v bool) *EventSourceInputCreate {
 }
 
 // SetTrustState sets the "trust_state" field.
-func (_c *EventSourceInputCreate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputCreate {
+func (_c *EventSourceInputCreate) SetTrustState(v inputtrust.State) *EventSourceInputCreate {
 	_c.mutation.SetTrustState(v)
 	return _c
 }

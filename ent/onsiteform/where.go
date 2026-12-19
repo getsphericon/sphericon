@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // ID filters vertices based on their ID field.
@@ -281,23 +283,33 @@ func RevisionLTE(v int64) predicate.OnsiteForm {
 }
 
 // ActivityStateEQ applies the EQ predicate on the "activity_state" field.
-func ActivityStateEQ(v ActivityState) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldEQ(FieldActivityState, v))
+func ActivityStateEQ(v definitionstate.ActivityState) predicate.OnsiteForm {
+	vc := v
+	return predicate.OnsiteForm(sql.FieldEQ(FieldActivityState, vc))
 }
 
 // ActivityStateNEQ applies the NEQ predicate on the "activity_state" field.
-func ActivityStateNEQ(v ActivityState) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldNEQ(FieldActivityState, v))
+func ActivityStateNEQ(v definitionstate.ActivityState) predicate.OnsiteForm {
+	vc := v
+	return predicate.OnsiteForm(sql.FieldNEQ(FieldActivityState, vc))
 }
 
 // ActivityStateIn applies the In predicate on the "activity_state" field.
-func ActivityStateIn(vs ...ActivityState) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldIn(FieldActivityState, vs...))
+func ActivityStateIn(vs ...definitionstate.ActivityState) predicate.OnsiteForm {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteForm(sql.FieldIn(FieldActivityState, v...))
 }
 
 // ActivityStateNotIn applies the NotIn predicate on the "activity_state" field.
-func ActivityStateNotIn(vs ...ActivityState) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldNotIn(FieldActivityState, vs...))
+func ActivityStateNotIn(vs ...definitionstate.ActivityState) predicate.OnsiteForm {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteForm(sql.FieldNotIn(FieldActivityState, v...))
 }
 
 // ActivatedAtEQ applies the EQ predicate on the "activated_at" field.
@@ -416,23 +428,33 @@ func NameContainsFold(v string) predicate.OnsiteForm {
 }
 
 // FormatEQ applies the EQ predicate on the "format" field.
-func FormatEQ(v Format) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldEQ(FieldFormat, v))
+func FormatEQ(v onsiteformdef.Format) predicate.OnsiteForm {
+	vc := v
+	return predicate.OnsiteForm(sql.FieldEQ(FieldFormat, vc))
 }
 
 // FormatNEQ applies the NEQ predicate on the "format" field.
-func FormatNEQ(v Format) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldNEQ(FieldFormat, v))
+func FormatNEQ(v onsiteformdef.Format) predicate.OnsiteForm {
+	vc := v
+	return predicate.OnsiteForm(sql.FieldNEQ(FieldFormat, vc))
 }
 
 // FormatIn applies the In predicate on the "format" field.
-func FormatIn(vs ...Format) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldIn(FieldFormat, vs...))
+func FormatIn(vs ...onsiteformdef.Format) predicate.OnsiteForm {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteForm(sql.FieldIn(FieldFormat, v...))
 }
 
 // FormatNotIn applies the NotIn predicate on the "format" field.
-func FormatNotIn(vs ...Format) predicate.OnsiteForm {
-	return predicate.OnsiteForm(sql.FieldNotIn(FieldFormat, vs...))
+func FormatNotIn(vs ...onsiteformdef.Format) predicate.OnsiteForm {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteForm(sql.FieldNotIn(FieldFormat, v...))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

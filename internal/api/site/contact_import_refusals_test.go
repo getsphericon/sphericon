@@ -10,10 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/membership"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -30,8 +28,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -171,11 +172,11 @@ func TestAnImportedBounceSuppressesAndABroadcastsOptOutIsNarrow(t *testing.T) {
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 2, Created: 2, OptedOut: 1, Suppressed: 1}, done.Counts)
 	assert.Equal(t, eligibility.StateSuppressed, states["ann.moved@example.com"].State)
 	require.NotNil(t, states["ann.moved@example.com"].Suppression)
-	assert.Equal(t, entsuppression.ReasonManual, states["ann.moved@example.com"].Suppression.Reason)
+	assert.Equal(t, suppressionfact.Manual, states["ann.moved@example.com"].Suppression.Reason)
 	row, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().
 		Where(entsuppression.DestinationEQ("ann.moved@example.com")).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, entsuppression.OriginImported, row.Origin)
+	assert.Equal(t, suppressionfact.OriginImported, row.Origin)
 	for _, envelope := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
 		assert.NotEqual(t, contactevents.NameSuppressionAdded, envelope.Name)
 	}
@@ -234,18 +235,18 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 	}
 
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, suppressing := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleMember})
+	_, suppressing := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: memberrole.Member})
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, smsBroadcasts := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalBroadcasts, channels.SMS), Role: membership.RoleOwner})
+	_, smsBroadcasts := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalBroadcasts, channels.SMS), Role: memberrole.Owner})
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, optingOut := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalEverything, channels.Email), Role: membership.RoleMember})
+	_, optingOut := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalEverything, channels.Email), Role: memberrole.Member})
 	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
-	_, err := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleOwner})
+	_, err := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: memberrole.Owner})
 	require.NoError(t, err)
 	// test writes: the run is the operation under test: a Member's run of a mapping that records suppressions is refused
-	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), membership.RoleMember)
+	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), memberrole.Member)
 
-	lacking := memberships.Require(membership.RoleMember, memberships.PermSuppressionsManage)
+	lacking := memberships.Require(memberrole.Member, memberships.PermSuppressionsManage)
 	require.ErrorIs(t, suppressing, lacking)
 	require.ErrorIs(t, smsBroadcasts, contactimports.ErrBroadcastsNotOnSMS)
 	require.NoError(t, optingOut)
@@ -477,7 +478,7 @@ func TestAnImportedRefusalOfATopicKeepsTheEnrollmentActive(t *testing.T) {
 	})
 	require.NoError(t, err)
 	before := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
-	require.Equal(t, automationrun.ProgressStateActive, before, "Alice is enrolled")
+	require.Equal(t, runstate.ProgressStateActive, before, "Alice is enrolled")
 
 	imp := uploaded(t, owner, "email,status\n"+alice.Email.String()+",promo\n")
 	in := mappingInput(t, imp)
@@ -487,5 +488,5 @@ func TestAnImportedRefusalOfATopicKeepsTheEnrollmentActive(t *testing.T) {
 	runImport(t, env, owner, imp, in)
 
 	after := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
-	assert.Equal(t, automationrun.ProgressStateActive, after, "the Enrollment stays active")
+	assert.Equal(t, runstate.ProgressStateActive, after, "the Enrollment stays active")
 }

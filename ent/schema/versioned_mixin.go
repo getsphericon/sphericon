@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"entgo.io/ent/schema/mixin"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // VersionedMixin makes an entity a Versioned definition (ADR 0065, GLOSSARY: Versioned definition):
@@ -37,8 +39,8 @@ func (VersionedMixin) Fields() []ent.Field {
 		// object active, Deactivate and Archive inactive (ADR 0065). Independent of which version
 		// is live: Deactivate keeps the live version live.
 		field.Enum(ActivityStateColumn).
-			Annotations(Machine()).
-			Values("active", "inactive"),
+			GoType(definitionstate.ActivityState("")).
+			Annotations(Machine()),
 		// When the object last moved from inactive to active by Publish; kept while it is
 		// inactive. A Rule acts only on Events recorded at or after it, so publishing never
 		// replays history.
@@ -84,8 +86,8 @@ func (m VersionMixin) Fields() []ent.Field {
 		// Enrollments and Firings that began on it finish there. Every version is written as the
 		// draft, since an edit always writes the draft.
 		field.Enum(PublicationStateColumn).
-			Annotations(Machine()).
-			Values("draft", "live", "superseded"),
+			GoType(definitionstate.PublicationState("")).
+			Annotations(Machine()),
 	}
 }
 

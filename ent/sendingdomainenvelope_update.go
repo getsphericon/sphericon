@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // SendingDomainEnvelopeUpdate is the builder for updating SendingDomainEnvelope entities.
@@ -38,13 +39,13 @@ func (_u *SendingDomainEnvelopeUpdate) SetUpdatedAt(v time.Time) *SendingDomainE
 }
 
 // SetState sets the "state" field.
-func (_u *SendingDomainEnvelopeUpdate) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeUpdate {
+func (_u *SendingDomainEnvelopeUpdate) SetState(v sendingenvelope.State) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableState(v *sendingdomainenvelope.State) *SendingDomainEnvelopeUpdate {
+func (_u *SendingDomainEnvelopeUpdate) SetNillableState(v *sendingenvelope.State) *SendingDomainEnvelopeUpdate {
 	if v != nil {
 		_u.SetState(*v)
 	}
@@ -365,13 +366,13 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetUpdatedAt(v time.Time) *SendingDoma
 }
 
 // SetState sets the "state" field.
-func (_u *SendingDomainEnvelopeUpdateOne) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeUpdateOne {
+func (_u *SendingDomainEnvelopeUpdateOne) SetState(v sendingenvelope.State) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableState(v *sendingdomainenvelope.State) *SendingDomainEnvelopeUpdateOne {
+func (_u *SendingDomainEnvelopeUpdateOne) SetNillableState(v *sendingenvelope.State) *SendingDomainEnvelopeUpdateOne {
 	if v != nil {
 		_u.SetState(*v)
 	}

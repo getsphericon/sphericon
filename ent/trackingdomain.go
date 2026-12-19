@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // TrackingDomain is the model entity for the TrackingDomain schema.
@@ -29,15 +30,15 @@ type TrackingDomain struct {
 	// OwnershipToken holds the value of the "ownership_token" field.
 	OwnershipToken string `json:"ownership_token,omitempty"`
 	// RotationState holds the value of the "rotation_state" field.
-	RotationState trackingdomain.RotationState `json:"rotation_state,omitempty"`
+	RotationState trackinghost.RotationState `json:"rotation_state,omitempty"`
 	// ServingState holds the value of the "serving_state" field.
-	ServingState trackingdomain.ServingState `json:"serving_state,omitempty"`
+	ServingState trackinghost.ServingState `json:"serving_state,omitempty"`
 	// ServedAt holds the value of the "served_at" field.
 	ServedAt *time.Time `json:"served_at,omitempty"`
 	// CheckedAt holds the value of the "checked_at" field.
 	CheckedAt *time.Time `json:"checked_at,omitempty"`
 	// Reason holds the value of the "reason" field.
-	Reason *trackingdomain.Reason `json:"reason,omitempty"`
+	Reason *trackinghost.Reason `json:"reason,omitempty"`
 	// ServingStateChangedAt holds the value of the "serving_state_changed_at" field.
 	ServingStateChangedAt *time.Time `json:"serving_state_changed_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -132,13 +133,13 @@ func (_m *TrackingDomain) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field rotation_state", values[i])
 			} else if value.Valid {
-				_m.RotationState = trackingdomain.RotationState(value.String)
+				_m.RotationState = trackinghost.RotationState(value.String)
 			}
 		case trackingdomain.FieldServingState:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field serving_state", values[i])
 			} else if value.Valid {
-				_m.ServingState = trackingdomain.ServingState(value.String)
+				_m.ServingState = trackinghost.ServingState(value.String)
 			}
 		case trackingdomain.FieldServedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -158,8 +159,8 @@ func (_m *TrackingDomain) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
-				_m.Reason = new(trackingdomain.Reason)
-				*_m.Reason = trackingdomain.Reason(value.String)
+				_m.Reason = new(trackinghost.Reason)
+				*_m.Reason = trackinghost.Reason(value.String)
 			}
 		case trackingdomain.FieldServingStateChangedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

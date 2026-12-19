@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 )
@@ -54,18 +55,18 @@ type capturer struct {
 
 // surfaceOf is the stored surface of a send's: a preference message is never sent through a Test
 // inbox, so it has none.
-func surfaceOf(s messagesurface.Surface) (capturedmessage.Surface, error) {
+func surfaceOf(s messagesurface.Surface) (capturedsurface.Surface, error) {
 	switch s {
 	case messagesurface.Broadcast:
-		return capturedmessage.SurfaceBroadcast, nil
+		return capturedsurface.Broadcast, nil
 	case messagesurface.Automation:
-		return capturedmessage.SurfaceAutomation, nil
+		return capturedsurface.Automation, nil
 	case messagesurface.Transactional:
-		return capturedmessage.SurfaceTransactional, nil
+		return capturedsurface.Transactional, nil
 	case messagesurface.Confirmation:
-		return capturedmessage.SurfaceConfirmation, nil
+		return capturedsurface.Confirmation, nil
 	case messagesurface.Test:
-		return capturedmessage.SurfaceTest, nil
+		return capturedsurface.Test, nil
 	case messagesurface.Preference:
 		return "", fmt.Errorf("capturedmessages: a %q message is not kept by a Test inbox", s)
 	}

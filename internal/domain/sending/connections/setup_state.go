@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 )
 
 type setupTransition string
@@ -20,8 +21,8 @@ const (
 
 func (m *Module) moveSetup(ctx context.Context, s *ent.Scoped, attempt SetupAttempt, trigger setupTransition, effects func(*ent.SendingSetupSubmissionScopedUpdate)) error {
 	now := m.now()
-	machine := lifecycle.New(lifecycle.Storage[sendingsetupsubmission.SetupState]{
-		Read: func(ctx context.Context) (sendingsetupsubmission.SetupState, error) {
+	machine := lifecycle.New(lifecycle.Storage[sendingsetup.State]{
+		Read: func(ctx context.Context) (sendingsetup.State, error) {
 			row, err := s.SendingSetupSubmission().Query().Where(attempt.owned(now)...).
 				Select(sendingsetupsubmission.FieldSetupState).Only(ctx)
 			if ent.IsNotFound(err) {
@@ -32,25 +33,25 @@ func (m *Module) moveSetup(ctx context.Context, s *ent.Scoped, attempt SetupAtte
 			}
 			return row.SetupState, nil
 		},
-		Write: func(ctx context.Context, from, to sendingsetupsubmission.SetupState) (bool, error) {
+		Write: func(ctx context.Context, from, to sendingsetup.State) (bool, error) {
 			update := attempt.update(s, now).Where(sendingsetupsubmission.SetupStateEQ(from)).SetSetupState(to)
 			effects(update)
 			n, err := update.Save(ctx)
 			return n == 1, err
 		},
 	})
-	machine.Configure(sendingsetupsubmission.SetupStateClaimed).
-		Permit(saveSetupAccount, sendingsetupsubmission.SetupStateAccountSaved).
-		Permit(planSetupRemote, sendingsetupsubmission.SetupStateRemotePlanned).
-		Permit(connectSetupSender, sendingsetupsubmission.SetupStateConnected).
-		Permit(rejectSetup, sendingsetupsubmission.SetupStateRejected)
-	machine.Configure(sendingsetupsubmission.SetupStateAccountSaved).
-		Permit(planSetupRemote, sendingsetupsubmission.SetupStateRemotePlanned).
-		Permit(connectSetupSender, sendingsetupsubmission.SetupStateConnected).
-		Permit(rejectSetup, sendingsetupsubmission.SetupStateRejected)
-	machine.Configure(sendingsetupsubmission.SetupStateRemotePlanned).
-		Permit(connectSetupSender, sendingsetupsubmission.SetupStateConnected).
-		Permit(rejectSetup, sendingsetupsubmission.SetupStateRejected)
+	machine.Configure(sendingsetup.Claimed).
+		Permit(saveSetupAccount, sendingsetup.AccountSaved).
+		Permit(planSetupRemote, sendingsetup.RemotePlanned).
+		Permit(connectSetupSender, sendingsetup.Connected).
+		Permit(rejectSetup, sendingsetup.Rejected)
+	machine.Configure(sendingsetup.AccountSaved).
+		Permit(planSetupRemote, sendingsetup.RemotePlanned).
+		Permit(connectSetupSender, sendingsetup.Connected).
+		Permit(rejectSetup, sendingsetup.Rejected)
+	machine.Configure(sendingsetup.RemotePlanned).
+		Permit(connectSetupSender, sendingsetup.Connected).
+		Permit(rejectSetup, sendingsetup.Rejected)
 	err := machine.FireCtx(ctx, trigger)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return errSetupInUse

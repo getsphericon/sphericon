@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // anonymousID is the anonymousId of the recorded messages of an anonymous person.
@@ -167,7 +168,7 @@ func TestAnIdentifyThroughAnEventSourceStitchesItsAttemptsAndNoTrackerAttempt(t 
 	scoped := env.DB.Scoped(fixtures.StarkID)
 	deliverSegment(t, env, "track_anonymous")
 	// The tracker's own attempt of the same raw id.
-	attempts, err := (&events.TrackingRequest{ID: "tracker-1", Source: "browser", Received: time.Now(), Call: trackingattempt.CallEvent}).
+	attempts, err := (&events.TrackingRequest{ID: "tracker-1", Source: "browser", Received: time.Now(), Call: trackingcall.Event}).
 		BeginAttempts(t.Context(), scoped, []map[string]any{{"visitorId": anonymousID, "action": "Tracker Viewed"}}, events.AttemptResult{Outcome: "accepted"})
 	require.NoError(t, err)
 

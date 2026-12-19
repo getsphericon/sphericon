@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
@@ -124,9 +125,9 @@ func captureSegmentBaseline(ctx context.Context, s *ent.Scoped, cursor *ent.Auto
 	for batch := range slices.Chunk(rows, candidatePage) {
 		creates := make([]*ent.AutomationSegmentObservationScopedCreate, 0, len(batch))
 		for _, row := range batch {
-			verdict := automationsegmentobservation.VerdictUnknown
+			verdict := segmentverdict.VerdictUnknown
 			if row.Matches != nil {
-				verdict = lo.Ternary(*row.Matches, automationsegmentobservation.VerdictInside, automationsegmentobservation.VerdictOutside)
+				verdict = lo.Ternary(*row.Matches, segmentverdict.VerdictInside, segmentverdict.VerdictOutside)
 			}
 			creates = append(creates, observations.Create().SetCursorID(cursor.ID).SetContactID(row.ID).
 				SetObservedAt(cursor.SpanStartedAt).SetVerdict(verdict).SetEventWatermark(row.Watermark))
@@ -289,10 +290,10 @@ func (scan segmentScan) contact(ctx context.Context, s *ent.Scoped, id int64, o 
 		err = s.AutomationSegmentObservation().UpdateOneID(previous.ID).
 			SetObservedAt(scan.now).SetVerdict(verdict).SetEventWatermark(next).Exec(ctx)
 	}
-	if err != nil || scan.baseline || verdict != automationsegmentobservation.VerdictInside {
+	if err != nil || scan.baseline || verdict != segmentverdict.VerdictInside {
 		return false, err
 	}
-	if previous != nil && previous.Verdict != automationsegmentobservation.VerdictOutside {
+	if previous != nil && previous.Verdict != segmentverdict.VerdictOutside {
 		return false, nil // unknown establishes no crossing in either direction
 	}
 	if evidence == nil {
@@ -305,17 +306,17 @@ func (scan segmentScan) contact(ctx context.Context, s *ent.Scoped, id int64, o 
 	return true, nil
 }
 
-func segmentVerdict(ctx context.Context, s *ent.Scoped, id int64, matches predicate.Contact) (automationsegmentobservation.Verdict, error) {
+func segmentVerdict(ctx context.Context, s *ent.Scoped, id int64, matches predicate.Contact) (segmentverdict.Verdict, error) {
 	q := s.Contact().Query().Where(contact.ID(id))
 	inside, err := q.Clone().Where(matches).Exist(ctx)
 	if err != nil || inside {
-		return automationsegmentobservation.VerdictInside, err
+		return segmentverdict.VerdictInside, err
 	}
 	outside, err := q.Where(contact.Not(matches)).Exist(ctx)
 	if err != nil || outside {
-		return automationsegmentobservation.VerdictOutside, err
+		return segmentverdict.VerdictOutside, err
 	}
-	return automationsegmentobservation.VerdictUnknown, nil
+	return segmentverdict.VerdictUnknown, nil
 }
 
 func (scan segmentScan) tagEvidence(ctx context.Context, s *ent.Scoped, id, cutoff int64, newContact bool) (*ent.Event, int64, error) {
@@ -365,7 +366,7 @@ func (scan segmentScan) tagEvidence(ctx context.Context, s *ent.Scoped, id, cuto
 // clockEvidence proves that the same Event history moves across the window, and finds
 // the last purchase to expire. The purchase must already have been observed. When two
 // purchases share the decisive timestamp there is no single origin to carry into entry.
-func (scan segmentScan) clockEvidence(ctx context.Context, s *ent.Scoped, id int64, previous *ent.AutomationSegmentObservation, verdict automationsegmentobservation.Verdict, conditions *condition.Module) (*ent.Event, int64, error) {
+func (scan segmentScan) clockEvidence(ctx context.Context, s *ent.Scoped, id int64, previous *ent.AutomationSegmentObservation, verdict segmentverdict.Verdict, conditions *condition.Module) (*ent.Event, int64, error) {
 	window := scan.plan.Window
 	q := s.Event().Query().Where(event.ContactID(id), event.Action(window.Action))
 	ids, err := q.Clone().Order(ent.Desc(event.FieldID)).Limit(1).IDs(ctx)
@@ -373,8 +374,8 @@ func (scan segmentScan) clockEvidence(ctx context.Context, s *ent.Scoped, id int
 		return nil, 0, err
 	}
 	next := ids[0]
-	if scan.baseline || previous == nil || previous.Verdict != automationsegmentobservation.VerdictOutside ||
-		verdict != automationsegmentobservation.VerdictInside {
+	if scan.baseline || previous == nil || previous.Verdict != segmentverdict.VerdictOutside ||
+		verdict != segmentverdict.VerdictInside {
 		return nil, next, nil
 	}
 	before, err := conditions.CompileSegmentAt(ctx, s, scan.version.TriggerSegment.Condition, condition.Observation{At: previous.ObservedAt, Zone: scan.zone})
@@ -382,7 +383,7 @@ func (scan segmentScan) clockEvidence(ctx context.Context, s *ent.Scoped, id int
 		return nil, 0, err
 	}
 	past, err := segmentVerdict(ctx, s, id, before)
-	if err != nil || past != automationsegmentobservation.VerdictOutside {
+	if err != nil || past != segmentverdict.VerdictOutside {
 		return nil, next, err
 	}
 	from := condition.EventWindowStart(previous.ObservedAt, window.Days, scan.zone)

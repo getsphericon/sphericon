@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
 
 func TestSuspendWorkspaceRecordsAttribution(t *testing.T) {
@@ -23,7 +24,7 @@ func TestSuspendWorkspaceRecordsAttribution(t *testing.T) {
 	ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
 	require.NotNil(t, ws.SuspendedAt)
 	require.NotNil(t, ws.SuspendedByKind)
-	assert.Equal(t, workspace.SuspendedByKindCli, *ws.SuspendedByKind)
+	assert.Equal(t, suspensionactor.CLI, *ws.SuspendedByKind)
 	assert.Nil(t, ws.SuspendedByID, "only a StaffMember carries an id")
 	require.NotNil(t, ws.SuspensionReason)
 	assert.Equal(t, "complaint rate 0.9%", *ws.SuspensionReason)
@@ -55,7 +56,7 @@ func TestSuspendWorkspaceIsIdempotent(t *testing.T) {
 	assert.False(t, changed)
 
 	ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
-	assert.Equal(t, workspace.SuspendedByKindSystem, *ws.SuspendedByKind)
+	assert.Equal(t, suspensionactor.System, *ws.SuspendedByKind)
 	assert.Equal(t, "first", *ws.SuspensionReason)
 }
 
@@ -90,7 +91,7 @@ func TestSuspendWorkspaceKeepsTheStaffId(t *testing.T) {
 
 	ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
 	require.NotNil(t, ws.SuspendedByKind)
-	assert.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
+	assert.Equal(t, suspensionactor.Staff, *ws.SuspendedByKind)
 	require.NotNil(t, ws.SuspendedByID)
 	assert.Equal(t, "4242", *ws.SuspendedByID)
 }
@@ -99,11 +100,11 @@ func TestSuspendWorkspaceRejectsAnInvalidActor(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{Kind: workspace.SuspendedByKindStaff}, Reason: "abuse"})
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{Kind: suspensionactor.Staff}, Reason: "abuse"})
 	require.Error(t, err, "a StaffMember without an id")
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{}, Reason: "abuse"})
 	require.Error(t, err, "no actor")
-	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{Kind: workspace.SuspendedByKindSystem, ID: "x"}, Reason: "abuse"})
+	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{Kind: suspensionactor.System, ID: "x"}, Reason: "abuse"})
 	require.Error(t, err, "only a StaffMember has an id")
 }
 
@@ -114,7 +115,7 @@ func TestUnsuspendFixtureWorkspaceClearsTheStructuredActor(t *testing.T) {
 	ctx := t.Context()
 	ws := env.DB.Workspace.GetX(ctx, fixtures.HooliID)
 	require.NotNil(t, ws.SuspendedByKind)
-	require.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
+	require.Equal(t, suspensionactor.Staff, *ws.SuspendedByKind)
 
 	changed, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.HooliID, suspension.CLI)
 	require.NoError(t, err)

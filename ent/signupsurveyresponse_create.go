@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 // SignupSurveyResponseCreate is the builder for creating a SignupSurveyResponse entity.
@@ -56,7 +57,7 @@ func (_c *SignupSurveyResponseCreate) SetUserID(v int64) *SignupSurveyResponseCr
 }
 
 // SetRole sets the "role" field.
-func (_c *SignupSurveyResponseCreate) SetRole(v signupsurveyresponse.Role) *SignupSurveyResponseCreate {
+func (_c *SignupSurveyResponseCreate) SetRole(v signupsurvey.Role) *SignupSurveyResponseCreate {
 	_c.mutation.SetRole(v)
 	return _c
 }
@@ -76,7 +77,7 @@ func (_c *SignupSurveyResponseCreate) SetNillableRoleOtherText(v *string) *Signu
 }
 
 // SetCompanySize sets the "company_size" field.
-func (_c *SignupSurveyResponseCreate) SetCompanySize(v signupsurveyresponse.CompanySize) *SignupSurveyResponseCreate {
+func (_c *SignupSurveyResponseCreate) SetCompanySize(v signupsurvey.CompanySize) *SignupSurveyResponseCreate {
 	_c.mutation.SetCompanySize(v)
 	return _c
 }
@@ -96,7 +97,7 @@ func (_c *SignupSurveyResponseCreate) SetNillableCompanySizeOtherText(v *string)
 }
 
 // SetMainGoal sets the "main_goal" field.
-func (_c *SignupSurveyResponseCreate) SetMainGoal(v signupsurveyresponse.MainGoal) *SignupSurveyResponseCreate {
+func (_c *SignupSurveyResponseCreate) SetMainGoal(v signupsurvey.MainGoal) *SignupSurveyResponseCreate {
 	_c.mutation.SetMainGoal(v)
 	return _c
 }
@@ -116,13 +117,13 @@ func (_c *SignupSurveyResponseCreate) SetNillableMainGoalOtherText(v *string) *S
 }
 
 // SetHeardFrom sets the "heard_from" field.
-func (_c *SignupSurveyResponseCreate) SetHeardFrom(v signupsurveyresponse.HeardFrom) *SignupSurveyResponseCreate {
+func (_c *SignupSurveyResponseCreate) SetHeardFrom(v signupsurvey.HeardFrom) *SignupSurveyResponseCreate {
 	_c.mutation.SetHeardFrom(v)
 	return _c
 }
 
 // SetNillableHeardFrom sets the "heard_from" field if the given value is not nil.
-func (_c *SignupSurveyResponseCreate) SetNillableHeardFrom(v *signupsurveyresponse.HeardFrom) *SignupSurveyResponseCreate {
+func (_c *SignupSurveyResponseCreate) SetNillableHeardFrom(v *signupsurvey.HeardFrom) *SignupSurveyResponseCreate {
 	if v != nil {
 		_c.SetHeardFrom(*v)
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // SendingDomainEnvelope is the model entity for the SendingDomainEnvelope schema.
@@ -33,7 +34,7 @@ type SendingDomainEnvelope struct {
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID int64 `json:"integration_id,omitempty"`
 	// State holds the value of the "state" field.
-	State sendingdomainenvelope.State `json:"state,omitempty"`
+	State sendingenvelope.State `json:"state,omitempty"`
 	// MailFromDomain holds the value of the "mail_from_domain" field.
 	MailFromDomain *string `json:"mail_from_domain,omitempty"`
 	// MailFromStatus holds the value of the "mail_from_status" field.
@@ -168,7 +169,7 @@ func (_m *SendingDomainEnvelope) assignValues(columns []string, values []any) er
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
-				_m.State = sendingdomainenvelope.State(value.String)
+				_m.State = sendingenvelope.State(value.String)
 			}
 		case sendingdomainenvelope.FieldMailFromDomain:
 			if value, ok := values[i].(*sql.NullString); !ok {

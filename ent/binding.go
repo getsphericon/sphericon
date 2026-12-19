@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 )
 
 // Binding is the model entity for the Binding schema.
@@ -30,7 +31,7 @@ type Binding struct {
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID int64 `json:"integration_id,omitempty"`
 	// Channel holds the value of the "channel" field.
-	Channel binding.Channel `json:"channel,omitempty"`
+	Channel bindingchannel.Channel `json:"channel,omitempty"`
 	// Destination holds the value of the "destination" field.
 	Destination string `json:"destination,omitempty"`
 	// ChatID holds the value of the "chat_id" field.
@@ -166,7 +167,7 @@ func (_m *Binding) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
-				_m.Channel = binding.Channel(value.String)
+				_m.Channel = bindingchannel.Channel(value.String)
 			}
 		case binding.FieldDestination:
 			if value, ok := values[i].(*sql.NullString); !ok {

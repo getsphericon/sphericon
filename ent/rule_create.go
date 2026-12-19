@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // RuleCreate is the builder for creating a Rule entity.
@@ -72,7 +73,7 @@ func (_c *RuleCreate) SetNillableDiscardedAt(v *time.Time) *RuleCreate {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_c *RuleCreate) SetActivityState(v rule.ActivityState) *RuleCreate {
+func (_c *RuleCreate) SetActivityState(v definitionstate.ActivityState) *RuleCreate {
 	_c.mutation.SetActivityState(v)
 	return _c
 }

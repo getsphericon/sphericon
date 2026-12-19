@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -20,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -49,7 +49,7 @@ func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 	assert.Equal(t, []string{"signed_up"}, rules.Triggers(draft))
 	tags := appliedTags(t, draft)
 	assert.Equal(t, []string{"fresh"}, tags)
-	assert.Equal(t, rule.ActivityStateInactive, r.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, r.ActivityState)
 }
 
 // #748: an edit of an active Rule writes a draft above its live version, and the Rule keeps firing
@@ -75,7 +75,7 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	assert.EqualValues(t, fixtures.RuleVipOnlyID, live.ID, "the live version is untouched")
 	liveTags := appliedTags(t, live)
 	assert.Equal(t, []string{"rule-vip-seen"}, liveTags)
-	assert.Equal(t, rule.ActivityStateActive, r.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, r.ActivityState)
 
 	// Alice has the vip Tag and Bob has not: the live Condition still decides, and the draft's
 	// Trigger event fires nothing.

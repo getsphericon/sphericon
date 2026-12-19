@@ -6,12 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // Publish arms an email send step, whose footer carries the Workspace's postal address (ADR 0156):
@@ -28,7 +28,7 @@ func TestPublishOfAnEmailStepIsRefusedWithoutAPostalAddress(t *testing.T) {
 	after, err := m.Get(t.Context(), s, fixtures.AutomationPostlessWinBackID)
 	require.NoError(t, err)
 	live, draft := versioneddefinition.LiveAndDraft(after)
-	assert.Equal(t, automation.ActivityStateInactive, after.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, after.ActivityState)
 	assert.Nil(t, live, "nothing went live")
 	assert.Equal(t, int64(fixtures.AutomationPostlessWinBackVersionID), draft.ID, "the draft stays")
 }
@@ -44,7 +44,7 @@ func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
 	status := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationPostlessInactiveID).ActivityState
-	assert.Equal(t, automation.ActivityStateInactive, status)
+	assert.Equal(t, definitionstate.ActivityStateInactive, status)
 }
 
 // The address is the marketing email footer's: an Automation whose only send step is a text is
@@ -58,5 +58,5 @@ func TestAnSMSOnlyAutomationIsPublishedWithoutAPostalAddress(t *testing.T) {
 	published, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessSmsOnlyID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessSmsOnlyID))
 
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, published.ActivityState)
 }

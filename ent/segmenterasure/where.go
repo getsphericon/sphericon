@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 // ID filters vertices based on their ID field.
@@ -416,23 +417,33 @@ func ActorNameContainsFold(v string) predicate.SegmentErasure {
 }
 
 // ProgressStateEQ applies the EQ predicate on the "progress_state" field.
-func ProgressStateEQ(v ProgressState) predicate.SegmentErasure {
-	return predicate.SegmentErasure(sql.FieldEQ(FieldProgressState, v))
+func ProgressStateEQ(v erasureprogress.State) predicate.SegmentErasure {
+	vc := v
+	return predicate.SegmentErasure(sql.FieldEQ(FieldProgressState, vc))
 }
 
 // ProgressStateNEQ applies the NEQ predicate on the "progress_state" field.
-func ProgressStateNEQ(v ProgressState) predicate.SegmentErasure {
-	return predicate.SegmentErasure(sql.FieldNEQ(FieldProgressState, v))
+func ProgressStateNEQ(v erasureprogress.State) predicate.SegmentErasure {
+	vc := v
+	return predicate.SegmentErasure(sql.FieldNEQ(FieldProgressState, vc))
 }
 
 // ProgressStateIn applies the In predicate on the "progress_state" field.
-func ProgressStateIn(vs ...ProgressState) predicate.SegmentErasure {
-	return predicate.SegmentErasure(sql.FieldIn(FieldProgressState, vs...))
+func ProgressStateIn(vs ...erasureprogress.State) predicate.SegmentErasure {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SegmentErasure(sql.FieldIn(FieldProgressState, v...))
 }
 
 // ProgressStateNotIn applies the NotIn predicate on the "progress_state" field.
-func ProgressStateNotIn(vs ...ProgressState) predicate.SegmentErasure {
-	return predicate.SegmentErasure(sql.FieldNotIn(FieldProgressState, vs...))
+func ProgressStateNotIn(vs ...erasureprogress.State) predicate.SegmentErasure {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SegmentErasure(sql.FieldNotIn(FieldProgressState, v...))
 }
 
 // BatchEQ applies the EQ predicate on the "batch" field.

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
@@ -93,7 +94,7 @@ func automationView(a *ent.Automation, err error) (view, error) {
 	live, draft := versioneddefinition.LiveAndDraft(a)
 	return view{
 		name:   a.Name,
-		active: a.ActivityState == automation.ActivityStateActive, archived: a.ArchivedAt != nil, activatedAt: a.ActivatedAt, updatedAt: a.UpdatedAt,
+		active: a.ActivityState == definitionstate.ActivityStateActive, archived: a.ArchivedAt != nil, activatedAt: a.ActivatedAt, updatedAt: a.UpdatedAt,
 		live: automationVersion(live), draft: automationVersion(draft),
 	}, nil
 }
@@ -165,7 +166,7 @@ func ruleView(r *ent.Rule, err error) (view, error) {
 	live, draft := versioneddefinition.LiveAndDraft(r)
 	return view{
 		name:   r.Name,
-		active: r.ActivityState == rule.ActivityStateActive, discarded: r.DiscardedAt != nil, activatedAt: r.ActivatedAt, updatedAt: r.UpdatedAt,
+		active: r.ActivityState == definitionstate.ActivityStateActive, discarded: r.DiscardedAt != nil, activatedAt: r.ActivatedAt, updatedAt: r.UpdatedAt,
 		live: ruleVersion(live), draft: ruleVersion(draft),
 	}, nil
 }

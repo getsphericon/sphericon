@@ -10,6 +10,7 @@ import (
 	provider "github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
 type Adapter struct {
@@ -20,9 +21,9 @@ func New(executor providerexec.CallbackExecutor) *Adapter { return &Adapter{exec
 
 func (*Adapter) Reporting(inbound.TelegramSettings) inbound.Reporting { return inbound.Reporting{} }
 
-func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.TelegramSettings) (inbound.Result, error) {
+func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.TelegramSettings) (inboundfacts.Result, error) {
 	if a.executor == nil {
-		return inbound.Result{}, inbound.ErrUnavailable
+		return inboundfacts.Result{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: provider.ID, Method: in.Request.Method, Url: in.Request.URL, Body: in.Request.Body,
@@ -40,20 +41,20 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.Telegr
 	}
 	out, err := a.executor.VerifyCallback(ctx, req)
 	if err != nil {
-		return inbound.Result{}, inbound.ErrUnavailable
+		return inboundfacts.Result{}, inboundfacts.ErrUnavailable
 	}
 	switch out.GetOutcome() {
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC:
-		return inbound.Result{}, inbound.ErrUnauthentic
+		return inboundfacts.Result{}, inboundfacts.ErrUnauthentic
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
-		return inbound.Result{}, inbound.ErrMalformed
+		return inboundfacts.Result{}, inboundfacts.ErrMalformed
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
 	default:
-		return inbound.Result{}, inbound.ErrUnavailable
+		return inboundfacts.Result{}, inboundfacts.ErrUnavailable
 	}
 	// A Telegram webhook is acknowledged by its status code alone.
 	if out.GetAcknowledgement() != nil {
-		return inbound.Result{}, inbound.ErrUnreadable
+		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
 	var updates []*v1.TelegramUpdate
 	switch result := out.GetResult().(type) {
@@ -61,35 +62,35 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.Telegr
 	case *v1.VerifyCallbackResponse_TelegramUpdates:
 		updates = result.TelegramUpdates.GetUpdates()
 	default:
-		return inbound.Result{}, inbound.ErrUnreadable
+		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
-	if len(updates) > inbound.MaxFacts {
-		return inbound.Result{}, inbound.ErrUnreadable
+	if len(updates) > inboundfacts.MaxFacts {
+		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
-	var b inbound.Builder
+	var b inboundfacts.Builder
 	for _, update := range updates {
 		var at time.Time
 		if update != nil && update.UnixSeconds != nil {
 			at = time.Unix(update.GetUnixSeconds(), 0).UTC()
 		}
 		if update != nil && update.Reachable != nil {
-			fact := inbound.ReachabilityChange{
+			fact := inboundfacts.ReachabilityChange{
 				ID: update.GetEventId(), Destination: update.GetDestination(), OccurredAt: at,
 				Reachable: update.GetReachable(),
 			}
 			if !fact.Reachable {
-				fact.Reason = inbound.Blocked
+				fact.Reason = inboundfacts.Blocked
 			}
 			err = b.Reachability(fact)
 		} else {
-			err = b.Message(inbound.InboundMessage{
+			err = b.Message(inboundfacts.InboundMessage{
 				ID: update.GetEventId(), Destination: update.GetDestination(), OccurredAt: at,
-				Channel: inbound.TelegramChannel, ChatID: update.GetChatId(), MessageID: update.GetMessageId(),
+				Channel: inboundfacts.TelegramChannel, ChatID: update.GetChatId(), MessageID: update.GetMessageId(),
 				Text: update.GetText(), Payload: update.GetPayload(), CallbackID: update.GetCallbackId(),
 			})
 		}
 		if err != nil {
-			return inbound.Result{}, err
+			return inboundfacts.Result{}, err
 		}
 	}
 	return b.Result(), nil

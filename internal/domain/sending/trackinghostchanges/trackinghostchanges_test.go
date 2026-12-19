@@ -7,22 +7,22 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // logged is what the log holds for a host, in log order.
-func logged(t *testing.T, env *testhelper.TestEnv, host string) []trackinghostchange.State {
+func logged(t *testing.T, env *testhelper.TestEnv, host string) []trackinghost.ChangeState {
 	t.Helper()
 	rows, err := env.DB.TrackingHostChange.Query().
 		Where(trackinghostchange.Host(host)).
 		Order(ent.Asc(trackinghostchange.FieldID)).
 		All(t.Context())
 	require.NoError(t, err)
-	states := make([]trackinghostchange.State, len(rows))
+	states := make([]trackinghost.ChangeState, len(rows))
 	for i, r := range rows {
 		states[i] = r.State
 	}
@@ -37,11 +37,11 @@ func TestAHostThatFallsBackToPendingIsRemoved(t *testing.T) {
 		// test writes: the host falling back to pending is the state change the hook must log as the host removed
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
-			SetServingState(trackingdomain.ServingStatePending).Exec(t.Context())
+			SetServingState(trackinghost.Pending).Exec(t.Context())
 	})
 
 	serving := logged(t, env, fixtures.TrackingDomainServingHost)
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, serving)
+	assert.Equal(t, []trackinghost.ChangeState{trackinghost.Removed}, serving)
 }
 
 // A deleted host that was verified is removed; one that never was has nothing to take back.
@@ -55,7 +55,7 @@ func TestDeletingAHostLogsItOnlyWhenItWasVerified(t *testing.T) {
 	}
 
 	retired := logged(t, env, fixtures.TrackingDomainRetiredHost)
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, retired)
+	assert.Equal(t, []trackinghost.ChangeState{trackinghost.Removed}, retired)
 	replacement := logged(t, env, fixtures.TrackingDomainReplacementHost)
 	assert.Empty(t, replacement)
 }
@@ -66,18 +66,18 @@ func TestACreatedHostIsLoggedOnlyWhenItIsAlreadyVerified(t *testing.T) {
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the create of a host not yet verified is the change the hook logs nothing for
 		return tx.Scoped(fixtures.KramericaID).TrackingDomain().Create().
-			SetHost("new-pending.kramerica.test").SetServingState(trackingdomain.ServingStatePending).SetRotationState(trackingdomain.RotationStateCurrent).SetOwnershipToken("pending-token").Exec(t.Context())
+			SetHost("new-pending.kramerica.test").SetServingState(trackinghost.Pending).SetRotationState(trackinghost.Current).SetOwnershipToken("pending-token").Exec(t.Context())
 	})
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the create of a host already DNS verified is the change the hook logs as verified
 		return tx.Scoped(fixtures.KramericaID).TrackingDomain().Create().SetHost("new-dns.kramerica.test").
-			SetRotationState(trackingdomain.RotationStateRetired).SetServingState(trackingdomain.ServingStateDNSVerified).SetOwnershipToken("dns-token").Exec(t.Context())
+			SetRotationState(trackinghost.Retired).SetServingState(trackinghost.DNSVerified).SetOwnershipToken("dns-token").Exec(t.Context())
 	})
 
 	pending := logged(t, env, "new-pending.kramerica.test")
 	assert.Empty(t, pending)
 	verified := logged(t, env, "new-dns.kramerica.test")
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateDNSVerified}, verified)
+	assert.Equal(t, []trackinghost.ChangeState{trackinghost.ChangedDNSVerified}, verified)
 }
 
 // A change of role keeps the host served: a retired host still serves what was sent on it.
@@ -88,7 +88,7 @@ func TestRetiringAServingHostLogsNothing(t *testing.T) {
 		// test writes: the retirement of the serving host is the change the hook must log nothing for
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
-			SetRotationState(trackingdomain.RotationStateRetired).Exec(t.Context())
+			SetRotationState(trackinghost.Retired).Exec(t.Context())
 	})
 
 	serving := logged(t, env, fixtures.TrackingDomainServingHost)
@@ -103,7 +103,7 @@ func TestPlainClientRefusesAChangeToAVerifiedHost(t *testing.T) {
 
 	// test writes: the guard refuses this write
 	err := testhelper.UnscopedOf(client).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).
-		SetServingState(trackingdomain.ServingStatePending).Exec(t.Context())
+		SetServingState(trackinghost.Pending).Exec(t.Context())
 	require.ErrorIs(t, err, trackinghostchanges.ErrNeedsTransaction)
 
 	// test writes: the guard refuses this delete
@@ -140,7 +140,7 @@ func TestAChangeInAnyTransactionIsLogged(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: a Tracking host change in a plain transaction being logged is the subject
-	err = testhelper.UnscopedOf(tx.Client()).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetServingState(trackingdomain.ServingStatePending).Exec(ctx)
+	err = testhelper.UnscopedOf(tx.Client()).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetServingState(trackinghost.Pending).Exec(ctx)
 	require.NoError(t, err)
 	err = tx.Commit()
 	require.NoError(t, err)

@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 func TestAnArchivableVersionedStoreArchivesInactiveAndNeverDiscards(t *testing.T) {
@@ -96,10 +96,10 @@ func TestAVersionedStoreRefusesAStaleRevisionWithTheSamePosition(t *testing.T) {
 func TestTheDatabaseRefusesASecondLiveVersionOrDraft(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
-		state automationversion.PublicationState
+		state definitionstate.PublicationState
 	}{
-		{"live", automationversion.PublicationStateLive},
-		{"draft", automationversion.PublicationStateDraft},
+		{"live", definitionstate.PublicationStateLive},
+		{"draft", definitionstate.PublicationStateDraft},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -140,7 +140,7 @@ func TestTheDatabaseKeepsAnyNumberOfSupersededVersions(t *testing.T) {
 			SetTriggerAction(live.TriggerAction).
 			SetEntryPolicy(live.EntryPolicy).
 			SetCooldownSeconds(live.CooldownSeconds).
-			SetPublicationState(automationversion.PublicationStateSuperseded).
+			SetPublicationState(definitionstate.PublicationStateSuperseded).
 			Exec(ctx))
 	}
 }

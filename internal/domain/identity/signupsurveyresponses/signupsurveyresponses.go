@@ -17,13 +17,13 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupsurveyresponsebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 // The unique constraints of the tables this package writes (ADR 0106).
@@ -50,13 +50,13 @@ func Enabled(requested, licensed bool, log *slog.Logger) bool {
 // text whatever its question's choice, which Submit keeps only with the `other` choice, trimmed
 // and none when blank. HeardFrom is nil when the optional question was skipped.
 type Answers struct {
-	Role             signupsurveyresponse.Role
+	Role             signupsurvey.Role
 	RoleOther        *string
-	CompanySize      signupsurveyresponse.CompanySize
+	CompanySize      signupsurvey.CompanySize
 	CompanySizeOther *string
-	MainGoal         signupsurveyresponse.MainGoal
+	MainGoal         signupsurvey.MainGoal
 	MainGoalOther    *string
-	HeardFrom        *signupsurveyresponse.HeardFrom
+	HeardFrom        *signupsurvey.HeardFrom
 	HeardFromOther   *string
 }
 
@@ -114,15 +114,15 @@ func (m *Module) Submit(ctx context.Context, userID int64, a Answers) error {
 // question's `other` choice and none when blank, an `other` choice with no text included. A text
 // longer than its limit once trimmed is refused on its field.
 func (a Answers) kept() (Answers, error) {
-	heardOther := a.HeardFrom != nil && *a.HeardFrom == signupsurveyresponse.HeardFromOther
+	heardOther := a.HeardFrom != nil && *a.HeardFrom == signupsurvey.OtherSource
 	for _, q := range []struct {
 		field string
 		other bool
 		text  **string
 	}{
-		{"roleOther", a.Role == signupsurveyresponse.RoleOther, &a.RoleOther},
-		{"companySizeOther", a.CompanySize == signupsurveyresponse.CompanySizeOther, &a.CompanySizeOther},
-		{"mainGoalOther", a.MainGoal == signupsurveyresponse.MainGoalOther, &a.MainGoalOther},
+		{"roleOther", a.Role == signupsurvey.OtherRole, &a.RoleOther},
+		{"companySizeOther", a.CompanySize == signupsurvey.OtherSize, &a.CompanySizeOther},
+		{"mainGoalOther", a.MainGoal == signupsurvey.OtherGoal, &a.MainGoalOther},
 		{"heardFromOther", heardOther, &a.HeardFromOther},
 	} {
 		text := strings.TrimSpace(lo.FromPtr(*q.text))

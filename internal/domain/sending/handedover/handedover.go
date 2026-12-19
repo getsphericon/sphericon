@@ -7,15 +7,17 @@ package handedover
 import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // States is the delivery states of a message handed to a provider.
-func States() []outboundmessage.DeliveryState {
-	return []outboundmessage.DeliveryState{outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed}
+func States() []deliverystate.State {
+	return []deliverystate.State{deliverystate.Sent, deliverystate.Unconfirmed}
 }
 
 // With is States and the others.
-func With(others ...outboundmessage.DeliveryState) []outboundmessage.DeliveryState {
+func With(others ...deliverystate.State) []deliverystate.State {
 	return append(States(), others...)
 }
 
@@ -25,12 +27,12 @@ func With(others ...outboundmessage.DeliveryState) []outboundmessage.DeliverySta
 // figures and the Usage all count a send by this one rule.
 func Counted() predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 		outboundmessage.Captured(false),
 	)
 }
 
 // MarketingKinds is the kinds of message that make up the marketing stream.
-func MarketingKinds() []outboundmessage.Kind {
-	return []outboundmessage.Kind{outboundmessage.KindBroadcast, outboundmessage.KindAutomation}
+func MarketingKinds() []messagekind.Kind {
+	return []messagekind.Kind{messagekind.Broadcast, messagekind.Automation}
 }

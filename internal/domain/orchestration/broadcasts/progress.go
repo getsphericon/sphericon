@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Progress is how far a sending Broadcast has got (ADR 0023). A Broadcast stays
@@ -54,7 +54,7 @@ type Due struct {
 // dueOf reads the Due of the Broadcast b at now.
 func (m *Module) dueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, now time.Time) (Due, error) {
 	d := Due{FirstDueAt: b.FirstDueAt, LastDueAt: b.LastDueAt}
-	if b.LastDueAt == nil || b.SendState != broadcast.SendStateSending || !b.LastDueAt.After(now) {
+	if b.LastDueAt == nil || b.SendState != sendstate.Sending || !b.LastDueAt.After(now) {
 		return d, nil
 	}
 	n, err := s.BroadcastRecipient().Query().
@@ -86,7 +86,7 @@ func (m *Module) Detail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (D
 	if d.Due, err = m.dueOf(ctx, s, b, now); err != nil {
 		return Detail{}, err
 	}
-	if b.SendState != broadcast.SendStateSending {
+	if b.SendState != sendstate.Sending {
 		return d, nil
 	}
 	d.Progress, err = m.progressOf(ctx, s, b, d.Stats, now)

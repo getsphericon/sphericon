@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -66,25 +67,6 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Confir
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
-// strength ranks how a Confirmation was obtained, the strongest highest (ADR 0077): the person
-// clicking the double opt-in link, the person texting START, consent an API client or an import
-// collected with its evidence, and last a prior basis an admin asserted when confirmed opt-in was
-// turned on, and below it the one that followed its Contact to a new address (ADR 0274).
-var strength = map[provenance.Confirmation]int{
-	provenance.Carried:              0,
-	provenance.Grandfathered:        1,
-	provenance.ImportedConfirmation: 2,
-	provenance.Keyword:              3,
-	provenance.DoubleOptIn:          4,
-}
-
-// Stronger reports whether a Confirmation obtained as a is stronger evidence than one obtained as
-// b: only a stronger one replaces a Confirmation that stands, so the evidence on record is the best
-// the Workspace has.
-func Stronger(a, b provenance.Confirmation) bool {
-	return strength[a] > strength[b]
-}
-
 // Evidence is the evidence of consent collected outside sphericon (ADR 0077): the wording the
 // person was shown, where it was collected and the brand they agreed to hear from. It is kept in
 // the immutable confirmed Event of its Channel and projected on the Confirmation.
@@ -112,7 +94,7 @@ type grant struct {
 	// via names the change that brought a carried Confirmation; "" on every other.
 	via string
 	// at is when the consent was given (ADR 0154).
-	at   consentstamps.Occurrence
+	at   consentorder.Occurrence
 	form *linktarget.ConfirmationForm
 	// liftedRefusal is present for keyword proof.
 	liftedRefusal *bool
@@ -151,7 +133,7 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 		standing = nil
 	case err != nil:
 		return false, fmt.Errorf("find confirmation: %w", err)
-	case !Stronger(g.provenance, standing.Provenance):
+	case !consentorder.Stronger(g.provenance, standing.Provenance):
 		return false, nil
 	}
 	admitted, err := m.stamps.AdmitHeld(ctx, s, held, consentstamps.Observation{Key: key, Fact: consentstamps.Confirmation, Occurred: g.at})
@@ -256,7 +238,7 @@ type WithdrawInput struct {
 	Channel     channels.Channel
 	Destination string
 	// At is when the person withdrew (ADR 0154).
-	At consentstamps.Occurrence
+	At consentorder.Occurrence
 }
 
 // Withdraw deletes the Confirmation of the Destination on the Channel: an opt-out of everything

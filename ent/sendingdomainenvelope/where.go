@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // ID filters vertices based on their ID field.
@@ -243,23 +244,33 @@ func IntegrationIDNotIn(vs ...int64) predicate.SendingDomainEnvelope {
 }
 
 // StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v State) predicate.SendingDomainEnvelope {
-	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldState, v))
+func StateEQ(v sendingenvelope.State) predicate.SendingDomainEnvelope {
+	vc := v
+	return predicate.SendingDomainEnvelope(sql.FieldEQ(FieldState, vc))
 }
 
 // StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v State) predicate.SendingDomainEnvelope {
-	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldState, v))
+func StateNEQ(v sendingenvelope.State) predicate.SendingDomainEnvelope {
+	vc := v
+	return predicate.SendingDomainEnvelope(sql.FieldNEQ(FieldState, vc))
 }
 
 // StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...State) predicate.SendingDomainEnvelope {
-	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldState, vs...))
+func StateIn(vs ...sendingenvelope.State) predicate.SendingDomainEnvelope {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingDomainEnvelope(sql.FieldIn(FieldState, v...))
 }
 
 // StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...State) predicate.SendingDomainEnvelope {
-	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldState, vs...))
+func StateNotIn(vs ...sendingenvelope.State) predicate.SendingDomainEnvelope {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingDomainEnvelope(sql.FieldNotIn(FieldState, v...))
 }
 
 // MailFromDomainEQ applies the EQ predicate on the "mail_from_domain" field.

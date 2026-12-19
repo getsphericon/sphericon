@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -81,7 +82,7 @@ func TestAnAmbiguousAnswerEndsTheMessageUnconfirmedAndItIsNeverResent(t *testing
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Unconfirmed, res.Outcome)
 	row := byKey(t, env, "tx:unconfirmed")
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, row.DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, row.DeliveryState)
 	assert.Equal(t, outboundmessages.DeliveryUnconfirmed, outboundmessages.DeliveryStateOf(row))
 	assert.NotNil(t, row.SentAt, "the caps count the message by when it was handed over")
 
@@ -103,7 +104,7 @@ func TestADefiniteRefusalClearsTheHandOverMarkWithTheRelease(t *testing.T) {
 
 	require.Error(t, err)
 	row := byKey(t, env, "tx:refused")
-	assert.Equal(t, outboundmessage.DeliveryStatePending, row.DeliveryState)
+	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
 	assert.Nil(t, row.HandedOverAt, "the claim may be retried: nothing was handed over")
 	assert.Nil(t, row.LeaseEndsAt)
 
@@ -139,7 +140,7 @@ func TestATakeoverOfALapsedClaimWithTheHandOverMarkRecordsUnconfirmedAndMakesNoC
 	assert.Equal(t, outboundmessages.Unconfirmed, taken.Outcome)
 	assert.Zero(t, callsInTakeover, "the takeover sent nothing")
 	row := byKey(t, env, "tx:marked")
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, row.DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, row.DeliveryState)
 }
 
 // A claim that lapsed before the hand-over (the worker died before the provider call) has no mark
@@ -241,7 +242,7 @@ func TestAMessageOneTargetAcceptedStaysSentWhateverTheOtherAnswered(t *testing.T
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	assert.Equal(t, []string{tiaChat, tiaOtherChat}, bot.chats)
 	row := byKeyIn(t, env, fixtures.LacunaID, "tx:several:sent")
-	assert.Equal(t, outboundmessage.DeliveryStateSent, row.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, row.DeliveryState)
 }
 
 func TestAMessageNoTargetAcceptedAndOneUnansweredIsUnconfirmed(t *testing.T) {
@@ -256,7 +257,7 @@ func TestAMessageNoTargetAcceptedAndOneUnansweredIsUnconfirmed(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Unconfirmed, res.Outcome)
 	row := byKeyIn(t, env, fixtures.LacunaID, "tx:several:unconfirmed")
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, row.DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, row.DeliveryState)
 }
 
 // A target whose record fails after another one's answer never came must not release the claim:
@@ -276,7 +277,7 @@ func TestAFailureRecordingATargetAfterAnUnansweredOneKeepsTheHandOverMark(t *tes
 
 	require.Error(t, err)
 	row := byKeyIn(t, env, fixtures.LacunaID, "tx:several:kept")
-	assert.Equal(t, outboundmessage.DeliveryStatePending, row.DeliveryState)
+	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
 	assert.NotNil(t, row.HandedOverAt, "a claim whose message may have gone out stays marked")
 	assert.NotNil(t, row.LeaseEndsAt)
 }
@@ -300,7 +301,7 @@ func TestATakeoverThatReadAnUnmarkedClaimLosesToAHandOverWrittenMeanwhile(t *tes
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	assert.Empty(t, env.CustomerMail.Messages(), "the claim was handed over: the taker sends nothing")
 	row := byKey(t, env, key)
-	assert.Equal(t, outboundmessage.DeliveryStatePending, row.DeliveryState)
+	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
 	assert.Equal(t, 1, row.Attempt)
 }
 

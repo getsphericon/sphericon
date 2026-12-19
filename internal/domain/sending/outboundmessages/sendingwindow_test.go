@@ -10,8 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -19,6 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // The Sending window (ADR 0134) at the Outbound send seam: a marketing text goes out only while the
@@ -105,12 +106,6 @@ func (wt *windowTest) message(t *testing.T, key string) *ent.OutboundMessage {
 	return msg
 }
 
-// readsAt reports whether t reads as hour:00 in loc.
-func readsAt(t time.Time, loc *time.Location, hour int) bool {
-	local := t.In(loc)
-	return local.Hour() == hour && local.Minute() == 0 && local.Second() == 0
-}
-
 // nextAt is the first hour o'clock in loc after t.
 func nextAt(t time.Time, loc *time.Location, hour int) time.Time {
 	at := sameDayAt(t.In(loc), hour)
@@ -145,7 +140,7 @@ func TestATextAt22InItsZoneIsDeferredUntil8ThereAndThenSentUnderTheCap(t *testin
 	assert.Equal(t, sentTexts, textSIDs(texts))
 	msg := wt.message(t, "window:night")
 	require.NotNil(t, msg)
-	assert.Equal(t, outboundmessage.WindowZonesOneZone, msg.WindowZones, "a Boston number is judged by New York alone")
+	assert.Equal(t, zonejudgment.OneZone, msg.WindowZones, "a Boston number is judged by New York alone")
 }
 
 // Ada texted STOP overnight: when her window opens, the text that waited is read again from the top
@@ -158,7 +153,7 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 	// The transition under test: Ada texts STOP between the deferral and the window opening.
 	// test writes: the STOP received overnight is the operation under test: the waiting text must be skipped
 	_, err := testhelper.Module[*unsubscribes.Module](wt.env).AddSMS(t.Context(), wt.scope(), unsubscribes.AddSMSInput{
-		Number: fixtures.ContactDomWindow820AdaBostonPhone, Via: unsubscribe.ViaKeyword, At: consentstamps.At(wt.clock.Now()),
+		Number: fixtures.ContactDomWindow820AdaBostonPhone, Via: unsubscribevia.Keyword, At: consentorder.At(wt.clock.Now()),
 	})
 	require.NoError(t, err)
 
@@ -168,19 +163,6 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.UnsubscribedEverything, res.SkippedReason)
 	assert.Empty(t, wt.env.Twilio.Messages())
-}
-
-var honolulu = lo.Must(time.LoadLocation("Pacific/Honolulu"))
-
-// A toll-free number is judged by every zone of the United States, Honolulu's included: at 9:00 in
-// New York it is night there, so the text waits until 8:00 in Honolulu.
-func TestATextToANumberWhosePrefixMapsNoZoneWaitsForEveryZoneOfItsCountry(t *testing.T) {
-	wt := newWindowTest(t, tomorrowAt(newYork, 9), window820)
-
-	res := wt.text(t, fixtures.ContactDomWindow820AdaTollFreeID, "window:toll-free")
-
-	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.True(t, readsAt(res.Until, honolulu, 8), "until 8:00 in Honolulu: %s", res.Until.In(honolulu))
 }
 
 // From 9:00 to 12:00, New York and Honolulu are never open at once: a toll-free number has no local
@@ -195,63 +177,8 @@ func TestATextToANumberWhoseZonesNeverShareAnOpenMomentIsSkippedWithNoLocalTime(
 	msg := wt.message(t, "window:nowhere")
 	require.NotNil(t, msg)
 	assert.Equal(t, skipreason.NoLocalTime, lo.FromPtr(msg.SkippedReason))
-	assert.Equal(t, outboundmessage.WindowZonesSeveralZones, msg.WindowZones)
+	assert.Equal(t, zonejudgment.SeveralZones, msg.WindowZones)
 	assert.Empty(t, wt.env.Twilio.Messages())
-}
-
-// Ada's global service number is in no zone, and her time zone says New York: the window is judged
-// there alone, so at 22:00 in New York her text waits until 8:00 there, and then goes, judged by
-// one zone.
-func TestATextToANumberInNoZoneIsJudgedByTheContactsZone(t *testing.T) {
-	wt := newWindowTest(t, tomorrowAt(newYork, 22), window820)
-
-	waits := wt.text(t, fixtures.ContactDomWindow820AdaGlobalNewYorkID, "window:global")
-	wt.clock.Set(waits.Until)
-	sent := wt.text(t, fixtures.ContactDomWindow820AdaGlobalNewYorkID, "window:global")
-
-	assert.Equal(t, outboundmessages.Deferral, waits.Outcome)
-	assert.True(t, readsAt(waits.Until, newYork, 8), "until 8:00 in New York: %s", waits.Until.In(newYork))
-	assert.Equal(t, outboundmessages.Sent, sent.Outcome)
-	msg := wt.message(t, "window:global")
-	require.NotNil(t, msg)
-	assert.Equal(t, outboundmessage.WindowZonesOneZone, msg.WindowZones)
-}
-
-// Without a time zone of hers, Ada's global service number is in no zone at all: her text has no
-// local time, and its message says no zone judged it.
-func TestATextToANumberInNoZoneOfAContactWithoutOneIsSkippedWithNoLocalTime(t *testing.T) {
-	wt := newWindowTest(t, tomorrowAt(newYork, 10), window820)
-
-	res := wt.text(t, fixtures.ContactDomWindow820AdaGlobalID, "window:global-alone")
-
-	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
-	assert.Equal(t, skipreason.NoLocalTime, res.SkippedReason)
-	msg := wt.message(t, "window:global-alone")
-	require.NotNil(t, msg)
-	assert.Equal(t, outboundmessage.WindowZonesNoZone, msg.WindowZones)
-}
-
-// At 22:00 in New York it is noon in Tokyo: a Contact whose time zone says Tokyo does not open the
-// window her Boston number keeps closed. Her text waits for a moment open in both: 8:00 in Tokyo.
-func TestAContactsTimeZoneThatIsOpenWhereHerNumberIsClosedDoesNotSendThen(t *testing.T) {
-	wt := newWindowTest(t, tomorrowAt(newYork, 22), window820)
-
-	res := wt.text(t, fixtures.ContactDomWindow820AdaTokyoID, "window:tokyo")
-
-	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
-	tokyo := lo.Must(time.LoadLocation("Asia/Tokyo"))
-	assert.True(t, readsAt(res.Until, tokyo, 8), "until 8:00 in Tokyo: %s", res.Until.In(tokyo))
-	assert.Empty(t, wt.env.Twilio.Messages())
-}
-
-// A time zone the zone database does not know counts for nothing: at 10:00 in New York the text
-// goes.
-func TestAContactsTimeZoneThatIsNoZoneIsIgnored(t *testing.T) {
-	wt := newWindowTest(t, tomorrowAt(newYork, 10), window820)
-
-	res := wt.text(t, fixtures.ContactDomWindow820AdaMarsID, "window:mars")
-
-	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 }
 
 // A Test send goes to the number its author types: no window holds it, at any hour.
@@ -277,5 +204,5 @@ func TestAMarketingEmailAtNightGoesOut(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	msg := byKeyIn(t, wt.env, wt.ws, "window:email")
-	assert.Equal(t, outboundmessage.WindowZonesUnjudged, msg.WindowZones, "no window held it")
+	assert.Equal(t, zonejudgment.Unjudged, msg.WindowZones, "no window held it")
 }

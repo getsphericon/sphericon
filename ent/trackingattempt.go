@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // TrackingAttempt is the model entity for the TrackingAttempt schema.
@@ -36,7 +37,7 @@ type TrackingAttempt struct {
 	// Source holds the value of the "source" field.
 	Source string `json:"source,omitempty"`
 	// Call holds the value of the "call" field.
-	Call trackingattempt.Call `json:"call,omitempty"`
+	Call trackingcall.Call `json:"call,omitempty"`
 	// Action holds the value of the "action" field.
 	Action string `json:"action,omitempty"`
 	// Outcome holds the value of the "outcome" field.
@@ -205,7 +206,7 @@ func (_m *TrackingAttempt) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field call", values[i])
 			} else if value.Valid {
-				_m.Call = trackingattempt.Call(value.String)
+				_m.Call = trackingcall.Call(value.String)
 			}
 		case trackingattempt.FieldAction:
 			if value, ok := values[i].(*sql.NullString); !ok {

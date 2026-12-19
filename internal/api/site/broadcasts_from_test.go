@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // A Broadcast's From is a verified Sending domain of the Workspace (ADR 0010): setting another
@@ -108,7 +108,7 @@ func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
 	require.Contains(t, details, "/content/fromEmail")
 	assert.Contains(t, details["/content/fromEmail"][0], "hello@lost.acme.com")
 	row := env.Unscoped.Broadcast.GetX(ctx, id)
-	assert.Equal(t, broadcast.SendStateDraft, row.SendState)
+	assert.Equal(t, sendstate.Draft, row.SendState)
 }
 
 // Send arms a Broadcast as Schedule does (ADR 0233): a Send route that cannot send is refused (it
@@ -139,6 +139,6 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 	assert.Equal(t, siteapi.BroadcastSendStateDraft, draft.SendState)
 	emailRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftOnDisabledSesID)
 	smsRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSmsBlankDraftID)
-	assert.Equal(t, broadcast.SendStateDraft, emailRow.SendState)
-	assert.Equal(t, broadcast.SendStateDraft, smsRow.SendState)
+	assert.Equal(t, sendstate.Draft, emailRow.SendState)
+	assert.Equal(t, sendstate.Draft, smsRow.SendState)
 }

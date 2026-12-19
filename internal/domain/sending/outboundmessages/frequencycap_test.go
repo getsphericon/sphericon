@@ -11,8 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -24,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // The Frequency cap (ADR 0137, ADR 0178) at the Outbound send seam: a target over its Destination's
@@ -146,7 +146,7 @@ func stopTia(t *testing.T, env *testhelper.TestEnv, chat string) {
 	// test writes: the opt-out between the failed send and its retry is the subject: the retry is Skipped only because the chat the claim counted has left.
 	_, err := testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), env.DB.Scoped(fixtures.DomTelegramID), unsubscribes.OptOut{
 		Channel: channels.Telegram, Destination: chat, Source: sendingsource.Everything(),
-		ContactID: fixtures.ContactDomTelegramTiaID, Via: unsubscribe.ViaBlock, At: consentstamps.At(time.Now()),
+		ContactID: fixtures.ContactDomTelegramTiaID, Via: unsubscribevia.Block, At: consentorder.At(time.Now()),
 	})
 	require.NoError(t, err)
 }

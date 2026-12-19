@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 )
 
 func (h *harness) setExempt(t *testing.T, c *staffeeapi.Client, id int64, exempt bool) *staffeeapi.StaffWorkspaceChange {
@@ -59,7 +60,7 @@ func TestAnStaffExemptsAndUnexemptsAWorkspaceAndBothAreAudited(t *testing.T) {
 	actions := lo.Map(entries, func(e *ent.AuditEntry, _ int) string { return e.Action })
 	assert.ElementsMatch(t, []string{events.ActionWorkspaceAbuseExempt, events.ActionWorkspaceAbuseUnexempt}, actions)
 	for _, e := range entries {
-		assert.Equal(t, auditentry.ActorKindStaff, e.ActorKind)
+		assert.Equal(t, auditactor.Staff, e.ActorKind)
 	}
 }
 

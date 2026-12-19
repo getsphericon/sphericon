@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -300,7 +301,7 @@ func (_c *BroadcastCreate) SetNillableIntegrationID(v *int64) *BroadcastCreate {
 }
 
 // SetSendState sets the "send_state" field.
-func (_c *BroadcastCreate) SetSendState(v broadcast.SendState) *BroadcastCreate {
+func (_c *BroadcastCreate) SetSendState(v sendstate.State) *BroadcastCreate {
 	_c.mutation.SetSendState(v)
 	return _c
 }
@@ -1385,7 +1386,7 @@ func (u *BroadcastUpsert) ClearIntegrationID() *BroadcastUpsert {
 }
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastUpsert) SetSendState(v broadcast.SendState) *BroadcastUpsert {
+func (u *BroadcastUpsert) SetSendState(v sendstate.State) *BroadcastUpsert {
 	u.Set(broadcast.FieldSendState, v)
 	return u
 }
@@ -2155,7 +2156,7 @@ func (u *BroadcastUpsertOne) ClearIntegrationID() *BroadcastUpsertOne {
 }
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastUpsertOne) SetSendState(v broadcast.SendState) *BroadcastUpsertOne {
+func (u *BroadcastUpsertOne) SetSendState(v sendstate.State) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetSendState(v)
 	})
@@ -3141,7 +3142,7 @@ func (u *BroadcastUpsertBulk) ClearIntegrationID() *BroadcastUpsertBulk {
 }
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastUpsertBulk) SetSendState(v broadcast.SendState) *BroadcastUpsertBulk {
+func (u *BroadcastUpsertBulk) SetSendState(v sendstate.State) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.SetSendState(v)
 	})

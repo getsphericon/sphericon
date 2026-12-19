@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -26,8 +25,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -102,7 +103,7 @@ func telegramBroadcastReachesBindings(t *testing.T, opts ...testhelper.Option) {
 		lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
 		"only the Contacts bound on this bot (not Sid, who stopped, nor Cal, on the other bot), once each however many Bindings")
 	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, chatsSentTo(env), "one message per Binding")
-	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
+	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).AllX(ctx)
 	messaged := lo.Map(messages, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.ContactID) })
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
@@ -147,7 +148,7 @@ func TestATelegramBroadcastRecipientWithALostBindingIsSkipped(t *testing.T) {
 	require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 
 	assert.Empty(t, chatsSentTo(env))
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(ctx)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(ctx)
 	assert.Equal(t, int64(fixtures.ContactLacunaOtherBotID), lo.FromPtr(skipped.ContactID))
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	figures := figuresOf(t, env, id)
@@ -280,7 +281,7 @@ func TestATelegramBroadcastSendsItsImageButtonsAndUnsubscribeButton(t *testing.T
 	require.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, textChats, "the text-only Broadcast's message per Binding")
 	sends := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
 	assert.JSONEq(t, `{"is_disabled":true}`, sends[0].String("link_preview_options"))
-	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
+	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 }
 
 // A caption over 1024 once rendered fails that message alone, as it does in a step: Lacuna's draft
@@ -297,7 +298,7 @@ func TestATelegramBroadcastCaptionOverTheCaptionLimitFailsThatMessage(t *testing
 
 	assert.Empty(t, requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), "91036"))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactPacerBenID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 	assert.Equal(t, outboundmessages.ReasonContentTooLong, *msg.Failure)
 }
 

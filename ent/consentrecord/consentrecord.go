@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 const (
@@ -85,50 +86,20 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Decision defines the type for the "decision" enum field.
-type Decision string
-
-// Decision values.
-const (
-	DecisionAccepted  Decision = "accepted"
-	DecisionDeclined  Decision = "declined"
-	DecisionWithdrawn Decision = "withdrawn"
-	DecisionShown     Decision = "shown"
-)
-
-func (d Decision) String() string {
-	return string(d)
-}
-
 // DecisionValidator is a validator for the "decision" field enum values. It is called by the builders before save.
-func DecisionValidator(d Decision) error {
+func DecisionValidator(d consentdecision.Decision) error {
 	switch d {
-	case DecisionAccepted, DecisionDeclined, DecisionWithdrawn, DecisionShown:
+	case "accepted", "declined", "withdrawn", "shown":
 		return nil
 	default:
 		return fmt.Errorf("consentrecord: invalid enum value for decision field: %q", d)
 	}
 }
 
-// Source defines the type for the "source" enum field.
-type Source string
-
-// Source values.
-const (
-	SourceSignUpForm      Source = "sign_up_form"
-	SourceProviderScreen  Source = "provider_screen"
-	SourceInvitation      Source = "invitation"
-	SourceAccountSettings Source = "account_settings"
-)
-
-func (s Source) String() string {
-	return string(s)
-}
-
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
-func SourceValidator(s Source) error {
+func SourceValidator(s consentdecision.Source) error {
 	switch s {
-	case SourceSignUpForm, SourceProviderScreen, SourceInvitation, SourceAccountSettings:
+	case "sign_up_form", "provider_screen", "invitation", "account_settings":
 		return nil
 	default:
 		return fmt.Errorf("consentrecord: invalid enum value for source field: %q", s)
@@ -221,13 +192,3 @@ const (
 	ReadsOf_HasVersionWith = "LegalDocumentVersion"
 	ReadsOf_ByVersionField = "LegalDocumentVersion"
 )
-
-// Values is every value of the Decision enum, in the schema's order.
-func (Decision) Values() []string {
-	return []string{"accepted", "declined", "withdrawn", "shown"}
-}
-
-// Values is every value of the Source enum, in the schema's order.
-func (Source) Values() []string {
-	return []string{"sign_up_form", "provider_screen", "invitation", "account_settings"}
-}

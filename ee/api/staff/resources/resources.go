@@ -13,9 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
-	"github.com/getsphericon/sphericon/ent/trackinghostchange"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
@@ -28,6 +25,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // PeriodLayout is how a Usage period is written on the wire: the calendar month, YYYY-MM.
@@ -157,15 +157,15 @@ type StaffConverter interface {
 	StaffReasonKindToResource(source workspaceoversight.ReasonKind) staffeeapi.StaffWorkspaceReasonKind
 	StaffReasonToResource(source workspaceoversight.Reason) staffeeapi.StaffWorkspaceReason
 	// goverter:enum:transform value
-	SignupCompanySizeToResource(source signupsurveyresponse.CompanySize) staffeeapi.SignupCompanySize
+	SignupCompanySizeToResource(source signupsurvey.CompanySize) staffeeapi.SignupCompanySize
 	// goverter:enum:transform value
-	SignupGoalToResource(source signupsurveyresponse.MainGoal) staffeeapi.SignupGoal
+	SignupGoalToResource(source signupsurvey.MainGoal) staffeeapi.SignupGoal
 	// goverter:enum:transform value
-	SignupRoleToResource(source signupsurveyresponse.Role) staffeeapi.SignupRole
+	SignupRoleToResource(source signupsurvey.Role) staffeeapi.SignupRole
 	// goverter:enum:transform value
-	SignupSourceToResource(source signupsurveyresponse.HeardFrom) staffeeapi.SignupSource
+	SignupSourceToResource(source signupsurvey.HeardFrom) staffeeapi.SignupSource
 	// goverter:enum:transform value
-	SuspensionActorKindToResource(source workspace.SuspendedByKind) staffeeapi.StaffSuspensionActorKind
+	SuspensionActorKindToResource(source suspensionactor.Kind) staffeeapi.StaffSuspensionActorKind
 }
 
 // ServiceConverter maps ent rows and the usage figures to the service API resources.
@@ -253,7 +253,7 @@ type ServiceConverter interface {
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// goverter:enum:transform value
-	TrackingHostStateToResource(source trackinghostchange.State) serviceapi.ServiceTrackingHostState
+	TrackingHostStateToResource(source trackinghost.ChangeState) serviceapi.ServiceTrackingHostState
 	// goverter:enum:transform value
 	UsageMetricToResource(source usages.Metric) serviceapi.UsageMetric
 }
@@ -397,7 +397,7 @@ func workspaceSuspension(c StaffConverter, w *ent.Workspace) staffeeapi.NilStaff
 	if w.SuspendedByKind != nil {
 		actor.Kind = c.SuspensionActorKindToResource(*w.SuspendedByKind)
 	}
-	if w.SuspendedByKind != nil && *w.SuspendedByKind == workspace.SuspendedByKindStaff && w.SuspendedByID != nil {
+	if w.SuspendedByKind != nil && *w.SuspendedByKind == suspensionactor.Staff && w.SuspendedByID != nil {
 		actor.ID = staffeeapi.NewNilString(*w.SuspendedByID)
 	}
 	return staffeeapi.NewNilStaffSuspension(staffeeapi.StaffSuspension{
@@ -419,7 +419,7 @@ func nilMaxPerDay(v *int) staffeeapi.NilMaxPerDay {
 // count narrows a count to the contract's int32.
 func count(n int) int32 { return narrow.Int32(n) }
 
-func nilSource(c StaffConverter, v *signupsurveyresponse.HeardFrom) staffeeapi.NilSignupSource {
+func nilSource(c StaffConverter, v *signupsurvey.HeardFrom) staffeeapi.NilSignupSource {
 	return convert.NilVia[staffeeapi.NilSignupSource](v, c.SignupSourceToResource)
 }
 

@@ -8,6 +8,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 const (
@@ -121,51 +123,20 @@ var (
 	TargetTypeValidator func(string) error
 )
 
-// ActorKind defines the type for the "actor_kind" enum field.
-type ActorKind string
-
-// ActorKind values.
-const (
-	ActorKindUser     ActorKind = "user"
-	ActorKindAPIToken ActorKind = "api_token"
-	ActorKindStaff    ActorKind = "staff"
-	ActorKindService  ActorKind = "service"
-	ActorKindSystem   ActorKind = "system"
-)
-
-func (ak ActorKind) String() string {
-	return string(ak)
-}
-
 // ActorKindValidator is a validator for the "actor_kind" field enum values. It is called by the builders before save.
-func ActorKindValidator(ak ActorKind) error {
+func ActorKindValidator(ak auditactor.Kind) error {
 	switch ak {
-	case ActorKindUser, ActorKindAPIToken, ActorKindStaff, ActorKindService, ActorKindSystem:
+	case "user", "api_token", "staff", "service", "system":
 		return nil
 	default:
 		return fmt.Errorf("auditentry: invalid enum value for actor_kind field: %q", ak)
 	}
 }
 
-// CredentialKind defines the type for the "credential_kind" enum field.
-type CredentialKind string
-
-// CredentialKind values.
-const (
-	CredentialKindSession         CredentialKind = "session"
-	CredentialKindPersonalToken   CredentialKind = "personal_token"
-	CredentialKindAgentConnection CredentialKind = "agent_connection"
-	CredentialKindAPIToken        CredentialKind = "api_token"
-)
-
-func (ck CredentialKind) String() string {
-	return string(ck)
-}
-
 // CredentialKindValidator is a validator for the "credential_kind" field enum values. It is called by the builders before save.
-func CredentialKindValidator(ck CredentialKind) error {
+func CredentialKindValidator(ck auditcredential.Kind) error {
 	switch ck {
-	case CredentialKindSession, CredentialKindPersonalToken, CredentialKindAgentConnection, CredentialKindAPIToken:
+	case "session", "personal_token", "agent_connection", "api_token":
 		return nil
 	default:
 		return fmt.Errorf("auditentry: invalid enum value for credential_kind field: %q", ck)
@@ -301,13 +272,3 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
-
-// Values is every value of the ActorKind enum, in the schema's order.
-func (ActorKind) Values() []string {
-	return []string{"user", "api_token", "staff", "service", "system"}
-}
-
-// Values is every value of the CredentialKind enum, in the schema's order.
-func (CredentialKind) Values() []string {
-	return []string{"session", "personal_token", "agent_connection", "api_token"}
-}

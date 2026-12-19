@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -36,7 +37,7 @@ func (m *Module) Subscribers() []events.Subscriber {
 func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, env events.Envelope, ev events.DomainEvent) error {
 	switch e := ev.(type) {
 	case *sendingevents.TelegramResumeObserved:
-		at := consentstamps.Occurrence{At: env.OccurredAt, IntegrationID: e.IntegrationID, Sequence: e.Sequence}
+		at := consentorder.Occurrence{At: env.OccurredAt, IntegrationID: e.IntegrationID, Sequence: e.Sequence}
 		lift, err := m.unsubs.LiftTelegram(ctx, s, e.Destination, at)
 		switch {
 		case err != nil:
@@ -62,7 +63,7 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 			At: env.OccurredAt, DedupKey: e.DedupID, Source: source,
 		})
 	case *sendingevents.SmsStartObserved:
-		applied, err := m.confirmations.StartSMSIn(ctx, s, e.Phone, consentstamps.At(env.OccurredAt))
+		applied, err := m.confirmations.StartSMSIn(ctx, s, e.Phone, consentorder.At(env.OccurredAt))
 		if err != nil || applied {
 			return err
 		}

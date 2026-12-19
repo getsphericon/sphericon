@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 const (
@@ -89,70 +90,30 @@ var (
 	OwnershipTokenValidator func(string) error
 )
 
-// RotationState defines the type for the "rotation_state" enum field.
-type RotationState string
-
-// RotationState values.
-const (
-	RotationStateCurrent     RotationState = "current"
-	RotationStateReplacement RotationState = "replacement"
-	RotationStateRetired     RotationState = "retired"
-)
-
-func (rs RotationState) String() string {
-	return string(rs)
-}
-
 // RotationStateValidator is a validator for the "rotation_state" field enum values. It is called by the builders before save.
-func RotationStateValidator(rs RotationState) error {
+func RotationStateValidator(rs trackinghost.RotationState) error {
 	switch rs {
-	case RotationStateCurrent, RotationStateReplacement, RotationStateRetired:
+	case "current", "replacement", "retired":
 		return nil
 	default:
 		return fmt.Errorf("trackingdomain: invalid enum value for rotation_state field: %q", rs)
 	}
 }
 
-// ServingState defines the type for the "serving_state" enum field.
-type ServingState string
-
-// ServingState values.
-const (
-	ServingStatePending     ServingState = "pending"
-	ServingStateDNSVerified ServingState = "dns_verified"
-	ServingStateServing     ServingState = "serving"
-)
-
-func (ss ServingState) String() string {
-	return string(ss)
-}
-
 // ServingStateValidator is a validator for the "serving_state" field enum values. It is called by the builders before save.
-func ServingStateValidator(ss ServingState) error {
+func ServingStateValidator(ss trackinghost.ServingState) error {
 	switch ss {
-	case ServingStatePending, ServingStateDNSVerified, ServingStateServing:
+	case "pending", "dns_verified", "serving":
 		return nil
 	default:
 		return fmt.Errorf("trackingdomain: invalid enum value for serving_state field: %q", ss)
 	}
 }
 
-// Reason defines the type for the "reason" enum field.
-type Reason string
-
-// Reason values.
-const (
-	ReasonHostTaken Reason = "host_taken"
-)
-
-func (r Reason) String() string {
-	return string(r)
-}
-
 // ReasonValidator is a validator for the "reason" field enum values. It is called by the builders before save.
-func ReasonValidator(r Reason) error {
+func ReasonValidator(r trackinghost.Reason) error {
 	switch r {
-	case ReasonHostTaken:
+	case "host_taken":
 		return nil
 	default:
 		return fmt.Errorf("trackingdomain: invalid enum value for reason field: %q", r)
@@ -243,18 +204,3 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
-
-// Values is every value of the RotationState enum, in the schema's order.
-func (RotationState) Values() []string {
-	return []string{"current", "replacement", "retired"}
-}
-
-// Values is every value of the ServingState enum, in the schema's order.
-func (ServingState) Values() []string {
-	return []string{"pending", "dns_verified", "serving"}
-}
-
-// Values is every value of the Reason enum, in the schema's order.
-func (Reason) Values() []string {
-	return []string{"host_taken"}
-}

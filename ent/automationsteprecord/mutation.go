@@ -23,7 +23,7 @@ type Mutation struct {
 	step_id                  *automationstep.ID
 	reached_at               *time.Time
 	left_at                  *time.Time
-	outcome                  *Outcome
+	outcome                  *automationstep.Outcome
 	skip_reason              *automationstep.SkipReason
 	path_id                  *automationstep.ID
 	path_outcomes            *map[automationstep.ID]conditiontree.Truth
@@ -210,12 +210,12 @@ func (m *Mutation) ResetLeftAt() {
 }
 
 // SetOutcome sets the "outcome" field.
-func (m *Mutation) SetOutcome(a Outcome) {
+func (m *Mutation) SetOutcome(a automationstep.Outcome) {
 	m.outcome = &a
 }
 
 // Outcome returns the value of the "outcome" field in the mutation.
-func (m *Mutation) Outcome() (r Outcome, exists bool) {
+func (m *Mutation) Outcome() (r automationstep.Outcome, exists bool) {
 	v := m.outcome
 	if v == nil {
 		return
@@ -1020,7 +1020,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetLeftAt(v)
 		return nil
 	case FieldOutcome:
-		v, ok := value.(Outcome)
+		v, ok := value.(automationstep.Outcome)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

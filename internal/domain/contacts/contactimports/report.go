@@ -10,7 +10,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -74,8 +73,8 @@ type reportPayload struct {
 var ErrReportLinkInvalid = validation.InvalidReference("contactimports: the link names another import's report", i18n.ErrorsDownloadLinkInvalid)
 
 // ended reports whether an import's run is over.
-func ended(state contactimport.ProgressState) bool {
-	return lo.Contains([]contactimport.ProgressState{contactimport.ProgressStateDone, contactimport.ProgressStateCancelled, contactimport.ProgressStateFailed}, state)
+func ended(state csvimport.ProgressState) bool {
+	return lo.Contains([]csvimport.ProgressState{csvimport.ProgressStateDone, csvimport.ProgressStateCancelled, csvimport.ProgressStateFailed}, state)
 }
 
 // ReportInput is a followed link to an import's report: the import the route names, the link's

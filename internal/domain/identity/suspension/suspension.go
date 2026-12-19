@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
 
 // ErrReasonRequired refuses a suspension with no reason, whoever asks for it: the owners are told
@@ -33,25 +34,25 @@ var ErrReasonRequired = validation.RefuseField(fieldname.Reason, "suspension: a 
 // (System), the staff member command (CLI) or a platform Staff member, whose real id is kept on
 // the internal record while the customer sees only "Sphericon staff".
 type Actor struct {
-	Kind workspace.SuspendedByKind
+	Kind suspensionactor.Kind
 	ID   string // a Staff member's id; empty for System and CLI
 }
 
 var (
-	System = Actor{Kind: workspace.SuspendedByKindSystem}
-	CLI    = Actor{Kind: workspace.SuspendedByKindCli}
+	System = Actor{Kind: suspensionactor.System}
+	CLI    = Actor{Kind: suspensionactor.CLI}
 )
 
 // StaffMember is the platform Staff member with this id.
 func StaffMember(id int64) Actor {
-	return Actor{Kind: workspace.SuspendedByKindStaff, ID: strconv.FormatInt(id, 10)}
+	return Actor{Kind: suspensionactor.Staff, ID: strconv.FormatInt(id, 10)}
 }
 
 func (a Actor) validate() error {
 	if err := workspace.SuspendedByKindValidator(a.Kind); err != nil {
 		return fmt.Errorf("an actor is required: %w", err)
 	}
-	if (a.Kind == workspace.SuspendedByKindStaff) != (a.ID != "") {
+	if (a.Kind == suspensionactor.Staff) != (a.ID != "") {
 		return ErrActorInvalid
 	}
 	return nil
@@ -66,9 +67,9 @@ var ErrActorInvalid = validation.Refuse("suspension: only a Staff member actor h
 // kinds only as "Sphericon staff" (ADR 0022).
 func (a Actor) auditActor() events.Actor {
 	switch a.Kind {
-	case workspace.SuspendedByKindSystem:
+	case suspensionactor.System:
 		return events.Actor{Kind: events.ActorSystem}
-	case workspace.SuspendedByKindCli:
+	case suspensionactor.CLI:
 		return events.CLIStaff()
 	default:
 		return events.Actor{Kind: events.ActorStaff, ID: a.ID}

@@ -24,6 +24,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -60,7 +62,7 @@ func TestAOneClickOptOutOfATopicKeepsEnrollmentsActive(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, optedOut, "the Topic is left")
 	for _, id := range []int64{fixtures.AutomationRunTagOnEngagementAliceID, fixtures.AutomationRunOrderSeriesAID, fixtures.AutomationRunOrderSeriesBID} {
-		assert.Equal(t, automationrun.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d of the Topic stays active", id)
+		assert.Equal(t, runstate.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d of the Topic stays active", id)
 	}
 	for _, run := range welcome {
 		assert.Equal(t, run.ProgressState, env.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState, "an Automation of another Topic keeps its Enrollment")
@@ -160,7 +162,7 @@ func TestLeavingATopicFromThePageCoversWhatIsUnderIt(t *testing.T) {
 func archivedPromotions(t *testing.T, env *testhelper.TestEnv) int64 {
 	t.Helper()
 	ctx := t.Context()
-	idle := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ActivityStateNEQ(automation.ActivityStateActive)).FirstX(ctx)
+	idle := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ActivityStateNEQ(definitionstate.ActivityStateActive)).FirstX(ctx)
 	inTopic(t, env, fixtures.TopicPromotionsID, idle.ID)
 	// test writes: the archive is the set-up the page is read after
 	_, err := testhelper.Module[*topicarchiving.UseCase](env).Archive(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TopicPromotionsID)

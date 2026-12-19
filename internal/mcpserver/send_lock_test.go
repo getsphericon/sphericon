@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // writerScopes are what an Agent connection that tidies Contacts and records history is granted: its
@@ -186,9 +187,9 @@ func TestAConfirmationRecordedThroughAnAgentConnectionStartsASendOnlyWithMCPSend
 // mcp:send still ends an active Enrollment as its goal or as an exit. Fixture: Ida's Enrollment
 // in Halcyon's course, whose exit is halcyon_left and whose goal is halcyon_paid.
 func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendStillEndsAnEnrollment(t *testing.T) {
-	for action, want := range map[string]automationrun.ProgressState{
-		"halcyon_paid": automationrun.ProgressStateGoalReached,
-		"halcyon_left": automationrun.ProgressStateExited,
+	for action, want := range map[string]runstate.ProgressState{
+		"halcyon_paid": runstate.ProgressStateGoalReached,
+		"halcyon_left": runstate.ProgressStateExited,
 	} {
 		t.Run(action, func(t *testing.T) {
 			env := testhelper.Setup(t)

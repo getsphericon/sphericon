@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -24,7 +23,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -237,7 +238,7 @@ func TestTransactionalSendWithoutAVerifiedDomainIsHeldThroughSMTPAndCapturedThro
 	recipients := capturedRecipients(captured)
 	require.Equal(t, []string{"ada@example.com"}, recipients, "only the send through the Test inbox is captured")
 	kept := captured[0]
-	assert.Equal(t, capturedmessage.SurfaceTransactional, kept.Surface)
+	assert.Equal(t, capturedsurface.Transactional, kept.Surface)
 	assert.True(t, kept.FromUnverified)
 	assert.EqualValues(t, fixtures.IntegrationInboxFirstInboxID, kept.IntegrationID)
 	assert.EqualValues(t, fixtures.InboxFirstID, kept.WorkspaceID)
@@ -290,7 +291,7 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	assert.Equal(t, siteapi.CapturedMessageSurfaceBroadcast, captured.Surface)
 	assert.False(t, captured.SendingSource.Null, "a marketing send carries its Sending source")
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedInboxID).SendState
-	assert.Equal(t, broadcast.SendStateSent, status)
+	assert.Equal(t, sendstate.Sent, status)
 }
 
 func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCaptured(t *testing.T) {
@@ -312,7 +313,7 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 	require.NoError(t, delivered, "nothing was queued")
 	assert.Empty(t, captured)
 	row := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedSmtpID)
-	assert.Equal(t, broadcast.SendStateDraft, row.SendState)
+	assert.Equal(t, sendstate.Draft, row.SendState)
 }
 
 // A Broadcast through the Test inbox is never refused for its From: the inbox keeps its mail and

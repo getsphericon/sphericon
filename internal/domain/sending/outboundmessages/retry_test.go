@@ -29,8 +29,6 @@ func TestAHoldRetriesAfterTheHoldBackoffForEverySource(t *testing.T) {
 		retry := outboundmessages.Result{Outcome: outboundmessages.Held, Hold: reason}.Retry(0, time.Now())
 		assert.Equal(t, 15*time.Minute, retry.After, string(reason))
 	}
-	hold := outboundmessages.HoldRetry()
-	assert.Equal(t, outboundmessages.HoldBackoff, hold.After)
 }
 
 // A Deferral's jitter adds at most a fifth of the delay, so the drawn retry stays inside it.

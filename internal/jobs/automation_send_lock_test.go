@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // An Event a write through an Agent connection without mcp:send published ends an Enrollment, and the
@@ -55,7 +56,7 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 				Ints(ctx)
 			require.NoError(t, err)
 
-			assert.Equal(t, automationrun.ProgressStateExited, exited.ProgressState)
+			assert.Equal(t, runstate.ProgressStateExited, exited.ProgressState)
 			assert.ElementsMatch(t, c.want, enrolled, "the Contacts enrolled after the exit")
 		})
 	}

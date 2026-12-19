@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -23,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
 var (
@@ -172,7 +172,7 @@ func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, chann
 	h.Suppressions = len(suppressions)
 	h.ActiveSuppressions = lo.Filter(suppressions, func(r *ent.Suppression, _ int) bool { return r.LiftedAt == nil })
 	h.TrackingRefusals = lo.Filter(rows.Tracking, func(r *ent.EngagementTrackingConsent, _ int) bool {
-		return r.State == engagementtrackingconsent.StateDenied
+		return r.State == trackingconsent.Denied
 	})
 	oldestFirst(h.TrackingRefusals, func(r *ent.EngagementTrackingConsent) (time.Time, int64) { return r.CreatedAt, r.ID })
 	return h, nil

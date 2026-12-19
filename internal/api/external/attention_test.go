@@ -16,7 +16,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -144,13 +144,13 @@ func TestAttentionGetShowsTheHardBouncesOfABroadcastHeldForThem(t *testing.T) {
 	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastBouncedSmallID)).Order(ent.Asc(broadcastrecipient.FieldID)).AllX(ctx)
 	for i, rec := range recipients[:10] {
 		msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(rec.ID)).OnlyX(ctx)
-		notice := inbound.DeliveryNotice{
-			ID: fmt.Sprintf("notice-%d", i), Channel: "email", Destination: msg.Destination, Kind: inbound.Bounce,
+		notice := inboundfacts.DeliveryNotice{
+			ID: fmt.Sprintf("notice-%d", i), Channel: "email", Destination: msg.Destination, Kind: inboundfacts.Bounce,
 			Hard: true, StatusCode: "5.1.1", MessageID: *msg.ProviderMessageID,
 		}
 		// test writes: the provider's reports of the bounces are the input the hold is read from
 		require.NoError(t, testhelper.Module[*callbackinterpretation.Module](env).Interpret(ctx, s, callbackinterpretation.InterpretInput{
-			Integration: integration, Adapter: inboundadapter.SES, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}},
+			Integration: integration, Adapter: inboundadapter.SES, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}},
 		}))
 	}
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})

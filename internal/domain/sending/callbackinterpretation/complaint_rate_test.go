@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -22,16 +22,16 @@ func newRateRun(t *testing.T, address string) *bounceRun {
 // counts, through the adapter named, from the Sending domain news.acme.com (no other traffic).
 func (r *bounceRun) reportMail(t *testing.T, id string) {
 	t.Helper()
-	r.reportKinds(t, id, inbound.Delivery, inbound.Complaint)
+	r.reportKinds(t, id, inboundfacts.Delivery, inboundfacts.Complaint)
 }
 
 // reportKinds reports one notice of each kind, from news.acme.com.
-func (r *bounceRun) reportKinds(t *testing.T, id string, kinds ...inbound.Kind) {
+func (r *bounceRun) reportKinds(t *testing.T, id string, kinds ...inboundfacts.Kind) {
 	t.Helper()
 	for _, kind := range kinds {
-		notice := inbound.DeliveryNotice{ID: id + string(kind), Channel: "email", Destination: r.address, Kind: kind, SendingDomain: r.domain}
+		notice := inboundfacts.DeliveryNotice{ID: id + string(kind), Channel: "email", Destination: r.address, Kind: kind, SendingDomain: r.domain}
 		// test writes: the test checks which accepted notices count toward the complaint rate.
-		err := r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}}})
+		err := r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}}})
 		require.NoError(t, err)
 	}
 }
@@ -76,7 +76,7 @@ func TestComplaintRateCountsNoticesOfASourceThatReportedBothSidesWhenTheyArrived
 func TestComplaintRateDistinguishesNoReportingFromZeroComplaints(t *testing.T) {
 	r := newRateRun(t, "someone@yahoo-hosted.test")
 	reported := r.clock.Now()
-	r.reportKinds(t, "ses", inbound.Delivery)
+	r.reportKinds(t, "ses", inboundfacts.Delivery)
 
 	zero := r.complaintFigureAt(t, reported)
 	require.Equal(t, 1, zero.Denominator)

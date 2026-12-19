@@ -13,6 +13,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // Revenue per recipient of an Automation's whole history (ADR 0191): its attributed revenue over its
@@ -89,7 +90,7 @@ func TestAnAutomationsTextsSentWithLinkTrackingOffHaveNoRevenuePerRecipient(t *t
 	got := cartwheelAutomationPerRecipient(t, env, fixtures.AutomationCartwheelCartUntrackedID)
 
 	texts := env.DB.Scoped(fixtures.CartwheelID).OutboundMessage().Query().
-		Where(outboundmessage.AutomationID(fixtures.AutomationCartwheelCartUntrackedID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)).
+		Where(outboundmessage.AutomationID(fixtures.AutomationCartwheelCartUntrackedID), outboundmessage.DeliveryStateEQ(deliverystate.Sent)).
 		AllX(t.Context())
 	texted := lo.Map(texts, func(m *ent.OutboundMessage, _ int) string { return m.Destination })
 	assert.ElementsMatch(t, []string{fixtures.ContactCartwheelAdaPhone, fixtures.ContactCartwheelBeaPhone}, texted, "the texts went out")

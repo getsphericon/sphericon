@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -71,7 +72,7 @@ func (_c *OnsiteFormVersionCreate) SetVersion(v int) *OnsiteFormVersionCreate {
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_c *OnsiteFormVersionCreate) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionCreate {
+func (_c *OnsiteFormVersionCreate) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionCreate {
 	_c.mutation.SetPublicationState(v)
 	return _c
 }

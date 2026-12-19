@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -53,9 +53,9 @@ func TestAnErasureCancelsTheContactsUnsentBroadcastRecipients(t *testing.T) {
 	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableID)).ExistX(ctx))
 	// A Broadcast left with nothing pending settles; one with a pending recipient keeps sending.
 	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
-	assert.Equal(t, broadcast.SendStateSent, solo.SendState)
+	assert.Equal(t, sendstate.Sent, solo.SendState)
 	still := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
-	assert.Equal(t, broadcast.SendStateSending, still.SendState)
+	assert.Equal(t, sendstate.Sending, still.SendState)
 	// The figures follow the recipient rows: one pending recipient removed from each Broadcast, so
 	// reports' rates do not divide by recipients that are gone.
 	figures, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, env.DB.Scoped(fixtures.InitechID), solo.ID, still.ID)

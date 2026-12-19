@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 // StoreOrderEventCreate is the builder for creating a StoreOrderEvent entity.
@@ -77,7 +78,7 @@ func (_c *StoreOrderEventCreate) SetNormalizedOrder(v []byte) *StoreOrderEventCr
 }
 
 // SetProcessingState sets the "processing_state" field.
-func (_c *StoreOrderEventCreate) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventCreate {
+func (_c *StoreOrderEventCreate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventCreate {
 	_c.mutation.SetProcessingState(v)
 	return _c
 }
@@ -344,7 +345,7 @@ func (u *StoreOrderEventUpsert) ClearNormalizedOrder() *StoreOrderEventUpsert {
 }
 
 // SetProcessingState sets the "processing_state" field.
-func (u *StoreOrderEventUpsert) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventUpsert {
+func (u *StoreOrderEventUpsert) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpsert {
 	u.Set(storeorderevent.FieldProcessingState, v)
 	return u
 }
@@ -451,7 +452,7 @@ func (u *StoreOrderEventUpsertOne) ClearNormalizedOrder() *StoreOrderEventUpsert
 }
 
 // SetProcessingState sets the "processing_state" field.
-func (u *StoreOrderEventUpsertOne) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventUpsertOne {
+func (u *StoreOrderEventUpsertOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.SetProcessingState(v)
 	})
@@ -726,7 +727,7 @@ func (u *StoreOrderEventUpsertBulk) ClearNormalizedOrder() *StoreOrderEventUpser
 }
 
 // SetProcessingState sets the "processing_state" field.
-func (u *StoreOrderEventUpsertBulk) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventUpsertBulk {
+func (u *StoreOrderEventUpsertBulk) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.SetProcessingState(v)
 	})

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // OnsiteFormDailyFiguresCreate is the builder for creating a OnsiteFormDailyFigures entity.
@@ -78,7 +79,7 @@ func (_c *OnsiteFormDailyFiguresCreate) SetDay(v string) *OnsiteFormDailyFigures
 }
 
 // SetDevice sets the "device" field.
-func (_c *OnsiteFormDailyFiguresCreate) SetDevice(v onsiteformdailyfigures.Device) *OnsiteFormDailyFiguresCreate {
+func (_c *OnsiteFormDailyFiguresCreate) SetDevice(v onsiteformdef.FigureDevice) *OnsiteFormDailyFiguresCreate {
 	_c.mutation.SetDevice(v)
 	return _c
 }

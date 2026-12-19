@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // Opting out and back in by text (ADR 0077): a STOP keyword from a number is the number's
@@ -115,7 +116,7 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 	stop := optOutOf(t, env, krustyNumber)
 	require.NotNil(t, stop)
 	assert.Equal(t, sendingsource.KindEverything, stop.SendingSource)
-	assert.Equal(t, unsubscribe.ViaKeyword, lo.FromPtr(stop.Via))
+	assert.Equal(t, unsubscribevia.Keyword, lo.FromPtr(stop.Via))
 	assert.Equal(t, int64(fixtures.ContactKrustyConfirmedID), lo.FromPtr(stop.ContactID))
 	consent := smsConfirmationOf(t, env, krustyNumber)
 	assert.Nil(t, consent, "the stop drops the consent it ends")

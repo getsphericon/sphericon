@@ -12,6 +12,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 func TestSiteInvitationsCreateAndList(t *testing.T) {
@@ -66,7 +67,7 @@ func TestSiteInvitationAcceptNewUser(t *testing.T) {
 	assert.NotNil(t, u.EmailVerifiedAt, "invite-link acceptance verifies the email")
 	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, membership.RoleMember, m.Role)
+	assert.Equal(t, memberrole.Member, m.Role)
 
 	// The invite is consumed — no longer pending.
 	items, err := c.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -91,7 +92,7 @@ func TestSiteInvitationAcceptExistingUser(t *testing.T) {
 
 	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(existing.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, membership.RoleAdmin, m.Role)
+	assert.Equal(t, memberrole.Admin, m.Role)
 }
 
 func TestSiteInvitationExpiredRejected(t *testing.T) {

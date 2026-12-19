@@ -14,14 +14,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // answer is the answer to a fixture item at the label given.
-func answer(key, label string, accepted bool) consentrecords.Answer {
-	return consentrecords.Answer{Key: key, Version: label, Accepted: accepted}
+func answer(key, label string, accepted bool) consentanswers.Answer {
+	return consentanswers.Answer{Key: key, Version: label, Accepted: accepted}
 }
 
 var (
@@ -33,7 +34,7 @@ var (
 
 // requiredAnswers is what any sign-up has to answer on the fixture Instance, which asks a required
 // acceptance, an optional consent and a notice (ADR 0062): the required acceptance, ticked.
-var requiredAnswers = []consentrecords.Answer{termsAccepted}
+var requiredAnswers = []consentanswers.Answer{termsAccepted}
 
 // What the fixture items' current answers read as, by decision.
 var (
@@ -43,7 +44,7 @@ var (
 	noticeShownRecord   = fixtures.DataNoticeKey + "@" + fixtures.DataNoticeCurrentLabel + ": shown from sign_up_form"
 )
 
-func (r rig) signUpAnswering(t *testing.T, email string, answers ...consentrecords.Answer) (signup.SignUpResult, error) {
+func (r rig) signUpAnswering(t *testing.T, email string, answers ...consentanswers.Answer) (signup.SignUpResult, error) {
 	t.Helper()
 	// test writes: SignUp is the operation under test: every caller asserts the consent it records or refuses
 	return r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Grace", Email: email, Password: password, SignupItems: answers})
@@ -130,7 +131,7 @@ func TestAnOptionalConsentLeftOutOfTheAnswersIsNotRecorded(t *testing.T) {
 
 func TestAnUnknownItemOrAStaleVersionInTheAnswersIsRefused(t *testing.T) {
 	r := newRig(t, 5)
-	cases := map[string]consentrecords.Answer{
+	cases := map[string]consentanswers.Answer{
 		"unknown item":  answer("no-such-item", fixtures.ServiceTermsCurrentLabel, true),
 		"deleted item":  answer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentLabel, true),
 		"stale version": answer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true),

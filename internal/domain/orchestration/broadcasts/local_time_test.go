@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 func utc(year int, month time.Month, day, hour, minute int) time.Time {
@@ -122,7 +122,7 @@ func TestAContactAddedBeforeTheStartIsARecipient(t *testing.T) {
 	var late *ent.Contact
 	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
 		// test writes: the Contact that joins the Segment after Schedule is the operation under test: the plan resolves its audience at the start, no fixture can hold a Contact that did not exist at Schedule
-		late, err = ts.Contact().Create().SetSource(contact.SourceManual).SetEmail("late@bczoned.example.com").SetTimeZone("Australia/Adelaide").Save(t.Context())
+		late, err = ts.Contact().Create().SetSource(contactsource.Manual).SetEmail("late@bczoned.example.com").SetTimeZone("Australia/Adelaide").Save(t.Context())
 		return err
 	}))
 
@@ -279,7 +279,7 @@ func TestReplanningKeepsTheFrozenAudience(t *testing.T) {
 	require.NotEmpty(t, first)
 	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the Contact joins after the first plan has frozen its audience and before the retry
-		return ts.Contact().Create().SetSource(contact.SourceManual).SetEmail("later@bczoned.example.com").SetTimeZone("Australia/Adelaide").Exec(t.Context())
+		return ts.Contact().Create().SetSource(contactsource.Manual).SetEmail("later@bczoned.example.com").SetTimeZone("Australia/Adelaide").Exec(t.Context())
 	}))
 	again, err := d.del.Plan(t.Context(), d.s, d.broadcastID)
 	require.NoError(t, err)

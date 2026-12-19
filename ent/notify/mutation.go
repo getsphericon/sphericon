@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 )
 
 // Mutation represents an operation that mutates the Notify nodes in the graph.
@@ -24,8 +25,8 @@ type Mutation struct {
 	run_id           *int64
 	addrun_id        *int64
 	step_id          *automationstep.ID
-	outcome          *Outcome
-	skip_reason      *SkipReason
+	outcome          *notifyoutcome.Outcome
+	skip_reason      *notifyoutcome.SkipReason
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -297,12 +298,12 @@ func (m *Mutation) ResetStepID() {
 }
 
 // SetOutcome sets the "outcome" field.
-func (m *Mutation) SetOutcome(n Outcome) {
+func (m *Mutation) SetOutcome(n notifyoutcome.Outcome) {
 	m.outcome = &n
 }
 
 // Outcome returns the value of the "outcome" field in the mutation.
-func (m *Mutation) Outcome() (r Outcome, exists bool) {
+func (m *Mutation) Outcome() (r notifyoutcome.Outcome, exists bool) {
 	v := m.outcome
 	if v == nil {
 		return
@@ -316,12 +317,12 @@ func (m *Mutation) ResetOutcome() {
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (m *Mutation) SetSkipReason(nr SkipReason) {
+func (m *Mutation) SetSkipReason(nr notifyoutcome.SkipReason) {
 	m.skip_reason = &nr
 }
 
 // SkipReason returns the value of the "skip_reason" field in the mutation.
-func (m *Mutation) SkipReason() (r SkipReason, exists bool) {
+func (m *Mutation) SkipReason() (r notifyoutcome.SkipReason, exists bool) {
 	v := m.skip_reason
 	if v == nil {
 		return
@@ -594,14 +595,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetStepID(v)
 		return nil
 	case FieldOutcome:
-		v, ok := value.(Outcome)
+		v, ok := value.(notifyoutcome.Outcome)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOutcome(v)
 		return nil
 	case FieldSkipReason:
-		v, ok := value.(SkipReason)
+		v, ok := value.(notifyoutcome.SkipReason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

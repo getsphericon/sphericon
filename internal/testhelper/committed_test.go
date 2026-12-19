@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // A committed env is the Instance over a database whose writes really commit: what a transaction of
@@ -32,7 +33,7 @@ func TestACommittedEnvsWriteIsSeenByAnotherConnectionOnceItCommits(t *testing.T)
 
 	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: a row no other connection may see before its transaction commits
-		return ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context())
+		return ts.Contact().Create().SetSource(contactsource.Manual).SetEmail(email).Exec(t.Context())
 	})
 	assert.False(t, seen(), "the open transaction's row is its own")
 

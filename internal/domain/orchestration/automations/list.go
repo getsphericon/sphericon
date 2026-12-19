@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // State is where an Automation is in its life, as the list shows it: a draft until it is first
@@ -62,9 +63,9 @@ func (s State) where() predicate.Automation {
 	case StateDraft:
 		return automation.Not(automation.HasLiveVersion())
 	case StateActive:
-		return automation.ActivityStateEQ(automation.ActivityStateActive)
+		return automation.ActivityStateEQ(definitionstate.ActivityStateActive)
 	case StateInactive:
-		return automation.And(automation.ActivityStateEQ(automation.ActivityStateInactive), automation.HasLiveVersion())
+		return automation.And(automation.ActivityStateEQ(definitionstate.ActivityStateInactive), automation.HasLiveVersion())
 	}
 	return automation.Or()
 }
@@ -150,7 +151,7 @@ func (m *Module) HasPriorMarketingEmailArming(ctx context.Context, s *ent.Scoped
 
 func publishedVersions() predicate.AutomationVersion {
 	//nolint:forbidigo // The live and draft helpers do not include superseded versions in publication history.
-	return automationversion.PublicationStateIn(automationversion.PublicationStateLive, automationversion.PublicationStateSuperseded)
+	return automationversion.PublicationStateIn(definitionstate.PublicationStateLive, definitionstate.PublicationStateSuperseded)
 }
 
 func versionHasEmailStep(s *sql.Selector) {

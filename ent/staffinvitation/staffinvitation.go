@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 )
 
 const (
@@ -82,25 +83,10 @@ var (
 	TokenHashValidator func(string) error
 )
 
-// DeliveryState defines the type for the "delivery_state" enum field.
-type DeliveryState string
-
-// DeliveryState values.
-const (
-	DeliveryStateCopy   DeliveryState = "copy"
-	DeliveryStateQueued DeliveryState = "queued"
-	DeliveryStateSent   DeliveryState = "sent"
-	DeliveryStateFailed DeliveryState = "failed"
-)
-
-func (ds DeliveryState) String() string {
-	return string(ds)
-}
-
 // DeliveryStateValidator is a validator for the "delivery_state" field enum values. It is called by the builders before save.
-func DeliveryStateValidator(ds DeliveryState) error {
+func DeliveryStateValidator(ds staffinvitationdelivery.State) error {
 	switch ds {
-	case DeliveryStateCopy, DeliveryStateQueued, DeliveryStateSent, DeliveryStateFailed:
+	case "copy", "queued", "sent", "failed":
 		return nil
 	default:
 		return fmt.Errorf("staffinvitation: invalid enum value for delivery_state field: %q", ds)
@@ -168,9 +154,4 @@ func ByTotpSecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
 // ByChallengeExpiresAt orders the results by the challenge_expires_at field.
 func ByChallengeExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChallengeExpiresAt, opts...).ToFunc()
-}
-
-// Values is every value of the DeliveryState enum, in the schema's order.
-func (DeliveryState) Values() []string {
-	return []string{"copy", "queued", "sent", "failed"}
 }

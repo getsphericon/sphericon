@@ -10,6 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // The unique constraints of the tables this package writes (ADR 0106).
@@ -48,8 +50,8 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 	}
 	err = tx.Scoped(ws.ID).Membership().Create().
 		SetUserID(creator.ID).
-		SetRole(membership.RoleOwner).
-		SetSource(membership.SourceCreator).
+		SetRole(memberrole.Owner).
+		SetSource(membershipsource.Creator).
 		Exec(ctx)
 	if err != nil {
 		return nil, err
@@ -70,11 +72,11 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 // accepted Invitation, inside the transaction ts is bound to. A Membership the User already holds
 // is left as it is: nothing is written and the error is sql.ErrNoRows (DO NOTHING rather than a
 // unique violation, which would abort the transaction).
-func (ms *Module) AddInvitedIn(ctx context.Context, ts *ent.Scoped, userID int64, role membership.Role) error {
+func (ms *Module) AddInvitedIn(ctx context.Context, ts *ent.Scoped, userID int64, role memberrole.Role) error {
 	return ts.Membership().Create().
 		SetUserID(userID).
 		SetRole(role).
-		SetSource(membership.SourceInvitation).
+		SetSource(membershipsource.Invitation).
 		OnConflictColumns(membership.FieldUserID, membership.FieldWorkspaceID).
 		DoNothing().
 		Exec(ctx)
@@ -85,13 +87,13 @@ func (ms *Module) AddInvitedIn(ctx context.Context, ts *ent.Scoped, userID int64
 func (ms *Module) AddByDomainIn(ctx context.Context, ts *ent.Scoped, userID int64) (*ent.Membership, error) {
 	return ts.Membership().Create().
 		SetUserID(userID).
-		SetRole(membership.RoleMember).
-		SetSource(membership.SourceDomain).
+		SetRole(memberrole.Member).
+		SetSource(membershipsource.Domain).
 		Save(ctx)
 }
 
 // SetRoleIn sets the role of the Membership id in the scoped Workspace, inside the transaction ts
 // is bound to; the caller records the change.
-func (ms *Module) SetRoleIn(ctx context.Context, ts *ent.Scoped, id int64, role membership.Role) error {
+func (ms *Module) SetRoleIn(ctx context.Context, ts *ent.Scoped, id int64, role memberrole.Role) error {
 	return ts.Membership().UpdateOneID(id).SetRole(role).Exec(ctx)
 }

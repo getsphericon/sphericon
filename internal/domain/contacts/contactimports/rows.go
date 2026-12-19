@@ -8,13 +8,13 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -23,7 +23,7 @@ import (
 type reading struct {
 	mapping csvimport.Mapping
 	header  []string
-	fields  map[string]customfield.Type
+	fields  map[string]customfieldtype.Type
 	zone    *time.Location
 	// now is when the import reads its rows: a stated time after it is dropped (ADR 0138).
 	now time.Time

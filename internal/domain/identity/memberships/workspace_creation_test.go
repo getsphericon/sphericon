@@ -16,6 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // A Workspace is created with its creator as its only Owner, the Send cap its caller hands it and
@@ -40,13 +43,13 @@ func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *
 	member, err := env.Unscoped.Membership.Query().Where(membership.WorkspaceID(ws.ID)).Only(ctx)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.UmbrellaOwnerRitaID, member.UserID)
-	assert.Equal(t, membership.RoleOwner, member.Role)
-	assert.Equal(t, membership.SourceCreator, member.Source)
+	assert.Equal(t, memberrole.Owner, member.Role)
+	assert.Equal(t, membershipsource.Creator, member.Source)
 
 	entry, err := env.Unscoped.AuditEntry.Query().
 		Where(auditentry.WorkspaceID(ws.ID), auditentry.Action(events.ActionWorkspaceCreate)).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, auditentry.ActorKindUser, entry.ActorKind)
+	assert.Equal(t, auditactor.User, entry.ActorKind)
 	assert.Equal(t, creator.Name, lo.FromPtr(entry.ActorName))
 	assert.Equal(t, "Second Brand", lo.FromPtr(entry.TargetName))
 }

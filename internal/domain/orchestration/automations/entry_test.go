@@ -9,13 +9,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // handSourcedEvent hands the Event of the Contact stored under sourceID, with the action, occurred
@@ -86,11 +86,11 @@ func TestASecondTriggerAfterTheEnrollmentEndedRecordsOnce(t *testing.T) {
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	sources := runSources(runs)
 	require.Equal(t, []string{testStoredSource("evt-first")}, sources)
-	assert.Equal(t, automationrun.ProgressStateExited, runs[0].ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, runs[0].ProgressState)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	skippedFrom := skippedSources(skipped)
 	require.Equal(t, []string{testStoredSource("evt-second")}, skippedFrom)
-	assert.Equal(t, automationskippedentry.ReasonOnce, skipped[0].Reason)
+	assert.Equal(t, automationstep.SkipOnce, skipped[0].Reason)
 	assert.Equal(t, new(testStoredSource("evt-second")), skipped[0].SourceID)
 	assert.True(t, second.Equal(skipped[0].OccurredAt))
 }
@@ -111,14 +111,14 @@ func TestATriggerThatOccurredWhileAnEnrollmentWasActiveRecordsActiveEnrollment(t
 	handSourcedEvent(t, env, c.ID, "payment_failed", "evt-before", moment(40))
 
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	reasons := lo.SliceToMap(skipped, func(e *ent.AutomationSkippedEntry) (string, automationskippedentry.Reason) {
+	reasons := lo.SliceToMap(skipped, func(e *ent.AutomationSkippedEntry) (string, automationstep.SkipReason) {
 		return lo.FromPtr(e.SourceID), e.Reason
 	})
-	assert.Equal(t, map[string]automationskippedentry.Reason{
-		testStoredSource("evt-during"):           automationskippedentry.ReasonActiveEnrollment,
-		testStoredSource("evt-at-the-beginning"): automationskippedentry.ReasonActiveEnrollment,
-		testStoredSource("evt-at-the-end"):       automationskippedentry.ReasonOnce,
-		testStoredSource("evt-before"):           automationskippedentry.ReasonOnce,
+	assert.Equal(t, map[string]automationstep.SkipReason{
+		testStoredSource("evt-during"):           automationstep.SkipActiveEnrollment,
+		testStoredSource("evt-at-the-beginning"): automationstep.SkipActiveEnrollment,
+		testStoredSource("evt-at-the-end"):       automationstep.SkipOnce,
+		testStoredSource("evt-before"):           automationstep.SkipOnce,
 	}, reasons)
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	sources := runSources(runs)
@@ -143,7 +143,7 @@ func TestTheSameEventHandledTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *t
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	skippedFrom := skippedSources(skipped)
 	require.Equal(t, []string{testStoredSource("evt-second")}, skippedFrom)
-	assert.Equal(t, automationskippedentry.ReasonActiveEnrollment, skipped[0].Reason)
+	assert.Equal(t, automationstep.SkipActiveEnrollment, skipped[0].Reason)
 }
 
 // enrollOnFiring runs a Rule Firing's Enroll Action for the Contact in the Automation.
@@ -178,7 +178,7 @@ func TestTheSameFiringRunTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *test
 	skippedOn := skippedFirings(skipped)
 	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringOldID))}, skippedOn)
 	assert.Nil(t, skipped[0].SourceID)
-	assert.Equal(t, automationskippedentry.ReasonActiveEnrollment, skipped[0].Reason)
+	assert.Equal(t, automationstep.SkipActiveEnrollment, skipped[0].Reason)
 }
 
 // A skipped entry names the Firing that caused it, and the Firing belongs to the entry's Contact

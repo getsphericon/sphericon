@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // Suppression is the model entity for the Suppression schema.
@@ -31,9 +32,9 @@ type Suppression struct {
 	// Destination holds the value of the "destination" field.
 	Destination string `json:"destination,omitempty"`
 	// Reason holds the value of the "reason" field.
-	Reason suppression.Reason `json:"reason,omitempty"`
+	Reason suppressionfact.Reason `json:"reason,omitempty"`
 	// Origin holds the value of the "origin" field.
-	Origin suppression.Origin `json:"origin,omitempty"`
+	Origin suppressionfact.Origin `json:"origin,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// LiftedAt holds the value of the "lifted_at" field.
@@ -143,13 +144,13 @@ func (_m *Suppression) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
-				_m.Reason = suppression.Reason(value.String)
+				_m.Reason = suppressionfact.Reason(value.String)
 			}
 		case suppression.FieldOrigin:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field origin", values[i])
 			} else if value.Valid {
-				_m.Origin = suppression.Origin(value.String)
+				_m.Origin = suppressionfact.Origin(value.String)
 			}
 		case suppression.FieldContactID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

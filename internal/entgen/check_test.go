@@ -36,6 +36,7 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		want []string
 	}{
 		{"archivedanddiscarded", []string{"Thing archived-and-discarded"}},
+		{"enumgotype", []string{"Thing.kind enum-vocabulary", "Thing.level enum-vocabulary"}},
 		{"markerwithoutmixin", []string{
 			"Owned marker-without-mixin", "Owned marker-without-mixin", "Aside marker-without-mixin", "Gone marker-without-mixin",
 		}},

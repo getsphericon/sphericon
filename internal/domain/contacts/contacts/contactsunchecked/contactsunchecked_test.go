@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -15,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // unchecked is the module under test, over the harness's contacts module.
@@ -56,9 +56,9 @@ func plan(t *testing.T, env *testhelper.TestEnv) *ent.CustomField {
 func TestApplyingARetypeChangesTheTypeOfTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := plan(t, env)
-	in := contacts.CustomFieldUpdateInput{Revision: new(before.Revision), Type: patch.Set(customfield.TypeNumber)}
+	in := contacts.CustomFieldUpdateInput{Revision: new(before.Revision), Type: patch.Set(customfieldtype.Number)}
 	var key string
-	var retype customfield.Type
+	var retype customfieldtype.Type
 	var retypes bool
 
 	err := update(t, env, fixtures.CustomFieldAcmePlanID, in, func(u edit) error {
@@ -71,9 +71,9 @@ func TestApplyingARetypeChangesTheTypeOfTheField(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.CustomFieldAcmePlanKey, key, "the Removal check reads the key the edit opened")
 	assert.True(t, retypes)
-	assert.Equal(t, customfield.TypeNumber, retype)
+	assert.Equal(t, customfieldtype.Number, retype)
 	edited := plan(t, env)
-	assert.Equal(t, customfield.TypeNumber, edited.Type)
+	assert.Equal(t, customfieldtype.Number, edited.Type)
 	assert.Equal(t, fixtures.CustomFieldAcmePlanName, edited.Name)
 }
 
@@ -83,7 +83,7 @@ func TestAnEditThatKeepsTheTypeIsNoRetype(t *testing.T) {
 	env := testhelper.Setup(t)
 	revision := plan(t, env).Revision
 	for name, in := range map[string]contacts.CustomFieldUpdateInput{
-		"the same type": {Revision: new(revision), Type: patch.Set(customfield.TypeString)},
+		"the same type": {Revision: new(revision), Type: patch.Set(customfieldtype.String)},
 		"a rename":      {Revision: new(revision), Name: patch.Set("Pricing plan")},
 	} {
 		t.Run(name, func(t *testing.T) {

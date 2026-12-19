@@ -9,12 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // contactIn is the fixture Contact of the Workspace with the id.
@@ -52,7 +52,7 @@ func TestEnrollIsOnceEverPerContactAndAutomation(t *testing.T) {
 	require.True(t, enrolled)
 	run, err := s.AutomationRun().Get(ctx, runOf(t, env, fixtures.AutomationWelcomeSeriesID, c.ID))
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 
 	again, err := enrollNow(t, env, s, fixtures.AutomationWelcomeSeriesID, c.ID)
 	require.NoError(t, err)
@@ -76,7 +76,7 @@ func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) 
 	assert.True(t, exited)
 	run, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	assert.Nil(t, run.ResumeAt)
 
 	// test writes: the second exit is the operation under test: an ended enrollment stays ended
@@ -103,10 +103,10 @@ func TestExitEndsOneEnrollmentOfTheAutomation(t *testing.T) {
 	assert.True(t, exited)
 	run, err := s.AutomationRun().Get(ctx, fixtures.AutomationRunWelcomeWaitingID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	other, err := s.AutomationRun().Get(ctx, fixtures.AutomationRunWelcomeWaitingLaterID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateActive, other.ProgressState, "another Enrollment of the Automation goes on")
+	assert.Equal(t, runstate.ProgressStateActive, other.ProgressState, "another Enrollment of the Automation goes on")
 }
 
 // A step job for an Enrollment that has left `active` neither completes nor fails it, and queues
@@ -124,7 +124,7 @@ func TestAStepOfAnExitedEnrollmentLeavesItExited(t *testing.T) {
 
 	run, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	assert.Equal(t, waiting.CurrentStepID, run.CurrentStepID)
 	assert.Nil(t, run.FailureKind)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -158,7 +158,7 @@ func TestAStepJobForAnotherStepLeavesTheEnrollmentWhereItStands(t *testing.T) {
 
 	after, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateActive, after.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, after.ProgressState)
 	assert.Equal(t, before.CurrentStepID, after.CurrentStepID)
 	assert.Equal(t, before.ResumeAt, after.ResumeAt)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())

@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 )
 
 const (
@@ -113,22 +114,10 @@ var (
 	ChatIDValidator func(string) error
 )
 
-// Channel defines the type for the "channel" enum field.
-type Channel string
-
-// Channel values.
-const (
-	ChannelTelegram Channel = "telegram"
-)
-
-func (c Channel) String() string {
-	return string(c)
-}
-
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
-func ChannelValidator(c Channel) error {
+func ChannelValidator(c bindingchannel.Channel) error {
 	switch c {
-	case ChannelTelegram:
+	case "telegram":
 		return nil
 	default:
 		return fmt.Errorf("binding: invalid enum value for channel field: %q", c)
@@ -265,8 +254,3 @@ const (
 	ReadsOf_HasVisitorWith     = "Visitor"
 	ReadsOf_ByVisitorField     = "Visitor"
 )
-
-// Values is every value of the Channel enum, in the schema's order.
-func (Channel) Values() []string {
-	return []string{"telegram"}
-}

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // TrackingAttemptCreate is the builder for creating a TrackingAttempt entity.
@@ -86,7 +87,7 @@ func (_c *TrackingAttemptCreate) SetSource(v string) *TrackingAttemptCreate {
 }
 
 // SetCall sets the "call" field.
-func (_c *TrackingAttemptCreate) SetCall(v trackingattempt.Call) *TrackingAttemptCreate {
+func (_c *TrackingAttemptCreate) SetCall(v trackingcall.Call) *TrackingAttemptCreate {
 	_c.mutation.SetCall(v)
 	return _c
 }

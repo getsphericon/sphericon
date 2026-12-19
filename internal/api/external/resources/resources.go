@@ -16,24 +16,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/rule"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
-	"github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/trackingdomain"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -84,26 +66,42 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/window"
@@ -511,7 +509,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
 	// goverter:enum:transform value
-	CustomerImportModeToResource(source connection.CustomerImportMode) externalapi.CustomerImportMode
+	CustomerImportModeToResource(source customerimportmode.Mode) externalapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) externalapi.CustomerImportPreview
 	CustomerImportPageToResource(source customerimport.Page) externalapi.CustomerImportPage
 	OrderImportProgressToResource(source connections.OrderImportProgress) externalapi.OrderImportProgress
@@ -520,14 +518,14 @@ type Converter interface {
 	// goverter:map CreatedAt ReceivedAt
 	StoreOrderEventToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderEvent
 	// goverter:enum:transform value
-	StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) externalapi.StoreOrderEventOutcome
+	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderEvent
 	ConnectionsToResources(source []*ent.Connection) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
 	// goverter:useEmptyOnNil:slice
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
 	// goverter:enum:transform value
-	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) externalapi.OrderSubscriptionState
+	OrderSubscriptionStateToResource(source ordersubscription.State) externalapi.OrderSubscriptionState
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
@@ -1112,7 +1110,7 @@ type Converter interface {
 	// goverter:map BotID BotId
 	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) externalapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
-	EntryPolicyToResource(source automationversion.EntryPolicy) externalapi.EntryPolicy
+	EntryPolicyToResource(source entrypolicy.Policy) externalapi.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrenceToResource(source localcalendar.Recurrence) externalapi.DateRecurrence
 	// A date Trigger and a Wait until on a date show the same occurrence of a date (ADR 0126).
@@ -1233,6 +1231,8 @@ type Converter interface {
 	// goverter:map EntryVerdict | optEntryVerdict
 	PreviewStepToResource(source automations.PathPreviewStep) externalapi.PathPreviewStep
 	// goverter:enum:transform value
+	// goverter:enum:map SkipMissed @panic
+	// goverter:enum:map SkipSendLocked @panic
 	StepSkipReasonToResource(source automationstep.SkipReason) externalapi.StepSkipReason
 	// goverter:enum:transform value
 	AutomationStepKindToResource(source automationstep.Kind) externalapi.AutomationStepKind
@@ -1243,9 +1243,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	EntryVerdictToResource(source automations.EntryVerdict) externalapi.EntryVerdict
 	// goverter:enum:transform value
-	StepOutcomeToResource(source automationsteprecord.Outcome) externalapi.StepOutcome
+	StepOutcomeToResource(source automationstep.Outcome) externalapi.StepOutcome
 	// goverter:enum:transform value
-	StepMessageStateToResource(source outboundmessage.DeliveryState) externalapi.StepMessageState
+	StepMessageStateToResource(source deliverystate.State) externalapi.StepMessageState
 	// goverter:map ImageURL ImageUrl
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
@@ -1351,7 +1351,7 @@ type Converter interface {
 	// The Engagement tracking consent as it is recorded, read by id and listed.
 	EngagementTrackingConsentRowToResource(source *ent.EngagementTrackingConsent) externalapi.EngagementTrackingConsentResource
 	// goverter:enum:transform value
-	EngagementTrackingStateToResource(source engagementtrackingconsent.State) externalapi.EngagementTrackingState
+	EngagementTrackingStateToResource(source trackingconsent.State) externalapi.EngagementTrackingState
 	// What the app holds about one Destination (the lookup), whether or not a Contact holds it.
 	// goverter:useEmptyOnNil:slice
 	// goverter:map OptOuts Unsubscribes
@@ -1518,29 +1518,48 @@ type Converter interface {
 	// goverter:enum:map ReportPeriod90Days AutomationReportPeriod90d
 	AutomationReportPeriodToResource(source automations.ReportPeriod) externalapi.AutomationReportPeriod
 	// goverter:enum:transform value
-	AutomationActivityStateToResource(source automation.ActivityState) externalapi.AutomationActivityState
+	AutomationActivityStateToResource(source definitionstate.ActivityState) externalapi.AutomationActivityState
 	// goverter:enum:transform value
-	BroadcastSendStateToResource(source broadcast.SendState) externalapi.BroadcastSendState
+	BroadcastSendStateToResource(source sendstate.State) externalapi.BroadcastSendState
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) externalapi.BroadcastChannel
 	// goverter:enum:transform value
-	CapturedMessageSurfaceToResource(source capturedmessage.Surface) externalapi.CapturedMessageSurface
+	CapturedMessageSurfaceToResource(source capturedsurface.Surface) externalapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	ContactExportSourceToResource(source contact.Source) externalapi.ContactExportSource
+	ContactExportSourceToResource(source contactsource.Source) externalapi.ContactExportSource
 	// goverter:enum:transform value
-	OptOutViaToResource(source unsubscribe.Via) externalapi.OptOutVia
+	OptOutViaToResource(source unsubscribevia.Via) externalapi.OptOutVia
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) externalapi.HoldReason
 	// goverter:enum:transform value
-	CustomFieldTypeToResource(source customfield.Type) externalapi.CustomFieldType
+	CustomFieldTypeToResource(source customfieldtype.Type) externalapi.CustomFieldType
 	// goverter:enum:transform value
-	EnrollmentFailureKindToResource(source automationrun.FailureKind) externalapi.EnrollmentFailureKind
+	EnrollmentFailureKindToResource(source runstate.FailureKind) externalapi.EnrollmentFailureKind
 	// goverter:enum:transform value
-	EnrollmentExitReasonToResource(source automationrun.ExitReason) externalapi.EnrollmentExitReason
+	EnrollmentExitReasonToResource(source runstate.ExitReason) externalapi.EnrollmentExitReason
 	// goverter:enum:transform value
-	EnrollmentProgressStateToResource(source automationrun.ProgressState) externalapi.EnrollmentProgressState
+	EnrollmentProgressStateToResource(source runstate.ProgressState) externalapi.EnrollmentProgressState
+	// A skipped entry has the reasons of an entry only: the Steps' own reasons never reach it.
 	// goverter:enum:transform value
-	SkippedEntryReasonToResource(source automationskippedentry.Reason) externalapi.SkippedEntryReason
+	// goverter:enum:map SkipSuppressed @panic
+	// goverter:enum:map SkipUnsubscribedEverything @panic
+	// goverter:enum:map SkipUnsubscribedSource @panic
+	// goverter:enum:map SkipControlGroup @panic
+	// goverter:enum:map SkipUnconfirmed @panic
+	// goverter:enum:map SkipNoDestination @panic
+	// goverter:enum:map SkipContactErased @panic
+	// goverter:enum:map SkipNoLocalTime @panic
+	// goverter:enum:map SkipFrequencyCap @panic
+	// goverter:enum:map SkipInactiveTarget @panic
+	// goverter:enum:map SkipDateTrigger @panic
+	// goverter:enum:map SkipNoProperty @panic
+	// goverter:enum:map SkipTypeMismatch @panic
+	// goverter:enum:map SkipNoField @panic
+	// goverter:enum:map SkipNoMembers @panic
+	// goverter:enum:map SkipNoSystemSender @panic
+	// goverter:enum:map SkipNotifyCap @panic
+	// goverter:enum:map SkipRenderFailed @panic
+	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -1566,7 +1585,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	RuleDryRunOutcomeToResource(source rules.DryRunOutcome) externalapi.RuleDryRunOutcome
 	// goverter:enum:transform value
-	RuleActivityStateToResource(source rule.ActivityState) externalapi.RuleActivityState
+	RuleActivityStateToResource(source definitionstate.ActivityState) externalapi.RuleActivityState
 	// goverter:enum:transform value
 	SuppressionChannelToResource(source channels.Channel) externalapi.SuppressionChannel
 	// The channel of an Unsubscribe and of a Confirmation.
@@ -1575,9 +1594,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	ConfirmationProvenanceToResource(source provenance.Confirmation) externalapi.ConfirmationProvenance
 	// goverter:enum:transform value
-	SuppressionReasonToResource(source suppression.Reason) externalapi.SuppressionReason
+	SuppressionReasonToResource(source suppressionfact.Reason) externalapi.SuppressionReason
 	// goverter:enum:transform value
-	TrackingReasonToResource(source trackingdomain.Reason) externalapi.TrackingReason
+	TrackingReasonToResource(source trackinghost.Reason) externalapi.TrackingReason
 	// goverter:enum:transform value
 	SkippedReasonToResource(source skipreason.Reason) externalapi.SkippedReason
 	// goverter:enum:transform value
@@ -1589,11 +1608,11 @@ type Converter interface {
 	// goverter:map Member Cause
 	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) externalapi.DeferralCauseCount
 	// goverter:enum:transform value
-	TrackingDomainServingStateToResource(source trackingdomain.ServingState) externalapi.TrackingDomainServingState
+	TrackingDomainServingStateToResource(source trackinghost.ServingState) externalapi.TrackingDomainServingState
 	// goverter:enum:transform value
-	TrackingDomainRotationStateToResource(source trackingdomain.RotationState) externalapi.TrackingDomainRotationState
+	TrackingDomainRotationStateToResource(source trackinghost.RotationState) externalapi.TrackingDomainRotationState
 	// goverter:enum:transform value
-	WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) externalapi.WebhookDisabledReason
+	WebhookDisabledReasonToResource(source webhookdisabled.Reason) externalapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
 	WebhookErrorKindToResource(source webhookerror.Kind) externalapi.WebhookErrorKind
@@ -2038,7 +2057,7 @@ func optInt32(v *int) externalapi.OptInt32 {
 	return externalapi.NewOptInt32FromPtr(convert.Int32Ptr(v))
 }
 
-func optTrackingReason(c Converter, v *trackingdomain.Reason) externalapi.OptTrackingReason {
+func optTrackingReason(c Converter, v *trackinghost.Reason) externalapi.OptTrackingReason {
 	return convert.OptVia[externalapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
@@ -2062,7 +2081,7 @@ func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedR
 	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
 }
 
-func optEnrollmentExitReason(c Converter, v *automationrun.ExitReason) externalapi.OptEnrollmentExitReason {
+func optEnrollmentExitReason(c Converter, v *runstate.ExitReason) externalapi.OptEnrollmentExitReason {
 	return convert.OptVia[externalapi.OptEnrollmentExitReason](v, c.EnrollmentExitReasonToResource)
 }
 
@@ -2174,7 +2193,7 @@ func webhookFailure(c Converter, e *ent.WebhookEndpoint) externalapi.OptWebhookF
 }
 
 // optWebhookDisabledReason is why the endpoint turned itself off; absent otherwise.
-func optWebhookDisabledReason(c Converter, v *webhookendpoint.DisabledReason) externalapi.OptWebhookDisabledReason {
+func optWebhookDisabledReason(c Converter, v *webhookdisabled.Reason) externalapi.OptWebhookDisabledReason {
 	return convert.OptVia[externalapi.OptWebhookDisabledReason](v, c.WebhookDisabledReasonToResource)
 }
 
@@ -2294,7 +2313,7 @@ func nilConsentReturnVia(value string) externalapi.NilConsentReturnVia {
 	return externalapi.NewNilConsentReturnVia(via)
 }
 
-func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {
+func nilOptOutVia(c Converter, v *unsubscribevia.Via) externalapi.NilOptOutVia {
 	return convert.NilVia[externalapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
 
@@ -2317,7 +2336,7 @@ func schemaObject(schema json.RawMessage) externalapi.JsonObject {
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the
 // Condition's table, listed so a client offers what the server takes.
-func customFieldConditionTests(c Converter, t customfield.Type) externalapi.CustomFieldConditionTests {
+func customFieldConditionTests(c Converter, t customfieldtype.Type) externalapi.CustomFieldConditionTests {
 	return c.ConditionTestsToResource(condition.CustomFieldTests(t))
 }
 
@@ -2683,7 +2702,7 @@ func nilConfirmationProvenance(c Converter, v *provenance.Confirmation) external
 	return convert.NilVia[externalapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
 }
 
-func nilSuppressionReason(c Converter, v *suppression.Reason) externalapi.NilSuppressionReason {
+func nilSuppressionReason(c Converter, v *suppressionfact.Reason) externalapi.NilSuppressionReason {
 	return convert.NilVia[externalapi.NilSuppressionReason](v, c.SuppressionReasonToResource)
 }
 
@@ -2879,15 +2898,15 @@ func optEntryVerdict(c Converter, v *automations.EntryVerdict) externalapi.OptEn
 	return convert.OptVia[externalapi.OptEntryVerdict](v, c.EntryVerdictToResource)
 }
 
-func optStepOutcome(c Converter, v *automationsteprecord.Outcome) externalapi.OptStepOutcome {
+func optStepOutcome(c Converter, v *automationstep.Outcome) externalapi.OptStepOutcome {
 	return convert.OptVia[externalapi.OptStepOutcome](v, c.StepOutcomeToResource)
 }
 
-func optStepMessageState(c Converter, v *outboundmessage.DeliveryState) externalapi.OptStepMessageState {
+func optStepMessageState(c Converter, v *deliverystate.State) externalapi.OptStepMessageState {
 	return convert.OptVia[externalapi.OptStepMessageState](v, c.StepMessageStateToResource)
 }
 
-func optHTTPFailure(c Converter, v *automationrun.FailureKind) externalapi.OptEnrollmentFailureKind {
+func optHTTPFailure(c Converter, v *runstate.FailureKind) externalapi.OptEnrollmentFailureKind {
 	return convert.OptVia[externalapi.OptEnrollmentFailureKind](v, c.EnrollmentFailureKindToResource)
 }
 

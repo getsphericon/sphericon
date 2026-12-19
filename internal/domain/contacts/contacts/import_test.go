@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -91,7 +91,7 @@ func TestAnImportMarksWhatItsRowsPublishAndAuditsNothingItself(t *testing.T) {
 	require.Equal(t, []int64{out.Items[0].Value.Contact.ID}, createdFor)
 	assert.True(t, events.WasHistory(created[0]), "history")
 	assert.Empty(t, live, "history is queued for no live consumer")
-	assert.Equal(t, contact.SourceImport, out.Items[0].Value.Contact.Source)
+	assert.Equal(t, contactsource.Import, out.Items[0].Value.Contact.Source)
 	assert.Empty(t, audited)
 }
 
@@ -130,7 +130,7 @@ func TestABatchUpsertRefusesARowWhoseKeysNameTwoContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	intake := testhelper.Module[*contacts.Module](env)
 
-	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceAPI, []contacts.IntakeInput{{
+	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{{
 		Email: new(fixtures.ContactAliceEmail), Phone: new(fixtures.ContactTexterPhone),
 	}})
 	require.NoError(t, err)

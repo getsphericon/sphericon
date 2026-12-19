@@ -11,10 +11,10 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // Module is the contacts module's unchecked operations: it opens a CustomFieldUpdate on the field's
@@ -57,7 +57,7 @@ func (m *Module) CustomFieldUpdateIn(ctx context.Context, l *ent.WorkspaceLocked
 func (u *CustomFieldUpdate) Key() string { return u.field.Key }
 
 // Retype returns the type the edit changes the field to, and false when the edit keeps its type.
-func (u *CustomFieldUpdate) Retype() (customfield.Type, bool) {
+func (u *CustomFieldUpdate) Retype() (customfieldtype.Type, bool) {
 	t, ok := u.in.Type.Get()
 	if !ok || t == u.field.Type {
 		return "", false

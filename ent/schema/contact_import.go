@@ -44,12 +44,12 @@ func (ContactImport) Fields() []ent.Field {
 		// then done; cancelled and failed end it early. Moved only by the module's machine.
 		field.Enum("progress_state").
 			Annotations(Machine()).
-			Values("uploaded", "ready", "running", "cancelled", "failed", "done"),
+			GoType(csvimport.ProgressState("")),
 		// The facts of the file, read once at upload: the character its cells are separated by,
 		// its header, its size in bytes, its rows below the header and those whose cell count
 		// differs from the header's.
 		field.Enum("delimiter").
-			Values("comma", "semicolon", "tab").
+			GoType(csvimport.Delimiter("")).
 			Immutable(),
 		field.JSON("header", []string{}).
 			Immutable(),

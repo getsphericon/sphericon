@@ -13,9 +13,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // Consent recorded from evidence (ADR 0077): a text goes only to a number with a Confirmation on
@@ -112,7 +113,7 @@ func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.
 	}
 	_, err = m.recordIn(ctx, s, grant{
 		channel: channel, destination: destination, provenance: provenance.ImportedConfirmation,
-		evidence: &ev, contactID: holder, held: true, at: consentstamps.At(m.occurred(ev)),
+		evidence: &ev, contactID: holder, held: true, at: consentorder.At(m.occurred(ev)),
 	})
 	return err
 }
@@ -169,7 +170,7 @@ func missingDestination(channel channels.Channel) error {
 // the Contact whose phone the number is, when there is one; a START creates no Contact. A START
 // that occurred before the number's opt-out state (the person stopped later) lifts nothing,
 // records nothing and reports false (ADR 0154).
-func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, at consentstamps.Occurrence) (bool, error) {
+func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, at consentorder.Occurrence) (bool, error) {
 	number, err := unsubscribes.SMSNumber(number)
 	if err != nil {
 		return false, err
@@ -230,7 +231,7 @@ type ContactSMS struct {
 // SMSOptOut is the opt-out of a phone from every SMS of the Workspace: how the person stopped, and
 // when.
 type SMSOptOut struct {
-	Via        unsubscribe.Via
+	Via        unsubscribevia.Via
 	OptedOutAt time.Time
 }
 

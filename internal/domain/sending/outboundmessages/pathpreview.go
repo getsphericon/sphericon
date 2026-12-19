@@ -155,18 +155,18 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 	if err != nil {
 		return PreviewSend{}, err
 	}
-	if !over.until.IsZero() {
+	if !over.Until.IsZero() {
 		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
 		var places []string
 		for _, candidate := range targets {
 			release := stands[candidate.dest].Release
-			if !release.IsZero() && !release.After(over.until) {
+			if !release.IsZero() && !release.After(over.Until) {
 				places = append(places, candidate.dest)
 			}
 		}
-		return PreviewSend{places: places, Verdict: PreviewDeferred, DeferralCause: new(deferralcause.FrequencyCap), DeferredUntil: &over.until, Tracked: tracked}, err
+		return PreviewSend{places: places, Verdict: PreviewDeferred, DeferralCause: new(deferralcause.FrequencyCap), DeferredUntil: &over.Until, Tracked: tracked}, err
 	}
-	return PreviewSend{Verdict: PreviewSkipped, SkippedReason: &over.skip}, nil
+	return PreviewSend{Verdict: PreviewSkipped, SkippedReason: &over.Skip}, nil
 }
 
 // projectedOptOut is a read-only overlay of the opt-outs the preview walked.

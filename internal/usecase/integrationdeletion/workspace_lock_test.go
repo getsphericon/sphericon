@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Deleting an Integration and scheduling a draft that sends through it take the Workspace's lock
@@ -30,7 +30,7 @@ func TestADeleteOfAnIntegrationQueuedFirstRefusesTheScheduleThroughIt(t *testing
 	require.NoError(t, errs["delete"])
 	require.ErrorIs(t, errs["schedule"], outboundmessages.ErrRouteHeld)
 	b := r.broadcast(t)
-	assert.Equal(t, broadcast.SendStateDraft, b.SendState)
+	assert.Equal(t, sendstate.Draft, b.SendState)
 }
 
 func TestAScheduleQueuedFirstRefusesTheDeleteOfTheIntegrationItSendsThrough(t *testing.T) {
@@ -43,7 +43,7 @@ func TestAScheduleQueuedFirstRefusesTheDeleteOfTheIntegrationItSendsThrough(t *t
 	var used *liveuse.Error
 	require.ErrorAs(t, errs["delete"], &used)
 	assert.Equal(t, []liveuse.User{{Kind: liveuse.Broadcast, ID: b.ID, Name: b.Name}}, used.Users)
-	assert.Equal(t, broadcast.SendStateScheduled, b.SendState)
+	assert.Equal(t, sendstate.Scheduled, b.SendState)
 }
 
 // integrationRace is a draft Broadcast that sends through an Integration, with a writer that

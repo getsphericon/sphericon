@@ -7,12 +7,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // publishWinBack publishes the draft Automation of a Workspace the fixtures leave with a postal address and no
@@ -39,7 +39,7 @@ func TestPublishOfAnEmailStepIsRefusedWithoutAConsentStatement(t *testing.T) {
 	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
 	_, err = m.Publish(t.Context(), s, fixtures.AutomationUnstatedInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedInactiveID))
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
-	assert.Equal(t, automation.ActivityStateInactive, env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationUnstatedInactiveID).ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationUnstatedInactiveID).ActivityState)
 }
 
 // After the statement Publish and the resume of an inactive Automation really go through. Unstated is
@@ -58,11 +58,11 @@ func TestPublishAndResumeOfAnEmailAutomationGoThroughAfterTheConsentStatement(t 
 	// test writes: arming is the operation under test
 	resumed, err := m.Publish(t.Context(), s, fixtures.AutomationUnstatedInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedInactiveID))
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateActive, resumed.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, resumed.ActivityState)
 	// test writes: arming is the operation under test
 	published, err := m.Publish(t.Context(), s, fixtures.AutomationUnstatedWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedWinBackID))
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, published.ActivityState)
 }
 
 // A self-hosted Instance is never asked. The fixture's Integration sends from an unverified From, the

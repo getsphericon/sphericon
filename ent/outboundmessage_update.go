@@ -25,8 +25,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // OutboundMessageUpdate is the builder for updating OutboundMessage entities.
@@ -182,13 +184,13 @@ func (_u *OutboundMessageUpdate) ClearProviderMessageID() *OutboundMessageUpdate
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (_u *OutboundMessageUpdate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpdate {
+func (_u *OutboundMessageUpdate) SetDeliveryState(v deliverystate.State) *OutboundMessageUpdate {
 	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
 // SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageUpdate {
+func (_u *OutboundMessageUpdate) SetNillableDeliveryState(v *deliverystate.State) *OutboundMessageUpdate {
 	if v != nil {
 		_u.SetDeliveryState(*v)
 	}
@@ -276,13 +278,13 @@ func (_u *OutboundMessageUpdate) ClearDeferralCause() *OutboundMessageUpdate {
 }
 
 // SetWindowZones sets the "window_zones" field.
-func (_u *OutboundMessageUpdate) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageUpdate {
+func (_u *OutboundMessageUpdate) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageUpdate {
 	_u.mutation.SetWindowZones(v)
 	return _u
 }
 
 // SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableWindowZones(v *outboundmessage.WindowZones) *OutboundMessageUpdate {
+func (_u *OutboundMessageUpdate) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageUpdate {
 	if v != nil {
 		_u.SetWindowZones(*v)
 	}
@@ -1687,13 +1689,13 @@ func (_u *OutboundMessageUpdateOne) ClearProviderMessageID() *OutboundMessageUpd
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (_u *OutboundMessageUpdateOne) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpdateOne {
+func (_u *OutboundMessageUpdateOne) SetDeliveryState(v deliverystate.State) *OutboundMessageUpdateOne {
 	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
 // SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageUpdateOne {
+func (_u *OutboundMessageUpdateOne) SetNillableDeliveryState(v *deliverystate.State) *OutboundMessageUpdateOne {
 	if v != nil {
 		_u.SetDeliveryState(*v)
 	}
@@ -1781,13 +1783,13 @@ func (_u *OutboundMessageUpdateOne) ClearDeferralCause() *OutboundMessageUpdateO
 }
 
 // SetWindowZones sets the "window_zones" field.
-func (_u *OutboundMessageUpdateOne) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageUpdateOne {
+func (_u *OutboundMessageUpdateOne) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageUpdateOne {
 	_u.mutation.SetWindowZones(v)
 	return _u
 }
 
 // SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableWindowZones(v *outboundmessage.WindowZones) *OutboundMessageUpdateOne {
+func (_u *OutboundMessageUpdateOne) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageUpdateOne {
 	if v != nil {
 		_u.SetWindowZones(*v)
 	}

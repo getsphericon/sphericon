@@ -107,6 +107,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // UpdateWorkspaceStanding confines a standing update to the scope's Workspace and runs
@@ -2009,7 +2011,7 @@ func (x *WorkspaceScopedUpdateOne) ClearTimezone() *WorkspaceScopedUpdateOne {
 const RoleOf_WorkspaceScopedUpdateOne_ClearTimezone = RoleStep
 
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
-func (x *WorkspaceScopedUpdateOne) SetEngagementTrackingDefault(v workspace.EngagementTrackingDefault) *WorkspaceScopedUpdateOne {
+func (x *WorkspaceScopedUpdateOne) SetEngagementTrackingDefault(v trackingdecision.Decision) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetEngagementTrackingDefault(v) })
 	return x
 }
@@ -2017,7 +2019,7 @@ func (x *WorkspaceScopedUpdateOne) SetEngagementTrackingDefault(v workspace.Enga
 const RoleOf_WorkspaceScopedUpdateOne_SetEngagementTrackingDefault = RoleStep
 
 // SetNillableEngagementTrackingDefault sets the "engagement_tracking_default" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableEngagementTrackingDefault(v *workspace.EngagementTrackingDefault) *WorkspaceScopedUpdateOne {
+func (x *WorkspaceScopedUpdateOne) SetNillableEngagementTrackingDefault(v *trackingdecision.Decision) *WorkspaceScopedUpdateOne {
 	if v != nil {
 		x.SetEngagementTrackingDefault(*v)
 	}
@@ -2329,7 +2331,7 @@ const RoleOf_WorkspaceScopedUpdateOne_ClearSuspendedAt = RoleStep
 const ClearsState_WorkspaceScopedUpdateOne_ClearSuspendedAt = "SuspendedAt"
 
 // SetSuspendedByKind sets the "suspended_by_kind" field.
-func (x *WorkspaceScopedUpdateOne) SetSuspendedByKind(v workspace.SuspendedByKind) *WorkspaceScopedUpdateOne {
+func (x *WorkspaceScopedUpdateOne) SetSuspendedByKind(v suspensionactor.Kind) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetSuspendedByKind(v) })
 	return x
 }
@@ -2337,7 +2339,7 @@ func (x *WorkspaceScopedUpdateOne) SetSuspendedByKind(v workspace.SuspendedByKin
 const RoleOf_WorkspaceScopedUpdateOne_SetSuspendedByKind = RoleStep
 
 // SetNillableSuspendedByKind sets the "suspended_by_kind" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableSuspendedByKind(v *workspace.SuspendedByKind) *WorkspaceScopedUpdateOne {
+func (x *WorkspaceScopedUpdateOne) SetNillableSuspendedByKind(v *suspensionactor.Kind) *WorkspaceScopedUpdateOne {
 	if v != nil {
 		x.SetSuspendedByKind(*v)
 	}

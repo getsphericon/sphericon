@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // queuedOnTheContact runs the writers queued behind a transaction of the test's own that holds the
@@ -93,7 +94,7 @@ func TestATagStepAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 				Exist(ctx)
 			require.NoError(t, err)
 
-			assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+			assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 			wantStep := e.env.StepIDAt(t, runID, tc.wantStep)
 			assert.Equal(t, wantStep, lo.FromPtr(run.CurrentStepID))
 			assert.Equal(t, tc.wantTagged, tagged)

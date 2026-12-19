@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 func TestRuleActionEnrollsTheContactInAnAutomation(t *testing.T) {
@@ -106,7 +107,7 @@ func TestARuleEnrollmentBeginsWhenTheEventTheRuleFiredOnOccurred(t *testing.T) {
 	results := f.Results
 	steps := env.JobsOf(t, jobkind.RunStep.Kind)
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Succeeded}}, results)
-	assert.Equal(t, automationrun.ProgressStateGoalReached, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateGoalReached, run.ProgressState)
 	assert.WithinDuration(t, fired.OccurredAt, run.BeganAt, time.Microsecond)
 	assert.Empty(t, steps, "no step runs after the goal")
 	assert.Equal(t, new(fixtures.EventRecoveryRuleTriggerAction), run.EventAction)

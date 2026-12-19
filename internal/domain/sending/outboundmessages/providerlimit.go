@@ -33,7 +33,7 @@ func (m *Module) capacity(ctx context.Context, s *ent.Scoped, r Route) (provider
 // quota (ADR 0023), and the Workspace Send cap (ADR 0067), at the module's clock. It
 // returns the shortfall when a limit is spent (how long until capacity returns and whether the Send
 // cap is why), and the zero Shortfall when the message may go (also when neither applies, which
-// costs no write). A message that never defers (kindPolicy.defers: Transactional) is never delayed
+// costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional) is never delayed
 // by either, but it is spent from every bucket unconditionally, so they may go negative and later
 // marketing sends wait longer. A route with no Integration row (a test double) has no Provider
 // limit; its Workspace's Send cap still applies.
@@ -44,7 +44,7 @@ func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Rout
 	}
 	res.SendCap = m.sendCaps.Of(ws)
 	policy := req.policy()
-	if !policy.defers {
+	if !policy.Defers {
 		if err := m.buckets.Spend(ctx, s, res); err != nil {
 			return providerlimit.Shortfall{}, fmt.Errorf("outbound: spend send capacity: %w", err)
 		}

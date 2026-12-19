@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 const (
@@ -114,24 +115,10 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// State defines the type for the "state" enum field.
-type State string
-
-// State values.
-const (
-	StateProviderDefault State = "provider_default"
-	StateCustom          State = "custom"
-	StateUnknown         State = "unknown"
-)
-
-func (s State) String() string {
-	return string(s)
-}
-
 // StateValidator is a validator for the "state" field enum values. It is called by the builders before save.
-func StateValidator(s State) error {
+func StateValidator(s sendingenvelope.State) error {
 	switch s {
-	case StateProviderDefault, StateCustom, StateUnknown:
+	case "provider_default", "custom", "unknown":
 		return nil
 	default:
 		return fmt.Errorf("sendingdomainenvelope: invalid enum value for state field: %q", s)
@@ -315,8 +302,3 @@ const (
 	ReadsOf_HasIntegrationWith   = "Integration"
 	ReadsOf_ByIntegrationField   = "Integration"
 )
-
-// Values is every value of the State enum, in the schema's order.
-func (State) Values() []string {
-	return []string{"provider_default", "custom", "unknown"}
-}

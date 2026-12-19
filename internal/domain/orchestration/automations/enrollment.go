@@ -12,20 +12,22 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -130,7 +132,7 @@ type entered struct {
 	// first is the Step the Enrollment stands on when stepping, due when it is a wait.
 	first   automationstep.ID
 	due     *time.Time
-	skipped automationskippedentry.Reason
+	skipped automationstep.SkipReason
 }
 
 // enrollmentTargetSkip checks the live target again when a queued Action or Step runs.
@@ -195,7 +197,7 @@ func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *ent.Scoped, pub 
 
 // active is whether the Automation is kept and active, so it may enroll anybody.
 func active(a *ent.Automation) bool {
-	return a.ArchivedAt == nil && a.ActivityState == automation.ActivityStateActive
+	return a.ArchivedAt == nil && a.ActivityState == definitionstate.ActivityStateActive
 }
 
 // The unique constraints of the Automation's tables (ADR 0106): no client can break them.
@@ -276,16 +278,16 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 	first, stepping := automationstep.First(a.row.LiveVersion().Steps)
 	var arrived automationstep.Due
 	if stepping && endedBy == nil {
-		arrived, err = arrive(first, now, arrival{
-			contact: func() (automationstep.Contact, error) { return calendarOf(ctx, s, held.Contact()) },
+		arrived, err = arrival.Arrive(first, now, arrival.Facts{
+			Contact: func() (automationstep.Contact, error) { return calendarOf(ctx, s, held.Contact()) },
 			// An Enrollment that begins has passed no send Step: it was sent no message.
-			message: func(automationstep.AwaitedMessage) (heard, error) { return heard{}, nil },
+			Message: func() (arrival.Heard, error) { return arrival.Heard{}, nil },
 		})
 		if err != nil {
 			return entered{}, err
 		}
 	}
-	begun, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, dueAt(arrived), endedBy == nil)
+	begun, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, arrival.DueAt(arrived), endedBy == nil)
 	if err != nil || !inserted {
 		return entered{}, err
 	}
@@ -382,7 +384,7 @@ func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveSh
 		SetVersionID(a.row.LiveVersion().ID).
 		SetContactID(begun.ContactID).
 		SetOrdinal(ordinal).
-		SetProgressState(automationrun.ProgressStateActive).
+		SetProgressState(runstate.ProgressStateActive).
 		SetBeganAt(o.OccurredAt).
 		SetChain(begun.Chain).
 		SetNillableKeyValue(o.KeyValue).
@@ -466,20 +468,20 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 // Enrollment was ended; the finished ones are left alone, and so is one another writer moved first.
 // An Enrollment that begins after it is not exited (ADR 0081, ADR 0127).
 func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
-	return m.exit(ctx, s, automationID, contactID, automationrun.ExitReasonDirect, "")
+	return m.exit(ctx, s, automationID, contactID, runstate.ExitReasonDirect, "")
 }
 
 // ExitOnTelegramLink stops the Enrollments covered by an Automation-scoped Telegram unsubscribe.
 func (m *Module) ExitOnTelegramLink(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
-	return m.exit(ctx, s, automationID, contactID, automationrun.ExitReasonTelegramLink, systemevent.TelegramUnsubscribed)
+	return m.exit(ctx, s, automationID, contactID, runstate.ExitReasonTelegramLink, systemevent.TelegramUnsubscribed)
 }
 
-func (m *Module) exit(ctx context.Context, s *ent.Scoped, automationID, contactID int64, reason automationrun.ExitReason, action string) (bool, error) {
+func (m *Module) exit(ctx context.Context, s *ent.Scoped, automationID, contactID int64, reason runstate.ExitReason, action string) (bool, error) {
 	runIDs, err := s.AutomationRun().Query().
 		Where(
 			automationrun.AutomationID(automationID),
 			automationrun.ContactID(contactID),
-			automationrun.ProgressStateEQ(automationrun.ProgressStateActive),
+			automationrun.ProgressStateEQ(runstate.ProgressStateActive),
 		).
 		Order(ent.Asc(automationrun.FieldID)).
 		IDs(ctx)
@@ -490,7 +492,7 @@ func (m *Module) exit(ctx context.Context, s *ent.Scoped, automationID, contactI
 }
 
 // exitRuns ends the Enrollments of the ids, each as Exit does, and reports whether one was ended.
-func (m *Module) exitRuns(ctx context.Context, s *ent.Scoped, runIDs []int64, reason automationrun.ExitReason, action string) (bool, error) {
+func (m *Module) exitRuns(ctx context.Context, s *ent.Scoped, runIDs []int64, reason runstate.ExitReason, action string) (bool, error) {
 	exited := false
 	for _, runID := range runIDs {
 		err := exitRun(ctx, m.bus, s, runID, m.now(), reason, action)
@@ -524,7 +526,7 @@ func endActive(ctx context.Context, s *ent.Scoped, bus *events.Bus, automationID
 	ended := 0
 	for {
 		runIDs, err := s.AutomationRun().Query().
-			Where(automationrun.AutomationID(automationID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+			Where(automationrun.AutomationID(automationID), automationrun.ProgressStateEQ(runstate.ProgressStateActive)).
 			Order(ent.Asc(automationrun.FieldID)).
 			Limit(endBatch).
 			ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
@@ -543,7 +545,7 @@ func endActive(ctx context.Context, s *ent.Scoped, bus *events.Bus, automationID
 // exitRun ends one Enrollment by run id at now, the caller's clock, and publishes its end with bus
 // in the transaction s is bound to (Bus.PublishIn). lifecycle.ErrInvalidTransition when it is no
 // longer active.
-func exitRun(ctx context.Context, bus *events.Bus, s *ent.Scoped, runID int64, now time.Time, reason automationrun.ExitReason, action string) error {
+func exitRun(ctx context.Context, bus *events.Bus, s *ent.Scoped, runID int64, now time.Time, reason runstate.ExitReason, action string) error {
 	end, err := moved(ctx, s, runID, triggerExit, now, endingDetails(reason, action))
 	if err != nil {
 		return err
@@ -592,7 +594,7 @@ func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub eve
 		return err // a Contact erased since has no Enrollment left to end
 	}
 	query := s.AutomationRun().Query().
-		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(runstate.ProgressStateActive)).
 		// In id order, as every writer of many Enrollments takes them (endActive), so two of them
 		// never wait for each other's rows.
 		Order(ent.Asc(automationrun.FieldID)).
@@ -715,7 +717,7 @@ func exitScope(m eventmatcher.Matcher, a *ent.Automation) []predicate.Event {
 func triggeredBy(ctx context.Context, s *ent.Scoped, ev Event, contactID int64) ([]int64, error) {
 	candidates, err := s.Automation().Query().
 		Where(
-			automation.ActivityStateEQ(automation.ActivityStateActive),
+			automation.ActivityStateEQ(definitionstate.ActivityStateActive),
 			automation.HasLiveVersionWith(automationversion.TriggerAction(ev.Action)),
 		).
 		// What eventMatcherOf reads of the version: its Trigger, not its steps.

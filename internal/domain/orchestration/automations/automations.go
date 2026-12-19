@@ -26,7 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -59,9 +58,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -637,7 +640,7 @@ func (m *Module) dateFieldProblem(ctx context.Context, s *ent.Scoped, d datetrig
 	if field == nil {
 		return fmt.Sprintf("the Workspace has no Custom field %q", d.Field.Key), nil
 	}
-	if field.Type != customfield.TypeDatetime {
+	if field.Type != customfieldtype.Datetime {
 		return fmt.Sprintf("the Custom field %q is a %s, not a datetime", d.Field.Key, field.Type), nil
 	}
 	return "", nil
@@ -985,7 +988,7 @@ func normalizeGoal(goal *eventmatcher.Matcher) *eventmatcher.Matcher {
 // and Key, the Enrollment key, the name of a property of the triggering Event by whose value a
 // Contact may have several active Enrollments, nil or blank for none.
 type Entry struct {
-	Policy        automationversion.EntryPolicy
+	Policy        entrypolicy.Policy
 	CooldownHours *int
 	Key           *string
 }
@@ -1001,14 +1004,14 @@ const secondsPerHour = 3600
 // defaultEntry is the Entry settings a version stores with no Entry given: `once`, the default
 // cooldown and no Enrollment key. A date Trigger stores them.
 var defaultEntry = entrySettings{
-	policy: automationversion.EntryPolicyOnce, cooldown: automationversionbounds.TriggerCooldownHoursDefault * secondsPerHour,
+	policy: entrypolicy.Once, cooldown: automationversionbounds.TriggerCooldownHoursDefault * secondsPerHour,
 }
 
 // normalizeEntry turns an Entry into its stored form, the defaults filled in, and refuses a
 // cooldown out of its bounds (automationversionbounds.EntryCooldownHours). The Enrollment key is trimmed, and a
 // blank one is none (ADR 0206): any other text is a property name, as a filter's keys are.
 func normalizeEntry(e Entry) (entrySettings, error) {
-	policy := cmp.Or(e.Policy, automationversion.EntryPolicyOnce)
+	policy := cmp.Or(e.Policy, entrypolicy.Once)
 	if err := automationversion.EntryPolicyValidator(policy); err != nil {
 		return entrySettings{}, ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.EntryPolicy), fmt.Sprintf("%q is not an entry policy", policy), "")
 	}
@@ -1038,7 +1041,7 @@ func CooldownHours(v *ent.AutomationVersion) int {
 // entrySettings is an Entry as a version stores it: the policy, the cooldown in seconds and the
 // Enrollment key, nil for none.
 type entrySettings struct {
-	policy   automationversion.EntryPolicy
+	policy   entrypolicy.Policy
 	cooldown int
 	key      *string
 }
@@ -1137,7 +1140,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 				return 0, err
 			}
 		}
-		a, err := ts.Automation().Create().SetName(in.Name).SetNillableTopicID(in.TopicID).SetNillablePublicName(publicName).SetActivityState(automation.ActivityStateInactive).Save(ctx)
+		a, err := ts.Automation().Create().SetName(in.Name).SetNillableTopicID(in.TopicID).SetNillablePublicName(publicName).SetActivityState(definitionstate.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -1410,7 +1413,7 @@ func enrollTargets(steps automationstep.Path) map[int64]*automationstep.Step {
 // Automation enrolls nobody, so neither holds it. It reads under the Workspace lock, as the Rules are.
 func (m *Module) automationsEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Automation, error) {
 	active, err := l.Automation().Query().
-		Where(automation.ActivityStateEQ(automation.ActivityStateActive), automation.HasLiveVersion()).
+		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersion()).
 		WithLiveVersion().
 		Order(ent.Asc(automation.FieldID)).
 		All(ctx)
@@ -1556,7 +1559,7 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	create := l.AutomationVersion().Create().
 		SetAutomationID(id).
 		SetVersion(number).
-		SetPublicationState(automationversion.PublicationStateDraft).
+		SetPublicationState(definitionstate.PublicationStateDraft).
 		SetTriggerAction(action).
 		SetTriggerChannels(selectedChannels).
 		SetEntryPolicy(def.entry.policy).
@@ -1859,7 +1862,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 // Needs attention read takes all of them; the Automation list narrows the query to its page.
 func activeSendersQuery(s *ent.Scoped) *ent.AutomationQuery {
 	return s.Automation().Query().
-		Where(automation.ActivityStateEQ(automation.ActivityStateActive), automation.HasLiveVersion())
+		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersion())
 }
 
 // activeSenders returns the Automations of q whose live version has a send step, each with its live
@@ -1906,7 +1909,7 @@ func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *en
 		return err
 	}
 	active, err := l.AutomationRun().Query().
-		Where(automationrun.AutomationID(a.ID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+		Where(automationrun.AutomationID(a.ID), automationrun.ProgressStateEQ(runstate.ProgressStateActive)).
 		Count(ctx)
 	if err != nil {
 		return err

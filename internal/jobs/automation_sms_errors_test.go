@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -20,8 +19,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -68,7 +70,7 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testi
 			require.True(t, stepped)
 
 			held := env.Unscoped.AutomationRun.GetX(ctx, runID)
-			assert.Equal(t, automationrun.ProgressStateActive, held.ProgressState)
+			assert.Equal(t, runstate.ProgressStateActive, held.ProgressState)
 			heldJob := stepJob(t, env, runID, 0)
 			queued := queuedSteps(t, env)
 			assert.Equal(t, []map[string]any{heldJob}, queued, "the held step is asked again later")
@@ -86,7 +88,7 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testi
 			env.RunQueuedSteps(t, mod)
 
 			done := env.Unscoped.AutomationRun.GetX(ctx, runID)
-			assert.Equal(t, automationrun.ProgressStateCompleted, done.ProgressState)
+			assert.Equal(t, runstate.ProgressStateCompleted, done.ProgressState)
 			sent := env.QueuedOne(t, systemevent.MessageSent, nil)
 			assert.Equal(t, fixtures.ContactJcSmsTessPhone, sent.Data["destination"])
 		})
@@ -131,7 +133,7 @@ func TestAHeldTwilioIntegrationSendsNothing(t *testing.T) {
 	inbox := env.Twilio.Messages()
 	assert.Empty(t, inbox, "while held, the step does not ask Twilio")
 	held := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateActive, held.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, held.ProgressState)
 }
 
 // replaceJcSmsKey gives the Connection of IntegrationJcSmsKey a new API key of the account.
@@ -202,7 +204,7 @@ func TestATwilioRateSignalDefersTheStepAndItSendsLater(t *testing.T) {
 			require.True(t, stepped)
 
 			deferred := env.Unscoped.AutomationRun.GetX(ctx, runID)
-			assert.Equal(t, automationrun.ProgressStateActive, deferred.ProgressState)
+			assert.Equal(t, runstate.ProgressStateActive, deferred.ProgressState)
 			recorded := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).IDsX(ctx)
 			assert.Empty(t, recorded, "nothing is recorded")
 			textJob := stepJob(t, env, runID, 0)
@@ -214,7 +216,7 @@ func TestATwilioRateSignalDefersTheStepAndItSendsLater(t *testing.T) {
 			env.RunQueuedSteps(t, mod)
 
 			done := env.Unscoped.AutomationRun.GetX(ctx, runID)
-			assert.Equal(t, automationrun.ProgressStateCompleted, done.ProgressState)
+			assert.Equal(t, runstate.ProgressStateCompleted, done.ProgressState)
 			inbox := env.Twilio.Messages()
 			assert.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, recipientsOf(inbox), "the text went once, after the backoff")
 			sent := env.QueuedOne(t, systemevent.MessageSent, nil)
@@ -245,10 +247,10 @@ func TestATwilioRefusalOfTheNumberFailsThatMessageAndTheRunGoesOn(t *testing.T) 
 			runSteps(t, env)
 
 			msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-			assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+			assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 			assert.Equal(t, tc.reason, lo.FromPtr(msg.Failure))
 			run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-			assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState, "the Enrollment goes on")
+			assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the Enrollment goes on")
 			inbox := env.Twilio.Messages()
 			assert.Empty(t, inbox, "a refusal of the number is not retried, though Twilio would accept it now")
 			suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS),
@@ -275,17 +277,17 @@ func TestANumberTwilioSaysIsNoMobileNumberIsSuppressed(t *testing.T) {
 
 	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterConfirmedPhone)).OnlyX(ctx)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, suppressed.Destination)
-	assert.Equal(t, entsuppression.ReasonBounce, suppressed.Reason)
+	assert.Equal(t, suppressionfact.Bounce, suppressed.Reason)
 	assert.Equal(t, int64(fixtures.ContactTexterConfirmedID), lo.FromPtr(suppressed.ContactID))
 	msgs := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).
 		Order(outboundmessage.ByID()).AllX(ctx)
 	skipped := lo.Map(msgs, func(m *ent.OutboundMessage, _ int) string {
 		return string(m.DeliveryState) + ": " + string(lo.FromPtr(m.SkippedReason))
 	})
-	suppressedSkip := string(outboundmessage.DeliveryStateSkipped) + ": " + string(skipreason.Suppressed)
+	suppressedSkip := string(deliverystate.Skipped) + ": " + string(skipreason.Suppressed)
 	assert.Equal(t, []string{suppressedSkip, suppressedSkip}, skipped)
 	inbox := env.Twilio.Messages()
 	assert.Empty(t, inbox, "the second text never reached Twilio, though Twilio would accept it")
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 }

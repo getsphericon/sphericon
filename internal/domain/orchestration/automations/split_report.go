@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // Figure is what a Split's paths are compared on (ADR 0192).
@@ -105,7 +105,7 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 	if n != nil {
 		named, ok := lo.Find(versions, func(v *ent.AutomationVersion) bool { return v.Version == *n })
 		// A draft was never published: it has no Enrollments to compare.
-		if !ok || named.PublicationState == automationversion.PublicationStateDraft {
+		if !ok || named.PublicationState == definitionstate.PublicationStateDraft {
 			return nil, ErrVersionNotFound
 		}
 		v = named
@@ -219,7 +219,7 @@ func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, st
 		N      int               `sql:"n"`
 	}
 	err := s.AutomationStepRecord().Query().Where(
-		automationsteprecord.LeftAtLTE(leftBy), automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath),
+		automationsteprecord.LeftAtLTE(leftBy), automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationstep.OutcomePath),
 	).Modify(func(sel *sql.Selector) {
 		run := joinRunsOf(sel, v.AutomationID)
 		sel.Where(sql.EQ(run.C(automationrun.FieldVersionID), v.ID))

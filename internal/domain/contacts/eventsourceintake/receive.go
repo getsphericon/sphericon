@@ -7,16 +7,17 @@ import (
 	"iter"
 	"log/slog"
 
-	providerexec "github.com/getsphericon/integrations"
 	"github.com/oklog/ulid/v2"
 
+	providerexec "github.com/getsphericon/integrations"
+
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // Mode is what a request of an Event source asks for.
@@ -68,7 +69,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: u.now(),
 		EventSourceID: &req.Source.ID, EventSourceInputID: &req.Input.ID,
 		// A body that is no message names no call: it is recorded as an Event until it is read.
-		Call: trackingattempt.CallEvent}
+		Call: trackingcall.Event}
 	attempt.OmitCredentials(req.Credential)
 	recordRejection := func(payload map[string]any, reason string) {
 		outcome := events.TrackingRejected

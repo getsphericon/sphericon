@@ -16,7 +16,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -24,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // The jobs a test queues wait in its transaction until PerformEnqueuedJobs (perform.go) works
@@ -269,7 +269,7 @@ func (env *TestEnv) SendBroadcastThrough(t *testing.T, mod *outboundmessages.Mod
 // Broadcast already sending, directly.
 func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 	t.Helper()
-	if b.SendState == broadcast.SendStateSending {
+	if b.SendState == sendstate.Sending {
 		env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: b.WorkspaceID, BroadcastID: b.ID})
 		return
 	}

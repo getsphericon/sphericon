@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -31,7 +32,7 @@ func TestAddNormalizesAndSuppressesInEligibility(t *testing.T) {
 	got, err := registry.AddManual(ctx, s, channels.Email, "  Blocked@Example.COM ")
 	require.NoError(t, err)
 	assert.Equal(t, "blocked@example.com", got.Destination)
-	assert.Equal(t, entsuppression.ReasonManual, got.Reason)
+	assert.Equal(t, suppressionfact.Manual, got.Reason)
 
 	verdict, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: "BLOCKED@example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
@@ -47,14 +48,14 @@ func TestAddIsIdempotentAndKeepsTheFirstReason(t *testing.T) {
 
 	got, err := registry.AddManual(ctx, s, channels.Email, fixtures.SuppressionGhostBounceDestination)
 	require.NoError(t, err)
-	assert.Equal(t, entsuppression.ReasonBounce, got.Reason)
+	assert.Equal(t, suppressionfact.Bounce, got.Reason)
 	assert.Equal(t, int64(fixtures.SuppressionGhostBounceID), got.ID)
 }
 
 func TestAddRefusesABlankDestination(t *testing.T) {
 	env := testhelper.Setup(t)
 	registry := testhelper.Module[*suppressions.Module](env)
-	err := registry.Add(t.Context(), env.DB.Scoped(fixtures.AcmeID), suppressions.Entry{Destination: "   ", Reason: entsuppression.ReasonManual})
+	err := registry.Add(t.Context(), env.DB.Scoped(fixtures.AcmeID), suppressions.Entry{Destination: "   ", Reason: suppressionfact.Manual})
 	assert.ErrorIs(t, err, suppressions.ErrDestinationEmpty)
 }
 
@@ -66,7 +67,7 @@ func TestAddRefusesADestinationLongerThanTheContract(t *testing.T) {
 	long := strings.Repeat("a", 321)
 
 	err := registry.Add(t.Context(), env.DB.Scoped(fixtures.AcmeID), suppressions.Entry{
-		Channel: channels.Telegram, Destination: long, Reason: entsuppression.ReasonManual,
+		Channel: channels.Telegram, Destination: long, Reason: suppressionfact.Manual,
 	})
 
 	require.ErrorIs(t, err, validation.ErrTooLong)
@@ -127,11 +128,11 @@ func TestRemoveLiftsAndReportsAMissingOrLiftedRow(t *testing.T) {
 func TestForEventSuppressesAComplaintAndAHardBounceOnly(t *testing.T) {
 	complaint, ok := suppressions.ForEvent(systemevent.EmailComplained, "")
 	assert.True(t, ok)
-	assert.Equal(t, entsuppression.ReasonComplaint, complaint)
+	assert.Equal(t, suppressionfact.Complaint, complaint)
 
 	hard, ok := suppressions.ForEvent(systemevent.EmailBounced, systemevent.BounceKindHard)
 	assert.True(t, ok)
-	assert.Equal(t, entsuppression.ReasonBounce, hard)
+	assert.Equal(t, suppressionfact.Bounce, hard)
 
 	_, soft := suppressions.ForEvent(systemevent.EmailBounced, systemevent.BounceKindSoft)
 	assert.False(t, soft)

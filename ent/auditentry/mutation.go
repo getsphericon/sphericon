@@ -10,6 +10,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 // Mutation represents an operation that mutates the AuditEntry nodes in the graph.
@@ -20,10 +22,10 @@ type Mutation struct {
 	updated_at             *time.Time
 	entry_key              *string
 	occurred_at            *time.Time
-	actor_kind             *ActorKind
+	actor_kind             *auditactor.Kind
 	actor_id               *string
 	actor_name             *string
-	credential_kind        *CredentialKind
+	credential_kind        *auditcredential.Kind
 	credential_token_id    *string
 	credential_token_name  *string
 	credential_client_name *string
@@ -152,12 +154,12 @@ func (m *Mutation) ResetOccurredAt() {
 }
 
 // SetActorKind sets the "actor_kind" field.
-func (m *Mutation) SetActorKind(ak ActorKind) {
-	m.actor_kind = &ak
+func (m *Mutation) SetActorKind(a auditactor.Kind) {
+	m.actor_kind = &a
 }
 
 // ActorKind returns the value of the "actor_kind" field in the mutation.
-func (m *Mutation) ActorKind() (r ActorKind, exists bool) {
+func (m *Mutation) ActorKind() (r auditactor.Kind, exists bool) {
 	v := m.actor_kind
 	if v == nil {
 		return
@@ -235,12 +237,12 @@ func (m *Mutation) ResetActorName() {
 }
 
 // SetCredentialKind sets the "credential_kind" field.
-func (m *Mutation) SetCredentialKind(ak CredentialKind) {
-	m.credential_kind = &ak
+func (m *Mutation) SetCredentialKind(a auditcredential.Kind) {
+	m.credential_kind = &a
 }
 
 // CredentialKind returns the value of the "credential_kind" field in the mutation.
-func (m *Mutation) CredentialKind() (r CredentialKind, exists bool) {
+func (m *Mutation) CredentialKind() (r auditcredential.Kind, exists bool) {
 	v := m.credential_kind
 	if v == nil {
 		return
@@ -851,7 +853,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOccurredAt(v)
 		return nil
 	case FieldActorKind:
-		v, ok := value.(ActorKind)
+		v, ok := value.(auditactor.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -872,7 +874,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetActorName(v)
 		return nil
 	case FieldCredentialKind:
-		v, ok := value.(CredentialKind)
+		v, ok := value.(auditcredential.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

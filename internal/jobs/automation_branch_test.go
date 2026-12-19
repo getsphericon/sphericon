@@ -8,14 +8,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // standingOn is the fixture Enrollment of the Contact in the Automation, standing on the Step it reached as it began, with that
@@ -75,12 +74,12 @@ func TestABranchTakesTheFirstPathWhoseConditionHolds(t *testing.T) {
 
 			rec := recordOf(t, env, runID, branch.ID)
 			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-			assert.Equal(t, automationsteprecord.OutcomePath, lo.FromPtr(rec.Outcome))
+			assert.Equal(t, automationstep.OutcomePath, lo.FromPtr(rec.Outcome))
 			assert.Equal(t, []automationstep.ID{a, b, otherwise}[tc.want], tookPath(rec))
 			assert.Equal(t, map[automationstep.ID]conditiontree.Truth{a: tc.outcomes[0], b: tc.outcomes[1]}, rec.PathOutcomes)
 			afterRec := recordOf(t, env, runID, after.ID)
 			assert.NotNil(t, afterRec.LeftAt, "the Step after the Branch ran")
-			assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+			assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 		})
 	}
 }

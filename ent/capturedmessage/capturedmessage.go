@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -149,26 +150,10 @@ var (
 	DefaultFromUnverified bool
 )
 
-// Surface defines the type for the "surface" enum field.
-type Surface string
-
-// Surface values.
-const (
-	SurfaceBroadcast     Surface = "broadcast"
-	SurfaceAutomation    Surface = "automation"
-	SurfaceTransactional Surface = "transactional"
-	SurfaceConfirmation  Surface = "confirmation"
-	SurfaceTest          Surface = "test"
-)
-
-func (s Surface) String() string {
-	return string(s)
-}
-
 // SurfaceValidator is a validator for the "surface" field enum values. It is called by the builders before save.
-func SurfaceValidator(s Surface) error {
+func SurfaceValidator(s capturedsurface.Surface) error {
 	switch s {
-	case SurfaceBroadcast, SurfaceAutomation, SurfaceTransactional, SurfaceConfirmation, SurfaceTest:
+	case "broadcast", "automation", "transactional", "confirmation", "test":
 		return nil
 	default:
 		return fmt.Errorf("capturedmessage: invalid enum value for surface field: %q", s)
@@ -362,8 +347,3 @@ const (
 	ReadsOf_HasTopicWith           = "Topic"
 	ReadsOf_ByTopicField           = "Topic"
 )
-
-// Values is every value of the Surface enum, in the schema's order.
-func (Surface) Values() []string {
-	return []string{"broadcast", "automation", "transactional", "confirmation", "test"}
-}

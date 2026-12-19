@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A stored Condition is a document a client wrote, read by one decode. Whatever its entries, the
@@ -40,7 +40,7 @@ func FuzzDecodeReadsAnyDocument(f *testing.F) {
 
 		unknown := condition.CanBeUnknown(g)
 		named := condition.NamesTag(g, "vip")
-		fits := condition.FitsCustomFieldType(g, "plan", customfield.TypeNumber)
+		fits := condition.FitsCustomFieldType(g, "plan", customfieldtype.Number)
 
 		assert.False(t, unknown && !counts, "%q can be unknown without counting an engagement", entry)
 		assert.False(t, named && !names, "%q names a Tag it does not hold", entry)

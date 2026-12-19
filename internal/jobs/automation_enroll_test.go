@@ -9,14 +9,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // The Enroll step (ADR 0125), through the jobs that run it: the EnrollStep Workspace's Sources each
@@ -51,12 +50,12 @@ func TestAnEnrollStepEnrollsTheContactAndTheEnrollmentGoesOn(t *testing.T) {
 	record := enrollRecordOf(t, env, sourceRun.ID)
 	waitID := env.StepIDAt(t, sourceRun.ID, 1)
 	assert.Equal(t, waitID, lo.FromPtr(sourceRun.CurrentStepID), "the first Enrollment went on to its next Step")
-	assert.Equal(t, automationrun.ProgressStateActive, targetRun.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, targetRun.ProgressState)
 	assert.Equal(t, int64(fixtures.AutomationEnrollTargetVersionID), targetRun.VersionID, "on the target's live version")
 	assert.Equal(t, "en_go", lo.FromPtr(targetRun.EventAction))
 	assert.Equal(t, map[string]any{"plan": "pro"}, targetRun.EventProperties)
 	assert.Equal(t, lo.FromPtr(record.LeftAt), targetRun.BeganAt, "it begins at the Step's moment")
-	assert.Equal(t, automationsteprecord.OutcomeDone, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.OutcomeDone, lo.FromPtr(record.Outcome))
 	assert.ElementsMatch(t, []int64{source, target}, targetRun.Chain, "the enrolling chain with the target added")
 }
 
@@ -73,7 +72,7 @@ func TestAnExitEventOfTheTargetRecordedBeforeTheStepDoesNotEndTheNewEnrollment(t
 	startsEnrollStep(t, env, "en_go", nil)
 
 	targetRun := env.Unscoped.AutomationRun.GetX(t.Context(), enrollmentOf(t, env, target, fixtures.ContactEnrollStepUmaID))
-	assert.Equal(t, automationrun.ProgressStateActive, targetRun.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, targetRun.ProgressState)
 }
 
 // An Enroll step job executed twice makes one Enrollment.
@@ -106,12 +105,12 @@ func TestAnEnrollStepIntoATargetThatRefusesTheEntryIsSkippedWithTheReason(t *tes
 	secondRun := enrollmentOf(t, env, fixtures.AutomationEnrollSourceSecondID, fixtures.ContactEnrollStepUmaID)
 	record := enrollRecordOf(t, env, secondRun)
 	secondRow := env.Unscoped.AutomationRun.GetX(t.Context(), secondRun)
-	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.OutcomeSkipped, lo.FromPtr(record.Outcome))
 	assert.Equal(t, automationstep.SkipActiveEnrollment, lo.FromPtr(record.SkipReason))
 	secondWaitID := env.StepIDAt(t, secondRun, 1)
 	assert.Equal(t, secondWaitID, lo.FromPtr(secondRow.CurrentStepID), "the Enrollment went on")
 	activeSkips := skipsOf(t, env, fixtures.EnrollStepID, target, fixtures.ContactEnrollStepUmaID)
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, activeSkips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipActiveEnrollment}, activeSkips)
 
 	startsEnrollStep(t, env, "en_exit", nil)
 	startsEnrollStep(t, env, "en_go_third", nil)
@@ -120,7 +119,7 @@ func TestAnEnrollStepIntoATargetThatRefusesTheEntryIsSkippedWithTheReason(t *tes
 	thirdRecord := enrollRecordOf(t, env, thirdRun)
 	assert.Equal(t, automationstep.SkipOnce, lo.FromPtr(thirdRecord.SkipReason))
 	onceSkips := skipsOf(t, env, fixtures.EnrollStepID, target, fixtures.ContactEnrollStepUmaID)
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonOnce, automationskippedentry.ReasonActiveEnrollment}, onceSkips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipOnce, automationstep.SkipActiveEnrollment}, onceSkips)
 }
 
 // An inactive target takes no entry: the Step records `inactive_target` and the target records no
@@ -151,7 +150,7 @@ func TestAnEnrollStepBackIntoTheAutomationOfItsChainIsSkippedAsACycle(t *testing
 	record := enrollRecordOf(t, env, secondRun)
 	skips := skipsOf(t, env, fixtures.EnrollStepID, first, fixtures.ContactEnrollStepUmaID)
 	assert.Equal(t, automationstep.SkipCycle, lo.FromPtr(record.SkipReason))
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCycle}, skips)
 }
 
 // The report counts, for each Enroll step, the Enrollments it made and the entries it skipped by
@@ -184,7 +183,7 @@ func TestAnEnrollStepIntoATargetThatNowHasADateTriggerIsSkippedWithoutASkippedEn
 	runID := enrollmentOf(t, env, fixtures.AutomationEnrollSourceDatedID, fixtures.ContactEnrollStepUmaID)
 	record := enrollRecordOf(t, env, runID)
 	row := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.OutcomeSkipped, lo.FromPtr(record.Outcome))
 	assert.Equal(t, automationstep.SkipDateTrigger, lo.FromPtr(record.SkipReason))
 	waitID := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, waitID, lo.FromPtr(row.CurrentStepID), "the Enrollment went on")

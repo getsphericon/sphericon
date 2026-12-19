@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // The catalog's plaintext secrets must verify against the hashes the fixture
@@ -48,14 +49,14 @@ func TestAnchorTenancyRows(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	role := func(userID, workspaceID int64) membership.Role {
+	role := func(userID, workspaceID int64) memberrole.Role {
 		return env.Unscoped.Membership.Query().
 			Where(membership.UserID(userID), membership.WorkspaceID(workspaceID)).
 			OnlyX(ctx).Role
 	}
 
-	require.Equal(t, membership.RoleOwner, role(fixtures.OwnerJaneID, fixtures.GlobexID))
-	require.Equal(t, membership.RoleMember, role(fixtures.MemberMaryID, fixtures.AcmeID))
+	require.Equal(t, memberrole.Owner, role(fixtures.OwnerJaneID, fixtures.GlobexID))
+	require.Equal(t, memberrole.Member, role(fixtures.MemberMaryID, fixtures.AcmeID))
 	oscarMemberships := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID)).IDsX(ctx)
 	require.Empty(t, oscarMemberships)
 	require.Equal(t, fixtures.OutsiderOscarEmail,

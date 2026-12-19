@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -123,7 +124,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	// test writes: the manual Suppression of the number is the state the Erasure must keep by the hash. It lands after the person's texts,
 	// clicks and STOP above, which are played through the production paths this test erases (events, messages, tracked links, short
 	// links); one standing before them would refuse every send of that story.
-	err := s.Suppression().Create().SetChannel(channels.SMS).SetDestination(number).SetReason(entsuppression.ReasonManual).Exec(ctx)
+	err := s.Suppression().Create().SetChannel(channels.SMS).SetDestination(number).SetReason(suppressionfact.Manual).Exec(ctx)
 	require.NoError(t, err)
 	kinds := []string{systemevent.MessageClicked, systemevent.MessageDelivered, systemevent.MessageSent, systemevent.SmsUnsubscribed}
 	keptEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactJcSmsTessID), event.ActionIn(kinds...)).Order(event.ByAction()).AllX(ctx)

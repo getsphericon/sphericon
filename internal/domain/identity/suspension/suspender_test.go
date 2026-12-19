@@ -7,11 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
 
 // An operator addresses a Workspace by its id (ADR 0043): the suspension's event tells the owner,
@@ -26,7 +26,7 @@ func TestSuspendAndUnsuspendAWorkspaceByItsID(t *testing.T) {
 	assert.True(t, changed)
 	ws := env.DB.Workspace.GetX(ctx, fixtures.KramericaID)
 	require.NotNil(t, ws.SuspendedAt)
-	assert.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
+	assert.Equal(t, suspensionactor.Staff, *ws.SuspendedByKind)
 	assert.Equal(t, "4242", *ws.SuspendedByID)
 	assert.Equal(t, "complaint rate", *ws.SuspensionReason)
 	suspended := testhelper.Queued[*identityevents.WorkspaceSuspended](t, env, identityevents.NameWorkspaceSuspended)

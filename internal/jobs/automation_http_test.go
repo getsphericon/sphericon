@@ -21,7 +21,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -31,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // hookReceiver is a third party's endpoint: it records every call and answers as told.
@@ -203,9 +203,9 @@ func (h *httpStepHarness) run(runID int64) *automationrunView {
 }
 
 type automationrunView struct {
-	status     automationrun.ProgressState
+	status     runstate.ProgressState
 	step       automationstep.ID
-	kind       *automationrun.FailureKind
+	kind       *runstate.FailureKind
 	httpStatus *int
 	excerpt    *string
 }
@@ -227,7 +227,7 @@ func TestHTTPStepContinuesAfterA2xxSigned(t *testing.T) {
 	assert.Equal(t, signedAt, calls[0].header.Get("Webhook-Timestamp"), "dated by the Instance clock")
 
 	r := h.run(runID)
-	assert.Equal(t, automationrun.ProgressStateActive, r.status)
+	assert.Equal(t, runstate.ProgressStateActive, r.status)
 	nextStep := h.StepIDAt(t, runID, 1)
 	assert.Equal(t, nextStep, r.step, "the Enrollment moved past the HTTP step")
 	nextJob := stepJob(t, h.TestEnv, runID, 1)
@@ -291,15 +291,15 @@ func TestHTTPStepFailsTheEnrollmentWhenRetriesAreSpent(t *testing.T) {
 	w := h.worker(h.rcv.allow)
 
 	require.Error(t, h.attempt(w, runID, 1))
-	assert.Equal(t, automationrun.ProgressStateActive, h.run(runID).status, "a retry is still to come")
+	assert.Equal(t, runstate.ProgressStateActive, h.run(runID).status, "a retry is still to come")
 
 	require.Error(t, h.attempt(w, runID, automations.RunHTTPStepArgs{}.InsertOpts().MaxAttempts))
 	r := h.run(runID)
-	assert.Equal(t, automationrun.ProgressStateFailed, r.status)
+	assert.Equal(t, runstate.ProgressStateFailed, r.status)
 	httpStep := h.StepIDAt(t, runID, 0)
 	assert.Equal(t, httpStep, r.step, "nothing is skipped")
 	require.NotNil(t, r.kind)
-	assert.Equal(t, automationrun.FailureKindHTTPStatus, *r.kind)
+	assert.Equal(t, runstate.FailureKindHTTPStatus, *r.kind)
 	assert.Equal(t, http.StatusServiceUnavailable, *r.httpStatus)
 	assert.Equal(t, strings.Repeat("x", webhook.ExcerptBytes), *r.excerpt)
 	queued := queuedSteps(t, h.TestEnv)
@@ -320,7 +320,7 @@ func TestHTTPStepAnsweredWithAClientErrorFailsAtOnce(t *testing.T) {
 	var cancelled *rivertype.JobCancelError
 	require.ErrorAs(t, err, &cancelled)
 	r := h.run(runID)
-	assert.Equal(t, automationrun.ProgressStateFailed, r.status)
+	assert.Equal(t, runstate.ProgressStateFailed, r.status)
 	assert.Equal(t, http.StatusNotFound, *r.httpStatus)
 }
 
@@ -333,8 +333,8 @@ func TestHTTPStepToABlockedAddressFailsAtOnce(t *testing.T) {
 	var cancelled *rivertype.JobCancelError
 	require.ErrorAs(t, err, &cancelled, "no retry opens a blocked address")
 	r := h.run(runID)
-	assert.Equal(t, automationrun.ProgressStateFailed, r.status)
-	assert.Equal(t, automationrun.FailureKindBlockedAddress, *r.kind)
+	assert.Equal(t, runstate.ProgressStateFailed, r.status)
+	assert.Equal(t, runstate.FailureKindBlockedAddress, *r.kind)
 	assert.Nil(t, r.httpStatus)
 	assert.Empty(t, h.rcv.received())
 }
@@ -349,8 +349,8 @@ func TestHTTPStepWhoseBodyIsNotJSONFailsAtOnce(t *testing.T) {
 	var cancelled *rivertype.JobCancelError
 	require.ErrorAs(t, err, &cancelled)
 	r := h.run(runID)
-	assert.Equal(t, automationrun.ProgressStateFailed, r.status)
-	assert.Equal(t, automationrun.FailureKindInvalidBody, *r.kind)
+	assert.Equal(t, runstate.ProgressStateFailed, r.status)
+	assert.Equal(t, runstate.FailureKindInvalidBody, *r.kind)
 	assert.Empty(t, h.rcv.received(), "nothing is sent")
 }
 
@@ -365,7 +365,7 @@ func TestHTTPStepRateLimitSnoozesWithoutSpendingAnAttempt(t *testing.T) {
 	var snooze *rivertype.JobSnoozeError
 	require.ErrorAs(t, err, &snooze)
 	assert.Equal(t, 120*time.Second, snooze.Duration)
-	assert.Equal(t, automationrun.ProgressStateActive, h.run(runID).status)
+	assert.Equal(t, runstate.ProgressStateActive, h.run(runID).status)
 }
 
 func TestHTTPStepRateLimitEndsAtTheRetryHorizon(t *testing.T) {
@@ -383,9 +383,9 @@ func TestHTTPStepRateLimitEndsAtTheRetryHorizon(t *testing.T) {
 	var cancelled *rivertype.JobCancelError
 	require.ErrorAs(t, err, &cancelled)
 	r := h.run(runID)
-	assert.Equal(t, automationrun.ProgressStateFailed, r.status)
+	assert.Equal(t, runstate.ProgressStateFailed, r.status)
 	assert.Equal(t, http.StatusTooManyRequests, *r.httpStatus)
-	assert.Equal(t, automationrun.FailureKindHTTPStatus, *r.kind)
+	assert.Equal(t, runstate.FailureKindHTTPStatus, *r.kind)
 }
 
 // An HTTP step job whose Enrollment is gone (an Erasure of its Contact after the job was queued takes it
@@ -431,7 +431,7 @@ func TestHTTPStepOnAnExitedRunCallsNothingAndQueuesNothing(t *testing.T) {
 
 	assert.Empty(t, h.rcv.received(), "no call after an exit")
 	r := h.run(runID)
-	assert.Equal(t, automationrun.ProgressStateExited, r.status)
+	assert.Equal(t, runstate.ProgressStateExited, r.status)
 	httpStep := h.StepIDAt(t, runID, 0)
 	assert.Equal(t, httpStep, r.step)
 	queued := queuedSteps(t, h.TestEnv)

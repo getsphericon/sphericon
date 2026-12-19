@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // The Permission type and its values are generated from the contract's Permission enum
@@ -18,17 +19,17 @@ import (
 // Role without it is answered with (403 with code permission_required on every surface).
 type grant struct {
 	permission Permission
-	roles      []membership.Role
+	roles      []memberrole.Role
 	refusal    *validation.RefusalError
 }
 
 var (
-	ownerAndAdmin = []membership.Role{membership.RoleOwner, membership.RoleAdmin}
-	ownerOnly     = []membership.Role{membership.RoleOwner}
+	ownerAndAdmin = []memberrole.Role{memberrole.Owner, memberrole.Admin}
+	ownerOnly     = []memberrole.Role{memberrole.Owner}
 )
 
 // row is the grant of p to roles, refused with the message key.
-func row(p Permission, key i18n.ID, roles []membership.Role) grant {
+func row(p Permission, key i18n.ID, roles []memberrole.Role) grant {
 	refusal := validation.Denied("memberships: the role lacks the permission "+string(p), key).
 		Coded(validation.CodePermissionRequired)
 	return grant{permission: p, roles: roles, refusal: refusal}
@@ -69,7 +70,7 @@ var grants = []grant{
 
 // Allows reports whether role holds the Permission p. A Permission outside the table is held
 // by no Role. It is the seam an Enterprise implementation of finer Roles would replace.
-func Allows(role membership.Role, p Permission) bool {
+func Allows(role memberrole.Role, p Permission) bool {
 	g, ok := grantOf(p)
 	return ok && slices.Contains(g.roles, role)
 }
@@ -77,7 +78,7 @@ func Allows(role membership.Role, p Permission) bool {
 // Require is nil when role holds the Permission p, and otherwise p's refusal: a sentinel of kind
 // validation.KindDenied with validation.CodePermissionRequired, which every surface answers 403
 // with code permission_required. A caller returns it as it is.
-func Require(role membership.Role, p Permission) error {
+func Require(role memberrole.Role, p Permission) error {
 	g, ok := grantOf(p)
 	if !ok {
 		return errPermissionUnknown
@@ -116,7 +117,7 @@ func GrantRequires(scopes []string) map[string]Permission {
 // refusal of the first Permission it lacks, in the order of scopes (ADR 0061). It bounds what a
 // User grants an Agent connection when they approve it, and what the Agent connection may still do on each
 // request after the User's Role changed.
-func MayGrant(role membership.Role, scopes []string) error {
+func MayGrant(role memberrole.Role, scopes []string) error {
 	for _, scope := range scopes {
 		p, ok := GrantPermissions[scope]
 		if !ok {
@@ -139,7 +140,7 @@ func grantOf(p Permission) (grant, bool) {
 }
 
 // Permissions is every Permission role holds, in the order of the access table.
-func Permissions(role membership.Role) []Permission {
+func Permissions(role memberrole.Role) []Permission {
 	held := lo.Filter(grants, func(g grant, _ int) bool { return Allows(role, g.permission) })
 	return lo.Map(held, func(g grant, _ int) Permission { return g.permission })
 }

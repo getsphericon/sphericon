@@ -8,13 +8,13 @@ import (
 	"reflect"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -144,12 +144,12 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 		return nil
 	}
 	q := s.Contact().UpdateOneID(contactID).SetCustomFields(fields)
-	_, err = m.written(ctx, s, contact.SourceInstance, before, q.Save, true, Core{})
+	_, err = m.written(ctx, s, contactsource.Instance, before, q.Save, true, Core{})
 	return err
 }
 
 // refuseType is ErrCustomFieldType naming the field and its type.
-func refuseType(key string, t customfield.Type) error {
+func refuseType(key string, t customfieldtype.Type) error {
 	return ErrCustomFieldType.
 		Args(map[string]any{"Field": key, "Type": string(t)}).
 		On(validation.Nested(fieldname.CustomFields, key))

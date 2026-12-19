@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/jackc/pgx/v5/pgtype"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 )
 
 // SendingSetupSubmission remembers the outcome of one caller's setup request (ADR 0306).
@@ -25,7 +27,7 @@ func (SendingSetupSubmission) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		field.Int64("caller_id").Immutable().
 			Annotations(NoKey{Reason: "the caller identity scopes recovery even if their Membership changes"}),
-		field.Enum("operation").Values("account", "sender", "knownSender").Immutable(),
+		field.Enum("operation").GoType(sendingsetup.Operation("")).Immutable(),
 		field.UUID("submission_key", pgtype.UUID{}).Immutable(),
 		field.String("sealed_fingerprint").Sensitive().Immutable(),
 		field.Int("generation").Positive().
@@ -40,7 +42,7 @@ func (SendingSetupSubmission) Fields() []ent.Field {
 			Annotations(Attribute("the Provider claim key guards unresolved writes across submissions")),
 		field.String("remote_hook_digest").Optional().Nillable().Sensitive(),
 		field.JSON("sender_errors", map[string][]string{}).Optional(),
-		field.Enum("setup_state").Values("claimed", "accountSaved", "remotePlanned", "connected", "rejected").
+		field.Enum("setup_state").GoType(sendingsetup.State("")).
 			Annotations(Machine()),
 	}
 }

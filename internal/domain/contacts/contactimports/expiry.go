@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // UploadKept is how long an uploaded file is kept when its import never runs (ADR 0138).
@@ -45,7 +46,7 @@ func (m *Module) Sweep(ctx context.Context, unscoped *ent.Unscoped) (Swept, erro
 func (m *Module) expire(ctx context.Context, unscoped *ent.Unscoped) (Expired, error) {
 	now := m.now()
 	uploads, err := unscoped.ContactImport.Delete().
-		Where(contactimport.ProgressStateIn(contactimport.ProgressStateUploaded, contactimport.ProgressStateReady), contactimport.CreatedAtLT(now.Add(-UploadKept))).
+		Where(contactimport.ProgressStateIn(csvimport.ProgressStateUploaded, csvimport.ProgressStateReady), contactimport.CreatedAtLT(now.Add(-UploadKept))).
 		Exec(ctx)
 	if err != nil {
 		return Expired{}, fmt.Errorf("contactimports: delete abandoned uploads: %w", err)
@@ -70,7 +71,7 @@ type Running struct {
 
 // runningIn are the running imports of every Workspace.
 func runningIn(ctx context.Context, unscoped *ent.Unscoped) ([]Running, error) {
-	imps, err := unscoped.ContactImport.Query().Where(contactimport.ProgressStateEQ(contactimport.ProgressStateRunning)).
+	imps, err := unscoped.ContactImport.Query().Where(contactimport.ProgressStateEQ(csvimport.ProgressStateRunning)).
 		Select(contactimport.FieldID, contactimport.FieldWorkspaceID).All(ctx)
 	if err != nil {
 		return nil, err

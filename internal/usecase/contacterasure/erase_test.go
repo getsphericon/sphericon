@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -24,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/hook"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
@@ -40,6 +38,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -162,7 +162,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 		assert.Emptyf(t, m.Destination, "message %d destination", id)
 		assert.Nilf(t, m.ContactID, "message %d contact_id", id)
 		assert.Nilf(t, m.Subject, "message %d subject: what the Contact received goes with the Contact", id)
-		assert.Equal(t, outboundmessage.DeliveryStateSent, m.DeliveryState)
+		assert.Equal(t, deliverystate.Sent, m.DeliveryState)
 	}
 	assert.Zero(t, env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientErasableID).ContactID)
 	// The Enrollment is deleted; the message it sent keeps its Automation and loses the run.
@@ -220,7 +220,7 @@ func TestAnErasureIsAllOrNothing(t *testing.T) {
 	suppressionIDs := env.Unscoped.Suppression.Query().Where(suppression.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.SuppressionErasableID, fixtures.SuppressionErasableLiftedID}, suppressionIDs, "the active and the lifted Suppression")
 	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasablePendingID)).ExistX(ctx), "the unsent recipient")
-	assert.Equal(t, broadcast.SendStateSending, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID).SendState, "the Broadcast is not settled")
+	assert.Equal(t, sendstate.Sending, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID).SendState, "the Broadcast is not settled")
 	assert.True(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "the Enrollment")
 	assert.True(t, env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx), "the Rule firing")
 	unsubscribeIDs := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
@@ -302,7 +302,7 @@ func TestAnErasureByAnAddressWithoutAContactAnonymizesItsDeliveryRecords(t *test
 
 	m := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageStrangerID)
 	assert.Empty(t, m.Destination)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, m.DeliveryState, "the row stays for the totals")
+	assert.Equal(t, deliverystate.Sent, m.DeliveryState, "the row stays for the totals")
 	assert.Equal(t, fixtures.ContactBystanderEmail, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
 }
 

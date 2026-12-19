@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 const (
@@ -102,23 +103,10 @@ var (
 	NameValidator func(string) error
 )
 
-// TrustState defines the type for the "trust_state" enum field.
-type TrustState string
-
-// TrustState values.
-const (
-	TrustStateClaim      TrustState = "claim"
-	TrustStateServerOnly TrustState = "server_only"
-)
-
-func (ts TrustState) String() string {
-	return string(ts)
-}
-
 // TrustStateValidator is a validator for the "trust_state" field enum values. It is called by the builders before save.
-func TrustStateValidator(ts TrustState) error {
+func TrustStateValidator(ts inputtrust.State) error {
 	switch ts {
-	case TrustStateClaim, TrustStateServerOnly:
+	case "claim", "server_only":
 		return nil
 	default:
 		return fmt.Errorf("eventsourceinput: invalid enum value for trust_state field: %q", ts)
@@ -246,8 +234,3 @@ const (
 	ReadsOf_ByKeysCount        = "EventSourceKey"
 	ReadsOf_ByKeys             = "EventSourceKey"
 )
-
-// Values is every value of the TrustState enum, in the schema's order.
-func (TrustState) Values() []string {
-	return []string{"claim", "server_only"}
-}

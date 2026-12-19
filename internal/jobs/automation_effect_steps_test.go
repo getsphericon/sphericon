@@ -13,9 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/event"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -31,9 +28,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
@@ -117,10 +116,10 @@ func TestASetFieldStepAndANotifyStepWriteWhatTheEventSaidAndTellTheOwner(t *test
 	got1 := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", got1)
 	got2 := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
-	assert.Equal(t, automationsteprecord.OutcomeDone, got2)
+	assert.Equal(t, automationstep.OutcomeDone, got2)
 	got3 := lo.FromPtr(recordOfStep(t, env, runID, 1).Outcome)
-	assert.Equal(t, automationsteprecord.OutcomeDone, got3)
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, automationstep.OutcomeDone, got3)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	got := env.SystemMail.To(ownerAddress)
 	require.NotEmpty(t, got)
 	assert.True(t, got[0].Unsigned, "from the System sender")
@@ -165,12 +164,12 @@ func TestASetFieldStepWithNoPropertyOrAMismatchedValueIsSkippedAndTheEnrollmentG
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	first, second := recordOfStep(t, env, runID, 0), recordOfStep(t, env, runID, 1)
-	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(first.Outcome))
+	assert.Equal(t, automationstep.OutcomeSkipped, lo.FromPtr(first.Outcome))
 	assert.Equal(t, automationstep.SkipNoProperty, lo.FromPtr(first.SkipReason))
 	assert.Equal(t, automationstep.SkipTypeMismatch, lo.FromPtr(second.SkipReason))
 	got7 := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "kept", got7, "the Enrollment went on")
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 }
 
 // overBudgetText loops over an Event's list inside a loop over it: it parses, and renders nothing
@@ -189,11 +188,11 @@ func TestANotifyStepWhoseTextCannotBeRenderedWithTheContactsDataIsSkippedAndTheE
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	record := recordOfStep(t, env, runID, 0)
-	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.OutcomeSkipped, lo.FromPtr(record.Outcome))
 	assert.Equal(t, automationstep.SkipRenderFailed, lo.FromPtr(record.SkipReason))
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "kept", plan, "the Enrollment went on")
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	assert.Empty(t, env.SystemMail.Messages(), "no Notice went out")
 }
 
@@ -243,8 +242,8 @@ func TestANotifyStepWhoseNoticeFailsToDeliverLeavesTheEnrollmentCompleted(t *tes
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	record := recordOfStep(t, env, runID, 0)
-	assert.Equal(t, automationsteprecord.OutcomeDone, lo.FromPtr(record.Outcome))
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, automationstep.OutcomeDone, lo.FromPtr(record.Outcome))
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	assert.Empty(t, env.SystemMail.Messages(), "nothing went out")
 }
 
@@ -261,7 +260,7 @@ func TestANotifyStepOverTheCapIsSkippedWithItsReason(t *testing.T) {
 	demoRequestedBy(t, env, second, nil)
 
 	record := recordOfStep(t, env, enrollmentOf(t, env, auto, second), 0)
-	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.OutcomeSkipped, lo.FromPtr(record.Outcome))
 	assert.Equal(t, automationstep.SkipNotifyCap, lo.FromPtr(record.SkipReason))
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
 	shown := notifyCapShown(t, env)
@@ -360,7 +359,7 @@ func TestASetFieldStepWhoseChangeMatchesItsOwnTriggerIsSkippedAsACycle(t *testin
 	got9 := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", got9)
 	got10 := skipsOf(t, env, fixtures.AcmeID, created.ID, contactID)
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, got10)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCycle}, got10)
 }
 
 // A Set field step of an older version whose field has since changed type is skipped with
@@ -386,14 +385,14 @@ func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsATypeMisma
 	field, err := testhelper.Module[*contacts.Module](env).CustomFieldByKey(ctx, s, "courses_completed")
 	require.NoError(t, err)
 	// test writes: the retype under test, which nothing holds any more
-	_, err = testhelper.Module[*customfieldretyping.UseCase](env).Update(ctx, s, field.ID, contacts.CustomFieldUpdateInput{Type: patch.Set(customfield.TypeString)})
+	_, err = testhelper.Module[*customfieldretyping.UseCase](env).Update(ctx, s, field.ID, contacts.CustomFieldUpdateInput{Type: patch.Set(customfieldtype.String)})
 	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{})
 
 	record := recordOfStep(t, env, runID, 0)
 	assert.Equal(t, automationstep.SkipTypeMismatch, lo.FromPtr(record.SkipReason))
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 }
 
 // The report counts, for each Set field and Notify step, the Enrollments it did and those it skipped

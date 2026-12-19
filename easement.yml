@@ -510,6 +510,16 @@ components:
     { in: [internal/domain/identity/workspaces, internal/domain/identity/memberships] }
   domain-identity: { in: 'internal/domain/identity/**' }
 
+  # The stateless packages (ADR 0312, review rule 23): a domain rule that decides from its inputs
+  # alone, in a package of its context's `stateless` directory, `internal/domain/<context>/stateless/<rule>`,
+  # named for the rule with no suffix. The place is what makes a package stateless: a package put
+  # there is this component and is fenced; the same code beside its context's modules is a stateful
+  # module. It imports the vocabulary, the kernel, the libraries and other stateless packages, never
+  # a domain module, so `layers` puts it below every context.
+  domain-stateless:
+    in: 'internal/domain/*/stateless/**'
+    priority: 1
+
   # Contacts, above identity: the Contacts with their Custom fields and Tags, the Segments and the
   # Conditions they hold, the consent of a Destination (the Confirmations, the Unsubscribes and the
   # stops read in the Channel, channelstop), the Suppressions, eligibility, the Visitors, the Orders
@@ -809,6 +819,8 @@ layers:
   - domain-identity-unchecked
   - domain-identity
   - domain-identity-base
+  # The stateless packages of every context, below them all.
+  - domain-stateless
   # The core's event types, which the bus below them does not import.
   - event-types
   # The infrastructure and the kernel.
@@ -924,6 +936,24 @@ rules:
     because: identity is the bottom context of the domain tier (ADR 0102), so an identity module imports the kernel, the infrastructure, ent and the other identity modules, never a module of a context above (a Contact, a send cap, a Broadcast) nor a use case; an operation that needs one is a use case above both
   domain-identity-base:
     because: the Workspace and its Memberships sit at the bottom of identity (ADR 0102); every module may read them, so they import only the kernel and the infrastructure, never a domain module
+  domain-stateless:
+    must_not_depend_on:
+      - name: infra
+        because: a stateless package reads and writes nothing and publishes nothing (ADR 0312); a fact it needs comes in as an argument or a function the shell binds, and the time is an argument
+      - name: bus
+        because: a stateless package builds no event (ADR 0312); the payload types sit under internal/infra/events and the shell builds the event from what the rule returned
+      - name: ent
+        because: a stateless package decides over the vocabulary's types, not the generated client or its rows (ADR 0311, ADR 0312); the shell maps the rows
+      - name: gen-surfaces
+        because: a stateless package knows no API surface (ADR 0312)
+    forbid_external:
+      - name: context
+        because: a stateless package takes no context (ADR 0312); a costly fact is a `func() (T, error)` the shell binds over its own context
+      - name: github.com/riverqueue/river
+        because: a stateless package queues nothing (ADR 0312); the shell queues the job from what the rule returned
+      - name: github.com/getsphericon/integrations/gen/**
+        because: a stateless package imports no generated code (ADR 0312), the provider contract's included; the shell maps a generated value to the package's own type
+    because: a stateless package holds a domain rule that decides from its inputs alone (ADR 0312, review rule 23); it imports the vocabulary, the kernel, the libraries and other stateless packages, and reads no clock (the time is an argument; the `time.Now` rule of .golangci.yml)
   '*-unchecked':
     because: an unchecked operation belongs to its owner (ADR 0110), so it imports its owner and what its owner's context may import, never a use case
   infra:
@@ -1106,6 +1136,27 @@ examples:
     to: ent/schema/visitor.go
     expect: allowed
     because: the client is generated from the schema and its runtime reads it
+  # Stateless packages (ADR 0312).
+  - from: internal/domain/identity/stateless/signinjoin/signin.go
+    to: internal/vocabulary/signinreason/signinreason.go
+    expect: allowed
+    because: a stateless package decides over the vocabulary's types
+  - from: internal/domain/identity/stateless/signinjoin/signin.go
+    to: ent/user/user.go
+    expect: rejected
+    because: a stateless package decides from its inputs, never from the generated client or its rows
+  - from: internal/domain/identity/stateless/signinjoin/signin.go
+    to: internal/infra/events/bus.go
+    expect: rejected
+    because: a stateless package builds no event and reads nothing
+  - from: internal/domain/identity/users/join.go
+    to: internal/domain/identity/stateless/signinjoin/join.go
+    expect: allowed
+    because: the stateful operation gathers the facts and calls the rule
+  - from: internal/domain/identity/stateless/signinjoin/signin.go
+    to: internal/domain/identity/users/join.go
+    expect: rejected
+    because: a rule never imports a stateful module of its context
   # Unchecked operations (ADR 0110).
   - from: internal/api/site/access.go
     to: internal/domain/contacts/contacts/contactsunchecked/contactsunchecked.go

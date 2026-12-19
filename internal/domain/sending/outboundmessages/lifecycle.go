@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // The moves of a pending claim that leave it pending (ADR 0245): the attempt's mark that it hands
@@ -25,13 +26,13 @@ const (
 
 // newLifecycle is the Outbound message's transition table (ADR 0046): a trigger is the status it
 // moves to, and only pending leaves. sent, skipped, failed and unconfirmed are final.
-func newLifecycle(storage lifecycle.Storage[outboundmessage.DeliveryState]) *stateless.StateMachine {
+func newLifecycle(storage lifecycle.Storage[deliverystate.State]) *stateless.StateMachine {
 	m := lifecycle.New(storage)
-	m.Configure(outboundmessage.DeliveryStatePending).
-		Permit(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateSent).
-		Permit(outboundmessage.DeliveryStateSkipped, outboundmessage.DeliveryStateSkipped).
-		Permit(outboundmessage.DeliveryStateFailed, outboundmessage.DeliveryStateFailed).
-		Permit(outboundmessage.DeliveryStateUnconfirmed, outboundmessage.DeliveryStateUnconfirmed).
+	m.Configure(deliverystate.Pending).
+		Permit(deliverystate.Sent, deliverystate.Sent).
+		Permit(deliverystate.Skipped, deliverystate.Skipped).
+		Permit(deliverystate.Failed, deliverystate.Failed).
+		Permit(deliverystate.Unconfirmed, deliverystate.Unconfirmed).
 		PermitReentry(triggerHandOver).
 		PermitReentry(triggerUnmark).
 		PermitReentry(triggerRelease).
@@ -45,9 +46,9 @@ func newLifecycle(storage lifecycle.Storage[outboundmessage.DeliveryState]) *sta
 // for MarkFailed the expired lease), so a stale attempt matches nothing and gets
 // lifecycle.ErrInvalidTransition. set adds the move's other columns.
 func move(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, fence []predicate.OutboundMessage, trigger stateless.Trigger, set func(*ent.OutboundMessageScopedUpdate)) error {
-	m := newLifecycle(lifecycle.Storage[outboundmessage.DeliveryState]{
-		Read: func(context.Context) (outboundmessage.DeliveryState, error) { return msg.DeliveryState, nil },
-		Write: func(ctx context.Context, from, to outboundmessage.DeliveryState) (bool, error) {
+	m := newLifecycle(lifecycle.Storage[deliverystate.State]{
+		Read: func(context.Context) (deliverystate.State, error) { return msg.DeliveryState, nil },
+		Write: func(ctx context.Context, from, to deliverystate.State) (bool, error) {
 			upd := s.OutboundMessage().Update().
 				Where(outboundmessage.ID(msg.ID), outboundmessage.DeliveryStateEQ(from)).
 				Where(fence...).

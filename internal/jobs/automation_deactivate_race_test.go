@@ -8,12 +8,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // An Enrollment written but not yet committed holds the Automation's row share-locked, so a
@@ -63,11 +64,11 @@ func TestADeactivateWhileAnEnrollmentCommitsEndsThatEnrollment(t *testing.T) {
 	enrolledRun := e.env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactAliceID)).
 		OnlyX(ctx)
-	assert.Equal(t, automationrun.ProgressStateExited, enrolledRun.ProgressState, "the Enrollment that was committing is ended")
+	assert.Equal(t, runstate.ProgressStateExited, enrolledRun.ProgressState, "the Enrollment that was committing is ended")
 	assert.Equal(t, 2, got.off.Ended, "the new Enrollment and the one the fixtures hold")
-	assert.Equal(t, automation.ActivityStateInactive, e.env.Unscoped.Automation.GetX(ctx, fixtures.AutomationPaymentRecoveryID).ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, e.env.Unscoped.Automation.GetX(ctx, fixtures.AutomationPaymentRecoveryID).ActivityState)
 	stillActive := e.env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
+		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ProgressStateEQ(runstate.ProgressStateActive)).
 		ExistX(ctx)
 	assert.False(t, stillActive, "no Enrollment is left active in the inactive Automation")
 }
@@ -88,7 +89,7 @@ func TestAStepJobOfAnEnrollmentDeactivateEndedSendsNothing(t *testing.T) {
 
 	assert.Empty(t, fs.sent, "nothing is sent after Deactivate")
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	queued := queuedSteps(t, env)
@@ -134,6 +135,6 @@ func TestDeactivatingAnInactiveAutomationWaitsForTheRowOfItsWriter(t *testing.T)
 	got := testhelper.Receive(t, deactivated, "the deactivation finishes")
 
 	require.NoError(t, got.err)
-	assert.Equal(t, automation.ActivityStateInactive, got.off.Automation.ActivityState, "decided on the state the writer committed")
-	assert.Equal(t, automation.ActivityStateInactive, e.env.Unscoped.Automation.GetX(ctx, fixtures.AutomationPaymentRecoveryID).ActivityState, "not left active by the Publish it decided before")
+	assert.Equal(t, definitionstate.ActivityStateInactive, got.off.Automation.ActivityState, "decided on the state the writer committed")
+	assert.Equal(t, definitionstate.ActivityStateInactive, e.env.Unscoped.Automation.GetX(ctx, fixtures.AutomationPaymentRecoveryID).ActivityState, "not left active by the Publish it decided before")
 }

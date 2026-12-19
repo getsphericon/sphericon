@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // HasPriorMarketingEmailArming reports whether a retained email Broadcast has left draft,
@@ -13,6 +14,6 @@ import (
 func (m *Module) HasPriorMarketingEmailArming(ctx context.Context, s *ent.Scoped, scheduledIDs []int64) (bool, error) {
 	return s.Broadcast().QueryWithArchived().
 		Where(broadcast.ChannelEQ(channels.Email),
-			broadcast.Or(broadcast.SendStateNEQ(broadcast.SendStateDraft), broadcast.IDIn(scheduledIDs...))).
+			broadcast.Or(broadcast.SendStateNEQ(sendstate.Draft), broadcast.IDIn(scheduledIDs...))).
 		Exist(ctx)
 }

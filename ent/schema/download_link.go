@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 )
 
 // DownloadLink is a one-time link to a file the app writes as it is read (ADR 0138): a Member's
@@ -34,7 +36,7 @@ func (DownloadLink) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// What the link downloads: a CSV export of Contacts, or the refused rows of a CSV import.
 		field.Enum("purpose").
-			Values("contacts_export", "import_report").
+			GoType(downloadpurpose.Purpose("")).
 			Immutable(),
 		// SHA-256 (hex) of the token the link carries.
 		field.String("token_hash").

@@ -30,10 +30,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -47,15 +47,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // State is whether a Destination agreed to be tracked.
-type State = engagementtrackingconsent.State
+type State = trackingconsent.State
 
 // The states of a consent.
 const (
-	Granted = engagementtrackingconsent.StateGranted
-	Denied  = engagementtrackingconsent.StateDenied
+	Granted = trackingconsent.Granted
+	Denied  = trackingconsent.Denied
 )
 
 // Provenance is who recorded a consent: the person on a page reached from a message (page), a
@@ -73,12 +75,12 @@ const (
 
 // Decision is whether a Destination's opens and clicks are tracked: the effective consent, and the
 // Workspace's Engagement tracking default, which decides for a Destination with no consent.
-type Decision = workspace.EngagementTrackingDefault
+type Decision = trackingdecision.Decision
 
 // The decisions: track, or don't.
 const (
-	Track     = workspace.EngagementTrackingDefaultTrack
-	DontTrack = workspace.EngagementTrackingDefaultDontTrack
+	Track     = trackingdecision.Track
+	DontTrack = trackingdecision.DontTrack
 )
 
 // Reading is what a Destination's consent reads as: granted or denied as recorded, or default
@@ -273,7 +275,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proo
 		return recorded{}, ErrRefusalStands
 	}
 	admitted, err := m.stamps.AdmitHeld(ctx, s, stamp, consentstamps.Observation{
-		Key: key, Fact: consentstamps.EngagementTracking, Occurred: consentstamps.At(in.OccurredAt), Refusal: in.State == Denied,
+		Key: key, Fact: consentstamps.EngagementTracking, Occurred: consentorder.At(in.OccurredAt), Refusal: in.State == Denied,
 	})
 	if err != nil {
 		return recorded{}, err
@@ -770,11 +772,11 @@ func trackedIn(workspaceColumn, destination string, channel channels.Channel, df
 }
 
 // readingOf is how a recorded consent reads.
-func readingOf(s engagementtrackingconsent.State) Reading {
+func readingOf(s trackingconsent.State) Reading {
 	switch s {
-	case engagementtrackingconsent.StateGranted:
+	case trackingconsent.Granted:
 		return ReadingGranted
-	case engagementtrackingconsent.StateDenied:
+	case trackingconsent.Denied:
 		return ReadingDenied
 	}
 	panic("engagementtracking: unknown consent state " + string(s))

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // An agent writes a date Trigger (ADR 0126) and reads it back on the version, and one with an Entry
@@ -46,9 +47,9 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 	for name, c := range map[string]struct {
 		scopes   []apitokens.Scope
 		contacts []int
-		skipped  []automationskippedentry.Reason
+		skipped  []automationstep.SkipReason
 	}{
-		"without mcp:send": {scopes: writerScopes, skipped: []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}},
+		"without mcp:send": {scopes: writerScopes, skipped: []automationstep.SkipReason{automationstep.SkipSendLocked}},
 		"with mcp:send":    {scopes: withSend, contacts: []int{fixtures.ContactAliceID}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -75,7 +76,7 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			require.NoError(t, err)
 
 			assert.ElementsMatch(t, c.contacts, enrollments)
-			assert.ElementsMatch(t, lo.Map(c.skipped, func(r automationskippedentry.Reason, _ int) string { return string(r) }), skipped)
+			assert.ElementsMatch(t, lo.Map(c.skipped, func(r automationstep.SkipReason, _ int) string { return string(r) }), skipped)
 		})
 	}
 }

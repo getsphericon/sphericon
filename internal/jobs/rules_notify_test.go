@@ -14,8 +14,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -29,6 +27,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -61,7 +61,7 @@ func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text str
 func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) int64 {
 	t.Helper()
 	// test writes: the Contact a Rule's Notice is about
-	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceAPI,
+	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API,
 		contacts.CreateInput{Email: &email, FirstName: &name})
 	require.NoError(t, err)
 	return c.ID
@@ -143,7 +143,7 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 
 	assert.Equal(t, []ruleaction.Outcome{ruleaction.Succeeded, ruleaction.Succeeded, ruleaction.Skipped},
 		lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status }))
-	assert.Equal(t, string(notify.SkipReasonNotifyCap), results[2].Detail)
+	assert.Equal(t, string(automationstep.SkipNotifyCap), results[2].Detail)
 	assert.Equal(t, []string{ownerAddress, ownerAddress}, recipients(env), "the skipped one sent nothing")
 	shown := notifyCapShown(t, env)
 	assert.True(t, shown, "Needs attention shows the cap while a skip lies in the last hour")
@@ -172,13 +172,13 @@ func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
 	// test writes: the Member leaves the Workspace after the Rule was saved; removing a Membership a Notify names works
 	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
 
 	f := fireNotify(t, env, contactID, "evt-1", nil)
 
-	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Skipped, Detail: string(notify.SkipReasonNoMembers)}}, f.Results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Skipped, Detail: string(automationstep.SkipNoMembers)}}, f.Results)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -187,7 +187,7 @@ func TestAMemberWhoLeavesBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
 	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID, fixtures.AcmeOwnerMembershipID}, "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 	fireNotify(t, env, contactID, "evt-1", nil)
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}}
 	// test writes: the Member leaves between the Firing and the Notice's delivery
 	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
 

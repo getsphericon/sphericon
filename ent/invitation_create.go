@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // InvitationCreate is the builder for creating a Invitation entity.
@@ -75,7 +76,7 @@ func (_c *InvitationCreate) SetNillableEmail(v *emailaddress.Address) *Invitatio
 }
 
 // SetRole sets the "role" field.
-func (_c *InvitationCreate) SetRole(v invitation.Role) *InvitationCreate {
+func (_c *InvitationCreate) SetRole(v memberrole.Invited) *InvitationCreate {
 	_c.mutation.SetRole(v)
 	return _c
 }
@@ -442,7 +443,7 @@ func (u *InvitationUpsert) ClearEmail() *InvitationUpsert {
 }
 
 // SetRole sets the "role" field.
-func (u *InvitationUpsert) SetRole(v invitation.Role) *InvitationUpsert {
+func (u *InvitationUpsert) SetRole(v memberrole.Invited) *InvitationUpsert {
 	u.Set(invitation.FieldRole, v)
 	return u
 }
@@ -603,7 +604,7 @@ func (u *InvitationUpsertOne) ClearEmail() *InvitationUpsertOne {
 }
 
 // SetRole sets the "role" field.
-func (u *InvitationUpsertOne) SetRole(v invitation.Role) *InvitationUpsertOne {
+func (u *InvitationUpsertOne) SetRole(v memberrole.Invited) *InvitationUpsertOne {
 	return u.Update(func(s *InvitationUpsert) {
 		s.SetRole(v)
 	})
@@ -942,7 +943,7 @@ func (u *InvitationUpsertBulk) ClearEmail() *InvitationUpsertBulk {
 }
 
 // SetRole sets the "role" field.
-func (u *InvitationUpsertBulk) SetRole(v invitation.Role) *InvitationUpsertBulk {
+func (u *InvitationUpsertBulk) SetRole(v memberrole.Invited) *InvitationUpsertBulk {
 	return u.Update(func(s *InvitationUpsert) {
 		s.SetRole(v)
 	})

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 )
 
 var (
@@ -39,7 +40,7 @@ func (m *Module) CreateSenderSetup(ctx context.Context, s *ent.Scoped, caller co
 		return connections.SetupOutcome{}, errSenderConnectionRequired
 	}
 	claim, err := m.accounts.ClaimSetup(ctx, s, connections.SetupClaimInput{
-		Submission:   caller.Submission(sendingsetupsubmission.OperationSender),
+		Submission:   caller.Submission(sendingsetup.Sender),
 		ConnectionID: connectionID, Input: in, Sender: repairSettings(in),
 	})
 	if err != nil || claim.Outcome.State != "" {
@@ -58,7 +59,7 @@ func (m *Module) CreateKnownSenderSetup(ctx context.Context, s *ent.Scoped, call
 		return connections.SetupOutcome{}, errSenderConnectionRequired
 	}
 	claim, err := m.accounts.ClaimSetup(ctx, s, connections.SetupClaimInput{
-		Submission: caller.Submission(sendingsetupsubmission.OperationKnownSender),
+		Submission: caller.Submission(sendingsetup.KnownSender),
 		Input:      in, Sender: repairSettings(in.Sender),
 	})
 	if err != nil || claim.Outcome.State != "" {

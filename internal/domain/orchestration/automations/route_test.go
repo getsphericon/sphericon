@@ -6,12 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // A draft's step may name a disabled Integration, but Publish arms every send step, so it is
@@ -66,7 +66,7 @@ func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T)
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
 	status := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationRestingHeldID).ActivityState
-	assert.Equal(t, automation.ActivityStateInactive, status)
+	assert.Equal(t, definitionstate.ActivityStateInactive, status)
 }
 
 // An Automation with no send step sends through no Integration, so no route is asked and nothing

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -138,7 +139,7 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		Channel: channels.Telegram, Destination: st.Destination, Source: cmp.Or(st.Source, sendingsource.Everything()),
 		// The ways of stopping (events.UnsubscribedBy*) are the row's own values.
 		Via: via,
-		At:  consentstamps.Occurrence{At: st.At, IntegrationID: st.IntegrationID, Sequence: st.Sequence},
+		At:  consentorder.Occurrence{At: st.At, IntegrationID: st.IntegrationID, Sequence: st.Sequence},
 		// The opt-out holds the Contact the stop was made for, else the first one Bound.
 		ContactID: st.ContactID,
 	}

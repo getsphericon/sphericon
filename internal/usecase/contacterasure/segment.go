@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 // ErrSegmentErasureActive means a Segment Erasure already runs in the Workspace.
@@ -129,7 +130,7 @@ func (u *UseCase) StopSegmentErasure(ctx context.Context, s *ent.Scoped, segment
 			return err
 		}
 		switch job.ProgressState {
-		case segmenterasure.ProgressStateRunning:
+		case erasureprogress.Running:
 			if job.BatchUpperCandidateID == nil {
 				job, err = u.stop(ctx, ts, pub, job)
 				return err
@@ -138,9 +139,9 @@ func (u *UseCase) StopSegmentErasure(ctx context.Context, s *ent.Scoped, segment
 			if err != nil {
 				return err
 			}
-		case segmenterasure.ProgressStateStopping:
+		case erasureprogress.Stopping:
 			// The same batch still needs to settle.
-		case segmenterasure.ProgressStateStopped, segmenterasure.ProgressStateCompleted:
+		case erasureprogress.Stopped, erasureprogress.Completed:
 			return nil
 		}
 		job, err = u.resumeSegmentErasure(ctx, ts, pub, queue, job)
@@ -199,7 +200,7 @@ func (u *UseCase) RunSegmentErasureBatch(ctx context.Context, s *ent.Scoped, arg
 		if err != nil || !isSegmentErasureBatch(job, args) {
 			return err
 		}
-		if job.ProgressState == segmenterasure.ProgressStateStopping {
+		if job.ProgressState == erasureprogress.Stopping {
 			_, err := u.stop(ctx, ts, pub, job)
 			return err
 		}
@@ -239,8 +240,8 @@ func isSegmentErasureBatch(job *ent.SegmentErasure, args RunSegmentErasureArgs) 
 }
 
 func segmentErasureActive(job *ent.SegmentErasure) bool {
-	return job.ProgressState == segmenterasure.ProgressStateRunning ||
-		job.ProgressState == segmenterasure.ProgressStateStopping
+	return job.ProgressState == erasureprogress.Running ||
+		job.ProgressState == erasureprogress.Stopping
 }
 
 func (u *UseCase) processCandidate(ctx context.Context, s *ent.Scoped, args RunSegmentErasureArgs, candidate *ent.SegmentErasureCandidate) error {

@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 // ID filters vertices based on their ID field.
@@ -351,23 +353,33 @@ func OccurredAtLTE(v time.Time) predicate.AuditEntry {
 }
 
 // ActorKindEQ applies the EQ predicate on the "actor_kind" field.
-func ActorKindEQ(v ActorKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldEQ(FieldActorKind, v))
+func ActorKindEQ(v auditactor.Kind) predicate.AuditEntry {
+	vc := v
+	return predicate.AuditEntry(sql.FieldEQ(FieldActorKind, vc))
 }
 
 // ActorKindNEQ applies the NEQ predicate on the "actor_kind" field.
-func ActorKindNEQ(v ActorKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldNEQ(FieldActorKind, v))
+func ActorKindNEQ(v auditactor.Kind) predicate.AuditEntry {
+	vc := v
+	return predicate.AuditEntry(sql.FieldNEQ(FieldActorKind, vc))
 }
 
 // ActorKindIn applies the In predicate on the "actor_kind" field.
-func ActorKindIn(vs ...ActorKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldIn(FieldActorKind, vs...))
+func ActorKindIn(vs ...auditactor.Kind) predicate.AuditEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AuditEntry(sql.FieldIn(FieldActorKind, v...))
 }
 
 // ActorKindNotIn applies the NotIn predicate on the "actor_kind" field.
-func ActorKindNotIn(vs ...ActorKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldNotIn(FieldActorKind, vs...))
+func ActorKindNotIn(vs ...auditactor.Kind) predicate.AuditEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AuditEntry(sql.FieldNotIn(FieldActorKind, v...))
 }
 
 // ActorIDEQ applies the EQ predicate on the "actor_id" field.
@@ -521,23 +533,33 @@ func ActorNameContainsFold(v string) predicate.AuditEntry {
 }
 
 // CredentialKindEQ applies the EQ predicate on the "credential_kind" field.
-func CredentialKindEQ(v CredentialKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialKind, v))
+func CredentialKindEQ(v auditcredential.Kind) predicate.AuditEntry {
+	vc := v
+	return predicate.AuditEntry(sql.FieldEQ(FieldCredentialKind, vc))
 }
 
 // CredentialKindNEQ applies the NEQ predicate on the "credential_kind" field.
-func CredentialKindNEQ(v CredentialKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldNEQ(FieldCredentialKind, v))
+func CredentialKindNEQ(v auditcredential.Kind) predicate.AuditEntry {
+	vc := v
+	return predicate.AuditEntry(sql.FieldNEQ(FieldCredentialKind, vc))
 }
 
 // CredentialKindIn applies the In predicate on the "credential_kind" field.
-func CredentialKindIn(vs ...CredentialKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldIn(FieldCredentialKind, vs...))
+func CredentialKindIn(vs ...auditcredential.Kind) predicate.AuditEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AuditEntry(sql.FieldIn(FieldCredentialKind, v...))
 }
 
 // CredentialKindNotIn applies the NotIn predicate on the "credential_kind" field.
-func CredentialKindNotIn(vs ...CredentialKind) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldNotIn(FieldCredentialKind, vs...))
+func CredentialKindNotIn(vs ...auditcredential.Kind) predicate.AuditEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AuditEntry(sql.FieldNotIn(FieldCredentialKind, v...))
 }
 
 // CredentialKindIsNil applies the IsNil predicate on the "credential_kind" field.

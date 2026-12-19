@@ -18,6 +18,7 @@ import (
 	enthold "github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/holdstanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -96,23 +97,33 @@ func (st Standing) Holds() []*ent.Hold {
 	return append([]*ent.Hold{st.Deletion}, st.Staff...)
 }
 
-// standingOf is the standing of a Workspace row and its active Staff holds, which are
-// ignored when staffHonoured is false (the `staff` license): deletion and suspension
-// still count.
+// standingOf maps the Workspace row and its active Staff holds to the facts of holdstanding.Of
+// (ADR 0312), which decides the sources, and the pending-deletion Hold it names back to a Hold.
 func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standing {
-	st := Standing{SuspendedAt: ws.SuspendedAt}
+	facts := holdstanding.Workspace{SuspendedAt: ws.SuspendedAt, DiscardedAt: ws.DiscardedAt}
 	if ws.DiscardedAt != nil {
+		facts.EraseAt = workspaces.EraseDate(*ws.DiscardedAt)
+	}
+	held := make(map[string]*ent.Hold, len(staff))
+	holds := make([]holdstanding.Hold, len(staff))
+	for i, h := range staff {
+		held[h.Key] = h
+		holds[i] = holdstanding.Hold{Key: h.Key}
+	}
+	decided := holdstanding.Of(facts, holds, staffHonoured)
+	st := Standing{SuspendedAt: decided.SuspendedAt}
+	for _, h := range decided.Staff {
+		st.Staff = append(st.Staff, held[h.Key])
+	}
+	if d := decided.Deletion; d != nil {
 		st.Deletion = &ent.Hold{
 			Key:        KeyPendingDeletion,
 			ReasonCode: string(holdreason.WorkspacePendingDeletion),
 			Message:    Message(holdreason.WorkspacePendingDeletion),
 			SetBy:      "system",
-			CreatedAt:  *ws.DiscardedAt,
-			ExpiresAt:  workspaces.EraseDate(*ws.DiscardedAt),
+			CreatedAt:  d.DiscardedAt,
+			ExpiresAt:  d.EraseAt,
 		}
-	}
-	if staffHonoured {
-		st.Staff = staff
 	}
 	return st
 }

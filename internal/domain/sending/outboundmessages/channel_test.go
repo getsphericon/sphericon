@@ -12,6 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // A Broadcast recipient given up before anything was claimed for it records its message on the
@@ -36,8 +38,8 @@ func TestAMessageThatNamesNoChannelIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: the creation without a Channel is the operation under test
-	err := env.Unscoped.OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
-		SetDeliveryState(outboundmessage.DeliveryStatePending).SetIdempotencyKey("tx:no-channel").SetDestination("a@example.com").Exec(t.Context())
+	err := env.Unscoped.OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(messagekind.Transactional).
+		SetDeliveryState(deliverystate.Pending).SetIdempotencyKey("tx:no-channel").SetDestination("a@example.com").Exec(t.Context())
 
 	require.Error(t, err)
 	assert.False(t, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:no-channel")).ExistX(t.Context()))

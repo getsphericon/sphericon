@@ -11,11 +11,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // Every update of an edited row that changes something moves its revision (ADR 0119, ADR 0168): no
@@ -40,7 +40,7 @@ func TestEveryUpdateThatChangesSomethingMovesTheRevision(t *testing.T) {
 	assert.Equal(t, before+2, revision(), "a column no editor sends")
 
 	// test writes: the job's update moving the revision is the subject
-	env.Unscoped.WebhookEndpoint.UpdateOneID(id).SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonGone).ExecX(ctx)
+	env.Unscoped.WebhookEndpoint.UpdateOneID(id).SetDisabledAt(time.Now()).SetDisabledReason(webhookdisabled.ReasonGone).ExecX(ctx)
 	assert.Equal(t, before+3, revision(), "a job's write")
 }
 

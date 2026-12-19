@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -272,7 +273,7 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 	}
 	current := in.Config.AppURL
 	origins, err := in.Ent.OutboundMessage.Query().
-		Where(outboundmessage.AppOriginNotNil(), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		Where(outboundmessage.AppOriginNotNil(), outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 			outboundmessage.HasWorkspaceWith(workspaces.Live())).
 		Order(ent.Desc(outboundmessage.FieldID)).
 		Limit(recentMail).

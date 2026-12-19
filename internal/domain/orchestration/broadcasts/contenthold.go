@@ -16,7 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 const (
@@ -43,7 +45,7 @@ func ContentHoldSubscriber() events.Subscriber {
 
 func holdOnContentRefusal(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
 	_, err := s.Broadcast().Query().
-		Where(broadcast.ID(id), broadcast.ChannelEQ(channels.SMS), broadcast.SendStateEQ(broadcast.SendStateSending),
+		Where(broadcast.ID(id), broadcast.ChannelEQ(channels.SMS), broadcast.SendStateEQ(sendstate.Sending),
 			broadcast.ContentAcceptedAtIsNil(), noReviewHold()).
 		ForUpdate(func(opts *sql.LockOptions) { opts.Strength = sql.LockNoKeyUpdate }).
 		OnlyID(ctx)
@@ -62,7 +64,7 @@ func holdOnContentRefusal(ctx context.Context, s *ent.Scoped, id int64, at time.
 		return nil
 	}
 	sent, err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)).Count(ctx)
+		Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(deliverystate.Sent)).Count(ctx)
 	if err != nil {
 		return fmt.Errorf("count messages sent by broadcast %d: %w", id, err)
 	}
@@ -88,7 +90,7 @@ func notHandedOver() func(*sql.Selector) {
 		m := sql.Table(outboundmessage.Table).As("in_flight")
 		sel.Where(sql.NotExists(sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
 			sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID)),
-			sql.EQ(m.C(outboundmessage.FieldDeliveryState), outboundmessage.DeliveryStatePending),
+			sql.EQ(m.C(outboundmessage.FieldDeliveryState), deliverystate.Pending),
 			sql.NotNull(m.C(outboundmessage.FieldHandedOverAt)),
 		))))
 	}
@@ -112,7 +114,7 @@ func reviewHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Sco
 		}
 		// A claim could have reached this fence after Cancel lifted the Hold. It was
 		// still pending at Cancel, so it cannot go out.
-		if (b.ContentHeldAt != nil || b.BounceHeldAt != nil) && b.SendState == broadcast.SendStateCancelled {
+		if (b.ContentHeldAt != nil || b.BounceHeldAt != nil) && b.SendState == sendstate.Cancelled {
 			return &outboundmessages.Result{Outcome: outboundmessages.Withdrawn}, nil
 		}
 		return nil, nil

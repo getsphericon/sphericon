@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // TrackingHostChangeCreate is the builder for creating a TrackingHostChange entity.
@@ -61,7 +62,7 @@ func (_c *TrackingHostChangeCreate) SetHost(v string) *TrackingHostChangeCreate 
 }
 
 // SetState sets the "state" field.
-func (_c *TrackingHostChangeCreate) SetState(v trackinghostchange.State) *TrackingHostChangeCreate {
+func (_c *TrackingHostChangeCreate) SetState(v trackinghost.ChangeState) *TrackingHostChangeCreate {
 	_c.mutation.SetState(v)
 	return _c
 }

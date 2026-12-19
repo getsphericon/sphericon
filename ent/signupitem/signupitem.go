@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 const (
@@ -91,24 +92,10 @@ var (
 	DefaultMailingsConsent bool
 )
 
-// Kind defines the type for the "kind" enum field.
-type Kind string
-
-// Kind values.
-const (
-	KindRequiredAcceptance Kind = "required_acceptance"
-	KindOptionalConsent    Kind = "optional_consent"
-	KindNotice             Kind = "notice"
-)
-
-func (k Kind) String() string {
-	return string(k)
-}
-
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
-func KindValidator(k Kind) error {
+func KindValidator(k signupitemkind.Kind) error {
 	switch k {
-	case KindRequiredAcceptance, KindOptionalConsent, KindNotice:
+	case "required_acceptance", "optional_consent", "notice":
 		return nil
 	default:
 		return fmt.Errorf("signupitem: invalid enum value for kind field: %q", k)
@@ -209,8 +196,3 @@ const (
 	ReadsOf_ByVersionsCount = "LegalDocumentVersion"
 	ReadsOf_ByVersions      = "LegalDocumentVersion"
 )
-
-// Values is every value of the Kind enum, in the schema's order.
-func (Kind) Values() []string {
-	return []string{"required_acceptance", "optional_consent", "notice"}
-}

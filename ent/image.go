@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 )
 
 // Image is the model entity for the Image schema.
@@ -28,7 +29,7 @@ type Image struct {
 	// MembershipID holds the value of the "membership_id" field.
 	MembershipID *int64 `json:"membership_id,omitempty"`
 	// Type holds the value of the "type" field.
-	Type image.Type `json:"type,omitempty"`
+	Type imagetype.Type `json:"type,omitempty"`
 	// Size holds the value of the "size" field.
 	Size int64 `json:"size,omitempty"`
 	// Key holds the value of the "key" field.
@@ -135,7 +136,7 @@ func (_m *Image) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field type", values[i])
 			} else if value.Valid {
-				_m.Type = image.Type(value.String)
+				_m.Type = imagetype.Type(value.String)
 			}
 		case image.FieldSize:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

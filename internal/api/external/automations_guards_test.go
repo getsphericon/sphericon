@@ -7,11 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automation"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 var missingAutomation = entityIDString(999999)
@@ -50,5 +50,5 @@ func TestExternalAutomationsAreWorkspaceScoped(t *testing.T) {
 	stored, err := env.Unscoped.Automation.Get(ctx, foreign.ID)
 	require.NoError(t, err, "the foreign automation survives")
 	assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
-	assert.Equal(t, automation.ActivityStateInactive, stored.ActivityState, "never published across tenants")
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState, "never published across tenants")
 }

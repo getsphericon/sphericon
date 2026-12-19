@@ -9,20 +9,6 @@ import (
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/onsiteform"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
-	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -45,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -78,16 +65,28 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -171,7 +170,7 @@ type Inputs interface {
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
 
 	// goverter:enum:transform value
-	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteform.Format
+	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteformdef.Format
 
 	// goverter:enum:transform value
 	OnsiteFormAudience(source siteapi.SiteOnsiteFormAudience) onsiteformdef.Audience
@@ -193,7 +192,8 @@ type Inputs interface {
 	// goverter:map . Definition | onsiteFormDraftDefinition
 	OnsiteFormDraft(source *siteapi.SiteOnsiteFormInput) onsiteforms.UpdateInput
 
-	CustomerImportMode(source siteapi.CustomerImportMode) connection.CustomerImportMode
+	// goverter:enum:transform value
+	CustomerImportMode(source siteapi.CustomerImportMode) customerimportmode.Mode
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	// goverter:map ProviderId ProviderID
@@ -212,7 +212,7 @@ type Inputs interface {
 	KnownSenderCreate(source siteapi.KnownSenderSetupInput) (integrations.CreateInput, error)
 
 	// goverter:enum:transform value
-	SendingSetupOperation(source siteapi.SendingSetupOperation) sendingsetupsubmission.Operation
+	SendingSetupOperation(source siteapi.SendingSetupOperation) sendingsetup.Operation
 
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
@@ -261,10 +261,10 @@ type Inputs interface {
 	TimezoneSet(source *siteapi.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput
 	// goverter:map EngagementTrackingDefault Default
 	EngagementTrackingDefaultSet(source *siteapi.SiteSetEngagementTrackingDefaultInput) workspaceview.SetEngagementTrackingDefaultInput
-	// ent's default constant shares track's value, so each value is named.
-	// goverter:enum:map EngagementTrackingDecisionTrack EngagementTrackingDefaultTrack
-	// goverter:enum:map EngagementTrackingDecisionDontTrack EngagementTrackingDefaultDontTrack
-	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) workspace.EngagementTrackingDefault
+	// The contract's constants carry the enum's name, so each value is named.
+	// goverter:enum:map EngagementTrackingDecisionTrack Track
+	// goverter:enum:map EngagementTrackingDecisionDontTrack DontTrack
+	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) trackingdecision.Decision
 	TrackerConsentSet(source *siteapi.SiteSetTrackerConsentInput) workspaceview.SetTrackerConsentInput
 	LinkIdentitySet(source *siteapi.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput
 	RevenueSettingsSet(source *siteapi.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput
@@ -339,7 +339,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
-	EngagementTrackingState(source siteapi.EngagementTrackingState) engagementtrackingconsent.State
+	EngagementTrackingState(source siteapi.EngagementTrackingState) trackingconsent.State
 	// Where an email Broadcast's Test send goes. OnlyTo is an Agent connection's (ADR 0132), which /site has
 	// none of.
 	// goverter:ignore OnlyTo
@@ -456,12 +456,13 @@ type Inputs interface {
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
 	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent DeliveryStateSent
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed DeliveryStateFailed
-	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending DeliveryStatePending
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateSuppressed DeliveryStateSkipped
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateUnconfirmed DeliveryStateUnconfirmed
-	TransactionalStatus(source siteapi.SiteTransactionalEmailDeliveryState) outboundmessage.DeliveryState
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent Sent
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed Failed
+	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending Pending
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateSuppressed Skipped
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateUnconfirmed Unconfirmed
+	// goverter:enum:transform value
+	TransactionalStatus(source siteapi.SiteTransactionalEmailDeliveryState) deliverystate.State
 	// goverter:map DeliveryState DeliveryStates
 	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
 	// goverter:map State States
@@ -564,16 +565,16 @@ type Inputs interface {
 	ContactCore(source siteapi.SiteUpdateContactInput) contacts.Core
 
 	CustomFieldUpdate(source *siteapi.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput
-	// goverter:enum:map CustomFieldTypeString TypeString
-	// goverter:enum:map CustomFieldTypeNumber TypeNumber
-	// goverter:enum:map CustomFieldTypeBool TypeBool
-	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
-	CustomFieldType(source siteapi.CustomFieldType) customfield.Type
+	// goverter:enum:map CustomFieldTypeString String
+	// goverter:enum:map CustomFieldTypeNumber Number
+	// goverter:enum:map CustomFieldTypeBool Bool
+	// goverter:enum:map CustomFieldTypeDatetime Datetime
+	CustomFieldType(source siteapi.CustomFieldType) customfieldtype.Type
 
 	// goverter:enum:transform value
-	EnrollmentProgressState(source siteapi.EnrollmentProgressState) automationrun.ProgressState
+	EnrollmentProgressState(source siteapi.EnrollmentProgressState) runstate.ProgressState
 	// goverter:enum:transform value
-	TrackingCall(source siteapi.SiteTrackingCall) trackingattempt.Call
+	TrackingCall(source siteapi.SiteTrackingCall) trackingcall.Call
 
 	IntegrationCreate(source *siteapi.SiteCreateIntegrationInput) (integrations.CreateInput, error)
 	// The credentials are saved apart (IntegrationCredentials): an update keeps them.
@@ -675,7 +676,7 @@ type Inputs interface {
 
 	// goverter:map TurnstileToken BotToken
 	SignUp(source *siteapi.SiteSignUpInput) signup.SignUpInput
-	SignupAnswers(source []siteapi.SiteSignupItemAnswer) []consentrecords.Answer
+	SignupAnswers(source []siteapi.SiteSignupItemAnswer) []consentanswers.Answer
 
 	// The inviting User is the session's, not the request's: the handler sets it.
 	// goverter:ignore InvitedBy
@@ -723,7 +724,8 @@ type Inputs interface {
 	// goverter:enum:map SiteAnalyticsRange30d Window30Days
 	// goverter:enum:map SiteAnalyticsRange90d Window90Days
 	AnalyticsWindow(source siteapi.SiteAnalyticsRange) analyticsreport.Window
-	EntryPolicy(source siteapi.EntryPolicy) automationversion.EntryPolicy
+	// goverter:enum:transform value
+	EntryPolicy(source siteapi.EntryPolicy) entrypolicy.Policy
 	// goverter:enum:transform value
 	DateRecurrence(source siteapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).
@@ -742,14 +744,14 @@ type Inputs interface {
 	// goverter:map Version | reportVersionIn
 	AutomationReportInput(source siteapi.SiteAutomationReportsGetParams) automations.ReportInput
 	// The contract names a send state BroadcastSendState<Member>, ent SendState<Member>: each member is mapped.
-	// goverter:enum:map BroadcastSendStateDraft SendStateDraft
-	// goverter:enum:map BroadcastSendStateScheduled SendStateScheduled
-	// goverter:enum:map BroadcastSendStateSending SendStateSending
-	// goverter:enum:map BroadcastSendStateSent SendStateSent
-	// goverter:enum:map BroadcastSendStateFailed SendStateFailed
-	// goverter:enum:map BroadcastSendStateCancelled SendStateCancelled
-	BroadcastSendState(source siteapi.BroadcastSendState) broadcast.SendState
-	BroadcastSendStates(source []siteapi.BroadcastSendState) []broadcast.SendState
+	// goverter:enum:map BroadcastSendStateDraft Draft
+	// goverter:enum:map BroadcastSendStateScheduled Scheduled
+	// goverter:enum:map BroadcastSendStateSending Sending
+	// goverter:enum:map BroadcastSendStateSent Sent
+	// goverter:enum:map BroadcastSendStateFailed Failed
+	// goverter:enum:map BroadcastSendStateCancelled Cancelled
+	BroadcastSendState(source siteapi.BroadcastSendState) sendstate.State
+	BroadcastSendStates(source []siteapi.BroadcastSendState) []sendstate.State
 	// goverter:enum:transform value
 	BroadcastsOrder(source siteapi.SiteBroadcastsOrder) broadcasts.Order
 	// goverter:enum:transform value
@@ -765,21 +767,21 @@ type Inputs interface {
 	// goverter:enum:transform value
 	SortDirection(source siteapi.SortDirection) pagination.Direction
 	// goverter:enum:transform value
-	InvitableRole(source siteapi.SiteInvitableRole) invitation.Role
+	InvitableRole(source siteapi.SiteInvitableRole) memberrole.Invited
 	// goverter:enum:transform value
-	MembershipRole(source siteapi.SiteMembershipRole) membership.Role
+	MembershipRole(source siteapi.SiteMembershipRole) memberrole.Role
 	// goverter:enum:transform value
 	PersonalScope(source siteapi.PersonalScope) tokenscope.PersonalScope
 	// goverter:enum:transform value
 	RuleActionType(source siteapi.RuleActionType) ruleaction.Type
 	// goverter:enum:transform value
-	SignupCompanySize(source siteapi.SignupCompanySize) signupsurveyresponse.CompanySize
+	SignupCompanySize(source siteapi.SignupCompanySize) signupsurvey.CompanySize
 	// goverter:enum:transform value
-	SignupGoal(source siteapi.SignupGoal) signupsurveyresponse.MainGoal
+	SignupGoal(source siteapi.SignupGoal) signupsurvey.MainGoal
 	// goverter:enum:transform value
-	SignupRole(source siteapi.SignupRole) signupsurveyresponse.Role
+	SignupRole(source siteapi.SignupRole) signupsurvey.Role
 	// goverter:enum:transform value
-	SignupSource(source siteapi.SignupSource) signupsurveyresponse.HeardFrom
+	SignupSource(source siteapi.SignupSource) signupsurvey.HeardFrom
 }
 
 func nilNamePatch(o siteapi.OptNilName) patch.Field[string] { return convert.StringPatch(o) }
@@ -789,10 +791,10 @@ func nameIn(n siteapi.Name) string                          { return string(n) }
 func namePtrIn(o siteapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type through the enum's method.
-func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfield.Type] {
+func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfieldtype.Type] {
 	v, ok := o.Get()
 	if !ok {
-		return patch.Keep[customfield.Type]()
+		return patch.Keep[customfieldtype.Type]()
 	}
 	return patch.Set(c.CustomFieldType(v))
 }
@@ -888,7 +890,7 @@ func timestampPtrIn(o siteapi.OptNilTimestamp) *time.Time {
 
 // signupSourcePtrIn is where the User heard about the product, nil when the request does not say
 // (absent or null).
-func signupSourcePtrIn(c Inputs, o siteapi.OptNilSignupSource) *signupsurveyresponse.HeardFrom {
+func signupSourcePtrIn(c Inputs, o siteapi.OptNilSignupSource) *signupsurvey.HeardFrom {
 	return convert.PtrVia(o, c.SignupSource)
 }
 
@@ -1659,7 +1661,7 @@ func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Ch
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
-func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) automationrun.ProgressState {
+func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) runstate.ProgressState {
 	v, ok := o.Get()
 	if !ok {
 		return ""
@@ -1731,7 +1733,7 @@ func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
 func trackingSourceIn(o siteapi.OptString) string { return o.Or("") }
 
 // trackingCallIn is the call the live event list is narrowed to: empty for every one.
-func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingattempt.Call {
+func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingcall.Call {
 	v, ok := o.Get()
 	if !ok {
 		return ""
@@ -1789,7 +1791,7 @@ func oauthConnectionID(id siteapi.OptEntityId) int64 {
 	return 0
 }
 
-func onsiteFormFormatIn(c Inputs, input siteapi.OptSiteOnsiteFormFormat) onsiteform.Format {
+func onsiteFormFormatIn(c Inputs, input siteapi.OptSiteOnsiteFormFormat) onsiteformdef.Format {
 	return c.OnsiteFormFormat(input.Or(siteapi.SiteOnsiteFormFormatPopup))
 }
 

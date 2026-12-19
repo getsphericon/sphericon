@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // A Topic with an active Automation is not archived, and the refusal names the Automation (ADR 0276).
@@ -22,7 +23,7 @@ func TestATopicOfAnActiveAutomationIsNotArchivedAndTheRefusalNamesIt(t *testing.
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	u := testhelper.Module[*topicarchiving.UseCase](env)
-	active := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ActivityStateEQ(automation.ActivityStateActive)).FirstX(ctx)
+	active := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ActivityStateEQ(definitionstate.ActivityStateActive)).FirstX(ctx)
 	// test writes: the Update under test: it gives the active Automation the Topic that is archived
 	_, err := testhelper.Module[*automations.Module](env).Update(ctx, s, active.ID, automations.UpdateInput{
 		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, active.ID)), Topic: patch.Set[int64](fixtures.TopicPromotionsID),

@@ -11,10 +11,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 func hostChanges(t *testing.T, c *serviceapi.Client, cursor string, limit int32) *serviceapi.ServiceTrackingHostFeedPage {
@@ -79,7 +79,7 @@ func domainsReader(t *testing.T, h *harness) *serviceapi.Client {
 
 // setTracking moves a fixture Tracking domain to state through ent, the way the recheck job does.
 // The fixture rows themselves are loaded without the log's hook.
-func setTracking(t *testing.T, h *harness, ws, id int64, state trackingdomain.ServingState) {
+func setTracking(t *testing.T, h *harness, ws, id int64, state trackinghost.ServingState) {
 	t.Helper()
 	h.env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the host feed's hook fires on this state change
@@ -91,7 +91,7 @@ func setTracking(t *testing.T, h *harness, ws, id int64, state trackingdomain.Se
 func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 	h := newHarness(t)
 
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateDNSVerified)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackinghost.DNSVerified)
 
 	entries, _ := hostChangesFrom(t, domainsReader(t, h), "")
 	require.Equal(t, []hostChange{
@@ -104,9 +104,9 @@ func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 func TestReplayingAHostFeedCursorReturnsTheSameEntries(t *testing.T) {
 	h := newHarness(t)
 	c := domainsReader(t, h)
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateDNSVerified)
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateServing)
-	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStatePending)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackinghost.DNSVerified)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackinghost.Serving)
+	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackinghost.Pending)
 
 	first := hostChanges(t, c, "", 1)
 	require.True(t, first.HasMore)
@@ -133,13 +133,13 @@ func TestAHostThatLeavesTheVerifiedStatesIsReportedRemoved(t *testing.T) {
 	c := domainsReader(t, h)
 	_, saved := hostChangesFrom(t, c, "")
 
-	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStatePending)
+	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackinghost.Pending)
 	h.env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the host feed's hook fires on this delete of a Tracking domain, which the feed reports as its host removed
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	})
-	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackingdomain.ServingStateServing)
+	setTracking(t, h, fixtures.AcmeID, fixtures.TrackingDomainAcmeID, trackinghost.Serving)
 
 	got, saved := hostChangesFrom(t, c, saved)
 	assert.Equal(t, map[string]serviceapi.ServiceTrackingHostState{
@@ -157,7 +157,7 @@ func TestAHostMovingFromDNSVerifiedToServingIsOneEntry(t *testing.T) {
 	c := domainsReader(t, h)
 	_, saved := hostChangesFrom(t, c, "")
 
-	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStateServing)
+	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackinghost.Serving)
 
 	got, _ := hostChangesFrom(t, c, saved)
 	assert.Equal(t, []hostChange{
@@ -174,7 +174,7 @@ func TestRetiringAHostIsNotReported(t *testing.T) {
 	h.env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the host feed's hook fires on this retirement, which it does not report
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
-			UpdateOneID(fixtures.TrackingDomainServingID).SetRotationState(trackingdomain.RotationStateRetired).Exec(t.Context())
+			UpdateOneID(fixtures.TrackingDomainServingID).SetRotationState(trackinghost.Retired).Exec(t.Context())
 	})
 
 	got, _ := hostChangesFrom(t, c, saved)

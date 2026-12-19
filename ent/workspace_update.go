@@ -113,6 +113,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // WorkspaceUpdate is the builder for updating Workspace entities.
@@ -546,13 +548,13 @@ func (_u *WorkspaceUpdate) ClearTimezone() *WorkspaceUpdate {
 }
 
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
-func (_u *WorkspaceUpdate) SetEngagementTrackingDefault(v workspace.EngagementTrackingDefault) *WorkspaceUpdate {
+func (_u *WorkspaceUpdate) SetEngagementTrackingDefault(v trackingdecision.Decision) *WorkspaceUpdate {
 	_u.mutation.SetEngagementTrackingDefault(v)
 	return _u
 }
 
 // SetNillableEngagementTrackingDefault sets the "engagement_tracking_default" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableEngagementTrackingDefault(v *workspace.EngagementTrackingDefault) *WorkspaceUpdate {
+func (_u *WorkspaceUpdate) SetNillableEngagementTrackingDefault(v *trackingdecision.Decision) *WorkspaceUpdate {
 	if v != nil {
 		_u.SetEngagementTrackingDefault(*v)
 	}
@@ -780,13 +782,13 @@ func (_u *WorkspaceUpdate) ClearSuspendedAt() *WorkspaceUpdate {
 }
 
 // SetSuspendedByKind sets the "suspended_by_kind" field.
-func (_u *WorkspaceUpdate) SetSuspendedByKind(v workspace.SuspendedByKind) *WorkspaceUpdate {
+func (_u *WorkspaceUpdate) SetSuspendedByKind(v suspensionactor.Kind) *WorkspaceUpdate {
 	_u.mutation.SetSuspendedByKind(v)
 	return _u
 }
 
 // SetNillableSuspendedByKind sets the "suspended_by_kind" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableSuspendedByKind(v *workspace.SuspendedByKind) *WorkspaceUpdate {
+func (_u *WorkspaceUpdate) SetNillableSuspendedByKind(v *suspensionactor.Kind) *WorkspaceUpdate {
 	if v != nil {
 		_u.SetSuspendedByKind(*v)
 	}
@@ -9504,13 +9506,13 @@ func (_u *WorkspaceUpdateOne) ClearTimezone() *WorkspaceUpdateOne {
 }
 
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
-func (_u *WorkspaceUpdateOne) SetEngagementTrackingDefault(v workspace.EngagementTrackingDefault) *WorkspaceUpdateOne {
+func (_u *WorkspaceUpdateOne) SetEngagementTrackingDefault(v trackingdecision.Decision) *WorkspaceUpdateOne {
 	_u.mutation.SetEngagementTrackingDefault(v)
 	return _u
 }
 
 // SetNillableEngagementTrackingDefault sets the "engagement_tracking_default" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableEngagementTrackingDefault(v *workspace.EngagementTrackingDefault) *WorkspaceUpdateOne {
+func (_u *WorkspaceUpdateOne) SetNillableEngagementTrackingDefault(v *trackingdecision.Decision) *WorkspaceUpdateOne {
 	if v != nil {
 		_u.SetEngagementTrackingDefault(*v)
 	}
@@ -9738,13 +9740,13 @@ func (_u *WorkspaceUpdateOne) ClearSuspendedAt() *WorkspaceUpdateOne {
 }
 
 // SetSuspendedByKind sets the "suspended_by_kind" field.
-func (_u *WorkspaceUpdateOne) SetSuspendedByKind(v workspace.SuspendedByKind) *WorkspaceUpdateOne {
+func (_u *WorkspaceUpdateOne) SetSuspendedByKind(v suspensionactor.Kind) *WorkspaceUpdateOne {
 	_u.mutation.SetSuspendedByKind(v)
 	return _u
 }
 
 // SetNillableSuspendedByKind sets the "suspended_by_kind" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableSuspendedByKind(v *workspace.SuspendedByKind) *WorkspaceUpdateOne {
+func (_u *WorkspaceUpdateOne) SetNillableSuspendedByKind(v *suspensionactor.Kind) *WorkspaceUpdateOne {
 	if v != nil {
 		_u.SetSuspendedByKind(*v)
 	}

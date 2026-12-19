@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // The reads of what in the Automations Needs attention (ADR 0102): an active Automation that
@@ -104,7 +105,7 @@ type failedGroup struct {
 func failedRunsQuery(s *ent.Scoped, since time.Time) *ent.AutomationRunQuery {
 	return s.AutomationRun().Query().
 		Where(
-			automationrun.ProgressStateEQ(automationrun.ProgressStateFailed),
+			automationrun.ProgressStateEQ(runstate.ProgressStateFailed),
 			automationrun.EndedAtGTE(since),
 			automationrun.HasAutomationWith(automation.ArchivedAtIsNil()),
 		)

@@ -14,7 +14,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 type httpResponse struct {
@@ -67,7 +67,7 @@ func TestHTTPExecutionOnTheLastStepCompletesTheEnrollment(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -87,7 +87,7 @@ func TestHTTPExecutionKeepsTemporaryFailuresActiveUntilRecovery(t *testing.T) {
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -100,7 +100,7 @@ func TestHTTPExecutionKeepsTemporaryFailuresActiveUntilRecovery(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err = s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState, "the recovered call left the last Step")
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the recovered call left the last Step")
 	queued = env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued)
 }
@@ -118,11 +118,11 @@ func TestHTTPExecutionRecordsPermanentRefusalsAndCancels(t *testing.T) {
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateFailed, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	require.NotNil(t, run.FailureKind)
-	assert.Equal(t, automationrun.FailureKindHTTPStatus, *run.FailureKind)
+	assert.Equal(t, runstate.FailureKindHTTPStatus, *run.FailureKind)
 	require.NotNil(t, run.FailureStatus)
 	assert.Equal(t, http.StatusNotFound, *run.FailureStatus)
 	require.NotNil(t, run.FailureExcerpt)
@@ -153,7 +153,7 @@ func TestHTTPExecutionRecordsTheExhaustedFailureAndReturnsItsRetry(t *testing.T)
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateFailed, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
 	require.NotNil(t, run.FailureStatus)
 	assert.Equal(t, http.StatusServiceUnavailable, *run.FailureStatus)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -171,7 +171,7 @@ func TestHTTPExecutionRateLimitWaitsWithTheEnrollmentStillActive(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -191,9 +191,9 @@ func TestHTTPExecutionCancelsAnInvalidRenderedBody(t *testing.T) {
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateFailed, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
 	require.NotNil(t, run.FailureKind)
-	assert.Equal(t, automationrun.FailureKindInvalidBody, *run.FailureKind)
+	assert.Equal(t, runstate.FailureKindInvalidBody, *run.FailureKind)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued)
 }
@@ -215,7 +215,7 @@ func TestHTTPExecutionKeepsTheEnrollmentsPinnedVersionAfterPublish(t *testing.T)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState, "the original HTTP Step still ran")
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the original HTTP Step still ran")
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	assert.Equal(t, int64(fixtures.AutomationHTTPExecutionVersionID), run.VersionID)
@@ -233,7 +233,7 @@ func TestHTTPExecutionCannotAdvanceWithoutItsNextQueuedStep(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID), "the move rolled back with its missing job")
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -251,7 +251,7 @@ func TestHTTPExecutionIgnoresAnExitedEnrollment(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -269,7 +269,7 @@ func TestHTTPExecutionIgnoresAJobForAnotherStep(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -289,7 +289,7 @@ func TestHTTPExecutionIgnoresAnAlreadyAdvancedStep(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState, "the late attempt fails nothing")
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the late attempt fails nothing")
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -329,7 +329,7 @@ func TestHTTPExecutionStopsWhenTheResponseCrossesTheRateLimitHorizon(t *testing.
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), fixtures.AutomationRunHTTPPendingID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateFailed, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
 	require.NotNil(t, run.FailureStatus)
 	assert.Equal(t, http.StatusTooManyRequests, *run.FailureStatus)
 }

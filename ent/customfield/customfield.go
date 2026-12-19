@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 const (
@@ -81,25 +82,10 @@ var (
 	NameValidator func(string) error
 )
 
-// Type defines the type for the "type" enum field.
-type Type string
-
-// Type values.
-const (
-	TypeString   Type = "string"
-	TypeNumber   Type = "number"
-	TypeBool     Type = "bool"
-	TypeDatetime Type = "datetime"
-)
-
-func (_type Type) String() string {
-	return string(_type)
-}
-
 // TypeValidator is a validator for the "type" field enum values. It is called by the builders before save.
-func TypeValidator(_type Type) error {
+func TypeValidator(_type customfieldtype.Type) error {
 	switch _type {
-	case TypeString, TypeNumber, TypeBool, TypeDatetime:
+	case "string", "number", "bool", "datetime":
 		return nil
 	default:
 		return fmt.Errorf("customfield: invalid enum value for type field: %q", _type)
@@ -170,8 +156,3 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
-
-// Values is every value of the Type enum, in the schema's order.
-func (Type) Values() []string {
-	return []string{"string", "number", "bool", "datetime"}
-}

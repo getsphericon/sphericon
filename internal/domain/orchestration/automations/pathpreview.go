@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -185,17 +186,17 @@ type previewWalk struct {
 
 func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWalk, st *automationstep.Step) (PathPreviewStep, error) {
 	out := PathPreviewStep{StepID: st.ID, Kind: st.Kind(), ReachedAt: walk.at}
-	due, err := arrive(st, walk.at, arrival{
-		contact: func() (automationstep.Contact, error) { return walk.calendar, nil },
-		message: func(awaited automationstep.AwaitedMessage) (heard, error) {
+	due, err := arrival.Arrive(st, walk.at, arrival.Facts{
+		Contact: func() (automationstep.Contact, error) { return walk.calendar, nil },
+		Message: awaitedBy(st, func(awaited automationstep.AwaitedMessage) (arrival.Heard, error) {
 			message := walk.messages[awaited.Step]
-			return heard{sent: &message}, nil
-		},
+			return arrival.Heard{Tracked: message.Tracked}, nil
+		}),
 	})
 	if err != nil {
 		return out, err
 	}
-	out.DueAt, out.WentOn = recordedDue(due), wentOn(due)
+	out.DueAt, out.WentOn = arrival.RecordedDue(due), arrival.WentOn(due)
 	switch p := st.Payload.(type) {
 	case automationstep.Branch:
 		truths, err := m.conditions.Outcomes(ctx, s, condition.OutcomesInput{
@@ -210,7 +211,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 	case automationstep.Split:
 		out.PathID = new(p.At(automationstep.Draw(walk.contact.ID, st.ID, walk.round)))
 	case automationstep.WaitForEvent:
-		out.PathID = decidedPath(due)
+		out.PathID = arrival.DecidedPath(due)
 		if out.PathID == nil {
 			walk.assumeWait(st.ID, p, &out)
 		}
@@ -367,15 +368,14 @@ func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewW
 	o := origin{
 		Cause: noCause{}, OccurredAt: walk.at, Chain: []int64{walk.automation.ID}, KeyValue: key,
 	}
-	entry, err := judgeEntry(ctx, s, v, walk.contact.ID, o)
-	if err != nil || !entry.skipped {
+	verdict, err := judgeEntry(ctx, s, v, walk.contact.ID, o)
+	if err != nil || !verdict.skipped {
 		return nil, err
 	}
-	skip, ok := entrySkip(entry.reason)
-	if !ok {
-		return nil, errNoStepEntrySkip(entry.reason)
+	if err := checkEnrollStepSkip(verdict.reason); err != nil {
+		return nil, err
 	}
-	return &skip, nil
+	return &verdict.reason, nil
 }
 
 func previewOccurrence(d datetrigger.Date, cal automationstep.Contact, now time.Time) (*localcalendar.Occurrence, error) {

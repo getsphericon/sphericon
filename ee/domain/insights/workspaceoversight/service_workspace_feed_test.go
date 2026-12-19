@@ -10,13 +10,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	entmembership "github.com/getsphericon/sphericon/ent/membership"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // feedPage reads one page of the Workspace feed from cursor.
@@ -145,7 +146,7 @@ func TestAnOwnerAddedRemovedOrTransferredPutsTheWorkspaceBackInTheFeed(t *testin
 	var added *ent.Membership
 	initech(func(s *ent.Scoped) (err error) {
 		// test writes: the Workspace feed hook fires on this owner Membership
-		added, err = s.Membership().Create().SetSource(entmembership.SourceInvitation).SetUserID(fixtures.MemberMaryID).SetRole(entmembership.RoleOwner).Save(t.Context())
+		added, err = s.Membership().Create().SetSource(membershipsource.Invitation).SetUserID(fixtures.MemberMaryID).SetRole(memberrole.Owner).Save(t.Context())
 		return err
 	})
 	got, saved := feedFrom(t, c, saved)
@@ -155,7 +156,7 @@ func TestAnOwnerAddedRemovedOrTransferredPutsTheWorkspaceBackInTheFeed(t *testin
 	// Transferred: the co-owner steps down.
 	initech(func(s *ent.Scoped) error {
 		// test writes: the Workspace feed hook fires on this role change of an owner
-		return s.Membership().UpdateOneID(fixtures.InitechCoOwnerMembershipID).SetRole(entmembership.RoleAdmin).Exec(t.Context())
+		return s.Membership().UpdateOneID(fixtures.InitechCoOwnerMembershipID).SetRole(memberrole.Admin).Exec(t.Context())
 	})
 	got, saved = feedFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
@@ -193,7 +194,7 @@ func TestAMemberJoiningOrLeavingIsNotAChangeOfOwners(t *testing.T) {
 	h.env.Feed(t, func(tx *ent.Client) error {
 		initech := tx.Scoped(fixtures.InitechID)
 		// test writes: the Workspace feed hook fires on this member Membership, which is no change of owners
-		m, err := initech.Membership().Create().SetSource(entmembership.SourceInvitation).SetUserID(fixtures.MemberMaryID).SetRole(entmembership.RoleMember).Save(t.Context())
+		m, err := initech.Membership().Create().SetSource(membershipsource.Invitation).SetUserID(fixtures.MemberMaryID).SetRole(memberrole.Member).Save(t.Context())
 		if err != nil {
 			return err
 		}

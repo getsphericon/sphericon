@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 )
 
 const (
@@ -100,48 +101,20 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Outcome defines the type for the "outcome" enum field.
-type Outcome string
-
-// Outcome values.
-const (
-	OutcomeQueued  Outcome = "queued"
-	OutcomeSkipped Outcome = "skipped"
-)
-
-func (o Outcome) String() string {
-	return string(o)
-}
-
 // OutcomeValidator is a validator for the "outcome" field enum values. It is called by the builders before save.
-func OutcomeValidator(o Outcome) error {
+func OutcomeValidator(o notifyoutcome.Outcome) error {
 	switch o {
-	case OutcomeQueued, OutcomeSkipped:
+	case "queued", "skipped":
 		return nil
 	default:
 		return fmt.Errorf("notify: invalid enum value for outcome field: %q", o)
 	}
 }
 
-// SkipReason defines the type for the "skip_reason" enum field.
-type SkipReason string
-
-// SkipReason values.
-const (
-	SkipReasonNoMembers      SkipReason = "no_members"
-	SkipReasonNoSystemSender SkipReason = "no_system_sender"
-	SkipReasonNotifyCap      SkipReason = "notify_cap"
-	SkipReasonRenderFailed   SkipReason = "render_failed"
-)
-
-func (sr SkipReason) String() string {
-	return string(sr)
-}
-
 // SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
-func SkipReasonValidator(sr SkipReason) error {
+func SkipReasonValidator(sr notifyoutcome.SkipReason) error {
 	switch sr {
-	case SkipReasonNoMembers, SkipReasonNoSystemSender, SkipReasonNotifyCap, SkipReasonRenderFailed:
+	case "no_members", "no_system_sender", "notify_cap", "render_failed":
 		return nil
 	default:
 		return fmt.Errorf("notify: invalid enum value for skip_reason field: %q", sr)
@@ -261,13 +234,3 @@ const (
 	ReadsOf_HasFiringWith    = "RuleFiring"
 	ReadsOf_ByFiringField    = "RuleFiring"
 )
-
-// Values is every value of the Outcome enum, in the schema's order.
-func (Outcome) Values() []string {
-	return []string{"queued", "skipped"}
-}
-
-// Values is every value of the SkipReason enum, in the schema's order.
-func (SkipReason) Values() []string {
-	return []string{"no_members", "no_system_sender", "notify_cap", "render_failed"}
-}

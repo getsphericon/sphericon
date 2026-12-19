@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -51,10 +53,10 @@ func (Suppression) Fields() []ent.Field {
 		// Why the destination is suppressed. Unsubscribe is NOT a suppression
 		// reason — it lives in the separate, toggleable Unsubscribe entity.
 		field.Enum("reason").
-			Values("bounce", "soft_bounce_run", "complaint", "manual"),
+			GoType(suppressionfact.Reason("")),
 		// The producer of the addition. Older rows retain their available reason.
 		field.Enum("origin").
-			Values("manual", "provider", "imported").
+			GoType(suppressionfact.Origin("")).
 			Optional().
 			Immutable(),
 		// The contact this destination belongs to, when known (a bounce/complaint

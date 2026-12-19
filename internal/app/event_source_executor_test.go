@@ -22,10 +22,10 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 const segmentKey = "omes_starksegment_stark-segment-secret-0000000000000000000"
@@ -87,7 +87,7 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	scoped := client.Scoped(fixtures.StarkID)
 	input, err := scoped.EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
-	assert.Equal(t, eventsourceinput.TrustStateClaim, input.TrustState)
+	assert.Equal(t, inputtrust.Claim, input.TrustState)
 	events, err := scoped.Event().Query().Where(event.EventSourceID(input.EventSourceID), event.VisitorID("segment-switch-visitor"), event.Action("Pricing Viewed")).All(t.Context())
 	require.NoError(t, err)
 	properties := make([]string, 0, len(events))

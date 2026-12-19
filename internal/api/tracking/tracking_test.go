@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 
@@ -20,7 +22,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -457,7 +458,7 @@ func TestUnsubscribeAutomationKeepsTheEnrollmentActive(t *testing.T) {
 	).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, optedOut, "records the automation-scoped opt-out")
-	assert.Equal(t, automationrun.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState,
+	assert.Equal(t, runstate.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState,
 		"the Enrollment stays active")
 }
 
@@ -501,7 +502,7 @@ func TestUnsubscribeFromAKeyedAutomationKeepsEveryEnrollmentActive(t *testing.T)
 
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	for _, id := range []int64{fixtures.AutomationRunOrderSeriesAID, fixtures.AutomationRunOrderSeriesBID} {
-		assert.Equal(t, automationrun.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d stays active", id)
+		assert.Equal(t, runstate.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d stays active", id)
 	}
 }
 

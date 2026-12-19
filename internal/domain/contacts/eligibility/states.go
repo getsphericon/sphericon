@@ -13,13 +13,13 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
-	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // State is a Destination's standing on its Channel, as Send eligibility decides a Broadcast to it
@@ -45,12 +45,12 @@ const (
 type OptOut struct {
 	Scope sendingsource.Source
 	At    time.Time
-	Via   *unsubscribe.Via
+	Via   *unsubscribevia.Via
 }
 
 // SuppressionFact is the Suppression standing on a Destination: its reason and when it was made.
 type SuppressionFact struct {
-	Reason entsuppression.Reason
+	Reason suppressionfact.Reason
 	At     time.Time
 }
 
@@ -304,7 +304,7 @@ type facts struct {
 type optOutRow struct {
 	source sendingsource.Source
 	at     time.Time
-	via    *unsubscribe.Via
+	via    *unsubscribevia.Via
 }
 
 // factsOf is the consent rows of the Destinations' states by the key each is kept by.

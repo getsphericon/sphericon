@@ -7,11 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -99,7 +99,7 @@ func TestTheProviderLimitRunsOnTheInjectedClock(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, msg.SentAt)
 	assert.WithinDuration(t, c.Now(), *msg.SentAt, time.Microsecond, "recorded sent at the module's clock")
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 }
 
 // The Instance's Outbound send reads the Instance clock (app.Clock), not the wall: the test above

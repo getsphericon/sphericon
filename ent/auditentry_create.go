@@ -13,6 +13,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 // AuditEntryCreate is the builder for creating a AuditEntry entity.
@@ -70,7 +72,7 @@ func (_c *AuditEntryCreate) SetOccurredAt(v time.Time) *AuditEntryCreate {
 }
 
 // SetActorKind sets the "actor_kind" field.
-func (_c *AuditEntryCreate) SetActorKind(v auditentry.ActorKind) *AuditEntryCreate {
+func (_c *AuditEntryCreate) SetActorKind(v auditactor.Kind) *AuditEntryCreate {
 	_c.mutation.SetActorKind(v)
 	return _c
 }
@@ -104,13 +106,13 @@ func (_c *AuditEntryCreate) SetNillableActorName(v *string) *AuditEntryCreate {
 }
 
 // SetCredentialKind sets the "credential_kind" field.
-func (_c *AuditEntryCreate) SetCredentialKind(v auditentry.CredentialKind) *AuditEntryCreate {
+func (_c *AuditEntryCreate) SetCredentialKind(v auditcredential.Kind) *AuditEntryCreate {
 	_c.mutation.SetCredentialKind(v)
 	return _c
 }
 
 // SetNillableCredentialKind sets the "credential_kind" field if the given value is not nil.
-func (_c *AuditEntryCreate) SetNillableCredentialKind(v *auditentry.CredentialKind) *AuditEntryCreate {
+func (_c *AuditEntryCreate) SetNillableCredentialKind(v *auditcredential.Kind) *AuditEntryCreate {
 	if v != nil {
 		_c.SetCredentialKind(*v)
 	}

@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // ID filters vertices based on their ID field.
@@ -567,23 +568,33 @@ func HealthGenerationNotNil() predicate.WebhookEndpoint {
 }
 
 // DisabledReasonEQ applies the EQ predicate on the "disabled_reason" field.
-func DisabledReasonEQ(v DisabledReason) predicate.WebhookEndpoint {
-	return predicate.WebhookEndpoint(sql.FieldEQ(FieldDisabledReason, v))
+func DisabledReasonEQ(v webhookdisabled.Reason) predicate.WebhookEndpoint {
+	vc := v
+	return predicate.WebhookEndpoint(sql.FieldEQ(FieldDisabledReason, vc))
 }
 
 // DisabledReasonNEQ applies the NEQ predicate on the "disabled_reason" field.
-func DisabledReasonNEQ(v DisabledReason) predicate.WebhookEndpoint {
-	return predicate.WebhookEndpoint(sql.FieldNEQ(FieldDisabledReason, v))
+func DisabledReasonNEQ(v webhookdisabled.Reason) predicate.WebhookEndpoint {
+	vc := v
+	return predicate.WebhookEndpoint(sql.FieldNEQ(FieldDisabledReason, vc))
 }
 
 // DisabledReasonIn applies the In predicate on the "disabled_reason" field.
-func DisabledReasonIn(vs ...DisabledReason) predicate.WebhookEndpoint {
-	return predicate.WebhookEndpoint(sql.FieldIn(FieldDisabledReason, vs...))
+func DisabledReasonIn(vs ...webhookdisabled.Reason) predicate.WebhookEndpoint {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WebhookEndpoint(sql.FieldIn(FieldDisabledReason, v...))
 }
 
 // DisabledReasonNotIn applies the NotIn predicate on the "disabled_reason" field.
-func DisabledReasonNotIn(vs ...DisabledReason) predicate.WebhookEndpoint {
-	return predicate.WebhookEndpoint(sql.FieldNotIn(FieldDisabledReason, vs...))
+func DisabledReasonNotIn(vs ...webhookdisabled.Reason) predicate.WebhookEndpoint {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WebhookEndpoint(sql.FieldNotIn(FieldDisabledReason, v...))
 }
 
 // DisabledReasonIsNil applies the IsNil predicate on the "disabled_reason" field.

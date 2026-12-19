@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Invitation is a pending offer of Membership to an email address. It carries its
@@ -39,8 +40,7 @@ func (Invitation) Fields() []ent.Field {
 			NotEmpty().
 			Optional().
 			Nillable(),
-		field.Enum("role").
-			Values("admin", "member"),
+		field.Enum("role").GoType(memberrole.Invited("")),
 		// SHA-256 of the raw invite token; the raw token is only ever in the link
 		// (email + copy-link), never stored — mirrors api_token.secret_hash.
 		field.String("token_hash").

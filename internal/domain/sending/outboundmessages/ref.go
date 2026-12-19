@@ -4,9 +4,9 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // Ref is the surface record a message is sent for, and through it the message's kind and its mode
@@ -15,13 +15,10 @@ import (
 // another's. Nor is the mode:
 // a new kind of message names its own, or it does not compile (ADR 0013).
 type Ref interface {
-	Kind() outboundmessage.Kind
+	Kind() messagekind.Kind
 	// mode is what Send-eligibility checks the message for; its Sending source, a marketing one's, is
 	// the one its unsubscribe link scopes.
 	mode() eligibility.Mode
-	// policy is whether the message counts and waits under the limits of its recipient, and
-	// whether the limits of its sender defer it.
-	policy() kindPolicy
 	// stampIDs writes the record's ids on a new Outbound message; stampRef is its one caller.
 	stampIDs(c *ent.OutboundMessageScopedCreate)
 	// owners is the Broadcast and the Automation the message is stamped with on its Events, 0
@@ -56,7 +53,7 @@ type BroadcastRef struct {
 	TopicID int64
 }
 
-func (BroadcastRef) Kind() outboundmessage.Kind { return outboundmessage.KindBroadcast }
+func (BroadcastRef) Kind() messagekind.Kind { return messagekind.Broadcast }
 
 func (r BroadcastRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetBroadcastID(r.BroadcastID)
@@ -83,12 +80,6 @@ func (r BroadcastRef) mode() eligibility.Mode {
 	return eligibility.BroadcastMode(r.TopicID)
 }
 
-// policy: marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the
-// Provider limit, the Send cap and the provider defer it (ADR 0023).
-func (BroadcastRef) policy() kindPolicy {
-	return kindPolicy{counts: true, waits: true, defers: true}
-}
-
 // AutomationRef is the message of an Automation's send Step: the version, by its row and by its
 // number, and the Step id that sent it (ADR 0122), and the run, 0 for none.
 type AutomationRef struct {
@@ -102,7 +93,7 @@ type AutomationRef struct {
 	RunID   int64
 }
 
-func (AutomationRef) Kind() outboundmessage.Kind { return outboundmessage.KindAutomation }
+func (AutomationRef) Kind() messagekind.Kind { return messagekind.Automation }
 
 func (r AutomationRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetAutomationID(r.AutomationID).SetAutomationVersionID(r.Step.VersionID).
@@ -128,17 +119,11 @@ func (r AutomationRef) mode() eligibility.Mode {
 	return eligibility.AutomationMarketing(r.AutomationID, r.TopicID)
 }
 
-// policy: marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the
-// Provider limit, the Send cap and the provider defer it (ADR 0023).
-func (AutomationRef) policy() kindPolicy {
-	return kindPolicy{counts: true, waits: true, defers: true}
-}
-
 // SentStep is the version and the Step that sent an Automation's message, as AutomationRef stamped
 // them, and nil for any other message: AutomationRef stamps all of them on an Automation message
 // and none on another.
 func SentStep(msg *ent.OutboundMessage) *automationstep.Sent {
-	if msg.Kind != outboundmessage.KindAutomation || msg.AutomationVersionID == nil ||
+	if msg.Kind != messagekind.Automation || msg.AutomationVersionID == nil ||
 		msg.AutomationVersionNumber == nil || msg.AutomationStepID == nil {
 		return nil
 	}
@@ -154,7 +139,7 @@ type TransactionalRef struct {
 	TemplateID int64
 }
 
-func (TransactionalRef) Kind() outboundmessage.Kind { return outboundmessage.KindTransactional }
+func (TransactionalRef) Kind() messagekind.Kind { return messagekind.Transactional }
 
 func (r TransactionalRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	if r.TemplateID != 0 {
@@ -167,9 +152,3 @@ func (TransactionalRef) owners() (broadcastID, automationID int64) { return 0, 0
 func (TransactionalRef) check() error { return nil }
 
 func (TransactionalRef) mode() eligibility.Mode { return eligibility.Transactional() }
-
-// policy: a message about the person's own business (email-only, ADR 0077) neither counts nor
-// waits under the limits of its recipient (ADR 0178), and is never deferred (ADR 0023: it stays
-// synchronous). It still spends the Provider limit and the Send cap, which may go negative, so later
-// marketing sends wait longer; a provider's "too fast" is a retryable error for the caller.
-func (TransactionalRef) policy() kindPolicy { return kindPolicy{} }

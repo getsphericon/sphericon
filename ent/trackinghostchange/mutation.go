@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // Mutation represents an operation that mutates the TrackingHostChange nodes in the graph.
@@ -21,7 +22,7 @@ type Mutation struct {
 	workspace_id    *int64
 	addworkspace_id *int64
 	host            *string
-	state           *State
+	state           *trackinghost.ChangeState
 	clearedFields   map[string]struct{}
 	predicates      []predicate.TrackingHostChange
 }
@@ -137,12 +138,12 @@ func (m *Mutation) ResetHost() {
 }
 
 // SetState sets the "state" field.
-func (m *Mutation) SetState(t State) {
-	m.state = &t
+func (m *Mutation) SetState(ts trackinghost.ChangeState) {
+	m.state = &ts
 }
 
 // State returns the value of the "state" field in the mutation.
-func (m *Mutation) State() (r State, exists bool) {
+func (m *Mutation) State() (r trackinghost.ChangeState, exists bool) {
 	v := m.state
 	if v == nil {
 		return
@@ -268,7 +269,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetHost(v)
 		return nil
 	case FieldState:
-		v, ok := value.(State)
+		v, ok := value.(trackinghost.ChangeState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // The unsubscribe of a recipient keeps the earliest accepted observation, by a conditional
@@ -17,7 +18,7 @@ import (
 // RecordUnsubscribe attributes an opt-out to a received message. Its anonymous delivery and
 // recipient references survive Erasure; a missing, foreign or unsent message counts nothing.
 func (m *Module) RecordUnsubscribe(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) (bool, error) {
-	msg, err := s.OutboundMessage().Query().Where(outboundmessage.ID(messageID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)).Only(ctx)
+	msg, err := s.OutboundMessage().Query().Where(outboundmessage.ID(messageID), outboundmessage.DeliveryStateEQ(deliverystate.Sent)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return false, nil
 	}

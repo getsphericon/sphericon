@@ -8,13 +8,14 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -29,9 +30,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // The SMS send step (ADR 0081): a Contact whose phone has a Confirmation on sms gets the rendered
@@ -67,9 +70,9 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	assert.Equal(t, "Hi Tessa & co, your cart <is> waiting", sent[0].Body, "plain text: nothing is escaped")
 	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback, "every send asks for its delivery reports at the hook")
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, msg.Destination)
 	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID), "Twilio's SID is the provider reference")
@@ -122,9 +125,9 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 			sent := env.Twilio.Messages()
 			assert.Empty(t, sent)
 			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-			assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState, "the Enrollment moves on")
+			assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the Enrollment moves on")
 			skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-			assert.Equal(t, outboundmessage.DeliveryStateSkipped, skipped.DeliveryState)
+			assert.Equal(t, deliverystate.Skipped, skipped.DeliveryState)
 			assert.Equal(t, channels.SMS, skipped.Channel)
 			assert.Equal(t, tc.reason, lo.FromPtr(skipped.SkippedReason))
 			smsSent := env.QueuedMatching(t, systemevent.MessageSent, nil)
@@ -147,8 +150,8 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheSMSSkipForAContactWithNoPhone(
 	texts := env.Twilio.Messages()
 	assert.Empty(t, texts)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(t.Context())
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.NoDestination, lo.FromPtr(skipped.SkippedReason))
 	smsStep := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, smsStep, lo.FromPtr(skipped.AutomationStepID))
@@ -177,7 +180,7 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactTexterConfirmedPhone),
 		unsubscribes.FromSource(sendingsource.Everything())).OnlyX(ctx)
 	assert.Equal(t, channels.SMS, optOut.Channel)
-	assert.Equal(t, unsubscribe.ViaLink, lo.FromPtr(optOut.Via))
+	assert.Equal(t, unsubscribevia.Link, lo.FromPtr(optOut.Via))
 	dec, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterConfirmedPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason, "a Broadcast's text does not go either")
@@ -248,8 +251,8 @@ func TestASTOPBetweenTwoTextsOfAnEnrollmentSkipsTheSecond(t *testing.T) {
 	sent := textBodies(env.Twilio.Messages())
 	assert.Equal(t, []string{"First"}, sent, "only the text before the STOP went out")
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
-	second := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(ctx)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
+	second := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(ctx)
 	secondStep := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, secondStep, lo.FromPtr(second.AutomationStepID))
 	assert.Equal(t, skipreason.UnsubscribedEverything, lo.FromPtr(second.SkippedReason))

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // The goal Event is evaluated before the trigger's evaluation has run: its own evaluation finds no
@@ -40,5 +41,5 @@ func TestAGoalEventConsumedBeforeTheTriggerEndsTheEnrollmentWhenItIsMade(t *test
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactAliceID)).
 		Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateGoalReached, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateGoalReached, run.ProgressState)
 }

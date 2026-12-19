@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Two changes to Initech's two Owners at the same moment: each locks the Workspace's Owner rows
@@ -21,10 +21,10 @@ import (
 // Owners and leaving the Workspace ownerless. The writers queue behind a transaction that holds
 // those locks, and meet in their order once it lets go.
 func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{Role: membership.RoleOwner}}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{Role: memberrole.Owner}}
 	demote := func(ms *memberships.Module, s *ent.Scoped, id int64) func() error {
 		return func() error {
-			_, err := ms.ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: membership.RoleMember})
+			_, err := ms.ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
 			return err
 		}
 	}

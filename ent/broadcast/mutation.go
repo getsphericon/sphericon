@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -46,7 +47,7 @@ type Mutation struct {
 	doc                     *json.RawMessage
 	appenddoc               json.RawMessage
 	condition               **conditiontree.Segment
-	send_state              *SendState
+	send_state              *sendstate.State
 	scheduled_at            *time.Time
 	local_date              *time.Time
 	local_time              *string
@@ -810,12 +811,12 @@ func (m *Mutation) ResetIntegrationID() {
 }
 
 // SetSendState sets the "send_state" field.
-func (m *Mutation) SetSendState(bs SendState) {
-	m.send_state = &bs
+func (m *Mutation) SetSendState(s sendstate.State) {
+	m.send_state = &s
 }
 
 // SendState returns the value of the "send_state" field in the mutation.
-func (m *Mutation) SendState() (r SendState, exists bool) {
+func (m *Mutation) SendState() (r sendstate.State, exists bool) {
 	v := m.send_state
 	if v == nil {
 		return
@@ -1975,7 +1976,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetIntegrationID(v)
 		return nil
 	case FieldSendState:
-		v, ok := value.(SendState)
+		v, ok := value.(sendstate.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

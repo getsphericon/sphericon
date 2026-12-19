@@ -26,6 +26,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -213,7 +215,7 @@ func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 	err := oauthConstraints.Write(ctx, s, func() error {
 		var err error
 		row, err = s.Connection().Create().
-			SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).SetProviderID(attempt.ProviderID).SetName(attempt.Name).
+			SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).SetProviderID(attempt.ProviderID).SetName(attempt.Name).
 			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).SetExternalAccount(attempt.Account).SetAuthorizationEncrypted("").
 			SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).Save(ctx)
 		return err
@@ -409,7 +411,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 		if !row.CanChangeAuthorization {
 			return errManagedAction
 		}
-		if row.OrderSubscriptionState != connection.OrderSubscriptionStateInactive {
+		if row.OrderSubscriptionState != ordersubscription.Inactive {
 			return errInUse
 		}
 		if row.AuthorizationEncrypted == "" {

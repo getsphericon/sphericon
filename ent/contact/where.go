@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -1127,23 +1128,33 @@ func AvatarContainsFold(v string) predicate.Contact {
 }
 
 // SourceEQ applies the EQ predicate on the "source" field.
-func SourceEQ(v Source) predicate.Contact {
-	return predicate.Contact(sql.FieldEQ(FieldSource, v))
+func SourceEQ(v contactsource.Source) predicate.Contact {
+	vc := v
+	return predicate.Contact(sql.FieldEQ(FieldSource, vc))
 }
 
 // SourceNEQ applies the NEQ predicate on the "source" field.
-func SourceNEQ(v Source) predicate.Contact {
-	return predicate.Contact(sql.FieldNEQ(FieldSource, v))
+func SourceNEQ(v contactsource.Source) predicate.Contact {
+	vc := v
+	return predicate.Contact(sql.FieldNEQ(FieldSource, vc))
 }
 
 // SourceIn applies the In predicate on the "source" field.
-func SourceIn(vs ...Source) predicate.Contact {
-	return predicate.Contact(sql.FieldIn(FieldSource, vs...))
+func SourceIn(vs ...contactsource.Source) predicate.Contact {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Contact(sql.FieldIn(FieldSource, v...))
 }
 
 // SourceNotIn applies the NotIn predicate on the "source" field.
-func SourceNotIn(vs ...Source) predicate.Contact {
-	return predicate.Contact(sql.FieldNotIn(FieldSource, vs...))
+func SourceNotIn(vs ...contactsource.Source) predicate.Contact {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Contact(sql.FieldNotIn(FieldSource, v...))
 }
 
 // CustomFieldsIsNil applies the IsNil predicate on the "custom_fields" field.

@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // ConsentRecord is one decision of a User on one published version of a Sign-up item's Legal
@@ -38,11 +40,11 @@ func (ConsentRecord) Fields() []ent.Field {
 		field.Int64("version_id").
 			Immutable(),
 		field.Enum("decision").
-			Values("accepted", "declined", "withdrawn", "shown").
+			GoType(consentdecision.Decision("")).
 			Immutable(),
 		// Where the decision was made.
 		field.Enum("source").
-			Values("sign_up_form", "provider_screen", "invitation", "account_settings").
+			GoType(consentdecision.Source("")).
 			Immutable(),
 		// The client's address, resolved as the rate limiter resolves it (internal/kernel/clientip).
 		field.String("ip").

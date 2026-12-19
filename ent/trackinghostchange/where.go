@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // ID filters vertices based on their ID field.
@@ -260,23 +261,33 @@ func HostContainsFold(v string) predicate.TrackingHostChange {
 }
 
 // StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v State) predicate.TrackingHostChange {
-	return predicate.TrackingHostChange(sql.FieldEQ(FieldState, v))
+func StateEQ(v trackinghost.ChangeState) predicate.TrackingHostChange {
+	vc := v
+	return predicate.TrackingHostChange(sql.FieldEQ(FieldState, vc))
 }
 
 // StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v State) predicate.TrackingHostChange {
-	return predicate.TrackingHostChange(sql.FieldNEQ(FieldState, v))
+func StateNEQ(v trackinghost.ChangeState) predicate.TrackingHostChange {
+	vc := v
+	return predicate.TrackingHostChange(sql.FieldNEQ(FieldState, vc))
 }
 
 // StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...State) predicate.TrackingHostChange {
-	return predicate.TrackingHostChange(sql.FieldIn(FieldState, vs...))
+func StateIn(vs ...trackinghost.ChangeState) predicate.TrackingHostChange {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingHostChange(sql.FieldIn(FieldState, v...))
 }
 
 // StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...State) predicate.TrackingHostChange {
-	return predicate.TrackingHostChange(sql.FieldNotIn(FieldState, vs...))
+func StateNotIn(vs ...trackinghost.ChangeState) predicate.TrackingHostChange {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingHostChange(sql.FieldNotIn(FieldState, v...))
 }
 
 // And groups predicates with the AND operator between them.

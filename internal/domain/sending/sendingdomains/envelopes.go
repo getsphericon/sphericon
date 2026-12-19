@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // EnvelopeState is where an email Integration's envelope domain (MAIL FROM, Return-Path) is set
@@ -119,13 +120,13 @@ func (m *Module) envelopes(ctx context.Context, s *ent.Scoped, doms []*ent.Sendi
 }
 
 // envelopeStateOf is the state of a stored read of the envelope.
-func envelopeStateOf(s sendingdomainenvelope.State) EnvelopeState {
+func envelopeStateOf(s sendingenvelope.State) EnvelopeState {
 	switch s {
-	case sendingdomainenvelope.StateProviderDefault:
+	case sendingenvelope.ProviderDefault:
 		return EnvelopeProviderDefault
-	case sendingdomainenvelope.StateCustom:
+	case sendingenvelope.Custom:
 		return EnvelopeCustom
-	case sendingdomainenvelope.StateUnknown:
+	case sendingenvelope.Unknown:
 		return EnvelopeUnknown
 	}
 	panic("sendingdomains: unknown envelope state " + string(s))
@@ -172,7 +173,7 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 			continue
 		}
 		mailFrom, err := m.integrations.ReadMailFrom(ctx, s, integ, dom.Domain)
-		state := sendingdomainenvelope.StateProviderDefault
+		state := sendingenvelope.ProviderDefault
 		switch {
 		case err != nil:
 			// A provider that answers the account is unavailable is the account's standing, which
@@ -181,12 +182,12 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 				slog.WarnContext(ctx, "sending domain envelope unknown",
 					"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.ID, "err", err)
 			}
-			state, mailFrom = sendingdomainenvelope.StateUnknown, messaging.MailFrom{}
+			state, mailFrom = sendingenvelope.Unknown, messaging.MailFrom{}
 		case mailFrom.Domain != "":
-			state = sendingdomainenvelope.StateCustom
+			state = sendingenvelope.Custom
 		}
 		var records envelopeDNS
-		if state != sendingdomainenvelope.StateUnknown {
+		if state != sendingenvelope.Unknown {
 			host := mailFrom.Domain
 			if host == "" {
 				host, err = recommendedHost(ctx, s, dom.Domain)
@@ -206,7 +207,7 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 
 // recordEnvelope stores what a read of the domain's envelope at the Integration found, replacing
 // the last read whole: a custom MAIL FROM's columns are cleared by a read that found none.
-func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID int64, state sendingdomainenvelope.State, mailFrom messaging.MailFrom, records envelopeDNS, now time.Time) error {
+func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID int64, state sendingenvelope.State, mailFrom messaging.MailFrom, records envelopeDNS, now time.Time) error {
 	create := s.SendingDomainEnvelope().Create().
 		SetSendingDomainID(domainID).
 		SetIntegrationID(integrationID).
@@ -216,7 +217,7 @@ func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID 
 		create.SetRecordHost(records.host).SetMxExchanger(records.exchanger).
 			SetMailFromMxStatus(records.mxStatus).SetMailFromSpfStatus(records.spfStatus)
 	}
-	if state == sendingdomainenvelope.StateCustom {
+	if state == sendingenvelope.Custom {
 		create.SetMailFromDomain(mailFrom.Domain).
 			SetMailFromStatus(mailFrom.Status).
 			SetMailFromOnMxFailure(mailFrom.OnMXFailure)

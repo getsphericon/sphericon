@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -95,7 +96,7 @@ type intakeMode struct {
 // logged and the committed outcomes are still returned, never a 500 for an import
 // that happened. A batch of fewer or more items than the contract's ContactBatch is refused whole,
 // before any row.
-func (m *Module) UpsertBatch(ctx context.Context, s *ent.Scoped, src contact.Source, items []IntakeInput) (batch.Result[Result], error) {
+func (m *Module) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
 	out, err := m.rows(ctx, s, src, items, intakeMode{})
 	if err != nil {
 		return batch.Result[Result]{}, err
@@ -137,12 +138,12 @@ type ImportInput struct {
 // such as one without a country code where no country is known, is left out of a row that has
 // another key.
 func (m *Module) Import(ctx context.Context, s *ent.Scoped, in ImportInput) (batch.Result[Result], error) {
-	return m.rows(events.WithCause(ctx, in.Cause), s, contact.SourceImport, in.Rows, intakeMode{onlyNew: in.OnlyAddNew, rankKeys: true})
+	return m.rows(events.WithCause(ctx, in.Cause), s, contactsource.Import, in.Rows, intakeMode{onlyNew: in.OnlyAddNew, rankKeys: true})
 }
 
 // rows writes each item through an unaudited scope, in order, each in a transaction of its own
 // (intake), after reading the mail verdicts of their domains once.
-func (m *Module) rows(ctx context.Context, s *ent.Scoped, src contact.Source, items []IntakeInput, mode intakeMode) (batch.Result[Result], error) {
+func (m *Module) rows(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput, mode intakeMode) (batch.Result[Result], error) {
 	if err := validation.Items(fieldname.Contacts, len(items), contactbounds.BatchMinItems, contactbounds.BatchMaxItems); err != nil {
 		return batch.Result[Result]{}, err
 	}
@@ -169,7 +170,7 @@ func (m *Module) mailVerdicts(ctx context.Context, items []IntakeInput) map[stri
 // (ErrEmailDomainNoMail), and a stored row's Result carries the Warnings of its address. A consent
 // time after now is dropped and the row warned (WarningConsentTimeInFuture). With mode.onlyNew, a
 // row that resolves to a Contact the Workspace has records only the refusals it carries.
-func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contact.Source, in IntakeInput, mail map[string]addresscheck.Verdict, mode intakeMode) (Result, error) {
+func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contactsource.Source, in IntakeInput, mail map[string]addresscheck.Verdict, mode intakeMode) (Result, error) {
 	in, warnings := m.dated(in)
 	in.UpsertInput = in.normalized()
 	var res Result

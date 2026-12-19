@@ -6,17 +6,20 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -43,7 +46,7 @@ func (d *delivery) deliver(recipientID int64, attempt jobrun.Attempt) jobrun.Out
 	return d.del.DeliverRecipient(d.t.Context(), d.s, recipientID, attempt)
 }
 
-func (d *delivery) status(id int64) broadcast.SendState {
+func (d *delivery) status(id int64) sendstate.State {
 	return d.env.Unscoped.Broadcast.GetX(d.t.Context(), id).SendState
 }
 
@@ -57,7 +60,7 @@ func TestAQueuedPlanOfADraftIsDoneWithNothingPlanned(t *testing.T) {
 
 	assert.Equal(t, jobrun.Outcome{}, out, "draft: unscheduled after the job was queued")
 	assert.Empty(t, sched.sends)
-	assert.Equal(t, broadcast.SendStateDraft, d.status(fixtures.BroadcastDraftID))
+	assert.Equal(t, sendstate.Draft, d.status(fixtures.BroadcastDraftID))
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.Empty(t, planned)
 }
@@ -69,7 +72,7 @@ func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
 
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.NotEmpty(t, sched.sends)
-	assert.Equal(t, broadcast.SendStateSending, d.status(fixtures.BroadcastScheduledID))
+	assert.Equal(t, sendstate.Sending, d.status(fixtures.BroadcastScheduledID))
 }
 
 // A delayed job is bound to the schedule it was enqueued for: after a reschedule (or unschedule
@@ -84,7 +87,7 @@ func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) 
 
 	assert.Equal(t, jobrun.Outcome{}, superseded)
 	assert.Empty(t, sched.sends, "job for the old schedule is superseded")
-	assert.Equal(t, broadcast.SendStateScheduled, d.status(fixtures.BroadcastBcRelayScheduledID))
+	assert.Equal(t, sendstate.Scheduled, d.status(fixtures.BroadcastBcRelayScheduledID))
 
 	current, sched := d.runQueued(fixtures.BroadcastBcRelayScheduledID, &newAt)
 
@@ -122,8 +125,8 @@ func TestAQueuedPlanOfAFinishedBroadcastIsDone(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, failed)
 	assert.Empty(t, sentSched.sends)
 	assert.Empty(t, failedSched.sends)
-	assert.Equal(t, broadcast.SendStateSent, d.status(fixtures.BroadcastSentID))
-	assert.Equal(t, broadcast.SendStateFailed, d.status(fixtures.BroadcastFailedID))
+	assert.Equal(t, sendstate.Sent, d.status(fixtures.BroadcastSentID))
+	assert.Equal(t, sendstate.Failed, d.status(fixtures.BroadcastFailedID))
 }
 
 // A held plan is no failure: the job waits the hold's backoff without spending an attempt.
@@ -132,7 +135,7 @@ func TestAQueuedPlanOfAHeldBroadcastWaitsTheHoldBackoff(t *testing.T) {
 
 	out, sched := d.runQueued(fixtures.BroadcastFrozenScheduledID, nil)
 
-	assert.Equal(t, outboundmessages.HoldBackoff, out.Wait, "a hold asks again after the hold backoff")
+	assert.Equal(t, sendpolicy.HoldBackoff, out.Wait, "a hold asks again after the hold backoff")
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, out.Err, &held)
 	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
@@ -163,7 +166,7 @@ func TestAFailedSendBeforeTheLastAttemptLeavesTheRecipientPending(t *testing.T) 
 	require.ErrorContains(t, out.Err, "smtp unavailable")
 	assert.Zero(t, out.Wait, "a failure spends an attempt: it is not a wait")
 	assert.True(t, d.pending(id))
-	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.Sending, d.broadcastRow().SendState)
 }
 
 // On the last attempt a failed send gives the recipient up with its cause, and the Broadcast
@@ -178,10 +181,10 @@ func TestAFailedLastAttemptGivesTheRecipientUpAndSettlesTheBroadcast(t *testing.
 	require.ErrorContains(t, out.Err, "smtp unavailable")
 	assert.Zero(t, out.Wait)
 	assert.False(t, d.pending(id))
-	assert.Equal(t, broadcast.SendStateSent, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.Sent, d.broadcastRow().SendState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Failed: 1}, d.stats())
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 	require.NotNil(t, msg.Failure)
 	assert.Contains(t, *msg.Failure, "smtp unavailable")
 }
@@ -199,8 +202,8 @@ func TestARecipientWithALiveClaimWaits(t *testing.T) {
 	require.ErrorIs(t, out.Err, outboundmessages.ErrInProgress)
 	assert.Positive(t, out.Wait)
 	assert.True(t, d.pending(id))
-	assert.Equal(t, outboundmessage.DeliveryStatePending, d.messageOf(id).DeliveryState)
-	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState)
+	assert.Equal(t, deliverystate.Pending, d.messageOf(id).DeliveryState)
+	assert.Equal(t, sendstate.Sending, d.broadcastRow().SendState)
 	assert.Empty(t, d.box.sent)
 }
 
@@ -217,7 +220,7 @@ var _ messaging.DefaultFromer = (*takeover)(nil)
 func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging.Receipt, error) {
 	// test writes: another attempt taking over the claim while this send is in flight is the race this test simulates.
 	testhelper.UnscopedOf(s.db).OutboundMessage.Update().
-		Where(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending)).
+		Where(outboundmessage.DeliveryStateEQ(deliverystate.Pending)).
 		AddAttempt(1).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 	return messaging.Receipt{}, errors.New("smtp unavailable")
 }
@@ -235,8 +238,8 @@ func TestALastAttemptWaitsInsteadOfGivingUpOnALiveClaim(t *testing.T) {
 	require.ErrorIs(t, out.Err, outboundmessages.ErrInProgress)
 	assert.Positive(t, out.Wait)
 	assert.True(t, d.pending(id), "nothing is failed while the claim is live")
-	assert.Equal(t, outboundmessage.DeliveryStatePending, d.messageOf(id).DeliveryState)
-	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState)
+	assert.Equal(t, deliverystate.Pending, d.messageOf(id).DeliveryState)
+	assert.Equal(t, sendstate.Sending, d.broadcastRow().SendState)
 }
 
 // A claim past its lease is no other attempt's any more: the last attempt takes it over and, its
@@ -254,7 +257,7 @@ func TestALastAttemptGivesUpOverAnExpiredClaim(t *testing.T) {
 
 	require.Error(t, out.Err, "the give-up still ends the job with its failure")
 	assert.False(t, d.pending(id))
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Failed, d.messageOf(id).DeliveryState)
 }
 
 // A send that reached the provider but whose job did not finish is sent, whatever the attempts
@@ -269,7 +272,7 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.False(t, d.pending(id))
-	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Sent, d.messageOf(id).DeliveryState)
 	assert.Empty(t, d.box.recipients(), "no mail goes out again")
 }
 
@@ -285,7 +288,7 @@ func TestALateLastAttemptAfterTheSendKeepsItsOutcome(t *testing.T) {
 	out := d.deliver(id, lastAttempt)
 
 	assert.Equal(t, jobrun.Outcome{}, out)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Sent, d.messageOf(id).DeliveryState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Sent: 1}, d.stats())
 }
 
@@ -296,7 +299,7 @@ func TestAHeldRecipientWaitsTheHoldBackoff(t *testing.T) {
 
 	out := d.deliver(id, lastAttempt)
 
-	assert.Equal(t, outboundmessages.HoldBackoff, out.Wait)
+	assert.Equal(t, sendpolicy.HoldBackoff, out.Wait)
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, out.Err, &held)
 	assert.True(t, d.pending(id))

@@ -7,9 +7,9 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 func (u *Module) normalized(ctx context.Context, platform eventsources.Platform, body []byte) ([]*v1.EventSourceResult, error) {
@@ -92,16 +92,16 @@ func decodeObject(body []byte) (map[string]any, error) {
 }
 
 // callOf records Identify, Group and Alias separately from the Event action.
-func callOf(result *v1.EventSourceResult) trackingattempt.Call {
+func callOf(result *v1.EventSourceResult) trackingcall.Call {
 	switch result.GetCall() {
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_UNSPECIFIED, v1.EventSourceCall_EVENT_SOURCE_CALL_TRACK:
-		return trackingattempt.CallEvent
+		return trackingcall.Event
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_IDENTIFY:
-		return trackingattempt.CallIdentify
+		return trackingcall.Identify
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_GROUP:
-		return trackingattempt.CallGroup
+		return trackingcall.Group
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_ALIAS:
-		return trackingattempt.CallAlias
+		return trackingcall.Alias
 	}
-	return trackingattempt.CallEvent
+	return trackingcall.Event
 }

@@ -11,19 +11,19 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // bounceRun is the Bounced Workspace's sending email Broadcast, whose Recipients the fixtures have sent
@@ -63,13 +63,13 @@ func (r *bounceRun) bounce(i int, hard bool, code string) {
 	msg := r.messageOf(r.recipients[i])
 	integration, err := r.s.Integration().Get(r.t.Context(), *msg.IntegrationID)
 	require.NoError(r.t, err)
-	notice := inbound.DeliveryNotice{
-		ID: fmt.Sprintf("notice-%d-%s", i, code), Channel: "email", Destination: r.addresses[i], Kind: inbound.Bounce,
+	notice := inboundfacts.DeliveryNotice{
+		ID: fmt.Sprintf("notice-%d-%s", i, code), Channel: "email", Destination: r.addresses[i], Kind: inboundfacts.Bounce,
 		Hard: hard, StatusCode: code, MessageID: *msg.ProviderMessageID,
 	}
 	// test writes: the Broadcast hold is the consequence of accepting this bounce.
 	err = testhelper.Module[*callbackinterpretation.Module](r.env).Interpret(r.t.Context(), r.s, callbackinterpretation.InterpretInput{
-		Integration: integration, Adapter: inboundadapter.SES, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}},
+		Integration: integration, Adapter: inboundadapter.SES, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}},
 	})
 	require.NoError(r.t, err)
 	r.env.PerformEnqueuedJobs(r.t, jobs.MessageObservationArgs{})
@@ -92,7 +92,7 @@ func TestABroadcastIsHeldWhenTenOfItsMessagesBouncedHardAndTheyAreFivePercent(t 
 	require.NotNil(t, r.held())
 	assert.Equal(t, holdreason.HighBounces, *r.held())
 	b := r.broadcastRow()
-	assert.Equal(t, broadcast.SendStateSending, b.SendState, "a hold keeps the Broadcast sending")
+	assert.Equal(t, sendstate.Sending, b.SendState, "a hold keeps the Broadcast sending")
 	assert.NotNil(t, b.BounceHeldAt, "the time it was held is kept")
 }
 
@@ -156,7 +156,7 @@ func TestAMessageInFlightThatGoesThroughLeavesTheHoldInPlace(t *testing.T) {
 
 	require.NoError(t, r.del.SendRecipient(t.Context(), r.s, inFlight))
 
-	assert.Equal(t, outboundmessage.DeliveryStateSent, r.messageOf(inFlight).DeliveryState, "the message handed over before the hold goes")
+	assert.Equal(t, deliverystate.Sent, r.messageOf(inFlight).DeliveryState, "the message handed over before the hold goes")
 	require.NotNil(t, r.held())
 	assert.Equal(t, holdreason.HighBounces, *r.held(), "a send that goes through does not lift it")
 }
@@ -249,7 +249,7 @@ func TestABroadcastHeldForItsBouncesIsCancelled(t *testing.T) {
 	cancelled, err := r.cancel(r.broadcastID)
 	require.NoError(t, err)
 
-	assert.Equal(t, broadcast.SendStateCancelled, cancelled.Broadcast.SendState)
+	assert.Equal(t, sendstate.Cancelled, cancelled.Broadcast.SendState)
 	assert.Nil(t, cancelled.Broadcast.HoldReason)
 	assert.Equal(t, stillPending, cancelled.Unsent)
 	assert.Equal(t, held, *cancelled.Broadcast.BounceHeldAt, "the time it was held is kept after Cancel")
@@ -282,7 +282,7 @@ func TestWhileOneBroadcastIsHeldAnotherBroadcastAnAutomationAndATransactionalSen
 	// test writes: the Transactional send is the operation under test
 	tx, err := r.out.SendTransactional(ctx, r.s, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateBouncedReceiptID, Destination: "receipt@example.com"})
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, tx.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, tx.DeliveryState)
 }
 
 func TestBounceHoldDuringProviderResolutionStopsTheClaim(t *testing.T) {

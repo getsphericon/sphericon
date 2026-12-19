@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 const (
@@ -118,25 +119,10 @@ var (
 	KeptValidator func(int) error
 )
 
-// ProgressState defines the type for the "progress_state" enum field.
-type ProgressState string
-
-// ProgressState values.
-const (
-	ProgressStateRunning   ProgressState = "running"
-	ProgressStateCompleted ProgressState = "completed"
-	ProgressStateStopping  ProgressState = "stopping"
-	ProgressStateStopped   ProgressState = "stopped"
-)
-
-func (ps ProgressState) String() string {
-	return string(ps)
-}
-
 // ProgressStateValidator is a validator for the "progress_state" field enum values. It is called by the builders before save.
-func ProgressStateValidator(ps ProgressState) error {
+func ProgressStateValidator(ps erasureprogress.State) error {
 	switch ps {
-	case ProgressStateRunning, ProgressStateCompleted, ProgressStateStopping, ProgressStateStopped:
+	case "running", "completed", "stopping", "stopped":
 		return nil
 	default:
 		return fmt.Errorf("segmenterasure: invalid enum value for progress_state field: %q", ps)
@@ -267,8 +253,3 @@ const (
 	ReadsOf_ByCandidatesCount = "SegmentErasureCandidate"
 	ReadsOf_ByCandidates      = "SegmentErasureCandidate"
 )
-
-// Values is every value of the ProgressState enum, in the schema's order.
-func (ProgressState) Values() []string {
-	return []string{"running", "completed", "stopping", "stopped"}
-}

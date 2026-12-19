@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -54,11 +54,11 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 		return Answer{}, ErrNoHook
 	}
 	if m.callbacks == nil {
-		return Answer{}, inbound.ErrUnavailable
+		return Answer{}, inboundfacts.ErrUnavailable
 	}
 	app, err := m.connections.ShopifyCallbackSetup(ctx, row)
 	if err != nil {
-		return Answer{}, inbound.ErrUnavailable
+		return Answer{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: string(row.ProviderID), Method: in.Method, Url: in.URL, Body: in.Body,
@@ -74,22 +74,22 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 	}
 	reply, err := m.callbacks.VerifyCallback(ctx, req)
 	if err != nil {
-		return Answer{}, inbound.ErrUnavailable
+		return Answer{}, inboundfacts.ErrUnavailable
 	}
 	switch reply.GetOutcome() {
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC:
-		return Answer{}, inbound.ErrUnauthentic
+		return Answer{}, inboundfacts.ErrUnauthentic
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
-		return Answer{}, inbound.ErrMalformed
+		return Answer{}, inboundfacts.ErrMalformed
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
 		orders, ok := reply.GetResult().(*v1.VerifyCallbackResponse_Orders)
 		if !ok || len(orders.Orders.GetOrders()) != 1 {
-			return Answer{}, inbound.ErrUnreadable
+			return Answer{}, inboundfacts.ErrUnreadable
 		}
 		return Answer{}, m.accept(ctx, row, in.Header.Get("X-Shopify-Event-Id"), orders.Orders.GetOrders()[0])
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
 		return Answer{}, nil
 	default:
-		return Answer{}, inbound.ErrUnavailable
+		return Answer{}, inboundfacts.ErrUnavailable
 	}
 }

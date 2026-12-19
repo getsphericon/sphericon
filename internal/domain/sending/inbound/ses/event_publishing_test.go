@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/ses"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
 // The event-publishing form of the SES adapter (ADR 0254): the EventBridge event that carries the
@@ -20,7 +21,7 @@ import (
 const bounceEvent = `{"id":"evt-1","detail":{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev","messageId":"m-1"},
 "bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"alice@example.com"}]}}}`
 
-func handle(t *testing.T, settings inbound.SESEventPublishingForm, user, pass, body string) (inbound.Result, error) {
+func handle(t *testing.T, settings inbound.SESEventPublishingForm, user, pass, body string) (inboundfacts.Result, error) {
 	t.Helper()
 	req := inbound.Request{Method: http.MethodPost, Header: http.Header{}, Body: []byte(body)}
 	if user != "" || pass != "" {
@@ -42,20 +43,20 @@ func TestEventPublishingFormReadsABounceWithTheRightCredentials(t *testing.T) {
 	require.NoError(t, err)
 	type got struct {
 		ID, Destination string
-		Kind            inbound.Kind
+		Kind            inboundfacts.Kind
 	}
 	notices := make([]got, 0, len(res.Notices))
 	for _, n := range res.Notices {
 		notices = append(notices, got{n.ID, n.Destination, n.Kind})
 	}
-	assert.Equal(t, []got{{"evt-1", "alice@example.com", inbound.Bounce}}, notices)
+	assert.Equal(t, []got{{"evt-1", "alice@example.com", inboundfacts.Bounce}}, notices)
 }
 
 func TestEventPublishingFormRefusesWrongOrMissingCredentials(t *testing.T) {
 	for name, c := range map[string][2]string{"none": {"", ""}, "wrong password": {"hook", "nope"}, "wrong user": {"other", "pw"}} {
 		t.Run(name, func(t *testing.T) {
 			_, err := handle(t, creds("pw"), c[0], c[1], bounceEvent)
-			require.ErrorIs(t, err, inbound.ErrUnauthentic)
+			require.ErrorIs(t, err, inboundfacts.ErrUnauthentic)
 		})
 	}
 }
@@ -72,16 +73,16 @@ func TestEventPublishingFormAcceptsBothPasswordsWhileRotating(t *testing.T) {
 
 func TestEventPublishingFormRefusesABodyThatIsNoEventBridgeEvent(t *testing.T) {
 	_, err := handle(t, creds("pw"), "hook", "pw", `{"detail":{"eventType":"Bounce","mail":{}}}`)
-	require.ErrorIs(t, err, inbound.ErrMalformed, "no id to dedupe a retry by")
+	require.ErrorIs(t, err, inboundfacts.ErrMalformed, "no id to dedupe a retry by")
 
 	_, err = handle(t, creds("pw"), "hook", "pw", `{"eventType":"Bounce","mail":{}}`)
-	require.ErrorIs(t, err, inbound.ErrMalformed, "an SES event on its own carries no id")
+	require.ErrorIs(t, err, inboundfacts.ErrMalformed, "an SES event on its own carries no id")
 
 	_, err = handle(t, creds("pw"), "hook", "pw", `not json`)
-	require.ErrorIs(t, err, inbound.ErrMalformed)
+	require.ErrorIs(t, err, inboundfacts.ErrMalformed)
 
 	_, err = handle(t, creds("pw"), "hook", "pw", `{"Type":"Notification","MessageId":"x","Message":"{}"}`)
-	require.ErrorIs(t, err, inbound.ErrMalformed, "an SNS envelope is no SES event")
+	require.ErrorIs(t, err, inboundfacts.ErrMalformed, "an SNS envelope is no SES event")
 }
 
 func TestEventPublishingFormAnswersTheOtherEventTypesWithNothing(t *testing.T) {
@@ -109,5 +110,5 @@ func TestSESRefusesAConfirmationThatCarriesAnAcknowledgement(t *testing.T) {
 		Request: inbound.Request{Method: http.MethodPost, Header: http.Header{}},
 	}, inbound.SESSettings{Form: inbound.SESSNSForm{Topic: "arn:aws:sns:us-east-1:1:topic"}})
 
-	require.ErrorIs(t, err, inbound.ErrUnreadable)
+	require.ErrorIs(t, err, inboundfacts.ErrUnreadable)
 }

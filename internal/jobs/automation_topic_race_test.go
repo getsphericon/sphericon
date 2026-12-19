@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -67,7 +68,7 @@ func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testi
 
 	assert.Empty(t, sender.sent, "Leo left the Topic the Automation is in: nothing is mailed to him")
 	for _, msg := range e.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(ctx) {
-		assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+		assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 		assert.Equal(t, skipreason.UnsubscribedSource, *msg.SkippedReason)
 		assert.Equal(t, sendingsource.KindTopic, *msg.SendingSource, "it is decided under the Topic the Automation has now")
 	}

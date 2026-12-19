@@ -44,6 +44,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 
@@ -67,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -134,7 +137,7 @@ func deferralBackoff(err error) time.Duration {
 	case errors.Is(err, messaging.ErrExecutorBusy):
 		// A local slot can free as soon as another call completes. Queue a
 		// normal jittered retry without applying a provider throttle penalty.
-		return deferralFloor
+		return sendpolicy.DeferralFloor
 	case errors.Is(err, messaging.ErrQuotaExceeded):
 		return QuotaBackoff
 	case errors.Is(err, messaging.ErrBusy):
@@ -491,17 +494,17 @@ type Request struct {
 
 	// checkSendingWindow is what the Sending window said of the send at this attempt, which its message keeps
 	// (how many zones judged it, windowZones). Only Send sets it, once it has read the window.
-	window sendingwindow.Judgement
+	window sendpolicy.Judgement
 }
 
 // Kind is the surface that asked for the send: its Ref's.
-func (r Request) Kind() outboundmessage.Kind { return r.Ref.Kind() }
+func (r Request) Kind() messagekind.Kind { return r.Ref.Kind() }
 
 // Mode is what Send-eligibility checks the message for: its Ref's.
 func (r Request) Mode() eligibility.Mode { return r.Ref.mode() }
 
 // policy is what the limits on the way out may make the message do: its Ref's.
-func (r Request) policy() kindPolicy { return r.Ref.policy() }
+func (r Request) policy() sendpolicy.Kind { return sendpolicy.KindOf(r.Kind()) }
 
 // source is the unsubscribe Sending source of a marketing message (`broadcasts`, an
 // Automation's), the zero Source for a message that carries none.
@@ -594,7 +597,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if err != nil {
 		return Result{}, err
 	}
-	if existing != nil && existing.DeliveryState != outboundmessage.DeliveryStatePending {
+	if existing != nil && existing.DeliveryState != deliverystate.Pending {
 		return replayResult(existing), nil
 	}
 
@@ -807,7 +810,7 @@ func renderedSubject(rendered any) string {
 // recorded as one decided before the claim. A STOP or anything else that came while it waited is
 // read again from the top when it opens, and the Frequency cap only then. The Result is nil when the
 // send goes on, and the zero one with an error.
-func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Request, eligible []target, at time.Time) (sendingwindow.Judgement, *Result, error) {
+func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Request, eligible []target, at time.Time) (sendpolicy.Judgement, *Result, error) {
 	judged, err := m.judgeWindow(ctx, s, req, eligible, at)
 	switch {
 	case err != nil:
@@ -821,17 +824,17 @@ func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Requ
 }
 
 // judgeWindow reads the Sending window for req at now (ADR 0134): a message that may wait
-// (kindPolicy.waits) is judged by the window of its Channel that holds its number, the one target a
+// (sendpolicy.Kind.Waits) is judged by the window of its Channel that holds its number, the one target a
 // text has, and by the Contact's time zone; a Channel no window holds is open. Any other message is
 // open whatever the hour.
-func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target, at time.Time) (sendingwindow.Judgement, error) {
+func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target, at time.Time) (sendpolicy.Judgement, error) {
 	policy := req.policy()
-	if !policy.waits {
-		return sendingwindow.Judgement{Open: true}, nil
+	if !policy.Waits {
+		return sendpolicy.Judgement{Open: true}, nil
 	}
 	rule, err := m.windows.Rule(ctx, s, req.Channel())
 	if err != nil {
-		return sendingwindow.Judgement{}, err
+		return sendpolicy.Judgement{}, err
 	}
 	var zone *string
 	if req.Contact != nil {
@@ -978,7 +981,7 @@ func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Re
 		return &Result{Outcome: Held, Hold: reason}, err
 	}
 	policy := req.policy()
-	if wait := deferralBackoff(err); wait > 0 && policy.defers {
+	if wait := deferralBackoff(err); wait > 0 && policy.Defers {
 		// The provider answered "too fast" or "quota exceeded": it refused the
 		// message, so nothing left. A Deferral, like our own spent limit: the claim
 		// is dropped, no attempt is consumed and the same Request runs again later.
@@ -1104,7 +1107,7 @@ func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
 // failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
 // lease has run out, and is lifecycle.ErrInvalidTransition for a final message or a live lease.
 func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
-	return m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateFailed, systemevent.MessageFailed, outcomeRetriesExhausted, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+	return m.moveToOutcome(ctx, s, msg, deliverystate.Failed, systemevent.MessageFailed, outcomeRetriesExhausted, func(ts *ent.Scoped, state deliverystate.State) error {
 		return move(ctx, ts, msg, []predicate.OutboundMessage{
 			outboundmessage.Attempt(msg.Attempt),
 			outboundmessage.HandedOverAtIsNil(),
@@ -1160,7 +1163,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 			create := ts.OutboundMessage().Create().
 				SetChannel(f.Channel).
 				SetIdempotencyKey(key).
-				SetDeliveryState(outboundmessage.DeliveryStateFailed).
+				SetDeliveryState(deliverystate.Failed).
 				SetFailure(cause.Error())
 			stampRef(create, req.Ref)
 			f.Waited.stamp(create)
@@ -1172,7 +1175,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 			if err != nil || holder != nil {
 				return Result{}, err
 			}
-			withdrawn, err := withdrawIfStopped(ctx, ts, f.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed))
+			withdrawn, err := withdrawIfStopped(ctx, ts, f.Stopped, id, outboundmessage.DeliveryStateEQ(deliverystate.Failed))
 			if err != nil || withdrawn {
 				return lo.FromPtr(withdrawnResult(withdrawn)), err
 			}
@@ -1187,7 +1190,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		// Lost the insert race to an attempt's claim: judge that row like any other.
 		msg = holder
 	}
-	if msg.DeliveryState != outboundmessage.DeliveryStatePending {
+	if msg.DeliveryState != deliverystate.Pending {
 		return replayResult(msg), nil
 	}
 	if m.leaseLive(msg) {
@@ -1264,15 +1267,15 @@ func (m *Module) through(ctx context.Context, s *ent.Scoped, route Route, conten
 func replayResult(msg *ent.OutboundMessage) Result {
 	r := Result{MessageID: msg.ID, Replayed: true}
 	switch msg.DeliveryState {
-	case outboundmessage.DeliveryStateSent:
+	case deliverystate.Sent:
 		r.Outcome = Sent
-	case outboundmessage.DeliveryStateSkipped:
+	case deliverystate.Skipped:
 		r.Outcome, r.SkippedReason = Skipped, lo.FromPtr(msg.SkippedReason)
-	case outboundmessage.DeliveryStateFailed:
+	case deliverystate.Failed:
 		r.Outcome, r.Failure = Failed, lo.FromPtr(msg.Failure)
-	case outboundmessage.DeliveryStateUnconfirmed:
+	case deliverystate.Unconfirmed:
 		r.Outcome = Unconfirmed
-	case outboundmessage.DeliveryStatePending:
+	case deliverystate.Pending:
 		// A claim not settled has no outcome to replay; it reads as a failure as before.
 		r.Outcome, r.Failure = Failed, lo.FromPtr(msg.Failure)
 	}
@@ -1416,7 +1419,7 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		// A lost fence: our claim was taken over while the provider call ran (we outlived
 		// the lease). The taker owns the record; rolling back keeps it, and its
 		// sent Event, the only ones.
-		if err := moveOrStale(ctx, ts, msg, outboundmessage.DeliveryStateSent, func(upd *ent.OutboundMessageScopedUpdate) {
+		if err := moveOrStale(ctx, ts, msg, deliverystate.Sent, func(upd *ent.OutboundMessageScopedUpdate) {
 			upd.SetSentAt(now)
 			// A Channel of Bindings had no Destination at the claim: it is the first that accepted.
 			if dest != "" {
@@ -1459,13 +1462,13 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 // ignoring case, and to some delivery states (every one when empty).
 type TransactionalListFilter struct {
 	Search         string
-	DeliveryStates []outboundmessage.DeliveryState
+	DeliveryStates []deliverystate.State
 }
 
 // ListTransactional returns one page of the Workspace's Transactional Outbound messages,
 // most recent first.
 func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p pagination.Params, filter TransactionalListFilter) (pagination.Page[*ent.OutboundMessage], error) {
-	q := s.OutboundMessage().Query().Where(outboundmessage.KindEQ(outboundmessage.KindTransactional))
+	q := s.OutboundMessage().Query().Where(outboundmessage.KindEQ(messagekind.Transactional))
 	if filter.Search != "" {
 		q.Where(outboundmessage.DestinationContainsFold(filter.Search))
 	}

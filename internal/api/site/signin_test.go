@@ -18,11 +18,11 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 const (
@@ -76,13 +76,13 @@ func signInWith(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.Redirec
 
 // refusalCode is the Reason in the `error` of the page (the login page, or the settings page
 // for a link flow) a refused callback lands on.
-func refusalCode(t *testing.T, resp testhelper.Reply, page string) signinprovider.Reason {
+func refusalCode(t *testing.T, resp testhelper.Reply, page string) signinreason.Reason {
 	t.Helper()
 	require.Equal(t, http.StatusFound, resp.StatusCode)
 	u, err := url.Parse(resp.Header.Get("Location"))
 	require.NoError(t, err)
 	require.Equal(t, page, u.Path)
-	return signinprovider.Reason(u.Query().Get("error"))
+	return signinreason.Reason(u.Query().Get("error"))
 }
 
 // meStatus is what /site/me answers the browser: 200 when its session is live.
@@ -187,12 +187,12 @@ func TestSigninALinkedIdentityOfAFixtureUserSignsIn(t *testing.T) {
 func TestSigninRefusesWhatTheProviderDoesNotProve(t *testing.T) {
 	cases := map[string]struct {
 		who  testhelper.SigninIdentity
-		code signinprovider.Reason
+		code signinreason.Reason
 	}{
-		"an unverified email":               {testhelper.SigninIdentity{Subject: "s1", Email: "a@gmail.com", EmailVerified: false}, signinprovider.ReasonEmailUnverified},
-		"a non-Gmail address without hd":    {testhelper.SigninIdentity{Subject: "s2", Email: "a@corp.test", EmailVerified: true}, signinprovider.ReasonEmailNotTrusted},
-		"no email at all":                   {testhelper.SigninIdentity{Subject: "s3"}, signinprovider.ReasonEmailUnverified},
-		"an unverified hosted-domain email": {testhelper.SigninIdentity{Subject: "s4", Email: "a@corp.test", EmailVerified: false, HostedDomain: "corp.test"}, signinprovider.ReasonEmailUnverified},
+		"an unverified email":               {testhelper.SigninIdentity{Subject: "s1", Email: "a@gmail.com", EmailVerified: false}, signinreason.EmailUnverified},
+		"a non-Gmail address without hd":    {testhelper.SigninIdentity{Subject: "s2", Email: "a@corp.test", EmailVerified: true}, signinreason.EmailNotTrusted},
+		"no email at all":                   {testhelper.SigninIdentity{Subject: "s3"}, signinreason.EmailUnverified},
+		"an unverified hosted-domain email": {testhelper.SigninIdentity{Subject: "s4", Email: "a@corp.test", EmailVerified: false, HostedDomain: "corp.test"}, signinreason.EmailUnverified},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -226,7 +226,7 @@ func TestSigninADeniedConsentLandsOnLoginWithAnError(t *testing.T) {
 	resp := b.Get(t, fake.Deny(t, authURL))
 
 	code := refusalCode(t, resp, loginErrorPath)
-	assert.Equal(t, signinprovider.ReasonDenied, code)
+	assert.Equal(t, signinreason.Denied, code)
 	status := meStatus(t, b)
 	assert.Equal(t, http.StatusUnauthorized, status)
 }
@@ -244,7 +244,7 @@ func TestSigninABadStateIsRefused(t *testing.T) {
 	resp := b.Get(t, callback.RequestURI())
 
 	code := refusalCode(t, resp, loginErrorPath)
-	assert.Equal(t, signinprovider.ReasonInvalidState, code)
+	assert.Equal(t, signinreason.InvalidState, code)
 	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "nothing was created")
@@ -258,7 +258,7 @@ func TestSigninACallbackFromAnotherBrowserIsRefused(t *testing.T) {
 	resp := elsewhere.Get(t, fake.Authorize(t, authURL, newcomer))
 
 	code := refusalCode(t, resp, loginErrorPath)
-	assert.Equal(t, signinprovider.ReasonInvalidState, code)
+	assert.Equal(t, signinreason.InvalidState, code)
 }
 
 func TestSigninACallbackCannotBeReplayed(t *testing.T) {
@@ -272,7 +272,7 @@ func TestSigninACallbackCannotBeReplayed(t *testing.T) {
 	resp := b.Get(t, callback)
 
 	code := refusalCode(t, resp, loginErrorPath)
-	assert.Equal(t, signinprovider.ReasonProviderError, code, "the provider's code works once")
+	assert.Equal(t, signinreason.ProviderError, code, "the provider's code works once")
 }
 
 func TestSigninStartKeepsTheFlowInAHttpOnlyLaxCookieScopedToTheSigninPrefix(t *testing.T) {
@@ -324,7 +324,7 @@ func TestSigninACallbackForAProviderThatIsNotEnabledLandsOnLogin(t *testing.T) {
 	resp := env.NewRedirectBrowser(t).Get(t, "/site/auth/signin/gitlab/callback?code=x&state=y")
 
 	code := refusalCode(t, resp, loginErrorPath)
-	assert.Equal(t, signinprovider.ReasonProviderUnavailable, code)
+	assert.Equal(t, signinreason.ProviderUnavailable, code)
 }
 
 // ADR 0237: a provider's first login creates a User on a self-hosted Instance that already has

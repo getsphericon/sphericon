@@ -8,8 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	contactorigin "github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -18,6 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -65,7 +66,7 @@ func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheT
 
 			assert.Empty(t, fs.sent)
 			for _, msg := range env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(t.Context()) {
-				assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+				assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 				assert.Equal(t, skipreason.UnsubscribedSource, *msg.SkippedReason)
 			}
 		})
@@ -79,7 +80,7 @@ func TestAnEnrollmentThatStandsAtAnEmailAfterTheTopicWasLeftMovesOn(t *testing.T
 
 	sendEnrollment(t, env, fixtures.AutomationRunBcTopicAliceID)
 
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunBcTopicAliceID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunBcTopicAliceID).ProgressState)
 }
 
 // A Topic refusal carried to a changed address applies to the next email Step.
@@ -90,7 +91,7 @@ func TestATopicOptOutCarriedToAChangedAddressSkipsTheEmailAndContinues(t *testin
 
 	// test writes: the Update under test: the address change carries the opt-out
 	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, s, fixtures.ContactBcTopicAliceID, contacts.UpdateInput{
-		Origin: contactorigin.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactBcTopicAliceID)), Email: patch.Set("alice.new@bctopic.example.com"),
+		Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactBcTopicAliceID)), Email: patch.Set("alice.new@bctopic.example.com"),
 	})
 	require.NoError(t, err)
 
@@ -98,5 +99,5 @@ func TestATopicOptOutCarriedToAChangedAddressSkipsTheEmailAndContinues(t *testin
 
 	assert.Empty(t, fs.sent)
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunBcTopicAliceID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 }

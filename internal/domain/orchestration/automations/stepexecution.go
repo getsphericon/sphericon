@@ -10,13 +10,13 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -190,7 +191,7 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 // Firing run again whose Enrollment is there already.
 type EnrollOnRuleResult struct {
 	Enrolled bool
-	Skipped  automationskippedentry.Reason
+	Skipped  automationstep.SkipReason
 }
 
 // SkipDetail says why the Action made no Enrollment, as the Rule's Firing records it: the reason the
@@ -452,7 +453,7 @@ func messagesOf(ctx context.Context, s *ent.Scoped, runID int64, b automationste
 // click read it alike.
 func sentMessageOf(msg *ent.OutboundMessage) condition.SentMessage {
 	return condition.SentMessage{
-		Tracked: msg.DeliveryState == outboundmessage.DeliveryStateSent && outboundmessages.IsTracked(msg),
+		Tracked: msg.DeliveryState == deliverystate.Sent && outboundmessages.IsTracked(msg),
 		Opened:  msg.OpenedAt != nil,
 		Clicked: msg.ClickedAt != nil,
 	}
@@ -495,11 +496,10 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 			return leaving{skipped: reason}, nil
 		}
 		if e.skipped != "" {
-			reason, ok := entrySkip(e.skipped)
-			if !ok {
-				return leaving{}, errNoStepEntrySkip(e.skipped)
+			if err := checkEnrollStepSkip(e.skipped); err != nil {
+				return leaving{}, err
 			}
-			return leaving{skipped: reason}, nil
+			return leaving{skipped: e.skipped}, nil
 		}
 		if e.stepping {
 			err := q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
@@ -779,14 +779,14 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		var arrived automationstep.Due
 		if more {
 			var err error
-			arrived, err = arrive(next, now, arrival{
-				contact: func() (automationstep.Contact, error) { return runCalendar(ctx, ts, runID) },
-				message: func(a automationstep.AwaitedMessage) (heard, error) { return runHeard(ctx, ts, runID, a) },
+			arrived, err = arrival.Arrive(next, now, arrival.Facts{
+				Contact: func() (automationstep.Contact, error) { return runCalendar(ctx, ts, runID) },
+				Message: awaitedBy(next, func(a automationstep.AwaitedMessage) (arrival.Heard, error) { return runHeard(ctx, ts, runID, a) }),
 			})
 			if err != nil {
 				return err
 			}
-			if err := advanceRun(ctx, ts, runID, from.step, next.ID, dueAt(arrived)); err != nil {
+			if err := advanceRun(ctx, ts, runID, from.step, next.ID, arrival.DueAt(arrived)); err != nil {
 				return err
 			}
 			if err := leave(ctx, ts, runID, from.step, now, how); err != nil {
@@ -806,7 +806,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		if err := reach(ctx, ts, runID, next.ID, now, arrived); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: runID, StepID: next.ID}, scheduled(dueAt(arrived)))
+		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: runID, StepID: next.ID}, scheduled(arrival.DueAt(arrived)))
 	})
 	return quiet(err)
 }

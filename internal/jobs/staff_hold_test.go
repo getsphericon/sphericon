@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -16,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // heldMod is an Outbound module whose send gate reads Staff holds on the test clock, as the
@@ -75,7 +75,7 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	ran := env.RunNextStep(t, held)
 	require.True(t, ran)
 	run := env.Unscoped.AutomationRun.GetX(ctx, enrolled.ID)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	firstStep := env.StepIDAt(t, enrolled.ID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	firstStepJob := stepJob(t, env, enrolled.ID, 0)

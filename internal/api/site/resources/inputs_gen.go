@@ -5,20 +5,6 @@ package resources
 
 import (
 	"fmt"
-	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
-	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
-	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
-	connection "github.com/getsphericon/sphericon/ent/connection"
-	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	invitation "github.com/getsphericon/sphericon/ent/invitation"
-	membership "github.com/getsphericon/sphericon/ent/membership"
-	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
-	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
-	sendingsetupsubmission "github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
-	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
-	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
-	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -40,6 +26,7 @@ import (
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	signup "github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	signupsurveyresponses "github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
+	consentanswers "github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	users "github.com/getsphericon/sphericon/internal/domain/identity/users"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -70,14 +57,26 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	customfieldtype "github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	sendingsetup "github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	signupsurvey "github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -350,35 +349,35 @@ func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) 
 	}
 	return broadcastsLocalScheduleInput
 }
-func (c *InputsImpl) BroadcastSendState(source site.BroadcastSendState) broadcast.SendState {
-	var broadcastSendState broadcast.SendState
+func (c *InputsImpl) BroadcastSendState(source site.BroadcastSendState) sendstate.State {
+	var sendstateState sendstate.State
 	switch source {
 	case site.BroadcastSendStateCancelled:
-		broadcastSendState = broadcast.SendStateCancelled
+		sendstateState = sendstate.Cancelled
 	case site.BroadcastSendStateDraft:
-		broadcastSendState = broadcast.SendStateDraft
+		sendstateState = sendstate.Draft
 	case site.BroadcastSendStateFailed:
-		broadcastSendState = broadcast.SendStateFailed
+		sendstateState = sendstate.Failed
 	case site.BroadcastSendStateScheduled:
-		broadcastSendState = broadcast.SendStateScheduled
+		sendstateState = sendstate.Scheduled
 	case site.BroadcastSendStateSending:
-		broadcastSendState = broadcast.SendStateSending
+		sendstateState = sendstate.Sending
 	case site.BroadcastSendStateSent:
-		broadcastSendState = broadcast.SendStateSent
+		sendstateState = sendstate.Sent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return broadcastSendState
+	return sendstateState
 }
-func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []broadcast.SendState {
-	var broadcastSendStateList []broadcast.SendState
+func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []sendstate.State {
+	var sendstateStateList []sendstate.State
 	if source != nil {
-		broadcastSendStateList = make([]broadcast.SendState, len(source))
+		sendstateStateList = make([]sendstate.State, len(source))
 		for i := 0; i < len(source); i++ {
-			broadcastSendStateList[i] = c.BroadcastSendState(source[i])
+			sendstateStateList[i] = c.BroadcastSendState(source[i])
 		}
 	}
-	return broadcastSendStateList
+	return sendstateStateList
 }
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
@@ -796,21 +795,21 @@ func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) e
 	}
 	return eligibilitySetControlGroupInput
 }
-func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfield.Type {
-	var customfieldType customfield.Type
+func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfieldtype.Type {
+	var customfieldtypeType customfieldtype.Type
 	switch source {
 	case site.CustomFieldTypeBool:
-		customfieldType = customfield.TypeBool
+		customfieldtypeType = customfieldtype.Bool
 	case site.CustomFieldTypeDatetime:
-		customfieldType = customfield.TypeDatetime
+		customfieldtypeType = customfieldtype.Datetime
 	case site.CustomFieldTypeNumber:
-		customfieldType = customfield.TypeNumber
+		customfieldtypeType = customfieldtype.Number
 	case site.CustomFieldTypeString:
-		customfieldType = customfield.TypeString
+		customfieldtypeType = customfieldtype.String
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return customfieldType
+	return customfieldtypeType
 }
 func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
@@ -821,19 +820,19 @@ func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) 
 	}
 	return contactsCustomFieldUpdateInput
 }
-func (c *InputsImpl) CustomerImportMode(source site.CustomerImportMode) connection.CustomerImportMode {
-	var connectionCustomerImportMode connection.CustomerImportMode
+func (c *InputsImpl) CustomerImportMode(source site.CustomerImportMode) customerimportmode.Mode {
+	var customerimportmodeMode customerimportmode.Mode
 	switch source {
 	case site.CustomerImportModeAll:
-		connectionCustomerImportMode = connection.CustomerImportModeAll
+		customerimportmodeMode = customerimportmode.All
 	case site.CustomerImportModeDisabled:
-		connectionCustomerImportMode = connection.CustomerImportModeDisabled
+		customerimportmodeMode = customerimportmode.Disabled
 	case site.CustomerImportModeManual:
-		connectionCustomerImportMode = connection.CustomerImportModeManual
+		customerimportmodeMode = customerimportmode.Manual
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return connectionCustomerImportMode
+	return customerimportmodeMode
 }
 func (c *InputsImpl) CustomerImportSettings(source *site.SetCustomerImportInput) connections.CustomerImportSettings {
 	var connectionsCustomerImportSettings connections.CustomerImportSettings
@@ -960,17 +959,17 @@ func (c *InputsImpl) EngagementTrackingChannel(source site.EngagementTrackingCha
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) EngagementTrackingDefaultIn(source site.EngagementTrackingDecision) workspace.EngagementTrackingDefault {
-	var workspaceEngagementTrackingDefault workspace.EngagementTrackingDefault
+func (c *InputsImpl) EngagementTrackingDefaultIn(source site.EngagementTrackingDecision) trackingdecision.Decision {
+	var trackingdecisionDecision trackingdecision.Decision
 	switch source {
 	case site.EngagementTrackingDecisionDontTrack:
-		workspaceEngagementTrackingDefault = workspace.EngagementTrackingDefaultDontTrack
+		trackingdecisionDecision = trackingdecision.DontTrack
 	case site.EngagementTrackingDecisionTrack:
-		workspaceEngagementTrackingDefault = workspace.EngagementTrackingDefaultTrack
+		trackingdecisionDecision = trackingdecision.Track
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return workspaceEngagementTrackingDefault
+	return trackingdecisionDecision
 }
 func (c *InputsImpl) EngagementTrackingDefaultSet(source *site.SiteSetEngagementTrackingDefaultInput) workspaceview.SetEngagementTrackingDefaultInput {
 	var workspaceviewSetEngagementTrackingDefaultInput workspaceview.SetEngagementTrackingDefaultInput
@@ -980,40 +979,40 @@ func (c *InputsImpl) EngagementTrackingDefaultSet(source *site.SiteSetEngagement
 	}
 	return workspaceviewSetEngagementTrackingDefaultInput
 }
-func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState) engagementtrackingconsent.State {
-	var engagementtrackingconsentState engagementtrackingconsent.State
+func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState) trackingconsent.State {
+	var trackingconsentState trackingconsent.State
 	switch source {
 	case site.EngagementTrackingStateDenied:
-		engagementtrackingconsentState = engagementtrackingconsent.StateDenied
+		trackingconsentState = trackingconsent.Denied
 	case site.EngagementTrackingStateGranted:
-		engagementtrackingconsentState = engagementtrackingconsent.StateGranted
+		trackingconsentState = trackingconsent.Granted
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return engagementtrackingconsentState
+	return trackingconsentState
 }
 func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.Enroll {
 	var automationstepEnroll automationstep.Enroll
 	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
 	return automationstepEnroll
 }
-func (c *InputsImpl) EnrollmentProgressState(source site.EnrollmentProgressState) automationrun.ProgressState {
-	var automationrunProgressState automationrun.ProgressState
+func (c *InputsImpl) EnrollmentProgressState(source site.EnrollmentProgressState) runstate.ProgressState {
+	var runstateProgressState runstate.ProgressState
 	switch source {
 	case site.EnrollmentProgressStateActive:
-		automationrunProgressState = automationrun.ProgressStateActive
+		runstateProgressState = runstate.ProgressStateActive
 	case site.EnrollmentProgressStateCompleted:
-		automationrunProgressState = automationrun.ProgressStateCompleted
+		runstateProgressState = runstate.ProgressStateCompleted
 	case site.EnrollmentProgressStateExited:
-		automationrunProgressState = automationrun.ProgressStateExited
+		runstateProgressState = runstate.ProgressStateExited
 	case site.EnrollmentProgressStateFailed:
-		automationrunProgressState = automationrun.ProgressStateFailed
+		runstateProgressState = runstate.ProgressStateFailed
 	case site.EnrollmentProgressStateGoalReached:
-		automationrunProgressState = automationrun.ProgressStateGoalReached
+		runstateProgressState = runstate.ProgressStateGoalReached
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return automationrunProgressState
+	return runstateProgressState
 }
 func (c *InputsImpl) EnrollmentTargetFilter(source site.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter {
 	var automationsEnrollmentTargetFilter automations.EnrollmentTargetFilter
@@ -1029,17 +1028,17 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
-func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) automationversion.EntryPolicy {
-	var automationversionEntryPolicy automationversion.EntryPolicy
+func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) entrypolicy.Policy {
+	var entrypolicyPolicy entrypolicy.Policy
 	switch source {
 	case site.EntryPolicyAgain:
-		automationversionEntryPolicy = automationversion.EntryPolicyAgain
+		entrypolicyPolicy = entrypolicy.Again
 	case site.EntryPolicyOnce:
-		automationversionEntryPolicy = automationversion.EntryPolicyOnce
+		entrypolicyPolicy = entrypolicy.Once
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return automationversionEntryPolicy
+	return entrypolicyPolicy
 }
 func (c *InputsImpl) EventSourceTrust(source *site.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput {
 	var eventsourcesSetServerOnlyInput eventsources.SetServerOnlyInput
@@ -1160,17 +1159,17 @@ func (c *InputsImpl) IntegrationUpdate(source *site.SiteUpdateIntegrationInput) 
 	}
 	return integrationsUpdateInput, nil
 }
-func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) invitation.Role {
-	var invitationRole invitation.Role
+func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) memberrole.Invited {
+	var memberroleInvited memberrole.Invited
 	switch source {
 	case site.SiteInvitableRoleAdmin:
-		invitationRole = invitation.RoleAdmin
+		memberroleInvited = memberrole.InvitedAdmin
 	case site.SiteInvitableRoleMember:
-		invitationRole = invitation.RoleMember
+		memberroleInvited = memberrole.InvitedMember
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return invitationRole
+	return memberroleInvited
 }
 func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) invitations.InviteInput {
 	var invitationsInviteInput invitations.InviteInput
@@ -1239,19 +1238,19 @@ func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) even
 	eventlogpageAttemptFilter.InputID = entityIDIn(source.InputId)
 	return eventlogpageAttemptFilter
 }
-func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) membership.Role {
-	var membershipRole membership.Role
+func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) memberrole.Role {
+	var memberroleRole memberrole.Role
 	switch source {
 	case site.SiteMembershipRoleAdmin:
-		membershipRole = membership.RoleAdmin
+		memberroleRole = memberrole.Admin
 	case site.SiteMembershipRoleMember:
-		membershipRole = membership.RoleMember
+		memberroleRole = memberrole.Member
 	case site.SiteMembershipRoleOwner:
-		membershipRole = membership.RoleOwner
+		memberroleRole = memberrole.Owner
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return membershipRole
+	return memberroleRole
 }
 func (c *InputsImpl) MembershipRoleChange(source *site.SiteUpdateMembershipInput) memberships.ChangeRoleInput {
 	var membershipsChangeRoleInput memberships.ChangeRoleInput
@@ -1345,21 +1344,21 @@ func (c *InputsImpl) OnsiteFormDraft(source *site.SiteOnsiteFormInput) onsitefor
 	}
 	return onsiteformsUpdateInput
 }
-func (c *InputsImpl) OnsiteFormFormat(source site.SiteOnsiteFormFormat) onsiteform.Format {
-	var onsiteformFormat onsiteform.Format
+func (c *InputsImpl) OnsiteFormFormat(source site.SiteOnsiteFormFormat) onsiteformdef.Format {
+	var onsiteformdefFormat onsiteformdef.Format
 	switch source {
 	case site.SiteOnsiteFormFormatBar:
-		onsiteformFormat = onsiteform.FormatBar
+		onsiteformdefFormat = onsiteformdef.FormatBar
 	case site.SiteOnsiteFormFormatEmbedded:
-		onsiteformFormat = onsiteform.FormatEmbedded
+		onsiteformdefFormat = onsiteformdef.FormatEmbedded
 	case site.SiteOnsiteFormFormatPopup:
-		onsiteformFormat = onsiteform.FormatPopup
+		onsiteformdefFormat = onsiteformdef.FormatPopup
 	case site.SiteOnsiteFormFormatSlideIn:
-		onsiteformFormat = onsiteform.FormatSlideIn
+		onsiteformdefFormat = onsiteformdef.FormatSlideIn
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return onsiteformFormat
+	return onsiteformdefFormat
 }
 func (c *InputsImpl) OnsiteFormList(source site.SiteOnsiteFormsListParams) onsiteforms.ListInput {
 	var onsiteformsListInput onsiteforms.ListInput
@@ -1935,19 +1934,19 @@ func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInp
 	}
 	return sendingrulesReplaceInput
 }
-func (c *InputsImpl) SendingSetupOperation(source site.SendingSetupOperation) sendingsetupsubmission.Operation {
-	var sendingsetupsubmissionOperation sendingsetupsubmission.Operation
+func (c *InputsImpl) SendingSetupOperation(source site.SendingSetupOperation) sendingsetup.Operation {
+	var sendingsetupOperation sendingsetup.Operation
 	switch source {
 	case site.SendingSetupOperationAccount:
-		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationAccount
+		sendingsetupOperation = sendingsetup.Account
 	case site.SendingSetupOperationKnownSender:
-		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationKnownSender
+		sendingsetupOperation = sendingsetup.KnownSender
 	case site.SendingSetupOperationSender:
-		sendingsetupsubmissionOperation = sendingsetupsubmission.OperationSender
+		sendingsetupOperation = sendingsetup.Sender
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return sendingsetupsubmissionOperation
+	return sendingsetupOperation
 }
 func (c *InputsImpl) SendingSourceKindIn(source site.SendingSourceKind) sendingsource.Kind {
 	var sendingsourceKind sendingsource.Kind
@@ -2000,93 +1999,93 @@ func (c *InputsImpl) SigninCallback(source site.SiteAuthSigninCallbackParams) si
 	// signupProviderSignInInput.Session: ignore
 	return signupProviderSignInInput
 }
-func (c *InputsImpl) SignupAnswers(source []site.SiteSignupItemAnswer) []consentrecords.Answer {
-	var consentrecordsAnswerList []consentrecords.Answer
+func (c *InputsImpl) SignupAnswers(source []site.SiteSignupItemAnswer) []consentanswers.Answer {
+	var consentanswersAnswerList []consentanswers.Answer
 	if source != nil {
-		consentrecordsAnswerList = make([]consentrecords.Answer, len(source))
+		consentanswersAnswerList = make([]consentanswers.Answer, len(source))
 		for i := 0; i < len(source); i++ {
-			consentrecordsAnswerList[i] = c.siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source[i])
+			consentanswersAnswerList[i] = c.siteapiSiteSignupItemAnswerToConsentanswersAnswer(source[i])
 		}
 	}
-	return consentrecordsAnswerList
+	return consentanswersAnswerList
 }
-func (c *InputsImpl) SignupCompanySize(source site.SignupCompanySize) signupsurveyresponse.CompanySize {
-	var signupsurveyresponseCompanySize signupsurveyresponse.CompanySize
+func (c *InputsImpl) SignupCompanySize(source site.SignupCompanySize) signupsurvey.CompanySize {
+	var signupsurveyCompanySize signupsurvey.CompanySize
 	switch source {
 	case site.SignupCompanySize1:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize1
+		signupsurveyCompanySize = signupsurvey.Size1
 	case site.SignupCompanySize1000Plus:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize1000Plus
+		signupsurveyCompanySize = signupsurvey.Size1000Plus
 	case site.SignupCompanySize1150:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize1150
+		signupsurveyCompanySize = signupsurvey.Size11To50
 	case site.SignupCompanySize2011000:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize2011000
+		signupsurveyCompanySize = signupsurvey.Size201To1000
 	case site.SignupCompanySize210:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize210
+		signupsurveyCompanySize = signupsurvey.Size2To10
 	case site.SignupCompanySize51200:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize51200
+		signupsurveyCompanySize = signupsurvey.Size51To200
 	case site.SignupCompanySizeOther:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySizeOther
+		signupsurveyCompanySize = signupsurvey.OtherSize
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseCompanySize
+	return signupsurveyCompanySize
 }
-func (c *InputsImpl) SignupGoal(source site.SignupGoal) signupsurveyresponse.MainGoal {
-	var signupsurveyresponseMainGoal signupsurveyresponse.MainGoal
+func (c *InputsImpl) SignupGoal(source site.SignupGoal) signupsurvey.MainGoal {
+	var signupsurveyMainGoal signupsurvey.MainGoal
 	switch source {
 	case site.SignupGoalAutomations:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalAutomations
+		signupsurveyMainGoal = signupsurvey.Automations
 	case site.SignupGoalBroadcasts:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalBroadcasts
+		signupsurveyMainGoal = signupsurvey.Broadcasts
 	case site.SignupGoalContacts:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalContacts
+		signupsurveyMainGoal = signupsurvey.Contacts
 	case site.SignupGoalExploring:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalExploring
+		signupsurveyMainGoal = signupsurvey.Exploring
 	case site.SignupGoalOther:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalOther
+		signupsurveyMainGoal = signupsurvey.OtherGoal
 	case site.SignupGoalTracking:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalTracking
+		signupsurveyMainGoal = signupsurvey.Tracking
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseMainGoal
+	return signupsurveyMainGoal
 }
-func (c *InputsImpl) SignupRole(source site.SignupRole) signupsurveyresponse.Role {
-	var signupsurveyresponseRole signupsurveyresponse.Role
+func (c *InputsImpl) SignupRole(source site.SignupRole) signupsurvey.Role {
+	var signupsurveyRole signupsurvey.Role
 	switch source {
 	case site.SignupRoleDeveloper:
-		signupsurveyresponseRole = signupsurveyresponse.RoleDeveloper
+		signupsurveyRole = signupsurvey.Developer
 	case site.SignupRoleFounder:
-		signupsurveyresponseRole = signupsurveyresponse.RoleFounder
+		signupsurveyRole = signupsurvey.Founder
 	case site.SignupRoleMarketer:
-		signupsurveyresponseRole = signupsurveyresponse.RoleMarketer
+		signupsurveyRole = signupsurvey.Marketer
 	case site.SignupRoleOther:
-		signupsurveyresponseRole = signupsurveyresponse.RoleOther
+		signupsurveyRole = signupsurvey.OtherRole
 	case site.SignupRoleProduct:
-		signupsurveyresponseRole = signupsurveyresponse.RoleProduct
+		signupsurveyRole = signupsurvey.Product
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseRole
+	return signupsurveyRole
 }
-func (c *InputsImpl) SignupSource(source site.SignupSource) signupsurveyresponse.HeardFrom {
-	var signupsurveyresponseHeardFrom signupsurveyresponse.HeardFrom
+func (c *InputsImpl) SignupSource(source site.SignupSource) signupsurvey.HeardFrom {
+	var signupsurveyHeardFrom signupsurvey.HeardFrom
 	switch source {
 	case site.SignupSourceGithub:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromGithub
+		signupsurveyHeardFrom = signupsurvey.Github
 	case site.SignupSourceOther:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromOther
+		signupsurveyHeardFrom = signupsurvey.OtherSource
 	case site.SignupSourceRecommendation:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromRecommendation
+		signupsurveyHeardFrom = signupsurvey.Recommendation
 	case site.SignupSourceSearch:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromSearch
+		signupsurveyHeardFrom = signupsurvey.Search
 	case site.SignupSourceSocial:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromSocial
+		signupsurveyHeardFrom = signupsurvey.Social
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseHeardFrom
+	return signupsurveyHeardFrom
 }
 func (c *InputsImpl) SignupSurvey(source *site.SiteSignupSurveyInput) signupsurveyresponses.Answers {
 	var signupsurveyresponsesAnswers signupsurveyresponses.Answers
@@ -2418,50 +2417,50 @@ func (c *InputsImpl) TrackerConsentSet(source *site.SiteSetTrackerConsentInput) 
 	}
 	return workspaceviewSetTrackerConsentInput
 }
-func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingattempt.Call {
-	var trackingattemptCall trackingattempt.Call
+func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingcall.Call {
+	var trackingcallCall trackingcall.Call
 	switch source {
 	case site.SiteTrackingCallAlias:
-		trackingattemptCall = trackingattempt.CallAlias
+		trackingcallCall = trackingcall.Alias
 	case site.SiteTrackingCallEvent:
-		trackingattemptCall = trackingattempt.CallEvent
+		trackingcallCall = trackingcall.Event
 	case site.SiteTrackingCallGroup:
-		trackingattemptCall = trackingattempt.CallGroup
+		trackingcallCall = trackingcall.Group
 	case site.SiteTrackingCallIdentify:
-		trackingattemptCall = trackingattempt.CallIdentify
+		trackingcallCall = trackingcall.Identify
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return trackingattemptCall
+	return trackingcallCall
 }
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter
 	outboundmessagesTransactionalListFilter.Search = stringIn(source.Search)
 	if source.DeliveryState != nil {
-		outboundmessagesTransactionalListFilter.DeliveryStates = make([]outboundmessage.DeliveryState, len(source.DeliveryState))
+		outboundmessagesTransactionalListFilter.DeliveryStates = make([]deliverystate.State, len(source.DeliveryState))
 		for i := 0; i < len(source.DeliveryState); i++ {
 			outboundmessagesTransactionalListFilter.DeliveryStates[i] = c.TransactionalStatus(source.DeliveryState[i])
 		}
 	}
 	return outboundmessagesTransactionalListFilter
 }
-func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliveryState) outboundmessage.DeliveryState {
-	var outboundmessageDeliveryState outboundmessage.DeliveryState
+func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliveryState) deliverystate.State {
+	var deliverystateState deliverystate.State
 	switch source {
 	case site.SiteTransactionalEmailDeliveryStateFailed:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateFailed
+		deliverystateState = deliverystate.Failed
 	case site.SiteTransactionalEmailDeliveryStatePending:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStatePending
+		deliverystateState = deliverystate.Pending
 	case site.SiteTransactionalEmailDeliveryStateSent:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateSent
+		deliverystateState = deliverystate.Sent
 	case site.SiteTransactionalEmailDeliveryStateSuppressed:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateSkipped
+		deliverystateState = deliverystate.Skipped
 	case site.SiteTransactionalEmailDeliveryStateUnconfirmed:
-		outboundmessageDeliveryState = outboundmessage.DeliveryStateUnconfirmed
+		deliverystateState = deliverystate.Unconfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return outboundmessageDeliveryState
+	return deliverystateState
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput
@@ -2690,10 +2689,10 @@ func (c *InputsImpl) siteapiSiteRuleHttpHeaderInputToHttpspecHeader(source site.
 	httpspecHeader.Value = source.Value
 	return httpspecHeader
 }
-func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source site.SiteSignupItemAnswer) consentrecords.Answer {
-	var consentrecordsAnswer consentrecords.Answer
-	consentrecordsAnswer.Key = string(source.Key)
-	consentrecordsAnswer.Version = string(source.Version)
-	consentrecordsAnswer.Accepted = boolIn(source.Accepted)
-	return consentrecordsAnswer
+func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentanswersAnswer(source site.SiteSignupItemAnswer) consentanswers.Answer {
+	var consentanswersAnswer consentanswers.Answer
+	consentanswersAnswer.Key = string(source.Key)
+	consentanswersAnswer.Version = string(source.Version)
+	consentanswersAnswer.Accepted = boolIn(source.Accepted)
+	return consentanswersAnswer
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // holdingQueue holds the transaction that queues the first job open, once the work before the
@@ -108,6 +109,6 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	after, err := e.env.Unscoped.AutomationRun.Get(ctx, run.ID)
 	require.NoError(t, err)
 
-	assert.Equal(t, automationrun.ProgressStateGoalReached, after.ProgressState)
+	assert.Equal(t, runstate.ProgressStateGoalReached, after.ProgressState)
 	assert.Empty(t, fs.sent, "the first step sends no recovery mail to a payer")
 }

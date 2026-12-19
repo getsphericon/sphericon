@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 	"entgo.io/ent/dialect/sql"
@@ -429,7 +431,7 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 		return nil // an Event with no stored row satisfies no wait
 	}
 	runs, err := s.AutomationRun().Query().
-		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive), automationrun.CurrentStepIDNotNil()).
+		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(runstate.ProgressStateActive), automationrun.CurrentStepIDNotNil()).
 		WithVersion(func(q *ent.AutomationVersionQuery) { q.Select(versionHead...) }).
 		All(ctx)
 	if err != nil {

@@ -3,7 +3,6 @@ package automations
 import (
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -36,30 +35,12 @@ func sendSkip(r skipreason.Reason) automationstep.SkipReason {
 	return ""
 }
 
-// entrySkip is the reason an Enroll step is skipped for when the target's entry checks refused the
-// entry, as the Step record keeps it. `missed` and `send_locked` are an occurrence's of a date
-// Trigger, which an Enroll step never makes: ok is false for them.
-func entrySkip(r automationskippedentry.Reason) (reason automationstep.SkipReason, ok bool) {
-	switch r {
-	case automationskippedentry.ReasonNoEnrollmentKey:
-		return automationstep.SkipNoEnrollmentKey, true
-	case automationskippedentry.ReasonCycle:
-		return automationstep.SkipCycle, true
-	case automationskippedentry.ReasonActiveEnrollment:
-		return automationstep.SkipActiveEnrollment, true
-	case automationskippedentry.ReasonOnce:
-		return automationstep.SkipOnce, true
-	case automationskippedentry.ReasonCooldown:
-		return automationstep.SkipCooldown, true
-	case automationskippedentry.ReasonEnrollmentCeiling:
-		return automationstep.SkipEnrollmentCeiling, true
-	case automationskippedentry.ReasonMissed, automationskippedentry.ReasonSendLocked:
-		return "", false
+// checkEnrollStepSkip refuses the reason of a skipped entry that an Enroll step never makes: `missed`
+// and `send_locked` are an occurrence's of a date Trigger. Every other reason of the entry checks is
+// the Step record's own, under the same type.
+func checkEnrollStepSkip(r automationstep.SkipReason) error {
+	if r == automationstep.SkipMissed || r == automationstep.SkipSendLocked {
+		return fmt.Errorf("an Enroll step's entry was skipped as %q, which only a date Trigger's occurrence is", r)
 	}
-	return "", false
-}
-
-// errNoStepEntrySkip is an entry refused for a reason only an occurrence of a date Trigger has.
-func errNoStepEntrySkip(r automationskippedentry.Reason) error {
-	return fmt.Errorf("an Enroll step's entry was skipped as %q, which only a date Trigger's occurrence is", r)
+	return nil
 }

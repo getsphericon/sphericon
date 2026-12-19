@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // ID filters vertices based on their ID field.
@@ -326,43 +327,63 @@ func OwnershipTokenContainsFold(v string) predicate.TrackingDomain {
 }
 
 // RotationStateEQ applies the EQ predicate on the "rotation_state" field.
-func RotationStateEQ(v RotationState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldEQ(FieldRotationState, v))
+func RotationStateEQ(v trackinghost.RotationState) predicate.TrackingDomain {
+	vc := v
+	return predicate.TrackingDomain(sql.FieldEQ(FieldRotationState, vc))
 }
 
 // RotationStateNEQ applies the NEQ predicate on the "rotation_state" field.
-func RotationStateNEQ(v RotationState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNEQ(FieldRotationState, v))
+func RotationStateNEQ(v trackinghost.RotationState) predicate.TrackingDomain {
+	vc := v
+	return predicate.TrackingDomain(sql.FieldNEQ(FieldRotationState, vc))
 }
 
 // RotationStateIn applies the In predicate on the "rotation_state" field.
-func RotationStateIn(vs ...RotationState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldIn(FieldRotationState, vs...))
+func RotationStateIn(vs ...trackinghost.RotationState) predicate.TrackingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingDomain(sql.FieldIn(FieldRotationState, v...))
 }
 
 // RotationStateNotIn applies the NotIn predicate on the "rotation_state" field.
-func RotationStateNotIn(vs ...RotationState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNotIn(FieldRotationState, vs...))
+func RotationStateNotIn(vs ...trackinghost.RotationState) predicate.TrackingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingDomain(sql.FieldNotIn(FieldRotationState, v...))
 }
 
 // ServingStateEQ applies the EQ predicate on the "serving_state" field.
-func ServingStateEQ(v ServingState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldEQ(FieldServingState, v))
+func ServingStateEQ(v trackinghost.ServingState) predicate.TrackingDomain {
+	vc := v
+	return predicate.TrackingDomain(sql.FieldEQ(FieldServingState, vc))
 }
 
 // ServingStateNEQ applies the NEQ predicate on the "serving_state" field.
-func ServingStateNEQ(v ServingState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNEQ(FieldServingState, v))
+func ServingStateNEQ(v trackinghost.ServingState) predicate.TrackingDomain {
+	vc := v
+	return predicate.TrackingDomain(sql.FieldNEQ(FieldServingState, vc))
 }
 
 // ServingStateIn applies the In predicate on the "serving_state" field.
-func ServingStateIn(vs ...ServingState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldIn(FieldServingState, vs...))
+func ServingStateIn(vs ...trackinghost.ServingState) predicate.TrackingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingDomain(sql.FieldIn(FieldServingState, v...))
 }
 
 // ServingStateNotIn applies the NotIn predicate on the "serving_state" field.
-func ServingStateNotIn(vs ...ServingState) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNotIn(FieldServingState, vs...))
+func ServingStateNotIn(vs ...trackinghost.ServingState) predicate.TrackingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingDomain(sql.FieldNotIn(FieldServingState, v...))
 }
 
 // ServedAtEQ applies the EQ predicate on the "served_at" field.
@@ -466,23 +487,33 @@ func CheckedAtNotNil() predicate.TrackingDomain {
 }
 
 // ReasonEQ applies the EQ predicate on the "reason" field.
-func ReasonEQ(v Reason) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldEQ(FieldReason, v))
+func ReasonEQ(v trackinghost.Reason) predicate.TrackingDomain {
+	vc := v
+	return predicate.TrackingDomain(sql.FieldEQ(FieldReason, vc))
 }
 
 // ReasonNEQ applies the NEQ predicate on the "reason" field.
-func ReasonNEQ(v Reason) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNEQ(FieldReason, v))
+func ReasonNEQ(v trackinghost.Reason) predicate.TrackingDomain {
+	vc := v
+	return predicate.TrackingDomain(sql.FieldNEQ(FieldReason, vc))
 }
 
 // ReasonIn applies the In predicate on the "reason" field.
-func ReasonIn(vs ...Reason) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldIn(FieldReason, vs...))
+func ReasonIn(vs ...trackinghost.Reason) predicate.TrackingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingDomain(sql.FieldIn(FieldReason, v...))
 }
 
 // ReasonNotIn applies the NotIn predicate on the "reason" field.
-func ReasonNotIn(vs ...Reason) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNotIn(FieldReason, vs...))
+func ReasonNotIn(vs ...trackinghost.Reason) predicate.TrackingDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingDomain(sql.FieldNotIn(FieldReason, v...))
 }
 
 // ReasonIsNil applies the IsNil predicate on the "reason" field.

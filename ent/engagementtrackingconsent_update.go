@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
 // EngagementTrackingConsentUpdate is the builder for updating EngagementTrackingConsent entities.
@@ -51,13 +52,13 @@ func (_u *EngagementTrackingConsentUpdate) SetNillableDestination(v *string) *En
 }
 
 // SetState sets the "state" field.
-func (_u *EngagementTrackingConsentUpdate) SetState(v engagementtrackingconsent.State) *EngagementTrackingConsentUpdate {
+func (_u *EngagementTrackingConsentUpdate) SetState(v trackingconsent.State) *EngagementTrackingConsentUpdate {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdate) SetNillableState(v *engagementtrackingconsent.State) *EngagementTrackingConsentUpdate {
+func (_u *EngagementTrackingConsentUpdate) SetNillableState(v *trackingconsent.State) *EngagementTrackingConsentUpdate {
 	if v != nil {
 		_u.SetState(*v)
 	}
@@ -215,13 +216,13 @@ func (_u *EngagementTrackingConsentUpdateOne) SetNillableDestination(v *string) 
 }
 
 // SetState sets the "state" field.
-func (_u *EngagementTrackingConsentUpdateOne) SetState(v engagementtrackingconsent.State) *EngagementTrackingConsentUpdateOne {
+func (_u *EngagementTrackingConsentUpdateOne) SetState(v trackingconsent.State) *EngagementTrackingConsentUpdateOne {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdateOne) SetNillableState(v *engagementtrackingconsent.State) *EngagementTrackingConsentUpdateOne {
+func (_u *EngagementTrackingConsentUpdateOne) SetNillableState(v *trackingconsent.State) *EngagementTrackingConsentUpdateOne {
 	if v != nil {
 		_u.SetState(*v)
 	}

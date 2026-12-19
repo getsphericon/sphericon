@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
@@ -111,16 +112,16 @@ func (m *Module) CheckSender() error {
 }
 
 // SkipReason is why a Notify did nothing.
-type SkipReason = notify.SkipReason
+type SkipReason = notifyoutcome.SkipReason
 
 // The reasons a Notify is skipped.
 const (
-	NoMembers      = notify.SkipReasonNoMembers
-	NoSystemSender = notify.SkipReasonNoSystemSender
-	NotifyCap      = notify.SkipReasonNotifyCap
+	NoMembers      = notifyoutcome.SkipNoMembers
+	NoSystemSender = notifyoutcome.SkipNoSystemSender
+	NotifyCap      = notifyoutcome.SkipNotifyCap
 	// RenderFailed: the author's text cannot be rendered with this Contact's data (a budget it passes
 	// only with other data): missing data never fails a flow.
-	RenderFailed = notify.SkipReasonRenderFailed
+	RenderFailed = notifyoutcome.SkipRenderFailed
 )
 
 // RuleNotify is a Rule's Notify Action as a Firing runs it: the Action's position in the version
@@ -275,9 +276,9 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 	record := func(reason *SkipReason) (raced *ent.Notify, err error) {
 		create := in.source.set(ts.Notify().Create().SetContactID(in.contactID).SetCreatedAt(m.now()))
 		if reason == nil {
-			create.SetOutcome(notify.OutcomeQueued)
+			create.SetOutcome(notifyoutcome.OutcomeQueued)
 		} else {
-			create.SetOutcome(notify.OutcomeSkipped).SetSkipReason(*reason)
+			create.SetOutcome(notifyoutcome.OutcomeSkipped).SetSkipReason(*reason)
 		}
 		inserted, err := db.Inserted(create.OnConflictColumns(in.source.conflict...).DoNothing().Exec(ctx))
 		if err != nil || inserted {
@@ -304,7 +305,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 		return skip(NoSystemSender)
 	}
 	recent, err := ts.Notify().Query().
-		Where(notify.OutcomeEQ(notify.OutcomeQueued), notify.CreatedAtGT(m.now().Add(-time.Hour))).Count(ctx)
+		Where(notify.OutcomeEQ(notifyoutcome.OutcomeQueued), notify.CreatedAtGT(m.now().Add(-time.Hour))).Count(ctx)
 	if err != nil {
 		return Outcome{}, err
 	}
@@ -352,7 +353,7 @@ func contactLabel(c *ent.Contact) string {
 // the rows.
 func (m *Module) CapReachedSince(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
 	first, err := s.Notify().Query().
-		Where(notify.SkipReasonEQ(notify.SkipReasonNotifyCap), notify.CreatedAtGT(m.now().Add(-time.Hour))).
+		Where(notify.SkipReasonEQ(NotifyCap), notify.CreatedAtGT(m.now().Add(-time.Hour))).
 		Order(ent.Asc(notify.FieldCreatedAt)).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil

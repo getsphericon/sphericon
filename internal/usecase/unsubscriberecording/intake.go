@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -139,7 +139,7 @@ func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput)
 	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		at := u.now()
 		result, err := u.unsubs.LiftRecorded(ctx, ts, unsubscribes.LiftInput{
-			Channel: in.Channel, Destination: in.Destination, Source: source, At: consentstamps.At(at),
+			Channel: in.Channel, Destination: in.Destination, Source: source, At: consentorder.At(at),
 		})
 		if err != nil || !result.Lifted {
 			return err

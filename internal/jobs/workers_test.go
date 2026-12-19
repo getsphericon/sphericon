@@ -15,6 +15,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
@@ -29,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -40,8 +43,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -53,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -527,7 +531,7 @@ func (h *disableHarness) endpoint() *ent.WebhookEndpoint {
 func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	h := newDisableHarness(t)
 	ctx := t.Context()
-	owners, err := h.env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).WithUser().All(ctx)
+	owners, err := h.env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.RoleEQ(memberrole.Owner)).WithUser().All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, owners)
 	ownerEmails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email.String() })
@@ -538,7 +542,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	e := h.endpoint()
 	assert.NotNil(t, e.DisabledAt)
 	require.NotNil(t, e.DisabledReason)
-	assert.Equal(t, webhookendpoint.DisabledReasonGone, *e.DisabledReason)
+	assert.Equal(t, webhookdisabled.ReasonGone, *e.DisabledReason)
 
 	// One mail to each owner, through the platform sender; the notice names the endpoint's origin only.
 	msgs := h.env.SystemMail.Messages()
@@ -656,7 +660,7 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: last})))
 	sent = e.sender.recipients()
 	assert.Equal(t, []string{lo.FromPtr(c.Email).String(), lo.FromPtr(c.Email).String()}, sent)
-	assert.Equal(t, automationrun.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState)
 	steps = queuedRunSteps(t, e.TestEnv)
 	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps, "a finished run queues nothing")
 
@@ -736,7 +740,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	audienceEmails := lo.Map(audience, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email).String() })
 	sent := e.sender.recipients()
 	assert.ElementsMatch(t, audienceEmails, sent)
-	assert.Equal(t, broadcast.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID).SendState)
+	assert.Equal(t, sendstate.Sent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID).SendState)
 
 	// An empty audience finalizes in the plan phase and queues nothing more.
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastPacedEmptyID})))
@@ -755,7 +759,7 @@ func TestBroadcastWorkers(t *testing.T) {
 
 	// A suspended workspace holds: the job snoozes rather than fails. DmSuspended is suspended by the system in the fixtures and its Broadcast is sending.
 	require.ErrorAs(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastDmSuspendedID})), &snooze)
-	assert.Equal(t, outboundmessages.HoldBackoff, snooze.Duration, "a hold asks again after the hold backoff")
+	assert.Equal(t, sendpolicy.HoldBackoff, snooze.Duration, "a hold asks again after the hold backoff")
 }
 
 func TestSendRecipientWorkerRecordsTerminalFailure(t *testing.T) {

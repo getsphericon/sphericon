@@ -12,7 +12,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // ChunkSize is the size of the parts a file is kept in (ADR 0138): its job reads from the chunk its
@@ -72,7 +72,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (Vie
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		imp, err = ts.ContactImport().Create().
 			SetMembershipID(in.MembershipID).
-			SetProgressState(contactimport.ProgressStateUploaded).
+			SetProgressState(csvimport.ProgressStateUploaded).
 			SetMemberName(ms.Edges.User.Name).
 			SetDelimiter(facts.Delimiter).
 			SetHeader(facts.Header).
@@ -99,7 +99,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (Vie
 // of its cells, its header, its rows below the header and those with another number of cells.
 type File struct {
 	Body      []byte
-	Delimiter contactimport.Delimiter
+	Delimiter csvimport.Delimiter
 	Header    []string
 	Rows      int
 	Malformed int
@@ -151,15 +151,15 @@ func unparsable(err error) error {
 }
 
 // delimiters are the characters a file may separate its cells by, by the ent enum.
-var delimiters = map[contactimport.Delimiter]rune{
-	contactimport.DelimiterComma:     ',',
-	contactimport.DelimiterSemicolon: ';',
-	contactimport.DelimiterTab:       '\t',
+var delimiters = map[csvimport.Delimiter]rune{
+	csvimport.DelimiterComma:     ',',
+	csvimport.DelimiterSemicolon: ';',
+	csvimport.DelimiterTab:       '\t',
 }
 
 // detectDelimiter is the delimiter a file's header row has most of outside quotes; a comma when it
 // has none.
-func detectDelimiter(data []byte) contactimport.Delimiter {
+func detectDelimiter(data []byte) csvimport.Delimiter {
 	counts := map[rune]int{}
 	quoted := false
 	for _, c := range data {
@@ -174,8 +174,8 @@ func detectDelimiter(data []byte) contactimport.Delimiter {
 			counts[rune(c)]++
 		}
 	}
-	best := contactimport.DelimiterComma
-	for _, d := range []contactimport.Delimiter{contactimport.DelimiterSemicolon, contactimport.DelimiterTab} {
+	best := csvimport.DelimiterComma
+	for _, d := range []csvimport.Delimiter{csvimport.DelimiterSemicolon, csvimport.DelimiterTab} {
 		if counts[delimiters[d]] > counts[delimiters[best]] {
 			best = d
 		}
@@ -185,7 +185,7 @@ func detectDelimiter(data []byte) contactimport.Delimiter {
 
 // newReader is the standard library's CSV reader of a file with the delimiter: any number of cells
 // per row (a row whose count differs is refused by the run, not the reader), quotes strict.
-func newReader(r io.Reader, d contactimport.Delimiter) *csv.Reader {
+func newReader(r io.Reader, d csvimport.Delimiter) *csv.Reader {
 	reader := csv.NewReader(r)
 	reader.Comma = delimiters[d]
 	reader.FieldsPerRecord = -1

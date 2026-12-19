@@ -2,8 +2,8 @@ package memberships
 
 import (
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Caller is the member who acts in a Workspace, as the Admission decides it (ADR 0052): the actor
@@ -21,7 +21,7 @@ type Caller struct {
 }
 
 // Role is the caller's Role in the Workspace.
-func (c Caller) Role() membership.Role { return c.Membership.Role }
+func (c Caller) Role() memberrole.Role { return c.Membership.Role }
 
 // User is the caller's User, loaded with their Membership.
 func (c Caller) User() *ent.User { return c.Membership.Edges.User }

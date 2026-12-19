@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 // Mutation represents an operation that mutates the StoreOrderEvent nodes in the graph.
@@ -20,7 +21,7 @@ type Mutation struct {
 	updated_at        *time.Time
 	delivery_key      *string
 	normalized_order  *[]byte
-	processing_state  *ProcessingState
+	processing_state  *storeorderprocessing.State
 	clearedFields     map[string]struct{}
 	workspace         *int64
 	clearedworkspace  bool
@@ -171,12 +172,12 @@ func (m *Mutation) ResetNormalizedOrder() {
 }
 
 // SetProcessingState sets the "processing_state" field.
-func (m *Mutation) SetProcessingState(ss ProcessingState) {
-	m.processing_state = &ss
+func (m *Mutation) SetProcessingState(s storeorderprocessing.State) {
+	m.processing_state = &s
 }
 
 // ProcessingState returns the value of the "processing_state" field in the mutation.
-func (m *Mutation) ProcessingState() (r ProcessingState, exists bool) {
+func (m *Mutation) ProcessingState() (r storeorderprocessing.State, exists bool) {
 	v := m.processing_state
 	if v == nil {
 		return
@@ -380,7 +381,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetNormalizedOrder(v)
 		return nil
 	case FieldProcessingState:
-		v, ok := value.(ProcessingState)
+		v, ok := value.(storeorderprocessing.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

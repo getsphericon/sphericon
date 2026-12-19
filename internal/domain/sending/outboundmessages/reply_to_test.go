@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // setDefaultReplyTo sets the default Reply-To of the Acme domain codebasics.dev, which has none
@@ -76,10 +76,10 @@ func TestMailFromADomainCarriesItsDefaultReplyTo(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, inbox := throughInbox(env)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	requests := map[outboundmessage.Kind]outboundmessages.Request{
-		outboundmessage.KindTransactional: transactional("tx:replyto", "a@example.com"),
-		outboundmessage.KindBroadcast:     marketing(t, env, "bc:replyto", fixtures.ContactAliceID),
-		outboundmessage.KindAutomation:    automationRequest(t, env, "auto:replyto"),
+	requests := map[messagekind.Kind]outboundmessages.Request{
+		messagekind.Transactional: transactional("tx:replyto", "a@example.com"),
+		messagekind.Broadcast:     marketing(t, env, "bc:replyto", fixtures.ContactAliceID),
+		messagekind.Automation:    automationRequest(t, env, "auto:replyto"),
 	}
 
 	for kind, req := range requests {

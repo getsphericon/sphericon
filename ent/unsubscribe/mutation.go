@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // Mutation represents an operation that mutates the Unsubscribe nodes in the graph.
@@ -23,7 +24,7 @@ type Mutation struct {
 	channel           *channels.Channel
 	destination       *string
 	sending_source    *sendingsource.Kind
-	via               *Via
+	via               *unsubscribevia.Via
 	clearedFields     map[string]struct{}
 	workspace         *int64
 	clearedworkspace  bool
@@ -229,12 +230,12 @@ func (m *Mutation) ResetTopicID() {
 }
 
 // SetVia sets the "via" field.
-func (m *Mutation) SetVia(u Via) {
+func (m *Mutation) SetVia(u unsubscribevia.Via) {
 	m.via = &u
 }
 
 // Via returns the value of the "via" field in the mutation.
-func (m *Mutation) Via() (r Via, exists bool) {
+func (m *Mutation) Via() (r unsubscribevia.Via, exists bool) {
 	v := m.via
 	if v == nil {
 		return
@@ -566,7 +567,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetTopicID(v)
 		return nil
 	case FieldVia:
-		v, ok := value.(Via)
+		v, ok := value.(unsubscribevia.Via)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

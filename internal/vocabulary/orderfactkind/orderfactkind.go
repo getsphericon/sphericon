@@ -28,3 +28,23 @@ var order = closedset.Order[Kind]{Completed: 0, Updated: 1, Refunded: 2, Cancell
 
 // Values is every kind, as an ent enum column takes them.
 func (Kind) Values() []string { return order.Values() }
+
+// Held is what a financial fact is that arrived before its Order: only a change of one, never the
+// purchase itself.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+type Held string
+
+const (
+	// HeldUpdated is a held change of the total.
+	HeldUpdated Held = "updated"
+	// HeldRefunded is a held refund.
+	HeldRefunded Held = "refunded"
+	// HeldCancelled is a held cancellation.
+	HeldCancelled Held = "cancelled"
+)
+
+var heldOrder = closedset.Order[Held]{HeldUpdated: 0, HeldRefunded: 1, HeldCancelled: 2}
+
+// Values is every Held kind, as an ent enum column takes them.
+func (Held) Values() []string { return heldOrder.Values() }

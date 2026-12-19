@@ -9,8 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/tag"
@@ -22,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -129,7 +128,7 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 			assert.Empty(t, fs.sent, "no email goes out")
-			assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState, "the skips do not end the Enrollment")
+			assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState, "the skips do not end the Enrollment")
 			tags := tagNames(t, env, contactID)
 			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 			skipped := map[externalapi.SkippedReason]int32{enrolled.reason: 1}
@@ -158,8 +157,8 @@ func TestASkippedEmailStepRecordsWhy(t *testing.T) {
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
 			records := stepRecordsOf(t, env, enrolled.runID)
-			assert.Equal(t, []automationsteprecord.Outcome{automationsteprecord.OutcomeSkipped, automationsteprecord.OutcomeDone, automationsteprecord.OutcomeSkipped, automationsteprecord.OutcomeDone},
-				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationsteprecord.Outcome { return lo.FromPtr(r.Outcome) }))
+			assert.Equal(t, []automationstep.Outcome{automationstep.OutcomeSkipped, automationstep.OutcomeDone, automationstep.OutcomeSkipped, automationstep.OutcomeDone},
+				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.Outcome { return lo.FromPtr(r.Outcome) }))
 			assert.Equal(t, []string{string(enrolled.why), "", string(enrolled.why), ""},
 				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) string { return string(lo.FromPtr(r.SkipReason)) }))
 		})
@@ -187,7 +186,7 @@ func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "no email goes out")
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	tags := tagNames(t, env, fixtures.ContactControlledMemberID)
 	assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 	records := stepRecordsOf(t, env, runID)
@@ -208,7 +207,7 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 
 	assert.Equal(t, []string{"First", "Second"}, subjectsOf(fs))
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
 	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(firstEmailStepID), 1, nil), sendStep(externalapi.StepId(secondEmailStepID), 1, nil)}, figures)
 }
@@ -242,7 +241,7 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 			assert.Equal(t, []string{"First"}, subjectsOf(fs), "the default's step sent")
 			assert.Equal(t, []int64{fixtures.IntegrationGoneDefaultID}, through, "nothing fell back to the default")
 			run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-			assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+			assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 			heldStep := env.StepIDAt(t, runID, 2)
 			assert.Equal(t, heldStep, lo.FromPtr(run.CurrentStepID), "the Enrollment waits at the held step")
 			heldJob := stepJob(t, env, runID, 2)

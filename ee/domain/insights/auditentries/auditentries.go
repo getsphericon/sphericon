@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
@@ -186,7 +187,7 @@ func (l *Log) Facets(ctx context.Context, s *ent.Scoped) (auditlog.Facets, error
 		Newest int64   `json:"newest"`
 	}
 	err := s.AuditEntry().Query().
-		Where(auditentry.ActorKindNotIn(auditentry.ActorKindStaff, auditentry.ActorKindService)).
+		Where(auditentry.ActorKindNotIn(auditactor.Staff, auditactor.Service)).
 		GroupBy(auditentry.FieldActorKind, auditentry.FieldActorID, auditentry.FieldActorName).
 		Aggregate(ent.As(ent.Max(auditentry.FieldID), "newest")).
 		Scan(ctx, &rows)
@@ -194,7 +195,7 @@ func (l *Log) Facets(ctx context.Context, s *ent.Scoped) (auditlog.Facets, error
 		return auditlog.Facets{}, fmt.Errorf("audit facets actors: %w", err)
 	}
 	staff, err := s.AuditEntry().Query().
-		Where(auditentry.ActorKindIn(auditentry.ActorKindStaff, auditentry.ActorKindService)).
+		Where(auditentry.ActorKindIn(auditactor.Staff, auditactor.Service)).
 		Exist(ctx)
 	if err != nil {
 		return auditlog.Facets{}, fmt.Errorf("audit facets staff: %w", err)
@@ -250,10 +251,10 @@ func predicates(f events.AuditFilter) []predicate.AuditEntry {
 	// The staff member kind covers every staff identity (a Service credential reads as an
 	// Staff member to a customer), so the filter matches both.
 	if f.ActorKind == events.ActorStaff {
-		ps = append(ps, auditentry.ActorKindIn(auditentry.ActorKindStaff, auditentry.ActorKindService))
+		ps = append(ps, auditentry.ActorKindIn(auditactor.Staff, auditactor.Service))
 	} else if f.ActorKind != "" {
 		// A kind outside the enum names no entry.
-		var kinds []auditentry.ActorKind
+		var kinds []auditactor.Kind
 		if kind, ok := closedset.ParseValid(f.ActorKind, auditentry.ActorKindValidator); ok {
 			kinds = append(kinds, kind)
 		}
@@ -263,7 +264,7 @@ func predicates(f events.AuditFilter) []predicate.AuditEntry {
 	// staff member kind the id filter is ignored, and without a kind an id filter never
 	// matches a staff entry (ADR 0022).
 	if f.ActorID != "" && f.ActorKind != events.ActorStaff {
-		ps = append(ps, auditentry.ActorID(f.ActorID), auditentry.ActorKindNotIn(auditentry.ActorKindStaff, auditentry.ActorKindService))
+		ps = append(ps, auditentry.ActorID(f.ActorID), auditentry.ActorKindNotIn(auditactor.Staff, auditactor.Service))
 	}
 	if f.Action != "" {
 		ps = append(ps, auditentry.Action(f.Action))

@@ -14,6 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
@@ -26,7 +28,7 @@ type Mutation struct {
 	updated_at                     *time.Time
 	version                        *int
 	addversion                     *int
-	publication_state              *PublicationState
+	publication_state              *definitionstate.PublicationState
 	steps                          *automationstep.Path
 	trigger_action                 *string
 	trigger_channels               *[]channels.Channel
@@ -39,7 +41,7 @@ type Mutation struct {
 	exits                          *[]eventmatcher.Matcher
 	appendexits                    []eventmatcher.Matcher
 	goal                           **eventmatcher.Matcher
-	entry_policy                   *EntryPolicy
+	entry_policy                   *entrypolicy.Policy
 	cooldown_seconds               *int
 	addcooldown_seconds            *int
 	enrollment_key                 *string
@@ -184,12 +186,12 @@ func (m *Mutation) ResetVersion() {
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (m *Mutation) SetPublicationState(as PublicationState) {
-	m.publication_state = &as
+func (m *Mutation) SetPublicationState(ds definitionstate.PublicationState) {
+	m.publication_state = &ds
 }
 
 // PublicationState returns the value of the "publication_state" field in the mutation.
-func (m *Mutation) PublicationState() (r PublicationState, exists bool) {
+func (m *Mutation) PublicationState() (r definitionstate.PublicationState, exists bool) {
 	v := m.publication_state
 	if v == nil {
 		return
@@ -499,12 +501,12 @@ func (m *Mutation) ResetGoal() {
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (m *Mutation) SetEntryPolicy(ap EntryPolicy) {
-	m.entry_policy = &ap
+func (m *Mutation) SetEntryPolicy(e entrypolicy.Policy) {
+	m.entry_policy = &e
 }
 
 // EntryPolicy returns the value of the "entry_policy" field in the mutation.
-func (m *Mutation) EntryPolicy() (r EntryPolicy, exists bool) {
+func (m *Mutation) EntryPolicy() (r entrypolicy.Policy, exists bool) {
 	v := m.entry_policy
 	if v == nil {
 		return
@@ -881,7 +883,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetVersion(v)
 		return nil
 	case FieldPublicationState:
-		v, ok := value.(PublicationState)
+		v, ok := value.(definitionstate.PublicationState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -951,7 +953,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetGoal(v)
 		return nil
 	case FieldEntryPolicy:
-		v, ok := value.(EntryPolicy)
+		v, ok := value.(entrypolicy.Policy)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

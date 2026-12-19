@@ -8,12 +8,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // A created Workspace is read by its creator as its Owner.
@@ -25,7 +25,7 @@ func TestCreateAnswersTheWorkspaceItsOwnerReads(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, "Fresh", v.Summary.Workspace.Name, "the name is trimmed")
-	assert.Equal(t, membership.RoleOwner, v.Membership.Role)
+	assert.Equal(t, memberrole.Owner, v.Membership.Role)
 	assert.Equal(t, int64(fixtures.MemberMaryID), v.Membership.UserID)
 	assert.Nil(t, v.SecondFactorGraceEndsAt, "a new Workspace has no Two-factor requirement")
 }

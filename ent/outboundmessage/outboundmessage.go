@@ -10,8 +10,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 const (
@@ -322,26 +325,10 @@ var (
 	DefaultAcceptedConnectionManaged bool
 )
 
-// Kind defines the type for the "kind" enum field.
-type Kind string
-
-// Kind values.
-const (
-	KindBroadcast     Kind = "broadcast"
-	KindAutomation    Kind = "automation"
-	KindTransactional Kind = "transactional"
-	KindConfirmation  Kind = "confirmation"
-	KindPreference    Kind = "preference"
-)
-
-func (k Kind) String() string {
-	return string(k)
-}
-
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
-func KindValidator(k Kind) error {
+func KindValidator(k messagekind.Kind) error {
 	switch k {
-	case KindBroadcast, KindAutomation, KindTransactional, KindConfirmation, KindPreference:
+	case "broadcast", "automation", "transactional", "confirmation", "preference":
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for kind field: %q", k)
@@ -368,26 +355,10 @@ func SendingSourceValidator(ss sendingsource.Kind) error {
 	}
 }
 
-// DeliveryState defines the type for the "delivery_state" enum field.
-type DeliveryState string
-
-// DeliveryState values.
-const (
-	DeliveryStatePending     DeliveryState = "pending"
-	DeliveryStateSent        DeliveryState = "sent"
-	DeliveryStateSkipped     DeliveryState = "skipped"
-	DeliveryStateFailed      DeliveryState = "failed"
-	DeliveryStateUnconfirmed DeliveryState = "unconfirmed"
-)
-
-func (ds DeliveryState) String() string {
-	return string(ds)
-}
-
 // DeliveryStateValidator is a validator for the "delivery_state" field enum values. It is called by the builders before save.
-func DeliveryStateValidator(ds DeliveryState) error {
+func DeliveryStateValidator(ds deliverystate.State) error {
 	switch ds {
-	case DeliveryStatePending, DeliveryStateSent, DeliveryStateSkipped, DeliveryStateFailed, DeliveryStateUnconfirmed:
+	case "pending", "sent", "skipped", "failed", "unconfirmed":
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for delivery_state field: %q", ds)
@@ -414,28 +385,12 @@ func DeferralCauseValidator(dc deferralcause.Cause) error {
 	}
 }
 
-// WindowZones defines the type for the "window_zones" enum field.
-type WindowZones string
-
-// WindowZonesUnjudged is the default value of the WindowZones enum.
-const DefaultWindowZones = WindowZonesUnjudged
-
-// WindowZones values.
-const (
-	WindowZonesUnjudged     WindowZones = "unjudged"
-	WindowZonesNoZone       WindowZones = "no_zone"
-	WindowZonesOneZone      WindowZones = "one_zone"
-	WindowZonesSeveralZones WindowZones = "several_zones"
-)
-
-func (wz WindowZones) String() string {
-	return string(wz)
-}
+const DefaultWindowZones zonejudgment.Judgment = "unjudged"
 
 // WindowZonesValidator is a validator for the "window_zones" field enum values. It is called by the builders before save.
-func WindowZonesValidator(wz WindowZones) error {
+func WindowZonesValidator(wz zonejudgment.Judgment) error {
 	switch wz {
-	case WindowZonesUnjudged, WindowZonesNoZone, WindowZonesOneZone, WindowZonesSeveralZones:
+	case "unjudged", "no_zone", "one_zone", "several_zones":
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for window_zones field: %q", wz)
@@ -924,18 +879,3 @@ const (
 	ReadsOf_HasTemplateWith           = "EmailTemplate"
 	ReadsOf_ByTemplateField           = "EmailTemplate"
 )
-
-// Values is every value of the Kind enum, in the schema's order.
-func (Kind) Values() []string {
-	return []string{"broadcast", "automation", "transactional", "confirmation", "preference"}
-}
-
-// Values is every value of the DeliveryState enum, in the schema's order.
-func (DeliveryState) Values() []string {
-	return []string{"pending", "sent", "skipped", "failed", "unconfirmed"}
-}
-
-// Values is every value of the WindowZones enum, in the schema's order.
-func (WindowZones) Values() []string {
-	return []string{"unjudged", "no_zone", "one_zone", "several_zones"}
-}

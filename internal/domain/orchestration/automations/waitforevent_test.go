@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -206,7 +206,7 @@ func TestAnAwaitedEventDuringTheWaitTakesArrivedAtOnce(t *testing.T) {
 	taken := w.pathTaken(t, runID)
 	assert.Equal(t, arrivedPath, taken)
 	records := w.waitRecords(t, runID)
-	assert.Equal(t, automationsteprecord.OutcomePath, lo.FromPtr(records[0].Outcome))
+	assert.Equal(t, automationstep.OutcomePath, lo.FromPtr(records[0].Outcome))
 	assert.WithinDuration(t, w.clock.Now().Add(-waitTimeout), lo.FromPtr(records[0].LeftAt), 0, "it left when the Event arrived")
 }
 
@@ -364,10 +364,10 @@ func TestArrivalAndTheTimeoutMoveTheEnrollmentOnce(t *testing.T) {
 func TestAnEventMatchingAFilteredGoalAndTheWaitReachesTheGoal(t *testing.T) {
 	for name, c := range map[string]struct {
 		status string
-		ends   automationrun.ProgressState
+		ends   runstate.ProgressState
 	}{
-		"paid":    {"paid", automationrun.ProgressStateGoalReached},
-		"pending": {"pending", automationrun.ProgressStateActive},
+		"paid":    {"paid", runstate.ProgressStateGoalReached},
+		"pending": {"pending", runstate.ProgressStateActive},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := waitOn(t, fixtures.AutomationRunWaitsWithGoalID)
@@ -448,7 +448,7 @@ func TestAContactEnrolledAgainWaitsOnTheNewEnrollmentOnly(t *testing.T) {
 			firstNow := w.outcome(t, first)
 			assert.Equal(t, "arrived", firstNow, "the first Enrollment's wait is as it was")
 			firstStatus := statusOf(t, w.env, first)
-			assert.Equal(t, automationrun.ProgressStateExited, firstStatus)
+			assert.Equal(t, runstate.ProgressStateExited, firstStatus)
 		})
 	}
 }
@@ -477,5 +477,5 @@ func TestTimeoutHonorsFilteredGoalBeforeArrival(t *testing.T) {
 	w.clock.Advance(waitTimeout)
 	w.timeout(t, w.runID)
 	state := statusOf(t, w.env, w.runID)
-	assert.Equal(t, automationrun.ProgressStateGoalReached, state)
+	assert.Equal(t, runstate.ProgressStateGoalReached, state)
 }

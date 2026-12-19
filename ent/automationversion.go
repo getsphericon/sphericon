@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
@@ -37,7 +39,7 @@ type AutomationVersion struct {
 	// Version holds the value of the "version" field.
 	Version int `json:"version,omitempty"`
 	// PublicationState holds the value of the "publication_state" field.
-	PublicationState automationversion.PublicationState `json:"publication_state,omitempty"`
+	PublicationState definitionstate.PublicationState `json:"publication_state,omitempty"`
 	// Steps holds the value of the "steps" field.
 	Steps automationstep.Path `json:"steps,omitempty"`
 	// TriggerAction holds the value of the "trigger_action" field.
@@ -57,7 +59,7 @@ type AutomationVersion struct {
 	// Goal holds the value of the "goal" field.
 	Goal *eventmatcher.Matcher `json:"goal,omitempty"`
 	// EntryPolicy holds the value of the "entry_policy" field.
-	EntryPolicy automationversion.EntryPolicy `json:"entry_policy,omitempty"`
+	EntryPolicy entrypolicy.Policy `json:"entry_policy,omitempty"`
 	// CooldownSeconds holds the value of the "cooldown_seconds" field.
 	CooldownSeconds int `json:"cooldown_seconds,omitempty"`
 	// EnrollmentKey holds the value of the "enrollment_key" field.
@@ -180,7 +182,7 @@ func (_m *AutomationVersion) assignValues(columns []string, values []any) error 
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field publication_state", values[i])
 			} else if value.Valid {
-				_m.PublicationState = automationversion.PublicationState(value.String)
+				_m.PublicationState = definitionstate.PublicationState(value.String)
 			}
 		case automationversion.FieldSteps:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -256,7 +258,7 @@ func (_m *AutomationVersion) assignValues(columns []string, values []any) error 
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field entry_policy", values[i])
 			} else if value.Valid {
-				_m.EntryPolicy = automationversion.EntryPolicy(value.String)
+				_m.EntryPolicy = entrypolicy.Policy(value.String)
 			}
 		case automationversion.FieldCooldownSeconds:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

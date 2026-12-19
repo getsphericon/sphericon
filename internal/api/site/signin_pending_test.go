@@ -12,13 +12,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // A Sign-in provider's sign-up waits for the Sign-up items (ADR 0062): with items in effect the
@@ -115,9 +115,9 @@ func TestSubmittingTheAnswersSignsThePersonInWithTheirUserIdentityAndWorkspace(t
 	assert.Equal(t, []string{users.FirstWorkspaceName}, workspaces, "the usual first Workspace is there to start from")
 	answers := providerScreenAnswers(t, env, newcomer.Email)
 	assert.Equal(t, []string{
-		fixtures.ServiceTermsKey + ": accepted (" + string(consentrecord.SourceProviderScreen) + ")",
-		fixtures.OperatorNewsKey + ": declined (" + string(consentrecord.SourceProviderScreen) + ")",
-		fixtures.DataNoticeKey + ": shown (" + string(consentrecord.SourceProviderScreen) + ")",
+		fixtures.ServiceTermsKey + ": accepted (" + string(consentdecision.ProviderScreen) + ")",
+		fixtures.OperatorNewsKey + ": declined (" + string(consentdecision.ProviderScreen) + ")",
+		fixtures.DataNoticeKey + ": shown (" + string(consentdecision.ProviderScreen) + ")",
 	}, answers)
 	again := env.NewRedirectBrowser(t)
 	next := signInHolding(t, fake, again, newcomer, "")
@@ -272,9 +272,9 @@ func TestSubmittingTheAnswersTakesTheUnverifiedUserOverWithItsConsentRecords(t *
 	assert.Equal(t, "Victim", after.Name)
 	answers := providerScreenAnswers(t, env, victimWithGoogle.Email)
 	assert.Equal(t, []string{
-		fixtures.ServiceTermsKey + ": accepted (" + string(consentrecord.SourceProviderScreen) + ")",
-		fixtures.OperatorNewsKey + ": declined (" + string(consentrecord.SourceProviderScreen) + ")",
-		fixtures.DataNoticeKey + ": shown (" + string(consentrecord.SourceProviderScreen) + ")",
+		fixtures.ServiceTermsKey + ": accepted (" + string(consentdecision.ProviderScreen) + ")",
+		fixtures.OperatorNewsKey + ": declined (" + string(consentdecision.ProviderScreen) + ")",
+		fixtures.DataNoticeKey + ": shown (" + string(consentdecision.ProviderScreen) + ")",
 	}, answers)
 	again := env.NewRedirectBrowser(t)
 	next := signInHolding(t, fake, again, victimWithGoogle, "")

@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -53,7 +54,7 @@ func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testi
 	got, err := m.Get(ctx, acme(env), fixtures.RuleTagClickedID)
 	require.NoError(t, err, "a deleted Rule is still read by id")
 	assert.NotNil(t, got.DiscardedAt)
-	assert.Equal(t, rule.ActivityStateInactive, got.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, got.ActivityState)
 	after, err := m.Firings(ctx, acme(env), page, filter)
 	require.NoError(t, err)
 	assert.Equal(t, before.TotalItems, after.TotalItems, "its Firings stay readable")
@@ -112,7 +113,7 @@ func TestPublishingAndDeletingARuleAtOnceNeverLeaveItDeletedAndActive(t *testing
 
 	got, err := m.Get(t.Context(), s, fixtures.RuleTagClickedID)
 	require.NoError(t, err)
-	assert.False(t, got.DiscardedAt != nil && got.ActivityState == rule.ActivityStateActive, "deleted and active (publish: %v, delete: %v)", publishErr, deleteErr)
+	assert.False(t, got.DiscardedAt != nil && got.ActivityState == definitionstate.ActivityStateActive, "deleted and active (publish: %v, delete: %v)", publishErr, deleteErr)
 }
 
 // Delete discards a Rule that never fired too: there is no purge for a row without history yet

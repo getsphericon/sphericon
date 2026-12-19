@@ -18,6 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // MembershipCreate is the builder for creating a Membership entity.
@@ -83,13 +85,13 @@ func (_c *MembershipCreate) SetNillableSetupDismissedAt(v *time.Time) *Membershi
 }
 
 // SetRole sets the "role" field.
-func (_c *MembershipCreate) SetRole(v membership.Role) *MembershipCreate {
+func (_c *MembershipCreate) SetRole(v memberrole.Role) *MembershipCreate {
 	_c.mutation.SetRole(v)
 	return _c
 }
 
 // SetSource sets the "source" field.
-func (_c *MembershipCreate) SetSource(v membership.Source) *MembershipCreate {
+func (_c *MembershipCreate) SetSource(v membershipsource.Source) *MembershipCreate {
 	_c.mutation.SetSource(v)
 	return _c
 }
@@ -515,7 +517,7 @@ func (u *MembershipUpsert) ClearSetupDismissedAt() *MembershipUpsert {
 }
 
 // SetRole sets the "role" field.
-func (u *MembershipUpsert) SetRole(v membership.Role) *MembershipUpsert {
+func (u *MembershipUpsert) SetRole(v memberrole.Role) *MembershipUpsert {
 	u.Set(membership.FieldRole, v)
 	return u
 }
@@ -527,7 +529,7 @@ func (u *MembershipUpsert) UpdateRole() *MembershipUpsert {
 }
 
 // SetSource sets the "source" field.
-func (u *MembershipUpsert) SetSource(v membership.Source) *MembershipUpsert {
+func (u *MembershipUpsert) SetSource(v membershipsource.Source) *MembershipUpsert {
 	u.Set(membership.FieldSource, v)
 	return u
 }
@@ -660,7 +662,7 @@ func (u *MembershipUpsertOne) ClearSetupDismissedAt() *MembershipUpsertOne {
 }
 
 // SetRole sets the "role" field.
-func (u *MembershipUpsertOne) SetRole(v membership.Role) *MembershipUpsertOne {
+func (u *MembershipUpsertOne) SetRole(v memberrole.Role) *MembershipUpsertOne {
 	return u.Update(func(s *MembershipUpsert) {
 		s.SetRole(v)
 	})
@@ -674,7 +676,7 @@ func (u *MembershipUpsertOne) UpdateRole() *MembershipUpsertOne {
 }
 
 // SetSource sets the "source" field.
-func (u *MembershipUpsertOne) SetSource(v membership.Source) *MembershipUpsertOne {
+func (u *MembershipUpsertOne) SetSource(v membershipsource.Source) *MembershipUpsertOne {
 	return u.Update(func(s *MembershipUpsert) {
 		s.SetSource(v)
 	})
@@ -978,7 +980,7 @@ func (u *MembershipUpsertBulk) ClearSetupDismissedAt() *MembershipUpsertBulk {
 }
 
 // SetRole sets the "role" field.
-func (u *MembershipUpsertBulk) SetRole(v membership.Role) *MembershipUpsertBulk {
+func (u *MembershipUpsertBulk) SetRole(v memberrole.Role) *MembershipUpsertBulk {
 	return u.Update(func(s *MembershipUpsert) {
 		s.SetRole(v)
 	})
@@ -992,7 +994,7 @@ func (u *MembershipUpsertBulk) UpdateRole() *MembershipUpsertBulk {
 }
 
 // SetSource sets the "source" field.
-func (u *MembershipUpsertBulk) SetSource(v membership.Source) *MembershipUpsertBulk {
+func (u *MembershipUpsertBulk) SetSource(v membershipsource.Source) *MembershipUpsertBulk {
 	return u.Update(func(s *MembershipUpsert) {
 		s.SetSource(v)
 	})

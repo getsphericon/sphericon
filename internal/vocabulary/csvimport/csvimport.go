@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
 // Kind is what a column of an import is: the kinds of the contract's ContactImportColumn union. A
@@ -252,3 +253,50 @@ type Issue struct {
 	Reason  Reason `json:"reason"`
 	Message string `json:"message"`
 }
+
+// ProgressState is how far a stored import has come.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+type ProgressState string
+
+const (
+	// ProgressStateUploaded is a file read, its mapping not yet proposed.
+	ProgressStateUploaded ProgressState = "uploaded"
+	// ProgressStateReady is an import whose mapping is decided, waiting for its Run.
+	ProgressStateReady ProgressState = "ready"
+	// ProgressStateRunning is an import being written.
+	ProgressStateRunning ProgressState = "running"
+	// ProgressStateCancelled is an import a member cancelled.
+	ProgressStateCancelled ProgressState = "cancelled"
+	// ProgressStateFailed is an import that stopped on a failure.
+	ProgressStateFailed ProgressState = "failed"
+	// ProgressStateDone is an import written to its end.
+	ProgressStateDone ProgressState = "done"
+)
+
+var progressStateOrder = closedset.Order[ProgressState]{
+	ProgressStateUploaded: 0, ProgressStateReady: 1, ProgressStateRunning: 2,
+	ProgressStateCancelled: 3, ProgressStateFailed: 4, ProgressStateDone: 5,
+}
+
+// Values is every ProgressState as a string, for the ent enum column typed with it.
+func (ProgressState) Values() []string { return progressStateOrder.Values() }
+
+// Delimiter is the character a file's cells are separated by.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+type Delimiter string
+
+const (
+	// DelimiterComma separates cells by a comma.
+	DelimiterComma Delimiter = "comma"
+	// DelimiterSemicolon separates cells by a semicolon.
+	DelimiterSemicolon Delimiter = "semicolon"
+	// DelimiterTab separates cells by a tab.
+	DelimiterTab Delimiter = "tab"
+)
+
+var delimiterOrder = closedset.Order[Delimiter]{DelimiterComma: 0, DelimiterSemicolon: 1, DelimiterTab: 2}
+
+// Values is every Delimiter as a string, for the ent enum column typed with it.
+func (Delimiter) Values() []string { return delimiterOrder.Values() }

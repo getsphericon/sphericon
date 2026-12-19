@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -257,23 +258,33 @@ func CallerIDLTE(v int64) predicate.SendingSetupSubmission {
 }
 
 // OperationEQ applies the EQ predicate on the "operation" field.
-func OperationEQ(v Operation) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldEQ(FieldOperation, v))
+func OperationEQ(v sendingsetup.Operation) predicate.SendingSetupSubmission {
+	vc := v
+	return predicate.SendingSetupSubmission(sql.FieldEQ(FieldOperation, vc))
 }
 
 // OperationNEQ applies the NEQ predicate on the "operation" field.
-func OperationNEQ(v Operation) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldNEQ(FieldOperation, v))
+func OperationNEQ(v sendingsetup.Operation) predicate.SendingSetupSubmission {
+	vc := v
+	return predicate.SendingSetupSubmission(sql.FieldNEQ(FieldOperation, vc))
 }
 
 // OperationIn applies the In predicate on the "operation" field.
-func OperationIn(vs ...Operation) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldIn(FieldOperation, vs...))
+func OperationIn(vs ...sendingsetup.Operation) predicate.SendingSetupSubmission {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingSetupSubmission(sql.FieldIn(FieldOperation, v...))
 }
 
 // OperationNotIn applies the NotIn predicate on the "operation" field.
-func OperationNotIn(vs ...Operation) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldNotIn(FieldOperation, vs...))
+func OperationNotIn(vs ...sendingsetup.Operation) predicate.SendingSetupSubmission {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingSetupSubmission(sql.FieldNotIn(FieldOperation, v...))
 }
 
 // SubmissionKeyEQ applies the EQ predicate on the "submission_key" field.
@@ -697,23 +708,33 @@ func SenderErrorsNotNil() predicate.SendingSetupSubmission {
 }
 
 // SetupStateEQ applies the EQ predicate on the "setup_state" field.
-func SetupStateEQ(v SetupState) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldEQ(FieldSetupState, v))
+func SetupStateEQ(v sendingsetup.State) predicate.SendingSetupSubmission {
+	vc := v
+	return predicate.SendingSetupSubmission(sql.FieldEQ(FieldSetupState, vc))
 }
 
 // SetupStateNEQ applies the NEQ predicate on the "setup_state" field.
-func SetupStateNEQ(v SetupState) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldNEQ(FieldSetupState, v))
+func SetupStateNEQ(v sendingsetup.State) predicate.SendingSetupSubmission {
+	vc := v
+	return predicate.SendingSetupSubmission(sql.FieldNEQ(FieldSetupState, vc))
 }
 
 // SetupStateIn applies the In predicate on the "setup_state" field.
-func SetupStateIn(vs ...SetupState) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldIn(FieldSetupState, vs...))
+func SetupStateIn(vs ...sendingsetup.State) predicate.SendingSetupSubmission {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingSetupSubmission(sql.FieldIn(FieldSetupState, v...))
 }
 
 // SetupStateNotIn applies the NotIn predicate on the "setup_state" field.
-func SetupStateNotIn(vs ...SetupState) predicate.SendingSetupSubmission {
-	return predicate.SendingSetupSubmission(sql.FieldNotIn(FieldSetupState, vs...))
+func SetupStateNotIn(vs ...sendingsetup.State) predicate.SendingSetupSubmission {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SendingSetupSubmission(sql.FieldNotIn(FieldSetupState, v...))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

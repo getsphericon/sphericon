@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
@@ -24,11 +23,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // janeResets is Jane, the Owner of Globex alone, resetting a member's Second factor as actor.
 func janeResets(actor events.Actor) memberships.Caller {
-	return memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: membership.RoleOwner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnerJaneID}}}}
+	return memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnerJaneID}}}}
 }
 
 // olga is Olga's actor: she owns Ollivanders and Gringotts, the two Workspaces of Reese.
@@ -36,7 +37,7 @@ var olga = events.Actor{Kind: events.ActorUser, ID: "olga", Name: "Olga"}
 
 // olgaResets is Olga resetting a member's Second factor from Ollivanders.
 func olgaResets() memberships.Caller {
-	return memberships.Caller{Actor: olga, Membership: &ent.Membership{Role: membership.RoleOwner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetOwnerOlgaID}}}}
+	return memberships.Caller{Actor: olga, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetOwnerOlgaID}}}}
 }
 
 // resetReese is a reset of Reese's Second factor from Ollivanders by caller.
@@ -63,7 +64,7 @@ func resetEntries(t *testing.T, env *testhelper.TestEnv) []*ent.AuditEntry {
 func TestResetOfTheCallersOwnSecondFactorIsRefused(t *testing.T) {
 	env, _ := setup(t)
 	ctx := t.Context()
-	sam := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "9"}, Membership: &ent.Membership{Role: membership.RoleOwner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.SecondFactorSamID}}}}
+	sam := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "9"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.SecondFactorSamID}}}}
 
 	err := testhelper.Module[*secondfactors.Module](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
 
@@ -131,7 +132,7 @@ func TestResetMailsTheMember(t *testing.T) {
 // An Admin of both of the member's Workspaces may reset their Second factor.
 func TestAnAdminOfEveryWorkspaceOfTheMemberResetsIt(t *testing.T) {
 	env, _ := setup(t)
-	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
+	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
 
 	err := resetReese(t, env, abe)
 	require.NoError(t, err)
@@ -165,7 +166,7 @@ func TestResetIsRefusedWhenTheCallerIsNoMemberOfAnotherWorkspaceOfTheMember(t *t
 // there (ADR 0177).
 func TestResetIsRefusedWhenTheCallerIsAPlainMemberOfAnotherWorkspaceOfTheMember(t *testing.T) {
 	env, _ := setup(t)
-	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.DemotedAbeID}}}}
+	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.DemotedAbeID}}}}
 
 	err := testhelper.Module[*secondfactors.Module](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomDemotedAbeHereID), fixtures.DemotedReeseHereMembershipID, abe)
 
@@ -179,7 +180,7 @@ func TestResetIsRefusedWhenTheCallerIsAPlainMemberOfAnotherWorkspaceOfTheMember(
 // not reset the factor of a member who is an Owner there (ADR 0177).
 func TestResetIsRefusedWhenTheMemberIsAnOwnerOfAnotherWorkspaceTheCallerOnlyAdministers(t *testing.T) {
 	env, _ := setup(t)
-	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnedAbeID}}}}
+	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnedAbeID}}}}
 
 	err := testhelper.Module[*secondfactors.Module](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomOwnedReeseHereID), fixtures.OwnedReeseHereMembershipID, abe)
 
@@ -227,7 +228,7 @@ func TestStaffResetIsAuditedInEveryWorkspaceOfTheUser(t *testing.T) {
 	workspaces := lo.Map(got, func(e *ent.AuditEntry, _ int) int64 { return e.WorkspaceID })
 	require.Equal(t, []int64{fixtures.GlobexID, fixtures.UmbrellaID}, workspaces, "Sam belongs to Globex and Umbrella")
 	for _, e := range got {
-		assert.Equal(t, auditentry.ActorKindStaff, e.ActorKind)
+		assert.Equal(t, auditactor.Staff, e.ActorKind)
 	}
 	sent := env.SystemMail.Messages()
 	recipients := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })

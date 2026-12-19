@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -34,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 var (
@@ -56,7 +58,7 @@ var (
 // NotLiftableError is ErrNotLiftable with the `via` of the opt-out that stands, which the answer
 // carries so the customer's page can say how the person comes back. A stored opt-out that says none
 // has the zero Via.
-type NotLiftableError struct{ Via unsubscribe.Via }
+type NotLiftableError struct{ Via unsubscribevia.Via }
 
 func (e *NotLiftableError) Error() string {
 	return ErrNotLiftable.Error() + " (via " + string(e.Via) + ")"
@@ -139,9 +141,9 @@ type OptOut struct {
 	// ContactID is the Contact the Destination belongs to, 0 when none does.
 	ContactID int64
 	// Via is how the person stopped, on every Channel (ADR 0213); Add refuses an opt-out without it.
-	Via unsubscribe.Via
+	Via unsubscribevia.Via
 	// At is when the person stopped (ADR 0154).
-	At consentstamps.Occurrence
+	At consentorder.Occurrence
 }
 
 // Change is what an observation of a stop did.
@@ -213,12 +215,12 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 // server no longer lifts it. Any `via` but `api` takes over, whatever it is; an `api` one never
 // takes over another, and nothing else about the row changes. It is no new opt-out, so the caller
 // counts no second unsubscribe. where names the opt-out.
-func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, via unsubscribe.Via, where ...predicate.Unsubscribe) error {
-	if via == unsubscribe.ViaAPI {
+func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, via unsubscribevia.Via, where ...predicate.Unsubscribe) error {
+	if !consentorder.TakesOver(unsubscribevia.API, via) {
 		return nil
 	}
 	_, err := s.Unsubscribe().Update().
-		Where(append(where, unsubscribe.ViaEQ(unsubscribe.ViaAPI))...).
+		Where(append(where, unsubscribe.ViaEQ(unsubscribevia.API))...).
 		SetVia(via).
 		Save(ctx)
 	if err != nil {
@@ -234,7 +236,7 @@ type LiftInput struct {
 	Destination string
 	Source      sendingsource.Source
 	// At is when the server asked (ADR 0154).
-	At consentstamps.Occurrence
+	At consentorder.Occurrence
 }
 
 // Lifted is what LiftRecorded did.
@@ -281,7 +283,7 @@ func (m *Module) LiftRecorded(ctx context.Context, s *ent.Scoped, in LiftInput) 
 	if err != nil {
 		return Lifted{}, fmt.Errorf("find opt-out: %w", err)
 	}
-	if row.Via == nil || *row.Via != unsubscribe.ViaAPI {
+	if row.Via == nil || *row.Via != unsubscribevia.API {
 		return Lifted{}, &NotLiftableError{Via: lo.FromPtr(row.Via)}
 	}
 	admitted, err := m.stamps.AdmitHeld(ctx, s, held, consentstamps.Observation{Key: stamp, Fact: consentstamps.OptOut, Occurred: in.At})
@@ -372,9 +374,9 @@ type AddSMSInput struct {
 	// Number is the phone number in E.164.
 	Number string
 	// Via is how the person stopped, which the Contact card shows.
-	Via unsubscribe.Via
+	Via unsubscribevia.Via
 	// At is when the person stopped (ADR 0154).
-	At consentstamps.Occurrence
+	At consentorder.Occurrence
 }
 
 // AddSMS records the Channel-wide opt-out of a phone number (scope `everything`, Channel `sms`, the
@@ -427,7 +429,7 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 // to lift is a no-op. It records no consent: the START's Confirmation is the caller's to record.
 // It reports an unadmitted return for a START older than the number's opt-out state: the
 // person stopped after it (ADR 0154).
-func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at consentstamps.Occurrence) (Lift, error) {
+func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at consentorder.Occurrence) (Lift, error) {
 	admitted, n, err := m.liftEverything(ctx, s, channels.SMS, number, at)
 	return Lift{Admitted: admitted, Lifted: n > 0}, err
 }
@@ -435,7 +437,7 @@ func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at c
 // LiftEmailInput identifies an email return from the opt-out of everything.
 type LiftEmailInput struct {
 	Address string
-	At      consentstamps.Occurrence
+	At      consentorder.Occurrence
 }
 
 // LiftEmail lifts the opt-out of everything of an email address: the person confirmed a fresh
@@ -490,7 +492,7 @@ func everything(channel channels.Channel, destination string) []predicate.Unsubs
 // liftEverything deletes the Channel-wide opt-out of destination on channel, once a return that
 // occurred at is admitted over the opt-out state (ADR 0154). It reports whether the return was
 // admitted and how many rows it deleted.
-func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, at consentstamps.Occurrence) (admitted bool, lifted int, err error) {
+func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, at consentorder.Occurrence) (admitted bool, lifted int, err error) {
 	obs := consentstamps.Observation{Key: consentstamps.Everything(channel, destination), Fact: consentstamps.OptOut, Occurred: at}
 	admitted, err = m.stamps.Admit(ctx, s, obs)
 	if err != nil || !admitted {
@@ -515,7 +517,7 @@ type Lift struct {
 // at, by unblocking a bot or by starting one. Nothing to lift is a no-op. Only the `everything`
 // scope is lifted: a source-scoped opt-out the person chose by a link in a message stays. It
 // reports whether the return was admitted and whether it lifted an opt-out.
-func (m *Module) LiftTelegram(ctx context.Context, s *ent.Scoped, destination string, at consentstamps.Occurrence) (Lift, error) {
+func (m *Module) LiftTelegram(ctx context.Context, s *ent.Scoped, destination string, at consentorder.Occurrence) (Lift, error) {
 	admitted, n, err := m.liftEverything(ctx, s, channels.Telegram, destination, at)
 	return Lift{Admitted: admitted, Lifted: n > 0}, err
 }
@@ -550,11 +552,11 @@ func (m *Module) Follow(ctx context.Context, s *ent.Scoped, in FollowInput) ([]s
 		// The opt-out keeps the way it was made (ADR 0270): the address changing opens no way round.
 		via := lo.FromPtr(row.Via)
 		if via == "" {
-			via = unsubscribe.ViaAddressChange
+			via = unsubscribevia.AddressChange
 		}
 		change, err := m.Add(ctx, s, OptOut{
 			Channel: in.Channel, Destination: in.To, Source: src, ContactID: in.ContactID,
-			Via: via, At: consentstamps.At(in.At),
+			Via: via, At: consentorder.At(in.At),
 		})
 		if err != nil {
 			return nil, err

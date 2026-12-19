@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -21,6 +20,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -75,21 +76,21 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	runs := byOrdinalOf(t, env, created.ID, fixtures.ContactJcSmsTessID)
 	ordinals := lo.Map(runs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
 	require.Equal(t, []int{1, 2}, ordinals)
-	assert.Equal(t, automationrun.ProgressStateCompleted, runs[0].ProgressState, "the active Enrollment completed")
+	assert.Equal(t, runstate.ProgressStateCompleted, runs[0].ProgressState, "the active Enrollment completed")
 	first, err := m.Enrollment(ctx, s, created.ID, runs[0].ID)
 	require.NoError(t, err)
 	records := first.Edges.StepRecords
 	require.NotEmpty(t, records)
 	assert.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason, "the active Enrollment skipped its email")
 	second := runs[1]
-	assert.Equal(t, automationrun.ProgressStateCompleted, second.ProgressState, "the later Enrollment completed")
+	assert.Equal(t, runstate.ProgressStateCompleted, second.ProgressState, "the later Enrollment completed")
 	sends := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(second.ID)).AllX(ctx)
 	sentOn := lo.Map(sends, func(msg *ent.OutboundMessage, _ int) channels.Channel { return msg.Channel })
 	require.ElementsMatch(t, []channels.Channel{channels.Email, channels.SMS}, sentOn)
 	byChannel := lo.KeyBy(sends, func(msg *ent.OutboundMessage) channels.Channel { return msg.Channel })
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, byChannel[channels.Email].DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, byChannel[channels.Email].DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedSource, lo.FromPtr(byChannel[channels.Email].SkippedReason))
-	assert.Equal(t, outboundmessage.DeliveryStateSent, byChannel[channels.SMS].DeliveryState)
+	assert.Equal(t, deliverystate.Sent, byChannel[channels.SMS].DeliveryState)
 	texts := env.Twilio.Messages()
 	textedTo := recipientsOf(texts)
 	assert.Equal(t, []string{fixtures.ContactJcSmsTessPhone, fixtures.ContactJcSmsTessPhone}, textedTo)
@@ -97,8 +98,8 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	assert.Contains(t, tags, "repeat-buyer")
 	page, err := m.SkippedEntries(ctx, s, pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: created.ID, ContactID: fixtures.ContactJcSmsTessID})
 	require.NoError(t, err)
-	reasons := lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationskippedentry.Reason { return e.Reason })
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCooldown}, reasons)
+	reasons := lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationstep.SkipReason { return e.Reason })
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCooldown}, reasons)
 }
 
 // An opt-out from the Automation's own sending source skips its sends instead of sending, and the
@@ -113,7 +114,7 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "ineligible destination receives no email")
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	records := stepRecordsOf(t, env, runID)
 	require.NotEmpty(t, records)
 	assert.Equal(t, automationstep.SkipUnsubscribedSource, lo.FromPtr(records[0].SkipReason), "the send it skipped says why")
@@ -145,5 +146,5 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 	skips := skipsOf(t, env, fixtures.JcClickAgainID, onClick, fixtures.ContactJcClickAgainUmaID)
 	assert.True(t, exitedAgain)
 	assert.Equal(t, []int{1, 2}, ordinals, "the click after the end enrolled her once more")
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCooldown}, skips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCooldown}, skips)
 }

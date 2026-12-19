@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // The database refuses an Enrollment whose version belongs to another Automation than the one it
@@ -25,7 +25,7 @@ func TestTheDatabaseRefusesAnEnrollmentWhoseVersionBelongsToAnotherAutomation(t 
 		// test writes: the Enrollment the database accepts or refuses is the operation under test.
 		return env.Unscoped.AutomationRun.Create().
 			SetWorkspaceID(run.WorkspaceID).SetAutomationID(run.AutomationID).SetContactID(run.ContactID).
-			SetVersionID(versionID).SetOrdinal(ordinal).SetProgressState(automationrun.ProgressStateCompleted).Exec(ctx)
+			SetVersionID(versionID).SetOrdinal(ordinal).SetProgressState(runstate.ProgressStateCompleted).Exec(ctx)
 	}
 
 	// The refusal aborts the transaction the test runs in, so it comes last.
@@ -141,7 +141,7 @@ func enrollFromFiring(t *testing.T, env *testhelper.TestEnv, run *ent.Automation
 	// test writes: the Enrollment the database accepts or refuses is the operation under test.
 	return env.Unscoped.AutomationRun.Create().
 		SetWorkspaceID(run.WorkspaceID).SetAutomationID(run.AutomationID).SetContactID(contactID).
-		SetVersionID(run.VersionID).SetOrdinal(ordinal).SetProgressState(automationrun.ProgressStateCompleted).
+		SetVersionID(run.VersionID).SetOrdinal(ordinal).SetProgressState(runstate.ProgressStateCompleted).
 		SetFiringID(firingID).Exec(t.Context())
 }
 

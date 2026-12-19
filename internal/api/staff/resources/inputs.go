@@ -1,12 +1,12 @@
 package resources
 
 import (
-	"github.com/getsphericon/sphericon/ent/signupitem"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -51,7 +51,7 @@ type Inputs interface {
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// goverter:enum:transform value
-	SignupItemKind(source staffapi.SignupItemKind) signupitem.Kind
+	SignupItemKind(source staffapi.SignupItemKind) signupitemkind.Kind
 }
 
 func stringIn(o staffapi.OptString) string { return o.Or("") }

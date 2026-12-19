@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 // SignUpSettingCreate is the builder for creating a SignUpSetting entity.
@@ -51,13 +52,13 @@ func (_c *SignUpSettingCreate) SetNillableUpdatedAt(v *time.Time) *SignUpSetting
 }
 
 // SetChoice sets the "choice" field.
-func (_c *SignUpSettingCreate) SetChoice(v signupsetting.Choice) *SignUpSettingCreate {
+func (_c *SignUpSettingCreate) SetChoice(v signupchoice.Choice) *SignUpSettingCreate {
 	_c.mutation.SetChoice(v)
 	return _c
 }
 
 // SetNillableChoice sets the "choice" field if the given value is not nil.
-func (_c *SignUpSettingCreate) SetNillableChoice(v *signupsetting.Choice) *SignUpSettingCreate {
+func (_c *SignUpSettingCreate) SetNillableChoice(v *signupchoice.Choice) *SignUpSettingCreate {
 	if v != nil {
 		_c.SetChoice(*v)
 	}
@@ -245,7 +246,7 @@ func (u *SignUpSettingUpsert) UpdateUpdatedAt() *SignUpSettingUpsert {
 }
 
 // SetChoice sets the "choice" field.
-func (u *SignUpSettingUpsert) SetChoice(v signupsetting.Choice) *SignUpSettingUpsert {
+func (u *SignUpSettingUpsert) SetChoice(v signupchoice.Choice) *SignUpSettingUpsert {
 	u.Set(signupsetting.FieldChoice, v)
 	return u
 }
@@ -322,7 +323,7 @@ func (u *SignUpSettingUpsertOne) UpdateUpdatedAt() *SignUpSettingUpsertOne {
 }
 
 // SetChoice sets the "choice" field.
-func (u *SignUpSettingUpsertOne) SetChoice(v signupsetting.Choice) *SignUpSettingUpsertOne {
+func (u *SignUpSettingUpsertOne) SetChoice(v signupchoice.Choice) *SignUpSettingUpsertOne {
 	return u.Update(func(s *SignUpSettingUpsert) {
 		s.SetChoice(v)
 	})
@@ -567,7 +568,7 @@ func (u *SignUpSettingUpsertBulk) UpdateUpdatedAt() *SignUpSettingUpsertBulk {
 }
 
 // SetChoice sets the "choice" field.
-func (u *SignUpSettingUpsertBulk) SetChoice(v signupsetting.Choice) *SignUpSettingUpsertBulk {
+func (u *SignUpSettingUpsertBulk) SetChoice(v signupchoice.Choice) *SignUpSettingUpsertBulk {
 	return u.Update(func(s *SignUpSettingUpsert) {
 		s.SetChoice(v)
 	})

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 // SignupSurveyResponse is the model entity for the SignupSurveyResponse schema.
@@ -25,19 +26,19 @@ type SignupSurveyResponse struct {
 	// UserID holds the value of the "user_id" field.
 	UserID int64 `json:"user_id,omitempty"`
 	// Role holds the value of the "role" field.
-	Role signupsurveyresponse.Role `json:"role,omitempty"`
+	Role signupsurvey.Role `json:"role,omitempty"`
 	// RoleOtherText holds the value of the "role_other_text" field.
 	RoleOtherText *string `json:"role_other_text,omitempty"`
 	// CompanySize holds the value of the "company_size" field.
-	CompanySize signupsurveyresponse.CompanySize `json:"company_size,omitempty"`
+	CompanySize signupsurvey.CompanySize `json:"company_size,omitempty"`
 	// CompanySizeOtherText holds the value of the "company_size_other_text" field.
 	CompanySizeOtherText *string `json:"company_size_other_text,omitempty"`
 	// MainGoal holds the value of the "main_goal" field.
-	MainGoal signupsurveyresponse.MainGoal `json:"main_goal,omitempty"`
+	MainGoal signupsurvey.MainGoal `json:"main_goal,omitempty"`
 	// MainGoalOtherText holds the value of the "main_goal_other_text" field.
 	MainGoalOtherText *string `json:"main_goal_other_text,omitempty"`
 	// HeardFrom holds the value of the "heard_from" field.
-	HeardFrom *signupsurveyresponse.HeardFrom `json:"heard_from,omitempty"`
+	HeardFrom *signupsurvey.HeardFrom `json:"heard_from,omitempty"`
 	// HeardFromOtherText holds the value of the "heard_from_other_text" field.
 	HeardFromOtherText *string `json:"heard_from_other_text,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -120,7 +121,7 @@ func (_m *SignupSurveyResponse) assignValues(columns []string, values []any) err
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field role", values[i])
 			} else if value.Valid {
-				_m.Role = signupsurveyresponse.Role(value.String)
+				_m.Role = signupsurvey.Role(value.String)
 			}
 		case signupsurveyresponse.FieldRoleOtherText:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -133,7 +134,7 @@ func (_m *SignupSurveyResponse) assignValues(columns []string, values []any) err
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field company_size", values[i])
 			} else if value.Valid {
-				_m.CompanySize = signupsurveyresponse.CompanySize(value.String)
+				_m.CompanySize = signupsurvey.CompanySize(value.String)
 			}
 		case signupsurveyresponse.FieldCompanySizeOtherText:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -146,7 +147,7 @@ func (_m *SignupSurveyResponse) assignValues(columns []string, values []any) err
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field main_goal", values[i])
 			} else if value.Valid {
-				_m.MainGoal = signupsurveyresponse.MainGoal(value.String)
+				_m.MainGoal = signupsurvey.MainGoal(value.String)
 			}
 		case signupsurveyresponse.FieldMainGoalOtherText:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -159,8 +160,8 @@ func (_m *SignupSurveyResponse) assignValues(columns []string, values []any) err
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field heard_from", values[i])
 			} else if value.Valid {
-				_m.HeardFrom = new(signupsurveyresponse.HeardFrom)
-				*_m.HeardFrom = signupsurveyresponse.HeardFrom(value.String)
+				_m.HeardFrom = new(signupsurvey.HeardFrom)
+				*_m.HeardFrom = signupsurvey.HeardFrom(value.String)
 			}
 		case signupsurveyresponse.FieldHeardFromOtherText:
 			if value, ok := values[i].(*sql.NullString); !ok {

@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // A closed sign-up still admits a Sign-in provider's address on a verified Join domain whose
@@ -37,7 +37,7 @@ func TestAClosedInstanceRefusesAProviderAddressOutsideEveryJoinDomain(t *testing
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
 	reason := refusalCode(t, resp, "/login")
-	assert.Equal(t, signinprovider.ReasonSignupClosed, reason)
+	assert.Equal(t, signinreason.SignupClosed, reason)
 	exists := userExists(t, env, newcomer.Email)
 	assert.False(t, exists)
 }
@@ -48,7 +48,7 @@ func TestAClosedInstanceRefusesAJoinDomainAddressWhileDomainJoinIsOff(t *testing
 	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
 
 	reason := refusalCode(t, resp, "/login")
-	assert.Equal(t, signinprovider.ReasonSignupClosed, reason)
+	assert.Equal(t, signinreason.SignupClosed, reason)
 	exists := userExists(t, env, colleague.Email)
 	assert.False(t, exists)
 }
@@ -107,7 +107,7 @@ func TestAClosedInstanceRefusesAProviderAddressOnAJoinDomainThatIsNotVerified(t 
 	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), euColleague)
 
 	reason := refusalCode(t, resp, "/login")
-	assert.Equal(t, signinprovider.ReasonSignupClosed, reason)
+	assert.Equal(t, signinreason.SignupClosed, reason)
 	exists := userExists(t, env, euColleague.Email)
 	assert.False(t, exists)
 }

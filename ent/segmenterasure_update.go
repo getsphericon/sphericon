@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 // SegmentErasureUpdate is the builder for updating SegmentErasure entities.
@@ -37,13 +38,13 @@ func (_u *SegmentErasureUpdate) SetUpdatedAt(v time.Time) *SegmentErasureUpdate 
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_u *SegmentErasureUpdate) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureUpdate {
+func (_u *SegmentErasureUpdate) SetProgressState(v erasureprogress.State) *SegmentErasureUpdate {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *SegmentErasureUpdate) SetNillableProgressState(v *segmenterasure.ProgressState) *SegmentErasureUpdate {
+func (_u *SegmentErasureUpdate) SetNillableProgressState(v *erasureprogress.State) *SegmentErasureUpdate {
 	if v != nil {
 		_u.SetProgressState(*v)
 	}
@@ -405,13 +406,13 @@ func (_u *SegmentErasureUpdateOne) SetUpdatedAt(v time.Time) *SegmentErasureUpda
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_u *SegmentErasureUpdateOne) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureUpdateOne {
+func (_u *SegmentErasureUpdateOne) SetProgressState(v erasureprogress.State) *SegmentErasureUpdateOne {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *SegmentErasureUpdateOne) SetNillableProgressState(v *segmenterasure.ProgressState) *SegmentErasureUpdateOne {
+func (_u *SegmentErasureUpdateOne) SetNillableProgressState(v *erasureprogress.State) *SegmentErasureUpdateOne {
 	if v != nil {
 		_u.SetProgressState(*v)
 	}

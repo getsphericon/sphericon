@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // ID filters vertices based on their ID field.
@@ -282,43 +283,63 @@ func DestinationContainsFold(v string) predicate.Suppression {
 }
 
 // ReasonEQ applies the EQ predicate on the "reason" field.
-func ReasonEQ(v Reason) predicate.Suppression {
-	return predicate.Suppression(sql.FieldEQ(FieldReason, v))
+func ReasonEQ(v suppressionfact.Reason) predicate.Suppression {
+	vc := v
+	return predicate.Suppression(sql.FieldEQ(FieldReason, vc))
 }
 
 // ReasonNEQ applies the NEQ predicate on the "reason" field.
-func ReasonNEQ(v Reason) predicate.Suppression {
-	return predicate.Suppression(sql.FieldNEQ(FieldReason, v))
+func ReasonNEQ(v suppressionfact.Reason) predicate.Suppression {
+	vc := v
+	return predicate.Suppression(sql.FieldNEQ(FieldReason, vc))
 }
 
 // ReasonIn applies the In predicate on the "reason" field.
-func ReasonIn(vs ...Reason) predicate.Suppression {
-	return predicate.Suppression(sql.FieldIn(FieldReason, vs...))
+func ReasonIn(vs ...suppressionfact.Reason) predicate.Suppression {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Suppression(sql.FieldIn(FieldReason, v...))
 }
 
 // ReasonNotIn applies the NotIn predicate on the "reason" field.
-func ReasonNotIn(vs ...Reason) predicate.Suppression {
-	return predicate.Suppression(sql.FieldNotIn(FieldReason, vs...))
+func ReasonNotIn(vs ...suppressionfact.Reason) predicate.Suppression {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Suppression(sql.FieldNotIn(FieldReason, v...))
 }
 
 // OriginEQ applies the EQ predicate on the "origin" field.
-func OriginEQ(v Origin) predicate.Suppression {
-	return predicate.Suppression(sql.FieldEQ(FieldOrigin, v))
+func OriginEQ(v suppressionfact.Origin) predicate.Suppression {
+	vc := v
+	return predicate.Suppression(sql.FieldEQ(FieldOrigin, vc))
 }
 
 // OriginNEQ applies the NEQ predicate on the "origin" field.
-func OriginNEQ(v Origin) predicate.Suppression {
-	return predicate.Suppression(sql.FieldNEQ(FieldOrigin, v))
+func OriginNEQ(v suppressionfact.Origin) predicate.Suppression {
+	vc := v
+	return predicate.Suppression(sql.FieldNEQ(FieldOrigin, vc))
 }
 
 // OriginIn applies the In predicate on the "origin" field.
-func OriginIn(vs ...Origin) predicate.Suppression {
-	return predicate.Suppression(sql.FieldIn(FieldOrigin, vs...))
+func OriginIn(vs ...suppressionfact.Origin) predicate.Suppression {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Suppression(sql.FieldIn(FieldOrigin, v...))
 }
 
 // OriginNotIn applies the NotIn predicate on the "origin" field.
-func OriginNotIn(vs ...Origin) predicate.Suppression {
-	return predicate.Suppression(sql.FieldNotIn(FieldOrigin, vs...))
+func OriginNotIn(vs ...suppressionfact.Origin) predicate.Suppression {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Suppression(sql.FieldNotIn(FieldOrigin, v...))
 }
 
 // OriginIsNil applies the IsNil predicate on the "origin" field.

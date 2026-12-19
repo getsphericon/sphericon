@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // State is where a Rule is in its life, as the list shows it: a draft until it is first published,
@@ -63,9 +64,9 @@ func (s State) where() predicate.Rule {
 	case StateDraft:
 		return rule.Not(rule.HasLiveVersion())
 	case StateActive:
-		return rule.ActivityStateEQ(rule.ActivityStateActive)
+		return rule.ActivityStateEQ(definitionstate.ActivityStateActive)
 	case StateInactive:
-		return rule.And(rule.ActivityStateEQ(rule.ActivityStateInactive), rule.HasLiveVersion())
+		return rule.And(rule.ActivityStateEQ(definitionstate.ActivityStateInactive), rule.HasLiveVersion())
 	}
 	return rule.Or()
 }

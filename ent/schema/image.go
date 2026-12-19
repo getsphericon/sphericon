@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 )
 
 // Image is a picture of a Workspace's image library (ADR 0078): the record of a file a Member
@@ -35,7 +37,7 @@ func (Image) Fields() []ent.Field {
 			Nillable(),
 		// The file's type, read from its bytes at upload, never from its name or the request.
 		field.Enum("type").
-			Values("png", "jpeg", "gif").
+			GoType(imagetype.Type("")).
 			Immutable(),
 		// The file's size in bytes.
 		field.Int64("size").

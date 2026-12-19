@@ -9,7 +9,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // ConfirmationAsker is who asked for a confirmation email (ADR 0013): it decides the email's mode of
@@ -40,18 +40,13 @@ type ConfirmationRef struct {
 	Form                    *linktarget.ConfirmationForm
 }
 
-func (ConfirmationRef) Kind() outboundmessage.Kind { return outboundmessage.KindConfirmation }
+func (ConfirmationRef) Kind() messagekind.Kind { return messagekind.Confirmation }
 
 func (ConfirmationRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
 
 func (ConfirmationRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 
 func (ConfirmationRef) check() error { return nil }
-
-// policy: a message about the person's own address (ADR 0013) neither counts nor waits under the
-// limits of its recipient (ADR 0178). It is no Transactional message, so the Provider limit, the
-// Send cap and the provider defer it as they defer marketing (ADR 0023).
-func (ConfirmationRef) policy() kindPolicy { return kindPolicy{defers: true} }
 
 // mode is the confirmation mode of who asked; an asker no constant names is the zero Mode, which
 // Send-eligibility refuses.

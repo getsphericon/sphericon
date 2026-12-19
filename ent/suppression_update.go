@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // SuppressionUpdate is the builder for updating Suppression entities.
@@ -66,13 +67,13 @@ func (_u *SuppressionUpdate) SetNillableDestination(v *string) *SuppressionUpdat
 }
 
 // SetReason sets the "reason" field.
-func (_u *SuppressionUpdate) SetReason(v suppression.Reason) *SuppressionUpdate {
+func (_u *SuppressionUpdate) SetReason(v suppressionfact.Reason) *SuppressionUpdate {
 	_u.mutation.SetReason(v)
 	return _u
 }
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *SuppressionUpdate) SetNillableReason(v *suppression.Reason) *SuppressionUpdate {
+func (_u *SuppressionUpdate) SetNillableReason(v *suppressionfact.Reason) *SuppressionUpdate {
 	if v != nil {
 		_u.SetReason(*v)
 	}
@@ -319,13 +320,13 @@ func (_u *SuppressionUpdateOne) SetNillableDestination(v *string) *SuppressionUp
 }
 
 // SetReason sets the "reason" field.
-func (_u *SuppressionUpdateOne) SetReason(v suppression.Reason) *SuppressionUpdateOne {
+func (_u *SuppressionUpdateOne) SetReason(v suppressionfact.Reason) *SuppressionUpdateOne {
 	_u.mutation.SetReason(v)
 	return _u
 }
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *SuppressionUpdateOne) SetNillableReason(v *suppression.Reason) *SuppressionUpdateOne {
+func (_u *SuppressionUpdateOne) SetNillableReason(v *suppressionfact.Reason) *SuppressionUpdateOne {
 	if v != nil {
 		_u.SetReason(*v)
 	}

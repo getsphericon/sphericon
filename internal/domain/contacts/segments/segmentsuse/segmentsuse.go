@@ -12,9 +12,9 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // Module is the Segments' reader of their Definition use (docs/architecture/modules.md, the
@@ -46,7 +46,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // the field retyped, or names the field in an event test's filter (ADR 0153), which any retype
 // would leave naming a field that is not there. Archived ones count, as for a Tag: restoring one
 // must not bring back a Condition that no longer compiles.
-func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfield.Type) ([]*ent.Segment, error) {
+func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Segment, error) {
 	all, err := l.Segment().QueryWithArchived().Order(ent.Asc(segment.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err

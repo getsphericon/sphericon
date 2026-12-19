@@ -1,23 +1,23 @@
 package outboundmessages
 
 import (
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 )
 
 // SurfaceOf is the Surface that asked for an Outbound message of kind k, as its origin and its
 // Events carry it.
-func SurfaceOf(k outboundmessage.Kind) messagesurface.Surface {
+func SurfaceOf(k messagekind.Kind) messagesurface.Surface {
 	switch k {
-	case outboundmessage.KindBroadcast:
+	case messagekind.Broadcast:
 		return messagesurface.Broadcast
-	case outboundmessage.KindAutomation:
+	case messagekind.Automation:
 		return messagesurface.Automation
-	case outboundmessage.KindTransactional:
+	case messagekind.Transactional:
 		return messagesurface.Transactional
-	case outboundmessage.KindConfirmation:
+	case messagekind.Confirmation:
 		return messagesurface.Confirmation
-	case outboundmessage.KindPreference:
+	case messagekind.Preference:
 		return messagesurface.Preference
 	}
 	return ""

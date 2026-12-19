@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // CustomFieldCreate is the builder for creating a CustomField entity.
@@ -84,7 +85,7 @@ func (_c *CustomFieldCreate) SetName(v string) *CustomFieldCreate {
 }
 
 // SetType sets the "type" field.
-func (_c *CustomFieldCreate) SetType(v customfield.Type) *CustomFieldCreate {
+func (_c *CustomFieldCreate) SetType(v customfieldtype.Type) *CustomFieldCreate {
 	_c.mutation.SetType(v)
 	return _c
 }
@@ -364,7 +365,7 @@ func (u *CustomFieldUpsert) UpdateName() *CustomFieldUpsert {
 }
 
 // SetType sets the "type" field.
-func (u *CustomFieldUpsert) SetType(v customfield.Type) *CustomFieldUpsert {
+func (u *CustomFieldUpsert) SetType(v customfieldtype.Type) *CustomFieldUpsert {
 	u.Set(customfield.FieldType, v)
 	return u
 }
@@ -482,7 +483,7 @@ func (u *CustomFieldUpsertOne) UpdateName() *CustomFieldUpsertOne {
 }
 
 // SetType sets the "type" field.
-func (u *CustomFieldUpsertOne) SetType(v customfield.Type) *CustomFieldUpsertOne {
+func (u *CustomFieldUpsertOne) SetType(v customfieldtype.Type) *CustomFieldUpsertOne {
 	return u.Update(func(s *CustomFieldUpsert) {
 		s.SetType(v)
 	})
@@ -768,7 +769,7 @@ func (u *CustomFieldUpsertBulk) UpdateName() *CustomFieldUpsertBulk {
 }
 
 // SetType sets the "type" field.
-func (u *CustomFieldUpsertBulk) SetType(v customfield.Type) *CustomFieldUpsertBulk {
+func (u *CustomFieldUpsertBulk) SetType(v customfieldtype.Type) *CustomFieldUpsertBulk {
 	return u.Update(func(s *CustomFieldUpsert) {
 		s.SetType(v)
 	})

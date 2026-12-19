@@ -11,8 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -21,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
@@ -87,7 +87,7 @@ func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Cor
 	c.t.Helper()
 	held, err := c.env.Unscoped.Contact.Get(ctx, contactID)
 	require.NoError(c.t, err)
-	in := contacts.UpdateInput{Origin: contact.SourceManual, Core: core, Revision: new(held.Revision)}
+	in := contacts.UpdateInput{Origin: contactsource.Manual, Core: core, Revision: new(held.Revision)}
 	if fields != nil {
 		in.CustomFields = patch.Set(fields)
 	}
@@ -114,12 +114,12 @@ func (c *dateCase) beganAt(id, contactID int64) []time.Time {
 }
 
 // skips is why each of the Contact's occurrences in the Automation was skipped.
-func (c *dateCase) skips(id, contactID int64) []automationskippedentry.Reason {
+func (c *dateCase) skips(id, contactID int64) []automationstep.SkipReason {
 	c.t.Helper()
 	page, err := testhelper.Module[*automations.Module](c.env).SkippedEntries(c.t.Context(), c.env.DB.Scoped(fixtures.OrDatedID),
 		pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: id, ContactID: contactID})
 	require.NoError(c.t, err)
-	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationskippedentry.Reason { return e.Reason })
+	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationstep.SkipReason { return e.Reason })
 }
 
 // A yearly birthday Trigger at 10:00 enrolls a Berlin Contact at 10:00 Berlin time and a Contact
@@ -190,7 +190,7 @@ func TestAnOccurrenceDuringLastYearsEnrollmentIsSkippedUntilItEnds(t *testing.T)
 	require.NoError(t, err)
 	c.tickAt(id, at(2029, time.March, 14, 10, 5))
 
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, skipped)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipActiveEnrollment}, skipped)
 	assert.True(t, exited)
 	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0), at(2029, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID))
 }
@@ -207,7 +207,7 @@ func TestAnOccurrenceSkippedForAnActiveEnrollmentStaysDecided(t *testing.T) {
 	c.tickAt(id, at(2028, time.March, 15, 10, 5))
 
 	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID))
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, c.skips(id, fixtures.ContactOrDatedLocalID))
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipActiveEnrollment}, c.skips(id, fixtures.ContactOrDatedLocalID))
 }
 
 // A once Trigger on a datetime Custom field enrolls the Contact once: a later tick, and a corrected
@@ -290,7 +290,7 @@ func TestAnOccurrenceReachedLateEnrollsWithin24Hours(t *testing.T) {
 	c.tickAt(id, at(2027, time.March, 15, 16, 0))
 
 	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedLocalID))
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonMissed}, c.skips(id, fixtures.ContactOrDatedLocalID), "30 hours late")
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipMissed}, c.skips(id, fixtures.ContactOrDatedLocalID), "30 hours late")
 	assert.Equal(t, []time.Time{at(2027, time.March, 14, 20, 0)}, c.beganAt(id, fixtures.ContactOrDatedHonoluluID), "10:00 in Honolulu, 20 hours late")
 }
 
@@ -305,13 +305,13 @@ func TestAContactCreatedWithADateSetLateEnrollsWithin24Hours(t *testing.T) {
 
 	c.clock.Set(at(2027, time.March, 14, 12, 0))
 	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
-	early, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("early@example.com"), Birthday: &day})
+	early, err := c.contacts.Create(ctx, c.dated, contactsource.API, contacts.CreateInput{Email: new("early@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 14, 12, 1))
 	c.tickAt(id, at(2027, time.March, 15, 15, 59))
 	c.clock.Set(at(2027, time.March, 15, 16, 0))
 	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
-	late, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("late@example.com"), Birthday: &day})
+	late, err := c.contacts.Create(ctx, c.dated, contactsource.API, contacts.CreateInput{Email: new("late@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 15, 16, 1))
 
@@ -357,10 +357,10 @@ func TestASendLockedDateEnrollsNoOneUntilAWriteWithoutTheMark(t *testing.T) {
 	c.born(fixtures.ContactOrDatedLockedSecondID, at(1991, time.March, 14, 0, 0), "")
 	c.tickAt(id, at(2028, time.March, 14, 10, 5))
 
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}, held)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipSendLocked}, held)
 	assert.Empty(t, same, "the same value written again lifts nothing")
 	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLockedFirstID))
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}, c.skips(id, fixtures.ContactOrDatedLockedSecondID), "this year's")
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipSendLocked}, c.skips(id, fixtures.ContactOrDatedLockedSecondID), "this year's")
 	assert.Equal(t, []time.Time{at(2028, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLockedSecondID), "next year's, written clean")
 }
 
@@ -379,7 +379,7 @@ func TestADateWrittenDuringAnOutageAfterItsOccurrenceIsNotMissed(t *testing.T) {
 
 	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedUndatedID))
 	assert.Empty(t, c.skips(id, fixtures.ContactOrDatedUndatedID), "written 26 hours after its occurrence")
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonMissed}, c.skips(id, fixtures.ContactOrDatedLocalID))
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipMissed}, c.skips(id, fixtures.ContactOrDatedLocalID))
 }
 
 // The send lock follows the stored value of the date (ADR 0132 as amended by ADR 0126): a write
@@ -405,7 +405,7 @@ func TestEveryOccurrenceOfAnOutageIsMissedOnce(t *testing.T) {
 	c.tickAt(id, at(2034, time.March, 15, 12, 0))
 	c.tickAt(id, at(2034, time.March, 15, 12, 5))
 
-	assert.Equal(t, slices.Repeat([]automationskippedentry.Reason{automationskippedentry.ReasonMissed}, 8), c.skips(id, fixtures.ContactOrDatedLocalID))
+	assert.Equal(t, slices.Repeat([]automationstep.SkipReason{automationstep.SkipMissed}, 8), c.skips(id, fixtures.ContactOrDatedLocalID))
 	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedLocalID))
 }
 
@@ -471,13 +471,13 @@ func TestADateEveryContactWriterSetsIsFound(t *testing.T) {
 	ctx := t.Context()
 	day := at(1990, time.March, 14, 0, 0)
 	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
-	created, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("born@example.com"), Birthday: &day})
+	created, err := c.contacts.Create(ctx, c.dated, contactsource.API, contacts.CreateInput{Email: new("born@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	// test writes: the Identify's create under test: a birthday set on creation is found by the date scheduler
-	identified, err := c.contacts.Upsert(ctx, c.dated, contact.SourceAPI, contacts.UpsertInput{Email: new("identified@example.com"), Birthday: patch.Set(day)})
+	identified, err := c.contacts.Upsert(ctx, c.dated, contactsource.API, contacts.UpsertInput{Email: new("identified@example.com"), Birthday: patch.Set(day)})
 	require.NoError(t, err)
 	// test writes: the Identify's update under test: a birthday it gives an existing Contact is found by the date scheduler
-	enriched, err := c.contacts.Upsert(ctx, c.dated, contact.SourceAPI, contacts.UpsertInput{Email: new(fixtures.ContactOrDatedUndatedEmail), Birthday: patch.Set(day)})
+	enriched, err := c.contacts.Upsert(ctx, c.dated, contactsource.API, contacts.UpsertInput{Email: new(fixtures.ContactOrDatedUndatedEmail), Birthday: patch.Set(day)})
 	require.NoError(t, err)
 	// test writes: the clearing of the birthday is the operation under test: a Contact whose birthday is cleared is not found
 	c.write(ctx, fixtures.ContactOrDatedLocalID, contacts.Core{Birthday: patch.Clear[time.Time]()}, nil)

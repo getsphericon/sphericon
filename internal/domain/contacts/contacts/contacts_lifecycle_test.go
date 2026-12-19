@@ -8,15 +8,16 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
-func fieldType(t *testing.T, env *testhelper.TestEnv, key string) customfield.Type {
+func fieldType(t *testing.T, env *testhelper.TestEnv, key string) customfieldtype.Type {
 	t.Helper()
 	f, err := env.Unscoped.CustomField.Query().
 		Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key(key)).Only(t.Context())
@@ -29,19 +30,19 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	c, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
+	c, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
 		CustomFields: patch.Set(map[string]any{"vip": true, "visits": float64(3), "plan": "pro", "": "ignored"}),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, map[string]any{"vip": true, "visits": float64(3), "plan": "pro"}, c.CustomFields, "the blank key is dropped")
 	vip := fieldType(t, env, "vip")
-	assert.Equal(t, customfield.TypeBool, vip)
+	assert.Equal(t, customfieldtype.Bool, vip)
 	visits := fieldType(t, env, "visits")
-	assert.Equal(t, customfield.TypeNumber, visits)
+	assert.Equal(t, customfieldtype.Number, visits)
 	plan := fieldType(t, env, "plan")
-	assert.Equal(t, customfield.TypeString, plan)
+	assert.Equal(t, customfieldtype.String, plan)
 
-	replaced, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
+	replaced, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
 		CustomFields: patch.Set(map[string]any{"plan": "free"}),
 	})
 	require.NoError(t, err)
@@ -53,7 +54,7 @@ func TestUpdateClearsExplicitlyClearedAttributes(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	cleared, err := m.Update(ctx, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID)),
+	cleared, err := m.Update(ctx, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID)),
 		SubjectID: patch.Clear[string](), Email: patch.Clear[string](), Phone: patch.Clear[string](),
 		FirstName: patch.Clear[string](), LastName: patch.Clear[string](), TimeZone: patch.Clear[string](),
 		Country: patch.Clear[string](), CustomFields: patch.Clear[map[string]any](),
@@ -80,17 +81,17 @@ func TestCreateAndUpdateSetTheTagsAndReturnTheContactWithThem(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	// test writes: Create is the operation under test, with its tags
-	created, err := m.Create(ctx, s, contact.SourceManual, contacts.CreateInput{
+	created, err := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{
 		Email: new("tagged@example.com"), Tags: []string{"beta", "alpha"},
 	})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"alpha", "beta"}, tagNames(created), "Create returns the Contact with its tags")
 
-	renamed, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, created.ID)), FirstName: patch.Set("Tag")})
+	renamed, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, created.ID)), FirstName: patch.Set("Tag")})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"alpha", "beta"}, tagNames(renamed), "absent tags keep the tag set")
 
-	retagged, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, created.ID)), Tags: patch.Set([]string{"gamma"})})
+	retagged, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, created.ID)), Tags: patch.Set([]string{"gamma"})})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"gamma"}, tagNames(retagged), "set tags become the complete tag set")
 	assert.Equal(t, "Tag", lo.FromPtr(retagged.FirstName))
@@ -101,7 +102,7 @@ func TestUpdateKeepsAnAliasKeySetBlank(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID,
-		contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set("  ")})
+		contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set("  ")})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email).String())
 }
@@ -115,7 +116,7 @@ func TestUpsertEnrichesAnExistingContactFoundByAnotherKey(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	res, err := m.Upsert(ctx, env.DB.Scoped(fixtures.StarkID), contact.SourceManual, contacts.UpsertInput{
+	res, err := m.Upsert(ctx, env.DB.Scoped(fixtures.StarkID), contactsource.Manual, contacts.UpsertInput{
 		Phone: new(fixtures.ContactStarkPhoneOnlyPhone), Email: new("Filled.In@Example.com"), SubjectID: new("sub-9"),
 		CustomFields: map[string]any{"tier": "gold"},
 	})
@@ -126,7 +127,7 @@ func TestUpsertEnrichesAnExistingContactFoundByAnotherKey(t *testing.T) {
 	assert.Equal(t, "sub-9", lo.FromPtr(res.Contact.SubjectID))
 	assert.Equal(t, "gold", res.Contact.CustomFields["tier"])
 
-	again, err := m.Upsert(ctx, env.DB.Scoped(fixtures.StarkID), contact.SourceManual, contacts.UpsertInput{Phone: new(fixtures.ContactStarkPhoneOnlyPhone), CustomFields: map[string]any{"visits": float64(1)}})
+	again, err := m.Upsert(ctx, env.DB.Scoped(fixtures.StarkID), contactsource.Manual, contacts.UpsertInput{Phone: new(fixtures.ContactStarkPhoneOnlyPhone), CustomFields: map[string]any{"visits": float64(1)}})
 	require.NoError(t, err)
 	assert.Equal(t, map[string]any{"tier": "gold", "visits": float64(1)}, again.Contact.CustomFields, "custom fields merge")
 }
@@ -135,7 +136,7 @@ func TestUpsertIsScopedToTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contact.SourceManual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
+	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contactsource.Manual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.True(t, res.Created, "Acme's Alice is not Globex's contact")
 	assert.NotEqual(t, int64(fixtures.ContactAliceID), res.Contact.ID)

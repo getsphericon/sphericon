@@ -7,13 +7,14 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
-	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 // The refusals of a change in account settings.
@@ -34,7 +35,7 @@ type OptionalConsent struct {
 	Version string
 	// Decision is the User's current answer, nil when they never answered (they signed up before
 	// the item existed).
-	Decision *consentrecord.Decision
+	Decision *consentdecision.Decision
 	// DecidedAt is when the current answer was given, nil with no answer.
 	DecidedAt *time.Time
 }
@@ -45,24 +46,24 @@ type OptionalConsent struct {
 // already; withdrawing records it withdrawn when it is given (at any version), and nothing
 // otherwise. ErrNotInEffect for an item not in effect, ErrNotOptional for a required acceptance or
 // a notice, ErrStaleVersion for a version that is not the current one.
-func ChangeOptional(inEffect []signupitems.Document, current []Record, key, version string, accepted bool) (*Entry, error) {
+func ChangeOptional(inEffect []signupitems.Document, current []Record, key, version string, accepted bool) (*consentanswers.Entry, error) {
 	d, ok := documentOf(inEffect, key)
 	switch {
 	case !ok:
 		return nil, ErrNotInEffect
-	case d.Kind != signupitem.KindOptionalConsent:
+	case d.Kind != signupitemkind.OptionalConsent:
 		return nil, ErrNotOptional
 	case d.Label != version:
 		return nil, ErrStaleVersion
 	}
 	answer, answered := recordOf(current, key)
-	given := answered && answer.Decision == consentrecord.DecisionAccepted
+	given := answered && answer.Decision == consentdecision.Accepted
 	givenHere := given && answer.Version == d.Label
 	switch {
 	case accepted && !givenHere:
-		return &Entry{VersionID: d.VersionID, Decision: consentrecord.DecisionAccepted}, nil
+		return &consentanswers.Entry{VersionID: d.VersionID, Decision: consentdecision.Accepted}, nil
 	case !accepted && given:
-		return &Entry{VersionID: d.VersionID, Decision: consentrecord.DecisionWithdrawn}, nil
+		return &consentanswers.Entry{VersionID: d.VersionID, Decision: consentdecision.Withdrawn}, nil
 	}
 	return nil, nil
 }
@@ -85,7 +86,7 @@ func (m *Module) OptionalConsents(ctx context.Context, userID int64) ([]Optional
 	}
 	var consents []OptionalConsent
 	for _, d := range inEffect {
-		if d.Kind == signupitem.KindOptionalConsent {
+		if d.Kind == signupitemkind.OptionalConsent {
 			consents = append(consents, optionalConsent(d, current))
 		}
 	}
@@ -113,7 +114,7 @@ func (m *Module) SetOptionalConsent(ctx context.Context, userID int64, in SetOpt
 		return OptionalConsent{}, err
 	}
 	if entry != nil {
-		consents := Consents{Source: consentrecord.SourceAccountSettings, Entries: []Entry{*entry}}
+		consents := Consents{Source: consentdecision.AccountSettings, Entries: []consentanswers.Entry{*entry}}
 		err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 			return m.Write(ctx, tx, userID, consents)
 		})

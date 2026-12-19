@@ -13,6 +13,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
@@ -106,7 +108,7 @@ func TestCreateHonoursEnabledFalse(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotNil(t, got.WebhookEndpoint.DisabledAt)
 	require.NotNil(t, got.WebhookEndpoint.DisabledReason)
-	assert.Equal(t, webhookendpoint.DisabledReasonOwner, *got.WebhookEndpoint.DisabledReason)
+	assert.Equal(t, webhookdisabled.ReasonOwner, *got.WebhookEndpoint.DisabledReason)
 }
 
 func TestDisablingAnEndpointThatIsOffKeepsItsMomentAndReason(t *testing.T) {
@@ -600,7 +602,7 @@ func TestRecordDeliveryDisablesOnGoneAndTellsTheOwnersOnce(t *testing.T) {
 	e := r.endpoint()
 	assert.NotNil(t, e.DisabledAt)
 	require.NotNil(t, e.DisabledReason)
-	assert.Equal(t, webhookendpoint.DisabledReasonGone, *e.DisabledReason)
+	assert.Equal(t, webhookdisabled.ReasonGone, *e.DisabledReason)
 
 	published := r.disabled()
 	endpointIDs := lo.Map(published, func(event *orchestrationevents.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
@@ -667,7 +669,7 @@ func TestRecordDeliveryDisablesWhenTheRunReachedTheCountAndTheWindow(t *testing.
 	e := r.endpoint()
 	assert.NotNil(t, e.DisabledAt)
 	require.NotNil(t, e.DisabledReason)
-	assert.Equal(t, webhookendpoint.DisabledReasonPersistentFailure, *e.DisabledReason)
+	assert.Equal(t, webhookdisabled.ReasonPersistentFailure, *e.DisabledReason)
 	published := r.disabled()
 	endpointIDs := lo.Map(published, func(event *orchestrationevents.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
 	require.Equal(t, []int64{fixtures.WebhookOrWebhooksAtTheWindowID}, endpointIDs)

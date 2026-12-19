@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -17,7 +18,7 @@ import (
 // LiftSourceInput describes the source and the time of the return.
 type LiftSourceInput struct {
 	Key Key
-	At  consentstamps.Occurrence
+	At  consentorder.Occurrence
 }
 
 // SupportsSourceReturn reports whether a person can return to one source of the Channel: email and

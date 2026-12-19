@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // Mutation represents an operation that mutates the CustomField nodes in the graph.
@@ -22,7 +23,7 @@ type Mutation struct {
 	addrevision      *int64
 	key              *string
 	name             *string
-	_type            *Type
+	_type            *customfieldtype.Type
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -178,12 +179,12 @@ func (m *Mutation) ResetName() {
 }
 
 // SetType sets the "type" field.
-func (m *Mutation) SetType(c Type) {
+func (m *Mutation) SetType(c customfieldtype.Type) {
 	m._type = &c
 }
 
 // GetType returns the value of the "type" field in the mutation.
-func (m *Mutation) GetType() (r Type, exists bool) {
+func (m *Mutation) GetType() (r customfieldtype.Type, exists bool) {
 	v := m._type
 	if v == nil {
 		return
@@ -360,7 +361,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetName(v)
 		return nil
 	case FieldType:
-		v, ok := value.(Type)
+		v, ok := value.(customfieldtype.Type)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

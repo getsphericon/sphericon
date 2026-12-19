@@ -13,13 +13,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -28,10 +26,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
@@ -39,7 +39,7 @@ func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
 	s := env.DB.Scoped(fixtures.CarrierID)
 	// test writes: the change of address is the operation under test, made through the console's update
 	_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
-		Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Set(to),
+		Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Set(to),
 	})
 	require.NoError(t, err)
 }
@@ -124,13 +124,13 @@ func TestAPhoneChangeCarriesNoConfirmationAndAFilledOrClearedAddressCarriesNone(
 	m := testhelper.Module[*contacts.Module](env)
 	id := int64(fixtures.ContactCarryPhoneID)
 
-	_, err := m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Phone: patch.Set("+14155573002")})
+	_, err := m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Phone: patch.Set("+14155573002")})
 	require.NoError(t, err)
 	got := confirmedAs(t, env, channels.SMS, "+14155573002")
 	assert.Empty(t, got, "a phone's Confirmation is not carried")
 
 	// The address is cleared, then filled again: neither carries.
-	_, err = m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Clear[string]()})
+	_, err = m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Clear[string]()})
 	require.NoError(t, err)
 	changeEmail(t, env, id, "filled@carried.example.com")
 	got = confirmedAs(t, env, channels.Email, "filled@carried.example.com")
@@ -209,14 +209,14 @@ func TestAnOptOutOfEverythingCommittingWithTheChangeOfAddressIsNotMissedByTheCar
 	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the opt-out committing at the same moment is the race under test
 		_, err := unsubs.Add(t.Context(), ts, unsubscribes.OptOut{
-			Channel: channels.Email, Destination: to, Source: sendingsource.Everything(), Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
+			Channel: channels.Email, Destination: to, Source: sendingsource.Everything(), Via: unsubscribevia.Link, At: consentorder.At(time.Now()),
 		})
 		return err
 	})
 	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "change of address", Run: func() error {
 		// test writes: the change of address is the operation under test, racing the opt-out
 		_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
-			Origin: contact.SourceManual, Revision: &revision, Email: patch.Set(to),
+			Origin: contactsource.Manual, Revision: &revision, Email: patch.Set(to),
 		})
 		return err
 	}})

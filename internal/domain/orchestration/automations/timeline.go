@@ -3,14 +3,14 @@ package automations
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // TimelineStep is the record of a reached Step, without any of the data its Branch tested.
@@ -23,15 +23,15 @@ type TimelineStep struct {
 	WentOn         *automationstep.WentOn
 	PathID         *automationstep.ID
 	BranchOutcomes map[string]conditiontree.Truth
-	Outcome        *automationsteprecord.Outcome
+	Outcome        *automationstep.Outcome
 	// MessageState is where a send Step's message is.
-	MessageState *outboundmessage.DeliveryState
+	MessageState *deliverystate.State
 	// SkipReason is why the Step, or its message, was skipped.
 	SkipReason *automationstep.SkipReason
 	// Failure is why the Step's message failed, in the provider's or the renderer's words.
 	Failure *string
 	// HTTPFailure is why an HTTP step failed the Enrollment.
-	HTTPFailure        *automationrun.FailureKind
+	HTTPFailure        *runstate.FailureKind
 	HTTPStatus         *int32
 	DeferredSince      *time.Time
 	DeferralCause      *deferralcause.Cause

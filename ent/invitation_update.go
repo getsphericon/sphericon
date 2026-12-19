@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // InvitationUpdate is the builder for updating Invitation entities.
@@ -59,13 +60,13 @@ func (_u *InvitationUpdate) ClearEmail() *InvitationUpdate {
 }
 
 // SetRole sets the "role" field.
-func (_u *InvitationUpdate) SetRole(v invitation.Role) *InvitationUpdate {
+func (_u *InvitationUpdate) SetRole(v memberrole.Invited) *InvitationUpdate {
 	_u.mutation.SetRole(v)
 	return _u
 }
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableRole(v *invitation.Role) *InvitationUpdate {
+func (_u *InvitationUpdate) SetNillableRole(v *memberrole.Invited) *InvitationUpdate {
 	if v != nil {
 		_u.SetRole(*v)
 	}
@@ -430,13 +431,13 @@ func (_u *InvitationUpdateOne) ClearEmail() *InvitationUpdateOne {
 }
 
 // SetRole sets the "role" field.
-func (_u *InvitationUpdateOne) SetRole(v invitation.Role) *InvitationUpdateOne {
+func (_u *InvitationUpdateOne) SetRole(v memberrole.Invited) *InvitationUpdateOne {
 	_u.mutation.SetRole(v)
 	return _u
 }
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableRole(v *invitation.Role) *InvitationUpdateOne {
+func (_u *InvitationUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationUpdateOne {
 	if v != nil {
 		_u.SetRole(*v)
 	}

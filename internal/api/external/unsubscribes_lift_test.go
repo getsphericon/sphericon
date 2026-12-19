@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // optOutByAPI is the customer's server recording the box cleared for alice's address.
@@ -403,7 +404,7 @@ func TestATakeoverLeavesABroadcastsUnsubscribeCountUnchanged(t *testing.T) {
 	require.NoError(t, err)
 
 	row := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactBystanderEmail)).OnlyX(t.Context())
-	assert.Equal(t, unsubscribe.ViaLink, lo.FromPtr(row.Via), "the link took the row over")
+	assert.Equal(t, unsubscribevia.Link, lo.FromPtr(row.Via), "the link took the row over")
 	counted := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	assert.Empty(t, counted, "no unsubscribe is counted against the Broadcast")
 	recipient := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientBystanderID)

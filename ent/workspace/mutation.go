@@ -12,6 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // Mutation represents an operation that mutates the Workspace nodes in the graph.
@@ -42,7 +44,7 @@ type Mutation struct {
 	retention_days                           *int
 	addretention_days                        *int
 	timezone                                 *string
-	engagement_tracking_default              *EngagementTrackingDefault
+	engagement_tracking_default              *trackingdecision.Decision
 	authoritative_order_feeds                *[]orderorigin.Rule
 	appendauthoritative_order_feeds          []orderorigin.Rule
 	reporting_currency                       *string
@@ -59,7 +61,7 @@ type Mutation struct {
 	marketing_email_armed_at                 *time.Time
 	erased_at                                *time.Time
 	suspended_at                             *time.Time
-	suspended_by_kind                        *SuspendedByKind
+	suspended_by_kind                        *suspensionactor.Kind
 	suspended_by_id                          *string
 	suspension_reason                        *string
 	cleared_at                               *time.Time
@@ -1071,12 +1073,12 @@ func (m *Mutation) ResetTimezone() {
 }
 
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
-func (m *Mutation) SetEngagementTrackingDefault(wtd EngagementTrackingDefault) {
-	m.engagement_tracking_default = &wtd
+func (m *Mutation) SetEngagementTrackingDefault(t trackingdecision.Decision) {
+	m.engagement_tracking_default = &t
 }
 
 // EngagementTrackingDefault returns the value of the "engagement_tracking_default" field in the mutation.
-func (m *Mutation) EngagementTrackingDefault() (r EngagementTrackingDefault, exists bool) {
+func (m *Mutation) EngagementTrackingDefault() (r trackingdecision.Decision, exists bool) {
 	v := m.engagement_tracking_default
 	if v == nil {
 		return
@@ -1481,12 +1483,12 @@ func (m *Mutation) ResetSuspendedAt() {
 }
 
 // SetSuspendedByKind sets the "suspended_by_kind" field.
-func (m *Mutation) SetSuspendedByKind(wbk SuspendedByKind) {
-	m.suspended_by_kind = &wbk
+func (m *Mutation) SetSuspendedByKind(s suspensionactor.Kind) {
+	m.suspended_by_kind = &s
 }
 
 // SuspendedByKind returns the value of the "suspended_by_kind" field in the mutation.
-func (m *Mutation) SuspendedByKind() (r SuspendedByKind, exists bool) {
+func (m *Mutation) SuspendedByKind() (r suspensionactor.Kind, exists bool) {
 	v := m.suspended_by_kind
 	if v == nil {
 		return
@@ -7262,7 +7264,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetTimezone(v)
 		return nil
 	case FieldEngagementTrackingDefault:
-		v, ok := value.(EngagementTrackingDefault)
+		v, ok := value.(trackingdecision.Decision)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -7353,7 +7355,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetSuspendedAt(v)
 		return nil
 	case FieldSuspendedByKind:
-		v, ok := value.(SuspendedByKind)
+		v, ok := value.(suspensionactor.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

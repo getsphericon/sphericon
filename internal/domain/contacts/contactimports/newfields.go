@@ -7,13 +7,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // A column mapped to a new Custom field (ADR 0138): a Member's review of the field, with the key,
@@ -24,7 +25,7 @@ import (
 
 // mayCreateFields is nil when the mapping creates no Custom field or role holds
 // custom_fields:manage, and that Permission's refusal otherwise.
-func mayCreateFields(role membership.Role, mapping csvimport.Mapping) error {
+func mayCreateFields(role memberrole.Role, mapping csvimport.Mapping) error {
 	if len(newCustomFields(mapping)) == 0 {
 		return nil
 	}
@@ -48,7 +49,7 @@ func newCustomFields(mapping csvimport.Mapping) []contacts.NewCustomField {
 // Workspace has), a label by the name rule, a type of a Custom field, and a datetime field's date
 // format. It writes the Custom field of its key (targetOf), so a second column of the key is refused
 // as any repeated target is.
-func checkedNewCustomField(col csvimport.Column, fields map[string]customfield.Type) (csvimport.Column, error) {
+func checkedNewCustomField(col csvimport.Column, fields map[string]customfieldtype.Type) (csvimport.Column, error) {
 	key := contacts.NewCustomFieldKey(col.Key)
 	_, taken := fields[key]
 	if err := contacts.CheckNewCustomFieldKey(key, taken); err != nil {
@@ -63,7 +64,7 @@ func checkedNewCustomField(col csvimport.Column, fields map[string]customfield.T
 		return col, ErrUnknownTarget.On(fieldname.Type)
 	}
 	out := csvimport.Column{Kind: col.Kind, Key: key, Label: label, FieldType: col.FieldType}
-	if t == customfield.TypeDatetime {
+	if t == customfieldtype.Datetime {
 		return dated(out, col.DateFormat)
 	}
 	return out, nil
@@ -71,7 +72,7 @@ func checkedNewCustomField(col csvimport.Column, fields map[string]customfield.T
 
 // withNewFields adds to fields the type of each Custom field the mapping creates, the one its
 // cells are read in, whether the run has created it yet or not.
-func withNewFields(fields map[string]customfield.Type, mapping csvimport.Mapping) map[string]customfield.Type {
+func withNewFields(fields map[string]customfieldtype.Type, mapping csvimport.Mapping) map[string]customfieldtype.Type {
 	for _, f := range newCustomFields(mapping) {
 		fields[f.Key] = f.Type
 	}
@@ -81,7 +82,7 @@ func withNewFields(fields map[string]customfield.Type, mapping csvimport.Mapping
 // createNewCustomFields creates the Custom fields the mapping names, as role, in the transaction
 // of ts: refused whole when role lacks custom_fields:manage, or when the Workspace has taken a key
 // since the mapping was saved (contacts.ErrCustomFieldKeyTaken).
-func (m *Module) createNewCustomFields(ctx context.Context, ts *ent.Scoped, role membership.Role, mapping csvimport.Mapping) error {
+func (m *Module) createNewCustomFields(ctx context.Context, ts *ent.Scoped, role memberrole.Role, mapping csvimport.Mapping) error {
 	if err := mayCreateFields(role, mapping); err != nil {
 		return err
 	}

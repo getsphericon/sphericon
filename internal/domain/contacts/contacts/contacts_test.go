@@ -7,11 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -27,7 +27,7 @@ func TestCreatePersistsAndPublishesContactCreated(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	// test writes: Create is the operation under test: it stores the Contact with a normalized email and publishes contact.created
-	c, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{
+	c, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.CreateInput{
 		Email:        new("  New.Person@Example.com "),
 		FirstName:    new("New"),
 		CustomFields: map[string]any{"plan": "pro"},
@@ -47,7 +47,7 @@ func TestCreateConflictOnAliasKey(t *testing.T) {
 
 	// Case and whitespace do not make a different email.
 	// test writes: the refused Create is the operation under test
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{Email: new(" ALICE@example.com ")})
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.CreateInput{Email: new(" ALICE@example.com ")})
 	require.ErrorIs(t, err, contacts.ErrEmailTaken)
 	assert.Equal(t, contacts.FieldEmail, contacts.ErrEmailTaken.Field())
 	assert.Equal(t, "email already exists", contacts.ErrEmailTaken.Message())
@@ -58,7 +58,7 @@ func TestCreateConflictOnPhone(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	// test writes: the refused Create is the operation under test
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{Phone: new(fixtures.ContactTexterPhone)})
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.CreateInput{Phone: new(fixtures.ContactTexterPhone)})
 	require.ErrorIs(t, err, contacts.ErrPhoneTaken)
 }
 
@@ -67,7 +67,7 @@ func TestCreateConflictOnSubjectID(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	// test writes: the refused Create is the operation under test
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{SubjectID: new("job-anon")})
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.CreateInput{SubjectID: new("job-anon")})
 	require.ErrorIs(t, err, contacts.ErrSubjectIDTaken)
 }
 
@@ -75,7 +75,7 @@ func TestUpdateChangesOnlyGivenAttributes(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), LastName: patch.Set("Jones")})
+	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), LastName: patch.Set("Jones")})
 	require.NoError(t, err)
 	assert.Equal(t, "Jones", lo.FromPtr(c.LastName))
 	assert.Equal(t, "Alice", lo.FromPtr(c.FirstName), "untouched attribute stays")
@@ -88,10 +88,10 @@ func TestUpdateNotFoundAcrossWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), 999999))})
+	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), 999999))})
 	require.ErrorIs(t, err, contacts.ErrNotFound)
 
-	_, err = m.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID)), LastName: patch.Set("X")})
+	_, err = m.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID)), LastName: patch.Set("X")})
 	assert.ErrorIs(t, err, contacts.ErrNotFound, "another workspace cannot touch the contact")
 }
 
@@ -99,7 +99,7 @@ func TestUpdateConflict(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set(fixtures.ContactBobEmail)})
+	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set(fixtures.ContactBobEmail)})
 	require.ErrorIs(t, err, contacts.ErrEmailTaken)
 }
 
@@ -107,7 +107,7 @@ func TestUpsertResolvesExistingContactByAliasKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{
+	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.UpsertInput{
 		Email:        new("Alice@example.com"),
 		Phone:        new("+14155550116"),
 		FirstName:    patch.Set("Alicia"),
@@ -123,7 +123,7 @@ func TestUpsertResolvesExistingContactByAliasKey(t *testing.T) {
 	assert.Empty(t, created)
 
 	// The newly added phone now resolves the same contact.
-	again, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{Phone: new("+14155550116")})
+	again, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.UpsertInput{Phone: new("+14155550116")})
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.ContactAliceID), again.Contact.ID)
 }
@@ -132,12 +132,12 @@ func TestUpsertCreatesAndPublishesOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{SubjectID: new("user-77"), Email: new("u77@example.com")})
+	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.UpsertInput{SubjectID: new("user-77"), Email: new("u77@example.com")})
 	require.NoError(t, err)
 	assert.True(t, res.Created)
 	env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"contactId": res.Contact.ID})
 
-	again, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{SubjectID: new("user-77")})
+	again, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.UpsertInput{SubjectID: new("user-77")})
 	require.NoError(t, err)
 	assert.False(t, again.Created)
 	assert.Equal(t, res.Contact.ID, again.Contact.ID)
@@ -149,7 +149,7 @@ func TestUpsertRequiresAnAliasKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	_, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{FirstName: patch.Set("Nobody"), Email: new("  ")})
+	_, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.UpsertInput{FirstName: patch.Set("Nobody"), Email: new("  ")})
 	assert.ErrorIs(t, err, contacts.ErrIdentityRequired)
 }
 
@@ -157,7 +157,7 @@ func TestUpsertDoesNotResolveAnotherWorkspacesContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contact.SourceManual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
+	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contactsource.Manual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.True(t, res.Created, "Alice's email is free in Globex, so a new contact is made")
 	assert.NotEqual(t, int64(fixtures.ContactAliceID), res.Contact.ID)

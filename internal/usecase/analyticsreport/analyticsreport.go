@@ -36,6 +36,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -98,7 +101,7 @@ func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (report
 // so every message counts, not one per person.
 func sentIn(since, until time.Time) predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
 	)
 }
@@ -146,19 +149,19 @@ func machineOpenedCount(ctx context.Context, s *ent.Scoped, days reportday.Windo
 
 func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
 	var automationsByState []struct {
-		ActivityState automation.ActivityState `json:"activity_state"`
-		Count         int                      `json:"count"`
+		ActivityState definitionstate.ActivityState `json:"activity_state"`
+		Count         int                           `json:"count"`
 	}
 	err := s.Automation().Query().GroupBy(automation.FieldActivityState).Aggregate(ent.Count()).Scan(ctx, &automationsByState)
 	if err != nil {
 		return Automations{}, err
 	}
 	var runsByStatus []struct {
-		ProgressState automationrun.ProgressState `json:"progress_state"`
-		Count         int                         `json:"count"`
+		ProgressState runstate.ProgressState `json:"progress_state"`
+		Count         int                    `json:"count"`
 	}
 	err = s.AutomationRun().Query().
-		Where(automationrun.ProgressStateIn(automationrun.ProgressStateActive, automationrun.ProgressStateCompleted)).
+		Where(automationrun.ProgressStateIn(runstate.ProgressStateActive, runstate.ProgressStateCompleted)).
 		GroupBy(automationrun.FieldProgressState).Aggregate(ent.Count()).Scan(ctx, &runsByStatus)
 	if err != nil {
 		return Automations{}, err
@@ -166,15 +169,15 @@ func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
 	var out Automations
 	for _, r := range automationsByState {
 		out.Total += r.Count
-		if r.ActivityState == automation.ActivityStateActive {
+		if r.ActivityState == definitionstate.ActivityStateActive {
 			out.Active = r.Count
 		}
 	}
 	for _, r := range runsByStatus {
 		switch r.ProgressState {
-		case automationrun.ProgressStateActive:
+		case runstate.ProgressStateActive:
 			out.RunsActive = r.Count
-		case automationrun.ProgressStateCompleted:
+		case runstate.ProgressStateCompleted:
 			out.RunsCompleted = r.Count
 		default:
 			// The query reads only active and completed runs.

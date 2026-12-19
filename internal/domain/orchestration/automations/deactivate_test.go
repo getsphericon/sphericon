@@ -7,13 +7,11 @@ import (
 	"time"
 
 	entgo "entgo.io/ent"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -21,13 +19,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // ended is how an Enrollment ended, and when it was last written.
 type ended struct {
 	ID        int64
-	State     automationrun.ProgressState
+	State     runstate.ProgressState
 	EndedAt   *time.Time
 	UpdatedAt time.Time
 }
@@ -51,11 +51,11 @@ func TestDeactivateEndsEveryActiveEnrollment(t *testing.T) {
 	off, err := m.Deactivate(ctx, s, fixtures.AutomationWelcomeSeriesID)
 
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateInactive, off.Automation.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, off.Automation.ActivityState)
 	assert.Equal(t, 3, off.Ended, "the three Enrollments the fixtures hold active")
 	for _, id := range waiting {
 		run := env.Unscoped.AutomationRun.GetX(ctx, id)
-		assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+		assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 		require.NotNil(t, run.EndedAt)
 		assert.WithinRange(t, *run.EndedAt, earliest, time.Now().Add(time.Second))
 		assert.Nil(t, run.ResumeAt, "no resume is pending")
@@ -76,7 +76,7 @@ func TestDeactivateLeavesAGoalReachedEnrollmentAlone(t *testing.T) {
 	runID, contactID := recoveryRun(t, env)
 	handEvent(t, env, contactID, recoveryGoal, time.Now())
 	reached := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	require.Equal(t, automationrun.ProgressStateGoalReached, reached.ProgressState)
+	require.Equal(t, runstate.ProgressStateGoalReached, reached.ProgressState)
 
 	off, err := m.Deactivate(ctx, s, fixtures.AutomationPaymentRecoveryID)
 
@@ -191,7 +191,7 @@ func TestDeactivateSkipsAnEnrollmentErasedMeanwhile(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, off.Ended, "the Enrollment erased meanwhile is not counted")
-	assert.Equal(t, automation.ActivityStateInactive, off.Automation.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, off.Automation.ActivityState)
 	exits := testhelper.Queued[*orchestrationevents.EnrollmentChange](t, env, systemevent.AutomationExited)
 	exited := lo.Map(exits, func(e *orchestrationevents.EnrollmentChange, _ int) int64 { return e.ContactID })
 	assert.Equal(t, []int64{fixtures.ContactBouncedID, fixtures.ContactAliceID}, exited, "the two that remained")

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // TrackingDomainUpdate is the builder for updating TrackingDomain entities.
@@ -36,13 +37,13 @@ func (_u *TrackingDomainUpdate) SetUpdatedAt(v time.Time) *TrackingDomainUpdate 
 }
 
 // SetRotationState sets the "rotation_state" field.
-func (_u *TrackingDomainUpdate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainUpdate {
+func (_u *TrackingDomainUpdate) SetRotationState(v trackinghost.RotationState) *TrackingDomainUpdate {
 	_u.mutation.SetRotationState(v)
 	return _u
 }
 
 // SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
-func (_u *TrackingDomainUpdate) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainUpdate {
+func (_u *TrackingDomainUpdate) SetNillableRotationState(v *trackinghost.RotationState) *TrackingDomainUpdate {
 	if v != nil {
 		_u.SetRotationState(*v)
 	}
@@ -50,13 +51,13 @@ func (_u *TrackingDomainUpdate) SetNillableRotationState(v *trackingdomain.Rotat
 }
 
 // SetServingState sets the "serving_state" field.
-func (_u *TrackingDomainUpdate) SetServingState(v trackingdomain.ServingState) *TrackingDomainUpdate {
+func (_u *TrackingDomainUpdate) SetServingState(v trackinghost.ServingState) *TrackingDomainUpdate {
 	_u.mutation.SetServingState(v)
 	return _u
 }
 
 // SetNillableServingState sets the "serving_state" field if the given value is not nil.
-func (_u *TrackingDomainUpdate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainUpdate {
+func (_u *TrackingDomainUpdate) SetNillableServingState(v *trackinghost.ServingState) *TrackingDomainUpdate {
 	if v != nil {
 		_u.SetServingState(*v)
 	}
@@ -104,13 +105,13 @@ func (_u *TrackingDomainUpdate) ClearCheckedAt() *TrackingDomainUpdate {
 }
 
 // SetReason sets the "reason" field.
-func (_u *TrackingDomainUpdate) SetReason(v trackingdomain.Reason) *TrackingDomainUpdate {
+func (_u *TrackingDomainUpdate) SetReason(v trackinghost.Reason) *TrackingDomainUpdate {
 	_u.mutation.SetReason(v)
 	return _u
 }
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *TrackingDomainUpdate) SetNillableReason(v *trackingdomain.Reason) *TrackingDomainUpdate {
+func (_u *TrackingDomainUpdate) SetNillableReason(v *trackinghost.Reason) *TrackingDomainUpdate {
 	if v != nil {
 		_u.SetReason(*v)
 	}
@@ -287,13 +288,13 @@ func (_u *TrackingDomainUpdateOne) SetUpdatedAt(v time.Time) *TrackingDomainUpda
 }
 
 // SetRotationState sets the "rotation_state" field.
-func (_u *TrackingDomainUpdateOne) SetRotationState(v trackingdomain.RotationState) *TrackingDomainUpdateOne {
+func (_u *TrackingDomainUpdateOne) SetRotationState(v trackinghost.RotationState) *TrackingDomainUpdateOne {
 	_u.mutation.SetRotationState(v)
 	return _u
 }
 
 // SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
-func (_u *TrackingDomainUpdateOne) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainUpdateOne {
+func (_u *TrackingDomainUpdateOne) SetNillableRotationState(v *trackinghost.RotationState) *TrackingDomainUpdateOne {
 	if v != nil {
 		_u.SetRotationState(*v)
 	}
@@ -301,13 +302,13 @@ func (_u *TrackingDomainUpdateOne) SetNillableRotationState(v *trackingdomain.Ro
 }
 
 // SetServingState sets the "serving_state" field.
-func (_u *TrackingDomainUpdateOne) SetServingState(v trackingdomain.ServingState) *TrackingDomainUpdateOne {
+func (_u *TrackingDomainUpdateOne) SetServingState(v trackinghost.ServingState) *TrackingDomainUpdateOne {
 	_u.mutation.SetServingState(v)
 	return _u
 }
 
 // SetNillableServingState sets the "serving_state" field if the given value is not nil.
-func (_u *TrackingDomainUpdateOne) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainUpdateOne {
+func (_u *TrackingDomainUpdateOne) SetNillableServingState(v *trackinghost.ServingState) *TrackingDomainUpdateOne {
 	if v != nil {
 		_u.SetServingState(*v)
 	}
@@ -355,13 +356,13 @@ func (_u *TrackingDomainUpdateOne) ClearCheckedAt() *TrackingDomainUpdateOne {
 }
 
 // SetReason sets the "reason" field.
-func (_u *TrackingDomainUpdateOne) SetReason(v trackingdomain.Reason) *TrackingDomainUpdateOne {
+func (_u *TrackingDomainUpdateOne) SetReason(v trackinghost.Reason) *TrackingDomainUpdateOne {
 	_u.mutation.SetReason(v)
 	return _u
 }
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *TrackingDomainUpdateOne) SetNillableReason(v *trackingdomain.Reason) *TrackingDomainUpdateOne {
+func (_u *TrackingDomainUpdateOne) SetNillableReason(v *trackinghost.Reason) *TrackingDomainUpdateOne {
 	if v != nil {
 		_u.SetReason(*v)
 	}

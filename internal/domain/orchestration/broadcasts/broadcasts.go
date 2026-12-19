@@ -20,7 +20,6 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-
 	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 
@@ -52,7 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/localspan"
 )
@@ -258,19 +257,6 @@ func (l LocalTime) Span() (localspan.Span, error) {
 func (l LocalTime) check() error {
 	_, err := validation.ParseMoment(validation.Nested(fieldname.Schedule, fieldname.Time), localspan.Value(l.Date, l.Time), time.UTC)
 	return err
-}
-
-// dueFor is when a Contact whose time zone is contactZone is due under the schedule: the time on its
-// date in the Contact's zone, else the Workspace's (workspaceZone), else UTC (timezone.Zone: a
-// zone the database does not know is the Workspace's). The plan freezes it on each Recipient and the
-// Sending window question judges each Contact at it, so the two agree.
-func (l LocalTime) dueFor(contactZone, workspaceZone *string) (time.Time, error) {
-	loc, err := timezone.Zone(contactZone, workspaceZone)
-	if err != nil {
-		return time.Time{}, err
-	}
-	due, err := localspan.DueIn(l.Date, l.Time, loc)
-	return due.UTC(), err
 }
 
 // localTimeOf is the Local-time schedule a Broadcast is armed by, if it is.
@@ -718,7 +704,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		q := ts.Broadcast().Create().
 			SetChannel(channel).
 			SetName(name).
-			SetSendState(broadcast.SendStateDraft).
+			SetSendState(sendstate.Draft).
 			// Both link settings start on; the content of the one Channel that reads each sets it.
 			SetLinkPreview(true).
 			SetLinkTracking(true).
@@ -919,7 +905,7 @@ type ListFilter struct {
 	Archived bool
 	// Search keeps the Broadcasts whose name contains it, ignoring case.
 	Search     string
-	SendStates []broadcast.SendState
+	SendStates []sendstate.State
 	Channels   []channels.Channel
 	Order      Order
 }
@@ -1076,7 +1062,7 @@ func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in Set
 
 // archivable is the statuses a Broadcast is archived in: a draft and a finished one. A scheduled
 // or sending Broadcast is work in flight, Live use of itself (ADR 0099).
-var archivable = []broadcast.SendState{broadcast.SendStateDraft, broadcast.SendStateSent, broadcast.SendStateFailed, broadcast.SendStateCancelled}
+var archivable = []sendstate.State{sendstate.Draft, sendstate.Sent, sendstate.Failed, sendstate.Cancelled}
 
 // Archive puts a draft, sent, failed or cancelled Broadcast aside (ADR 0100) and returns it: it leaves the
 // lists for the archived view, its Recipients, report, tracking and figures stay, and it is
@@ -1126,7 +1112,7 @@ type Report struct {
 	// Due is how a Local-time schedule spread the sending (ADR 0157).
 	Due
 
-	SendState  broadcast.SendState
+	SendState  sendstate.State
 	HoldReason *holdreason.Reason
 	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
 	// domain (ADR 0185); nil off email (mailboxProviders).
@@ -1171,7 +1157,7 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 // revision: reading it again changes nothing), or a draft someone wrote since (ErrRevisionChanged).
 // A nil revision names none (ADR 0205).
 func editOfDraft(s *ent.Scoped, id int64, revision *int64) *ent.BroadcastScopedUpdateOne {
-	return s.Broadcast().EditAt(id, revision).Where(broadcast.SendStateEQ(broadcast.SendStateDraft), broadcast.ArchivedAtIsNil()).
+	return s.Broadcast().EditAt(id, revision).Where(broadcast.SendStateEQ(sendstate.Draft), broadcast.ArchivedAtIsNil()).
 		Refusing(ErrNotFound, ErrRevisionChanged, refuseArchived, refuseNotDraft)
 }
 
@@ -1186,7 +1172,7 @@ func (m *Module) editDraft(ctx context.Context, s *ent.Scoped, id int64, u *ent.
 
 // refuseNotDraft is ErrNotDraft for a Broadcast past draft: only a draft is edited.
 func refuseNotDraft(b *ent.Broadcast) error {
-	if b.SendState != broadcast.SendStateDraft {
+	if b.SendState != sendstate.Draft {
 		return ErrNotDraft
 	}
 	return nil

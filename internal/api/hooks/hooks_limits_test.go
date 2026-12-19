@@ -9,7 +9,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -45,7 +45,7 @@ func TestAStoreFailureAnswers5xxAndRecordsNothing(t *testing.T) {
 
 func TestABodyOverTheCapIsRefusedUnreadByEveryKindOfAdapter(t *testing.T) {
 	env := setupHooks(t)
-	big := strings.Repeat("x", inbound.MaxBodyBytes+1)
+	big := strings.Repeat("x", inboundfacts.MaxBodyBytes+1)
 
 	published := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", big)
 	sns := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, big)
@@ -61,17 +61,17 @@ func TestARequestOfMoreFactsThanTheLimitIsRefusedWholeAndOneAtTheLimitIsTaken(t 
 	t.Run("at the limit", func(t *testing.T) {
 		env := setupHooks(t)
 
-		rec := postEvent(t, env, key, "hook", "pw", facts(inbound.MaxFacts))
+		rec := postEvent(t, env, key, "hook", "pw", facts(inboundfacts.MaxFacts))
 
 		assert.Equal(t, http.StatusOK, rec.Code)
 		recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
 		recipients := lo.Map(recorded, func(e *sendingevents.MessageDelivery, _ int) string { return e.Email })
-		assert.ElementsMatch(t, factRecipients(inbound.MaxFacts), recipients)
+		assert.ElementsMatch(t, factRecipients(inboundfacts.MaxFacts), recipients)
 	})
 	t.Run("over the limit", func(t *testing.T) {
 		env := setupHooks(t)
 
-		rec := postEvent(t, env, key, "hook", "pw", facts(inbound.MaxFacts+1))
+		rec := postEvent(t, env, key, "hook", "pw", facts(inboundfacts.MaxFacts+1))
 
 		assert.Equal(t, http.StatusInternalServerError, rec.Code)
 		recorded := env.QueuedEvents(t, deliveryNames...)

@@ -7,8 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -17,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -67,11 +66,11 @@ func TestARecordOptOutStepOptsTheContactOutOfItsSourceAndTheStepsAfterItRun(t *t
 	recorded := actionOptOuts(t, env, contactID)
 	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, recorded, "the Contact's page says that an Action recorded it")
 	outcome := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
-	assert.Equal(t, automationsteprecord.OutcomeDone, outcome)
+	assert.Equal(t, automationstep.OutcomeDone, outcome)
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", plan, "the next step ran")
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 }
 
 // A Step that opts out of its own Automation completes and the next Step runs.
@@ -84,9 +83,9 @@ func TestARecordOptOutStepOfItsOwnAutomationCompletesAndAdvancesTheEnrollment(t 
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 	outcome := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
-	assert.Equal(t, automationsteprecord.OutcomeDone, outcome, "the step completes")
+	assert.Equal(t, automationstep.OutcomeDone, outcome, "the step completes")
 	reached := recordStepIDs(stepRecordsOf(t, env, runID))
 	first := env.StepIDAt(t, runID, 0)
 	second := env.StepIDAt(t, runID, 1)
@@ -117,9 +116,9 @@ func TestARecordOptOutStepOfItsOwnAutomationAdvancesWhenTheOptOutAlreadyStood(t 
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 	outcome := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
-	assert.Equal(t, automationsteprecord.OutcomeDone, outcome)
+	assert.Equal(t, automationstep.OutcomeDone, outcome)
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", plan, "the next Step ran")
 }
@@ -136,7 +135,7 @@ func TestARecordOptOutStepOfAContactWithNoDestinationIsSkippedAndTheEnrollmentMo
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	rec := recordOfStep(t, env, runID, 0)
-	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(rec.Outcome))
+	assert.Equal(t, automationstep.OutcomeSkipped, lo.FromPtr(rec.Outcome))
 	assert.Equal(t, automationstep.SkipNoDestination, lo.FromPtr(rec.SkipReason))
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", plan)

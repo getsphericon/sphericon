@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Clearing the postal address and scheduling an email Broadcast both take the Workspace's lock
@@ -31,7 +31,7 @@ func TestAClearingOfThePostalAddressQueuedFirstRefusesTheSchedule(t *testing.T) 
 	require.NoError(t, errs["clear"])
 	require.ErrorIs(t, errs["schedule"], outboundmessages.ErrPostalAddressRequired)
 	status := r.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostmasterID).SendState
-	assert.Equal(t, broadcast.SendStateDraft, status)
+	assert.Equal(t, sendstate.Draft, status)
 }
 
 func TestAScheduleQueuedFirstRefusesTheClearingOfThePostalAddress(t *testing.T) {

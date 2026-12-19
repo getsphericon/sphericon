@@ -9,11 +9,6 @@ import (
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -45,15 +40,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -140,12 +140,13 @@ import (
 // goverter:extend enrollmentProgressStateIn
 type Inputs interface {
 	// goverter:enum:transform value
-	EnrollmentProgressState(source externalapi.EnrollmentProgressState) automationrun.ProgressState
+	EnrollmentProgressState(source externalapi.EnrollmentProgressState) runstate.ProgressState
 
 	// goverter:enum:transform value
 	PreviewWaitOutcome(source externalapi.PreviewWaitOutcome) automations.WaitOutcome
 
-	CustomerImportMode(source externalapi.CustomerImportMode) connection.CustomerImportMode
+	// goverter:enum:transform value
+	CustomerImportMode(source externalapi.CustomerImportMode) customerimportmode.Mode
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	// goverter:map ProviderId ProviderID
@@ -311,11 +312,11 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput, ifMatch string) (contacts.CustomFieldUpdateInput, error)
-	// goverter:enum:map CustomFieldTypeString TypeString
-	// goverter:enum:map CustomFieldTypeNumber TypeNumber
-	// goverter:enum:map CustomFieldTypeBool TypeBool
-	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
-	CustomFieldType(source externalapi.CustomFieldType) customfield.Type
+	// goverter:enum:map CustomFieldTypeString String
+	// goverter:enum:map CustomFieldTypeNumber Number
+	// goverter:enum:map CustomFieldTypeBool Bool
+	// goverter:enum:map CustomFieldTypeDatetime Datetime
+	CustomFieldType(source externalapi.CustomFieldType) customfieldtype.Type
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171). The customer's server vouches for the keys
 	// it sends, so they replace those of a Contact found by its subjectId (ADR 0265).
@@ -437,9 +438,8 @@ type Inputs interface {
 	AutomationReportInput(source externalapi.AutomationsReportParams) automations.ReportInput
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
-	// The contract's members are named as ent's: goverter matches them by name (ent's Default
-	// constant beside EntryPolicyOnce keeps the value transform from telling them apart).
-	EntryPolicy(source externalapi.EntryPolicy) automationversion.EntryPolicy
+	// goverter:enum:transform value
+	EntryPolicy(source externalapi.EntryPolicy) entrypolicy.Policy
 	// goverter:enum:transform value
 	DateRecurrence(source externalapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).
@@ -462,7 +462,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source externalapi.EngagementTrackingChannel) channels.Channel
 	// goverter:enum:transform value
-	EngagementTrackingState(source externalapi.EngagementTrackingState) engagementtrackingconsent.State
+	EngagementTrackingState(source externalapi.EngagementTrackingState) trackingconsent.State
 	// The Engagement tracking consent a batch item carries.
 	ContactEngagementTracking(source externalapi.ContactEngagementTrackingInput) engagementtracking.ContactObservations
 	EngagementTrackingObservation(source externalapi.EngagementTrackingObservationInput) engagementtracking.Observation
@@ -532,10 +532,10 @@ func namePatch(o externalapi.OptName) patch.Field[string]       { return convert
 func namePtrIn(o externalapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type through the enum's method.
-func customFieldTypePatch(c Inputs, o externalapi.OptCustomFieldType) patch.Field[customfield.Type] {
+func customFieldTypePatch(c Inputs, o externalapi.OptCustomFieldType) patch.Field[customfieldtype.Type] {
 	v, ok := o.Get()
 	if !ok {
-		return patch.Keep[customfield.Type]()
+		return patch.Keep[customfieldtype.Type]()
 	}
 	return patch.Set(c.CustomFieldType(v))
 }
@@ -588,7 +588,7 @@ func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64 {
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
-func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressState) automationrun.ProgressState {
+func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressState) runstate.ProgressState {
 	v, ok := o.Get()
 	if !ok {
 		return ""

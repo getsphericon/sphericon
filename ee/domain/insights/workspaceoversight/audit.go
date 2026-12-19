@@ -4,10 +4,10 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 )
 
 // AuditEntriesInput is the page of a Workspace's Audit log the console asks for: the cursor a
@@ -58,7 +58,7 @@ func staffPageOf(p pagination.IDPage[*ent.AuditEntry]) auditlog.Page {
 	out := auditlog.Page{Entries: make([]auditlog.View, len(p.Items))}
 	for i, e := range p.Items {
 		v := auditlog.ViewOf(e)
-		if e.ActorKind == auditentry.ActorKindService {
+		if e.ActorKind == auditactor.Service {
 			v.ActorKind, v.ActorID, v.ActorName = string(e.ActorKind), e.ActorID, e.ActorName
 		}
 		out.Entries[i] = v

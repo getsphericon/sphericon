@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 func at(y int, m time.Month, d, h int) time.Time { return time.Date(y, m, d, h, 0, 0, 0, time.UTC) }
@@ -63,7 +64,7 @@ func settle(t *testing.T, env *testhelper.TestEnv, key string, when time.Time) {
 	// test writes: the send settling after the measurement is the late writer the refresh is checked against
 	require.NoError(t, env.DB.Scoped(fixtures.MeterID).OutboundMessage().Update().
 		Where(outboundmessage.IdempotencyKey("meter:"+key)).
-		SetDeliveryState(outboundmessage.DeliveryStateSent).SetSentAt(when).Exec(t.Context()))
+		SetDeliveryState(deliverystate.Sent).SetSentAt(when).Exec(t.Context()))
 }
 
 // figure is Meter's emails_sent figure of the period, failing when there is none.
