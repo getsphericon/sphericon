@@ -27,7 +27,6 @@ import (
 var (
 	errUnavailable = validation.Unavailable("customer import: provider unavailable", i18n.ErrorsConnectionVerificationUnavailable)
 	errAccess      = validation.Unprocessable("customer import: customer access refused", i18n.ErrorsConnectionOauthRequired)
-	errSettings    = validation.Unprocessable("customer import: invalid import settings", i18n.ErrorsProviderSettingsInvalid)
 	customerID     = regexp.MustCompile(`^gid://shopify/Customer/(\d+)$`)
 )
 
@@ -69,8 +68,8 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 		return Preview{}, err
 	}
 	examples := make(map[string]string, len(connections.CustomerImportFields))
-	for _, key := range connections.CustomerImportFields {
-		examples[key] = ""
+	for _, field := range connections.CustomerImportFields {
+		examples[field.Key] = ""
 	}
 	for _, customer := range page.GetCustomers() {
 		for key, value := range fields(customer) {
@@ -138,7 +137,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 
 func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor string) (*v1.ListCustomersResponse, string, error) {
 	if len(cursor) > 8192 {
-		return nil, "", errSettings
+		return nil, "", connections.ErrCustomerImportSettings
 	}
 	reader, ok := u.executor.(providerexec.CustomerReader)
 	if !ok {
@@ -165,20 +164,11 @@ func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor stri
 	}
 }
 
-// customerReaders reads each key of connections.CustomerImportFields, the one list of them, from a customer.
-var customerReaders = map[string]func(*v1.Customer) string{
-	"email":     (*v1.Customer).GetEmail,
-	"phone":     (*v1.Customer).GetPhone,
-	"firstName": (*v1.Customer).GetFirstName,
-	"lastName":  (*v1.Customer).GetLastName,
-	"locale":    (*v1.Customer).GetLocale,
-}
-
 func fields(customer *v1.Customer) map[string]any {
 	values := make(map[string]any, len(customer.GetProperties())+len(connections.CustomerImportFields))
-	for _, key := range connections.CustomerImportFields {
-		if value := customerReaders[key](customer); value != "" {
-			values[key] = value
+	for _, field := range connections.CustomerImportFields {
+		if value := field.Value(customer); value != "" {
+			values[field.Key] = value
 		}
 	}
 	for key, value := range customer.GetProperties() {

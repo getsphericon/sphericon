@@ -21,7 +21,7 @@ import (
 
 var (
 	errOrderImportUnavailable = validation.Unavailable("order import: provider unavailable", i18n.ErrorsOrderImportUnavailable)
-	errOrderImportAccess      = validation.Unprocessable("order import: order access refused", i18n.ErrorsOrderImportAccess)
+	errOrderImportAccess      = validation.Conflict("order import: order access refused", i18n.ErrorsOrderImportAccess)
 )
 
 // OrderImportCheckpoint identifies the last committed page of a historical import.
