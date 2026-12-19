@@ -8,7 +8,7 @@ import { workspacePageHead } from '../../../../../../utils/pageHead.ts'
 export const Route = createFileRoute(
   '/workspaces/$workspaceId/settings/data-sources/platforms/$platform',
 )({
-  validateSearch: z.object({ inputId: zEntityId.optional() }),
+  validateSearch: z.object({ inputId: zEntityId.optional(), connectionId: zEntityId.optional() }),
   head: (context) =>
     workspacePageHead(
       context,

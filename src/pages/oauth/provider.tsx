@@ -11,11 +11,9 @@ import {
   siteConnectionsCompleteOAuthMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as connectStoreRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
-import { Route as storeRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
-import { isStoreProvider } from '../../utils/storeProvider.ts'
+import { storeServiceLink } from '../../utils/storeProvider.ts'
 
 export function ProviderOAuthPage() {
   const { t } = useTranslation()
@@ -37,32 +35,20 @@ export function ProviderOAuthPage() {
       }
     },
   })
-  const { data: catalog } = useQuery({
+  const providerId = finish.data?.providerId ?? pending?.providerId
+  const catalog = useQuery({
     ...siteConnectionsCatalogOptions({ path: { workspaceId: workspaceId ?? '' } }),
-    enabled: workspaceId !== undefined && finish.data !== undefined,
+    enabled: workspaceId !== undefined && providerId !== undefined,
   })
-  const finishedProvider = catalog?.find(({ providerId }) => providerId === finish.data?.providerId)
-  const connectionId =
-    finishedProvider && isStoreProvider(finishedProvider) ? finish.data?.id : pending?.connectionId
+  const provider = catalog.data?.find((entry) => entry.providerId === providerId)
   const interrupted = query.has('error') || finish.isError
 
   function returnLink(id: string) {
     const params = { workspaceId: id }
-    if (connectionId) {
+    if (providerId && !catalog.isPending) {
       return (
-        <ButtonLink to={storeRoute.to} params={{ ...params, connectionId }} variant="default">
-          {t(($) => $.settings.store.open)}
-        </ButtonLink>
-      )
-    }
-    if (pending) {
-      return (
-        <ButtonLink
-          to={connectStoreRoute.to}
-          params={{ ...params, providerId: pending.providerId }}
-          variant="default"
-        >
-          {t(($) => $.settings.store.continue)}
+        <ButtonLink {...storeServiceLink(id, providerId, provider)} variant="default">
+          {finish.data ? t(($) => $.settings.store.open) : t(($) => $.settings.store.continue)}
         </ButtonLink>
       )
     }

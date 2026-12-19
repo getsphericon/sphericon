@@ -15,9 +15,11 @@ import { suspenseInfinite } from '../../../utils/suspenseInfinite.ts'
 export function StoreOrderEvents({
   workspaceId,
   connectionId,
+  canRetry,
 }: {
   workspaceId: string
   connectionId: string
+  canRetry: boolean
 }) {
   const { t } = useTranslation()
   const path = { workspaceId, id: connectionId }
@@ -68,6 +70,7 @@ export function StoreOrderEvents({
             header: '',
             meta: { align: 'end' },
             cell: ({ row: { original: event } }) =>
+              canRetry &&
               event.outcome === 'failed' && (
                 <Button
                   size="compact-xs"

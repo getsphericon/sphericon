@@ -28,36 +28,48 @@ test('an interrupted authorization can return to Data sources and restart setup'
   await expectAccessible()
 })
 
-test('a successful authorization returns the member to the saved store', async () => {
-  const id = testId(45)
-  const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
-  worker.use(
-    handleSiteConnectionsCatalog({
-      body: [{ ...SHOPIFY_SETUP_PROVIDER, providerId: 'store-provider' }],
-    }),
-    handleSiteConnectionsCompleteOAuth(async ({ request }) => {
-      expect(await request.json()).toEqual({ callbackQuery })
-      return HttpResponse.json({
-        id,
-        name: 'Test store',
-        providerId: 'store-provider',
-        settingsVersion: 1,
-        paused: false,
-        managed: false,
-        canChangeAuthorization: true,
-        canSetPause: true,
-        canDelete: true,
-        orderSubscriptionState: 'inactive',
-      })
-    }),
-  )
-  const { screen } = await renderWithRouter(<ProviderOAuthPage />, {
-    route: Route,
-    initialPath: `/oauth/provider?${callbackQuery}`,
-  })
-  await screen.getByRole('button', { name: 'Save authorization' }).click()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open store' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/data-sources/stores/${id}`)
-  await expectAccessible()
-})
+test.each([
+  { capabilities: ['commerceSync', 'businessEvents'], route: 'connect-store' },
+  { capabilities: ['commerceSync', 'businessEvents', 'eventSource'], route: 'platforms' },
+] as const)(
+  'a successful authorization returns the member to $route',
+  async ({ capabilities, route }) => {
+    const id = testId(45)
+    const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
+    worker.use(
+      handleSiteConnectionsCatalog({
+        body: [
+          {
+            ...SHOPIFY_SETUP_PROVIDER,
+            providerId: 'store-provider',
+            capabilities: [...capabilities],
+          },
+        ],
+      }),
+      handleSiteConnectionsCompleteOAuth(async ({ request }) => {
+        expect(await request.json()).toEqual({ callbackQuery })
+        return HttpResponse.json({
+          id,
+          name: 'Test store',
+          providerId: 'store-provider',
+          settingsVersion: 1,
+          paused: false,
+          managed: false,
+          canChangeAuthorization: true,
+          canSetPause: true,
+          canDelete: true,
+          orderSubscriptionState: 'inactive',
+        })
+      }),
+    )
+    const { screen } = await renderWithRouter(<ProviderOAuthPage />, {
+      route: Route,
+      initialPath: `/oauth/provider?${callbackQuery}`,
+    })
+    await screen.getByRole('button', { name: 'Save authorization' }).click()
+    await expect
+      .element(screen.getByRole('link', { name: 'Open store connections' }))
+      .toHaveAttribute('href', `/workspaces/101/settings/data-sources/${route}/store-provider`)
+    await expectAccessible()
+  },
+)
