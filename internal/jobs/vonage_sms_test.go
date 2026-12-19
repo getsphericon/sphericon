@@ -81,9 +81,10 @@ func checkVonageBroadcast(t *testing.T, remote, dropResponse bool) {
 				assert.Equal(t, "fixture-key", user)
 				assert.Equal(t, "fixture-secret", password)
 				var msg struct {
-					To   string `json:"to"`
-					From string `json:"from"`
-					Text string `json:"text"`
+					To         string `json:"to"`
+					From       string `json:"from"`
+					Text       string `json:"text"`
+					WebhookURL string `json:"webhook_url"`
 				}
 				if !assert.NoError(t, json.NewDecoder(r.Body).Decode(&msg)) {
 					w.WriteHeader(http.StatusBadRequest)
@@ -94,6 +95,8 @@ func checkVonageBroadcast(t *testing.T, remote, dropResponse bool) {
 				calls.Unlock()
 				assert.Equal(t, from, msg.From)
 				assert.Contains(t, msg.Text, "Sale:")
+				// The Connection has no signature secret, so it takes no delivery reports.
+				assert.Empty(t, msg.WebhookURL)
 				w.WriteHeader(tc.status)
 				if tc.status == http.StatusAccepted {
 					assert.NoError(t, json.NewEncoder(w).Encode(map[string]string{"message_uuid": providerID}))
