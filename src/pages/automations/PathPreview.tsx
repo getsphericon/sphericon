@@ -22,7 +22,7 @@ import type {
   PathPreviewResult,
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
-import { PreviewWaitOutcome } from '../../generated/site/types.gen.ts'
+import { PathPreviewVersion, PreviewWaitOutcome } from '../../generated/site/types.gen.ts'
 import {
   zJsonObject,
   zSiteAutomationPathPreviewsPreviewBody,
@@ -32,6 +32,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { i18n } from '../../i18n.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { jsonText } from '../../utils/jsonText.ts'
+import { isOneOf } from '../../utils/oneOf.ts'
 import { allSteps, flowOf } from './definition.ts'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
@@ -54,6 +55,8 @@ const objectText = z.string().transform((text, ctx) => {
   }
   return parsed.data
 })
+
+const pathPreviewVersions = Object.values(PathPreviewVersion)
 
 const previewSchema = zSiteAutomationPathPreviewsPreviewBody.extend({
   contactId: chosen(zSiteAutomationPathPreviewsPreviewBody.shape.contactId),
@@ -195,8 +198,10 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
         allowDeselect={false}
         disabled={preview.isPending}
         onChange={(value) => {
-          form.reset({ contactId, ...assumptions(value === 'draft' ? 'draft' : 'live') })
-          preview.reset()
+          if (isOneOf(pathPreviewVersions, value)) {
+            form.reset({ contactId, ...assumptions(value) })
+            preview.reset()
+          }
         }}
       />
       {waitSteps.length > 0 || httpSteps.length > 0 || definition?.trigger.kind === 'event' ? (

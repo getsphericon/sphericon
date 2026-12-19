@@ -66,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
@@ -126,12 +127,8 @@ func automationStructuralWarnings(c Converter, v *ent.AutomationVersion) []exter
 	return c.AutomationStructuralWarningsToResources(automations.StructuralWarnings(v))
 }
 
-func structuralWarningCode(code string) externalapi.AutomationStructuralWarningCode {
-	return externalapi.AutomationStructuralWarningCode(code)
-}
-
-func structuralWarningSetting(setting string) externalapi.OptAutomationWarningSetting {
-	return convert.OptNonZero[externalapi.OptAutomationWarningSetting](externalapi.AutomationWarningSetting(setting))
+func structuralWarningSetting(c Converter, setting automations.WarningSetting) externalapi.OptAutomationWarningSetting {
+	return convert.OptVia[externalapi.OptAutomationWarningSetting](lo.EmptyableToPtr(setting), c.AutomationWarningSetting)
 }
 
 // automationPath maps a version's steps into the typed path DTO, through the automations module's
@@ -1004,7 +1001,10 @@ type Converter interface {
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (externalapi.AutomationExitMatcher, error)
-	// goverter:map Code | structuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningCode(source automations.WarningCode) externalapi.AutomationStructuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningSetting(source automations.WarningSetting) externalapi.AutomationWarningSetting
 	// goverter:map Setting | structuralWarningSetting
 	// goverter:map StepID StepId | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) externalapi.AutomationStructuralWarning
@@ -1120,19 +1120,12 @@ type Converter interface {
 	DateTriggerToResource(source datetrigger.Date) externalapi.DateTrigger
 	// goverter:map . Form | waitUntilDateForm
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
-	// goverter:enum:transform value
-	SmsFromKindToResource(source messaging.SMSFromKind) externalapi.SmsFromKind
 	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
 	SMSConfigToResource(source integrations.SMSConfig) externalapi.ConnectedSmsConfig
+	// goverter:enum:transform value
+	CallbackSetupToResource(source smsroute.CallbackSetup) externalapi.CallbackSetup
 
-	// goverter:map . Kind | twilioApiKeyConfigKind
-	// goverter:map AccountSID AccountSid
-	// goverter:map APIKeySID ApiKeySid
-	TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) externalapi.TwilioApiKeyConfig
-	// goverter:map . Kind | twilioAuthTokenConfigKind
-	// goverter:map AccountSID AccountSid
-	TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) externalapi.TwilioAuthTokenConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) externalapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -1284,7 +1277,7 @@ type Converter interface {
 	// goverter:map . Failure | webhookFailure
 	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map EventTypes EventTypes | webhookSelections
-	WebhookToResource(source *ent.WebhookEndpoint) externalapi.WebhookResource
+	WebhookToResource(source *ent.WebhookEndpoint) (externalapi.WebhookResource, error)
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
 	// read. The private key is never exposed.
@@ -2215,14 +2208,6 @@ func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {
 	return externalapi.ConnectedSmsConfigKindConnectedSms
 }
 
-func twilioApiKeyConfigKind(integrations.RedactedTwilio) externalapi.TwilioApiKeyConfigKind {
-	return externalapi.TwilioApiKeyConfigKindTwilioApiKey
-}
-
-func twilioAuthTokenConfigKind(integrations.RedactedTwilio) externalapi.TwilioAuthTokenConfigKind {
-	return externalapi.TwilioAuthTokenConfigKindTwilioAuthToken
-}
-
 func connectedTelegramConfigKind(integrations.RedactedTelegram) externalapi.ConnectedTelegramConfigKind {
 	return externalapi.ConnectedTelegramConfigKindConnectedTelegram
 }
@@ -2755,10 +2740,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
-	case integrations.KindTwilioAPIKey:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
-	case integrations.KindTwilioAuthToken:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}, nil
 	}
 	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }

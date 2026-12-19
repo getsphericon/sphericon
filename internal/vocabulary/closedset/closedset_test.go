@@ -42,3 +42,41 @@ func TestCountsNamesEveryMemberWithItsCount(t *testing.T) {
 			lo.Map(got, func(c closedset.Count[colour], _ int) int { return c.Count }))
 	})
 }
+
+func TestParseReadsAMemberAndRefusesAValueOutsideTheSet(t *testing.T) {
+	members := order.Members()
+
+	got, ok := closedset.Parse("green", members)
+	assert.True(t, ok)
+	assert.Equal(t, colour("green"), got)
+
+	for _, outside := range []string{"purple", "", "Green"} {
+		_, ok := closedset.Parse(outside, members)
+		assert.False(t, ok, outside)
+	}
+}
+
+func TestAnOrderParsesItsOwnMembersOnly(t *testing.T) {
+	got, ok := order.Parse("blue")
+	assert.True(t, ok)
+	assert.Equal(t, colour("blue"), got)
+
+	_, ok = order.Parse("purple")
+	assert.False(t, ok)
+}
+
+func TestParseValidReadsWhatTheValidatorAccepts(t *testing.T) {
+	validate := func(c colour) error {
+		if !order.Has(c) {
+			return assert.AnError
+		}
+		return nil
+	}
+
+	got, ok := closedset.ParseValid("red", validate)
+	assert.True(t, ok)
+	assert.Equal(t, colour("red"), got)
+
+	_, ok = closedset.ParseValid("purple", validate)
+	assert.False(t, ok)
+}

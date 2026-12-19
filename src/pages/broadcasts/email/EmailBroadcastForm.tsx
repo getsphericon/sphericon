@@ -8,6 +8,7 @@ import { EmailContentFields, PreviewTextField } from '../../../components/EmailC
 import { MarketingEmailNotices } from '../../../components/MarketingEmailNotices.tsx'
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
+import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
@@ -86,7 +87,7 @@ export const EmailBroadcastForm = withForm({
     const sender = useBroadcastSender('email', integrationId)
     const config = sender.selected?.config
     // The Test inbox takes any From and delivers nothing outside sphericon (ADR 0233).
-    const throughInbox = sender.selected?.provider === 'inbox'
+    const throughInbox = sender.selected?.provider === IntegrationProvider.INBOX
     const effectiveEmail = fromEmail || (config && 'from' in config ? config.from : '')
     const effectiveName = fromName || (config && 'fromName' in config ? config.fromName : '')
 

@@ -58,11 +58,11 @@ func (u *CustomFieldUpdate) Key() string { return u.field.Key }
 
 // Retype returns the type the edit changes the field to, and false when the edit keeps its type.
 func (u *CustomFieldUpdate) Retype() (customfield.Type, bool) {
-	raw, ok := u.in.Type.Get()
-	if !ok || customfield.Type(raw) == u.field.Type {
+	t, ok := u.in.Type.Get()
+	if !ok || t == u.field.Type {
 		return "", false
 	}
-	return customfield.Type(raw), true
+	return t, true
 }
 
 // ApplyCustomFieldUpdate renames the field u was opened on or changes its type, an audited change

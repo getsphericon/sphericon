@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -21,8 +20,9 @@ import (
 type SMSConfig struct {
 	ConnectionID int64
 	// Settings is the sender as the Provider's SMS use schema describes it: `from` and the fields it depends on.
-	Settings     map[string]string
-	CallbacksSet bool
+	Settings map[string]string
+	// CallbackSetup is how the sender's callbacks reach the hook; every stored SMS config carries it.
+	CallbackSetup smsroute.CallbackSetup
 }
 
 func redactSMS(plaintext []byte) (RedactedConfig, error) {
@@ -30,94 +30,38 @@ func redactSMS(plaintext []byte) (RedactedConfig, error) {
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return RedactedConfig{}, err
 	}
-	return RedactedConfig{SMS: &SMSConfig{Settings: cfg.Settings, CallbacksSet: cfg.CallbacksSet}}, nil
+	return RedactedConfig{SMS: &SMSConfig{Settings: cfg.Settings, CallbackSetup: cfg.CallbackSetup}}, nil
 }
 
-type CallbackSetup struct {
+// CallbackVerification is what the adapter needs to verify a delivery callback of an SMS sender:
+// the account fields it reads, the sender settings and the headers it can read.
+type CallbackVerification struct {
 	Provider              providers.ID
 	Credentials, Settings map[string]string
 	Headers               []string
 }
 
-// CallbacksOfConnection reports whether the Integration is an SMS one whose callbacks come from the
-// account of its Connection, with no Inbound adapter of its own.
-func (m *Module) CallbacksOfConnection(row *ent.Integration) bool {
-	return row.Provider == providers.SMS
-}
-
-// ErrNoCallbackAccount means the Integration has nothing to verify callbacks with (a Twilio one
-// with no Auth Token): it reads no callbacks.
-var ErrNoCallbackAccount = errors.New("integrations: no account to verify callbacks with")
-
-// CallbackAccount is what the Integration's configuration adds to its Inbound adapter's settings
-// when a callback is verified: the Twilio account and sender. Another Integration adds none.
-func (m *Module) CallbackAccount(row *ent.Integration) (inbound.Account, error) {
-	if row.Provider != providers.Twilio {
-		return inbound.Account{}, nil
-	}
-	cfg, err := m.twilioConfigOf(row)
-	if err != nil {
-		return inbound.Account{}, err
-	}
-	settings, err := m.InboundSettings(row)
-	if err != nil {
-		return inbound.Account{}, err
-	}
-	if twilio, ok := settings.(inbound.TwilioSettings); !ok || len(twilio.AuthToken.Accepted()) == 0 {
-		return inbound.Account{}, ErrNoCallbackAccount
-	}
-	return inbound.Account{Credentials: map[string]string{"accountSid": cfg.AccountSID}, Settings: cfg.Settings()}, nil
-}
-
-// SMSCallbackSetup opens only the account fields used for callback verification.
-func (m *Module) SMSCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackSetup, error) {
+// SMSCallbackVerification opens only the account fields used for callback verification.
+func (m *Module) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
 	if row.ConnectionID == nil {
-		return CallbackSetup{}, nil
+		return CallbackVerification{}, nil
 	}
 	account, err := m.accounts.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
 	if errors.Is(err, connections.ErrNotFound) {
-		return CallbackSetup{}, nil
+		return CallbackVerification{}, nil
 	}
 	if err != nil {
-		return CallbackSetup{}, err
+		return CallbackVerification{}, err
 	}
 	credentials := account.CallbackCredentials()
 	if len(credentials) == 0 {
-		return CallbackSetup{}, nil
+		return CallbackVerification{}, nil
 	}
 	cfg, err := m.smsConnectionConfig(row)
 	if err != nil {
-		return CallbackSetup{}, err
+		return CallbackVerification{}, err
 	}
-	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings, Headers: account.Setup.Account.CallbackHeaders}, nil
-}
-
-func (m *Module) repointConnectedTwilio(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error) {
-	account, err := m.accounts.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
-	if err != nil || account.Provider != providers.Twilio.ID() {
-		return nil, err
-	}
-	cfg, err := m.smsConnectionConfig(row)
-	if err != nil {
-		return nil, err
-	}
-	cfg.CallbacksSet, err = m.configureConnectedTwilio(ctx, account, cfg, key)
-	if err != nil {
-		return nil, err
-	}
-	sealed, err := secrets.SealJSON(m.cipher, cfg)
-	return &sealed, err
-}
-
-func (m *Module) configureConnectedTwilio(ctx context.Context, account connections.SMSAccount, cfg smsroute.Config, key string) (bool, error) {
-	if len(account.CallbackCredentials()) == 0 {
-		return false, nil
-	}
-	registered, err := m.configureTwilioCallback(ctx, account.Version, account.SendCredentials(), cfg.Settings, key)
-	if err != nil {
-		return false, twilioRefusal(err, cfg.From())
-	}
-	return registered, nil
+	return CallbackVerification{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings, Headers: account.Setup.Account.CallbackHeaders}, nil
 }
 
 func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, error) {
@@ -125,35 +69,38 @@ func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, err
 }
 
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key *string, setup *senderSetup) ([]byte, error) {
-	options := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
-	if options == nil || !options.Exclusive {
-		return plaintext, nil
-	}
 	var cfg smsroute.Config
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return nil, err
+	}
+	options := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
+	if options == nil || !options.Exclusive {
+		// A sender that is not an exclusive resource is never registered: its hook URL is pasted.
+		cfg.CallbackSetup = smsroute.CallbacksManual
+		return json.Marshal(cfg)
 	}
 	if err := m.claimSMS(ctx, s, id, account.Provider, cfg.From()); err != nil {
 		return nil, err
 	}
 	cfg.ClaimProvider = account.Provider
-	if setup != nil && setup.repair && !twilioNumberRepair(account, cfg) {
+	if setup != nil && setup.repair && !account.Setup.CallbackSetup {
 		return nil, ErrNotFound
 	}
-	if account.Provider == providers.Twilio.ID() && len(account.CallbackCredentials()) != 0 {
+	if account.Setup.CallbackSetup {
 		var err error
-		cfg.CallbacksSet, err = m.prepareTwilioCallback(ctx, s, account, cfg, key, setup)
-		if err != nil {
+		if cfg.CallbackSetup, err = m.prepareSMSCallback(ctx, s, account, cfg, key, setup); err != nil {
 			return nil, err
 		}
-	} else if err := m.beginSenderRemote(ctx, s, nil, smsClaimKey(account.Provider, cfg.From()), *key); err != nil {
-		return nil, err
+	} else {
+		if err := m.beginSenderRemote(ctx, s, nil, smsClaimKey(account.Provider, cfg.From()), *key); err != nil {
+			return nil, err
+		}
+		cfg.CallbackSetup = smsroute.CallbacksManual
 	}
 	return json.Marshal(cfg)
 }
 
-// claimSMS holds the resource lock until the sender write commits. A stored Twilio Integration
-// without a Connection claims its sender too.
+// claimSMS holds the resource lock until the sender write commits.
 func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID, from string) error {
 	key := smsClaimKey(provider, from)
 	if err := m.bus.LockIn(ctx, s, key); err != nil {
@@ -163,9 +110,9 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 	if err != nil {
 		return err
 	}
-	rows, err := client.Integration.Query().Where(integration.ProviderIn(providers.SMS, providers.Twilio),
+	rows, err := client.Integration.Query().Where(integration.ProviderEQ(providers.SMS),
 		integration.DiscardedAtIsNil(), integration.IDNEQ(id)).
-		Select(integration.FieldProvider, integration.FieldConfigEncrypted).All(ctx)
+		Select(integration.FieldConfigEncrypted).All(ctx)
 	if err != nil {
 		return err
 	}
@@ -174,11 +121,7 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 		if err != nil {
 			return err
 		}
-		owner := other.ClaimProvider
-		if row.Provider == providers.Twilio {
-			owner = row.Provider.ID()
-		}
-		if owner == provider && other.From() == from {
+		if other.ClaimProvider == provider && other.From() == from {
 			return validation.Conflict("sender resource is already connected", i18n.ErrorsProviderSettingsInvalid)
 		}
 	}

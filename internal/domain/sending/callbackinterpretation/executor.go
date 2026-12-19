@@ -15,7 +15,7 @@ import (
 func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (Answer, error) {
 	// The secret hook key has already established the Workspace and the Sending integration.
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	setup, err := m.integ.SMSCallbackSetup(ctx, s, row)
+	setup, err := m.integ.SMSCallbackVerification(ctx, s, row)
 	if err != nil {
 		return Answer{}, m.refused(ctx, row, "", err)
 	}

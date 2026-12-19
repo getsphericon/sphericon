@@ -197,8 +197,6 @@ function IntegrationsList({
                       case 'ses':
                       case 'sesCompatible':
                       case 'connectedSes':
-                      case 'twilioApiKey':
-                      case 'twilioAuthToken':
                         return config.from
                       case 'connectedSms':
                         return config.settings.from

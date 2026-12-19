@@ -7,12 +7,14 @@ package attentionobservation
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
 var _ = db.Declare(
@@ -70,7 +72,15 @@ func (m *Module) Record(ctx context.Context, l *ent.WorkspaceLocked, blocked []B
 	}
 	prior := make(map[attentionIdentity]*ent.AttentionItem, len(stored))
 	for _, row := range stored {
-		prior[attentionIdentity{orchestrationevents.AttentionKind(row.Kind), orchestrationevents.AttentionObjectType(row.ObjectType), row.ObjectID}] = row
+		kind, ok := closedset.Parse(row.Kind, orchestrationevents.AttentionKinds)
+		if !ok {
+			return fmt.Errorf("attention item %d: %q is no attention kind", row.ID, row.Kind)
+		}
+		objectType, ok := closedset.Parse(row.ObjectType, orchestrationevents.AttentionObjectTypes)
+		if !ok {
+			return fmt.Errorf("attention item %d: %q is no attention object type", row.ID, row.ObjectType)
+		}
+		prior[attentionIdentity{kind, objectType, row.ObjectID}] = row
 	}
 	// PostgreSQL keeps microseconds. Publish exactly the start that a later resolution will read.
 	now := m.now().UTC().Truncate(time.Microsecond)
@@ -94,8 +104,8 @@ func (m *Module) Record(ctx context.Context, l *ent.WorkspaceLocked, blocked []B
 			}
 		}
 	}
-	for _, gone := range prior {
-		change := orchestrationevents.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: orchestrationevents.AttentionKind(gone.Kind), ObjectType: orchestrationevents.AttentionObjectType(gone.ObjectType), ObjectID: gone.ObjectID, StartedAt: gone.StartedAt.UTC(), ResolvedAt: &now}
+	for identity, gone := range prior {
+		change := orchestrationevents.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: identity.kind, ObjectType: identity.objectType, ObjectID: gone.ObjectID, StartedAt: gone.StartedAt.UTC(), ResolvedAt: &now}
 		if err := m.bus.PublishIn(ctx, l.Scope(), &change); err != nil {
 			return err
 		}

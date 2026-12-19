@@ -427,3 +427,18 @@ func OptKey[T ~string, O getter[T]](o O) int64 {
 	}
 	return 0
 }
+
+// ParseEnum reads s as a member of the ogen enum T through the enum's own UnmarshalText, which
+// refuses a value outside it: the way a string a domain package keeps open (a stored name) becomes a
+// contract enum, never a conversion T(s). ok is false for a value the enum does not have.
+func ParseEnum[T ~string, P interface {
+	*T
+	UnmarshalText(data []byte) error
+}](s string) (T, bool) {
+	var v T
+	if err := P(&v).UnmarshalText([]byte(s)); err != nil {
+		var none T
+		return none, false
+	}
+	return v, true
+}

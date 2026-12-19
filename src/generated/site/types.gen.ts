@@ -2898,6 +2898,20 @@ export const BroadcastSendState = {
 export type BroadcastSendState = typeof BroadcastSendState[keyof typeof BroadcastSendState];
 
 /**
+ * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ */
+export const CallbackSetup = {
+  REGISTERED: 'registered',
+  MANUAL: 'manual',
+  NONE: 'none'
+} as const;
+
+/**
+ * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ */
+export type CallbackSetup = typeof CallbackSetup[keyof typeof CallbackSetup];
+
+/**
  * The surface that asked for the send a Captured message belongs to
  */
 export const CapturedMessageSurface = {
@@ -3255,7 +3269,7 @@ export type ConnectedSmsConfig = {
   kind: 'connectedSms';
   connectionId: EntityId;
   settings: SmsSenderSettings;
-  callbacksSet: boolean;
+  callbackSetup: CallbackSetup;
 };
 
 /**
@@ -5511,8 +5525,6 @@ export type CreateInboundInput = ({
 } & CreatePostmarkInboundInput) | ({
   adapter: 'mailgun';
 } & CreateMailgunInboundInput) | ({
-  adapter: 'twilio';
-} & CreateTwilioInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
@@ -5718,17 +5730,6 @@ export type CreateTopicInput = {
    * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
    */
   name: Name;
-};
-
-/**
- * Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep
- */
-export type CreateTwilioInboundInput = {
-  adapter: 'twilio';
-  /**
-   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-   */
-  authToken: KeptSecret;
 };
 
 /**
@@ -8252,7 +8253,6 @@ export const InboundAdapterName = {
   SES: 'ses',
   POSTMARK: 'postmark',
   MAILGUN: 'mailgun',
-  TWILIO: 'twilio',
   TELEGRAM: 'telegram'
 } as const;
 
@@ -8267,7 +8267,7 @@ export type InboundEventProperties = {
 };
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
  */
 export type InboundInput = ({
   adapter: 'ses';
@@ -8276,8 +8276,6 @@ export type InboundInput = ({
 } & PostmarkInboundInput) | ({
   adapter: 'mailgun';
 } & MailgunInboundInput) | ({
-  adapter: 'twilio';
-} & TwilioInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
@@ -8291,8 +8289,6 @@ export type InboundResource = ({
 } & PostmarkInboundResource) | ({
   adapter: 'mailgun';
 } & MailgunInboundResource) | ({
-  adapter: 'twilio';
-} & TwilioInboundResource) | ({
   adapter: 'telegram';
 } & TelegramInboundResource);
 
@@ -8393,10 +8389,6 @@ export type IntegrationConfig = ({
 } & TelegramConfig) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfig) | ({
-  kind: 'twilioApiKey';
-} & TwilioApiKeyConfig) | ({
-  kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfig) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig);
 
@@ -8430,7 +8422,6 @@ export const IntegrationProvider = {
   SES: 'ses',
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
-  TWILIO: 'twilio',
   SMS: 'sms'
 } as const;
 
@@ -10617,6 +10608,7 @@ export const ProviderCapability = {
   BUSINESS_EVENTS: 'businessEvents',
   SMS_SEND: 'smsSend',
   DELIVERY_CALLBACKS: 'deliveryCallbacks',
+  SMS_CALLBACK_SETUP: 'smsCallbackSetup',
   TELEGRAM_BOT: 'telegramBot',
   EMAIL_SEND: 'emailSend'
 } as const;
@@ -12010,6 +12002,13 @@ export type SendingSetupPending = {
 
 export type SendingSetupRejected = {
   state: 'rejected';
+};
+
+export type SendingSetupRepairStatus = {
+  /**
+   * The Connection has an unresolved sender setup attempt.
+   */
+  required: boolean;
 };
 
 export type SendingSetupRetryable = {
@@ -15572,8 +15571,6 @@ export type SiteCreateInboundInput = ({
 } & SiteCreatePostmarkInboundInput) | ({
   adapter: 'mailgun';
 } & SiteCreateMailgunInboundInput) | ({
-  adapter: 'twilio';
-} & SiteCreateTwilioInboundInput) | ({
   adapter: 'telegram';
 } & SiteTelegramInboundInput);
 
@@ -15867,19 +15864,6 @@ export type SiteCreateTokenInput = {
 export type SiteCreateTokenResponse = {
   token: string;
   resource: SiteApiTokenResource;
-};
-
-/**
- * Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that sends with its Auth Token, which signs the callbacks too
- */
-export type SiteCreateTwilioInboundInput = {
-  adapter: 'twilio';
-  /**
-   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-   */
-  authToken: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
 };
 
 /**
@@ -16783,8 +16767,6 @@ export type SiteInbound = ({
 } & SitePostmarkInbound) | ({
   adapter: 'mailgun';
 } & SiteMailgunInbound) | ({
-  adapter: 'twilio';
-} & SiteTwilioInbound) | ({
   adapter: 'telegram';
 } & SiteTelegramInbound);
 
@@ -16798,8 +16780,6 @@ export type SiteInboundInput = ({
 } & SitePostmarkInboundInput) | ({
   adapter: 'mailgun';
 } & SiteMailgunInboundInput) | ({
-  adapter: 'twilio';
-} & SiteTwilioInboundInput) | ({
   adapter: 'telegram';
 } & SiteTelegramInboundInput);
 
@@ -16834,10 +16814,6 @@ export type SiteIntegrationConfig = ({
 } & SiteTelegramConfig) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfig) | ({
-  kind: 'twilioApiKey';
-} & SiteTwilioApiKeyConfig) | ({
-  kind: 'twilioAuthToken';
-} & SiteTwilioAuthTokenConfig) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig) | ({
   kind: 'connectedSes';
@@ -16917,7 +16893,7 @@ export type SiteIntegrationResource = {
    */
   inbound: SiteInbound | null;
   /**
-   * The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+   * The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
    */
   inboundAdapters: Array<InboundAdapterName>;
   /**
@@ -21729,96 +21705,6 @@ export type SiteTransactionalEmailResource = {
 };
 
 /**
- * A Workspace's own Twilio account on the `sms` channel, sending with an API key
- */
-export type SiteTwilioApiKeyConfig = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The API key's SID (`SK…`) it sends with
-   */
-  apiKeySid: string;
-  /**
-   * Never read back: always `''`
-   */
-  secret: string;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-  /**
-   * What kind of sender `from` is
-   */
-  fromKind: SmsFromKind;
-  /**
-   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
-   */
-  callbacksSet: boolean;
-};
-
-/**
- * A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token
- */
-export type SiteTwilioAuthTokenConfig = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * Never read back: always `''`
-   */
-  secret: string;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-  /**
-   * What kind of sender `from` is
-   */
-  fromKind: SmsFromKind;
-  /**
-   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
-   */
-  callbacksSet: boolean;
-};
-
-/**
- * Twilio's Inbound adapter as the console reads it
- */
-export type SiteTwilioInbound = {
-  adapter: 'twilio';
-  /**
-   * Never read back: always `''`
-   */
-  authToken: string;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<TwilioSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<TwilioSecret>;
-};
-
-/**
- * Twilio's Inbound adapter as an update writes it: a blank Auth Token keeps the saved one
- */
-export type SiteTwilioInboundInput = {
-  adapter: 'twilio';
-  /**
-   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-   */
-  authToken: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
  * Restore the login address using the recovery link mailed to the former address.
  */
 export type SiteUndoEmailChangeInput = {
@@ -23751,20 +23637,6 @@ export type SmsEngagementTrackingGrantedHistoryEvent = {
 };
 
 /**
- * What an SMS integration's messages go out from
- */
-export const SmsFromKind = {
-  NUMBER: 'number',
-  ALPHANUMERIC: 'alphanumeric',
-  MESSAGING_SERVICE: 'messagingService'
-} as const;
-
-/**
- * What an SMS integration's messages go out from
- */
-export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
-
-/**
  * The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped
  */
 export type SmsOptOut = {
@@ -24745,13 +24617,6 @@ export type TelegramReturnEventProperties = {
   automationId?: number;
 };
 
-export type TelegramSetupRepairStatus = {
-  /**
-   * The account has an unresolved attempt to register its bot's webhook.
-   */
-  required: boolean;
-};
-
 /**
  * A Telegram start link: the person who opens it and presses Start binds their chat to the contact it was issued for. The link works once.
  */
@@ -25096,99 +24961,6 @@ export type TriggerSource = {
  */
 export type TriggerSourceInput = {
   kind: 'trigger';
-};
-
-/**
- * A Twilio account that sends with an API key, without its secret
- */
-export type TwilioApiKeyConfig = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID
-   */
-  accountSid: string;
-  /**
-   * The API key messages are sent with
-   */
-  apiKeySid: string;
-  /**
-   * What messages go out from
-   */
-  from: string;
-  /**
-   * What kind of sender `from` is
-   */
-  fromKind: SmsFromKind;
-  /**
-   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
-   */
-  callbacksSet: boolean;
-};
-
-/**
- * A Twilio account that sends with its Auth Token, without it
- */
-export type TwilioAuthTokenConfig = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID
-   */
-  accountSid: string;
-  /**
-   * What messages go out from
-   */
-  from: string;
-  /**
-   * What kind of sender `from` is
-   */
-  fromKind: SmsFromKind;
-  /**
-   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
-   */
-  callbacksSet: boolean;
-};
-
-/**
- * Twilio's Inbound adapter as an update writes it
- */
-export type TwilioInboundInput = {
-  adapter: 'twilio';
-  /**
-   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-   */
-  authToken: KeptSecret;
-};
-
-/**
- * Twilio's Inbound adapter as saved
- */
-export type TwilioInboundResource = {
-  adapter: 'twilio';
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<TwilioSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<TwilioSecret>;
-};
-
-/**
- * The name of a secret setting of the Twilio adapter
- */
-export const TwilioSecret = { AUTH_TOKEN: 'authToken' } as const;
-
-/**
- * The name of a secret setting of the Twilio adapter
- */
-export type TwilioSecret = typeof TwilioSecret[keyof typeof TwilioSecret];
-
-export type TwilioSetupRepairStatus = {
-  /**
-   * The account has an unresolved attempt to configure a sender's callback.
-   */
-  required: boolean;
 };
 
 /**
@@ -32417,7 +32189,7 @@ export type SiteConnectionsSetPauseResponses = {
 
 export type SiteConnectionsSetPauseResponse = SiteConnectionsSetPauseResponses[keyof SiteConnectionsSetPauseResponses];
 
-export type SiteSendingSetupTelegramRepairStatusData = {
+export type SiteSendingSetupRepairStatusData = {
   body?: never;
   path: {
     /**
@@ -32428,10 +32200,10 @@ export type SiteSendingSetupTelegramRepairStatusData = {
     id: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair';
+  url: '/workspaces/{workspaceId}/connections/{id}/setup-repair';
 };
 
-export type SiteSendingSetupTelegramRepairStatusErrors = {
+export type SiteSendingSetupRepairStatusErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -32443,18 +32215,18 @@ export type SiteSendingSetupTelegramRepairStatusErrors = {
   default: ProblemDetails;
 };
 
-export type SiteSendingSetupTelegramRepairStatusError = SiteSendingSetupTelegramRepairStatusErrors[keyof SiteSendingSetupTelegramRepairStatusErrors];
+export type SiteSendingSetupRepairStatusError = SiteSendingSetupRepairStatusErrors[keyof SiteSendingSetupRepairStatusErrors];
 
-export type SiteSendingSetupTelegramRepairStatusResponses = {
+export type SiteSendingSetupRepairStatusResponses = {
   /**
    * The request has succeeded.
    */
-  200: TelegramSetupRepairStatus;
+  200: SendingSetupRepairStatus;
 };
 
-export type SiteSendingSetupTelegramRepairStatusResponse = SiteSendingSetupTelegramRepairStatusResponses[keyof SiteSendingSetupTelegramRepairStatusResponses];
+export type SiteSendingSetupRepairStatusResponse = SiteSendingSetupRepairStatusResponses[keyof SiteSendingSetupRepairStatusResponses];
 
-export type SiteSendingSetupTelegramRepairData = {
+export type SiteSendingSetupRepairData = {
   body: SiteCreateIntegrationInput;
   path: {
     /**
@@ -32465,10 +32237,10 @@ export type SiteSendingSetupTelegramRepairData = {
     id: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair';
+  url: '/workspaces/{workspaceId}/connections/{id}/setup-repair';
 };
 
-export type SiteSendingSetupTelegramRepairErrors = {
+export type SiteSendingSetupRepairErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -32480,90 +32252,16 @@ export type SiteSendingSetupTelegramRepairErrors = {
   default: ProblemDetails;
 };
 
-export type SiteSendingSetupTelegramRepairError = SiteSendingSetupTelegramRepairErrors[keyof SiteSendingSetupTelegramRepairErrors];
+export type SiteSendingSetupRepairError = SiteSendingSetupRepairErrors[keyof SiteSendingSetupRepairErrors];
 
-export type SiteSendingSetupTelegramRepairResponses = {
+export type SiteSendingSetupRepairResponses = {
   /**
    * The request has succeeded.
    */
   200: SendingSetupOutcome;
 };
 
-export type SiteSendingSetupTelegramRepairResponse = SiteSendingSetupTelegramRepairResponses[keyof SiteSendingSetupTelegramRepairResponses];
-
-export type SiteSendingSetupTwilioRepairStatusData = {
-  body?: never;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair';
-};
-
-export type SiteSendingSetupTwilioRepairStatusErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupTwilioRepairStatusError = SiteSendingSetupTwilioRepairStatusErrors[keyof SiteSendingSetupTwilioRepairStatusErrors];
-
-export type SiteSendingSetupTwilioRepairStatusResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: TwilioSetupRepairStatus;
-};
-
-export type SiteSendingSetupTwilioRepairStatusResponse = SiteSendingSetupTwilioRepairStatusResponses[keyof SiteSendingSetupTwilioRepairStatusResponses];
-
-export type SiteSendingSetupTwilioRepairData = {
-  body: SiteCreateIntegrationInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair';
-};
-
-export type SiteSendingSetupTwilioRepairErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSendingSetupTwilioRepairError = SiteSendingSetupTwilioRepairErrors[keyof SiteSendingSetupTwilioRepairErrors];
-
-export type SiteSendingSetupTwilioRepairResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SendingSetupOutcome;
-};
-
-export type SiteSendingSetupTwilioRepairResponse = SiteSendingSetupTwilioRepairResponses[keyof SiteSendingSetupTwilioRepairResponses];
+export type SiteSendingSetupRepairResponse = SiteSendingSetupRepairResponses[keyof SiteSendingSetupRepairResponses];
 
 export type SiteWorkspacesStateConsentData = {
   body?: never;

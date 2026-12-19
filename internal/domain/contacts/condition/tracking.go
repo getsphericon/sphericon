@@ -2,13 +2,13 @@ package condition
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -25,7 +25,7 @@ type engagementTrackingLeaf struct {
 // compares the consent with granted or denied by one of the contract's StateOperators, or a
 // presence test.
 func decodeEngagementTracking(e entry) (node, error) {
-	channel, err := trackingChannelOf(conditiontree.TrackingChannel(e.Channel))
+	channel, err := trackingChannelOf(e.Channel)
 	if err != nil {
 		return nil, err
 	}
@@ -38,8 +38,8 @@ func decodeEngagementTracking(e entry) (node, error) {
 		return engagementTrackingLeaf{channel: channel, negated: !t.set}, nil
 	case textTest:
 		// The contract's test of a consent is a text test of its own operators (StateOperator).
-		op := conditiontree.StateOperator(t.op)
-		if !slices.Contains(conditiontree.StateOperators, op) {
+		op, ok := stateOperatorOf(t.op)
+		if !ok {
 			return nil, fmt.Errorf("an engagement tracking consent is compared by one of %v, not %q", conditiontree.StateOperators, t.op)
 		}
 		state := engagementtracking.State(t.value)
@@ -53,7 +53,8 @@ func decodeEngagementTracking(e entry) (node, error) {
 
 // trackingChannelOf is the Channel an engagementTracking leaf names, or a refusal of one outside
 // the contract.
-func trackingChannelOf(c conditiontree.TrackingChannel) (channels.Channel, error) {
+func trackingChannelOf(raw string) (channels.Channel, error) {
+	c, _ := closedset.Parse(raw, conditiontree.TrackingChannels)
 	switch c {
 	case conditiontree.TrackingEmail:
 		return channels.Email, nil
@@ -62,7 +63,7 @@ func trackingChannelOf(c conditiontree.TrackingChannel) (channels.Channel, error
 	case conditiontree.TrackingTelegram:
 		return channels.Telegram, nil
 	}
-	return "", fmt.Errorf("unknown engagement tracking channel %q", c)
+	return "", fmt.Errorf("unknown engagement tracking channel %q", raw)
 }
 
 // contact is the leaf as a predicate, read live from the consent module's own SQL form. It is never
@@ -82,4 +83,18 @@ func (l engagementTrackingLeaf) contact() predicate.Contact {
 		return contact.Not(p)
 	}
 	return p
+}
+
+// stateOperatorOf is the StateOperator of a text test's operator; false for one a consent is not
+// compared by (contains, beginsWith).
+func stateOperatorOf(op conditiontree.TextOperator) (conditiontree.StateOperator, bool) {
+	switch op {
+	case conditiontree.TextEq:
+		return conditiontree.StateEq, true
+	case conditiontree.TextNeq:
+		return conditiontree.StateNeq, true
+	case conditiontree.TextContains, conditiontree.TextBeginsWith:
+		return "", false
+	}
+	return "", false
 }

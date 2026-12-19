@@ -59,14 +59,6 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
         return value;
     }
     /**
-     * Gets the authToken property value. The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES&apos;s event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getAuthToken() {
-        return this.backingStore.get("authToken");
-    }
-    /**
      * Gets the backingStore property value. Stores model information.
      * @return a {@link BackingStore}
      */
@@ -80,9 +72,8 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(CreateInboundInputAdapter::forValue)); });
-        deserializerMap.put("authToken", (n) -> { this.setAuthToken(n.getStringValue()); });
         deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(CreateSesFormInput::createFromDiscriminatorValue)); });
         deserializerMap.put("secret", (n) -> { this.setSecret(n.getStringValue()); });
         deserializerMap.put("signingKey", (n) -> { this.setSigningKey(n.getStringValue()); });
@@ -128,7 +119,6 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeEnumValue("adapter", this.getAdapter());
-        writer.writeStringValue("authToken", this.getAuthToken());
         writer.writeObjectValue("form", this.getForm());
         writer.writeStringValue("secret", this.getSecret());
         writer.writeStringValue("signingKey", this.getSigningKey());
@@ -148,13 +138,6 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
         this.backingStore.set("additionalData", value);
-    }
-    /**
-     * Sets the authToken property value. The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES&apos;s event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-     * @param value Value to set for the authToken property.
-     */
-    public void setAuthToken(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("authToken", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.

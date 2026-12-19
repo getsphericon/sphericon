@@ -120,7 +120,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("inbound", value); }
         }
 #endif
-        /// <summary>The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s, a Twilio account&apos;s) or it takes none (the Test inbox)</summary>
+        /// <summary>The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.InboundAdapterName?>? InboundAdapters

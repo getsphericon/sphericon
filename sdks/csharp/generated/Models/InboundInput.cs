@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+    /// The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class InboundInput : IAdditionalDataHolder, IBackedModel, IParsable
@@ -26,22 +26,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
             set { BackingStore.Set("AdditionalData", value); }
         }
-        /// <summary>The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES&apos;s event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? AuthToken
-        {
-            get { return BackingStore?.Get<string?>("authToken"); }
-            set { BackingStore?.Set("authToken", value); }
-        }
-#nullable restore
-#else
-        public string AuthToken
-        {
-            get { return BackingStore?.Get<string>("authToken"); }
-            set { BackingStore?.Set("authToken", value); }
-        }
-#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>The form SES&apos;s callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form&apos;s settings in full: no secret carries over</summary>
@@ -135,7 +119,6 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "adapter", n => { Adapter = n.GetEnumValue<global::Sphericon.Generated.Models.InboundInput_adapter>(); } },
-                { "authToken", n => { AuthToken = n.GetStringValue(); } },
                 { "form", n => { Form = n.GetObjectValue<global::Sphericon.Generated.Models.SesFormInput>(global::Sphericon.Generated.Models.SesFormInput.CreateFromDiscriminatorValue); } },
                 { "secret", n => { Secret = n.GetStringValue(); } },
                 { "signingKey", n => { SigningKey = n.GetStringValue(); } },
@@ -150,7 +133,6 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.InboundInput_adapter>("adapter", Adapter);
-            writer.WriteStringValue("authToken", AuthToken);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesFormInput>("form", Form);
             writer.WriteStringValue("secret", Secret);
             writer.WriteStringValue("signingKey", SigningKey);

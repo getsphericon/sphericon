@@ -39,7 +39,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -124,7 +123,6 @@ type Module struct {
 	providerCatalog  *providercatalog.Module
 	accounts         *connections.Module
 	smsCallbacks     providerexec.SMSCallbackConfigurer
-	twilioNumbers    *twilio.NumberCallbacks
 	telegramWebhooks *telegram.Webhooks
 	// adapters are the Inbound adapters the Instance has built in (ADR 0254).
 	adapters *inbound.Registry
@@ -139,10 +137,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, twilioNumbers *twilio.NumberCallbacks, telegramWebhooks *telegram.Webhooks) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, telegramWebhooks *telegram.Webhooks) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, adapters: adapters, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, twilioNumbers: twilioNumbers, telegramWebhooks: telegramWebhooks,
+		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, telegramWebhooks: telegramWebhooks,
 	}
 }
 
@@ -852,7 +850,7 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 			requiredField(fieldname.Region, c.Region, 1),
 			requiredField("accessKeyId", c.AccessKeyID, integrationbounds.NewSecretMinLength),
 			validEndpoint(c.Endpoint))
-	case providers.Inbox, providers.Telegram, providers.Twilio, providers.SMS:
+	case providers.Inbox, providers.Telegram, providers.SMS:
 		// A Test inbox has no fields, and a bot's or an account's are checked with its provider.
 	}
 	return nil
@@ -928,7 +926,6 @@ type RedactedConfig struct {
 	SES      *RedactedSES
 	Inbox    *RedactedInbox
 	Telegram *RedactedTelegram
-	Twilio   *RedactedTwilio
 	SMS      *SMSConfig
 }
 

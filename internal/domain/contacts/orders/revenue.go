@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // Every read of revenue is here (ADR 0064): it is summed from the Order Movements, each on the
@@ -264,9 +265,9 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		out.Orders += r.Orders
 	}
 	var credited []struct {
-		Channel *string `sql:"channel"`
-		Amount  *int64  `sql:"amount"`
-		Orders  int     `sql:"orders"`
+		Channel *channels.Channel `sql:"channel"`
+		Amount  *int64            `sql:"amount"`
+		Orders  int               `sql:"orders"`
 	}
 	err = s.OrderMovement().Query().
 		Where(inWindow...).
@@ -287,7 +288,7 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		// A credit set before the Channel was stored has none (nothing is backfilled): it counts
 		// in Credited, and in no Channel's part.
 		if r.Channel != nil {
-			ch := channels.Channel(*r.Channel)
+			ch := *r.Channel
 			parts[ch] = ChannelCredit{Channel: ch, Credited: lo.FromPtr(r.Amount), CreditedOrders: r.Orders}
 		}
 	}
@@ -303,7 +304,7 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 // there is none.
 func firstOrderAt(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
 	first, err := s.OrderMovement().Query().
-		Where(ordermovement.KindEQ(ordermovement.KindCompleted)).
+		Where(ordermovement.KindEQ(orderfactkind.Completed)).
 		Order(ent.Asc(ordermovement.FieldOccurredAt)).
 		First(ctx)
 	if ent.IsNotFound(err) {
@@ -321,7 +322,7 @@ func otherCurrencyOrders(ctx context.Context, s *ent.Scoped, cur string, inWindo
 	rows := []CurrencyOrders{}
 	err := s.OrderMovement().Query().
 		Where(inWindow...).
-		Where(ordermovement.KindEQ(ordermovement.KindCompleted), ordermovement.CurrencyNEQ(cur)).
+		Where(ordermovement.KindEQ(orderfactkind.Completed), ordermovement.CurrencyNEQ(cur)).
 		Order(ent.Asc(ordermovement.FieldCurrency)).
 		GroupBy(ordermovement.FieldCurrency).
 		Aggregate(ent.As(ent.Count(), "orders")).
@@ -357,6 +358,6 @@ func between(since, until time.Time) []predicate.OrderMovement {
 func netAndCompleted(sel *sql.Selector) {
 	sel.Select(
 		sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount"),
-		aggregates.CountEQ(ordermovement.FieldKind, string(ordermovement.KindCompleted), "orders")(sel),
+		aggregates.CountEQ(ordermovement.FieldKind, string(orderfactkind.Completed), "orders")(sel),
 	)
 }

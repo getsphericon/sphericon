@@ -10,6 +10,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../utils/intlFormats.ts'
+import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../utils/providerIds.ts'
 
 export function ConnectionCheckReport({
   report,
@@ -42,6 +43,7 @@ export function ConnectionCheckReport({
     telegramBot: t(($) => $.settings.integrations.providers.telegram),
     emailSend: t(($) => $.settings.providerCatalog.emailSend),
     deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
+    smsCallbackSetup: null,
   }
   const hooks: Record<ConnectionHookState, string> = {
     configured: t(($) => $.settings.connectionCheck.hookConfigured),
@@ -64,7 +66,7 @@ export function ConnectionCheckReport({
       {report.permissions.map((permission) => (
         <Group key={permission.permission} justify="space-between">
           <Text>
-            {permission.permission === 'accountBalanceRead'
+            {permission.permission === ACCOUNT_BALANCE_READ_PERMISSION
               ? t(($) => $.settings.connectionCheck.balancePermission)
               : permission.permission}
           </Text>

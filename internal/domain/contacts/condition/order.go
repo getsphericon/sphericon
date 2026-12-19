@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // The `order` test reads the Contact's Orders (ADR 0162): one correlated subquery on them, as the
@@ -88,7 +89,7 @@ func decodeOrder(l entry) (node, error) {
 	}
 	switch t.Measure {
 	case conditiontree.MeasureCount:
-		count, err := eventCountOf(conditiontree.EventCountOperator(t.Operator))
+		count, err := eventCountOf(t.Operator)
 		if err != nil {
 			return nil, err
 		}
@@ -125,7 +126,7 @@ func decodeOrder(l entry) (node, error) {
 // decodeOrderRevenue reads the revenue measure: its operator, its amount in the minor unit, its
 // currency and its window.
 func decodeOrderRevenue(t storedOrder) (node, error) {
-	count, err := eventCountOf(conditiontree.EventCountOperator(t.Operator))
+	count, err := eventCountOf(t.Operator)
 	if err != nil {
 		return nil, err
 	}
@@ -186,7 +187,7 @@ func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, line *
 	cancelled := sql.Dialect(s.Dialect()).Select(order.FieldID).From(sql.Table(ordermovement.Table))
 	cancelled.Where(sql.And(
 		sql.ColumnsEQ(cancelled.C(ordermovement.FieldOrderID), orders.C(order.FieldID)),
-		sql.EQ(cancelled.C(ordermovement.FieldKind), ordermovement.KindCancelled),
+		sql.EQ(cancelled.C(ordermovement.FieldKind), orderfactkind.Cancelled),
 	))
 	orders.Where(sql.NotExists(cancelled))
 	if line != nil {
@@ -196,7 +197,7 @@ func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, line *
 		completed := sql.Dialect(s.Dialect()).Select(order.FieldID).From(sql.Table(ordermovement.Table))
 		completed.Where(sql.And(
 			sql.ColumnsEQ(completed.C(ordermovement.FieldOrderID), orders.C(order.FieldID)),
-			sql.EQ(completed.C(ordermovement.FieldKind), ordermovement.KindCompleted),
+			sql.EQ(completed.C(ordermovement.FieldKind), orderfactkind.Completed),
 			placed(completed),
 		))
 		orders.Where(sql.Exists(completed))

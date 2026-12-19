@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/postmark"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/ses"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/telegram"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/twilio"
 )
 
 // Registry is every built-in adapter, over the certificates an SNS signature is checked against.
@@ -25,6 +24,5 @@ func Registry(certs inbound.Certificates, callbacks providerexec.CallbackExecuto
 		inbound.Bind(postmark.Routed(callbacks)),
 		inbound.Bind(mailgun.Routed(callbacks)),
 		inbound.Bind(telegram.New(callbacks)),
-		inbound.Bind(twilio.New(callbacks)),
 	)
 }

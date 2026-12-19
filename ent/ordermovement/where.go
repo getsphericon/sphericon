@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // ID filters vertices based on their ID field.
@@ -211,23 +212,33 @@ func OrderIDNotIn(vs ...int64) predicate.OrderMovement {
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v Kind) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldEQ(FieldKind, v))
+func KindEQ(v orderfactkind.Kind) predicate.OrderMovement {
+	vc := v
+	return predicate.OrderMovement(sql.FieldEQ(FieldKind, vc))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v Kind) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNEQ(FieldKind, v))
+func KindNEQ(v orderfactkind.Kind) predicate.OrderMovement {
+	vc := v
+	return predicate.OrderMovement(sql.FieldNEQ(FieldKind, vc))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...Kind) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldIn(FieldKind, vs...))
+func KindIn(vs ...orderfactkind.Kind) predicate.OrderMovement {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OrderMovement(sql.FieldIn(FieldKind, v...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...Kind) predicate.OrderMovement {
-	return predicate.OrderMovement(sql.FieldNotIn(FieldKind, vs...))
+func KindNotIn(vs ...orderfactkind.Kind) predicate.OrderMovement {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OrderMovement(sql.FieldNotIn(FieldKind, v...))
 }
 
 // CurrencyEQ applies the EQ predicate on the "currency" field.

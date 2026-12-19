@@ -6,6 +6,7 @@ import {
   handleSiteBroadcastsOutsideWindow,
   handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
+  handleSiteConnectionsList,
   handleSiteIntegrationsList,
   handleSiteSmsBroadcastsGet,
   handleSiteSmsBroadcastsTestSend,
@@ -44,12 +45,10 @@ const SMS_INTEGRATION = {
   channel: 'sms' as const,
   provider: 'twilio' as const,
   config: {
-    kind: 'twilioAuthToken' as const,
-    accountSid: 'AC00000000000000000000000000000001',
-    secret: '',
-    from: '+15017250604',
-    fromKind: 'number' as const,
-    callbacksSet: true,
+    kind: 'connectedSms' as const,
+    connectionId: testId(5),
+    settings: { from: '+15017250604' },
+    callbackSetup: 'registered' as const,
   },
 }
 
@@ -63,6 +62,7 @@ function serve(stored = smsBroadcast()) {
     handleSiteWorkspacesList({ body: [WORKSPACE] }),
     handleSiteSmsBroadcastsGet(() => HttpResponse.json(stored)),
     handleSiteSmsBroadcastsUpdate(recording(saved, stored)),
+    handleSiteConnectionsList({ body: [] }),
     handleSiteIntegrationsList({
       body: [emailIntegration(testId(1), 'Primary SMTP'), SMS_INTEGRATION],
     }),
@@ -77,7 +77,7 @@ test('an SMS broadcast is written as a plain text and saved through its own endp
 
   await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Sender' }).click()
-  await screen.getByRole('option', { name: '+15017250604 · Acme Twilio' }).click()
+  await screen.getByRole('option', { name: 'Acme Twilio' }).click()
   await screen.getByRole('textbox', { name: /^Message/ }).fill('Hi {{ first_name }}, 20% off')
   // A brace is a GSM-7 extension character, counted twice.
   await expect.element(screen.getByText('32 characters · GSM-7 · 1 segment')).toBeVisible()

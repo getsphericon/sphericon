@@ -8,6 +8,7 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteConnectionsUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { IntegrationProvider } from '../../generated/site/types.gen.ts'
 import type { ConnectionResource, UpdateConnectionInput } from '../../generated/site/types.gen.ts'
 import { zUpdateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -39,7 +40,7 @@ function EditConnection({
   credentialsOnly = false,
 }: ConnectionFormProps) {
   const { t } = useTranslation()
-  const bot = record.providerId === 'telegram'
+  const bot = record.providerId === IntegrationProvider.TELEGRAM
   const setup = useSchemaParts()
   const defaultValues: UpdateConnectionInput = {
     name: record.name,

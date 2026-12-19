@@ -74,8 +74,8 @@ var FormObservations = Table{
 var AutomationWarnings = Table{
 	Spec: siteSpec, Out: "internal/domain/orchestration/automations/warnings_gen.go", Package: "automations",
 	Decls: Enums(
-		Enum{Schema: "AutomationStructuralWarningCode", Prefix: "warning"},
-		Enum{Schema: "AutomationWarningSetting", Prefix: "setting"},
+		Enum{Schema: "AutomationStructuralWarningCode", Type: "WarningCode", Prefix: "Warning"},
+		Enum{Schema: "AutomationWarningSetting", Type: "WarningSetting", Prefix: "Setting"},
 	),
 }
 
@@ -88,8 +88,8 @@ var AttentionReportKinds = Table{
 var AttentionWebhookKinds = Table{
 	Spec: externalSpec, Out: "internal/infra/events/orchestrationevents/attention_kinds_gen.go", Package: "orchestrationevents",
 	Decls: Enums(
-		Enum{Schema: "AttentionWebhookKind", Type: "AttentionKind", Prefix: "Attention"},
-		Enum{Schema: "AttentionWebhookObjectType", Type: "AttentionObjectType", Prefix: "AttentionObject"},
+		Enum{Schema: "AttentionWebhookKind", Type: "AttentionKind", Prefix: "Attention", List: "AttentionKinds", ListDoc: []string{"AttentionKinds is every AttentionKind, in the contract's order."}},
+		Enum{Schema: "AttentionWebhookObjectType", Type: "AttentionObjectType", Prefix: "AttentionObject", List: "AttentionObjectTypes", ListDoc: []string{"AttentionObjectTypes is every AttentionObjectType, in the contract's order."}},
 	),
 }
 

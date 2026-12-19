@@ -14,8 +14,8 @@ import {
   handleSiteSendingSetupCreateSender,
   handleSiteIntegrationsGet,
   handleSiteSendingSetupOutcome,
-  handleSiteSendingSetupTwilioRepair,
-  handleSiteSendingSetupTwilioRepairStatus,
+  handleSiteSendingSetupRepair,
+  handleSiteSendingSetupRepairStatus,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -1255,8 +1255,8 @@ test('repairs a Twilio callback from the saved account with an explicit submissi
     handleSiteConnectionsCatalog({ body: [twilio] }),
     handleSiteConnectionsGet({ body: account }),
     handleSiteIntegrationsList({ body: [] }),
-    handleSiteSendingSetupTwilioRepairStatus({ body: { required: true } }),
-    handleSiteSendingSetupTwilioRepair(async ({ params, request }) => {
+    handleSiteSendingSetupRepairStatus({ body: { required: true } }),
+    handleSiteSendingSetupRepair(async ({ params, request }) => {
       writes.push({ id: params.id, body: await request.json() })
       return HttpResponse.json({ state: 'unconfirmed', connectionId: account.id })
     }),
@@ -1269,7 +1269,7 @@ test('repairs a Twilio callback from the saved account with an explicit submissi
   await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
   expect(writes).toEqual([])
   await screen.getByLabelText(/^Send from/).fill('+15017250604')
-  await screen.getByRole('button', { name: 'Repair Twilio callback' }).click()
+  await screen.getByRole('button', { name: 'Repair sender setup' }).click()
 
   await expect.element(screen.getByText(/could not confirm a usable callback/)).toBeVisible()
   expect(writes).toMatchObject([
@@ -1289,7 +1289,7 @@ test('does not show a repair form when the saved account has no unresolved setup
     handleSiteConnectionsCatalog({ body: [twilio] }),
     handleSiteConnectionsGet({ body: account }),
     handleSiteIntegrationsList({ body: [] }),
-    handleSiteSendingSetupTwilioRepairStatus({ body: { required: false } }),
+    handleSiteSendingSetupRepairStatus({ body: { required: false } }),
   )
   const { screen } = await renderWithRouter(
     <RepairSendingAccountSenderPage />,
@@ -1299,7 +1299,7 @@ test('does not show a repair form when the saved account has no unresolved setup
     .element(screen.getByText('This account has no unresolved sender setup'))
     .toBeVisible()
   await expect
-    .element(screen.getByRole('button', { name: 'Repair Twilio callback' }))
+    .element(screen.getByRole('button', { name: 'Repair sender setup' }))
     .not.toBeInTheDocument()
 })
 

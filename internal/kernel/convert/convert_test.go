@@ -212,3 +212,23 @@ func TestOptMapViaMapsEachValueAndLeavesNoneAbsent(t *testing.T) {
 	assert.Equal(t, optLabels{v: map[string]string{"a": "1"}, set: true}, got)
 	assert.Equal(t, optLabels{}, convert.OptMapVia[optLabels, map[string]string](map[string]int(nil), strconv.Itoa))
 }
+
+type suit string
+
+func (s *suit) UnmarshalText(data []byte) error {
+	switch string(data) {
+	case "hearts", "spades":
+		*s = suit(data)
+		return nil
+	}
+	return errors.New("unexpected value")
+}
+
+func TestParseEnumReadsAMemberAndRefusesAnyOtherValue(t *testing.T) {
+	got, ok := convert.ParseEnum[suit]("hearts")
+	assert.True(t, ok)
+	assert.Equal(t, suit("hearts"), got)
+
+	_, ok = convert.ParseEnum[suit]("clubs")
+	assert.False(t, ok)
+}

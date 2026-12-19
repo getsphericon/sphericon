@@ -59,6 +59,7 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
+	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -827,8 +828,8 @@ func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind)
 }
 func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations.StructuralWarning) external.AutomationStructuralWarning {
 	var externalapiAutomationStructuralWarning external.AutomationStructuralWarning
-	externalapiAutomationStructuralWarning.Code = structuralWarningCode(source.Code)
-	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(source.Setting)
+	externalapiAutomationStructuralWarning.Code = c.AutomationWarningCode(source.Code)
+	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(c, source.Setting)
 	externalapiAutomationStructuralWarning.StepId = optStepID(source.StepID)
 	return externalapiAutomationStructuralWarning
 }
@@ -925,6 +926,32 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 		externalapiAutomationVersion.StructuralWarnings = automationStructuralWarnings(c, source)
 	}
 	return externalapiAutomationVersion, nil
+}
+func (c *ConverterImpl) AutomationWarningCode(source automations.WarningCode) external.AutomationStructuralWarningCode {
+	var externalapiAutomationStructuralWarningCode external.AutomationStructuralWarningCode
+	switch source {
+	case automations.WarningPurchaseEndingMissing:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodePurchaseEndingMissing
+	case automations.WarningRepeatOrderSkipped:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodeRepeatOrderSkipped
+	case automations.WarningSendBeforeWait:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodeSendBeforeWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationStructuralWarningCode
+}
+func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetting) external.AutomationWarningSetting {
+	var externalapiAutomationWarningSetting external.AutomationWarningSetting
+	switch source {
+	case automations.SettingEntryPolicy:
+		externalapiAutomationWarningSetting = external.AutomationWarningSettingEntryPolicy
+	case automations.SettingExitEvents:
+		externalapiAutomationWarningSetting = external.AutomationWarningSettingExitEvents
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationWarningSetting
 }
 func (c *ConverterImpl) AutomationsToResources(source []*ent.Automation) ([]external.AutomationResource, error) {
 	var externalapiAutomationResourceList []external.AutomationResource
@@ -1270,6 +1297,20 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	externalapiBroadcastSummary.Unsent = optInt32(source.Unsent)
 	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
+}
+func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) external.CallbackSetup {
+	var externalapiCallbackSetup external.CallbackSetup
+	switch source {
+	case smsroute.CallbacksManual:
+		externalapiCallbackSetup = external.CallbackSetupManual
+	case smsroute.CallbacksNone:
+		externalapiCallbackSetup = external.CallbackSetupNone
+	case smsroute.CallbacksRegistered:
+		externalapiCallbackSetup = external.CallbackSetupRegistered
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiCallbackSetup
 }
 func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *external.CapturedMessageList {
 	var externalapiCapturedMessageList external.CapturedMessageList
@@ -2667,8 +2708,6 @@ func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapt
 		externalapiInboundAdapterName = external.InboundAdapterNameSes
 	case inboundadapter.Telegram:
 		externalapiInboundAdapterName = external.InboundAdapterNameTelegram
-	case inboundadapter.Twilio:
-		externalapiInboundAdapterName = external.InboundAdapterNameTwilio
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2727,8 +2766,6 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		externalapiIntegrationProvider = external.IntegrationProviderSMTP
 	case providers.Telegram:
 		externalapiIntegrationProvider = external.IntegrationProviderTelegram
-	case providers.Twilio:
-		externalapiIntegrationProvider = external.IntegrationProviderTwilio
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3377,6 +3414,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		externalapiProviderCapability = external.ProviderCapabilityEmailSend
 	case providercatalog.CapabilityEventSource:
 		externalapiProviderCapability = external.ProviderCapabilityEventSource
+	case providercatalog.CapabilitySMSCallbackSetup:
+		externalapiProviderCapability = external.ProviderCapabilitySmsCallbackSetup
 	case providercatalog.CapabilitySMSSend:
 		externalapiProviderCapability = external.ProviderCapabilitySmsSend
 	case providercatalog.CapabilityTelegramBot:
@@ -3863,7 +3902,7 @@ func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) exter
 	externalapiConnectedSmsConfig.Kind = smsConfigKind(source)
 	externalapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
 	externalapiConnectedSmsConfig.Settings = c.mapStringStringToExternalapiSmsSenderSettings(source.Settings)
-	externalapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
+	externalapiConnectedSmsConfig.CallbackSetup = c.CallbackSetupToResource(source.CallbackSetup)
 	return externalapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SegmentCreated(source *ent.Segment) (external.SegmentResourceHeaders, error) {
@@ -4295,20 +4334,6 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 		externalapiSmsBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return externalapiSmsBroadcastResource
-}
-func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) external.SmsFromKind {
-	var externalapiSmsFromKind external.SmsFromKind
-	switch source {
-	case messaging.SMSFromAlphanumeric:
-		externalapiSmsFromKind = external.SmsFromKindAlphanumeric
-	case messaging.SMSFromMessagingService:
-		externalapiSmsFromKind = external.SmsFromKindMessagingService
-	case messaging.SMSFromNumber:
-		externalapiSmsFromKind = external.SmsFromKindNumber
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiSmsFromKind
 }
 func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.SmsStep {
 	var externalapiSmsStep external.SmsStep
@@ -4992,25 +5017,6 @@ func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) e
 	}
 	return externalapiTrackingReason
 }
-func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) external.TwilioApiKeyConfig {
-	var externalapiTwilioApiKeyConfig external.TwilioApiKeyConfig
-	externalapiTwilioApiKeyConfig.Kind = twilioApiKeyConfigKind(source)
-	externalapiTwilioApiKeyConfig.AccountSid = source.AccountSID
-	externalapiTwilioApiKeyConfig.ApiKeySid = source.APIKeySID
-	externalapiTwilioApiKeyConfig.From = source.From
-	externalapiTwilioApiKeyConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	externalapiTwilioApiKeyConfig.CallbacksSet = source.CallbacksSet
-	return externalapiTwilioApiKeyConfig
-}
-func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) external.TwilioAuthTokenConfig {
-	var externalapiTwilioAuthTokenConfig external.TwilioAuthTokenConfig
-	externalapiTwilioAuthTokenConfig.Kind = twilioAuthTokenConfigKind(source)
-	externalapiTwilioAuthTokenConfig.AccountSid = source.AccountSID
-	externalapiTwilioAuthTokenConfig.From = source.From
-	externalapiTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	externalapiTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
-	return externalapiTwilioAuthTokenConfig
-}
 func (c *ConverterImpl) UnsubscribeCreated(source *ent.Unsubscribe) external.UnsubscribeResourceHeaders {
 	var externalapiUnsubscribeResourceHeaders external.UnsubscribeResourceHeaders
 	if source != nil {
@@ -5197,12 +5203,16 @@ func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.Test
 	externalapiWebhookTestResult.Kind = optWebhookErrorKindOf(c, source.Kind)
 	return externalapiWebhookTestResult
 }
-func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.WebhookResource {
+func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external.WebhookResource, error) {
 	var externalapiWebhookResource external.WebhookResource
 	if source != nil {
 		externalapiWebhookResource.ID = EntityID((*source).ID)
 		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookResource.EventTypes = webhookSelections((*source).EventTypes)
+		externalapiWebhookEventSelectionList, err := webhookSelections((*source).EventTypes)
+		if err != nil {
+			return externalapiWebhookResource, err
+		}
+		externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
 		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
 		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
@@ -5212,7 +5222,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.
 		externalapiWebhookResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiWebhookResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
-	return externalapiWebhookResource
+	return externalapiWebhookResource, nil
 }
 func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external.Weekday {
 	var externalapiWeekday external.Weekday

@@ -184,11 +184,25 @@ func (c *ConverterImpl) JobToResource(source *rivertype.JobRow) staff.StaffJob {
 	}
 	return staffapiStaffJob
 }
+func (c *ConverterImpl) LicenseFeatureToResource(source instancestates.LicenseFeature) staff.StaffLicenseFeature {
+	var staffapiStaffLicenseFeature staff.StaffLicenseFeature
+	switch source {
+	case instancestates.LicenseAudit:
+		staffapiStaffLicenseFeature = staff.StaffLicenseFeatureAudit
+	case instancestates.LicenseRetention:
+		staffapiStaffLicenseFeature = staff.StaffLicenseFeatureRetention
+	case instancestates.LicenseStaff:
+		staffapiStaffLicenseFeature = staff.StaffLicenseFeatureStaff
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffapiStaffLicenseFeature
+}
 func (c *ConverterImpl) LicenseToResource(source instancestates.License) staff.StaffLicense {
 	var staffapiStaffLicense staff.StaffLicense
 	staffapiStaffLicense.Features = make([]staff.StaffLicenseFeature, len(source.Features))
 	for i := 0; i < len(source.Features); i++ {
-		staffapiStaffLicense.Features[i] = staff.StaffLicenseFeature(source.Features[i])
+		staffapiStaffLicense.Features[i] = c.LicenseFeatureToResource(source.Features[i])
 	}
 	staffapiStaffLicense.ExpiredAt = optLapse(source.ExpiredAt)
 	return staffapiStaffLicense

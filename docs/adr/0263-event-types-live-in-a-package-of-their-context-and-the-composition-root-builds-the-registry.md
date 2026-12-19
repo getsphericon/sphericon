@@ -8,6 +8,10 @@ build: [2760, 2761, 2762, 2763, 2764, 2765, 2766, 2767, 2769]
 > **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
 > The public projection uses the catalogue. Internal names stay local to their contexts.
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> The registry has no aliases: a rename changes every producer and consumer in place, and a job
+> or journal entry under a retired name is not decoded (greenfield, no compatibility to keep).
+
 > Extends [[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]]: the registry it
 > names is built from the contexts' packages, not written in the bus. Amends
 > [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] where it places the event
@@ -52,7 +56,7 @@ bus's machinery needs them.
   `SmsStopObserved` belong to sending; where contacts publishes a fact of its own under such a type, it
   gets an event of its own.
 - **The registry is built at the composition root.** The bus exposes a `Registry`: names to
-  constructors, plus aliases of renamed names. Each context package exports
+  constructors. Each context package exports
   `Register(*events.Registry)`. One function of `internal/app` calls every context's `Register`; the
   composition root and the test harness both build their registry from it, so the tests and the app
   cannot register different events. The Enterprise Edition registers its own events itself:
@@ -62,13 +66,13 @@ bus's machinery needs them.
   into the bus (`events.New` takes it, `Bus.Registry()` hands it out) and into every place that
   decodes an envelope or lists names, as it injects the bus. `Decode` behaves as today: an unknown
   name is an error.
-- **A renamed event keeps its old name as an alias**, so jobs and journal entries written under it
-  still decode.
+- **A renamed event changes every producer and consumer in place.** The registry keeps no old
+  name, so a job or journal entry written under a retired name does not decode.
 - **A type's policy stays on the type.** The bus declares interfaces for a webhook shape and an
   erasure policy, and checks them where it serializes a webhook payload or erases a Contact, as it
   reaches the methods today. A Projected event, the one with an Event row, declares its erasure
   policy explicitly, kept or deleted (`ErasurePolicy`), so an erasure never guesses. `Registry.Validate`
-  fails when a registered name repeats (aliases included), a type does not answer to the name it
+  fails when a registered name repeats, a type does not answer to the name it
   is registered under, a type a Webhook endpoint receives has no webhook shape, or a Projected
   event declares no erasure policy; `events.New` panics on such a registry, and one test of the
   registry the app builds holds it.

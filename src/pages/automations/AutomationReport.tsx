@@ -32,12 +32,15 @@ import type {
 import { zAutomationReportPeriod } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
+import { isOneOf } from '../../utils/oneOf.ts'
 import { effectSteps, skippedReasons } from './effectFigures.ts'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
 import { SplitComparisons } from './SplitComparisons.tsx'
 import { useReportedStepLabel } from './stepLabel.ts'
 
 const PERIODS = zAutomationReportPeriod.options
+const stepFiguresViews = ['step', 'version'] as const
+type StepFiguresView = (typeof stepFiguresViews)[number]
 
 // How many Enrollments wait at a Step now, whatever the cause.
 function waitingTotal(waitingByCause: DeferralCauseCount[]): number {
@@ -58,7 +61,7 @@ function StepFigures({
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const stepLabel = useReportedStepLabel(liveSteps)
-  const [view, setView] = useState('step')
+  const [view, setView] = useState<StepFiguresView>('step')
 
   if (report.steps.length === 0) {
     return null
@@ -82,7 +85,11 @@ function StepFigures({
           <SegmentedControl
             size="xs"
             value={view}
-            onChange={setView}
+            onChange={(next) => {
+              if (isOneOf(stepFiguresViews, next)) {
+                setView(next)
+              }
+            }}
             data={[
               { value: 'step', label: t(($) => $.automations.report.byStep) },
               { value: 'version', label: t(($) => $.automations.report.byVersion) },

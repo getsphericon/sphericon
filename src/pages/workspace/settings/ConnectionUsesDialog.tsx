@@ -16,6 +16,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
 
 export type ConnectionUseAction = 'review' | 'pause' | 'resume' | 'revoke'
 
@@ -147,7 +148,7 @@ function AffectedUses({
     orderSubscription: t(($) => $.settings.connections.deleteBlockedOrders),
     senders: t(($) => $.settings.connections.deleteBlockedSenders),
   }
-  const storeSync = connection.providerId === 'shopify'
+  const storeSync = connection.providerId === SHOPIFY_PROVIDER_ID
   const hasDependencies = data.senders.length > 0 || data.orderSubscription
   const noUses =
     data.deleteBlockedBy === 'senders'

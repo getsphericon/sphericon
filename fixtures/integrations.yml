@@ -305,10 +305,9 @@
   ingest_key: omik_test_integrationacmesms
   name: Acme Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000000001\",\"secret\":\"fixtureacmetwilioauthtoken000001\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixtureacmetwilioauthtoken000001\"}}" }}'
+  provider: sms
+  connection_id: 8
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -562,10 +561,9 @@
   ingest_key: omik_test_integrationkrustysms
   name: Krusty Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000007720\",\"secret\":\"fixturekrustytwilioauthtoken7720\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturekrustytwilioauthtoken7720\"}}" }}'
+  provider: sms
+  connection_id: 7720
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 95
@@ -581,10 +579,9 @@
   ingest_key: omik_test_integrationlacunasms
   name: Lacuna Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000007740\",\"secret\":\"fixturelacunatwilioauthtoken7740\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturelacunatwilioauthtoken7740\"}}" }}'
+  provider: sms
+  connection_id: 7740
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 96
@@ -642,7 +639,7 @@
   # Connection-backed SMS routes use the same storage provider (see IntegrationJcSmsKey).
   provider: sms
   connection_id: 22001
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+13125550100\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+13125550100\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -711,10 +708,9 @@
   ingest_key: omik_test_integrationpostlesssmstwilio
   name: Postless Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000900300\",\"secret\":\"fixturepostlesssmstwilioauthtoken900300\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepostlesssmstwilioauthtoken900300\"}}" }}'
+  provider: sms
+  connection_id: 900300
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 900300
@@ -1081,8 +1077,9 @@
   ingest_key: omik_test_integrationretiredsms
   name: Retired Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000000002\",\"secret\":\"fixtureretiredtwilioauthtoken0001\",\"from\":\"+15017250605\",\"callbacks_set\":true}" }}'
+  provider: sms
+  connection_id: 980032
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250605\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 980030
@@ -1471,10 +1468,9 @@
   ingest_key: omik_test_integrationpacersms
   name: Pacer Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000910300\",\"secret\":\"fixturepacertwilioauthtoken910300\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepacertwilioauthtoken910300\"}}" }}'
+  provider: sms
+  connection_id: 910300
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   max_per_second: 4
@@ -1914,10 +1910,9 @@
   ingest_key: omik_test_integrationdomcap1sms
   name: Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950080\",\"secret\":\"fixturedomcap1twilioauthtoken950080\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedomcap1twilioauthtoken950080\"}}" }}'
+  provider: sms
+  connection_id: 950080
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 950062
@@ -1942,10 +1937,9 @@
   ingest_key: omik_test_integrationdomwindow820sms
   name: Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950101\",\"secret\":\"fixturedomwindow820twilioauthtoken950101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedomwindow820twilioauthtoken950101\"}}" }}'
+  provider: sms
+  connection_id: 950101
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 950091
@@ -1970,10 +1964,9 @@
   ingest_key: omik_test_integrationdomwindowlatesms
   name: Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950102\",\"secret\":\"fixturedomwindowlatetwilioauthtoken950102\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedomwindowlatetwilioauthtoken950102\"}}" }}'
+  provider: sms
+  connection_id: 950102
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 950092
@@ -2251,10 +2244,9 @@
   ingest_key: omik_test_integrationdmtextersms
   name: DmTexter Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000955100\",\"secret\":\"fixturedmtextertwilioauthtoken955100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedmtextertwilioauthtoken955100\"}}" }}'
+  provider: sms
+  connection_id: 955100
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 955100
@@ -2265,10 +2257,9 @@
   ingest_key: omik_test_integrationdmtexterday1
   name: DmTexter Twilio, one text a day
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000955101\",\"secret\":\"fixturedmtexterday1twilioauthtoken955101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedmtexterday1twilioauthtoken955101\"}}" }}'
+  provider: sms
+  connection_id: 950081
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   max_per_day: 1
@@ -2429,10 +2420,9 @@
   ingest_key: omik_test_integrationjcsmsnumber
   name: Jc sms Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"secret\":\"fixturejcsmstwilioauthtoken928020\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
+  provider: sms
+  connection_id: 928020
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928020
@@ -2443,10 +2433,9 @@
   ingest_key: omik_test_integrationjcsmsservice
   name: Jc sms Twilio service
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"secret\":\"fixturejcsmstwilioauthtoken928020\",\"from\":\"MG00000000000000000000000000928021\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
+  provider: sms
+  connection_id: 928020
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"MG00000000000000000000000000928021\",\"senderKind\":\"service\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
@@ -2461,7 +2450,7 @@
   # Connection-backed SMS sender is stored with.
   provider: sms
   connection_id: 928022
-  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+12025550192\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+12025550192\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
@@ -2485,10 +2474,9 @@
   ingest_key: omik_test_integrationjcwindowsms
   name: Jc window Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928030\",\"secret\":\"fixturejcwindowtwilioauthtoken928030\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcwindowtwilioauthtoken928030\"}}" }}'
+  provider: sms
+  connection_id: 928030
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928030
@@ -2500,10 +2488,9 @@
   ingest_key: omik_test_integrationjcwindowautosms
   name: Jc window auto Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928040\",\"secret\":\"fixturejcwindowautotwilioauthtoken928040\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcwindowautotwilioauthtoken928040\"}}" }}'
+  provider: sms
+  connection_id: 928040
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928040
@@ -2568,10 +2555,9 @@
   ingest_key: omik_test_integrationorsmstwilio
   name: OrSms Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000938081\",\"secret\":\"fixtureorsmstwilioauthtoken938081\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixtureorsmstwilioauthtoken938081\"}}" }}'
+  provider: sms
+  connection_id: 938081
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 938080
@@ -2616,31 +2602,14 @@
   workspace_id: 928220
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# JcSms: an SMS Integration that texts from an alphanumeric sender ID through an API key (TestATwilioRefusalOfAnAlphanumericSenderFailsThatMessageOnly).
-- id: 928024 # fixture: IntegrationJcSmsAlpha
-  revision: 1
-  ingest_key: omik_test_integrationjcsmsalpha
-  name: Jc sms alphanumeric
-  channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"api_key_sid\":\"SK00000000000000000000000000928024\",\"secret\":\"fixturejcsmskeysecret928024\",\"from\":\"Jc Shop\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
-  enabled: true
-  is_default: false
-  workspace_id: 928020
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-# JcCap: its SMS Integration.
 - id: 928230 # fixture: IntegrationJcCapNumber
   revision: 1
   ingest_key: omik_test_integrationjccapnumber
   name: Jc cap Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928230\",\"secret\":\"fixturejccaptwilioauthtoken928230\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejccaptwilioauthtoken928230\"}}" }}'
+  provider: sms
+  connection_id: 928230
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 928230
@@ -2665,10 +2634,9 @@
   ingest_key: omik_test_integrationorscenariossms
   name: OrScenarios Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000938202\",\"secret\":\"fixtureorscenariostwilioauthtoken938202\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixtureorscenariostwilioauthtoken938202\"}}" }}'
+  provider: sms
+  connection_id: 938202
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 938200
@@ -2845,10 +2813,9 @@
   ingest_key: omik_test_integrationsqtwilio
   name: Sq Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000974010\",\"api_key_sid\":\"SK00000000000000000000000000974011\",\"secret\":\"fixturesqtwilioapikeysecret974011\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturesqtwilioauthtoken974010\"}}" }}'
+  provider: sms
+  connection_id: 974010
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 974010
@@ -3096,7 +3063,7 @@
   name: 'Pennant Twilio'
   channel: 'sms'
   provider: 'twilio'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996000\",\"secret\":\"fixturepennanttwilioauthtoken996000\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996000\",\"secret\":\"fixturepennanttwilioauthtoken996000\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepennanttwilioauthtoken996000\"}}" }}'
   enabled: true
@@ -3110,7 +3077,7 @@
   name: 'PennantBare Twilio'
   channel: 'sms'
   provider: 'twilio'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996001\",\"secret\":\"fixturepennantbaretwilioauthtoken996001\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996001\",\"secret\":\"fixturepennantbaretwilioauthtoken996001\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepennantbaretwilioauthtoken996001\"}}" }}'
   enabled: true
@@ -3125,7 +3092,7 @@
   name: 'Cartwheel Twilio'
   channel: 'sms'
   provider: 'twilio'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996100\",\"secret\":\"fixturecartwheeltwilioauthtoken996100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996100\",\"secret\":\"fixturecartwheeltwilioauthtoken996100\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturecartwheeltwilioauthtoken996100\"}}" }}'
   enabled: true
@@ -3139,7 +3106,7 @@
   name: 'CartwheelBare Twilio'
   channel: 'sms'
   provider: 'twilio'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996101\",\"secret\":\"fixturecartwheelbaretwilioauthtoken996101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996101\",\"secret\":\"fixturecartwheelbaretwilioauthtoken996101\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturecartwheelbaretwilioauthtoken996101\"}}" }}'
   enabled: true
@@ -3154,7 +3121,7 @@
   name: 'Lumen Twilio'
   channel: 'sms'
   provider: 'twilio'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996200\",\"secret\":\"fixturelumentwilioauthtoken996200\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996200\",\"secret\":\"fixturelumentwilioauthtoken996200\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturelumentwilioauthtoken996200\"}}" }}'
   enabled: true
@@ -3321,10 +3288,9 @@
   ingest_key: omik_test_integrationtrackchannelssms
   name: Track channels Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020001\",\"secret\":\"fixturetrackchannelstwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturetrackchannelstwilioauthtoken\"}}" }}'
+  provider: sms
+  connection_id: 1020001
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020001
@@ -3350,10 +3316,9 @@
   ingest_key: omik_test_integrationtextscheduledsms
   name: Text scheduled Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020004\",\"secret\":\"fixturetextscheduledtwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturetextscheduledtwilioauthtoken\"}}" }}'
+  provider: sms
+  connection_id: 1020003
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020004
@@ -3395,7 +3360,7 @@
   name: 'Granting Twilio'
   channel: 'sms'
   provider: 'twilio'
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001050000\",\"secret\":\"fixturegrantingtwilioauthtoken1050000\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001050000\",\"secret\":\"fixturegrantingtwilioauthtoken1050000\",\"from\":\"+15017250604\"}" }}'
   inbound_adapter: twilio
   inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturegrantingtwilioauthtoken1050000\"}}" }}'
   enabled: true
@@ -3551,10 +3516,9 @@
   ingest_key: omik_test_integrationdeclaredsms
   name: Declared Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000000001\",\"secret\":\"fixturedeclaredtwilioauthtoken00\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedeclaredtwilioauthtoken00\"}}" }}'
+  provider: sms
+  connection_id: 1070012
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3728,10 +3692,9 @@
   ingest_key: omik_test_integrationsmscontenthold
   name: SMS content Hold Twilio
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001310000\",\"secret\":\"fixturesmscontentholdtwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturesmscontentholdtwilioauthtoken\"}}" }}'
+  provider: sms
+  connection_id: 1310000
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+15017250604\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbackSetup\":\"registered\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1310000

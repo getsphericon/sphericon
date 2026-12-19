@@ -2,9 +2,6 @@ package integrations
 
 import (
 	"context"
-	"crypto/hkdf"
-	"crypto/sha256"
-	"encoding/base64"
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -22,24 +19,7 @@ var errTelegramSetupRejected = validation.RefuseField(fieldname.Config, "Telegra
 // telegramSetupKey reproduces only the callback identity for an attempt. The bot's
 // webhook authentication secret is generated independently and never derived from it.
 func telegramSetupKey(attempt connections.SetupAttempt) (string, error) {
-	key, err := hkdf.Key(sha256.New, attempt.HookSeed(), nil, "sending-setup/telegram/callback", 30)
-	if err != nil {
-		return "", err
-	}
-	return "omik_" + base64.RawURLEncoding.EncodeToString(key), nil
-}
-
-func (m *Module) RepairTelegramSetup(ctx context.Context, s *ent.Scoped, connectionID int64, in CreateInput) (connections.SetupOutcome, error) {
-	if in.Config.Telegram == nil || in.Config.Telegram.ConnectionID != connectionID {
-		return connections.SetupOutcome{}, ErrNotFound
-	}
-	setup := &senderSetup{marked: true, repair: true, repairInput: repairSettings(in), outcome: connections.SetupOutcome{ConnectionID: &connectionID}}
-	_, err := m.create(ctx, s, in, nil, setup)
-	if errors.Is(err, errSenderUnconfirmed) {
-		setup.outcome.State = connections.SetupUnconfirmed
-		return setup.outcome, nil
-	}
-	return setup.outcome, err
+	return hookKey(attempt.HookSeed(), "sending-setup/telegram/callback")
 }
 
 func (m *Module) connectTelegramWebhook(ctx context.Context, s *ent.Scoped, c connection, token string) error {

@@ -59,12 +59,12 @@ public class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore;
     }
     /**
-     * Gets the callbacksSet property value. The callbacksSet property
-     * @return a {@link Boolean}
+     * Gets the callbackSetup property value. How an SMS sender&apos;s callbacks reach the Integration&apos;s hook (ADR 0308).
+     * @return a {@link CallbackSetup}
      */
     @jakarta.annotation.Nullable
-    public Boolean getCallbacksSet() {
-        return this.backingStore.get("callbacksSet");
+    public CallbackSetup getCallbackSetup() {
+        return this.backingStore.get("callbackSetup");
     }
     /**
      * Gets the connectionId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
@@ -81,7 +81,7 @@ public class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
-        deserializerMap.put("callbacksSet", (n) -> { this.setCallbacksSet(n.getBooleanValue()); });
+        deserializerMap.put("callbackSetup", (n) -> { this.setCallbackSetup(n.getEnumValue(CallbackSetup::forValue)); });
         deserializerMap.put("connectionId", (n) -> { this.setConnectionId(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(ConnectedSmsConfigKind::forValue)); });
         deserializerMap.put("settings", (n) -> { this.setSettings(n.getObjectValue(SmsSenderSettings::createFromDiscriminatorValue)); });
@@ -109,7 +109,7 @@ public class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Pa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeBooleanValue("callbacksSet", this.getCallbacksSet());
+        writer.writeEnumValue("callbackSetup", this.getCallbackSetup());
         writer.writeStringValue("connectionId", this.getConnectionId());
         writer.writeEnumValue("kind", this.getKind());
         writer.writeObjectValue("settings", this.getSettings());
@@ -131,11 +131,11 @@ public class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore = value;
     }
     /**
-     * Sets the callbacksSet property value. The callbacksSet property
-     * @param value Value to set for the callbacksSet property.
+     * Sets the callbackSetup property value. How an SMS sender&apos;s callbacks reach the Integration&apos;s hook (ADR 0308).
+     * @param value Value to set for the callbackSetup property.
      */
-    public void setCallbacksSet(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("callbacksSet", value);
+    public void setCallbackSetup(@jakarta.annotation.Nullable final CallbackSetup value) {
+        this.backingStore.set("callbackSetup", value);
     }
     /**
      * Sets the connectionId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.

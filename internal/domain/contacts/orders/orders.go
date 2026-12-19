@@ -10,12 +10,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/order"
-	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // Module builds Orders and their Movements from stored order Events and credits each Order to
@@ -110,7 +110,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, par
 		return fmt.Errorf("read the new order %q: %w", parsed.OrderID, err)
 	}
 	r := restatement{ord: ord}
-	if err := r.retain(ctx, s, orderfact.KindCompleted, parsed, in.EventID, in.OccurredAt); err != nil {
+	if err := r.retain(ctx, s, orderfactkind.Completed, parsed, in.EventID, in.OccurredAt); err != nil {
 		return err
 	}
 	if err := m.drainHeld(ctx, s, &r); err != nil {
@@ -141,7 +141,7 @@ func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) e
 			slog.WarnContext(ctx, "held order event not read", "reason", err.Error(), "event_id", h.EventID)
 		} else if err != nil {
 			return err
-		} else if err := r.adjust(ctx, s, orderfact.Kind(h.Kind), p, h.EventID, occurredAt); err != nil {
+		} else if err := r.adjust(ctx, s, factKindOf(h.Kind), p, h.EventID, occurredAt); err != nil {
 			return err
 		}
 		if err := s.HeldOrderEvent().DeleteOneID(h.ID).Exec(ctx); err != nil {
@@ -193,7 +193,7 @@ func (m *Module) hold(ctx context.Context, s *ent.Scoped, in OrderEvent) error {
 	}
 	err := s.HeldOrderEvent().Create().
 		SetOrderID(orderID).SetOriginKey(in.OriginKey).
-		SetKind(heldorderevent.Kind(kindOf(in.Action))).
+		SetKind(heldKindOf(kindOf(in.Action))).
 		SetProperties(props).
 		SetEventID(in.EventID).
 		SetOccurredAt(micro).
@@ -212,24 +212,59 @@ func actionOf(k heldorderevent.Kind) string {
 		return ActionUpdated
 	case heldorderevent.KindRefunded:
 		return ActionRefunded
-	default:
+	case heldorderevent.KindCancelled:
 		return ActionCancelled
 	}
+	panic("orders: unknown held Event kind " + string(k))
 }
 
-func kindOf(action string) orderfact.Kind {
+// kindOf is the kind of the financial fact an Updated, Refunded or Cancelled Event retains: the
+// one decision per action, which heldKindOf reads again for a held Event. The purchase is the
+// Order's own and is never read from an Event here.
+func kindOf(action string) orderfactkind.Kind {
 	switch action {
 	case ActionUpdated:
-		return orderfact.KindUpdated
+		return orderfactkind.Updated
 	case ActionRefunded:
-		return orderfact.KindRefunded
-	default:
-		return orderfact.KindCancelled
+		return orderfactkind.Refunded
+	case ActionCancelled:
+		return orderfactkind.Cancelled
 	}
+	panic("orders: no retained kind for the action " + action)
+}
+
+// heldKindOf is the kind a fact of the given kind is held as while its Order is unknown; the
+// purchase is never held.
+func heldKindOf(k orderfactkind.Kind) heldorderevent.Kind {
+	switch k {
+	case orderfactkind.Updated:
+		return heldorderevent.KindUpdated
+	case orderfactkind.Refunded:
+		return heldorderevent.KindRefunded
+	case orderfactkind.Cancelled:
+		return heldorderevent.KindCancelled
+	case orderfactkind.Completed:
+		panic("orders: the purchase is never held")
+	}
+	panic("orders: unknown fact kind " + string(k))
+}
+
+// factKindOf is the kind of the financial fact a held Event becomes once its Order exists: a held
+// Event is never the purchase, which is the Order's own.
+func factKindOf(k heldorderevent.Kind) orderfactkind.Kind {
+	switch k {
+	case heldorderevent.KindUpdated:
+		return orderfactkind.Updated
+	case heldorderevent.KindRefunded:
+		return orderfactkind.Refunded
+	case heldorderevent.KindCancelled:
+		return orderfactkind.Cancelled
+	}
+	panic("orders: unknown held Event kind " + string(k))
 }
 
 // adjust retains an Updated, Refunded or Cancelled, unless it is in another currency than its Order.
-func (r *restatement) adjust(ctx context.Context, s *ent.Scoped, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
+func (r *restatement) adjust(ctx context.Context, s *ent.Scoped, kind orderfactkind.Kind, p Parsed, eventKey string, at time.Time) error {
 	if p.Currency != r.ord.Currency {
 		slog.WarnContext(ctx, "order event in another currency than its order not read", "event_key", eventKey)
 		return nil

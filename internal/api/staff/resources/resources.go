@@ -125,6 +125,10 @@ type Converter interface {
 	// goverter:enum:transform value
 	// goverter:enum:map LockNone @panic
 	InstanceTelemetryLockToResource(source instancestates.Lock) staffapi.StaffInstanceTelemetryLock
+	// A License feature is matched by the value its key names, so a feature the contract lacks fails the
+	// generation.
+	// goverter:enum:transform value
+	LicenseFeatureToResource(source instancestates.LicenseFeature) staffapi.StaffLicenseFeature
 	// goverter:enum:transform value
 	SignupItemKindToResource(source signupitem.Kind) staffapi.SignupItemKind
 }

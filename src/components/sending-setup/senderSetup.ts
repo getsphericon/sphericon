@@ -2,6 +2,7 @@ import {
   siteIntegrationsListOptions,
   siteSetupChecklistGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { IntegrationProvider } from '../../generated/site/types.gen.ts'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 
 export function senderSetupOptions(
@@ -29,16 +30,16 @@ export function editorSendersOptions(
 
 export function deliveryFeedback(
   sender: SiteIntegrationResource,
-): { warning: 'twilioCallbacks' | 'missing' | 'noAdapter'; canSetUp: boolean } | undefined {
+): { warning: 'smsCallbacks' | 'missing' | 'noAdapter'; canSetUp: boolean } | undefined {
   const { config } = sender
-  const legacyTwilio = config.kind === 'twilioApiKey' || config.kind === 'twilioAuthToken'
-  const connectedTwilio = config.kind === 'connectedSms' && sender.provider === 'twilio'
-  if ((legacyTwilio || connectedTwilio) && !config.callbacksSet) {
-    return { warning: 'twilioCallbacks', canSetUp: connectedTwilio }
+  // The Callback setup is the adapter's to decide, whichever the Provider: a sender whose
+  // callbacks the app could not set shows the hook URL to paste.
+  if (config.kind === 'connectedSms' && config.callbackSetup === 'manual') {
+    return { warning: 'smsCallbacks', canSetUp: true }
   }
   switch (sender.channel) {
     case 'email': {
-      if (sender.provider === 'inbox' || sender.inbound !== null) {
+      if (sender.provider === IntegrationProvider.INBOX || sender.inbound !== null) {
         return undefined
       }
       const hasAdapter = sender.inboundAdapters.length > 0
@@ -54,15 +55,15 @@ export function deliveryFeedback(
   return undefined
 }
 
-export function isTwilioSms(sender: SiteIntegrationResource) {
-  return sender.config.kind === 'connectedSms' && sender.provider === 'twilio'
+export function isConnectedSms(sender: SiteIntegrationResource) {
+  return sender.config.kind === 'connectedSms'
 }
 
 // Whether the sender has delivery notifications to set up: an email sender whose Provider lets a
-// caller choose an Inbound adapter, and a Twilio number, whose callbacks are registered with Twilio.
+// caller choose an Inbound adapter, and a Connection's SMS sender, whose Callback setup is shown.
 export function takesDeliveryNotices(sender: SiteIntegrationResource) {
-  const email = sender.channel === 'email' && sender.provider !== 'inbox'
-  return isTwilioSms(sender) || (email && sender.inboundAdapters.length > 0)
+  const email = sender.channel === 'email' && sender.provider !== IntegrationProvider.INBOX
+  return isConnectedSms(sender) || (email && sender.inboundAdapters.length > 0)
 }
 
 export function deliveryNoticesSet(sender: SiteIntegrationResource) {

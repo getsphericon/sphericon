@@ -11,9 +11,23 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// The account of ConnectionAcmeTwilioSetup, as fixtures/connections.yml stores it.
+const (
+	setupTwilioAccountSID = "AC00000000000000000000000000985102"
+	setupTwilioAuthToken  = "fixtureacmetwiliosetupauthtoken985102"
+)
+
+// senderHook is the hook URL of the sender a connected setup outcome made.
+func senderHook(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityId, outcome *siteapi.SendingSetupOutcome) string {
+	t.Helper()
+	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, outcome.OneOf.Type)
+	row, err := owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: outcome.OneOf.SendingSetupConnected.SenderId})
+	require.NoError(t, err)
+	return row.HookUrl
+}
 
 // test writes: submit sender setup and repair through the Site API to verify durable recovery.
 func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
@@ -22,9 +36,9 @@ func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	account := env.Twilio.AddAccount()
+	account := env.Twilio.AddAccountOf(setupTwilioAccountSID, setupTwilioAuthToken)
 	number := env.Twilio.AddNumber(account, connectedTwilioNumber)
-	connection := siteTwilioAccount(t, owner, workspace, account, twiliotest.APIKey{})
+	connection := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeTwilioSetupID)
 	input := &siteapi.CreateSenderSetupInput{
 		SubmissionId: siteapi.SendingSetupSubmissionID(uuid.New()),
 		Sender: siteapi.SiteCreateIntegrationInput{
@@ -38,14 +52,14 @@ func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
 	}
 	post := siteapi.SiteSendingSetupCreateSenderParams{WorkspaceId: workspace}
 	env.Twilio.LoseNumberUpdateReplyOnce(number)
-	env.Twilio.FailNumberCallbackReadOnce()
+	env.Twilio.FailReadAfterNextUpdate()
 	first, err := owner.SiteSendingSetupCreateSender(ctx, input, post)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.SendingSetupUnconfirmedSendingSetupOutcomeSum, first.OneOf.Type)
 	applied := env.Twilio.Webhooks(number).Inbound
 	require.NotEmpty(t, applied)
 
-	status, err := owner.SiteSendingSetupTwilioRepairStatus(ctx, siteapi.SiteSendingSetupTwilioRepairStatusParams{WorkspaceId: workspace, ID: connection})
+	status, err := owner.SiteSendingSetupRepairStatus(ctx, siteapi.SiteSendingSetupRepairStatusParams{WorkspaceId: workspace, ID: connection})
 	require.NoError(t, err)
 	assert.True(t, status.Required)
 	dependencies, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ID: connection})
@@ -63,13 +77,13 @@ func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
 		assert.Equal(t, first, outcome)
 		assert.Equal(t, callback, env.Twilio.Webhooks(number).Inbound)
 	}
-	repair := siteapi.SiteSendingSetupTwilioRepairParams{WorkspaceId: workspace, ID: connection}
-	conflict, err := owner.SiteSendingSetupTwilioRepair(ctx, &input.Sender, repair)
+	repair := siteapi.SiteSendingSetupRepairParams{WorkspaceId: workspace, ID: connection}
+	conflict, err := owner.SiteSendingSetupRepair(ctx, &input.Sender, repair)
 	require.NoError(t, err)
 	assert.Equal(t, first, conflict)
 	assert.Equal(t, "https://example.com/sms", env.Twilio.Webhooks(number).Inbound)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err = member.SiteSendingSetupTwilioRepair(ctx, &input.Sender, repair)
+	_, err = member.SiteSendingSetupRepair(ctx, &input.Sender, repair)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	env.Twilio.SetNumberCallback(number, applied)
@@ -88,9 +102,8 @@ func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetConnectedSmsConfig()
 	require.True(t, ok)
-	assert.True(t, cfg.CallbacksSet)
+	assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup)
 	assert.Equal(t, applied, row.HookUrl)
-	assert.Equal(t, 1, env.Twilio.NumberUpdates(number))
 
 	same, err := owner.SiteSendingSetupCreateSender(ctx, input, post)
 	require.NoError(t, err)
@@ -105,7 +118,7 @@ func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
 	secondConfig.Settings = siteapi.SmsSenderSettings{"senderKind": "number", "from": secondNumber}
 	secondInput.Sender.Config.OneOf.SetConnectedSmsConfigInput(secondConfig)
 	env.Twilio.LoseNumberUpdateReplyOnce(second)
-	env.Twilio.FailNumberCallbackReadOnce()
+	env.Twilio.FailReadAfterNextUpdate()
 	outcome, err := owner.SiteSendingSetupCreateSender(ctx, &secondInput, post)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.SendingSetupUnconfirmedSendingSetupOutcomeSum, outcome.OneOf.Type)
@@ -115,16 +128,16 @@ func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
 	outcome, err = owner.SiteSendingSetupCreateSender(ctx, &secondInput, post)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SendingSetupExpiredSendingSetupOutcomeSum, outcome.OneOf.Type)
-	assert.Equal(t, 1, env.Twilio.NumberUpdates(second))
 	assert.Empty(t, env.Twilio.Webhooks(second).Inbound)
 
-	repaired, err := owner.SiteSendingSetupTwilioRepair(ctx, &secondInput.Sender, repair)
+	repaired, err := owner.SiteSendingSetupRepair(ctx, &secondInput.Sender, repair)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, repaired.OneOf.Type)
 
-	assert.Equal(t, 2, env.Twilio.NumberUpdates(second))
 	assert.NotEmpty(t, env.Twilio.Webhooks(second).Inbound)
-	status, err = owner.SiteSendingSetupTwilioRepairStatus(ctx, siteapi.SiteSendingSetupTwilioRepairStatusParams{WorkspaceId: workspace, ID: connection})
+	repairedHook := senderHook(t, owner, workspace, repaired)
+	assert.Equal(t, repairedHook, env.Twilio.Webhooks(second).Inbound)
+	status, err = owner.SiteSendingSetupRepairStatus(ctx, siteapi.SiteSendingSetupRepairStatusParams{WorkspaceId: workspace, ID: connection})
 	require.NoError(t, err)
 	assert.False(t, status.Required)
 
@@ -139,5 +152,32 @@ func TestSiteTwilioSetupRecoversTheAppliedCallback(t *testing.T) {
 	automatic, err := owner.SiteSendingSetupCreateSender(ctx, &thirdInput, post)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, automatic.OneOf.Type)
-	assert.Equal(t, 1, env.Twilio.NumberUpdates(third))
+	automaticHook := senderHook(t, owner, workspace, automatic)
+	assert.Equal(t, automaticHook, env.Twilio.Webhooks(third).Inbound)
+}
+
+// test writes: a Messaging Service's lost reply is recovered by reading it, as a number's is.
+func TestSiteTwilioSetupRecoversAMessagingServiceByReading(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	account := env.Twilio.AddAccountOf(setupTwilioAccountSID, setupTwilioAuthToken)
+	service := env.Twilio.AddMessagingService(account)
+	connection := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeTwilioSetupID)
+	input := &siteapi.CreateSenderSetupInput{
+		SubmissionId: siteapi.SendingSetupSubmissionID(uuid.New()),
+		Sender: siteapi.SiteCreateIntegrationInput{
+			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
+				siteapi.ConnectedSmsConfigInput{ConnectionId: connection, Settings: siteapi.SmsSenderSettings{"senderKind": "service", "from": service}},
+			)},
+		},
+	}
+	env.Twilio.LoseNumberUpdateReplyOnce(service)
+	outcome, err := owner.SiteSendingSetupCreateSender(ctx, input, siteapi.SiteSendingSetupCreateSenderParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, outcome.OneOf.Type)
+	assert.NotEmpty(t, env.Twilio.Webhooks(service).Inbound)
+	serviceHook := senderHook(t, owner, workspace, outcome)
+	assert.Equal(t, serviceHook, env.Twilio.Webhooks(service).Inbound)
 }

@@ -51,3 +51,7 @@ func (c Channel) TakesCountry() bool {
 // (ADR 0134): those of a phone Channel (TakesCountry), whose number says which zones its recipient
 // may be in. Email and Telegram, which no law restricts by the hour, do not.
 func (c Channel) HasSendingWindow() bool { return c.TakesCountry() }
+
+// Parse reads s as a Channel, the one way a stored or received string becomes one: ok is false for
+// a value that names none.
+func Parse(s string) (Channel, bool) { return rank.Parse(s) }

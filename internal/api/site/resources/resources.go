@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -308,6 +309,16 @@ type Converter interface {
 
 	// goverter:enum:transform value
 	OnsiteFormAudience(source onsiteformdef.Audience) siteapi.SiteOnsiteFormAudience
+	// goverter:enum:transform value
+	OnsiteFormDevice(source onsiteformdef.Device) siteapi.SiteOnsiteFormDevice
+	// goverter:enum:transform value
+	OnsiteFormVisit(source onsiteformdef.Visit) siteapi.FormVisitKind
+	// goverter:enum:transform value
+	OnsiteFormPriority(source onsiteformdef.Priority) siteapi.SiteOnsiteFormPriority
+	// goverter:enum:transform value
+	OnsiteFormCloseFrequency(source onsiteformdef.CloseFrequency) siteapi.SiteOnsiteFormCloseFrequency
+	// goverter:enum:transform value
+	OnsiteFormURLMatch(source onsiteformdef.URLMatch) siteapi.SiteOnsiteFormURLMatch
 
 	// goverter:useEmptyOnNil:slice
 	OnsiteFormsListPage(source pagination.Page[onsiteforms.ListItem]) *siteapi.SiteOnsiteFormsListOK
@@ -828,7 +839,10 @@ type Converter interface {
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (siteapi.AutomationExitMatcher, error)
-	// goverter:map Code | structuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningCode(source automations.WarningCode) siteapi.AutomationStructuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningSetting(source automations.WarningSetting) siteapi.AutomationWarningSetting
 	// goverter:map Setting | structuralWarningSetting
 	// goverter:map StepID StepId | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) siteapi.AutomationStructuralWarning
@@ -1009,24 +1023,15 @@ type Converter interface {
 	DateTriggerToResource(source datetrigger.Date) siteapi.DateTrigger
 	// goverter:map . Form | waitUntilDateForm
 	WaitUntilDateToResource(source datetrigger.Date) siteapi.WaitUntilDate
-	// goverter:enum:transform value
-	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
 	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
 	SMSConfigToResource(source integrations.SMSConfig) siteapi.ConnectedSmsConfig
+	// goverter:enum:transform value
+	CallbackSetupToResource(source smsroute.CallbackSetup) siteapi.CallbackSetup
 
 	OptionPageToResource(source providercatalog.OptionsPage) siteapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) siteapi.ConnectionOption
 
-	// goverter:map . Kind | twilioApiKeyConfigKind
-	// goverter:map AccountSID AccountSid
-	// goverter:map APIKeySID ApiKeySid
-	// goverter:map Secret | blank
-	TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfig
-	// goverter:map . Kind | twilioAuthTokenConfigKind
-	// goverter:map AccountSID AccountSid
-	// goverter:map Secret | blank
-	TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) siteapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -1095,6 +1100,8 @@ type Converter interface {
 	ContactImportDelimiter(source contactimport.Delimiter) siteapi.ContactImportDelimiter
 	// goverter:enum:transform value
 	ContactImportDateFormat(source csvimport.DateFormat) siteapi.ContactImportDateFormat
+	// goverter:enum:transform value
+	ContactImportDecimalSeparator(source csvimport.DecimalSeparator) siteapi.ContactImportDecimalSeparator
 	ImageToResource(source *ent.Image) siteapi.SiteImage
 	// goverter:enum:transform value
 	ImageType(source image.Type) siteapi.ImageType
@@ -1556,7 +1563,7 @@ type Converter interface {
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map WebhookEndpoint EventTypes | webhookSelections
-	WebhookEndpointToResource(source webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointResource
+	WebhookEndpointToResource(source webhookendpoints.Endpoint) (siteapi.SiteWebhookEndpointResource, error)
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
 	// stored rows, so the ent JSON tags are never the public format.
@@ -2286,12 +2293,8 @@ func automationStructuralWarnings(c Converter, v *ent.AutomationVersion) []sitea
 	return c.AutomationStructuralWarningsToResources(automations.StructuralWarnings(v))
 }
 
-func structuralWarningCode(code string) siteapi.AutomationStructuralWarningCode {
-	return siteapi.AutomationStructuralWarningCode(code)
-}
-
-func structuralWarningSetting(setting string) siteapi.OptAutomationWarningSetting {
-	return convert.OptNonZero[siteapi.OptAutomationWarningSetting](siteapi.AutomationWarningSetting(setting))
+func structuralWarningSetting(c Converter, setting automations.WarningSetting) siteapi.OptAutomationWarningSetting {
+	return convert.OptVia[siteapi.OptAutomationWarningSetting](lo.EmptyableToPtr(setting), c.AutomationWarningSetting)
 }
 
 // automationPath maps a version's steps into the typed path DTO, through the automations module's
@@ -2884,14 +2887,6 @@ func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {
 	return siteapi.ConnectedSmsConfigKindConnectedSms
 }
 
-func twilioApiKeyConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfigKind {
-	return siteapi.SiteTwilioApiKeyConfigKindTwilioApiKey
-}
-
-func twilioAuthTokenConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfigKind {
-	return siteapi.SiteTwilioAuthTokenConfigKindTwilioAuthToken
-}
-
 func connectedTelegramConfigKind(integrations.RedactedTelegram) siteapi.ConnectedTelegramConfigKind {
 	return siteapi.ConnectedTelegramConfigKindConnectedTelegram
 }
@@ -3422,10 +3417,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
-	case integrations.KindTwilioAPIKey:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
-	case integrations.KindTwilioAuthToken:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}, nil
 	}
 	return siteapi.SiteIntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }

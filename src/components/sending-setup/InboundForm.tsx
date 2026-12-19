@@ -13,6 +13,7 @@ import {
   siteIntegrationsRegenerateKeyMutation,
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { IntegrationProvider } from '../../generated/site/types.gen.ts'
 import type {
   InboundAdapterName,
   SiteInbound,
@@ -27,7 +28,6 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 import { CopyTextButton } from '../CopyTextButton.tsx'
 import { LeaveDialog } from '../LeaveDialog.tsx'
-import { deliveryFeedback } from './senderSetup.ts'
 
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206). The
 // adapter's secrets are read blank, and a secret left blank keeps the stored one.
@@ -49,7 +49,6 @@ const BLANK = {
   ses: () => ({ adapter: 'ses', form: BLANK_SES_FORM.sns() }),
   postmark: () => ({ adapter: 'postmark', user: '', secret: '' }),
   mailgun: () => ({ adapter: 'mailgun', signingKey: '' }),
-  twilio: () => ({ adapter: 'twilio', authToken: '' }),
   telegram: () => ({ adapter: 'telegram' }),
 } satisfies Record<Adapter, () => SiteInboundInput>
 
@@ -60,7 +59,6 @@ function retiringOf(saved: SiteInbound | null): readonly string[] {
       return saved.form.form === 'eventPublishing' ? saved.form.secretsRetiring : []
     case 'postmark':
     case 'mailgun':
-    case 'twilio':
       return saved.secretsRetiring
     case 'telegram':
     case undefined:
@@ -82,8 +80,8 @@ function useInboundTexts(telegram: boolean) {
 }
 
 // The inbound side of the Integration as read (ADR 0254): its hook URL with the operations on it,
-// and the Inbound adapter its provider callbacks are read with. A Telegram bot's and a Twilio
-// account's adapter are fixed; a Twilio Auth Token is a setting of its adapter to rotate here. A
+// and the Inbound adapter its provider callbacks are read with. A Telegram bot's adapter is
+// fixed. A
 // Save the server accepts calls onSaved.
 export function InboundForm({
   workspaceId,
@@ -102,7 +100,7 @@ export function InboundForm({
   const confirm = useConfirmation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
-  const telegram = data.provider === 'telegram'
+  const telegram = data.provider === IntegrationProvider.TELEGRAM
   // The read is the write's shape: its secrets are blank and its secretsSet and secretsRetiring
   // are taken and ignored by a write.
   const values: InboundValues = data
@@ -166,7 +164,6 @@ export function InboundForm({
     ses: t(($) => $.settings.integrations.inbound.adapterSes),
     postmark: t(($) => $.settings.integrations.inbound.adapterPostmark),
     mailgun: t(($) => $.settings.integrations.inbound.adapterMailgun),
-    twilio: t(($) => $.settings.integrations.inbound.adapterTwilio),
     telegram: t(($) => $.settings.integrations.inbound.adapterTelegram),
   } satisfies Record<InboundAdapterName, string>
   const sesFormLabels = {
@@ -294,20 +291,6 @@ export function InboundForm({
             </form.AppField>
           </>
         )
-      case 'twilio':
-        return (
-          <form.AppField name="inbound.authToken">
-            {(field) => (
-              <field.PasswordField
-                label={t(($) => $.settings.integrations.fields.authToken)}
-                description={t(($) => $.settings.integrations.fields.authTokenHint)}
-                {...secretProps(
-                  saved?.adapter === 'twilio' && saved.secretsSet.includes('authToken'),
-                )}
-              />
-            )}
-          </form.AppField>
-        )
       case 'telegram':
       case undefined:
         break
@@ -428,22 +411,29 @@ export function InboundForm({
   )
 }
 
-export function TwilioFeedbackDetails({ sender }: { sender: SiteIntegrationResource }) {
+// What a Connection's SMS sender says of its callbacks, from its Callback setup: the hook URL to
+// paste when the app could not set it, that there are none when the sender has no callback.
+export function SmsCallbackDetails({ sender }: { sender: SiteIntegrationResource }) {
   const { t } = useTranslation()
+  const setup = sender.config.kind === 'connectedSms' ? sender.config.callbackSetup : undefined
   return (
     <Stack>
-      {deliveryFeedback(sender)?.warning === 'twilioCallbacks' && (
-        <Alert color="yellow" title={t(($) => $.settings.integrations.twilioCallbacks.title)}>
-          {t(($) => $.settings.integrations.twilioCallbacks.body)}
+      {setup === 'manual' && (
+        <Alert color="yellow" title={t(($) => $.settings.integrations.smsCallbacks.title)}>
+          {t(($) => $.settings.integrations.smsCallbacks.body)}
         </Alert>
       )}
-      <Stack gap={4} align="flex-start">
-        <Text size="sm" fw={500}>
-          {t(($) => $.settings.integrations.inbound.hookUrl)}
-        </Text>
-        <CodeBlock maw="100%">{sender.hookUrl}</CodeBlock>
-        <CopyTextButton value={sender.hookUrl} size="compact-sm" />
-      </Stack>
+      {setup === 'none' ? (
+        <Text size="sm">{t(($) => $.settings.integrations.smsCallbacks.none)}</Text>
+      ) : (
+        <Stack gap={4} align="flex-start">
+          <Text size="sm" fw={500}>
+            {t(($) => $.settings.integrations.inbound.hookUrl)}
+          </Text>
+          <CodeBlock maw="100%">{sender.hookUrl}</CodeBlock>
+          <CopyTextButton value={sender.hookUrl} size="compact-sm" />
+        </Stack>
+      )}
       <DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />
     </Stack>
   )

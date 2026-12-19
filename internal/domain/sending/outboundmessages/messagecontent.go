@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -97,7 +97,7 @@ func (c SMSContent) Check(linkLength int) error {
 		linkLength = 0
 	}
 	_, err := liquid.Render(c.Text, map[string]any{})
-	return part(fieldname.Text, errors.Join(err, sms.CheckLength(c.Text, twilio.MaxLength, linkLength)))
+	return part(fieldname.Text, errors.Join(err, sms.CheckLength(c.Text, messaging.SMSMaxLength, linkLength)))
 }
 
 // CheckWritten refuses a blank SMS text: it has nothing to send.

@@ -24,6 +24,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -218,11 +219,11 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 		delete(rest, p.argument)
 		values := scalars(v)
 		switch p.in {
-		case "path":
+		case openapi3.ParameterInPath:
 			path = strings.ReplaceAll(path, "{"+p.name+"}", url.PathEscape(values[0]))
-		case "query":
+		case openapi3.ParameterInQuery:
 			query[p.name] = values
-		case "header":
+		case openapi3.ParameterInHeader:
 			headers.Set(p.name, values[0])
 		}
 	}

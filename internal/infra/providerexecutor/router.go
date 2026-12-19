@@ -466,6 +466,13 @@ func (r *Router) ConfigureSMSCallback(ctx context.Context, req *integrationv1.Co
 	return nil, errUnavailable
 }
 
+func (r *Router) ReadSMSCallback(ctx context.Context, req *integrationv1.ReadSMSCallbackRequest) (*integrationv1.ReadSMSCallbackResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.SMSCallbackConfigurer); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetCredentials(), executor.ReadSMSCallback, req)
+	}
+	return nil, errUnavailable
+}
+
 func (r *Router) SetOrderSubscription(ctx context.Context, req *integrationv1.OrderSubscriptionRequest) (*integrationv1.OrderSubscriptionResponse, error) {
 	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OrderSubscriber); ok {
 		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.SetOrderSubscription, req)

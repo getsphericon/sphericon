@@ -50,7 +50,9 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provid
 	var result []providers.Provider
 	for _, item := range observations {
 		if item.Status == "" && item.Manifest.GetPeriodicSendQuota() {
-			result = append(result, providers.Provider(ManifestID(item.Manifest)))
+			if provider, ok := ManifestID(item.Manifest).Named(); ok {
+				result = append(result, provider)
+			}
 		}
 	}
 	return result, nil
@@ -154,7 +156,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			accountJSON, smsJSON = "", ""
 		}
 		if observation.Status != "" {
-			status = SetupStatus(observation.Status)
+			status = setupOf(observation.Status)
 		}
 		var hash string
 		if refresh {
@@ -336,18 +338,20 @@ const (
 	CapabilityBusinessEvents    Capability = "businessEvents"
 	CapabilitySMSSend           Capability = "smsSend"
 	CapabilityDeliveryCallbacks Capability = "deliveryCallbacks"
+	CapabilitySMSCallbackSetup  Capability = "smsCallbackSetup"
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
-	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:      CapabilityEventSource,
-	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:     CapabilityCommerceSync,
-	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:   CapabilityBusinessEvents,
-	integrationv1.Capability_CAPABILITY_SMS_SEND:          CapabilitySMSSend,
-	integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK: CapabilityDeliveryCallbacks,
-	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
-	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
+	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:       CapabilityEventSource,
+	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:      CapabilityCommerceSync,
+	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:    CapabilityBusinessEvents,
+	integrationv1.Capability_CAPABILITY_SMS_SEND:           CapabilitySMSSend,
+	integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK:  CapabilityDeliveryCallbacks,
+	integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP: CapabilitySMSCallbackSetup,
+	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:       CapabilityTelegramBot,
+	integrationv1.Capability_CAPABILITY_EMAIL_SEND:         CapabilityEmailSend,
 }
 
 func knownNames[T comparable, N ~string](values []T, names map[T]N) []N {
@@ -383,6 +387,8 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		SMS:               sms,
 		Version:           manifest.GetSettingsVersion(),
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
+		DisplayName:       manifest.GetDisplayName(),
+		CallbackSetup:     slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP),
 	}
 	status := setupStatus(manifest)
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that

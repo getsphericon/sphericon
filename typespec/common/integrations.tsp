@@ -70,18 +70,6 @@ model ConnectedTelegramConfig {
   username: string;
 }
 
-/** What an SMS integration's messages go out from */
-enum SmsFromKind {
-  /** A phone number of the account */
-  number,
-
-  /** An alphanumeric sender ID: one-way, replies do not reach it */
-  alphanumeric,
-
-  /** A Messaging Service of the account, which picks the number */
-  messagingService,
-}
-
 /** Provider config submitted by the caller, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfigInput {
@@ -181,9 +169,6 @@ enum IntegrationProvider {
 
   /** A Telegram bot, through the Bot API */
   telegram,
-
-  /** A Twilio account, on the `sms` channel */
-  twilio,
 
   /** An SMS route through a Connection, whichever provider the Connection is of. */
   sms,
@@ -304,43 +289,6 @@ model TelegramConfig {
   username: string;
 }
 
-/** A Twilio account that sends with an API key, without its secret */
-model TwilioApiKeyConfig {
-  kind: "twilioApiKey";
-
-  /** The Account SID */
-  accountSid: string;
-
-  /** The API key messages are sent with */
-  apiKeySid: string;
-
-  /** What messages go out from */
-  from: string;
-
-  /** What kind of sender `from` is */
-  fromKind: SmsFromKind;
-
-  /** Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback */
-  callbacksSet: boolean;
-}
-
-/** A Twilio account that sends with its Auth Token, without it */
-model TwilioAuthTokenConfig {
-  kind: "twilioAuthToken";
-
-  /** The Account SID */
-  accountSid: string;
-
-  /** What messages go out from */
-  from: string;
-
-  /** What kind of sender `from` is */
-  fromKind: SmsFromKind;
-
-  /** Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback */
-  callbacksSet: boolean;
-}
-
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfig {
@@ -352,8 +300,6 @@ union IntegrationConfig {
   inbox: InboxConfig,
   telegram: TelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,
-  twilioApiKey: TwilioApiKeyConfig,
-  twilioAuthToken: TwilioAuthTokenConfig,
   connectedSms: ConnectedSmsConfig,
 }
 
@@ -378,7 +324,6 @@ enum InboundAdapterName {
   ses,
   postmark,
   mailgun,
-  twilio,
   telegram,
 }
 
@@ -395,11 +340,6 @@ enum PostmarkSecret {
 /** The name of a secret setting of the Mailgun adapter */
 enum MailgunSecret {
   signingKey,
-}
-
-/** The name of a secret setting of the Twilio adapter */
-enum TwilioSecret {
-  authToken,
 }
 
 /** SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused */
@@ -485,32 +425,17 @@ model MailgunInboundInput is MailgunInboundInputOf<KeptSecret>;
 /** Mailgun's Inbound adapter as a create writes it */
 model CreateMailgunInboundInput is MailgunInboundInputOf<NewSecret>;
 
-/** Twilio's Inbound adapter. Only a Twilio integration takes it, and it takes no other adapter */
-model TwilioInboundInputOf<Secret extends string> {
-  adapter: "twilio";
-
-  /** The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out */
-  authToken: Secret;
-}
-
-/** Twilio's Inbound adapter as an update writes it */
-model TwilioInboundInput is TwilioInboundInputOf<KeptSecret>;
-
-/** Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep */
-model CreateTwilioInboundInput is TwilioInboundInputOf<KeptSecret>;
-
 /** Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it */
 model TelegramInboundInput {
   adapter: "telegram";
 }
 
-/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes */
+/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
 union InboundInput {
   ses: SesInboundInput,
   postmark: PostmarkInboundInput,
   mailgun: MailgunInboundInput,
-  twilio: TwilioInboundInput,
   telegram: TelegramInboundInput,
 }
 
@@ -520,7 +445,6 @@ union CreateInboundInput {
   ses: CreateSesInboundInput,
   postmark: CreatePostmarkInboundInput,
   mailgun: CreateMailgunInboundInput,
-  twilio: CreateTwilioInboundInput,
   telegram: TelegramInboundInput,
 }
 
@@ -584,17 +508,6 @@ model MailgunInboundResource {
   secretsRetiring: MailgunSecret[];
 }
 
-/** Twilio's Inbound adapter as saved */
-model TwilioInboundResource {
-  adapter: "twilio";
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: TwilioSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: TwilioSecret[];
-}
-
 /** Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown */
 model TelegramInboundResource {
   adapter: "telegram";
@@ -606,7 +519,6 @@ union InboundResource {
   ses: SesInboundResource,
   postmark: PostmarkInboundResource,
   mailgun: MailgunInboundResource,
-  twilio: TwilioInboundResource,
   telegram: TelegramInboundResource,
 }
 
@@ -625,8 +537,20 @@ model ConnectedSmsConfigInput {
   settings: SmsSenderSettings;
 }
 
+/** How an SMS sender's callbacks reach the Integration's hook (ADR 0308). */
+enum CallbackSetup {
+  /** The app set the address at the Provider. */
+  registered,
+
+  /** The adapter cannot set it, or the Provider would not let it: the hook URL is shown to paste. */
+  manual,
+
+  /** The sender has no callback, as an alphanumeric sender ID has none. */
+  none,
+}
+
 /** The settings and callback setup outcome for a Connection-backed SMS sender. */
 model ConnectedSmsConfig {
   ...ConnectedSmsConfigInput;
-  callbacksSet: boolean;
+  callbackSetup: CallbackSetup;
 }

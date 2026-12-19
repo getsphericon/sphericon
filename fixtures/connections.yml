@@ -152,6 +152,36 @@
   discarded_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 5}}'
+# Acme's connections the sender-setup tests put senders on, with no sender of their own: a Provider
+# whose adapter declares no Callback setup, and a Twilio account (env.Twilio.AddAccountOf).
+- id: 985101 # fixture: ConnectionAcmeCallbackPlain
+  workspace_id: 1
+  name: Acme callback-less SMS account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: plivo
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-callback\",\"apiSecret\":\"fixture-secret-callback\"}" }}'
+  created_at: '{{hoursAgo 720}}'
+  updated_at: '{{hoursAgo 720}}'
+- id: 985102 # fixture: ConnectionAcmeTwilioSetup
+  workspace_id: 1
+  name: Acme Twilio setup account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000985102\",\"authToken\":\"fixtureacmetwiliosetupauthtoken985102\"}" }}'
+  created_at: '{{hoursAgo 720}}'
+  updated_at: '{{hoursAgo 720}}'
 - id: 985006 # fixture: ConnectionMeridianSmtp
   workspace_id: 83
   name: Meridian relay
@@ -266,3 +296,311 @@
   authorization_encrypted: '{{ encrypt "{\"token\":\"22002:AAfixturetokenbrightpathbot00000000\"}" }}'
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
+- id: 8
+  workspace_id: 1
+  name: Acme Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixtureacmetwilioauthtoken000001\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7720
+  workspace_id: 95
+  name: Krusty Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000007720\",\"authToken\":\"fixturekrustytwilioauthtoken7720\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7740
+  workspace_id: 96
+  name: Lacuna Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000007740\",\"authToken\":\"fixturelacunatwilioauthtoken7740\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900300
+  workspace_id: 900300
+  name: Postless Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000900300\",\"authToken\":\"fixturepostlesssmstwilioauthtoken900300\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980032
+  workspace_id: 980030
+  name: Retired Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000002\",\"authToken\":\"fixtureretiredtwilioauthtoken0001\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910300
+  workspace_id: 910300
+  name: Pacer Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000910300\",\"authToken\":\"fixturepacertwilioauthtoken910300\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950080
+  workspace_id: 950062
+  name: Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950080\",\"authToken\":\"fixturedomcap1twilioauthtoken950080\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950101
+  workspace_id: 950091
+  name: Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950101\",\"authToken\":\"fixturedomwindow820twilioauthtoken950101\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950102
+  workspace_id: 950092
+  name: Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950102\",\"authToken\":\"fixturedomwindowlatetwilioauthtoken950102\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 955100
+  workspace_id: 955100
+  name: DmTexter Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000955100\",\"authToken\":\"fixturedmtextertwilioauthtoken955100\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950081
+  workspace_id: 955100
+  name: DmTexter Twilio, one text a day account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000955101\",\"authToken\":\"fixturedmtexterday1twilioauthtoken955101\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928020
+  workspace_id: 928020
+  name: Jc sms Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928020\",\"authToken\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928030
+  workspace_id: 928030
+  name: Jc window Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928030\",\"authToken\":\"fixturejcwindowtwilioauthtoken928030\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928040
+  workspace_id: 928040
+  name: Jc window auto Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928040\",\"authToken\":\"fixturejcwindowautotwilioauthtoken928040\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938081
+  workspace_id: 938080
+  name: OrSms Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000938081\",\"authToken\":\"fixtureorsmstwilioauthtoken938081\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928230
+  workspace_id: 928230
+  name: Jc cap Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928230\",\"authToken\":\"fixturejccaptwilioauthtoken928230\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938202
+  workspace_id: 938200
+  name: OrScenarios Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000938202\",\"authToken\":\"fixtureorscenariostwilioauthtoken938202\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974010
+  workspace_id: 974010
+  name: Sq Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000974010\",\"authToken\":\"fixturesqtwilioauthtoken974010\",\"apiKeySid\":\"SK00000000000000000000000000974011\",\"apiKeySecret\":\"fixturesqtwilioapikeysecret974011\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020001
+  workspace_id: 1020001
+  name: Track channels Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001020001\",\"authToken\":\"fixturetrackchannelstwilioauthtoken\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020003
+  workspace_id: 1020004
+  name: Text scheduled Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001020004\",\"authToken\":\"fixturetextscheduledtwilioauthtoken\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070012
+  workspace_id: 1070010
+  name: Declared Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixturedeclaredtwilioauthtoken00\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1310000
+  workspace_id: 1310000
+  name: SMS content Hold Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001310000\",\"authToken\":\"fixturesmscontentholdtwilioauthtoken\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

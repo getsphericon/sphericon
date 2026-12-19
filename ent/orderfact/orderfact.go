@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 const (
@@ -103,25 +104,10 @@ var (
 	RefundKeyValidator func(string) error
 )
 
-// Kind defines the type for the "kind" enum field.
-type Kind string
-
-// Kind values.
-const (
-	KindCompleted Kind = "completed"
-	KindUpdated   Kind = "updated"
-	KindRefunded  Kind = "refunded"
-	KindCancelled Kind = "cancelled"
-)
-
-func (k Kind) String() string {
-	return string(k)
-}
-
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
-func KindValidator(k Kind) error {
+func KindValidator(k orderfactkind.Kind) error {
 	switch k {
-	case KindCompleted, KindUpdated, KindRefunded, KindCancelled:
+	case "completed", "updated", "refunded", "cancelled":
 		return nil
 	default:
 		return fmt.Errorf("orderfact: invalid enum value for kind field: %q", k)
@@ -217,8 +203,3 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
-
-// Values is every value of the Kind enum, in the schema's order.
-func (Kind) Values() []string {
-	return []string{"completed", "updated", "refunded", "cancelled"}
-}

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // The inbound side of an Integration (ADR 0254): its own hook key, and, in adapter.go, the Inbound
@@ -101,9 +100,9 @@ func (m *Module) sealInbound(row *ent.Integration, in inboundChange) (inboundSid
 // stops working at once. The write is audited like any other edit of the Integration; the key
 // itself never reaches the entry.
 //
-// A provider the app points at the hook (a Telegram bot that holds its webhook, a Twilio sender's
-// callbacks) is pointed at the new URL first; its refusal refuses the regeneration and the old key
-// stays. A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
+// A provider the app points at the hook (a Telegram bot that holds its webhook, an SMS sender whose
+// callbacks the app registered) is pointed at the new URL first; its refusal refuses the
+// regeneration and the old key stays. A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
 func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
 	key := credentials.GenerateIngestKey()
 	var row *ent.Integration
@@ -118,13 +117,8 @@ func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (Vi
 			return err
 		}
 		var sealed *string
-		if kind.hook != nil {
-			if sealed, err = kind.hook.repoint(m, ctx, ts, current, key); err != nil {
-				return err
-			}
-		}
-		if current.Provider == providers.SMS && current.ConnectionID != nil {
-			if sealed, err = m.repointConnectedTwilio(ctx, ts, current, key); err != nil {
+		if kind.repoint != nil {
+			if sealed, err = kind.repoint(m, ctx, ts, current, key); err != nil {
 				return err
 			}
 		}

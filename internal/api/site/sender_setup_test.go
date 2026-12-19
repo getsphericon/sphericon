@@ -135,31 +135,31 @@ func TestUnconfirmedSenderSetupDoesNotRepeatTheWebhookChange(t *testing.T) {
 	blocked, err := owner.SiteSendingSetupCreateSender(ctx, &other, post)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SendingSetupSenderRequiredSendingSetupOutcomeSum, blocked.OneOf.Type)
-	statusPath := siteapi.SiteSendingSetupTelegramRepairStatusParams{WorkspaceId: workspace, ID: account.ID}
-	status, err := owner.SiteSendingSetupTelegramRepairStatus(ctx, statusPath)
+	statusPath := siteapi.SiteSendingSetupRepairStatusParams{WorkspaceId: workspace, ID: account.ID}
+	status, err := owner.SiteSendingSetupRepairStatus(ctx, statusPath)
 	require.NoError(t, err)
 	assert.True(t, status.Required)
 
-	repairPath := siteapi.SiteSendingSetupTelegramRepairParams{WorkspaceId: workspace, ID: account.ID}
+	repairPath := siteapi.SiteSendingSetupRepairParams{WorkspaceId: workspace, ID: account.ID}
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err = member.SiteSendingSetupTelegramRepair(ctx, &input.Sender, repairPath)
+	_, err = member.SiteSendingSetupRepair(ctx, &input.Sender, repairPath)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	repair, err := owner.SiteSendingSetupTelegramRepair(ctx, &input.Sender, repairPath)
+	repair, err := owner.SiteSendingSetupRepair(ctx, &input.Sender, repairPath)
 	require.NoError(t, err)
 	assert.Equal(t, first, repair)
 
 	env.Telegram.SetWebhookURL(acmeBotID, "")
 	env.Telegram.FailOnce(telegramtest.GetWebhookInfo, telegramtest.Failure{Code: http.StatusBadGateway})
-	unavailable, err := owner.SiteSendingSetupTelegramRepair(ctx, &input.Sender, repairPath)
+	unavailable, err := owner.SiteSendingSetupRepair(ctx, &input.Sender, repairPath)
 	require.NoError(t, err)
 	assert.Equal(t, first, unavailable)
 
 	changed := input.Sender
 	changed.Name = siteapi.NewOptName("Different sender")
-	_, err = owner.SiteSendingSetupTelegramRepair(ctx, &changed, repairPath)
+	_, err = owner.SiteSendingSetupRepair(ctx, &changed, repairPath)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	repair, err = owner.SiteSendingSetupTelegramRepair(ctx, &input.Sender, repairPath)
+	repair, err = owner.SiteSendingSetupRepair(ctx, &input.Sender, repairPath)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.SendingSetupConnectedSendingSetupOutcomeSum, repair.OneOf.Type)
 	require.Equal(t, account.ID, repair.OneOf.SendingSetupConnected.ConnectionId)
@@ -174,7 +174,7 @@ func TestUnconfirmedSenderSetupDoesNotRepeatTheWebhookChange(t *testing.T) {
 		return sender.ID, ok && config.ConnectionId == account.ID
 	})
 	assert.Equal(t, []siteapi.EntityId{repair.OneOf.SendingSetupConnected.SenderId}, matches)
-	status, err = owner.SiteSendingSetupTelegramRepairStatus(ctx, statusPath)
+	status, err = owner.SiteSendingSetupRepairStatus(ctx, statusPath)
 	require.NoError(t, err)
 	assert.False(t, status.Required)
 }

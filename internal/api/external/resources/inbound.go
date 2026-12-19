@@ -47,12 +47,6 @@ func inboundResource(_ Converter, v *integrations.InboundView) externalapi.NilIn
 			SecretsSet:      secretNames[externalapi.MailgunSecret](v.SecretsSet),
 			SecretsRetiring: secretNames[externalapi.MailgunSecret](v.SecretsRetiring),
 		})
-	case inbound.TwilioSettings:
-		sum = externalapi.NewTwilioInboundResourceInboundResourceSum(externalapi.TwilioInboundResource{
-			Adapter:         externalapi.TwilioInboundResourceAdapterTwilio,
-			SecretsSet:      secretNames[externalapi.TwilioSecret](v.SecretsSet),
-			SecretsRetiring: secretNames[externalapi.TwilioSecret](v.SecretsRetiring),
-		})
 	case inbound.TelegramSettings:
 		sum = externalapi.NewTelegramInboundResourceInboundResourceSum(externalapi.TelegramInboundResource{
 			Adapter: externalapi.TelegramInboundResourceAdapterTelegram,
@@ -88,8 +82,6 @@ func inboundCreateIn(_ Inputs, in *externalapi.CreateInboundInput) inbound.Setti
 		settings = inbound.PostmarkSettings{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
 	case externalapi.CreateMailgunInboundInputCreateInboundInputSum:
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.CreateMailgunInboundInput.SigningKey))}
-	case externalapi.CreateTwilioInboundInputCreateInboundInputSum:
-		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.CreateTwilioInboundInput.AuthToken))}
 	case externalapi.TelegramInboundInputCreateInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}
@@ -120,8 +112,6 @@ func inboundUpdateIn(_ Inputs, in *externalapi.InboundInput) inbound.Settings {
 		settings = inbound.PostmarkSettings{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
 	case externalapi.MailgunInboundInputInboundInputSum:
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.MailgunInboundInput.SigningKey))}
-	case externalapi.TwilioInboundInputInboundInputSum:
-		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.TwilioInboundInput.AuthToken))}
 	case externalapi.TelegramInboundInputInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}

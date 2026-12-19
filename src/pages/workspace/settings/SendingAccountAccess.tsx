@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
+import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
@@ -28,7 +29,8 @@ export function SendingAccountAccess({
   const errorTitle = t(($) => $.settings.connections.loadError)
   const schema =
     provider && usesConnectionSettings(provider.setup) ? provider.accountSchema : undefined
-  const changeToken = connection.providerId === 'telegram' && connection.canChangeAuthorization
+  const changeToken =
+    connection.providerId === IntegrationProvider.TELEGRAM && connection.canChangeAuthorization
   const editLabel = changeToken
     ? t(($) => $.settings.sendingProviders.account.changeToken)
     : t(($) => $.settings.connections.replaceCredentials)

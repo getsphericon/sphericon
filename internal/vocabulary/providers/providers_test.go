@@ -18,6 +18,15 @@ func TestEveryProviderSendsOnOneChannel(t *testing.T) {
 		assert.Contains(t, providers.OnChannel(ch), p)
 	}
 	assert.Equal(t, channels.Email, providers.SES.Channel())
-	assert.Equal(t, channels.SMS, providers.Twilio.Channel())
+	assert.Equal(t, channels.SMS, providers.SMS.Channel())
 	assert.Empty(t, providers.Provider("carrier-pigeon").Channel())
+}
+
+func TestParseReadsAProviderAndRefusesAnyOtherValue(t *testing.T) {
+	got, ok := providers.Parse("ses")
+	assert.True(t, ok)
+	assert.Equal(t, providers.SES, got)
+
+	_, ok = providers.Parse("carrier-pigeon")
+	assert.False(t, ok)
 }

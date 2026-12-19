@@ -298,8 +298,8 @@ func TestIntegrationInboundSettingsAreValidatedByTheAdapter(t *testing.T) {
 	id := testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)
 
 	for name, in := range map[string]externalapi.UpdateIntegrationInput{
-		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewTwilioInboundInputInboundInputSum(externalapi.TwilioInboundInput{
-			Adapter: externalapi.TwilioInboundInputAdapterTwilio, AuthToken: externalapi.KeptSecret("mine"),
+		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewTelegramInboundInputInboundInputSum(externalapi.TelegramInboundInput{
+			Adapter: externalapi.TelegramInboundInputAdapterTelegram,
 		})})},
 	} {
 		// test writes: the update the adapter refuses is the operation whose refusal is asserted

@@ -102,10 +102,23 @@ type DeliveryNotice struct {
 type Channel string
 
 // SMSChannel is the Channel of a notice about a text message.
-const SMSChannel = Channel(kernelchannels.SMS)
+const SMSChannel Channel = "sms"
 
 // TelegramChannel is the Channel of a message to a Telegram bot.
-const TelegramChannel = Channel(kernelchannels.Telegram)
+const TelegramChannel Channel = "telegram"
+
+// ChannelOf is the Inbound Channel of a Channel sphericon builds.
+func ChannelOf(c kernelchannels.Channel) Channel {
+	switch c {
+	case kernelchannels.Email:
+		return EmailChannel
+	case kernelchannels.SMS:
+		return SMSChannel
+	case kernelchannels.Telegram:
+		return TelegramChannel
+	}
+	panic("inbound: unknown Channel " + string(c))
+}
 
 // channels are the Channels of ADR 0074. A Channel sphericon does not build yet is still read
 // here: the Ingest hook drops a message whose Channel is not its Integration's.
@@ -199,7 +212,7 @@ type Result struct {
 	ReachabilityChanges []ReachabilityChange
 	Action              *Action
 	// Answer is what the provider gets back for the request, when it expects more than a status
-	// (a challenge, an empty TwiML reply).
+	// (a challenge, an acknowledgement).
 	Answer *Answer
 }
 
@@ -207,13 +220,6 @@ type Result struct {
 type Answer struct {
 	Body        []byte
 	ContentType string
-}
-
-// Account is what the Integration's own configuration adds to what an adapter verifies a request
-// with, for a provider whose account is not part of the adapter's settings (Twilio's Account SID
-// and sender). It is the caller's to fill and an adapter's to read.
-type Account struct {
-	Credentials, Settings map[string]string
 }
 
 // Empty reports whether the request carried no fact.

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
@@ -448,25 +449,43 @@ func decodePropertyTest(raw json.RawMessage, kinds []conditiontree.TestKind) (pr
 }
 
 // hasOrNot is the presence test of a Tag leaf: has or doesNotHave.
-func hasOrNot(op string) (presenceTest, error) {
-	switch conditiontree.HasOperator(op) {
+func hasOrNot(raw string) (presenceTest, error) {
+	op, err := parseMember(raw, conditiontree.HasOperators, "operator")
+	if err != nil {
+		return presenceTest{}, err
+	}
+	switch op {
 	case conditiontree.Has:
 		return presenceTest{set: true}, nil
 	case conditiontree.DoesNotHave:
 		return presenceTest{set: false}, nil
 	}
-	return presenceTest{}, fmt.Errorf("unknown operator %q", op)
+	return presenceTest{}, fmt.Errorf("unknown operator %q", raw)
+}
+
+// parseMember reads raw as a member of a closed set the contract lists, or refuses it naming what
+// it was read as.
+func parseMember[T ~string](raw string, members []T, what string) (T, error) {
+	member, ok := closedset.Parse(raw, members)
+	if !ok {
+		return member, fmt.Errorf("unknown %s %q", what, raw)
+	}
+	return member, nil
 }
 
 // presenceOf is the presence test of a value: set or notSet.
-func presenceOf(op string) (presenceTest, error) {
-	switch conditiontree.PresenceOperator(op) {
+func presenceOf(raw string) (presenceTest, error) {
+	op, err := parseMember(raw, conditiontree.PresenceOperators, "presence operator")
+	if err != nil {
+		return presenceTest{}, err
+	}
+	switch op {
 	case conditiontree.PresenceSet:
 		return presenceTest{set: true}, nil
 	case conditiontree.PresenceNotSet:
 		return presenceTest{set: false}, nil
 	}
-	return presenceTest{}, fmt.Errorf("unknown presence operator %q", op)
+	return presenceTest{}, fmt.Errorf("unknown presence operator %q", raw)
 }
 
 // decodeTest reads a leaf's test, refusing one whose `kind` is not among the kinds the leaf takes.
@@ -496,14 +515,21 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		if err := json.Unmarshal(t.Value, &value); err != nil {
 			return nil, fmt.Errorf("text test value: %w", err)
 		}
-		op := conditiontree.TextOperator(t.Operator)
+		op, err := parseMember(t.Operator, conditiontree.TextOperators, "text operator")
+		if err != nil {
+			return nil, err
+		}
 		meaning, err := textOperatorOf(op)
 		if err != nil {
 			return nil, err
 		}
 		return textTest{op: op, meaning: meaning, value: value}, nil
 	case conditiontree.TestBoolean:
-		switch conditiontree.BooleanPropertyOperator(t.Operator) {
+		boolOp, err := parseMember(t.Operator, conditiontree.BooleanPropertyOperators, "boolean property operator")
+		if err != nil {
+			return nil, err
+		}
+		switch boolOp {
 		case conditiontree.BooleanIsTrue:
 			return booleanPropertyTest{value: true}, nil
 		case conditiontree.BooleanIsFalse:
@@ -515,14 +541,20 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		if err := json.Unmarshal(t.Value, &value); err != nil {
 			return nil, fmt.Errorf("number test value: %w", err)
 		}
-		op := conditiontree.NumberOperator(t.Operator)
+		op, err := parseMember(t.Operator, conditiontree.NumberOperators, "number operator")
+		if err != nil {
+			return nil, err
+		}
 		meaning, err := comparisonOf(op)
 		if err != nil {
 			return nil, err
 		}
 		return numberTest{op: op, meaning: meaning, value: value}, nil
 	case conditiontree.TestMoment:
-		op := conditiontree.MomentOperator(t.Operator)
+		op, err := parseMember(t.Operator, conditiontree.MomentOperators, "moment operator")
+		if err != nil {
+			return nil, err
+		}
 		s, err := sideOf(op)
 		if err != nil {
 			return nil, err
@@ -599,7 +631,7 @@ func decodeEvent(l entry) (node, error) {
 		return nil, eventFieldError(fieldname.Selection, err.Error())
 	}
 	action := strings.TrimSpace(l.Selection.Action)
-	count, err := eventCountOf(conditiontree.EventCountOperator(l.Operator))
+	count, err := eventCountOf(l.Operator)
 	if err != nil {
 		return nil, err
 	}

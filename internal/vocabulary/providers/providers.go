@@ -25,8 +25,6 @@ const (
 	Inbox Provider = "inbox"
 	// Telegram is a Workspace's own Telegram bot, reached through the Bot API.
 	Telegram Provider = "telegram"
-	// Twilio is a Workspace's own Twilio account, on the SMS Channel.
-	Twilio Provider = "twilio"
 	// SMS is an SMS route that sends through a Workspace Connection. The Connection's own provider
 	// (its adapter's manifest) says which service sends, what a sender must look like and how its
 	// callbacks are verified: the route keeps none of that.
@@ -34,7 +32,7 @@ const (
 )
 
 // order is every Provider, in the order the enum lists them.
-var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Inbox: 2, Telegram: 3, Twilio: 4, SMS: 5}
+var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Inbox: 2, Telegram: 3, SMS: 4}
 
 // channelOf is the Channel each Provider sends on. A Provider belongs to exactly one Channel: an
 // Integration's channel is read from here.
@@ -43,7 +41,6 @@ var channelOf = map[Provider]channels.Channel{
 	SES:      channels.Email,
 	Inbox:    channels.Email,
 	Telegram: channels.Telegram,
-	Twilio:   channels.SMS,
 	SMS:      channels.SMS,
 }
 
@@ -123,9 +120,18 @@ func (MXFailureBehavior) Values() []string {
 // not an enum; the Providers this app names are members, and ID yields theirs.
 type ID string
 
+// Named is the Provider an id names; false for an adapter this app does not name.
+func (id ID) Named() (Provider, bool) {
+	return order.Parse(string(id))
+}
+
 // ID is the Provider's id in the provider catalog.
 func (p Provider) ID() ID { return ID(p) }
 
 // SMSSenderSetting is the key of the sender in the settings an SMS use schema describes (ADR 0307):
 // the number or name a message goes out from, which the other settings of the schema may select.
 const SMSSenderSetting = "from"
+
+// Parse reads s as a Provider, the one way a stored or received string becomes one: ok is false
+// for a value that names none.
+func Parse(s string) (Provider, bool) { return order.Parse(s) }

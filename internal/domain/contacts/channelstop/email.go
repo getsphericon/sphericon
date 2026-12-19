@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -65,9 +64,13 @@ func (d EmailStopped) ContactID() int64 { return d.stop.ContactID }
 // changes nothing and is recorded as contact.consent_superseded for the Contact holding the address. Run it
 // inside the bus transaction s is bound to.
 func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (EmailStopped, error) {
+	via, err := viaOf(st.Via)
+	if err != nil {
+		return EmailStopped{}, err
+	}
 	change, err := m.unsubs.Add(ctx, s, unsubscribes.OptOut{
 		Channel: channels.Email, Destination: st.Destination.String(), Source: st.Source, ContactID: st.ContactID,
-		Via: unsubscribe.Via(st.Via), At: consentstamps.At(st.At),
+		Via: via, At: consentstamps.At(st.At),
 	})
 	if err != nil {
 		return EmailStopped{}, err

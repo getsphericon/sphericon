@@ -58,9 +58,6 @@ func (m *Module) InboundReporting(row *ent.Integration) (inbound.Reporting, erro
 	if settings == nil {
 		return inbound.Reporting{}, nil
 	}
-	if settings.Adapter() == inboundadapter.Twilio {
-		return inbound.Reporting{}, nil // Twilio reports SMS delivery only.
-	}
 	return m.adapters.Reporting(settings)
 }
 
@@ -86,12 +83,12 @@ func (m *Module) inboundView(row *ent.Integration) (*InboundView, error) {
 const adapterSetting = "adapter"
 
 // adapterRule is which Inbound adapters an Integration of a provider takes (ADR 0254). A provider
-// the Test inbox takes none; Telegram's and Twilio's adapters are fixed.
+// the Test inbox takes none; Telegram's adapter is fixed.
 type adapterRule struct {
 	takes []inboundadapter.Adapter
 	// fixed is the one adapter every Integration of the provider reads with, set up by the app:
 	// "": the caller chooses. A write cannot remove it. generate makes the settings of a new
-	// Integration with it; nil for Twilio, which no new Integration is of.
+	// Integration with it.
 	fixed    inboundadapter.Adapter
 	generate func() inbound.Settings
 }

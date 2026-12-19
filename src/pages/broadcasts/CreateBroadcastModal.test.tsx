@@ -22,6 +22,13 @@ import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
 const LIST = routeMount(broadcastsRoute, { workspaceId: '101' })
 
+type Screen = Awaited<ReturnType<typeof renderWithRouter>>['screen']
+
+async function pickChannel(screen: Screen, name: RegExp) {
+  await screen.getByRole('combobox', { name: 'Channel' }).click()
+  await screen.getByRole('option', { name }).click()
+}
+
 // The Workspace sends email and SMS; its Telegram bot is disabled.
 const SENDERS = [
   emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }),
@@ -47,7 +54,7 @@ test('an SMS broadcast is created through its own endpoint and opens on its own 
   await expect.element(screen.getByRole('dialog', { name: 'New broadcast' })).toBeVisible()
   await expectAccessible()
   await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
-  await screen.getByText('SMS').click()
+  await pickChannel(screen, /^SMS/)
   await screen.getByRole('button', { name: 'Create' }).click()
 
   await expect.poll(() => bodies).toEqual([{ name: 'Spring' }])
@@ -68,7 +75,7 @@ test('a Workspace without senders can create a Telegram draft and open its edito
   )
 
   await screen.getByRole('textbox', { name: 'Name' }).fill('News')
-  await screen.getByText('Telegram').click()
+  await pickChannel(screen, /^Telegram/)
   await screen.getByRole('button', { name: 'Create' }).click()
 
   await expect.poll(() => bodies).toEqual([{ name: 'News' }])
@@ -92,6 +99,7 @@ test('an email broadcast is created through its own endpoint and opens on its ow
   )
 
   await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
+  await pickChannel(screen, /^Email/)
   await screen.getByRole('button', { name: 'Create' }).click()
 
   // The draft starts with the Brand kit's footer (ADR 0255), the default while the kit has none.
@@ -114,10 +122,46 @@ test('a refused name shows under its field', async () => {
   const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
 
   await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
+  await pickChannel(screen, /^Email/)
   await screen.getByRole('button', { name: 'Create' }).click()
 
   await expect.element(screen.getByText('A broadcast of this name exists')).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: 'Name' }))
     .toHaveAttribute('aria-invalid', 'true')
+})
+
+// The Channel cannot be changed once the draft exists, so none is picked for the person: Create
+// without one names the field and writes nothing.
+test('no Channel is picked until the person picks one', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    handleSiteEmailBroadcastsCreate(recording(bodies, { id: testId(42), name: 'Spring' }, 201)),
+  )
+  const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
+
+  await expect.element(screen.getByRole('combobox', { name: 'Channel' })).toHaveValue('')
+  await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
+  await screen.getByRole('button', { name: 'Create' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Channel' }))
+    .toHaveAttribute('aria-invalid', 'true')
+  expect(bodies).toEqual([])
+})
+
+// Every Channel can be picked, the ones that can send first: a Channel without a provider gets one
+// from its draft's editor (ADR 0299).
+test('the Channels that can send are listed before the ones not set up', async () => {
+  worker.use(handleSiteIntegrationsList({ body: INTEGRATIONS }))
+  const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
+
+  await screen.getByRole('combobox', { name: 'Channel' }).click()
+
+  const ready = screen.getByRole('group', { name: 'Ready to send' })
+  await expect.element(ready.getByRole('option', { name: /^Email/ })).toBeVisible()
+  await expect.element(ready.getByRole('option', { name: /^SMS/ })).toBeVisible()
+  const notSetUp = screen.getByRole('group', { name: 'Not set up yet' })
+  await expect.element(notSetUp.getByRole('option', { name: /^Telegram/ })).toBeEnabled()
 })

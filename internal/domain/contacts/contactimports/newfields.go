@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
@@ -33,7 +34,10 @@ func mayCreateFields(role membership.Role, mapping csvimport.Mapping) error {
 // newCustomFields are the Custom fields the mapping's columns create, in the file's order.
 func newCustomFields(mapping csvimport.Mapping) []contacts.NewCustomField {
 	return lo.FilterMap(mapping.Columns, func(c csvimport.Column, _ int) (contacts.NewCustomField, bool) {
-		return contacts.NewCustomField{Key: c.Key, Name: c.Label, Type: customfield.Type(c.FieldType)}, c.Kind == csvimport.KindNewCustomField
+		// A type outside the enum stays empty, which creating the field refuses; checkedNewCustomField
+		// has refused such a column before the mapping is kept.
+		t, _ := closedset.ParseValid(c.FieldType, customfield.TypeValidator)
+		return contacts.NewCustomField{Key: c.Key, Name: c.Label, Type: t}, c.Kind == csvimport.KindNewCustomField
 	})
 }
 
@@ -54,8 +58,8 @@ func checkedNewCustomField(col csvimport.Column, fields map[string]customfield.T
 	if err != nil {
 		return col, refusedAs(err, fieldname.Label)
 	}
-	t := customfield.Type(col.FieldType)
-	if customfield.TypeValidator(t) != nil {
+	t, ok := closedset.ParseValid(col.FieldType, customfield.TypeValidator)
+	if !ok {
 		return col, ErrUnknownTarget.On(fieldname.Type)
 	}
 	out := csvimport.Column{Kind: col.Kind, Key: key, Label: label, FieldType: col.FieldType}

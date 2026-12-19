@@ -1,6 +1,7 @@
 package memberships
 
 import (
+	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
@@ -21,3 +22,15 @@ func IsMember(role membership.Role) bool { return role == membership.RoleMember 
 
 // OwnerRole selects Memberships that hold the owner Role.
 func OwnerRole() predicate.Membership { return membership.RoleEQ(membership.RoleOwner) }
+
+// InvitedRole is the Membership role an accepted Invitation of role r gives. An Invitation never
+// makes an owner, so owner is not a role it can name.
+func InvitedRole(r invitation.Role) membership.Role {
+	switch r {
+	case invitation.RoleAdmin:
+		return membership.RoleAdmin
+	case invitation.RoleMember:
+		return membership.RoleMember
+	}
+	panic("memberships: unknown Invitation role " + string(r))
+}

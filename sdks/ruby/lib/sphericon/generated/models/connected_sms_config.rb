@@ -23,13 +23,13 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The callbacksSet property
-        def callbacks_set
-          @backing_store.get("callbacksSet")
+        # How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+        def callback_setup
+          @backing_store.get("callbackSetup")
         end
 
-        def callbacks_set=(value)
-          @backing_store.set("callbacksSet", value)
+        def callback_setup=(value)
+          @backing_store.set("callbackSetup", value)
         end
 
         # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
@@ -79,7 +79,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "callbacksSet" => ->(n) { @backing_store.set("callbacksSet", n.get_boolean_value) },
+            "callbackSetup" => ->(n) { @backing_store.set("callbackSetup", n.get_enum_value(Sphericon::Generated::Models::CallbackSetup)) },
             "connectionId" => ->(n) { @backing_store.set("connectionId", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::ConnectedSmsConfigKind)) },
             "settings" => ->(n) { @backing_store.set("settings", n.get_object_value(->(pn) { Sphericon::Generated::Models::SmsSenderSettings.create_from_discriminator_value(pn) })) }
@@ -92,7 +92,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_boolean_value("callbacksSet", @backing_store.get("callbacksSet"))
+          writer.write_enum_value("callbackSetup", @backing_store.get("callbackSetup"))
           writer.write_string_value("connectionId", @backing_store.get("connectionId"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_object_value("settings", @backing_store.get("settings"))

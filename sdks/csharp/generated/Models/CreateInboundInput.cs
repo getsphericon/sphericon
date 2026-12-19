@@ -26,22 +26,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
             set { BackingStore.Set("AdditionalData", value); }
         }
-        /// <summary>The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES&apos;s event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? AuthToken
-        {
-            get { return BackingStore?.Get<string?>("authToken"); }
-            set { BackingStore?.Set("authToken", value); }
-        }
-#nullable restore
-#else
-        public string AuthToken
-        {
-            get { return BackingStore?.Get<string>("authToken"); }
-            set { BackingStore?.Set("authToken", value); }
-        }
-#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>The form SES&apos;s callbacks are read in, as a create writes it</summary>
@@ -135,7 +119,6 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "adapter", n => { Adapter = n.GetEnumValue<global::Sphericon.Generated.Models.CreateInboundInput_adapter>(); } },
-                { "authToken", n => { AuthToken = n.GetStringValue(); } },
                 { "form", n => { Form = n.GetObjectValue<global::Sphericon.Generated.Models.CreateSesFormInput>(global::Sphericon.Generated.Models.CreateSesFormInput.CreateFromDiscriminatorValue); } },
                 { "secret", n => { Secret = n.GetStringValue(); } },
                 { "signingKey", n => { SigningKey = n.GetStringValue(); } },
@@ -150,7 +133,6 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.CreateInboundInput_adapter>("adapter", Adapter);
-            writer.WriteStringValue("authToken", AuthToken);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSesFormInput>("form", Form);
             writer.WriteStringValue("secret", Secret);
             writer.WriteStringValue("signingKey", SigningKey);

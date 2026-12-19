@@ -43,7 +43,7 @@ func receives(filter []string, delivery events.WebhookDelivery) bool {
 	}
 	return slices.ContainsFunc(filter, func(value string) bool {
 		selection := SelectionOf(value)
-		return selection.Action == delivery.Name &&
+		return !selection.Unreadable() && selection.Action == delivery.Name &&
 			(len(selection.Channels) == 0 || slices.Contains(selection.Channels, delivery.Channel))
 	})
 }

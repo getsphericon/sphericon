@@ -108,7 +108,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			for _, saved := range []*siteapi.SiteIntegrationResource{route, serviceRoute} {
 				cfg, ok := saved.Config.OneOf.GetConnectedSmsConfig()
 				require.True(t, ok)
-				assert.True(t, cfg.CallbacksSet)
+				assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup)
 				assert.Equal(t, twilio.ID, saved.Provider)
 			}
 			require.NotEqual(t, route.ID, serviceRoute.ID)
@@ -164,7 +164,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.NoError(t, err)
 			cfg, ok := rotated.Config.OneOf.GetConnectedSmsConfig()
 			require.True(t, ok)
-			assert.True(t, cfg.CallbacksSet)
+			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup)
 			rotatedHook := testhelper.Receive(t, numberHooks, "Twilio registered the rotated callback")
 			require.Equal(t, rotated.HookUrl, rotatedHook)
 			start := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat("abcdef01", 4)},

@@ -28,8 +28,9 @@ type Progress struct {
 	LimitedBy Limit
 }
 
-// Limit is what sets a sending Broadcast's estimate. It is the Deferral causes that pace a whole
-// Broadcast and the Recipients' local time, which no Deferral waits for.
+// Limit is what sets a sending Broadcast's estimate: the two Deferral causes that pace a whole
+// Broadcast, which keep the value of their cause so the two cannot drift, and the Recipients'
+// local time, which no Deferral waits for.
 type Limit string
 
 const (

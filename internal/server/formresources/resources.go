@@ -6,11 +6,13 @@ import (
 
 	altcha "github.com/altcha-org/altcha-lib-go"
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -40,6 +42,16 @@ type Converter interface {
 	// goverter:enum:transform value
 	Device(source formsapi.SiteOnsiteFormDevice) onsiteformdailyfigures.Device
 	// goverter:enum:transform value
+	RuleDevice(source onsiteformdef.Device) formsapi.SiteOnsiteFormDevice
+	// goverter:enum:transform value
+	RuleVisit(source onsiteformdef.Visit) formsapi.FormVisitKind
+	// goverter:enum:transform value
+	RulePriority(source onsiteformdef.Priority) formsapi.SiteOnsiteFormPriority
+	// goverter:enum:transform value
+	RuleCloseFrequency(source onsiteformdef.CloseFrequency) formsapi.SiteOnsiteFormCloseFrequency
+	// goverter:enum:transform value
+	RuleURLMatch(source onsiteformdef.URLMatch) formsapi.SiteOnsiteFormURLMatch
+	// goverter:enum:transform value
 	Audience(source onsiteforms.PublicAudience) formsapi.FormPublicAudience
 	// goverter:map URLInclude UrlInclude
 	// goverter:map URLExclude UrlExclude
@@ -66,27 +78,31 @@ func formOptBool(source bool) formsapi.OptBool {
 	return formsapi.OptBool{Value: source, Set: source}
 }
 
-func formOptURLRule(source onsiteformdef.URLRule) formsapi.OptSiteOnsiteFormURLRule {
+func formOptURLRule(c Converter, source onsiteformdef.URLRule) formsapi.OptSiteOnsiteFormURLRule {
+	var operator formsapi.SiteOnsiteFormURLMatch
+	if source.Operator != "" {
+		operator = c.RuleURLMatch(source.Operator)
+	}
 	return formsapi.OptSiteOnsiteFormURLRule{
-		Value: formsapi.SiteOnsiteFormURLRule{Operator: formsapi.SiteOnsiteFormURLMatch(source.Operator), Value: source.Value},
+		Value: formsapi.SiteOnsiteFormURLRule{Operator: operator, Value: source.Value},
 		Set:   source != (onsiteformdef.URLRule{}),
 	}
 }
 
-func formOptDevice(source string) formsapi.OptSiteOnsiteFormDevice {
-	return formsapi.OptSiteOnsiteFormDevice{Value: formsapi.SiteOnsiteFormDevice(source), Set: source != ""}
+func formOptDevice(c Converter, source onsiteformdef.Device) formsapi.OptSiteOnsiteFormDevice {
+	return convert.OptVia[formsapi.OptSiteOnsiteFormDevice](lo.EmptyableToPtr(source), c.RuleDevice)
 }
 
-func formOptPriority(source string) formsapi.OptSiteOnsiteFormPriority {
-	return formsapi.OptSiteOnsiteFormPriority{Value: formsapi.SiteOnsiteFormPriority(source), Set: source != ""}
+func formOptPriority(c Converter, source onsiteformdef.Priority) formsapi.OptSiteOnsiteFormPriority {
+	return convert.OptVia[formsapi.OptSiteOnsiteFormPriority](lo.EmptyableToPtr(source), c.RulePriority)
 }
 
-func formOptFrequency(source string) formsapi.OptSiteOnsiteFormCloseFrequency {
-	return formsapi.OptSiteOnsiteFormCloseFrequency{Value: formsapi.SiteOnsiteFormCloseFrequency(source), Set: source != ""}
+func formOptFrequency(c Converter, source onsiteformdef.CloseFrequency) formsapi.OptSiteOnsiteFormCloseFrequency {
+	return convert.OptVia[formsapi.OptSiteOnsiteFormCloseFrequency](lo.EmptyableToPtr(source), c.RuleCloseFrequency)
 }
 
-func formOptVisit(source string) formsapi.OptFormVisitKind {
-	return formsapi.OptFormVisitKind{Value: formsapi.FormVisitKind(source), Set: source != ""}
+func formOptVisit(c Converter, source onsiteformdef.Visit) formsapi.OptFormVisitKind {
+	return convert.OptVia[formsapi.OptFormVisitKind](lo.EmptyableToPtr(source), c.RuleVisit)
 }
 
 func formOptCampaign(source onsiteformdef.EntryCampaign) formsapi.OptFormEntryCampaign {

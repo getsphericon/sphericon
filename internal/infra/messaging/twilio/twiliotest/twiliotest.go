@@ -82,9 +82,9 @@ type Server struct {
 	services               map[string]*sender // by SID
 	forbidden              map[string]bool    // sender SIDs the credentials may read but not change
 	messages               []Message
-	numberUpdates          map[string]int
 	loseNumberReply        string
 	failNumberCallbackRead bool
+	failReadAfterUpdate    bool
 	// refusal is what the next message create answers instead of accepting it, nil to accept;
 	// refuseOnce answers it once.
 	refusal    *Refusal
@@ -272,7 +272,15 @@ func (s *Server) LoseNumberUpdateReplyOnce(sid string) {
 	s.loseNumberReply = sid
 }
 
-// FailNumberCallbackReadOnce makes the next callback read unavailable.
+// FailReadAfterNextUpdate makes the first read after the next number or Messaging Service update
+// unavailable: the setup's own read of what it wrote.
+func (s *Server) FailReadAfterNextUpdate() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.failReadAfterUpdate = true
+}
+
+// FailNumberCallbackReadOnce makes the next number or Messaging Service read unavailable.
 func (s *Server) FailNumberCallbackReadOnce() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -284,13 +292,6 @@ func (s *Server) SetNumberCallback(sid, callback string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.numbers[sid].webhooks.Inbound = callback
-}
-
-// NumberUpdates counts the callback writes applied to the number.
-func (s *Server) NumberUpdates(sid string) int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.numberUpdates[sid]
 }
 
 // Webhooks is where Twilio posts for the number or Messaging Service of that SID.
@@ -369,8 +370,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.updateNumber(w, account, strings.TrimSuffix(parts[4], ".json"), form)
-	case len(parts) == 3 && parts[0] == "v1" && parts[1] == "Services":
-		s.service(w, r.Method, account, parts[2], form)
+	case len(parts) >= 2 && parts[0] == "v1" && parts[1] == "Services":
+		s.serveServices(w, r.Method, account, parts[2:], form)
 	default:
 		fail(w, http.StatusNotFound, 20404, "The requested resource "+r.URL.Path+" was not found")
 	}
@@ -389,10 +390,9 @@ func (s *Server) updateNumber(w http.ResponseWriter, account, numberSID string, 
 	}
 	if v := form.Get("SmsUrl"); v != "" {
 		n.webhooks.Inbound = v
-		if s.numberUpdates == nil {
-			s.numberUpdates = make(map[string]int)
-		}
-		s.numberUpdates[numberSID]++
+	}
+	if s.failReadAfterUpdate {
+		s.failReadAfterUpdate, s.failNumberCallbackRead = false, true
 	}
 	if s.loseNumberReply == numberSID {
 		s.loseNumberReply = ""
@@ -400,6 +400,31 @@ func (s *Server) updateNumber(w http.ResponseWriter, account, numberSID string, 
 		return
 	}
 	answer(w, numberJSON(n))
+}
+
+// serveServices answers the Messaging Services API: the listing, a service's numbers and the service.
+func (s *Server) serveServices(w http.ResponseWriter, method, account string, rest []string, form url.Values) {
+	switch {
+	case len(rest) == 0 && method == http.MethodGet:
+		s.listServices(w, account)
+	case len(rest) == 2 && rest[1] == "PhoneNumbers" && method == http.MethodGet:
+		answer(w, map[string]any{"phone_numbers": []any{}, "meta": map[string]any{"next_page_url": nil}})
+	case len(rest) == 1:
+		s.service(w, method, account, rest[0], form)
+	default:
+		fail(w, http.StatusNotFound, 20404, "The requested resource was not found")
+	}
+}
+
+// listServices lists the account's Messaging Services, none of them holding a number.
+func (s *Server) listServices(w http.ResponseWriter, account string) {
+	out := []map[string]any{}
+	for _, m := range s.services {
+		if m.account == account {
+			out = append(out, serviceJSON(m))
+		}
+	}
+	answer(w, map[string]any{"services": out, "meta": map[string]any{"next_page_url": nil}})
 }
 
 // service reads the account's Messaging Service of that SID or, on a POST, sets its webhooks.
@@ -417,11 +442,28 @@ func (s *Server) service(w http.ResponseWriter, method, account, serviceSID stri
 		m.webhooks.Inbound = form.Get("InboundRequestUrl")
 		m.webhooks.Status = form.Get("StatusCallback")
 		m.webhooks.UseInboundWebhookOnNumber = form.Get("UseInboundWebhookOnNumber")
+		if s.failReadAfterUpdate {
+			s.failReadAfterUpdate, s.failNumberCallbackRead = false, true
+		}
+		if s.loseNumberReply == m.sid {
+			s.loseNumberReply = ""
+			fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
+			return
+		}
+	} else if s.failNumberCallbackRead {
+		s.failNumberCallbackRead = false
+		fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
+		return
 	}
-	answer(w, map[string]any{
+	answer(w, serviceJSON(m))
+}
+
+func serviceJSON(m *sender) map[string]any {
+	return map[string]any{
 		"sid": m.sid, "account_sid": m.account, "friendly_name": "Sender",
 		"inbound_request_url": m.webhooks.Inbound, "status_callback": m.webhooks.Status,
-	})
+		"use_inbound_webhook_on_number": false,
+	}
 }
 
 // authenticate is the account the call's credentials are of: the Account SID with its Auth Token,
@@ -441,7 +483,7 @@ func (s *Server) authenticate(r *http.Request) (string, bool) {
 }
 
 func (s *Server) listNumbers(w http.ResponseWriter, account string, form url.Values) {
-	if s.failNumberCallbackRead && form.Get("PageSize") == "2" {
+	if s.failNumberCallbackRead {
 		s.failNumberCallbackRead = false
 		fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
 		return

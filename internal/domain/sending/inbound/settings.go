@@ -44,8 +44,6 @@ const (
 	SecretNameSecret SecretName = "secret"
 	// SecretNameSigningKey is Mailgun's `signingKey`.
 	SecretNameSigningKey SecretName = "signingKey"
-	// SecretNameAuthToken is Twilio's `authToken`.
-	SecretNameAuthToken SecretName = "authToken"
 )
 
 // NamedSecret is a secret setting with its name.
@@ -246,22 +244,6 @@ func (s MailgunSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings 
 	return s
 }
 
-// TwilioSettings are the settings of the Twilio adapter: the Auth Token Twilio signs its callbacks
-// with.
-type TwilioSettings struct {
-	AuthToken Secret `json:"authToken"`
-}
-
-func (TwilioSettings) Adapter() inboundadapter.Adapter { return inboundadapter.Twilio }
-func (TwilioSettings) FormName() (inboundadapter.Form, bool) {
-	return "", false
-}
-func (s TwilioSettings) Issues() []Issue { return requiredSecret(fieldname.AuthToken, s.AuthToken) }
-func (s TwilioSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings {
-	s.AuthToken = f(SecretNameAuthToken, s.AuthToken)
-	return s
-}
-
 // TelegramSettings are the settings of the Telegram adapter: the webhook's secret token, which the
 // app generates and registers with the bot, so no write names it (a write that names the adapter
 // leaves it blank, which Over keeps as stored).
@@ -300,8 +282,6 @@ func Decode(adapter inboundadapter.Adapter, form *inboundadapter.Form, raw []byt
 		return decodeStrict[MailgunSettings](raw)
 	case inboundadapter.Telegram:
 		return decodeStrict[TelegramSettings](raw)
-	case inboundadapter.Twilio:
-		return decodeStrict[TwilioSettings](raw)
 	}
 	return nil, fmt.Errorf("inbound: the adapter %q is not built", adapter)
 }

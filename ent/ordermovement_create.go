@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // OrderMovementCreate is the builder for creating a OrderMovement entity.
@@ -63,7 +64,7 @@ func (_c *OrderMovementCreate) SetOrderID(v int64) *OrderMovementCreate {
 }
 
 // SetKind sets the "kind" field.
-func (_c *OrderMovementCreate) SetKind(v ordermovement.Kind) *OrderMovementCreate {
+func (_c *OrderMovementCreate) SetKind(v orderfactkind.Kind) *OrderMovementCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }

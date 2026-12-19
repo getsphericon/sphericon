@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
@@ -479,7 +480,11 @@ type eventCount struct {
 
 // eventCountOf is what op means, or a refusal of an operator outside the contract. Without a GROUP
 // BY the count is one row even over no Events, so HAVING decides alone.
-func eventCountOf(op conditiontree.EventCountOperator) (eventCount, error) {
+func eventCountOf(raw string) (eventCount, error) {
+	op, ok := closedset.Parse(raw, conditiontree.EventCountOperators)
+	if !ok {
+		return eventCount{}, fmt.Errorf("unsupported operator %q for event leaf", raw)
+	}
 	switch op {
 	case conditiontree.AtLeast:
 		return eventCount{least: 1, holds: func(selected *sql.Selector, aggregate string, bound any) *sql.Predicate {

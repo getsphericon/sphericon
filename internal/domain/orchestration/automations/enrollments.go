@@ -15,7 +15,7 @@ import (
 type EnrollmentsFilter struct {
 	WithFailure   bool
 	AutomationID  int64
-	ProgressState string
+	ProgressState automationrun.ProgressState
 	Search        string
 }
 
@@ -50,7 +50,7 @@ func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f Enrollme
 	}
 	q := withTimeline(s.AutomationRun().Query().Where(automationrun.AutomationID(f.AutomationID)))
 	if f.ProgressState != "" {
-		q = q.Where(automationrun.ProgressStateEQ(automationrun.ProgressState(f.ProgressState)))
+		q = q.Where(automationrun.ProgressStateEQ(f.ProgressState))
 	}
 	if f.WithFailure {
 		q.Where(automationrun.FailureKindNotNil())

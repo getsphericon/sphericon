@@ -14,7 +14,7 @@ import (
 
 // webhookResource maps the endpoint; the signing secret is deliberately never part of an
 // /api response.
-func webhookResource(e webhookendpoints.Endpoint) externalapi.WebhookResource {
+func webhookResource(e webhookendpoints.Endpoint) (externalapi.WebhookResource, error) {
 	return mapper.WebhookToResource(e.WebhookEndpoint)
 }
 
@@ -23,7 +23,11 @@ func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.Webhooks
 	if err != nil {
 		return nil, err
 	}
-	return mapper.WebhookList(page.Map(webhookResource)), nil
+	listed, err := page.MapErr(webhookResource)
+	if err != nil {
+		return nil, err
+	}
+	return mapper.WebhookList(listed), nil
 }
 
 func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (*externalapi.WebhookResourceHeaders, error) {
@@ -35,7 +39,11 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.WebhookCreated(webhookResource(e))
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	created := mapper.WebhookCreated(resource)
 	return &created, nil
 }
 
@@ -46,7 +54,11 @@ func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksG
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.WebhookETagged(webhookResource(e))
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.WebhookETagged(resource)
 	return &read, nil
 }
 
@@ -62,7 +74,11 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.WebhookETagged(webhookResource(e))
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.WebhookETagged(resource)
 	return &read, nil
 }
 

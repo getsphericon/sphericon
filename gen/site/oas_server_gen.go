@@ -1858,30 +1858,18 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}
 	SiteSendingSetupOutcome(ctx context.Context, params SiteSendingSetupOutcomeParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupTelegramRepair implements SiteSendingSetup_telegramRepair operation.
+	// SiteSendingSetupRepair implements SiteSendingSetup_repair operation.
 	//
-	// Repair the webhook on this account without clearing updates, and save its sender.
+	// Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
-	SiteSendingSetupTelegramRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupTelegramRepairParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupTelegramRepairStatus implements SiteSendingSetup_telegramRepairStatus operation.
+	// POST /workspaces/{workspaceId}/connections/{id}/setup-repair
+	SiteSendingSetupRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupRepairParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupRepairStatus implements SiteSendingSetup_repairStatus operation.
 	//
-	// Find an unresolved webhook setup on the exact saved Telegram account.
+	// Find an unresolved sender setup on the exact saved Connection.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
-	SiteSendingSetupTelegramRepairStatus(ctx context.Context, params SiteSendingSetupTelegramRepairStatusParams) (*TelegramSetupRepairStatus, error)
-	// SiteSendingSetupTwilioRepair implements SiteSendingSetup_twilioRepair operation.
-	//
-	// Reconcile a number's callback on the saved account and save the sender.
-	//
-	// POST /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
-	SiteSendingSetupTwilioRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupTwilioRepairParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupTwilioRepairStatus implements SiteSendingSetup_twilioRepairStatus operation.
-	//
-	// Find an unresolved callback setup on the exact saved Twilio account.
-	//
-	// GET /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
-	SiteSendingSetupTwilioRepairStatus(ctx context.Context, params SiteSendingSetupTwilioRepairStatusParams) (*TwilioSetupRepairStatus, error)
+	// GET /workspaces/{workspaceId}/connections/{id}/setup-repair
+	SiteSendingSetupRepairStatus(ctx context.Context, params SiteSendingSetupRepairStatusParams) (*SendingSetupRepairStatus, error)
 	// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
 	//
 	// Dismiss the checklist for the calling Member.

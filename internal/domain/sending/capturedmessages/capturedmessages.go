@@ -52,6 +52,26 @@ type capturer struct {
 	kept          int
 }
 
+// surfaceOf is the stored surface of a send's: a preference message is never sent through a Test
+// inbox, so it has none.
+func surfaceOf(s messagesurface.Surface) (capturedmessage.Surface, error) {
+	switch s {
+	case messagesurface.Broadcast:
+		return capturedmessage.SurfaceBroadcast, nil
+	case messagesurface.Automation:
+		return capturedmessage.SurfaceAutomation, nil
+	case messagesurface.Transactional:
+		return capturedmessage.SurfaceTransactional, nil
+	case messagesurface.Confirmation:
+		return capturedmessage.SurfaceConfirmation, nil
+	case messagesurface.Test:
+		return capturedmessage.SurfaceTest, nil
+	case messagesurface.Preference:
+		return "", fmt.Errorf("capturedmessages: a %q message is not kept by a Test inbox", s)
+	}
+	return "", fmt.Errorf("capturedmessages: unknown surface %q", s)
+}
+
 // Capture keeps the message. The From is flagged when it is not on a verified Sending domain of
 // the Workspace, the way the gate at a provider that delivers outside would refuse it.
 func (c capturer) Capture(ctx context.Context, captured messaging.Captured) error {
@@ -65,9 +85,13 @@ func (c capturer) Capture(ctx context.Context, captured messaging.Captured) erro
 		return fmt.Errorf("capturedmessages: the recipient: %w", err)
 	}
 	origin := lo.FromPtr(msg.Origin)
-	surface := capturedmessage.Surface(messagesurface.Test)
+	asked := messagesurface.Test
 	if msg.Origin != nil {
-		surface = capturedmessage.Surface(origin.Surface)
+		asked = origin.Surface
+	}
+	surface, err := surfaceOf(asked)
+	if err != nil {
+		return err
 	}
 	create := c.s.CapturedMessage().Create().
 		SetIntegrationID(c.integrationID).

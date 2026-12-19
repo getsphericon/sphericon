@@ -585,6 +585,27 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 	return Result{Contact: c, Created: true, Phone: in.Phone}, nil
 }
 
+// intakeOrigin is the origin label the write counts under: the door a Contact source names.
+func intakeOrigin(s contact.Source) intakemetrics.Origin {
+	switch s {
+	case contact.SourceManual:
+		return intakemetrics.OriginManual
+	case contact.SourceAPI:
+		return intakemetrics.OriginAPI
+	case contact.SourceTracker:
+		return intakemetrics.OriginTracker
+	case contact.SourceImport:
+		return intakemetrics.OriginImport
+	case contact.SourceInstance:
+		return intakemetrics.OriginInstance
+	case contact.SourceEventSource:
+		return intakemetrics.OriginEventSource
+	case contact.SourceOnsiteForm:
+		return intakemetrics.OriginOnsiteForm
+	}
+	panic("contacts: unknown Contact source " + string(s))
+}
+
 // written saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its
 // kin), then does what every writer of a Contact owes: its dates kept (keepDates), contact.created
 // for a Contact new to the Workspace (before nil), and, when record, each profile field it changed
@@ -604,13 +625,13 @@ func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contact.Sour
 		if err := m.publishCreated(ctx, s, c); err != nil {
 			return nil, err
 		}
-		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakemetrics.Origin(origin))
+		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakeOrigin(origin))
 	} else {
 		fieldsBefore = before.CustomFields
 		if err := m.followDestinations(ctx, s, before, c); err != nil {
 			return nil, err
 		}
-		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, intakemetrics.Origin(origin))
+		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, intakeOrigin(origin))
 	}
 	if !record {
 		return c, nil

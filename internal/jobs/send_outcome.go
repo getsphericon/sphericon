@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -29,5 +28,5 @@ func RecordSendOutcome(ctx context.Context, ev events.DomainEvent) {
 		return
 	}
 	// Provider is the Inbound adapter's name (ADR 0254).
-	messaging.RecordSendOutcome(ctx, providers.Provider(f.Provider), status)
+	messaging.RecordSendOutcome(ctx, f.Provider, status)
 }

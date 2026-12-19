@@ -20,7 +20,6 @@ func TestStoredAdapterSettingsDecode(t *testing.T) {
 		inboundadapter.Postmark: {nil},
 		inboundadapter.Mailgun:  {nil},
 		inboundadapter.Telegram: {nil},
-		inboundadapter.Twilio:   {nil},
 	}
 
 	for _, name := range inboundadapter.Adapter("").Values() {

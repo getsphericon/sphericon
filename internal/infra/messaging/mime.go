@@ -62,7 +62,7 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 			m.SetGenHeader("X-Mailgun-Variables", `{"sphericon-origin":"test"}`)
 		case inboundadapter.SES:
 			m.SetGenHeader("X-SES-MESSAGE-TAGS", "sphericon-origin=test")
-		case inboundadapter.Telegram, inboundadapter.Twilio, "":
+		case inboundadapter.Telegram, "":
 			// Their callbacks echo no origin of the message (the generic sender's own, if it echoes one, is its own).
 		}
 	}

@@ -47,12 +47,6 @@ func inboundResource(_ Converter, v *integrations.InboundView) siteapi.NilSiteIn
 			SecretsSet:      secretNames[siteapi.MailgunSecret](v.SecretsSet),
 			SecretsRetiring: secretNames[siteapi.MailgunSecret](v.SecretsRetiring),
 		})
-	case inbound.TwilioSettings:
-		sum = siteapi.NewSiteTwilioInboundSiteInboundSum(siteapi.SiteTwilioInbound{
-			Adapter:         siteapi.SiteTwilioInboundAdapterTwilio,
-			SecretsSet:      secretNames[siteapi.TwilioSecret](v.SecretsSet),
-			SecretsRetiring: secretNames[siteapi.TwilioSecret](v.SecretsRetiring),
-		})
 	case inbound.TelegramSettings:
 		sum = siteapi.NewSiteTelegramInboundSiteInboundSum(siteapi.SiteTelegramInbound{
 			Adapter: siteapi.SiteTelegramInboundAdapterTelegram,
@@ -88,8 +82,6 @@ func inboundCreateIn(_ Inputs, in *siteapi.SiteCreateInboundInput) inbound.Setti
 		settings = inbound.PostmarkSettings{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
 	case siteapi.SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.SiteCreateMailgunInboundInput.SigningKey))}
-	case siteapi.SiteCreateTwilioInboundInputSiteCreateInboundInputSum:
-		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.SiteCreateTwilioInboundInput.AuthToken))}
 	case siteapi.SiteTelegramInboundInputSiteCreateInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}
@@ -120,8 +112,6 @@ func inboundUpdateIn(_ Inputs, in *siteapi.SiteInboundInput) inbound.Settings {
 		settings = inbound.PostmarkSettings{User: string(a.User), Secret: inbound.NewSecret(string(a.Secret))}
 	case siteapi.SiteMailgunInboundInputSiteInboundInputSum:
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.SiteMailgunInboundInput.SigningKey))}
-	case siteapi.SiteTwilioInboundInputSiteInboundInputSum:
-		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.SiteTwilioInboundInput.AuthToken))}
 	case siteapi.SiteTelegramInboundInputSiteInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}

@@ -14,8 +14,8 @@ import {
   handleSiteIntegrationsList,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
-  handleSiteSendingSetupTelegramRepair,
-  handleSiteSendingSetupTelegramRepairStatus,
+  handleSiteSendingSetupRepair,
+  handleSiteSendingSetupRepairStatus,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -509,11 +509,11 @@ test('opens and submits a Telegram repair from the affected account', async () =
     handleSiteConnectionsCheck({ body: { access: 'available', permissions: [], features: [] } }),
     handleSiteIntegrationsList({ body: [] }),
     handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS([], undefined))),
-    handleSiteSendingSetupTelegramRepairStatus(({ params }) => {
+    handleSiteSendingSetupRepairStatus(({ params }) => {
       expect(params).toMatchObject({ workspaceId: workspace.id, id: bot.id })
       return HttpResponse.json({ required: true })
     }),
-    handleSiteSendingSetupTelegramRepair(({ params }) => {
+    handleSiteSendingSetupRepair(({ params }) => {
       expect(params).toMatchObject({ workspaceId: workspace.id, id: bot.id })
       repairPaths.push({ workspaceId: params.workspaceId, id: params.id })
       return HttpResponse.json({ state: 'unconfirmed', connectionId: bot.id })
@@ -546,14 +546,14 @@ test('opens and submits a Telegram repair from the affected account', async () =
     destinations: [{ route: repairRoute, ui: <RepairSendingAccountSenderPage /> }],
   })
 
-  const repair = screen.getByRole('link', { name: 'Repair Telegram webhook' })
+  const repair = screen.getByRole('link', { name: 'Repair sender setup' })
   await repair.click()
   await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
-  await expect.element(screen.getByText(/keeping queued Telegram updates/)).toBeVisible()
+  await expect.element(screen.getByText(/checks the sender at its provider/)).toBeVisible()
   expect(repairPaths).toEqual([])
-  await screen.getByRole('button', { name: 'Repair Telegram webhook' }).click()
+  await screen.getByRole('button', { name: 'Repair sender setup' }).click()
   await expect
-    .element(screen.getByText(/could not confirm the webhook for this account/))
+    .element(screen.getByText(/could not confirm a usable callback for this sender/))
     .toBeVisible()
   expect(repairPaths).toEqual([{ workspaceId: workspace.id, id: bot.id }])
 })

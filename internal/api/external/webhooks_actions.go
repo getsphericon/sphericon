@@ -16,7 +16,11 @@ func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params external
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.WebhookETagged(webhookResource(e))
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.WebhookETagged(resource)
 	return &read, nil
 }
 

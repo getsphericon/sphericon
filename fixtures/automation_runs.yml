@@ -3252,18 +3252,6 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 913535
-  automation_id: 928022
-  version_id: 928022
-  contact_id: 928020
-  ordinal: 1
-  workspace_id: 928020
-  progress_state: active
-  current_step_id: '80a68e1d-267f-48c2-b3b1-7a9bb6afe3e0'
-  event_action: jc_sms_hello_alpha
-  began_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 913536
   automation_id: 915021
   version_id: 915021
