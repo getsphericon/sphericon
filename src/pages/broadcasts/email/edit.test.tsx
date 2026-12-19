@@ -978,7 +978,7 @@ test('a temporarily failed selected audience read can be retried', async () => {
 
   await gate.received
   await expect
-    .element(screen.getByRole('button', { name: 'To Loading selected segment…' }))
+    .element(screen.getByRole('button', { name: 'To Loading selected segment' }))
     .toBeVisible()
   gate.release()
   await expect
