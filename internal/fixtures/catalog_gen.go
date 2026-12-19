@@ -14093,6 +14093,10 @@ const (
 	OutboundMessageMailroomWelcomeDestination = "txn970016@mailroom.test"
 	// OutboundMessageMailroomWelcomeID is from fixtures/outbound_messages.
 	OutboundMessageMailroomWelcomeID = 970016
+	// OutboundMessageMeterUnconfirmedDestination is from fixtures/outbound_messages.
+	OutboundMessageMeterUnconfirmedDestination = "meter-month21-unconfirmed@example.com"
+	// OutboundMessageMeterUnconfirmedID is from fixtures/outbound_messages.
+	OutboundMessageMeterUnconfirmedID = 5824
 	// OutboundMessageMovedOriginDestination is from fixtures/outbound_messages.
 	OutboundMessageMovedOriginDestination = "moved@initech.test"
 	// OutboundMessageMovedOriginID is from fixtures/outbound_messages.

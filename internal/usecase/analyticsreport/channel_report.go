@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -103,7 +104,7 @@ func channelSentIn(chs []channels.Channel, w reportday.Window) predicate.Outboun
 func marketingOn(chs ...channels.Channel) predicate.OutboundMessage {
 	return outboundmessage.And(
 		outboundmessage.ChannelIn(chs...),
-		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation),
+		outboundmessage.KindIn(handedover.MarketingKinds()...),
 	)
 }
 

@@ -3,30 +3,61 @@ package handedover_test
 import (
 	"testing"
 
-	"entgo.io/ent/dialect"
-	"entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// The messages the tests ask about, each a fixture: a skipped Transactional one, a sent Broadcast
+// one, a sent Automation one that the Test inbox captured and an unconfirmed Broadcast one.
+var asked = []int64{
+	fixtures.OutboundMessageSkippedID, fixtures.OutboundMessageGlobexUsageID,
+	fixtures.OutboundMessageGlobexAutomationCapturedID, fixtures.OutboundMessageMeterUnconfirmedID,
+}
+
 func TestHandedOverAreTheSentAndTheUnconfirmed(t *testing.T) {
-	assert.Equal(t, []outboundmessage.DeliveryState{outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed}, handedover.States())
-	assert.Equal(t, []outboundmessage.DeliveryState{outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed, outboundmessage.DeliveryStateSkipped},
-		handedover.With(outboundmessage.DeliveryStateSkipped))
+	env := testhelper.Setup(t)
+
+	ids, err := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.IDIn(asked...), outboundmessage.DeliveryStateIn(handedover.States()...)).IDs(t.Context())
+	require.NoError(t, err)
+
+	assert.ElementsMatch(t, []int64{
+		fixtures.OutboundMessageGlobexUsageID, fixtures.OutboundMessageGlobexAutomationCapturedID, fixtures.OutboundMessageMeterUnconfirmedID,
+	}, ids)
+}
+
+func TestHandedOverWithAnotherStateTakesThatStateToo(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ids, err := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.IDIn(asked...), outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStateSkipped)...)).IDs(t.Context())
+	require.NoError(t, err)
+
+	assert.ElementsMatch(t, asked, ids)
 }
 
 func TestCountedIsASentMessageThatWasNotCaptured(t *testing.T) {
-	s := sql.Dialect(dialect.Postgres).Select("*").From(sql.Table(outboundmessage.Table))
-	handedover.Counted()(s)
+	env := testhelper.Setup(t)
 
-	query, args := s.Query()
+	ids, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IDIn(asked...), handedover.Counted()).IDs(t.Context())
+	require.NoError(t, err)
 
-	assert.Equal(t, `SELECT * FROM "outbound_messages" WHERE "outbound_messages"."delivery_state" = $1 AND NOT "outbound_messages"."captured"`, query)
-	assert.Equal(t, []any{outboundmessage.DeliveryStateSent}, args)
+	assert.Equal(t, []int64{fixtures.OutboundMessageGlobexUsageID}, ids)
 }
 
-func TestTheMarketingStreamIsTheBroadcastAndAutomationKinds(t *testing.T) {
-	assert.Equal(t, []outboundmessage.Kind{outboundmessage.KindBroadcast, outboundmessage.KindAutomation}, handedover.MarketingKinds())
+func TestTheMarketingStreamIsTheBroadcastsAndTheAutomations(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ids, err := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.IDIn(asked...), outboundmessage.KindIn(handedover.MarketingKinds()...)).IDs(t.Context())
+	require.NoError(t, err)
+
+	assert.ElementsMatch(t, []int64{
+		fixtures.OutboundMessageGlobexUsageID, fixtures.OutboundMessageGlobexAutomationCapturedID, fixtures.OutboundMessageMeterUnconfirmedID,
+	}, ids)
 }
