@@ -31,6 +31,7 @@ export function CreateIntegrationForm({
   tile,
   hasActive,
   connection,
+  provider,
   smsSendSchema,
   onBack,
   onDone,
@@ -41,6 +42,8 @@ export function CreateIntegrationForm({
   tile: ConnectTile
   hasActive: boolean
   connection: ConnectionResource
+  // The Provider's display name, which the texts of the setup name it by.
+  provider: string
   smsSendSchema: string
   onBack: () => void
   onDone: () => void
@@ -150,10 +153,14 @@ export function CreateIntegrationForm({
       <SaveForm form={form} pending={pending}>
         <Stack>
           {repairing && (
-            <Alert>{t(($) => $.settings.sendingProviders.senderSetupRepair.confirm)}</Alert>
+            <Alert>
+              {t(($) => $.settings.sendingProviders.senderSetupRepair.confirm, { provider })}
+            </Alert>
           )}
           {repairing && repair.data?.state === 'unconfirmed' && (
-            <Alert>{t(($) => $.settings.sendingProviders.senderSetupRepair.unconfirmed)}</Alert>
+            <Alert>
+              {t(($) => $.settings.sendingProviders.senderSetupRepair.unconfirmed, { provider })}
+            </Alert>
           )}
           <SenderFields
             form={form}
@@ -183,7 +190,7 @@ export function CreateIntegrationForm({
             </Button>
             <Button type="submit" loading={pending}>
               {repairing
-                ? t(($) => $.settings.sendingProviders.senderSetupRepair.action)
+                ? t(($) => $.settings.sendingProviders.senderSetupRepair.action, { provider })
                 : t(($) => $.settings.sendingProviders.addSender)}
             </Button>
           </Group>

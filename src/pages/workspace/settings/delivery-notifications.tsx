@@ -70,7 +70,7 @@ function DeliveryNotifications({
           </>
         )
         if (canManage && isConnectedSms(sender)) {
-          details = <SmsCallbackDetails sender={sender} />
+          details = <SmsCallbackDetails workspaceId={workspaceId} sender={sender} />
         } else if (canManage && configurable) {
           details = <InboundForm workspaceId={workspaceId} id={senderId} onClose={close} />
         }

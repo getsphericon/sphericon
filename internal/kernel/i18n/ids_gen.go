@@ -329,6 +329,7 @@ var (
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
 	ErrorsIntegrationSmsCredentialsRefused                = ID{key: "errors.integration_sms_credentials_refused"}
 	ErrorsIntegrationSmsError                             = ID{key: "errors.integration_sms_error"}
+	ErrorsIntegrationSmsErrorCode                         = ID{key: "errors.integration_sms_error_code"}
 	ErrorsIntegrationSmsFrom                              = ID{key: "errors.integration_sms_from"}
 	ErrorsIntegrationSmsSenderNotFound                    = ID{key: "errors.integration_sms_sender_not_found"}
 	ErrorsIntegrationSmsUnreachable                       = ID{key: "errors.integration_sms_unreachable"}

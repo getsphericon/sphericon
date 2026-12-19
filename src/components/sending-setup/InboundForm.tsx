@@ -28,6 +28,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 import { CopyTextButton } from '../CopyTextButton.tsx'
 import { LeaveDialog } from '../LeaveDialog.tsx'
+import { useProviderName } from './useProviderName.ts'
 
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206). The
 // adapter's secrets are read blank, and a secret left blank keeps the stored one.
@@ -413,18 +414,25 @@ export function InboundForm({
 
 // What a Connection's SMS sender says of its callbacks, from its Callback setup: the hook URL to
 // paste when the app could not set it, that there are none when the sender has no callback.
-export function SmsCallbackDetails({ sender }: { sender: SiteIntegrationResource }) {
+export function SmsCallbackDetails({
+  workspaceId,
+  sender,
+}: {
+  workspaceId: string
+  sender: SiteIntegrationResource
+}) {
   const { t } = useTranslation()
+  const provider = useProviderName(workspaceId, sender.provider)
   const setup = sender.config.kind === 'connectedSms' ? sender.config.callbackSetup : undefined
   return (
     <Stack>
       {setup === 'manual' && (
         <Alert color="yellow" title={t(($) => $.settings.integrations.smsCallbacks.title)}>
-          {t(($) => $.settings.integrations.smsCallbacks.body)}
+          {t(($) => $.settings.integrations.smsCallbacks.body, { provider })}
         </Alert>
       )}
       {setup === 'none' ? (
-        <Text size="sm">{t(($) => $.settings.integrations.smsCallbacks.none)}</Text>
+        <Text size="sm">{t(($) => $.settings.integrations.smsCallbacks.none, { provider })}</Text>
       ) : (
         <Stack gap={4} align="flex-start">
           <Text size="sm" fw={500}>
