@@ -37,7 +37,7 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.Twilio
 	if len(tokens) > 1 {
 		credentials["previousAuthToken"] = tokens[1]
 	}
-	return smscallback.Handle(ctx, a.executor, smscallback.Provider{
+	return smscallback.New(a.executor).Handle(ctx, smscallback.Provider{
 		ID: provider.ID, Credentials: credentials, Settings: in.Account.Settings, Headers: []string{"X-Twilio-Signature"},
 	}, in.Request)
 }

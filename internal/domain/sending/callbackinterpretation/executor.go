@@ -22,7 +22,7 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 	if setup.Credentials == nil {
 		return Answer{}, ErrNoHook
 	}
-	result, err := smscallback.Handle(ctx, m.callbacks, smscallback.Provider{
+	result, err := smscallback.New(m.callbacks).Handle(ctx, smscallback.Provider{
 		ID: string(setup.Provider), Credentials: setup.Credentials, Settings: setup.Settings, Headers: setup.Headers,
 	}, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
 	if err != nil {

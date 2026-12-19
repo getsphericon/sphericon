@@ -24,8 +24,16 @@ type Provider struct {
 	Headers               []string
 }
 
+// Handler reads the callbacks of SMS providers through the provider executor.
+type Handler struct {
+	executor providerexec.CallbackExecutor
+}
+
+// New builds the Handler over the executor that verifies a callback.
+func New(executor providerexec.CallbackExecutor) *Handler { return &Handler{executor: executor} }
+
 // Handle has the executor verify the request and reads its reply.
-func Handle(ctx context.Context, executor providerexec.CallbackExecutor, p Provider, in inbound.Request) (inbound.Result, error) {
+func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (inbound.Result, error) {
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: p.ID, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
 	}
@@ -42,7 +50,7 @@ func Handle(ctx context.Context, executor providerexec.CallbackExecutor, p Provi
 			req.Headers = append(req.Headers, header)
 		}
 	}
-	reply, err := emailcallback.New(executor).Verify(ctx, req)
+	reply, err := emailcallback.New(h.executor).Verify(ctx, req)
 	if err != nil {
 		return inbound.Result{}, err
 	}
