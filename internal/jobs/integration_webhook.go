@@ -28,12 +28,9 @@ func NewReleaseWebhookWorker(unscoped *ent.Unscoped, mod *integrations.Module) *
 // (integrations.Module.ReleaseWebhook), best effort, unless a kept Integration holds the bot again.
 // An Integration gone since, with its Workspace's erase, is nothing to do.
 func (w *ReleaseWebhookWorker) Work(ctx context.Context, job *river.Job[integrations.ReleaseWebhookArgs]) error {
-	row, err := w.ent.Integration.Get(ctx, job.Args.IntegrationID)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
+	s, err := integrationScope(ctx, w.ent, job.Args.IntegrationID)
+	if err != nil || s == nil {
 		return err
 	}
-	return w.integrations.ReleaseWebhook(ctx, w.ent.Scoped(row.WorkspaceID), row)
+	return w.integrations.ReleaseWebhook(ctx, s, job.Args.IntegrationID)
 }

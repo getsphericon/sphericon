@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -165,7 +166,7 @@ func TestSiteAuthResolvesTheDashboardUserByTheIDInTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	h := auth.NewSiteSecurityHandler(cfg.JWTSecret, env.DB, time.Now)
+	h := auth.NewSiteSecurityHandler(cfg.JWTSecret, testhelper.Module[*users.Module](env), time.Now)
 
 	ctx, err := h.HandleApiKeyAuth(t.Context(), "", siteapi.ApiKeyAuth{
 		APIKey: env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
@@ -181,8 +182,8 @@ func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {
 	env := testhelper.Setup(t)
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	h := auth.NewSiteSecurityHandler(cfg.JWTSecret, env.DB, time.Now)
-	other := auth.NewSiteSecurityHandler("a-different-secret", env.DB, time.Now)
+	h := auth.NewSiteSecurityHandler(cfg.JWTSecret, testhelper.Module[*users.Module](env), time.Now)
+	other := auth.NewSiteSecurityHandler("a-different-secret", testhelper.Module[*users.Module](env), time.Now)
 	good := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	edited := func(edit func(*auth.SessionClaims)) string { return env.SiteToken(t, fixtures.OwnerJohnEmail, edit) }
 
@@ -208,7 +209,7 @@ func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {
 		assert.Nil(t, auth.GetSiteAuth(ctx), name)
 	}
 
-	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, testhelper.ClosedClient(t), time.Now).HandleApiKeyAuth(t.Context(), "", siteapi.ApiKeyAuth{APIKey: good})
+	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), nil, testhelper.UsersModules(env), time.Now), time.Now).HandleApiKeyAuth(t.Context(), "", siteapi.ApiKeyAuth{APIKey: good})
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
@@ -230,11 +231,11 @@ func TestSiteAuthAcceptsASessionSignedWithTheSecondarySecretOnlyWhileItIsConfigu
 	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	const rotated = "the-new-secret-the-new-secret-0123"
 
-	during := auth.NewSiteSecurityHandler(rotated, env.DB, time.Now, cfg.JWTSecret)
+	during := auth.NewSiteSecurityHandler(rotated, testhelper.Module[*users.Module](env), time.Now, cfg.JWTSecret)
 	_, err = during.Verify(t.Context(), old)
 	require.NoError(t, err)
 
-	after := auth.NewSiteSecurityHandler(rotated, env.DB, time.Now)
+	after := auth.NewSiteSecurityHandler(rotated, testhelper.Module[*users.Module](env), time.Now)
 	_, err = after.Verify(t.Context(), old)
 	require.ErrorIs(t, err, auth.ErrUnauthorized)
 

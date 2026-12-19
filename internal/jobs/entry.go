@@ -6,7 +6,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 )
 
 // The job entry points (ADR 0017) that scope from the row a job names: each reads only the row's
@@ -52,4 +54,28 @@ func firingScope(ctx context.Context, unscoped *ent.Unscoped, firingID int64) (*
 		return nil, err
 	}
 	return unscoped.Scoped(f.WorkspaceID), nil
+}
+
+// integrationScope scopes to the Workspace of an Integration, erased with its Workspace.
+func integrationScope(ctx context.Context, unscoped *ent.Unscoped, integrationID int64) (*ent.Scoped, error) {
+	i, err := unscoped.Integration.Query().Where(integration.ID(integrationID)).Select(integration.FieldWorkspaceID).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return unscoped.Scoped(i.WorkspaceID), nil
+}
+
+// endpointScope scopes to the Workspace of a webhook endpoint, deleted since a delivery was queued.
+func endpointScope(ctx context.Context, unscoped *ent.Unscoped, endpointID int64) (*ent.Scoped, error) {
+	e, err := unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(endpointID)).Select(webhookendpoint.FieldWorkspaceID).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return unscoped.Scoped(e.WorkspaceID), nil
 }
