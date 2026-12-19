@@ -50,7 +50,6 @@ func TestPostmarkMailboxBouncesAppearInTheSuppressionListAfterSevenDays(t *testi
 
 func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
 	env, clock := setupPreviewHooks(t)
-	sendSESPreview(t, env, "preview@example.com")
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	fallbacks := []string{"4.2.2", "", "4.3.4", "4.6.0", "4.6.0"}
 	for i := range fallbacks {

@@ -352,9 +352,21 @@ func setupPreviewHooks(t *testing.T, opts ...testhelper.Option) (*testhelper.Tes
 	return env, clock
 }
 
-func sendSESPreview(t *testing.T, env *testhelper.TestEnv, address string) {
-	t.Helper()
-	// test writes: the Test send leaves the receipt the callbacks are matched to, as the race test needs it pending while the send runs; a stored receipt for this address on this Integration would answer that test's early callback with an exact match instead of the retry it asserts
+// The callback that arrives while the Test send is still in flight is retried, then matched to the
+// id the send returned. The test sends to an address no stored receipt names, so the early callback
+// meets only the pending receipt.
+func TestSESRecognizesTheReceiptOfATestSendWithoutHeadersOrTags(t *testing.T) {
+	const address = "in-flight@example.com"
+	signer := newSNSSigner(t)
+	body := signer.notification(t, "in-flight", `{"notificationType":"Bounce","mail":{"messageId":"<test-1@sphericon.test>"},`+
+		`"bounce":{"bounceType":"Transient","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"`+address+`"}]}}`)
+	var env *testhelper.TestEnv
+	var earlyStatus int
+	env, _ = setupPreviewHooks(t, testhelper.Committed(), testhelper.WithSNSCertificates(signer),
+		testhelper.DuringCustomerSend(func() {
+			earlyStatus = postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, body).Code
+		}))
+	// test writes: the Test send is the operation the race is run against; its receipt must be pending while the send runs
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(address)},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})
@@ -362,23 +374,12 @@ func sendSESPreview(t *testing.T, env *testhelper.TestEnv, address string) {
 	sent := env.CustomerMail.Messages()
 	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
 	require.Equal(t, []string{address}, recipients)
-}
-
-func TestSESRecognizesTheReceiptOfATestSendWithoutHeadersOrTags(t *testing.T) {
-	var env *testhelper.TestEnv
-	var earlyStatus int
-	body := snsNotification(t, "test-receipt")
-	env, _ = setupPreviewHooks(t, testhelper.Committed(),
-		testhelper.DuringCustomerSend(func() {
-			earlyStatus = postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, body).Code
-		}))
-	sendSESPreview(t, env, "preview@example.com")
 	assert.GreaterOrEqual(t, earlyStatus, http.StatusInternalServerError)
 	// The receiver of this simulated Test send returns <test-1@sphericon.test>. SES then
 	// reports that assigned id alone in the signed identity notification.
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, "test-receipt"))
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, body)
 	require.Equal(t, http.StatusOK, rec.Code)
-	got := failuresFor(t, env, "preview@example.com")
+	got := failuresFor(t, env, address)
 	actions := deliveryActions(got)
 	require.Equal(t, []string{systemevent.EmailBounced}, actions)
 	assert.Equal(t, "test", string(got[0].Surface))
@@ -400,7 +401,6 @@ func TestSESRecognizesTestSendMetadataWithoutAMessageID(t *testing.T) {
 
 func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
-	sendSESPreview(t, env, "preview@example.com")
 	// test writes: the erasure is the operation whose forgetting of the receipt the test asserts
 	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{
 		Email: externalapi.NewOptEmailAddress("preview@example.com"),
@@ -418,7 +418,6 @@ func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 // days late, is still a Test send's.
 func TestSESRecognizesTheReceiptOfATestSendHoweverOld(t *testing.T) {
 	env, clock := setupPreviewHooks(t)
-	sendSESPreview(t, env, "preview@example.com")
 	clock.Advance(1000 * 24 * time.Hour)
 
 	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, "test-receipt"))
@@ -432,7 +431,6 @@ func TestSESRecognizesTheReceiptOfATestSendHoweverOld(t *testing.T) {
 
 func TestSESReceiptsPreserveLinkedDeliveriesAndImmediateSuppressions(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
-	sendSESPreview(t, env, fixtures.ContactAliceEmail)
 	for _, notice := range []string{"delivery", "delivery-unmatched", "hard-bounce"} {
 		rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, notice))
 		require.Equal(t, http.StatusOK, rec.Code)
