@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -73,6 +74,19 @@ type ProviderSignInResult struct {
 	// provider login); nil for a link that added a new provider account, which proves nothing
 	// about the person (a stolen session could add its own).
 	LoginAt *time.Time
+}
+
+// Session is the session a landed result (SignedIn or IdentityLinked) continues under:
+// current is the session the request already held. A sign-in is a provider login at LoginAt; a
+// link keeps current, with the login time LoginAt names when it names one.
+func (r *ProviderSignInResult) Session(current sessions.Session) sessions.Session {
+	if r.Outcome == SignedIn {
+		return sessions.Provider(*r.LoginAt)
+	}
+	if r.LoginAt != nil {
+		return current.WithProviderLogin(*r.LoginAt)
+	}
+	return current
 }
 
 // SignInWithProvider is the sign-in through a Sign-in provider (ADR 0048, ADR 0111): it completes
@@ -417,7 +431,7 @@ func (m *Module) CompletePendingSignup(ctx context.Context, reference string, an
 		return nil, err
 	}
 	m.users.RecordLogin(ctx, completed, taken.Provider)
-	return &SignupCompleted{User: completed, PendingSignup: taken}, nil
+	return &SignupCompleted{User: completed, PendingSignup: taken, Session: sessions.Provider(taken.CreatedAt)}, nil
 }
 
 // SignupCompleted is a completed pending sign-up: the User it made Verified and the pending
@@ -425,4 +439,7 @@ func (m *Module) CompletePendingSignup(ctx context.Context, reference string, an
 type SignupCompleted struct {
 	User          *ent.User
 	PendingSignup *ent.PendingSignup
+	// Session is the session the completed sign-up starts: a provider login at the time of the
+	// sign-in that began it.
+	Session sessions.Session
 }

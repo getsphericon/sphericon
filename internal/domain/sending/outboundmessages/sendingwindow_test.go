@@ -259,7 +259,7 @@ func TestATestSendAtNightGoesOut(t *testing.T) {
 	wt := newWindowTest(t, tomorrowAt(newYork, 3), window820)
 	b := wt.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDomWindow820SmsID)
 
-	err := testhelper.Module[*outboundmessages.Module](wt.env).SendSMSBroadcastTest(t.Context(), wt.scope(), b, outboundmessages.SMSTestAddress{Phone: fixtures.ContactDomWindow820AdaBostonPhone})
+	err := testhelper.Module[*outboundmessages.Module](wt.env).SendSMSBroadcastTest(t.Context(), wt.scope(), outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(b.Text), NoLinkTracking: !b.LinkTracking}, IntegrationID: b.IntegrationID}, outboundmessages.SMSTestAddress{Phone: fixtures.ContactDomWindow820AdaBostonPhone})
 
 	require.NoError(t, err)
 	texts := wt.env.Twilio.Messages()

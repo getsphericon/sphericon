@@ -41,7 +41,7 @@ type DryRunResult struct {
 // Event it fired on, and `awaited` and `http`, as a send step does. Every value the body writes is
 // JSON-escaped as it is written, so a value holding quotes cannot change the structure.
 func renderBody(body string, c *ent.Contact, run *ent.AutomationRun, kept outboundmessages.Kept) (string, error) {
-	return httpcall.RenderBody(body, outboundmessages.Bindings(c, outboundmessages.EnrollmentVariables(run, kept)))
+	return httpcall.RenderBody(body, outboundmessages.Bindings(c, enrollmentVariables(run, kept)))
 }
 
 // DryRun renders a body for a Contact of the Workspace and validates it without

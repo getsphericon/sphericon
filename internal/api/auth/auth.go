@@ -12,12 +12,12 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -321,11 +321,11 @@ func HostWorkspace(ctx context.Context) int64 {
 // CollectSecurityHandler implements collectapi.SecurityHandler: resolves the
 // per-workspace collect write-key (x-collect-key) to its workspace.
 type CollectSecurityHandler struct {
-	ent *ent.Client
+	workspaces *workspaces.Module
 }
 
-func NewCollectSecurityHandler(client *ent.Client) *CollectSecurityHandler {
-	return &CollectSecurityHandler{ent: client}
+func NewCollectSecurityHandler(w *workspaces.Module) *CollectSecurityHandler {
+	return &CollectSecurityHandler{workspaces: w}
 }
 
 var _ collectapi.SecurityHandler = (*CollectSecurityHandler)(nil)
@@ -336,46 +336,41 @@ var _ collectapi.SecurityHandler = (*CollectSecurityHandler)(nil)
 // success charges the Workspace's /collect budget. Rejections surface as
 // *ratelimit.LimitedError.
 func (h *CollectSecurityHandler) HandleApiKeyAuth(ctx context.Context, _ collectapi.OperationName, t collectapi.ApiKeyAuth) (context.Context, error) {
-	ws, err := guardedAuth(ctx,
-		func() (*ent.Workspace, error) { return h.workspaceByKey(ctx, t.APIKey) },
-		func(limits *ratelimit.Exchange, ws *ent.Workspace) error { return limits.ChargeCollect(ws.ID) })
+	key, err := guardedAuth(ctx,
+		func() (workspaces.CollectKeyScope, error) { return h.resolve(ctx, t.APIKey) },
+		func(limits *ratelimit.Exchange, key workspaces.CollectKeyScope) error {
+			return limits.ChargeCollect(key.WorkspaceID)
+		})
 	if err != nil {
 		return ctx, err
 	}
-	return WithCollectAuth(ctx, &CollectAuth{WorkspaceID: ws.ID, Scoped: events.Ingest(h.ent.Scoped(ws.ID))}), nil
+	return WithCollectAuth(ctx, &CollectAuth{WorkspaceID: key.WorkspaceID, Scoped: events.Ingest(key.Scoped)}), nil
 }
 
 // FormWorkspace resolves the public Workspace configuration and scopes On-site form lookups.
 func (h *CollectSecurityHandler) FormWorkspace(ctx context.Context, key string) (*ent.Scoped, bool, error) {
-	ws, err := h.workspaceByKey(ctx, key)
+	k, err := h.resolve(ctx, key)
 	if err != nil {
 		return nil, false, err
 	}
-	return h.ent.Scoped(ws.ID), ws.RequireTrackerConsent, nil
+	return k.Scoped, k.RequireTrackerConsent, nil
 }
 
-func (h *CollectSecurityHandler) workspaceByKey(ctx context.Context, key string) (*ent.Workspace, error) {
-	if key == "" {
-		return nil, ErrUnauthorized
+// resolve asks the workspaces module what the key opens on the host the request arrived on. Its
+// refusal is also ErrUnauthorized, so it counts as a failed authentication.
+func (h *CollectSecurityHandler) resolve(ctx context.Context, key string) (workspaces.CollectKeyScope, error) {
+	k, err := h.workspaces.ResolveCollectKey(ctx, key, HostWorkspace(ctx))
+	if errors.Is(err, workspaces.ErrInvalidCollectKey) {
+		return k, errors.Join(ErrUnauthorized, err)
 	}
-	ws, err := h.ent.Workspace.Query().Where(workspace.CollectKey(key), workspaces.Live()).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrUnauthorized
-	}
-	if err != nil {
-		return nil, err
-	}
-	if host := HostWorkspace(ctx); host != 0 && host != ws.ID {
-		return nil, ErrUnauthorized
-	}
-	return ws, nil
+	return k, err
 }
 
 // SiteAuth holds the authenticated dashboard user resolved from the JWT cookie.
 type SiteAuth struct {
 	// Session is how the session began: its Method and, for a Sign-in provider login (ADR 0048),
 	// the time of that login.
-	Session
+	sessions.Session
 
 	// User is the session's User as the security handler loaded it: the actor of the request,
 	// which a handler reads here rather than loading it again (ADR 0111).
@@ -453,7 +448,7 @@ func (h *SiteSecurityHandler) verify(ctx context.Context, raw string) (*ent.User
 	if err != nil {
 		return nil, nil, err
 	}
-	if u.SessionEpoch != *claims.Epoch {
+	if !sessions.Current(u, *claims.Epoch) {
 		return nil, nil, ErrUnauthorized
 	}
 	return u, claims, nil

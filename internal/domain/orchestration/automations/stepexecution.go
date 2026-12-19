@@ -570,7 +570,7 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 		}
 		out, err := m.notify.ForStep(ctx, ts, notifies.StepNotify{
 			RunID: run.ID, StepID: at.step, ContactID: run.ContactID, AutomationName: a.Name,
-			Variables:     outboundmessages.EnrollmentVariables(run, kept),
+			Variables:     enrollmentVariables(run, kept),
 			MembershipIDs: p.MembershipIDs, Text: p.Text,
 		})
 		if err != nil {
@@ -648,7 +648,7 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	var res outboundmessages.Result
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context) error {
 		var sendErr error
-		req := outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run))
+		req := stepRequest(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run))
 		// The claim holds the Automation's Topic as this send read it (ErrSourceMoved, ADR 0276).
 		req.HoldSource = holdsTopic(a.ID, eligibility.AutomationTopic(content.Channel(), lo.FromPtr(a.TopicID)), content.Channel())
 		res, sendErr = m.out.Send(ctx, s, req)

@@ -39,7 +39,7 @@ func automationEmailIn(t *testing.T, env *testhelper.TestEnv, s capScenario, con
 	automation := env.Unscoped.Automation.GetX(ctx, s.automation)
 	run := env.Unscoped.AutomationRun.GetX(ctx, s.run)
 	c := env.Unscoped.Contact.GetX(ctx, contactID)
-	return outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, stepID, nil, c, outboundmessages.EmailContent{Subject: "Hi", Body: htmlBody}, waited)
+	return automationStep(automation, run, stepID, nil, c, outboundmessages.EmailContent{Subject: "Hi", Body: htmlBody}, waited)
 }
 
 // sendIn sends req through m for the scenario's Workspace and requires no error.

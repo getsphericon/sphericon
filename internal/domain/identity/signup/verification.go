@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -71,6 +72,8 @@ func (m *Module) provedIn(ctx context.Context, tx *ent.Client, usr *ent.User, er
 type Verified struct {
 	User    *ent.User
 	Landing *ent.Workspace
+	// Session is the session the verification starts: it proves the mailbox only.
+	Session sessions.Session
 }
 
 // VerifyEmailInput is the completion of a User's Sign-up: the User, and the password hash that
@@ -116,7 +119,7 @@ func (m *Module) VerifyEmail(ctx context.Context, in VerifyEmailInput) (*Verifie
 	if err != nil {
 		return nil, err
 	}
-	return &Verified{User: verified, Landing: landing}, nil
+	return &Verified{User: verified, Landing: landing, Session: sessions.Email()}, nil
 }
 
 // VerifyEmailLink completes a Sign-up from its verification link: the link is read first
