@@ -9,8 +9,7 @@ import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSendingSetupCreateSenderMutation,
-  siteSendingSetupTwilioRepairMutation,
-  siteSendingSetupTelegramRepairMutation,
+  siteSendingSetupRepairMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource } from '../../generated/site/types.gen.ts'
 import { zCreateSenderSetupInput } from '../../generated/site/zod.gen.ts'
@@ -36,7 +35,7 @@ export function CreateIntegrationForm({
   onBack,
   onDone,
   submission,
-  repair: repairProvider,
+  repair: repairing = false,
 }: {
   workspaceId: string
   tile: ConnectTile
@@ -45,7 +44,7 @@ export function CreateIntegrationForm({
   smsSendSchema: string
   onBack: () => void
   onDone: () => void
-  repair?: 'twilio' | 'telegram' | undefined
+  repair?: boolean | undefined
   submission: {
     start: () => string
     clear: () => void
@@ -117,8 +116,8 @@ export function CreateIntegrationForm({
       return true
     },
   })
-  const twilioRepair = useResourceMutation({
-    mutation: siteSendingSetupTwilioRepairMutation(),
+  const repair = useResourceMutation({
+    mutation: siteSendingSetupRepairMutation(),
     errorTitle: t(($) => $.settings.integrations.createError),
     form,
     onDone: (outcome) => {
@@ -127,34 +126,11 @@ export function CreateIntegrationForm({
       }
     },
   })
-  const telegramRepair = useResourceMutation({
-    mutation: siteSendingSetupTelegramRepairMutation(),
-    errorTitle: t(($) => $.settings.integrations.createError),
-    form,
-    onDone: (outcome) => {
-      if (outcome.state === 'connected') {
-        onDone()
-      }
-    },
-  })
-  const repair = repairProvider === 'twilio' ? twilioRepair : telegramRepair
-  const repairLabels =
-    repairProvider === 'twilio'
-      ? {
-          action: t(($) => $.settings.sendingProviders.twilioSetupRepair.action),
-          confirm: t(($) => $.settings.sendingProviders.twilioSetupRepair.confirm),
-          unconfirmed: t(($) => $.settings.sendingProviders.twilioSetupRepair.unconfirmed),
-        }
-      : {
-          action: t(($) => $.settings.sendingProviders.telegramSetupRepair.action),
-          confirm: t(($) => $.settings.sendingProviders.telegramSetupRepair.confirm),
-          unconfirmed: t(($) => $.settings.sendingProviders.telegramSetupRepair.unconfirmed),
-        }
   const pending = mutation.isPending || repair.isPending
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SenderValues) {
-    if (repairProvider) {
+    if (repairing) {
       return await repair.mutateAsync({ path: { workspaceId, id: connection.id }, body })
     }
     return await mutation.mutateAsync({
@@ -173,9 +149,11 @@ export function CreateIntegrationForm({
     <>
       <SaveForm form={form} pending={pending}>
         <Stack>
-          {repairProvider && <Alert>{repairLabels.confirm}</Alert>}
-          {repairProvider && repair.data?.state === 'unconfirmed' && (
-            <Alert>{repairLabels.unconfirmed}</Alert>
+          {repairing && (
+            <Alert>{t(($) => $.settings.sendingProviders.senderSetupRepair.confirm)}</Alert>
+          )}
+          {repairing && repair.data?.state === 'unconfirmed' && (
+            <Alert>{t(($) => $.settings.sendingProviders.senderSetupRepair.unconfirmed)}</Alert>
           )}
           <SenderFields
             form={form}
@@ -186,10 +164,7 @@ export function CreateIntegrationForm({
             smsSetup={smsSetup}
             section="required"
           />
-          <AdvancedSettings
-            form={form}
-            fields={advancedSenderFields(tile, hasActive, repairProvider !== undefined)}
-          >
+          <AdvancedSettings form={form} fields={advancedSenderFields(tile, hasActive, repairing)}>
             <SenderFields
               form={form}
               fields={SENDER_FIELDS}
@@ -197,7 +172,7 @@ export function CreateIntegrationForm({
               tile={tile}
               hasActive={hasActive}
               smsSetup={smsSetup}
-              includeName={repairProvider !== undefined}
+              includeName={repairing}
               section="advanced"
             />
           </AdvancedSettings>
@@ -207,8 +182,8 @@ export function CreateIntegrationForm({
               {t(($) => $.actions.close)}
             </Button>
             <Button type="submit" loading={pending}>
-              {repairProvider
-                ? repairLabels.action
+              {repairing
+                ? t(($) => $.settings.sendingProviders.senderSetupRepair.action)
                 : t(($) => $.settings.sendingProviders.addSender)}
             </Button>
           </Group>

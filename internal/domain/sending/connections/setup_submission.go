@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 var _ = db.Declare(
@@ -349,10 +348,10 @@ func setupUpdated(n int, err error) error {
 	return nil
 }
 
-// SetupRepairPending reports whether this exact, scoped Provider account has a pending sender setup.
-func (m *Module) SetupRepairPending(ctx context.Context, s *ent.Scoped, connectionID int64, provider providers.ID) (bool, error) {
+// SetupRepairPending reports whether this exact, scoped Connection has a pending sender setup.
+func (m *Module) SetupRepairPending(ctx context.Context, s *ent.Scoped, connectionID int64) (bool, error) {
 	row, err := m.Get(ctx, s, connectionID)
-	if err != nil || row.ProviderID != provider || row.Paused {
+	if err != nil || row.Paused {
 		return false, err
 	}
 	return hasRemoteSetup(ctx, s, connectionID)

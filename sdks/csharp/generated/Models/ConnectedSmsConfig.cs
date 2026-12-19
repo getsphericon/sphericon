@@ -22,11 +22,11 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The callbacksSet property</summary>
-        public bool? CallbacksSet
+        /// <summary>How an SMS sender&apos;s callbacks reach the Integration&apos;s hook (ADR 0308).</summary>
+        public global::Sphericon.Generated.Models.CallbackSetup? CallbackSetup
         {
-            get { return BackingStore?.Get<bool?>("callbacksSet"); }
-            set { BackingStore?.Set("callbacksSet", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CallbackSetup?>("callbackSetup"); }
+            set { BackingStore?.Set("callbackSetup", value); }
         }
         /// <summary>A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -92,7 +92,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "callbacksSet", n => { CallbacksSet = n.GetBoolValue(); } },
+                { "callbackSetup", n => { CallbackSetup = n.GetEnumValue<global::Sphericon.Generated.Models.CallbackSetup>(); } },
                 { "connectionId", n => { ConnectionId = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectedSmsConfig_kind>(); } },
                 { "settings", n => { Settings = n.GetObjectValue<global::Sphericon.Generated.Models.SmsSenderSettings>(global::Sphericon.Generated.Models.SmsSenderSettings.CreateFromDiscriminatorValue); } },
@@ -105,7 +105,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteBoolValue("callbacksSet", CallbacksSet);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.CallbackSetup>("callbackSetup", CallbackSetup);
             writer.WriteStringValue("connectionId", ConnectionId);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectedSmsConfig_kind>("kind", Kind);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SmsSenderSettings>("settings", Settings);

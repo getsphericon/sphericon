@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -1020,24 +1021,15 @@ type Converter interface {
 	DateTriggerToResource(source datetrigger.Date) siteapi.DateTrigger
 	// goverter:map . Form | waitUntilDateForm
 	WaitUntilDateToResource(source datetrigger.Date) siteapi.WaitUntilDate
-	// goverter:enum:transform value
-	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
 	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
 	SMSConfigToResource(source integrations.SMSConfig) siteapi.ConnectedSmsConfig
+	// goverter:enum:transform value
+	CallbackSetupToResource(source smsroute.CallbackSetup) siteapi.CallbackSetup
 
 	OptionPageToResource(source providercatalog.OptionsPage) siteapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) siteapi.ConnectionOption
 
-	// goverter:map . Kind | twilioApiKeyConfigKind
-	// goverter:map AccountSID AccountSid
-	// goverter:map APIKeySID ApiKeySid
-	// goverter:map Secret | blank
-	TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfig
-	// goverter:map . Kind | twilioAuthTokenConfigKind
-	// goverter:map AccountSID AccountSid
-	// goverter:map Secret | blank
-	TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) siteapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -2893,14 +2885,6 @@ func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {
 	return siteapi.ConnectedSmsConfigKindConnectedSms
 }
 
-func twilioApiKeyConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfigKind {
-	return siteapi.SiteTwilioApiKeyConfigKindTwilioApiKey
-}
-
-func twilioAuthTokenConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfigKind {
-	return siteapi.SiteTwilioAuthTokenConfigKindTwilioAuthToken
-}
-
 func connectedTelegramConfigKind(integrations.RedactedTelegram) siteapi.ConnectedTelegramConfigKind {
 	return siteapi.ConnectedTelegramConfigKindConnectedTelegram
 }
@@ -3431,10 +3415,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
-	case integrations.KindTwilioAPIKey:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
-	case integrations.KindTwilioAuthToken:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}, nil
 	}
 	return siteapi.SiteIntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }

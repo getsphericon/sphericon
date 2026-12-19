@@ -56,22 +56,6 @@ func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	assert.Equal(t, "Renamed relay", updated.Name)
 	assert.Equal(t, int32(5), updated.MaxPerSecond.Or(0))
 	assert.Equal(t, read.Config, updated.Config, "the credentials stay as stored")
-
-	t.Run("a Twilio account keeps its webhook secret", func(t *testing.T) {
-		sms := env.SqTwilio(t)
-		var in siteapi.SiteUpdateIntegrationInput
-		readInto(t, sms.Integration, &in)
-		in.Enabled = siteapi.NewOptBool(false)
-
-		updated, err := env.SiteActor(t, fixtures.SqOwnerEmail).SiteIntegrationsUpdate(t.Context(), &in,
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID), ID: sms.Integration.ID})
-		require.NoError(t, err)
-
-		assert.False(t, updated.Enabled)
-		inbound := twilioInboundOf(t, updated)
-		assert.Equal(t, []siteapi.TwilioSecret{siteapi.TwilioSecretAuthToken}, inbound.SecretsSet)
-		assert.Empty(t, inbound.SecretsRetiring, "nothing rotated")
-	})
 }
 
 func TestSiteIntegrationsKeepsHistoricalReadsRedacted(t *testing.T) {

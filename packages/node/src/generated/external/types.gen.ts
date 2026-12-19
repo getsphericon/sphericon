@@ -3772,6 +3772,20 @@ export type BroadcastSummary = {
 };
 
 /**
+ * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ */
+export const CallbackSetup = {
+  REGISTERED: 'registered',
+  MANUAL: 'manual',
+  NONE: 'none'
+} as const;
+
+/**
+ * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ */
+export type CallbackSetup = typeof CallbackSetup[keyof typeof CallbackSetup];
+
+/**
  * What a Captured message list shows of each message: everything but the content
  */
 export type CapturedMessageFields = {
@@ -4379,7 +4393,7 @@ export type ConnectedSmsConfig = {
   kind: 'connectedSms';
   connectionId: EntityId;
   settings: SmsSenderSettings;
-  callbacksSet: boolean;
+  callbackSetup: CallbackSetup;
 };
 
 /**
@@ -6417,8 +6431,6 @@ export type CreateInboundInput = ({
 } & CreatePostmarkInboundInput) | ({
   adapter: 'mailgun';
 } & CreateMailgunInboundInput) | ({
-  adapter: 'twilio';
-} & CreateTwilioInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
@@ -6695,17 +6707,6 @@ export type CreateTopicInput = {
    * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
    */
   name: Name;
-};
-
-/**
- * Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep
- */
-export type CreateTwilioInboundInput = {
-  adapter: 'twilio';
-  /**
-   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-   */
-  authToken: KeptSecret;
 };
 
 /**
@@ -10237,7 +10238,6 @@ export const InboundAdapterName = {
   SES: 'ses',
   POSTMARK: 'postmark',
   MAILGUN: 'mailgun',
-  TWILIO: 'twilio',
   TELEGRAM: 'telegram'
 } as const;
 
@@ -10252,7 +10252,7 @@ export type InboundEventProperties = {
 };
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
  */
 export type InboundInput = ({
   adapter: 'ses';
@@ -10261,8 +10261,6 @@ export type InboundInput = ({
 } & PostmarkInboundInput) | ({
   adapter: 'mailgun';
 } & MailgunInboundInput) | ({
-  adapter: 'twilio';
-} & TwilioInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
@@ -10276,8 +10274,6 @@ export type InboundResource = ({
 } & PostmarkInboundResource) | ({
   adapter: 'mailgun';
 } & MailgunInboundResource) | ({
-  adapter: 'twilio';
-} & TwilioInboundResource) | ({
   adapter: 'telegram';
 } & TelegramInboundResource);
 
@@ -10378,10 +10374,6 @@ export type IntegrationConfig = ({
 } & TelegramConfig) | ({
   kind: 'connectedTelegram';
 } & ConnectedTelegramConfig) | ({
-  kind: 'twilioApiKey';
-} & TwilioApiKeyConfig) | ({
-  kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfig) | ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig);
 
@@ -10426,7 +10418,6 @@ export const IntegrationProvider = {
   SES: 'ses',
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
-  TWILIO: 'twilio',
   SMS: 'sms'
 } as const;
 
@@ -10484,7 +10475,7 @@ export type IntegrationResource = {
    */
   inbound: InboundResource | null;
   /**
-   * The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+   * The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
    */
   inboundAdapters: Array<InboundAdapterName>;
   /**
@@ -13149,6 +13140,7 @@ export const ProviderCapability = {
   BUSINESS_EVENTS: 'businessEvents',
   SMS_SEND: 'smsSend',
   DELIVERY_CALLBACKS: 'deliveryCallbacks',
+  SMS_CALLBACK_SETUP: 'smsCallbackSetup',
   TELEGRAM_BOT: 'telegramBot',
   EMAIL_SEND: 'emailSend'
 } as const;
@@ -15735,20 +15727,6 @@ export type SmsEngagementTrackingGrantedWebhookEvent = {
   data: EngagementTrackingWebhookData;
 };
 
-/**
- * What an SMS integration's messages go out from
- */
-export const SmsFromKind = {
-  NUMBER: 'number',
-  ALPHANUMERIC: 'alphanumeric',
-  MESSAGING_SERVICE: 'messagingService'
-} as const;
-
-/**
- * What an SMS integration's messages go out from
- */
-export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
-
 export type SmsOptOutEventProperties = {
   broadcastId?: number;
   automationId?: number;
@@ -17812,92 +17790,6 @@ export type TriggerSource = {
 export type TriggerSourceInput = {
   kind: 'trigger';
 };
-
-/**
- * A Twilio account that sends with an API key, without its secret
- */
-export type TwilioApiKeyConfig = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID
-   */
-  accountSid: string;
-  /**
-   * The API key messages are sent with
-   */
-  apiKeySid: string;
-  /**
-   * What messages go out from
-   */
-  from: string;
-  /**
-   * What kind of sender `from` is
-   */
-  fromKind: SmsFromKind;
-  /**
-   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
-   */
-  callbacksSet: boolean;
-};
-
-/**
- * A Twilio account that sends with its Auth Token, without it
- */
-export type TwilioAuthTokenConfig = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID
-   */
-  accountSid: string;
-  /**
-   * What messages go out from
-   */
-  from: string;
-  /**
-   * What kind of sender `from` is
-   */
-  fromKind: SmsFromKind;
-  /**
-   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
-   */
-  callbacksSet: boolean;
-};
-
-/**
- * Twilio's Inbound adapter as an update writes it
- */
-export type TwilioInboundInput = {
-  adapter: 'twilio';
-  /**
-   * The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-   */
-  authToken: KeptSecret;
-};
-
-/**
- * Twilio's Inbound adapter as saved
- */
-export type TwilioInboundResource = {
-  adapter: 'twilio';
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<TwilioSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<TwilioSecret>;
-};
-
-/**
- * The name of a secret setting of the Twilio adapter
- */
-export const TwilioSecret = { AUTH_TOKEN: 'authToken' } as const;
-
-/**
- * The name of a secret setting of the Twilio adapter
- */
-export type TwilioSecret = typeof TwilioSecret[keyof typeof TwilioSecret];
 
 /**
  * A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.

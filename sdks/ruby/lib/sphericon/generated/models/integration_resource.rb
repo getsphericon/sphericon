@@ -96,7 +96,7 @@ module Sphericon
           @backing_store.set("inbound", value)
         end
 
-        # The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+        # The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
         def inbound_adapters
           @backing_store.get("inboundAdapters")
         end

@@ -3682,7 +3682,7 @@ func encodeSiteSendingSetupOutcomeResponse(response *SendingSetupOutcome, w http
 	return nil
 }
 
-func encodeSiteSendingSetupTelegramRepairResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSendingSetupRepairResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3695,33 +3695,7 @@ func encodeSiteSendingSetupTelegramRepairResponse(response *SendingSetupOutcome,
 	return nil
 }
 
-func encodeSiteSendingSetupTelegramRepairStatusResponse(response *TelegramSetupRepairStatus, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteSendingSetupTwilioRepairResponse(response *SendingSetupOutcome, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteSendingSetupTwilioRepairStatusResponse(response *TwilioSetupRepairStatus, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSendingSetupRepairStatusResponse(response *SendingSetupRepairStatus, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

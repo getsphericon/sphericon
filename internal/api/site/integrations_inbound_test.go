@@ -243,7 +243,6 @@ func createSMTPWith(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteCreate
 	case siteapi.SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
 		provider = "mailgun"
 	case siteapi.SiteCreateSesInboundInputSiteCreateInboundInputSum,
-		siteapi.SiteCreateTwilioInboundInputSiteCreateInboundInputSum,
 		siteapi.SiteTelegramInboundInputSiteCreateInboundInputSum:
 		// The plain SMTP Connection is used to exercise unsupported adapters.
 	}

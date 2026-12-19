@@ -5,6 +5,5 @@ class IntegrationProvider(str, Enum):
     Ses = "ses",
     Inbox = "inbox",
     Telegram = "telegram",
-    Twilio = "twilio",
     Sms = "sms",
 

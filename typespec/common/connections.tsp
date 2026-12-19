@@ -178,6 +178,7 @@ enum ProviderCapability {
   businessEvents,
   smsSend,
   deliveryCallbacks,
+  smsCallbackSetup,
   telegramBot,
   emailSend,
 }

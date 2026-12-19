@@ -8,7 +8,6 @@ module Sphericon
         Ses: "ses",
         Postmark: "postmark",
         Mailgun: "mailgun",
-        Twilio: "twilio",
         Telegram: "telegram"
       }.freeze
     end

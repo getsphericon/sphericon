@@ -8,10 +8,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
+// CallbackSetup is how a sender's callbacks reach the Integration's hook (ADR 0308).
+type CallbackSetup string
+
+const (
+	// CallbacksRegistered: the app set the address at the Provider.
+	CallbacksRegistered CallbackSetup = "registered"
+	// CallbacksManual: the adapter cannot set the address, or the Provider would not let it, so the
+	// hook URL is shown to paste.
+	CallbacksManual CallbackSetup = "manual"
+	// CallbacksNone: the sender has no callback, as an alphanumeric sender ID has none.
+	CallbacksNone CallbackSetup = "none"
+)
+
 // Config holds the sender settings. The Connection holds the credentials.
 type Config struct {
-	CallbacksSet  bool         `json:"callbacksSet,omitempty"`
-	ClaimProvider providers.ID `json:"claimProvider,omitempty"`
+	CallbackSetup CallbackSetup `json:"callbackSetup"`
+	ClaimProvider providers.ID  `json:"claimProvider,omitempty"`
 	// Settings is the object the Provider's SMS use schema describes: the sender (`from`) and the
 	// fields it depends on. The executor receives it as it is.
 	Settings map[string]string `json:"settings"`
@@ -20,11 +33,17 @@ type Config struct {
 // From is the sender the settings name.
 func (cfg Config) From() string { return cfg.Settings[providers.SMSSenderSetting] }
 
-type sender struct{ messaging.ExecutorSMSSender }
+type sender struct {
+	messaging.ExecutorSMSSender
 
-// A connected sender may have no working reply webhook. Marketing messages
-// must offer an opt-out that still works when the recipient cannot reply.
-func (sender) RequiresUnsubscribeLink() bool { return true }
+	// callbackSetup says whether the app set the sender's callbacks at the Integration's hook,
+	// so a STOP reply is read.
+	callbackSetup CallbackSetup
+}
+
+// A connected sender whose callbacks the app did not register may have no working reply webhook.
+// Marketing messages must offer an opt-out that still works when the recipient cannot reply.
+func (s sender) RequiresUnsubscribeLink() bool { return s.callbackSetup != CallbacksRegistered }
 
 // Descriptor registers sender validation and construction for an SMS route of any Connection.
 func Descriptor() messaging.ProviderDescriptor {
@@ -39,7 +58,7 @@ func Descriptor() messaging.ProviderDescriptor {
 				return nil, messaging.ErrUnusableConfig
 			}
 			sms := messaging.ExecutorSMSSender{Settings: cfg.Settings, Authorization: deps.SMSAuthorization, Executor: deps.ProviderExecutor, NoDeliveryReports: !deps.SMSAuthorization.DeliveryReports}
-			return sender{sms}, nil
+			return sender{ExecutorSMSSender: sms, callbackSetup: cfg.CallbackSetup}, nil
 		},
 	}
 }

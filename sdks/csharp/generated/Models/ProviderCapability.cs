@@ -27,6 +27,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         DeliveryCallbacks,
         #pragma warning restore CS1591
+        [EnumMember(Value = "smsCallbackSetup")]
+        #pragma warning disable CS1591
+        SmsCallbackSetup,
+        #pragma warning restore CS1591
         [EnumMember(Value = "telegramBot")]
         #pragma warning disable CS1591
         TelegramBot,

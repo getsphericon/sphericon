@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class InboundInput(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+    The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -21,8 +21,6 @@ class InboundInput(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The adapter property
     adapter: Optional[InboundInput_adapter] = None
-    # The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-    auth_token: Optional[str] = None
     # The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
     form: Optional[SesFormInput] = None
     # The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
@@ -56,7 +54,6 @@ class InboundInput(AdditionalDataHolder, BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "adapter": lambda n : setattr(self, 'adapter', n.get_enum_value(InboundInput_adapter)),
-            "authToken": lambda n : setattr(self, 'auth_token', n.get_str_value()),
             "form": lambda n : setattr(self, 'form', n.get_object_value(SesFormInput)),
             "secret": lambda n : setattr(self, 'secret', n.get_str_value()),
             "signingKey": lambda n : setattr(self, 'signing_key', n.get_str_value()),
@@ -73,7 +70,6 @@ class InboundInput(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("adapter", self.adapter)
-        writer.write_str_value("authToken", self.auth_token)
         writer.write_object_value("form", self.form)
         writer.write_str_value("secret", self.secret)
         writer.write_str_value("signingKey", self.signing_key)

@@ -36480,15 +36480,15 @@ func decodeSiteSendingSetupOutcomeParams(args [3]string, argsEscaped bool, r *ht
 	return params, nil
 }
 
-// SiteSendingSetupTelegramRepairParams is parameters of SiteSendingSetup_telegramRepair operation.
-type SiteSendingSetupTelegramRepairParams struct {
+// SiteSendingSetupRepairParams is parameters of SiteSendingSetup_repair operation.
+type SiteSendingSetupRepairParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceId EntityId
 	ID          EntityId
 }
 
-func unpackSiteSendingSetupTelegramRepairParams(packed middleware.Parameters) (params SiteSendingSetupTelegramRepairParams) {
+func unpackSiteSendingSetupRepairParams(packed middleware.Parameters) (params SiteSendingSetupRepairParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -36506,7 +36506,7 @@ func unpackSiteSendingSetupTelegramRepairParams(packed middleware.Parameters) (p
 	return params
 }
 
-func decodeSiteSendingSetupTelegramRepairParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSendingSetupTelegramRepairParams, _ error) {
+func decodeSiteSendingSetupRepairParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSendingSetupRepairParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -36630,15 +36630,15 @@ func decodeSiteSendingSetupTelegramRepairParams(args [2]string, argsEscaped bool
 	return params, nil
 }
 
-// SiteSendingSetupTelegramRepairStatusParams is parameters of SiteSendingSetup_telegramRepairStatus operation.
-type SiteSendingSetupTelegramRepairStatusParams struct {
+// SiteSendingSetupRepairStatusParams is parameters of SiteSendingSetup_repairStatus operation.
+type SiteSendingSetupRepairStatusParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceId EntityId
 	ID          EntityId
 }
 
-func unpackSiteSendingSetupTelegramRepairStatusParams(packed middleware.Parameters) (params SiteSendingSetupTelegramRepairStatusParams) {
+func unpackSiteSendingSetupRepairStatusParams(packed middleware.Parameters) (params SiteSendingSetupRepairStatusParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -36656,307 +36656,7 @@ func unpackSiteSendingSetupTelegramRepairStatusParams(packed middleware.Paramete
 	return params
 }
 
-func decodeSiteSendingSetupTelegramRepairStatusParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSendingSetupTelegramRepairStatusParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: id.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ID = EntityId(paramsDotIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSendingSetupTwilioRepairParams is parameters of SiteSendingSetup_twilioRepair operation.
-type SiteSendingSetupTwilioRepairParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-	ID          EntityId
-}
-
-func unpackSiteSendingSetupTwilioRepairParams(packed middleware.Parameters) (params SiteSendingSetupTwilioRepairParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "id",
-			In:   "path",
-		}
-		params.ID = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSendingSetupTwilioRepairParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSendingSetupTwilioRepairParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: id.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ID = EntityId(paramsDotIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSendingSetupTwilioRepairStatusParams is parameters of SiteSendingSetup_twilioRepairStatus operation.
-type SiteSendingSetupTwilioRepairStatusParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-	ID          EntityId
-}
-
-func unpackSiteSendingSetupTwilioRepairStatusParams(packed middleware.Parameters) (params SiteSendingSetupTwilioRepairStatusParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "id",
-			In:   "path",
-		}
-		params.ID = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSendingSetupTwilioRepairStatusParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSendingSetupTwilioRepairStatusParams, _ error) {
+func decodeSiteSendingSetupRepairStatusParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSendingSetupRepairStatusParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]

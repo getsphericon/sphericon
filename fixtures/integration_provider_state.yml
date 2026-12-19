@@ -962,12 +962,6 @@
   workspace_id: 928220
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# 928020: the Integration provider state.
-- id: 928024
-  integration_id: 928024
-  workspace_id: 928020
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # 928230: the Integration provider state.
 - id: 928230
   integration_id: 928230

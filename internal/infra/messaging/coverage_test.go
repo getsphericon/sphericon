@@ -29,7 +29,7 @@ func TestCatalogValidate(t *testing.T) {
 
 	require.ErrorIs(t, cat.Validate(providers.SMTP, nil), boom)
 	require.NoError(t, cat.Validate(providers.SES, nil), "no Validate hook means nothing to check")
-	assert.ErrorContains(t, cat.Validate(providers.Twilio, nil), "unknown provider")
+	assert.ErrorContains(t, cat.Validate(providers.Inbox, nil), "unknown provider")
 }
 
 func TestCatalogBuildEmail(t *testing.T) {

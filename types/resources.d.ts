@@ -4093,14 +4093,11 @@ export default interface Resources {
           "missing": "Bounces and complaints are not configured",
           "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
           "noAdapterBody": "This sender can send email. It has no way to report bounces or complaints to Sphericon.",
-          "registered": "Delivery callbacks registered with Twilio",
           "repair": "Set up delivery notifications",
           "save": "Save delivery notifications",
           "skip": "Skip delivery notifications"
         },
         "fields": {
-          "authToken": "Auth Token",
-          "authTokenHint": "Twilio signs its callbacks with it, even when messages are sent with an API key.",
           "configurationSet": "Configuration set",
           "configurationSetHint": "Optional: up to 64 letters, digits, hyphens and underscores. The SES configuration set every message names, to send through your dedicated IP pool; empty sends through the account’s default pool.",
           "connection": "Connection",
@@ -4117,7 +4114,6 @@ export default interface Resources {
           "adapterPostmark": "Postmark",
           "adapterSes": "Amazon SES",
           "adapterTelegram": "Telegram",
-          "adapterTwilio": "Twilio",
           "description": "Where this provider posts bounces and complaints. Choose how its callbacks are verified and read; the secret is stored encrypted and never shown again.",
           "hookUrl": "Hook URL",
           "lastDeliveryNotice": "Last delivery notice received {{at}}",
@@ -4211,6 +4207,12 @@ export default interface Resources {
           "enabled": "Enabled",
           "updateError": "Failed to change sender status"
         },
+        "smsCallbacks": {
+          "body": "sphericon could not set where this sender's provider posts replies and delivery reports. In the provider's console, paste this address as the inbound message webhook and the status callback, method POST.",
+          "none": "This sender has no callbacks: it receives no replies or delivery reports.",
+          "registered": "Delivery callbacks registered with the provider",
+          "title": "Callbacks not configured"
+        },
         "telegramWarning": {
           "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
           "title": "Connecting replaces the bot's webhook"
@@ -4227,14 +4229,6 @@ export default interface Resources {
           "statusOn": "On",
           "statusOnDetail": "Captures email instead of delivering it",
           "turnOn": "Turn on"
-        },
-        "twilioCallbacks": {
-          "body": "sphericon could not set where Twilio posts replies and delivery reports for this sender. In the Twilio Console, paste this address as the inbound message webhook and the status callback, method POST. An alphanumeric sender ID receives no replies.",
-          "title": "Callbacks not configured"
-        },
-        "twilioUpgrade": {
-          "body": "To change sending credentials, authorize a Twilio Connection in Providers and Connections. Add an SMS sender for it, then switch your default or replace references to the old sender before deleting it.",
-          "title": "Twilio sender uses older setup"
         }
       },
       "linkIdentity": {
@@ -4603,6 +4597,12 @@ export default interface Resources {
         "noAvailableProviders": "No sending providers are available.",
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
+        "senderSetupRepair": {
+          "action": "Repair sender setup",
+          "confirm": "Enter the original sender settings. This checks the sender at its provider, sets its callback if the sender is unassigned, and saves the sender once the callback is confirmed.",
+          "title": "Sender setup is unconfirmed",
+          "unconfirmed": "The provider could not confirm a usable callback for this sender. Check the sender's incoming message settings at the provider and try again."
+        },
         "senderSubmission": {
           "checking": "Checking this sender submission.",
           "connected": "This submission saved a sender. Check its readiness on the account.",
@@ -4635,19 +4635,7 @@ export default interface Resources {
         "setupRepairNotRequired": "This account has no unresolved sender setup",
         "setupSender": "Set up sender",
         "startSetupOver": "Start a new attempt",
-        "telegramSetupRepair": {
-          "action": "Repair Telegram webhook",
-          "confirm": "Enter the original sender settings. This checks the webhook, updates its secret, and saves the sender while keeping queued Telegram updates.",
-          "title": "Telegram webhook setup is unconfirmed",
-          "unconfirmed": "Telegram could not confirm the webhook for this account."
-        },
-        "title": "Sending providers",
-        "twilioSetupRepair": {
-          "action": "Repair Twilio callback",
-          "confirm": "Select the number and enter its original sender settings. This checks the number on this account, registers a callback if it is unassigned, and saves the sender when the callback is confirmed.",
-          "title": "Twilio callback setup is unconfirmed",
-          "unconfirmed": "Twilio could not confirm a usable callback for this number. Check the number’s incoming message settings in Twilio and try again."
-        }
+        "title": "Sending providers"
       },
       "sendingRules": {
         "addCap": "Add cap",

@@ -260,29 +260,6 @@ func TestATwilioRefusalOfTheNumberFailsThatMessageAndTheRunGoesOn(t *testing.T) 
 	}
 }
 
-// An alphanumeric sender ID is refused (21606) in a country that does not take sender IDs: that
-// concerns the number it went to, not the account, so the message fails and the Integration keeps
-// sending to the numbers it can reach.
-func TestATwilioRefusalOfAnAlphanumericSenderFailsThatMessageOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	account := env.JcSmsAlphaTwilio(t)
-	runID := standingOn(t, env, fixtures.AutomationJcSmsHelloAlphaID, fixtures.ContactJcSmsTessID)
-	env.Twilio.RefuseNextSend(twiliotest.FromNotCapable)
-
-	runSteps(t, env)
-
-	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
-	assert.Contains(t, lo.FromPtr(msg.Failure), "message_refused: ")
-	assert.Contains(t, lo.FromPtr(msg.Failure), "(error 21606)")
-	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState, "the Enrollment goes on")
-	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.JcSmsID), "sms", new(testhelper.Key(account.Integration.ID)))
-	require.NoError(t, err)
-	assert.Empty(t, route.Hold, "the Integration is not held")
-}
-
 // A number Twilio says is no mobile number is suppressed on sms like a hard bounce: the message is
 // Skipped as suppressed, the Enrollment goes on, and the next text to the number is skipped without
 // asking Twilio.

@@ -52,7 +52,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	cfg, ok := read.Response.Config.OneOf.GetConnectedSmsConfig()
 	require.True(t, ok)
 	assert.Equal(t, connection.Response.ID, cfg.ConnectionId)
-	assert.True(t, cfg.CallbacksSet)
+	assert.Equal(t, externalapi.CallbackSetupRegistered, cfg.CallbackSetup)
 	serialized := testhelper.JSONOf(t, &read.Response)
 	assert.NotContains(t, serialized, key.Secret)
 	assert.NotContains(t, serialized, account.AuthToken)

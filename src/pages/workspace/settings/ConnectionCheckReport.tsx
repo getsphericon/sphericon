@@ -43,6 +43,7 @@ export function ConnectionCheckReport({
     telegramBot: t(($) => $.settings.integrations.providers.telegram),
     emailSend: t(($) => $.settings.providerCatalog.emailSend),
     deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
+    smsCallbackSetup: null,
   }
   const hooks: Record<ConnectionHookState, string> = {
     configured: t(($) => $.settings.connectionCheck.hookConfigured),

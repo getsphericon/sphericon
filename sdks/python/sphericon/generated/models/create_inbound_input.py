@@ -21,8 +21,6 @@ class CreateInboundInput(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The adapter property
     adapter: Optional[CreateInboundInput_adapter] = None
-    # The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-    auth_token: Optional[str] = None
     # The form SES's callbacks are read in, as a create writes it
     form: Optional[CreateSesFormInput] = None
     # The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
@@ -56,7 +54,6 @@ class CreateInboundInput(AdditionalDataHolder, BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "adapter": lambda n : setattr(self, 'adapter', n.get_enum_value(CreateInboundInput_adapter)),
-            "authToken": lambda n : setattr(self, 'auth_token', n.get_str_value()),
             "form": lambda n : setattr(self, 'form', n.get_object_value(CreateSesFormInput)),
             "secret": lambda n : setattr(self, 'secret', n.get_str_value()),
             "signingKey": lambda n : setattr(self, 'signing_key', n.get_str_value()),
@@ -73,7 +70,6 @@ class CreateInboundInput(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("adapter", self.adapter)
-        writer.write_str_value("authToken", self.auth_token)
         writer.write_object_value("form", self.form)
         writer.write_str_value("secret", self.secret)
         writer.write_str_value("signingKey", self.signing_key)

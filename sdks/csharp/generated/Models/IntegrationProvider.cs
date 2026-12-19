@@ -23,10 +23,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Telegram,
         #pragma warning restore CS1591
-        [EnumMember(Value = "twilio")]
-        #pragma warning disable CS1591
-        Twilio,
-        #pragma warning restore CS1591
         [EnumMember(Value = "sms")]
         #pragma warning disable CS1591
         Sms,

@@ -95,6 +95,11 @@ type Setup struct {
 	Account           *Schema
 	SMS               *Schema
 	DeliveryCallbacks bool
+	// DisplayName is the Provider's name as its manifest gives it, which a refusal names.
+	DisplayName string
+	// CallbackSetup is the adapter's capability to point a sender's callbacks at a URL and read
+	// where they point (ADR 0308).
+	CallbackSetup bool
 }
 
 func (s Setup) compatibleSMS() bool {

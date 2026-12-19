@@ -303,7 +303,7 @@ func TestRefreshQuotaReturnsAConfigTheProviderCannotBuildFrom(t *testing.T) {
 		Build:    func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
 	})
 
-	err := integrations.New(nil, env.Cipher, catalog, nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil, nil, nil, nil).RefreshQuota(t.Context(), s, reload(t, s, fixtures.IntegrationAcmeSesID))
+	err := integrations.New(nil, env.Cipher, catalog, nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil, nil, nil).RefreshQuota(t.Context(), s, reload(t, s, fixtures.IntegrationAcmeSesID))
 
 	require.ErrorIs(t, err, unbuildable)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)

@@ -18,10 +18,8 @@ import {
   siteIntegrationsGetOptions,
   siteIntegrationsListOptions,
   siteSendingSetupOutcomeOptions,
-  siteSendingSetupTelegramRepairStatusOptions,
-  siteSendingSetupTwilioRepairStatusOptions,
+  siteSendingSetupRepairStatusOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
 import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
@@ -98,17 +96,10 @@ function NewSendingAccountSender({
     removeSubmissionId()
     setEditing(false)
   }
-  const repairProvider =
-    connection.providerId === IntegrationProvider.TWILIO
-      ? IntegrationProvider.TWILIO
-      : IntegrationProvider.TELEGRAM
   const provider = catalog.find(({ providerId }) => providerId === connection.providerId)
   const tile = provider && sendingProviderTile(provider)
   const unavailable =
     !tile ||
-    (repair &&
-      connection.providerId !== IntegrationProvider.TWILIO &&
-      connection.providerId !== IntegrationProvider.TELEGRAM) ||
     connection.paused ||
     (tile === 'connectedTelegram' && accountSenders(senders, connectionId).length > 0)
   const toAccount = () => void navigate({ to: accountRoute.to, params })
@@ -157,7 +148,7 @@ function NewSendingAccountSender({
         const form = (
           <CreateIntegrationForm
             key={connectionId}
-            repair={repair ? repairProvider : undefined}
+            repair={repair}
             workspaceId={workspaceId}
             connection={connection}
             tile={tile}
@@ -178,11 +169,7 @@ function NewSendingAccountSender({
           />
         )
         if (repair) {
-          return (
-            <RepairStatusGate params={params} provider={repairProvider}>
-              {form}
-            </RepairStatusGate>
-          )
+          return <RepairStatusGate params={params}>{form}</RepairStatusGate>
         }
         return form
       }}
@@ -192,19 +179,15 @@ function NewSendingAccountSender({
 
 function RepairStatusGate({
   params,
-  provider,
   children,
 }: {
   params: { workspaceId: string; connectionId: string }
-  provider: typeof IntegrationProvider.TWILIO | typeof IntegrationProvider.TELEGRAM
   children: ReactElement
 }) {
   const { t } = useTranslation()
   const path = { workspaceId: params.workspaceId, id: params.connectionId }
   const status = useQuery({
-    ...(provider === IntegrationProvider.TWILIO
-      ? siteSendingSetupTwilioRepairStatusOptions({ path })
-      : siteSendingSetupTelegramRepairStatusOptions({ path })),
+    ...siteSendingSetupRepairStatusOptions({ path }),
     refetchOnMount: 'always',
     throwOnError: true,
   })

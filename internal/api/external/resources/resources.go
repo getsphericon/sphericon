@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
@@ -1117,19 +1118,12 @@ type Converter interface {
 	DateTriggerToResource(source datetrigger.Date) externalapi.DateTrigger
 	// goverter:map . Form | waitUntilDateForm
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
-	// goverter:enum:transform value
-	SmsFromKindToResource(source messaging.SMSFromKind) externalapi.SmsFromKind
 	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
 	SMSConfigToResource(source integrations.SMSConfig) externalapi.ConnectedSmsConfig
+	// goverter:enum:transform value
+	CallbackSetupToResource(source smsroute.CallbackSetup) externalapi.CallbackSetup
 
-	// goverter:map . Kind | twilioApiKeyConfigKind
-	// goverter:map AccountSID AccountSid
-	// goverter:map APIKeySID ApiKeySid
-	TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) externalapi.TwilioApiKeyConfig
-	// goverter:map . Kind | twilioAuthTokenConfigKind
-	// goverter:map AccountSID AccountSid
-	TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) externalapi.TwilioAuthTokenConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) externalapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -2212,14 +2206,6 @@ func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {
 	return externalapi.ConnectedSmsConfigKindConnectedSms
 }
 
-func twilioApiKeyConfigKind(integrations.RedactedTwilio) externalapi.TwilioApiKeyConfigKind {
-	return externalapi.TwilioApiKeyConfigKindTwilioApiKey
-}
-
-func twilioAuthTokenConfigKind(integrations.RedactedTwilio) externalapi.TwilioAuthTokenConfigKind {
-	return externalapi.TwilioAuthTokenConfigKindTwilioAuthToken
-}
-
 func connectedTelegramConfigKind(integrations.RedactedTelegram) externalapi.ConnectedTelegramConfigKind {
 	return externalapi.ConnectedTelegramConfigKindConnectedTelegram
 }
@@ -2752,10 +2738,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
-	case integrations.KindTwilioAPIKey:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
-	case integrations.KindTwilioAuthToken:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}, nil
 	}
 	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }

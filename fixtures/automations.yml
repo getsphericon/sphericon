@@ -2370,15 +2370,6 @@
   workspace_id: 928210
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
-# JcSms: the Automation that texts through IntegrationJcSmsAlpha.
-- id: 928022 # fixture: AutomationJcSmsHelloAlpha
-  revision: 1
-  name: Jc sms hello alpha
-  public_name: Messages about your account
-  activity_state: active
-  workspace_id: 928020
-  created_at: '{{daysAgo 10}}'
-  updated_at: '{{daysAgo 10}}'
 # JcCap: Hi then a Tag, whose text step Tess stands on.
 - id: 928230 # fixture: AutomationJcCapHiThenTag
   revision: 1

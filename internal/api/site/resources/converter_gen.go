@@ -80,6 +80,7 @@ import (
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
+	smsroute "github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -1626,6 +1627,20 @@ func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroad
 	siteapiSiteBroadcastsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteBroadcastsListOK
+}
+func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) site.CallbackSetup {
+	var siteapiCallbackSetup site.CallbackSetup
+	switch source {
+	case smsroute.CallbacksManual:
+		siteapiCallbackSetup = site.CallbackSetupManual
+	case smsroute.CallbacksNone:
+		siteapiCallbackSetup = site.CallbackSetupNone
+	case smsroute.CallbacksRegistered:
+		siteapiCallbackSetup = site.CallbackSetupRegistered
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiCallbackSetup
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedmessage.Surface) site.CapturedMessageSurface {
 	var siteapiCapturedMessageSurface site.CapturedMessageSurface
@@ -4028,8 +4043,6 @@ func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapt
 		siteapiInboundAdapterName = site.InboundAdapterNameSes
 	case inboundadapter.Telegram:
 		siteapiInboundAdapterName = site.InboundAdapterNameTelegram
-	case inboundadapter.Twilio:
-		siteapiInboundAdapterName = site.InboundAdapterNameTwilio
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4067,8 +4080,6 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		siteapiIntegrationProvider = site.IntegrationProviderSMTP
 	case providers.Telegram:
 		siteapiIntegrationProvider = site.IntegrationProviderTelegram
-	case providers.Twilio:
-		siteapiIntegrationProvider = site.IntegrationProviderTwilio
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5571,6 +5582,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		siteapiProviderCapability = site.ProviderCapabilityEmailSend
 	case providercatalog.CapabilityEventSource:
 		siteapiProviderCapability = site.ProviderCapabilityEventSource
+	case providercatalog.CapabilitySMSCallbackSetup:
+		siteapiProviderCapability = site.ProviderCapabilitySmsCallbackSetup
 	case providercatalog.CapabilitySMSSend:
 		siteapiProviderCapability = site.ProviderCapabilitySmsSend
 	case providercatalog.CapabilityTelegramBot:
@@ -6234,7 +6247,7 @@ func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) site.
 	siteapiConnectedSmsConfig.Kind = smsConfigKind(source)
 	siteapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
 	siteapiConnectedSmsConfig.Settings = c.mapStringStringToSiteapiSmsSenderSettings(source.Settings)
-	siteapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
+	siteapiConnectedSmsConfig.CallbackSetup = c.CallbackSetupToResource(source.CallbackSetup)
 	return siteapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SavedEnrollmentTarget(source automations.SavedEnrollmentTarget) *site.SavedEnrollmentTarget {
@@ -7054,20 +7067,6 @@ func (c *ConverterImpl) SmsConsentToResource(source confirmations.ContactSMS) si
 	siteapiSmsConsent.Confirmation = nilSmsConfirmation(c, source.Confirmation)
 	siteapiSmsConsent.OptOut = nilSmsOptOut(c, source.OptOut)
 	return siteapiSmsConsent
-}
-func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) site.SmsFromKind {
-	var siteapiSmsFromKind site.SmsFromKind
-	switch source {
-	case messaging.SMSFromAlphanumeric:
-		siteapiSmsFromKind = site.SmsFromKindAlphanumeric
-	case messaging.SMSFromMessagingService:
-		siteapiSmsFromKind = site.SmsFromKindMessagingService
-	case messaging.SMSFromNumber:
-		siteapiSmsFromKind = site.SmsFromKindNumber
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiSmsFromKind
 }
 func (c *ConverterImpl) SmsLengthLimitToResource(source sms.Limit) site.SiteSmsLengthLimit {
 	var siteapiSiteSmsLengthLimit site.SiteSmsLengthLimit
@@ -8000,27 +7999,6 @@ func (c *ConverterImpl) TransactionalMessagesToResources(source []*ent.OutboundM
 		siteapiSiteTransactionalEmailResourceList[i] = c.TransactionalMessageToResource(source[i])
 	}
 	return siteapiSiteTransactionalEmailResourceList
-}
-func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioApiKeyConfig {
-	var siteapiSiteTwilioApiKeyConfig site.SiteTwilioApiKeyConfig
-	siteapiSiteTwilioApiKeyConfig.Kind = twilioApiKeyConfigKind(source)
-	siteapiSiteTwilioApiKeyConfig.AccountSid = source.AccountSID
-	siteapiSiteTwilioApiKeyConfig.ApiKeySid = source.APIKeySID
-	siteapiSiteTwilioApiKeyConfig.Secret = blank()
-	siteapiSiteTwilioApiKeyConfig.From = source.From
-	siteapiSiteTwilioApiKeyConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	siteapiSiteTwilioApiKeyConfig.CallbacksSet = source.CallbacksSet
-	return siteapiSiteTwilioApiKeyConfig
-}
-func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioAuthTokenConfig {
-	var siteapiSiteTwilioAuthTokenConfig site.SiteTwilioAuthTokenConfig
-	siteapiSiteTwilioAuthTokenConfig.Kind = twilioAuthTokenConfigKind(source)
-	siteapiSiteTwilioAuthTokenConfig.AccountSid = source.AccountSID
-	siteapiSiteTwilioAuthTokenConfig.Secret = blank()
-	siteapiSiteTwilioAuthTokenConfig.From = source.From
-	siteapiSiteTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	siteapiSiteTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
-	return siteapiSiteTwilioAuthTokenConfig
 }
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.ContactExportUnsubscribe {
 	var siteapiContactExportUnsubscribe site.ContactExportUnsubscribe

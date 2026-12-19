@@ -21,7 +21,7 @@ func FuzzAnUnverifiedBodyIsNeverTaken(f *testing.F) {
 		fixtures.IntegrationAcmePostmarkIngestKey,           // postmark
 		fixtures.IntegrationAcmeMailgunIngestKey,            // mailgun
 		fixtures.IntegrationAcmeGenericAIngestKey,           // generic
-		fixtures.IntegrationAcmeSmsIngestKey,                // twilio
+		fixtures.IntegrationAcmeSmsIngestKey,                // sms, a Twilio account
 		fixtures.IntegrationAcmeTelegramIngestKey,           // telegram
 	}
 	seeds := []string{

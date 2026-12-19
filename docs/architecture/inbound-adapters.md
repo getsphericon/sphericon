@@ -11,7 +11,7 @@ are the words to use.
   `ErrUnavailable` 502, `ErrMalformed` 400, `ErrUnreadable` 500) and the test certificates of the
   SNS verification (`sns.go`). An adapter verifies before it parses and reads no meaning into a fact.
 - **Settings are typed, one struct per adapter** (`SESSettings`, `PostmarkSettings`,
-  `MailgunSettings`, `TwilioSettings`, `TelegramSettings`), with json tags that
+  `MailgunSettings`, `TelegramSettings`), with json tags that
   are the contract's names; `SESSettings` holds the settings of its form (`SESSNSForm` or
   `SESEventPublishingForm`), a sealed type whose switches `gochecksumtype` holds to the full set.
   They are decoded strictly (`Decode`: an unknown field is an error, not dropped) and `Issues` says
@@ -43,8 +43,8 @@ are the words to use.
   choose among (`inboundAdapters`), which the console's picker is made from. A provider the app points at its hook itself has a **fixed** adapter
   (`adapterRule.fixed`, Telegram's `telegram`): it is set when the Integration is created, with
   settings the app generates (the webhook's secret token, registered with `setWebhook`), a write may
-  name it only as it read it, and it cannot be removed. Twilio's is fixed too, but its Auth Token is the caller's
-  (`generate` is nil): an update gives it. A Twilio sender of a Connection names no adapter: the Connection supplies the token.
+  name it only as it read it, and it cannot be removed. An SMS sender of a Connection names no adapter: the Connection's adapter
+  verifies its callbacks.
 - **A Test send's origin** is echoed by the provider behind an SMTP relay in its own way (a header
   or a tag), so the outbound path picks it by the Integration's adapter (`testSendAdapter` in
   `internal/domain/sending/outboundmessages/testsend.go`, `BuildMIME`), and the adapter reads it

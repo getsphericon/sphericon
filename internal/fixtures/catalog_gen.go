@@ -1053,12 +1053,6 @@ const (
 	AutomationJcRingWaitTagRingName = "Tag ring on untag"
 	// AutomationJcRingWaitTagRingVersionID is from fixtures/automation_versions.
 	AutomationJcRingWaitTagRingVersionID = 928100
-	// AutomationJcSmsHelloAlphaID is from fixtures/automations.
-	AutomationJcSmsHelloAlphaID = 928022
-	// AutomationJcSmsHelloAlphaName is from fixtures/automations.
-	AutomationJcSmsHelloAlphaName = "Jc sms hello alpha"
-	// AutomationJcSmsHelloAlphaVersionID is from fixtures/automation_versions.
-	AutomationJcSmsHelloAlphaVersionID = 928022
 	// AutomationJcSmsHelloServiceID is from fixtures/automations.
 	AutomationJcSmsHelloServiceID = 928020
 	// AutomationJcSmsHelloServiceName is from fixtures/automations.
@@ -5453,6 +5447,10 @@ const (
 	ConfirmingOwnerName = "Confirming owner"
 	// ConfirmingOwnerPassword is from fixtures/users.
 	ConfirmingOwnerPassword = "password"
+	// ConnectionAcmeCallbackPlainID is from fixtures/connections.
+	ConnectionAcmeCallbackPlainID = 985101
+	// ConnectionAcmeCallbackPlainName is from fixtures/connections.
+	ConnectionAcmeCallbackPlainName = "Acme callback-less SMS account"
 	// ConnectionAcmeDeletedID is from fixtures/connections.
 	ConnectionAcmeDeletedID = 985008
 	// ConnectionAcmeDeletedName is from fixtures/connections.
@@ -5475,6 +5473,10 @@ const (
 	ConnectionAcmeSubscribedShopifyName = "Acme subscribed Shopify store"
 	// ConnectionAcmeSubscribedShopifyOrderSubscriptionURL is from fixtures/connections.
 	ConnectionAcmeSubscribedShopifyOrderSubscriptionURL = "https://app.example.com/hooks/orders/985007/fixture-order-key"
+	// ConnectionAcmeTwilioSetupID is from fixtures/connections.
+	ConnectionAcmeTwilioSetupID = 985102
+	// ConnectionAcmeTwilioSetupName is from fixtures/connections.
+	ConnectionAcmeTwilioSetupName = "Acme Twilio setup account"
 	// ConnectionAcmeVonageID is from fixtures/connections.
 	ConnectionAcmeVonageID = 1
 	// ConnectionAcmeVonageName is from fixtures/connections.
@@ -10556,7 +10558,7 @@ const (
 	// IntegrationAcmeSmsName is from fixtures/integrations.
 	IntegrationAcmeSmsName = "Acme Twilio"
 	// IntegrationAcmeSmsProvider is from fixtures/integrations.
-	IntegrationAcmeSmsProvider = "twilio"
+	IntegrationAcmeSmsProvider = "sms"
 	// IntegrationAcmeSmtpLoginID is from fixtures/integrations.
 	IntegrationAcmeSmtpLoginID = 7300
 	// IntegrationAcmeSmtpLoginIngestKey is from fixtures/integrations.
@@ -11028,7 +11030,7 @@ const (
 	// IntegrationDeclaredSMSName is from fixtures/integrations.
 	IntegrationDeclaredSMSName = "Declared Twilio"
 	// IntegrationDeclaredSMSProvider is from fixtures/integrations.
-	IntegrationDeclaredSMSProvider = "twilio"
+	IntegrationDeclaredSMSProvider = "sms"
 	// IntegrationDispatchDefaultID is from fixtures/integrations.
 	IntegrationDispatchDefaultID = 903100
 	// IntegrationDispatchDefaultIngestKey is from fixtures/integrations.
@@ -11068,7 +11070,7 @@ const (
 	// IntegrationDmTexterSmsDay1Name is from fixtures/integrations.
 	IntegrationDmTexterSmsDay1Name = "DmTexter Twilio, one text a day"
 	// IntegrationDmTexterSmsDay1Provider is from fixtures/integrations.
-	IntegrationDmTexterSmsDay1Provider = "twilio"
+	IntegrationDmTexterSmsDay1Provider = "sms"
 	// IntegrationDmTexterSmsID is from fixtures/integrations.
 	IntegrationDmTexterSmsID = 955100
 	// IntegrationDmTexterSmsIngestKey is from fixtures/integrations.
@@ -11076,7 +11078,7 @@ const (
 	// IntegrationDmTexterSmsName is from fixtures/integrations.
 	IntegrationDmTexterSmsName = "DmTexter Twilio"
 	// IntegrationDmTexterSmsProvider is from fixtures/integrations.
-	IntegrationDmTexterSmsProvider = "twilio"
+	IntegrationDmTexterSmsProvider = "sms"
 	// IntegrationDomCap1Day2ID is from fixtures/integrations.
 	IntegrationDomCap1Day2ID = 950064
 	// IntegrationDomCap1Day2IngestKey is from fixtures/integrations.
@@ -11100,7 +11102,7 @@ const (
 	// IntegrationDomCap1SmsName is from fixtures/integrations.
 	IntegrationDomCap1SmsName = "Twilio"
 	// IntegrationDomCap1SmsProvider is from fixtures/integrations.
-	IntegrationDomCap1SmsProvider = "twilio"
+	IntegrationDomCap1SmsProvider = "sms"
 	// IntegrationDomCap2ID is from fixtures/integrations.
 	IntegrationDomCap2ID = 950063
 	// IntegrationDomCap2IngestKey is from fixtures/integrations.
@@ -11188,7 +11190,7 @@ const (
 	// IntegrationDomWindow820SmsName is from fixtures/integrations.
 	IntegrationDomWindow820SmsName = "Twilio"
 	// IntegrationDomWindow820SmsProvider is from fixtures/integrations.
-	IntegrationDomWindow820SmsProvider = "twilio"
+	IntegrationDomWindow820SmsProvider = "sms"
 	// IntegrationDomWindowLateID is from fixtures/integrations.
 	IntegrationDomWindowLateID = 950092
 	// IntegrationDomWindowLateIngestKey is from fixtures/integrations.
@@ -11204,7 +11206,7 @@ const (
 	// IntegrationDomWindowLateSmsName is from fixtures/integrations.
 	IntegrationDomWindowLateSmsName = "Twilio"
 	// IntegrationDomWindowLateSmsProvider is from fixtures/integrations.
-	IntegrationDomWindowLateSmsProvider = "twilio"
+	IntegrationDomWindowLateSmsProvider = "sms"
 	// IntegrationDoomedDefaultID is from fixtures/integrations.
 	IntegrationDoomedDefaultID = 902100
 	// IntegrationDoomedDefaultIngestKey is from fixtures/integrations.
@@ -11436,7 +11438,7 @@ const (
 	// IntegrationJcCapNumberName is from fixtures/integrations.
 	IntegrationJcCapNumberName = "Jc cap Twilio"
 	// IntegrationJcCapNumberProvider is from fixtures/integrations.
-	IntegrationJcCapNumberProvider = "twilio"
+	IntegrationJcCapNumberProvider = "sms"
 	// IntegrationJcDrainedDefaultID is from fixtures/integrations.
 	IntegrationJcDrainedDefaultID = 928010
 	// IntegrationJcDrainedDefaultIngestKey is from fixtures/integrations.
@@ -11461,14 +11463,6 @@ const (
 	IntegrationJcPostlessObservedDefaultName = "Jc postless observed SMTP"
 	// IntegrationJcPostlessObservedDefaultProvider is from fixtures/integrations.
 	IntegrationJcPostlessObservedDefaultProvider = "smtp"
-	// IntegrationJcSmsAlphaID is from fixtures/integrations.
-	IntegrationJcSmsAlphaID = 928024
-	// IntegrationJcSmsAlphaIngestKey is from fixtures/integrations.
-	IntegrationJcSmsAlphaIngestKey = "omik_test_integrationjcsmsalpha"
-	// IntegrationJcSmsAlphaName is from fixtures/integrations.
-	IntegrationJcSmsAlphaName = "Jc sms alphanumeric"
-	// IntegrationJcSmsAlphaProvider is from fixtures/integrations.
-	IntegrationJcSmsAlphaProvider = "twilio"
 	// IntegrationJcSmsEmailID is from fixtures/integrations.
 	IntegrationJcSmsEmailID = 928023
 	// IntegrationJcSmsEmailIngestKey is from fixtures/integrations.
@@ -11492,7 +11486,7 @@ const (
 	// IntegrationJcSmsNumberName is from fixtures/integrations.
 	IntegrationJcSmsNumberName = "Jc sms Twilio"
 	// IntegrationJcSmsNumberProvider is from fixtures/integrations.
-	IntegrationJcSmsNumberProvider = "twilio"
+	IntegrationJcSmsNumberProvider = "sms"
 	// IntegrationJcSmsServiceID is from fixtures/integrations.
 	IntegrationJcSmsServiceID = 928021
 	// IntegrationJcSmsServiceIngestKey is from fixtures/integrations.
@@ -11500,7 +11494,7 @@ const (
 	// IntegrationJcSmsServiceName is from fixtures/integrations.
 	IntegrationJcSmsServiceName = "Jc sms Twilio service"
 	// IntegrationJcSmsServiceProvider is from fixtures/integrations.
-	IntegrationJcSmsServiceProvider = "twilio"
+	IntegrationJcSmsServiceProvider = "sms"
 	// IntegrationJcStatementObservedDefaultID is from fixtures/integrations.
 	IntegrationJcStatementObservedDefaultID = 928001
 	// IntegrationJcStatementObservedDefaultIngestKey is from fixtures/integrations.
@@ -11524,7 +11518,7 @@ const (
 	// IntegrationJcWindowAutoSmsName is from fixtures/integrations.
 	IntegrationJcWindowAutoSmsName = "Jc window auto Twilio"
 	// IntegrationJcWindowAutoSmsProvider is from fixtures/integrations.
-	IntegrationJcWindowAutoSmsProvider = "twilio"
+	IntegrationJcWindowAutoSmsProvider = "sms"
 	// IntegrationJcWindowSmsID is from fixtures/integrations.
 	IntegrationJcWindowSmsID = 928030
 	// IntegrationJcWindowSmsIngestKey is from fixtures/integrations.
@@ -11532,7 +11526,7 @@ const (
 	// IntegrationJcWindowSmsName is from fixtures/integrations.
 	IntegrationJcWindowSmsName = "Jc window Twilio"
 	// IntegrationJcWindowSmsProvider is from fixtures/integrations.
-	IntegrationJcWindowSmsProvider = "twilio"
+	IntegrationJcWindowSmsProvider = "sms"
 	// IntegrationJeBerlinDefaultID is from fixtures/integrations.
 	IntegrationJeBerlinDefaultID = 913040
 	// IntegrationJeBerlinDefaultIngestKey is from fixtures/integrations.
@@ -11700,7 +11694,7 @@ const (
 	// IntegrationKrustySmsName is from fixtures/integrations.
 	IntegrationKrustySmsName = "Krusty Twilio"
 	// IntegrationKrustySmsProvider is from fixtures/integrations.
-	IntegrationKrustySmsProvider = "twilio"
+	IntegrationKrustySmsProvider = "sms"
 	// IntegrationLacunaOtherTelegramID is from fixtures/integrations.
 	IntegrationLacunaOtherTelegramID = 7742
 	// IntegrationLacunaOtherTelegramIngestKey is from fixtures/integrations.
@@ -11716,7 +11710,7 @@ const (
 	// IntegrationLacunaSmsName is from fixtures/integrations.
 	IntegrationLacunaSmsName = "Lacuna Twilio"
 	// IntegrationLacunaSmsProvider is from fixtures/integrations.
-	IntegrationLacunaSmsProvider = "twilio"
+	IntegrationLacunaSmsProvider = "sms"
 	// IntegrationLacunaTelegramID is from fixtures/integrations.
 	IntegrationLacunaTelegramID = 7741
 	// IntegrationLacunaTelegramIngestKey is from fixtures/integrations.
@@ -11948,7 +11942,7 @@ const (
 	// IntegrationOrScenariosSmsName is from fixtures/integrations.
 	IntegrationOrScenariosSmsName = "OrScenarios Twilio"
 	// IntegrationOrScenariosSmsProvider is from fixtures/integrations.
-	IntegrationOrScenariosSmsProvider = "twilio"
+	IntegrationOrScenariosSmsProvider = "sms"
 	// IntegrationOrScenariosTelegramID is from fixtures/integrations.
 	IntegrationOrScenariosTelegramID = 938203
 	// IntegrationOrScenariosTelegramIngestKey is from fixtures/integrations.
@@ -11964,7 +11958,7 @@ const (
 	// IntegrationOrSmsTwilioName is from fixtures/integrations.
 	IntegrationOrSmsTwilioName = "OrSms Twilio"
 	// IntegrationOrSmsTwilioProvider is from fixtures/integrations.
-	IntegrationOrSmsTwilioProvider = "twilio"
+	IntegrationOrSmsTwilioProvider = "sms"
 	// IntegrationOvercapDefaultID is from fixtures/integrations.
 	IntegrationOvercapDefaultID = 946300
 	// IntegrationOvercapDefaultIngestKey is from fixtures/integrations.
@@ -12020,7 +12014,7 @@ const (
 	// IntegrationPacerSmsName is from fixtures/integrations.
 	IntegrationPacerSmsName = "Pacer Twilio"
 	// IntegrationPacerSmsProvider is from fixtures/integrations.
-	IntegrationPacerSmsProvider = "twilio"
+	IntegrationPacerSmsProvider = "sms"
 	// IntegrationPacerTelegramID is from fixtures/integrations.
 	IntegrationPacerTelegramID = 910301
 	// IntegrationPacerTelegramIngestKey is from fixtures/integrations.
@@ -12084,7 +12078,7 @@ const (
 	// IntegrationPostlessSmsTwilioName is from fixtures/integrations.
 	IntegrationPostlessSmsTwilioName = "Postless Twilio"
 	// IntegrationPostlessSmsTwilioProvider is from fixtures/integrations.
-	IntegrationPostlessSmsTwilioProvider = "twilio"
+	IntegrationPostlessSmsTwilioProvider = "sms"
 	// IntegrationPostmasterID is from fixtures/integrations.
 	IntegrationPostmasterID = 980020
 	// IntegrationPostmasterIngestKey is from fixtures/integrations.
@@ -12220,7 +12214,7 @@ const (
 	// IntegrationRetiredSmsName is from fixtures/integrations.
 	IntegrationRetiredSmsName = "Retired Twilio"
 	// IntegrationRetiredSmsProvider is from fixtures/integrations.
-	IntegrationRetiredSmsProvider = "twilio"
+	IntegrationRetiredSmsProvider = "sms"
 	// IntegrationSabreTelegramID is from fixtures/integrations.
 	IntegrationSabreTelegramID = 7301
 	// IntegrationSabreTelegramIngestKey is from fixtures/integrations.
@@ -12252,7 +12246,7 @@ const (
 	// IntegrationSmsContentHoldName is from fixtures/integrations.
 	IntegrationSmsContentHoldName = "SMS content Hold Twilio"
 	// IntegrationSmsContentHoldProvider is from fixtures/integrations.
-	IntegrationSmsContentHoldProvider = "twilio"
+	IntegrationSmsContentHoldProvider = "sms"
 	// IntegrationSqConfirmerEmailID is from fixtures/integrations.
 	IntegrationSqConfirmerEmailID = 974030
 	// IntegrationSqConfirmerEmailIngestKey is from fixtures/integrations.
@@ -12276,7 +12270,7 @@ const (
 	// IntegrationSqTwilioName is from fixtures/integrations.
 	IntegrationSqTwilioName = "Sq Twilio"
 	// IntegrationSqTwilioProvider is from fixtures/integrations.
-	IntegrationSqTwilioProvider = "twilio"
+	IntegrationSqTwilioProvider = "sms"
 	// IntegrationStrainedDefaultID is from fixtures/integrations.
 	IntegrationStrainedDefaultID = 980050
 	// IntegrationStrainedDefaultIngestKey is from fixtures/integrations.
@@ -12308,7 +12302,7 @@ const (
 	// IntegrationTextScheduledSmsName is from fixtures/integrations.
 	IntegrationTextScheduledSmsName = "Text scheduled Twilio"
 	// IntegrationTextScheduledSmsProvider is from fixtures/integrations.
-	IntegrationTextScheduledSmsProvider = "twilio"
+	IntegrationTextScheduledSmsProvider = "sms"
 	// IntegrationTgBothGrantedID is from fixtures/integrations.
 	IntegrationTgBothGrantedID = 998210
 	// IntegrationTgBothGrantedIngestKey is from fixtures/integrations.
@@ -12356,7 +12350,7 @@ const (
 	// IntegrationTrackChannelsSmsName is from fixtures/integrations.
 	IntegrationTrackChannelsSmsName = "Track channels Twilio"
 	// IntegrationTrackChannelsSmsProvider is from fixtures/integrations.
-	IntegrationTrackChannelsSmsProvider = "twilio"
+	IntegrationTrackChannelsSmsProvider = "sms"
 	// IntegrationTrackChannelsTelegramID is from fixtures/integrations.
 	IntegrationTrackChannelsTelegramID = 1020002
 	// IntegrationTrackChannelsTelegramIngestKey is from fixtures/integrations.

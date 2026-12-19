@@ -327,7 +327,11 @@ var (
 	ErrorsIntegrationOneInbox                             = ID{key: "errors.integration_one_inbox"}
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
+	ErrorsIntegrationSmsCredentialsRefused                = ID{key: "errors.integration_sms_credentials_refused"}
+	ErrorsIntegrationSmsError                             = ID{key: "errors.integration_sms_error"}
 	ErrorsIntegrationSmsFrom                              = ID{key: "errors.integration_sms_from"}
+	ErrorsIntegrationSmsSenderNotFound                    = ID{key: "errors.integration_sms_sender_not_found"}
+	ErrorsIntegrationSmsUnreachable                       = ID{key: "errors.integration_sms_unreachable"}
 	ErrorsIntegrationTelegramClaimed                      = ID{key: "errors.integration_telegram_claimed"}
 	ErrorsIntegrationTelegramOtherBot                     = ID{key: "errors.integration_telegram_other_bot"}
 	ErrorsIntegrationTelegramRefused                      = ID{key: "errors.integration_telegram_refused"}
@@ -335,10 +339,6 @@ var (
 	ErrorsIntegrationTelegramTokenRefused                 = ID{key: "errors.integration_telegram_token_refused"}
 	ErrorsIntegrationTelegramUnreachable                  = ID{key: "errors.integration_telegram_unreachable"}
 	ErrorsIntegrationTelegramWebhookRefused               = ID{key: "errors.integration_telegram_webhook_refused"}
-	ErrorsIntegrationTwilioError                          = ID{key: "errors.integration_twilio_error"}
-	ErrorsIntegrationTwilioRefused                        = ID{key: "errors.integration_twilio_refused"}
-	ErrorsIntegrationTwilioSenderNotFound                 = ID{key: "errors.integration_twilio_sender_not_found"}
-	ErrorsIntegrationTwilioUnreachable                    = ID{key: "errors.integration_twilio_unreachable"}
 	ErrorsInvalidCredentials                              = ID{key: "errors.invalid_credentials"}
 	ErrorsInvitationLinkNotFound                          = ID{key: "errors.invitation_link_not_found"}
 	ErrorsInvitationNotFound                              = ID{key: "errors.invitation_not_found"}
