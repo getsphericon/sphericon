@@ -358,11 +358,12 @@ func (h *CollectSecurityHandler) FormWorkspace(ctx context.Context, key string) 
 }
 
 // resolve asks the workspaces module what the key opens on the host the request arrived on. Its
-// refusal is also ErrUnauthorized, so it counts as a failed authentication.
+// refusal is answered as ErrUnauthorized alone, as it always was, so it counts as a failed
+// authentication and the problem keeps its detail.
 func (h *CollectSecurityHandler) resolve(ctx context.Context, key string) (workspaces.CollectKeyScope, error) {
 	k, err := h.workspaces.ResolveCollectKey(ctx, key, HostWorkspace(ctx))
 	if errors.Is(err, workspaces.ErrInvalidCollectKey) {
-		return k, errors.Join(ErrUnauthorized, err)
+		return k, ErrUnauthorized
 	}
 	return k, err
 }
