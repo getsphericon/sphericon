@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
@@ -63,7 +65,7 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 	if err != nil {
 		return fmt.Errorf("read broadcast %d: %w", origin.BroadcastID, err)
 	}
-	if b.SendState != broadcast.SendStateSending || b.BouncesAcceptedAt != nil || heldForBounces(b) {
+	if b.SendState != sendstate.SendStateSending || b.BouncesAcceptedAt != nil || heldForBounces(b) {
 		return nil
 	}
 	switch b.Channel {
@@ -86,7 +88,7 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 	}
 	// Fenced on what was read, so a Cancel, a Continue or a finished send that landed meanwhile wins.
 	return s.Broadcast().Update().
-		Where(broadcast.ID(b.ID), broadcast.SendStateEQ(broadcast.SendStateSending), broadcast.BouncesAcceptedAtIsNil()).
+		Where(broadcast.ID(b.ID), broadcast.SendStateEQ(sendstate.SendStateSending), broadcast.BouncesAcceptedAtIsNil()).
 		SetHoldReason(holdreason.HighBounces).
 		SetBounceHeldAt(m.now()).
 		Exec(ctx)
@@ -111,7 +113,7 @@ func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64
 		// The acceptance is a latch (ADR 0109): it is written only while it is not set.
 		err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 			u := ts.Broadcast().EditAt(id, &revision).
-				Where(broadcast.SendStateEQ(broadcast.SendStateSending)).
+				Where(broadcast.SendStateEQ(sendstate.SendStateSending)).
 				Refusing(ErrNotFound, ErrRevisionChanged, refuseNotHeldForReview).
 				ClearHoldReason()
 			if heldForContent(b) {
@@ -140,7 +142,7 @@ func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64
 
 // refuseNotHeldForReview refuses Continue when no review Hold applies.
 func refuseNotHeldForReview(b *ent.Broadcast) error {
-	if !heldForReview(b) || b.SendState != broadcast.SendStateSending {
+	if !heldForReview(b) || b.SendState != sendstate.SendStateSending {
 		return ErrNotHeldForReview
 	}
 	return nil
@@ -157,7 +159,7 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return err
 	}
-	if b.SendState != broadcast.SendStateSending || heldForReview(b) {
+	if b.SendState != sendstate.SendStateSending || heldForReview(b) {
 		return fmt.Errorf("%w: broadcast %d is not sending", lifecycle.ErrInvalidTransition, id)
 	}
 	ids, err := s.BroadcastRecipient().Query().

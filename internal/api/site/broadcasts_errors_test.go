@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -101,7 +103,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusConflict)
 		stored, err := env.Unscoped.Broadcast.Get(ctx, fixtures.BroadcastSendingID)
 		require.NoError(t, err)
-		assert.Equal(t, broadcast.SendStateSending, stored.SendState)
+		assert.Equal(t, sendstate.SendStateSending, stored.SendState)
 	})
 }
 

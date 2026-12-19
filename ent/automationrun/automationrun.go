@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 const (
@@ -198,53 +199,20 @@ var (
 	DefaultChain []int64
 )
 
-// ProgressState defines the type for the "progress_state" enum field.
-type ProgressState string
-
-// ProgressState values.
-const (
-	ProgressStateActive      ProgressState = "active"
-	ProgressStateCompleted   ProgressState = "completed"
-	ProgressStateFailed      ProgressState = "failed"
-	ProgressStateExited      ProgressState = "exited"
-	ProgressStateGoalReached ProgressState = "goal_reached"
-)
-
-func (ps ProgressState) String() string {
-	return string(ps)
-}
-
 // ProgressStateValidator is a validator for the "progress_state" field enum values. It is called by the builders before save.
-func ProgressStateValidator(ps ProgressState) error {
+func ProgressStateValidator(ps runstate.ProgressState) error {
 	switch ps {
-	case ProgressStateActive, ProgressStateCompleted, ProgressStateFailed, ProgressStateExited, ProgressStateGoalReached:
+	case "active", "completed", "failed", "exited", "goal_reached":
 		return nil
 	default:
 		return fmt.Errorf("automationrun: invalid enum value for progress_state field: %q", ps)
 	}
 }
 
-// ExitReason defines the type for the "exit_reason" enum field.
-type ExitReason string
-
-// ExitReason values.
-const (
-	ExitReasonConfigured   ExitReason = "configured"
-	ExitReasonDeactivated  ExitReason = "deactivated"
-	ExitReasonDirect       ExitReason = "direct"
-	ExitReasonTelegramLink ExitReason = "telegram_link"
-	ExitReasonReply        ExitReason = "reply"
-	ExitReasonMerged       ExitReason = "merged"
-)
-
-func (er ExitReason) String() string {
-	return string(er)
-}
-
 // ExitReasonValidator is a validator for the "exit_reason" field enum values. It is called by the builders before save.
-func ExitReasonValidator(er ExitReason) error {
+func ExitReasonValidator(er runstate.ExitReason) error {
 	switch er {
-	case ExitReasonConfigured, ExitReasonDeactivated, ExitReasonDirect, ExitReasonTelegramLink, ExitReasonReply, ExitReasonMerged:
+	case "configured", "deactivated", "direct", "telegram_link", "reply", "merged":
 		return nil
 	default:
 		return fmt.Errorf("automationrun: invalid enum value for exit_reason field: %q", er)
@@ -261,27 +229,10 @@ func DeferralCauseValidator(dc deferralcause.Cause) error {
 	}
 }
 
-// FailureKind defines the type for the "failure_kind" enum field.
-type FailureKind string
-
-// FailureKind values.
-const (
-	FailureKindExecution      FailureKind = "execution"
-	FailureKindInvalidBody    FailureKind = "invalid_body"
-	FailureKindTimeout        FailureKind = "timeout"
-	FailureKindBlockedAddress FailureKind = "blocked_address"
-	FailureKindHTTPStatus     FailureKind = "http_status"
-	FailureKindNetwork        FailureKind = "network"
-)
-
-func (fk FailureKind) String() string {
-	return string(fk)
-}
-
 // FailureKindValidator is a validator for the "failure_kind" field enum values. It is called by the builders before save.
-func FailureKindValidator(fk FailureKind) error {
+func FailureKindValidator(fk runstate.FailureKind) error {
 	switch fk {
-	case FailureKindExecution, FailureKindInvalidBody, FailureKindTimeout, FailureKindBlockedAddress, FailureKindHTTPStatus, FailureKindNetwork:
+	case "execution", "invalid_body", "timeout", "blocked_address", "http_status", "network":
 		return nil
 	default:
 		return fmt.Errorf("automationrun: invalid enum value for failure_kind field: %q", fk)
@@ -565,18 +516,3 @@ const (
 	ReadsOf_ByOutboundMessagesCount = "OutboundMessage"
 	ReadsOf_ByOutboundMessages      = "OutboundMessage"
 )
-
-// Values is every value of the ProgressState enum, in the schema's order.
-func (ProgressState) Values() []string {
-	return []string{"active", "completed", "failed", "exited", "goal_reached"}
-}
-
-// Values is every value of the ExitReason enum, in the schema's order.
-func (ExitReason) Values() []string {
-	return []string{"configured", "deactivated", "direct", "telegram_link", "reply", "merged"}
-}
-
-// Values is every value of the FailureKind enum, in the schema's order.
-func (FailureKind) Values() []string {
-	return []string{"execution", "invalid_body", "timeout", "blocked_address", "http_status", "network"}
-}

@@ -4,12 +4,13 @@ import (
 	"context"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -67,7 +68,7 @@ func TestCancelPendingSettlesABroadcastLeftWithNothingPending(t *testing.T) {
 	require.NoError(t, err)
 
 	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
-	assert.Equal(t, broadcast.SendStateSent, solo.SendState)
+	assert.Equal(t, sendstate.SendStateSent, solo.SendState)
 	shared := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
-	assert.Equal(t, broadcast.SendStateSending, shared.SendState, "a pending recipient keeps the Broadcast sending")
+	assert.Equal(t, sendstate.SendStateSending, shared.SendState, "a pending recipient keeps the Broadcast sending")
 }

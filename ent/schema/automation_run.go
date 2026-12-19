@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // AutomationRun is one contact's progress through an Automation, an Enrollment. A Contact may have
@@ -56,11 +56,11 @@ func (AutomationRun) Fields() []ent.Field {
 		// event mid-run) — distinct from completing the sequence. goal_reached: the Contact
 		// did what the Automation was for (its goal event) before the steps ran out.
 		field.Enum("progress_state").
-			Annotations(Machine()).
-			Values("active", "completed", "failed", "exited", "goal_reached"),
+			GoType(runstate.ProgressState("")).
+			Annotations(Machine()),
 		// The reason and action of the winning terminal transition, for the Enrollment path.
 		field.Enum("exit_reason").
-			Values("configured", "deactivated", "direct", "telegram_link", "reply", "merged").
+			GoType(runstate.ExitReason("")).
 			Optional().
 			Nillable(),
 		field.String("deciding_action").Optional().Nillable(),
@@ -191,9 +191,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// kind, the receiver's status for http_status, and the first 1 KiB of its answer.
 		// Erased with the row (ADR 0021).
 		field.Enum("failure_kind").
-			// invalid_body is the step's own; the rest are the webhook delivery's, which the run
-			// stores as it gets them.
-			Values(append([]string{"execution", "invalid_body"}, webhookerror.Kind("").Values()...)...).
+			GoType(runstate.FailureKind("")).
 			Optional().
 			Nillable(),
 		field.Int("failure_status").

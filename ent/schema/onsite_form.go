@@ -31,7 +31,7 @@ func (OnsiteForm) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.String(NameColumn).NotEmpty(),
-		field.Enum("format").Values("popup", "slide-in", "bar", "embedded").Immutable(),
+		field.Enum("format").GoType(onsiteformdef.Format("")).Immutable(),
 	}
 }
 

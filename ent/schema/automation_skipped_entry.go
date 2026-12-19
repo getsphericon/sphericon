@@ -87,7 +87,7 @@ func (AutomationSkippedEntry) Fields() []ent.Field {
 		// through an Agent connection without mcp:send (ADR 0132): such an occurrence is not decided, and a
 		// later write may still enroll it.
 		field.Enum("reason").
-			Values("no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "missed", "send_locked").
+			GoType(automationstep.SkipReason("")).
 			Immutable(),
 		// When the entry would have begun, as an Enrollment's began_at: the occurred_at of its Event
 		// (of the Event the Rule fired on). The report counts it on this moment's Report day.

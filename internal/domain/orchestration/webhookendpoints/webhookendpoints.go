@@ -21,6 +21,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -314,7 +316,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 			SetEventTypes(in.EventTypes).
 			SetAPIVersion(apiversion.Current)
 		if in.Enabled != nil && !*in.Enabled {
-			create = create.SetDisabledAt(m.now()).SetDisabledReason(webhookendpoint.DisabledReasonOwner)
+			create = create.SetDisabledAt(m.now()).SetDisabledReason(webhookdisabled.ReasonOwner)
 		}
 		var err error
 		if e, err = create.Save(ctx); err != nil {

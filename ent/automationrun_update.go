@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // AutomationRunUpdate is the builder for updating AutomationRun entities.
@@ -55,13 +56,13 @@ func (_u *AutomationRunUpdate) SetNillableContactID(v *int64) *AutomationRunUpda
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_u *AutomationRunUpdate) SetProgressState(v automationrun.ProgressState) *AutomationRunUpdate {
+func (_u *AutomationRunUpdate) SetProgressState(v runstate.ProgressState) *AutomationRunUpdate {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunUpdate {
+func (_u *AutomationRunUpdate) SetNillableProgressState(v *runstate.ProgressState) *AutomationRunUpdate {
 	if v != nil {
 		_u.SetProgressState(*v)
 	}
@@ -69,13 +70,13 @@ func (_u *AutomationRunUpdate) SetNillableProgressState(v *automationrun.Progres
 }
 
 // SetExitReason sets the "exit_reason" field.
-func (_u *AutomationRunUpdate) SetExitReason(v automationrun.ExitReason) *AutomationRunUpdate {
+func (_u *AutomationRunUpdate) SetExitReason(v runstate.ExitReason) *AutomationRunUpdate {
 	_u.mutation.SetExitReason(v)
 	return _u
 }
 
 // SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunUpdate {
+func (_u *AutomationRunUpdate) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunUpdate {
 	if v != nil {
 		_u.SetExitReason(*v)
 	}
@@ -209,13 +210,13 @@ func (_u *AutomationRunUpdate) ClearDeferralCause() *AutomationRunUpdate {
 }
 
 // SetFailureKind sets the "failure_kind" field.
-func (_u *AutomationRunUpdate) SetFailureKind(v automationrun.FailureKind) *AutomationRunUpdate {
+func (_u *AutomationRunUpdate) SetFailureKind(v runstate.FailureKind) *AutomationRunUpdate {
 	_u.mutation.SetFailureKind(v)
 	return _u
 }
 
 // SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableFailureKind(v *automationrun.FailureKind) *AutomationRunUpdate {
+func (_u *AutomationRunUpdate) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunUpdate {
 	if v != nil {
 		_u.SetFailureKind(*v)
 	}
@@ -709,13 +710,13 @@ func (_u *AutomationRunUpdateOne) SetNillableContactID(v *int64) *AutomationRunU
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_u *AutomationRunUpdateOne) SetProgressState(v automationrun.ProgressState) *AutomationRunUpdateOne {
+func (_u *AutomationRunUpdateOne) SetProgressState(v runstate.ProgressState) *AutomationRunUpdateOne {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunUpdateOne {
+func (_u *AutomationRunUpdateOne) SetNillableProgressState(v *runstate.ProgressState) *AutomationRunUpdateOne {
 	if v != nil {
 		_u.SetProgressState(*v)
 	}
@@ -723,13 +724,13 @@ func (_u *AutomationRunUpdateOne) SetNillableProgressState(v *automationrun.Prog
 }
 
 // SetExitReason sets the "exit_reason" field.
-func (_u *AutomationRunUpdateOne) SetExitReason(v automationrun.ExitReason) *AutomationRunUpdateOne {
+func (_u *AutomationRunUpdateOne) SetExitReason(v runstate.ExitReason) *AutomationRunUpdateOne {
 	_u.mutation.SetExitReason(v)
 	return _u
 }
 
 // SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunUpdateOne {
+func (_u *AutomationRunUpdateOne) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunUpdateOne {
 	if v != nil {
 		_u.SetExitReason(*v)
 	}
@@ -863,13 +864,13 @@ func (_u *AutomationRunUpdateOne) ClearDeferralCause() *AutomationRunUpdateOne {
 }
 
 // SetFailureKind sets the "failure_kind" field.
-func (_u *AutomationRunUpdateOne) SetFailureKind(v automationrun.FailureKind) *AutomationRunUpdateOne {
+func (_u *AutomationRunUpdateOne) SetFailureKind(v runstate.FailureKind) *AutomationRunUpdateOne {
 	_u.mutation.SetFailureKind(v)
 	return _u
 }
 
 // SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableFailureKind(v *automationrun.FailureKind) *AutomationRunUpdateOne {
+func (_u *AutomationRunUpdateOne) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunUpdateOne {
 	if v != nil {
 		_u.SetFailureKind(*v)
 	}

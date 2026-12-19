@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // OnsiteFormDailyFigures is the model entity for the OnsiteFormDailyFigures schema.
@@ -33,7 +34,7 @@ type OnsiteFormDailyFigures struct {
 	// Day holds the value of the "day" field.
 	Day string `json:"day,omitempty"`
 	// Device holds the value of the "device" field.
-	Device onsiteformdailyfigures.Device `json:"device,omitempty"`
+	Device onsiteformdef.FigureDevice `json:"device,omitempty"`
 	// Views holds the value of the "views" field.
 	Views int64 `json:"views,omitempty"`
 	// Closes holds the value of the "closes" field.
@@ -170,7 +171,7 @@ func (_m *OnsiteFormDailyFigures) assignValues(columns []string, values []any) e
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field device", values[i])
 			} else if value.Valid {
-				_m.Device = onsiteformdailyfigures.Device(value.String)
+				_m.Device = onsiteformdef.FigureDevice(value.String)
 			}
 		case onsiteformdailyfigures.FieldViews:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

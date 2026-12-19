@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -73,7 +72,7 @@ func TestASetFieldStepAndANotifyStepAfterAnHTTPStepReadItsResponse(t *testing.T)
 	got := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	setRecord := recordOfStep(t, env, runID, 2)
 	outcome, skipped := lo.FromPtr(setRecord.Outcome), lo.FromPtr(setRecord.SkipReason)
-	assert.Equal(t, automationsteprecord.OutcomeDone, outcome)
+	assert.Equal(t, automationstep.OutcomeDone, outcome)
 	assert.Empty(t, skipped)
 	assert.Equal(t, "SAVE10", got)
 	texts := lo.Map(env.SystemMail.To(ownerAddress), func(m messaging.EmailMessage, _ int) string { return m.Text })

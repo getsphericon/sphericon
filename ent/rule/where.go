@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // ID filters vertices based on their ID field.
@@ -241,23 +242,33 @@ func DiscardedAtNotNil() predicate.Rule {
 }
 
 // ActivityStateEQ applies the EQ predicate on the "activity_state" field.
-func ActivityStateEQ(v ActivityState) predicate.Rule {
-	return predicate.Rule(sql.FieldEQ(FieldActivityState, v))
+func ActivityStateEQ(v definitionstate.ActivityState) predicate.Rule {
+	vc := v
+	return predicate.Rule(sql.FieldEQ(FieldActivityState, vc))
 }
 
 // ActivityStateNEQ applies the NEQ predicate on the "activity_state" field.
-func ActivityStateNEQ(v ActivityState) predicate.Rule {
-	return predicate.Rule(sql.FieldNEQ(FieldActivityState, v))
+func ActivityStateNEQ(v definitionstate.ActivityState) predicate.Rule {
+	vc := v
+	return predicate.Rule(sql.FieldNEQ(FieldActivityState, vc))
 }
 
 // ActivityStateIn applies the In predicate on the "activity_state" field.
-func ActivityStateIn(vs ...ActivityState) predicate.Rule {
-	return predicate.Rule(sql.FieldIn(FieldActivityState, vs...))
+func ActivityStateIn(vs ...definitionstate.ActivityState) predicate.Rule {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Rule(sql.FieldIn(FieldActivityState, v...))
 }
 
 // ActivityStateNotIn applies the NotIn predicate on the "activity_state" field.
-func ActivityStateNotIn(vs ...ActivityState) predicate.Rule {
-	return predicate.Rule(sql.FieldNotIn(FieldActivityState, vs...))
+func ActivityStateNotIn(vs ...definitionstate.ActivityState) predicate.Rule {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Rule(sql.FieldNotIn(FieldActivityState, v...))
 }
 
 // ActivatedAtEQ applies the EQ predicate on the "activated_at" field.

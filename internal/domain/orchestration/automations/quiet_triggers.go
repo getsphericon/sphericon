@@ -6,6 +6,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -32,7 +34,7 @@ type QuietTrigger struct {
 // has no Trigger source id.
 func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigger, error) {
 	active, err := s.Automation().Query().Where(
-		automation.ActivityStateEQ(automation.ActivityStateActive),
+		automation.ActivityStateEQ(definitionstate.ActivityStateActive),
 		automation.HasLiveVersionWith(automationversion.TriggerDateIsNil()),
 	).WithLiveVersion(func(q *ent.AutomationVersionQuery) {
 		q.Select(automationversion.FieldTriggerAction, automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate)

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // ID filters vertices based on their ID field.
@@ -1284,23 +1285,33 @@ func IntegrationIDNotNil() predicate.Broadcast {
 }
 
 // SendStateEQ applies the EQ predicate on the "send_state" field.
-func SendStateEQ(v SendState) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEQ(FieldSendState, v))
+func SendStateEQ(v sendstate.SendState) predicate.Broadcast {
+	vc := v
+	return predicate.Broadcast(sql.FieldEQ(FieldSendState, vc))
 }
 
 // SendStateNEQ applies the NEQ predicate on the "send_state" field.
-func SendStateNEQ(v SendState) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNEQ(FieldSendState, v))
+func SendStateNEQ(v sendstate.SendState) predicate.Broadcast {
+	vc := v
+	return predicate.Broadcast(sql.FieldNEQ(FieldSendState, vc))
 }
 
 // SendStateIn applies the In predicate on the "send_state" field.
-func SendStateIn(vs ...SendState) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldIn(FieldSendState, vs...))
+func SendStateIn(vs ...sendstate.SendState) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Broadcast(sql.FieldIn(FieldSendState, v...))
 }
 
 // SendStateNotIn applies the NotIn predicate on the "send_state" field.
-func SendStateNotIn(vs ...SendState) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNotIn(FieldSendState, vs...))
+func SendStateNotIn(vs ...sendstate.SendState) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Broadcast(sql.FieldNotIn(FieldSendState, v...))
 }
 
 // ScheduledAtEQ applies the EQ predicate on the "scheduled_at" field.

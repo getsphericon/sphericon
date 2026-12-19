@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -35,7 +37,7 @@ const (
 )
 
 // statusOf is the status an Enrollment is in now.
-func statusOf(t *testing.T, env *testhelper.TestEnv, runID int64) automationrun.ProgressState {
+func statusOf(t *testing.T, env *testhelper.TestEnv, runID int64) runstate.ProgressState {
 	t.Helper()
 	run, err := env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
@@ -105,7 +107,7 @@ func TestTheGoalEventEndsTheEnrollmentAsGoalReached(t *testing.T) {
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, s, runID, lo.FromPtr(ended.CurrentStepID)))
 
 	status := statusOf(t, env, runID)
-	assert.Equal(t, automationrun.ProgressStateGoalReached, status)
+	assert.Equal(t, runstate.ProgressStateGoalReached, status)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "no later step runs")
 }
@@ -132,7 +134,7 @@ func TestConcurrentGoalDeliveryEndsTheEnrollmentOnceUnderSendLock(t *testing.T) 
 	endings := env.QueuedEnvelopes(t, systemevent.AutomationGoalReached)
 	lockedEnds := lo.Map(endings, func(e events.Envelope, _ int) bool { return e.SendLocked })
 	assert.Equal(t, []bool{true}, lockedEnds)
-	assert.Equal(t, automationrun.ProgressStateGoalReached, state)
+	assert.Equal(t, runstate.ProgressStateGoalReached, state)
 }
 
 func TestAnExitEventEndsTheEnrollmentAsExited(t *testing.T) {
@@ -144,8 +146,8 @@ func TestAnExitEventEndsTheEnrollmentAsExited(t *testing.T) {
 	handEvent(t, env, contactID, recoveryGoal, time.Now())
 	afterTheGoal := statusOf(t, env, runID)
 
-	assert.Equal(t, automationrun.ProgressStateExited, exited)
-	assert.Equal(t, automationrun.ProgressStateExited, afterTheGoal, "an ended Enrollment stays as it ended")
+	assert.Equal(t, runstate.ProgressStateExited, exited)
+	assert.Equal(t, runstate.ProgressStateExited, afterTheGoal, "an ended Enrollment stays as it ended")
 }
 
 // An Enrollment that ends on a Step through an exit or its goal leaves that Step when it ends, in
@@ -186,7 +188,7 @@ func TestAnEventThatOccurredBeforeTheEnrollmentBeganEndsNothing(t *testing.T) {
 	handEvent(t, env, c.ID, recoveryExit, triggered.Add(-time.Second))
 
 	status := statusOf(t, env, runID)
-	assert.Equal(t, automationrun.ProgressStateActive, status)
+	assert.Equal(t, runstate.ProgressStateActive, status)
 }
 
 // The goal Event occurred after the trigger but before the Enrollment was made (its job ran
@@ -202,14 +204,14 @@ func TestAnEventAfterTheTriggerEndsAnEnrollmentMadeAfterIt(t *testing.T) {
 	runID := triggerRecovery(t, env, c.ID, triggered)
 	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
-	require.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	require.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	paidBeforeWritten := paid.Before(run.CreatedAt)
 	require.True(t, paidBeforeWritten, "the payment occurred before the run was written")
 
 	handEvent(t, env, c.ID, recoveryGoal, paid)
 
 	status := statusOf(t, env, runID)
-	assert.Equal(t, automationrun.ProgressStateGoalReached, status)
+	assert.Equal(t, runstate.ProgressStateGoalReached, status)
 }
 
 // An Enrollment an exit or goal Event ends, ends when that Event occurred, on the clock its
@@ -245,7 +247,7 @@ func TestAnEnrollmentMadeEndedEndsWhenThatEventOccurred(t *testing.T) {
 
 	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	assert.Equal(t, &closed.OccurredAt, run.EndedAt)
 }
 
@@ -278,15 +280,15 @@ func TestAnEnrollmentIsMadeEndedByAnExitOrGoalEventRecordedSinceTheTrigger(t *te
 	cases := []struct {
 		name       string
 		triggered  time.Duration
-		wantStatus automationrun.ProgressState
+		wantStatus runstate.ProgressState
 		wantStep   bool     // whether the job of a first step is queued
 		wantEvents []string // the System events the Enrollment records (#897)
 	}{
-		{"the first since the trigger is an exit", 6 * day, automationrun.ProgressStateExited, false,
+		{"the first since the trigger is an exit", 6 * day, runstate.ProgressStateExited, false,
 			[]string{systemevent.AutomationEnrolled, systemevent.AutomationExited}},
-		{"the first since the trigger is the goal", 4 * day, automationrun.ProgressStateGoalReached, false,
+		{"the first since the trigger is the goal", 4 * day, runstate.ProgressStateGoalReached, false,
 			[]string{systemevent.AutomationEnrolled, systemevent.AutomationGoalReached}},
-		{"only a machine click and loaded history since", 2 * day, automationrun.ProgressStateActive, true,
+		{"only a machine click and loaded history since", 2 * day, runstate.ProgressStateActive, true,
 			[]string{systemevent.AutomationEnrolled}},
 	}
 	for _, tc := range cases {
@@ -322,7 +324,7 @@ func TestAnUnlistedEventOrAnotherContactsEventEndsNothing(t *testing.T) {
 	handEvent(t, env, other, recoveryGoal, time.Now())
 
 	status := statusOf(t, env, runID)
-	assert.Equal(t, automationrun.ProgressStateActive, status)
+	assert.Equal(t, runstate.ProgressStateActive, status)
 }
 
 // An Enrollment reads its exit and goal events from the version it stands on: a later Publish
@@ -346,8 +348,8 @@ func TestAnEnrollmentEndsByTheEventsOfTheVersionItStandsOn(t *testing.T) {
 	handEvent(t, env, contactID, recoveryGoal, time.Now())
 	afterItsGoal := statusOf(t, env, runID)
 
-	assert.Equal(t, automationrun.ProgressStateActive, afterTheNewExit, "the newer version's exit is not this Enrollment's")
-	assert.Equal(t, automationrun.ProgressStateGoalReached, afterItsGoal)
+	assert.Equal(t, runstate.ProgressStateActive, afterTheNewExit, "the newer version's exit is not this Enrollment's")
+	assert.Equal(t, runstate.ProgressStateGoalReached, afterItsGoal)
 }
 
 // The Event a Rule fired on is no longer stored (an Erasure removed it): the Enrollment begins
@@ -366,7 +368,7 @@ func TestARuleEnrollmentWithoutItsStoredEventBeginsNow(t *testing.T) {
 	run := onlyRun(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaidBeforeEnrolledID)
 
 	assert.True(t, made.Enrolled)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	assert.WithinRange(t, run.BeganAt, earliest, latest)
 }
 

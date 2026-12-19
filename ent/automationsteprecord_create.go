@@ -91,13 +91,13 @@ func (_c *AutomationStepRecordCreate) SetNillableLeftAt(v *time.Time) *Automatio
 }
 
 // SetOutcome sets the "outcome" field.
-func (_c *AutomationStepRecordCreate) SetOutcome(v automationsteprecord.Outcome) *AutomationStepRecordCreate {
+func (_c *AutomationStepRecordCreate) SetOutcome(v automationstep.Outcome) *AutomationStepRecordCreate {
 	_c.mutation.SetOutcome(v)
 	return _c
 }
 
 // SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (_c *AutomationStepRecordCreate) SetNillableOutcome(v *automationsteprecord.Outcome) *AutomationStepRecordCreate {
+func (_c *AutomationStepRecordCreate) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordCreate {
 	if v != nil {
 		_c.SetOutcome(*v)
 	}

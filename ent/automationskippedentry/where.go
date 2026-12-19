@@ -568,23 +568,33 @@ func OccurrenceNotNil() predicate.AutomationSkippedEntry {
 }
 
 // ReasonEQ applies the EQ predicate on the "reason" field.
-func ReasonEQ(v Reason) predicate.AutomationSkippedEntry {
-	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldReason, v))
+func ReasonEQ(v automationstep.SkipReason) predicate.AutomationSkippedEntry {
+	vc := v
+	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldReason, vc))
 }
 
 // ReasonNEQ applies the NEQ predicate on the "reason" field.
-func ReasonNEQ(v Reason) predicate.AutomationSkippedEntry {
-	return predicate.AutomationSkippedEntry(sql.FieldNEQ(FieldReason, v))
+func ReasonNEQ(v automationstep.SkipReason) predicate.AutomationSkippedEntry {
+	vc := v
+	return predicate.AutomationSkippedEntry(sql.FieldNEQ(FieldReason, vc))
 }
 
 // ReasonIn applies the In predicate on the "reason" field.
-func ReasonIn(vs ...Reason) predicate.AutomationSkippedEntry {
-	return predicate.AutomationSkippedEntry(sql.FieldIn(FieldReason, vs...))
+func ReasonIn(vs ...automationstep.SkipReason) predicate.AutomationSkippedEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationSkippedEntry(sql.FieldIn(FieldReason, v...))
 }
 
 // ReasonNotIn applies the NotIn predicate on the "reason" field.
-func ReasonNotIn(vs ...Reason) predicate.AutomationSkippedEntry {
-	return predicate.AutomationSkippedEntry(sql.FieldNotIn(FieldReason, vs...))
+func ReasonNotIn(vs ...automationstep.SkipReason) predicate.AutomationSkippedEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationSkippedEntry(sql.FieldNotIn(FieldReason, v...))
 }
 
 // OccurredAtEQ applies the EQ predicate on the "occurred_at" field.

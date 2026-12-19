@@ -5,10 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -39,7 +40,7 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
 	stored := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.SendStateDraft, stored.SendState, "nothing is sent")
+	assert.Equal(t, sendstate.SendStateDraft, stored.SendState, "nothing is sent")
 	assert.Equal(t, int64(fixtures.SegmentProPlanID), *stored.SegmentID)
 }
 
@@ -70,7 +71,7 @@ func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *test
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
 	stored := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, "Second", stored.Name)
-	assert.Equal(t, broadcast.SendStateDraft, stored.SendState)
+	assert.Equal(t, sendstate.SendStateDraft, stored.SendState)
 	assert.EqualValues(t, saved.Revision, stored.Revision)
 }
 

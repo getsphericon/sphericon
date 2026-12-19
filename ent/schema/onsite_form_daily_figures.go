@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // OnsiteFormDailyFigures holds aggregate report counts for a published On-site form (ADR 0095).
@@ -28,7 +30,7 @@ func (OnsiteFormDailyFigures) Fields() []ent.Field {
 		field.Int64("version_id").Immutable(),
 		// ISO date label in the Workspace's time zone when the interaction was accepted.
 		field.String("day").NotEmpty().Immutable(),
-		field.Enum("device").Values("desktop", "mobile", "unknown").Immutable(),
+		field.Enum("device").GoType(onsiteformdef.FigureDevice("")).Immutable(),
 		field.Int64("views").NonNegative().Default(0),
 		field.Int64("closes").NonNegative().Default(0),
 		field.Int64("clicks").NonNegative().Default(0),
