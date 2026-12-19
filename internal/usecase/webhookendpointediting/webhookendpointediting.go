@@ -32,13 +32,15 @@ func New(endpoints *webhookendpoints.Module, observation *attentionobservation.M
 // Create is webhookendpoints.Module.Create, with the observation dropped in its transaction while no
 // endpoint subscribes.
 func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in webhookendpoints.CreateInput) (webhookendpoints.Endpoint, error) {
-	return u.endpoints.Create(ctx, s, in, u.forgetUnsubscribed)
+	in.Guard = u.forgetUnsubscribed
+	return u.endpoints.Create(ctx, s, in)
 }
 
 // Update is webhookendpoints.Module.Update, with the observation dropped in its transaction while no
 // endpoint subscribes.
 func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in webhookendpoints.UpdateInput) (webhookendpoints.Endpoint, error) {
-	return u.endpoints.Update(ctx, s, id, in, u.forgetUnsubscribed)
+	in.Guard = u.forgetUnsubscribed
+	return u.endpoints.Update(ctx, s, id, in)
 }
 
 // forgetUnsubscribed drops the previous observation when no endpoint subscribes, before the write

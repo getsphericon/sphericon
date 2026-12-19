@@ -198,6 +198,7 @@ func TestASubscriberLostWhileACreateIsUnderwayStartsTheNewSubscriptionSilent(t *
 	_, baseline := o.stored()
 	require.True(t, baseline)
 
+	// test writes: the Create is the operation the interleaving is about
 	_, err := o.editing.Create(t.Context(), o.scope(), webhookendpoints.CreateInput{
 		URL:        "https://example.com/hook",
 		EventTypes: []string{orchestrationevents.NameAttentionResolved, contactevents.NameSuppressionAdded},
@@ -222,13 +223,15 @@ func TestTheModuleRefusesAWriteThatBeginsASubscriptionWithoutAGuard(t *testing.T
 	o := newObserving(t)
 	e := o.endpoint(fixtures.WebhookAttentionLossSecondID)
 
+	// test writes: the module's refusal of an unguarded Update is what the test is about
 	_, err := o.endpoints.Update(t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 		Revision: new(e.Revision), EventTypes: patch.Set([]string{orchestrationevents.NameAttentionResolved}),
-	}, nil)
+	})
 	require.ErrorIs(t, err, webhookendpoints.ErrUnguarded)
+	// test writes: the module's refusal of an unguarded Create is what the test is about
 	_, err = o.endpoints.Create(t.Context(), o.scope(), webhookendpoints.CreateInput{
 		URL: "https://example.com/hook", EventTypes: []string{orchestrationevents.NameAttentionOpened},
-	}, nil)
+	})
 	require.ErrorIs(t, err, webhookendpoints.ErrUnguarded)
 
 	assert.Equal(t, e.EventTypes, o.endpoint(e.ID).EventTypes)

@@ -84,7 +84,8 @@ func TestCreateReturnsTheEndpointWithItsDecryptedStandardWebhooksSecret(t *testi
 	// test writes: the Create under test: it returns the endpoint with its decrypted Standard Webhooks secret
 	got, err := module(env, license(true)).Create(ctx, acme, webhookendpoints.CreateInput{
 		URL: "https://example.com/hook", EventTypes: []string{systemevent.ContactCreated},
-	}, noGuard)
+		Guard: noGuard,
+	})
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/hook", got.WebhookEndpoint.URL)
 	assert.Nil(t, got.WebhookEndpoint.DisabledAt)
@@ -104,7 +105,7 @@ func TestCreateHonoursEnabledFalse(t *testing.T) {
 	off := false
 	// test writes: the Create under test: it honours enabled false
 	got, err := module(env, nil).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		webhookendpoints.CreateInput{URL: "https://example.com/off", Enabled: &off}, noGuard)
+		webhookendpoints.CreateInput{URL: "https://example.com/off", Enabled: &off, Guard: noGuard})
 	require.NoError(t, err)
 	assert.NotNil(t, got.WebhookEndpoint.DisabledAt)
 	require.NotNil(t, got.WebhookEndpoint.DisabledReason)
@@ -119,7 +120,7 @@ func TestDisablingAnEndpointThatIsOffKeepsItsMomentAndReason(t *testing.T) {
 	require.NoError(t, err)
 
 	off := false
-	got, err := m.Update(t.Context(), acme, fixtures.WebhookCodebasicsGoneID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, acme, fixtures.WebhookCodebasicsGoneID)), Enabled: patch.Set(off)}, noGuard)
+	got, err := m.Update(t.Context(), acme, fixtures.WebhookCodebasicsGoneID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, acme, fixtures.WebhookCodebasicsGoneID)), Enabled: patch.Set(off), Guard: noGuard})
 
 	require.NoError(t, err)
 	assert.Equal(t, before.WebhookEndpoint.DisabledAt, got.WebhookEndpoint.DisabledAt)
@@ -134,15 +135,15 @@ func TestInvalidURLIsRefusedOnCreateAndUpdate(t *testing.T) {
 
 	for _, url := range []string{"ftp://example.com/hook", "example.com/hook", "https://", "/relative", "", "http://%zz", "not-a-url"} {
 		// test writes: the Create under test: it refuses an invalid URL
-		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: url}, noGuard)
+		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: url, Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrInvalidURL, url)
 
 		bad := url
-		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), URL: patch.Set(bad)}, noGuard)
+		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), URL: patch.Set(bad), Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrInvalidURL, url)
 	}
 	ok := "http://example.com:8080/x"
-	got, err := m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), URL: patch.Set(ok)}, noGuard)
+	got, err := m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), URL: patch.Set(ok), Guard: noGuard})
 	require.NoError(t, err)
 	assert.Equal(t, ok, got.WebhookEndpoint.URL)
 }
@@ -158,14 +159,14 @@ func TestUpdateChangesOnlyTheGivenFieldsAndKeepsTheSecret(t *testing.T) {
 	assert.Equal(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", before.Secret)
 
 	off := false
-	got, err := m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), Enabled: patch.Set(off)}, noGuard)
+	got, err := m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), Enabled: patch.Set(off), Guard: noGuard})
 	require.NoError(t, err)
 	assert.NotNil(t, got.WebhookEndpoint.DisabledAt)
 	assert.Equal(t, before.WebhookEndpoint.URL, got.WebhookEndpoint.URL)
 	assert.Equal(t, before.WebhookEndpoint.EventTypes, got.WebhookEndpoint.EventTypes, "nil event types leave the filter alone")
 	assert.Equal(t, before.Secret, got.Secret)
 
-	got, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set([]string{systemevent.EmailOpened})}, noGuard)
+	got, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set([]string{systemevent.EmailOpened}), Guard: noGuard})
 	require.NoError(t, err)
 	assert.Equal(t, []string{systemevent.EmailOpened}, got.WebhookEndpoint.EventTypes)
 }
@@ -179,17 +180,17 @@ func TestAuditEntryNeedsALicenseOnCreateAndUpdate(t *testing.T) {
 	for name, lic := range map[string]webhookendpoints.Licensing{"nil": nil, "unlicensed": license(false)} {
 		m := module(env, lic)
 		// test writes: the Create under test: an Audit entry type needs a license
-		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit}, noGuard)
+		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrAuditNeedsLicense, name)
-		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit)}, noGuard)
+		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrAuditNeedsLicense, name)
 	}
 
 	m := module(env, license(true))
 	// test writes: the Create under test: with a license it accepts an Audit entry type
-	_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit}, noGuard)
+	_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Guard: noGuard})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit)}, noGuard)
+	_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Guard: noGuard})
 	require.NoError(t, err)
 }
 
@@ -223,7 +224,7 @@ func TestDeleteAndWorkspaceIsolation(t *testing.T) {
 
 	_, err := m.Get(ctx, acme, fixtures.WebhookGlobexID)
 	require.ErrorIs(t, err, webhookendpoints.ErrNotFound)
-	_, err = m.Update(ctx, acme, fixtures.WebhookGlobexID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookGlobexID))}, noGuard)
+	_, err = m.Update(ctx, acme, fixtures.WebhookGlobexID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookGlobexID)), Guard: noGuard})
 	require.ErrorIs(t, err, webhookendpoints.ErrNotFound)
 	require.ErrorIs(t, m.Delete(ctx, acme, fixtures.WebhookGlobexID), webhookendpoints.ErrNotFound)
 
@@ -474,7 +475,7 @@ func TestEnablingClearsTheFailureStateAndTheDisabledReason(t *testing.T) {
 	require.NotNil(t, before.DisabledReason)
 	require.NotNil(t, before.Edges.Health.ConsecutiveFailures)
 
-	got, err := m.Update(ctx, acme, fixtures.WebhookCodebasicsGoneID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsGoneID)), Enabled: patch.Set(on)}, noGuard)
+	got, err := m.Update(ctx, acme, fixtures.WebhookCodebasicsGoneID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsGoneID)), Enabled: patch.Set(on), Guard: noGuard})
 	require.NoError(t, err)
 	assert.Nil(t, got.WebhookEndpoint.DisabledAt)
 	assert.Nil(t, got.WebhookEndpoint.DisabledReason)

@@ -27,7 +27,8 @@ func TestAttentionRequiresAnEnabledExplicitSubscription(t *testing.T) {
 	} {
 		updated, err := r.mod.Update(ctx, r.scope(), e.ID, webhookendpoints.UpdateInput{
 			Revision: new(e.Revision), Enabled: patch.Set(step.enabled), EventTypes: patch.Set(step.filter),
-		}, noGuard)
+			Guard: noGuard,
+		})
 		require.NoError(t, err)
 		e = updated.WebhookEndpoint
 		subscribed, err := r.mod.SubscribesToAttention(ctx, r.scope())
