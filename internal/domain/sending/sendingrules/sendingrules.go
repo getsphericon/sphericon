@@ -120,12 +120,11 @@ func (m *Module) Replace(ctx context.Context, s *ent.Scoped, in ReplaceInput) (R
 			diff[DiffSendingWindows] = events.Change(before.SendingWindows, windows)
 		}
 		if len(diff) == 0 {
-			_, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision, false)
-			return err
+			return m.workspaces.CheckSettingsRevisionIn(ctx, ts, in.Revision)
 		}
 		// The rows live beside the Workspace, so its revision is moved by touching it: a form read
 		// before this change is refused, as for any other of its settings.
-		ws, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision, true)
+		ws, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision)
 		if err != nil {
 			return err
 		}

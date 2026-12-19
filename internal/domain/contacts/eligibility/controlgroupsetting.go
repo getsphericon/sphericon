@@ -138,13 +138,12 @@ func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in S
 		newPeriod := after.Enabled && (!before.Enabled || after.Share != before.Share || in.Reset)
 		endPeriod := before.Enabled && (!after.Enabled || newPeriod)
 		if !newPeriod && !endPeriod {
-			_, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision, false)
-			return err
+			return m.workspaces.CheckSettingsRevisionIn(ctx, ts, in.Revision)
 		}
 		now := m.now()
 		// The periods live beside the Workspace, so its revision is moved by touching it: a form
 		// read before this change is refused, as for any other of its settings.
-		ws, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision, true)
+		ws, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision)
 		if err != nil {
 			return err
 		}
