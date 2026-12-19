@@ -140,7 +140,7 @@ and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `down
 link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).
 An identity module imports no module of another context: not `providerlimit`, not `contacts`.
 Contacts, above it, is one component (`domain-contacts`, the glob of
-`internal/domain/contacts`): `contacts`, `segments`, `tags`, `topics` (the subjects a person can leave as a whole, ADR 0276), `condition`, `confirmations`,
+`internal/domain/contacts`): `contacts`, `segments`, `tags`, `topics` (the subjects a person can leave as a whole, ADR 0276), `condition` (the shared grammar and compiler of Segments, Rules and Branches, ADR 0153 and 0180; its Enrollment inputs, `automationstep.ID`-keyed truth values such as `SentMessage`, are computed by the caller, `automations`), `confirmations`,
 `unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` (which owns the Order's credit: a Broadcast's and an Automation's ids are opaque keys of columns it stores, and whether a message is tracked is `outboundmessages`', ADR 0194) and
 `eventsources` (a Workspace's Event sources and their Keys, ADR 0236; `Resolve` takes the raw client to name the Workspace of a presented Key), `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
 (the CSV export of a Segment's Contacts, which has no table, ADR 0138) and `contactimports` (the CSV
