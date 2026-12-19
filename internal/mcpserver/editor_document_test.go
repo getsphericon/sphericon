@@ -68,6 +68,9 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 	assert.Equal(t, "https://json-schema.org/draft/2020-12/schema", document["$schema"])
 	assert.Equal(t, "object", style["type"])
 	assert.NotEmpty(t, schema["rules"])
+	rules, err := json.Marshal(schema["rules"])
+	require.NoError(t, err)
+	assert.Contains(t, string(rules), "Brand kit (brand_get)", "the Brand kit rule is the application's")
 	require.NoError(t, emailblocksrender.Check(example, brandkits.Defaults().Style()), "the example passes the check")
 
 	linted := call(t, s, "email_lint", map[string]any{"subject": "Welcome", "doc": schema["example"]})
