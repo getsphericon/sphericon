@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
-import { deliveryFeedback } from '../../../components/sending-setup/senderSetup.ts'
+import { deliveryFeedback, isBuiltInConfig } from '../../../components/sending-setup/senderSetup.ts'
 import { SenderSetupSections } from '../../../components/sending-setup/SenderSetupSections.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteIntegrationsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
@@ -68,7 +68,7 @@ function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string })
                 {t(($) => $.settings.sendingProviders.account.title)}
               </AnchorLink>
             )}
-            {config.kind === 'inbox' && (
+            {isBuiltInConfig(config) && (
               <AnchorLink to={inboxRoute.to} params={{ workspaceId }}>
                 {t(($) => $.settings.integrations.providers.inbox)}
               </AnchorLink>
@@ -87,7 +87,7 @@ function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string })
             {canManage &&
               sender.channel === 'email' &&
               !('connectionId' in config) &&
-              config.kind !== 'inbox' && (
+              !isBuiltInConfig(config) && (
                 <SenderSetupSections workspace={workspace} senders={[sender]} />
               )}
           </Stack>

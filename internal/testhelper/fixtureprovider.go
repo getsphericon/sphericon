@@ -12,6 +12,10 @@ import (
 // FixtureSendingProviderID is the id of the made-up sending Provider, one the app has never heard of.
 const FixtureSendingProviderID = "fixture-sender"
 
+// FixtureBuiltInProviderID is the id of the made-up Built-in provider, one the app has never heard
+// of: its senders have no Connection.
+const FixtureBuiltInProviderID = "fixture-builtin"
+
 // FixtureWarningAPIKey is the API key of the made-up sending Provider whose check finds the key
 // itself wanting: a warning on the `apiKey` property.
 const FixtureWarningAPIKey = "key-with-warning"
@@ -62,6 +66,21 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 	}
 }
 
+type fixtureBuiltInProvider struct{}
+
+func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
+	return &integrationv1.ProviderManifest{
+		ProviderId: FixtureBuiltInProviderID, DisplayName: "Fixture Built-in", SettingsVersion: 1, BuiltIn: true,
+		Description:       "A made-up Built-in provider: it has no account.",
+		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
+		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY,
+		Capabilities:      []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND},
+		UseSchemasJson: map[string]string{
+			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","x-identity":["label"],"properties":{"label":{"type":"string","title":"Label"}}}`,
+		},
+	}
+}
+
 // FixtureSendingExecutor registers the made-up sending Provider in a fresh registry, the only one
 // the Instance then knows, the way the event source test registers its own. Pass it to
 // WithProviderExecutor.
@@ -69,6 +88,17 @@ func FixtureSendingExecutor(t *testing.T) providerexec.Executor {
 	t.Helper()
 	registry := providerexec.NewRegistry()
 	if err := registry.Register(fixtureSendingProvider{}); err != nil {
+		t.Fatal(err)
+	}
+	return integrationstest.Remote(t, registry)
+}
+
+// FixtureBuiltInExecutor registers the made-up Built-in provider in a fresh registry, the only one
+// the Instance then knows. Pass it to WithProviderExecutor.
+func FixtureBuiltInExecutor(t *testing.T) providerexec.Executor {
+	t.Helper()
+	registry := providerexec.NewRegistry()
+	if err := registry.Register(fixtureBuiltInProvider{}); err != nil {
 		t.Fatal(err)
 	}
 	return integrationstest.Remote(t, registry)

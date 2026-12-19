@@ -34230,7 +34230,7 @@
             "$ref": "#/components/schemas/ConnectedSesConfigInput"
           },
           {
-            "$ref": "#/components/schemas/InboxConfigInput"
+            "$ref": "#/components/schemas/GenericConfigInput"
           },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
@@ -34244,7 +34244,7 @@
           "mapping": {
             "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
             "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
-            "inbox": "#/components/schemas/InboxConfigInput",
+            "generic": "#/components/schemas/GenericConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
@@ -34264,7 +34264,7 @@
           },
           "isDefault": {
             "type": "boolean",
-            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
+            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox"
           },
           "maxPerSecond": {
             "anyOf": [
@@ -34303,7 +34303,7 @@
             "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
-        "description": "Create a Sending integration. Authorize the Provider in a Connection first when the sender\nconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.\nA Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.",
+        "description": "Create a Sending integration. Authorize the Provider in a Connection first when the sender\nconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.\nA Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.",
         "examples": [
           {
             "name": "Primary SMTP",
@@ -38100,6 +38100,64 @@
         "maximum": 10080,
         "description": "A Frequency cap's rolling period in minutes: one minute to seven days"
       },
+      "GenericConfig": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values", "address"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them."
+          },
+          "address": {
+            "type": "string",
+            "description": "The address the sender is shown by: the value of the use schema's field annotated `x-identity`."
+          }
+        },
+        "description": "A sender of any Provider as returned."
+      },
+      "GenericConfigInput": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them."
+          }
+        },
+        "description": "A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`."
+      },
       "GrantableScope": {
         "type": "string",
         "enum": [
@@ -38530,29 +38588,6 @@
         },
         "description": "The Inbound adapter an Integration reads its callbacks with, as saved"
       },
-      "InboxConfig": {
-        "type": "object",
-        "required": ["kind"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["inbox"]
-          }
-        },
-        "description": "The Test inbox has no settings"
-      },
-      "InboxConfigInput": {
-        "type": "object",
-        "required": ["kind"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["inbox"]
-          }
-        },
-        "description": "The Test inbox takes no credentials: a Workspace has at most one",
-        "additionalProperties": false
-      },
       "InstanceActivityAction": {
         "type": "string",
         "enum": [
@@ -38647,7 +38682,7 @@
             "$ref": "#/components/schemas/SesCompatibleConfig"
           },
           {
-            "$ref": "#/components/schemas/InboxConfig"
+            "$ref": "#/components/schemas/GenericConfig"
           },
           {
             "$ref": "#/components/schemas/TelegramConfig"
@@ -38667,7 +38702,7 @@
             "smtp": "#/components/schemas/SmtpConfig",
             "ses": "#/components/schemas/SesConfig",
             "sesCompatible": "#/components/schemas/SesCompatibleConfig",
-            "inbox": "#/components/schemas/InboxConfig",
+            "generic": "#/components/schemas/GenericConfig",
             "telegram": "#/components/schemas/TelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig"
@@ -38685,7 +38720,7 @@
             "$ref": "#/components/schemas/ConnectedSesConfigInput"
           },
           {
-            "$ref": "#/components/schemas/InboxConfigInput"
+            "$ref": "#/components/schemas/GenericConfigInput"
           },
           {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
@@ -38699,7 +38734,7 @@
           "mapping": {
             "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
             "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
-            "inbox": "#/components/schemas/InboxConfigInput",
+            "generic": "#/components/schemas/GenericConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
@@ -38715,7 +38750,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "sms", "generic"],
+        "enum": ["smtp", "ses", "telegram", "sms", "generic"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -43903,6 +43938,13 @@
         "type": "string",
         "enum": ["known", "afterAccount"],
         "description": "When the first sender can be supplied."
+      },
+      "SenderValues": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The values of a sender's fields, by the property names of the Provider's use schema."
       },
       "SenderWarning": {
         "type": "object",
@@ -49618,9 +49660,6 @@
             "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
           },
           {
-            "$ref": "#/components/schemas/InboxConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
@@ -49637,7 +49676,6 @@
           "propertyName": "kind",
           "mapping": {
             "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
-            "inbox": "#/components/schemas/InboxConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
             "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput",
@@ -49699,7 +49737,7 @@
             "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
-        "description": "Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save",
+        "description": "Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save",
         "additionalProperties": false
       },
       "SiteCreateInvitationInput": {
@@ -51623,9 +51661,6 @@
             "$ref": "#/components/schemas/SiteSesCompatibleConfig"
           },
           {
-            "$ref": "#/components/schemas/InboxConfig"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramConfig"
           },
           {
@@ -51648,7 +51683,6 @@
             "smtp": "#/components/schemas/SiteSmtpConfig",
             "ses": "#/components/schemas/SiteSesConfig",
             "sesCompatible": "#/components/schemas/SiteSesCompatibleConfig",
-            "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig",

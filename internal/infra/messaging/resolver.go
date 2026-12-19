@@ -2,6 +2,7 @@ package messaging
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ErrNoProvider is returned when a workspace has no enabled default provider for
@@ -121,7 +123,11 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
 	}
-	built, err := r.catalog.Build(row.Provider, config, deps)
+	provider, err := CatalogProvider(row, config)
+	if err != nil {
+		return nil, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
+	}
+	built, err := r.catalog.Build(provider, config, deps)
 	if err != nil {
 		return nil, fmt.Errorf("%w: build integration %d sender: %w", ErrUnusableConfig, row.ID, err)
 	}
@@ -156,4 +162,20 @@ func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integr
 		return nil, err
 	}
 	return as[SMSSender](built, "integration %d of channel %q sends no SMS", row.ID, row.Channel)
+}
+
+// CatalogProvider is the key the catalog builds the sender of row by: its Provider, or for a Built-in
+// provider's sender (a generic sender with no Connection) the Provider id its config carries
+// (ADR 0319).
+func CatalogProvider(row *ent.Integration, config []byte) (providers.Provider, error) {
+	if !providers.BuiltIn(row.Provider, row.ConnectionID) {
+		return row.Provider, nil
+	}
+	var stored struct {
+		ProviderID providers.ID `json:"providerId"`
+	}
+	if err := json.Unmarshal(config, &stored); err != nil {
+		return "", err
+	}
+	return providers.Provider(stored.ProviderID), nil
 }

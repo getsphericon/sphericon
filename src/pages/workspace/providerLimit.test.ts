@@ -28,7 +28,7 @@ test('Amazon SES reports its own limits', () => {
   expect(requiresProviderLimit(amazon)).toBe(false)
 })
 
-test('SMTP and the Test inbox never require it', () => {
+test('SMTP and a Built-in provider never require it', () => {
   expect(
     requiresProviderLimit({
       kind: 'smtp',
@@ -40,5 +40,13 @@ test('SMTP and the Test inbox never require it', () => {
       fromName: '',
     }),
   ).toBe(false)
-  expect(requiresProviderLimit({ kind: 'inbox' })).toBe(false)
+  expect(
+    requiresProviderLimit({
+      kind: 'generic',
+      providerId: 'inbox',
+      channel: 'email',
+      values: {},
+      address: '',
+    }),
+  ).toBe(false)
 })

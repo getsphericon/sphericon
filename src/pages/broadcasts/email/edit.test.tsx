@@ -460,7 +460,19 @@ test('a Broadcast sent through the Test inbox needs no verified Sending domain a
       return HttpResponse.json(page([]))
     }),
     handleSiteIntegrationsList({
-      body: [...INTEGRATIONS, emailIntegration(testId(40), 'Inbox', { provider: 'inbox' })],
+      body: [
+        ...INTEGRATIONS,
+        emailIntegration(testId(40), 'Inbox', {
+          provider: 'generic',
+          config: {
+            kind: 'generic',
+            providerId: 'inbox',
+            channel: 'email',
+            values: {},
+            address: '',
+          },
+        }),
+      ],
     }),
     handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
@@ -485,7 +497,19 @@ test('a Broadcast naming no Integration shows no hint when the Channel default i
   serve('draft', [])
   worker.use(
     handleSiteIntegrationsList({
-      body: [emailIntegration(testId(40), 'Inbox', { provider: 'inbox', isDefault: true })],
+      body: [
+        emailIntegration(testId(40), 'Inbox', {
+          provider: 'generic',
+          isDefault: true,
+          config: {
+            kind: 'generic',
+            providerId: 'inbox',
+            channel: 'email',
+            values: {},
+            address: '',
+          },
+        }),
+      ],
     }),
     handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),

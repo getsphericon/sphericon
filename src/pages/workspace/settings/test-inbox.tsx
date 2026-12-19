@@ -19,6 +19,9 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
+// The Test inbox's id in the provider catalog: this page is the Test inbox's own implementation.
+const testInboxProviderId = 'inbox'
+
 // The Test inbox has no Connection and no form: the page says what it is, turns it on and, once it
 // is on, says where its messages are read. One address serves both states (ADR 0299).
 export function TestInboxPage() {
@@ -47,7 +50,10 @@ export function TestInboxPage() {
 function TestInbox({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
-  const inbox = data.find((record) => record.config.kind === 'inbox')
+  const inbox = data.find(
+    (record) =>
+      record.config.kind === 'generic' && record.config.providerId === testInboxProviderId,
+  )
   const turnOn = useResourceMutation({
     mutation: siteIntegrationsCreateMutation(),
     successMessage: t(($) => $.settings.integrations.saved),
@@ -120,7 +126,17 @@ function TestInbox({ workspaceId, canManage }: { workspaceId: string; canManage:
           <Button
             loading={turnOn.isPending}
             onClick={() =>
-              turnOn.mutate({ path: { workspaceId }, body: { config: { kind: 'inbox' } } })
+              turnOn.mutate({
+                path: { workspaceId },
+                body: {
+                  config: {
+                    kind: 'generic',
+                    providerId: testInboxProviderId,
+                    channel: 'email',
+                    values: {},
+                  },
+                },
+              })
             }
           >
             {t(($) => $.settings.integrations.testInbox.turnOn)}

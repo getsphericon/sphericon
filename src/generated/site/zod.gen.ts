@@ -2602,20 +2602,6 @@ export const zInboundEventProperties = z.object({
 });
 
 /**
- * The Test inbox has no settings
- */
-export const zInboxConfig = z.object({
-  kind: z.enum(['inbox'])
-});
-
-/**
- * The Test inbox takes no credentials: a Workspace has at most one
- */
-export const zInboxConfigInput = z.strictObject({
-  kind: z.enum(['inbox'])
-});
-
-/**
  * Instance activity actions recorded in the Workspace selected by Staff.
  * Only the Instance can write these actions. They enter the Activity Workspace as ordinary
  * Events and pass through its usual Rule, Automation and Webhook checks.
@@ -2755,7 +2741,6 @@ export const zConnectionOptionsInput = z.strictObject({
 export const zIntegrationProvider = z.enum([
   'smtp',
   'ses',
-  'inbox',
   'telegram',
   'sms',
   'generic'
@@ -4445,6 +4430,34 @@ export const zSendScope = z.enum([
  * When the first sender can be supplied.
  */
 export const zSenderSetupMode = z.enum(['known', 'afterAccount']);
+
+/**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export const zSenderValues = z.record(z.string(), z.string());
+
+/**
+ * A sender of any Provider as returned.
+ */
+export const zGenericConfig = z.object({
+  kind: z.enum(['generic']),
+  providerId: z.string(),
+  connectionId: zEntityId.exactOptional(),
+  channel: zIntegrationChannel,
+  values: zSenderValues,
+  address: z.string()
+});
+
+/**
+ * A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`.
+ */
+export const zGenericConfigInput = z.object({
+  kind: z.enum(['generic']),
+  providerId: z.string(),
+  connectionId: zEntityId.exactOptional(),
+  channel: zIntegrationChannel,
+  values: zSenderValues
+});
 
 /**
  * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
@@ -8110,7 +8123,7 @@ export const zConnectedSmsConfigInput = z.strictObject({
 export const zCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
   zConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
-  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
+  zGenericConfigInput.extend({ kind: z.literal('generic') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
 ]);
@@ -8139,7 +8152,7 @@ export const zEditableSenderSettings = z.object({
 export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
   zConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
   zConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
-  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
+  zGenericConfigInput.extend({ kind: z.literal('generic') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
 ]);
@@ -8184,7 +8197,6 @@ export const zCreateKnownSenderSetupInput = z.strictObject({
  */
 export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSiteConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
-  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
   zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') }),
@@ -8199,7 +8211,6 @@ export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
   zSiteSmtpConfig.extend({ kind: z.literal('smtp') }),
   zSiteSesConfig.extend({ kind: z.literal('ses') }),
   zSiteSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
-  zInboxConfig.extend({ kind: z.literal('inbox') }),
   zSiteTelegramConfig.extend({ kind: z.literal('telegram') }),
   zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') }),
@@ -8333,7 +8344,7 @@ export const zSiteCreateInboundInput = z.discriminatedUnion('adapter', [
 ]);
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
  */
 export const zSiteCreateIntegrationInput = z.strictObject({
   name: zName.exactOptional(),
@@ -9357,7 +9368,7 @@ export const zIntegrationConfig = z.discriminatedUnion('kind', [
   zSmtpConfig.extend({ kind: z.literal('smtp') }),
   zSesConfig.extend({ kind: z.literal('ses') }),
   zSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
-  zInboxConfig.extend({ kind: z.literal('inbox') }),
+  zGenericConfig.extend({ kind: z.literal('generic') }),
   zTelegramConfig.extend({ kind: z.literal('telegram') }),
   zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') })
@@ -9383,7 +9394,7 @@ export const zCreateInboundInput = z.discriminatedUnion('adapter', [
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
  * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
- * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
  */
 export const zCreateIntegrationInput = z.object({
   name: zName,

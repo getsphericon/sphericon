@@ -215,7 +215,11 @@ test('choosing the Test inbox in the picker opens its page', async () => {
 })
 
 test('the Test inbox in the list links to its page, to a Member as well', async () => {
-  const inbox: SiteIntegrationResource = { ...smtp, provider: 'inbox', config: { kind: 'inbox' } }
+  const inbox: SiteIntegrationResource = {
+    ...smtp,
+    provider: 'generic',
+    config: { kind: 'generic', providerId: 'inbox', channel: 'email', values: {}, address: '' },
+  }
   worker.use(...list([inbox]))
   const screen = await render(workspaceWith([]))
 
@@ -482,7 +486,11 @@ test('moves an existing SES sender to an SES Connection', async () => {
 })
 
 test('the Test inbox has no credentials to save', async () => {
-  const inbox: SiteIntegrationResource = { ...smtp, provider: 'inbox', config: { kind: 'inbox' } }
+  const inbox: SiteIntegrationResource = {
+    ...smtp,
+    provider: 'generic',
+    config: { kind: 'generic', providerId: 'inbox', channel: 'email', values: {}, address: '' },
+  }
   worker.use(...list([inbox]))
   const screen = await render()
 

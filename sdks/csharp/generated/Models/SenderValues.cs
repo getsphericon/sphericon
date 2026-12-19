@@ -9,35 +9,36 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The Test inbox takes no credentials: a Workspace has at most one
+    /// The values of a sender&apos;s fields, by the property names of the Provider&apos;s use schema.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class InboxConfigInput : IBackedModel, IParsable
+    public partial class SenderValues : IAdditionalDataHolder, IBackedModel, IParsable
     {
+        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
+        public IDictionary<string, object> AdditionalData
+        {
+            get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
+            set { BackingStore.Set("AdditionalData", value); }
+        }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The kind property</summary>
-        public global::Sphericon.Generated.Models.InboxConfigInput_kind? Kind
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboxConfigInput_kind?>("kind"); }
-            set { BackingStore?.Set("kind", value); }
-        }
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SenderValues"/> and sets the default values.
         /// </summary>
-        public InboxConfigInput()
+        public SenderValues()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.SenderValues"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Sphericon.Generated.Models.InboxConfigInput CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Sphericon.Generated.Models.SenderValues CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.InboxConfigInput();
+            return new global::Sphericon.Generated.Models.SenderValues();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -47,7 +48,6 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.InboxConfigInput_kind>(); } },
             };
         }
         /// <summary>
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.InboxConfigInput_kind>("kind", Kind);
+            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

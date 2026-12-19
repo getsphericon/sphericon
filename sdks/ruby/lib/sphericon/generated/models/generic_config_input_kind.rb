@@ -3,8 +3,8 @@
 module Sphericon
   module Generated
     module Models
-      InboxConfigInputKind = {
-        Inbox: "inbox"
+      GenericConfigInputKind = {
+        Generic: "generic"
       }.freeze
     end
   end

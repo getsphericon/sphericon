@@ -324,7 +324,6 @@ var (
 	ErrorsIntegrationInvalid                              = ID{key: "errors.integration_invalid"}
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}
-	ErrorsIntegrationOneInbox                             = ID{key: "errors.integration_one_inbox"}
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
 	ErrorsIntegrationSmsCredentialsRefused                = ID{key: "errors.integration_sms_credentials_refused"}

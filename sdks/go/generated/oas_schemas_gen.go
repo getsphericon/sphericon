@@ -24338,7 +24338,7 @@ type CreateIntegrationConfigInputSum struct {
 	Type                         CreateIntegrationConfigInputSumType
 	ConnectedSmtpConfigInput     ConnectedSmtpConfigInput
 	ConnectedSesConfigInput      ConnectedSesConfigInput
-	InboxConfigInput             InboxConfigInput
+	GenericConfigInput           GenericConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 }
@@ -24350,7 +24350,7 @@ type CreateIntegrationConfigInputSumType string
 const (
 	ConnectedSmtpConfigInputCreateIntegrationConfigInputSum     CreateIntegrationConfigInputSumType = "connectedSmtp"
 	ConnectedSesConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "connectedSes"
-	InboxConfigInputCreateIntegrationConfigInputSum             CreateIntegrationConfigInputSumType = "inbox"
+	GenericConfigInputCreateIntegrationConfigInputSum           CreateIntegrationConfigInputSumType = "generic"
 	ConnectedTelegramConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "connectedSms"
 )
@@ -24365,9 +24365,9 @@ func (s CreateIntegrationConfigInputSum) IsConnectedSesConfigInput() bool {
 	return s.Type == ConnectedSesConfigInputCreateIntegrationConfigInputSum
 }
 
-// IsInboxConfigInput reports whether CreateIntegrationConfigInputSum is InboxConfigInput.
-func (s CreateIntegrationConfigInputSum) IsInboxConfigInput() bool {
-	return s.Type == InboxConfigInputCreateIntegrationConfigInputSum
+// IsGenericConfigInput reports whether CreateIntegrationConfigInputSum is GenericConfigInput.
+func (s CreateIntegrationConfigInputSum) IsGenericConfigInput() bool {
+	return s.Type == GenericConfigInputCreateIntegrationConfigInputSum
 }
 
 // IsConnectedTelegramConfigInput reports whether CreateIntegrationConfigInputSum is ConnectedTelegramConfigInput.
@@ -24422,24 +24422,24 @@ func NewConnectedSesConfigInputCreateIntegrationConfigInputSum(v ConnectedSesCon
 	return s
 }
 
-// SetInboxConfigInput sets CreateIntegrationConfigInputSum to InboxConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetInboxConfigInput(v InboxConfigInput) {
-	s.Type = InboxConfigInputCreateIntegrationConfigInputSum
-	s.InboxConfigInput = v
+// SetGenericConfigInput sets CreateIntegrationConfigInputSum to GenericConfigInput.
+func (s *CreateIntegrationConfigInputSum) SetGenericConfigInput(v GenericConfigInput) {
+	s.Type = GenericConfigInputCreateIntegrationConfigInputSum
+	s.GenericConfigInput = v
 }
 
-// GetInboxConfigInput returns InboxConfigInput and true boolean if CreateIntegrationConfigInputSum is InboxConfigInput.
-func (s CreateIntegrationConfigInputSum) GetInboxConfigInput() (v InboxConfigInput, ok bool) {
-	if !s.IsInboxConfigInput() {
+// GetGenericConfigInput returns GenericConfigInput and true boolean if CreateIntegrationConfigInputSum is GenericConfigInput.
+func (s CreateIntegrationConfigInputSum) GetGenericConfigInput() (v GenericConfigInput, ok bool) {
+	if !s.IsGenericConfigInput() {
 		return v, false
 	}
-	return s.InboxConfigInput, true
+	return s.GenericConfigInput, true
 }
 
-// NewInboxConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from InboxConfigInput.
-func NewInboxConfigInputCreateIntegrationConfigInputSum(v InboxConfigInput) CreateIntegrationConfigInputSum {
+// NewGenericConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from GenericConfigInput.
+func NewGenericConfigInputCreateIntegrationConfigInputSum(v GenericConfigInput) CreateIntegrationConfigInputSum {
 	var s CreateIntegrationConfigInputSum
-	s.SetInboxConfigInput(v)
+	s.SetGenericConfigInput(v)
 	return s
 }
 
@@ -24487,14 +24487,14 @@ func NewConnectedSmsConfigInputCreateIntegrationConfigInputSum(v ConnectedSmsCon
 
 // Create a Sending integration. Authorize the Provider in a Connection first when the sender
 // configuration takes a `connectionId`. The configuration kind determines the Channel and Provider. A
-// Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+// Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
 // Ref: #/components/schemas/CreateIntegrationInput
 type CreateIntegrationInput struct {
 	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
 	Name    Name    `json:"name"`
 	Enabled OptBool `json:"enabled"`
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
-	// this says, except a Test inbox.
+	// this says, except a Built-in provider's sender such as the Test inbox.
 	IsDefault OptBool `json:"isDefault"`
 	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an
 	// SES-compatible service (`sesCompatible`), which requires it.
@@ -34438,6 +34438,216 @@ type FrequencyCapMaxMessages int32
 
 type FrequencyCapPeriodMinutes int32
 
+// A sender of any Provider as returned.
+// Ref: #/components/schemas/GenericConfig
+type GenericConfig struct {
+	Kind GenericConfigKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Connection the sender sends through; omitted for a Built-in provider.
+	ConnectionId OptEntityId `json:"connectionId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+	Values SenderValues `json:"values"`
+	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+	Address string `json:"address"`
+}
+
+// GetKind returns the value of Kind.
+func (s *GenericConfig) GetKind() GenericConfigKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *GenericConfig) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *GenericConfig) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// GetChannel returns the value of Channel.
+func (s *GenericConfig) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *GenericConfig) GetValues() SenderValues {
+	return s.Values
+}
+
+// GetAddress returns the value of Address.
+func (s *GenericConfig) GetAddress() string {
+	return s.Address
+}
+
+// SetKind sets the value of Kind.
+func (s *GenericConfig) SetKind(val GenericConfigKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *GenericConfig) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *GenericConfig) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *GenericConfig) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *GenericConfig) SetValues(val SenderValues) {
+	s.Values = val
+}
+
+// SetAddress sets the value of Address.
+func (s *GenericConfig) SetAddress(val string) {
+	s.Address = val
+}
+
+// A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the
+// Test inbox) and string values checked against the Provider's use schema for the Channel's
+// Capability. A refused value is reported at `config.values.<property>`.
+// Ref: #/components/schemas/GenericConfigInput
+type GenericConfigInput struct {
+	Kind GenericConfigInputKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Connection the sender sends through; omitted for a Built-in provider.
+	ConnectionId OptEntityId `json:"connectionId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them.
+	Values SenderValues `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *GenericConfigInput) GetKind() GenericConfigInputKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *GenericConfigInput) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *GenericConfigInput) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// GetChannel returns the value of Channel.
+func (s *GenericConfigInput) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *GenericConfigInput) GetValues() SenderValues {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *GenericConfigInput) SetKind(val GenericConfigInputKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *GenericConfigInput) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *GenericConfigInput) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *GenericConfigInput) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *GenericConfigInput) SetValues(val SenderValues) {
+	s.Values = val
+}
+
+type GenericConfigInputKind string
+
+const (
+	GenericConfigInputKindGeneric GenericConfigInputKind = "generic"
+)
+
+// AllValues returns all GenericConfigInputKind values.
+func (GenericConfigInputKind) AllValues() []GenericConfigInputKind {
+	return []GenericConfigInputKind{
+		GenericConfigInputKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GenericConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case GenericConfigInputKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GenericConfigInputKind) UnmarshalText(data []byte) error {
+	switch GenericConfigInputKind(data) {
+	case GenericConfigInputKindGeneric:
+		*s = GenericConfigInputKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type GenericConfigKind string
+
+const (
+	GenericConfigKindGeneric GenericConfigKind = "generic"
+)
+
+// AllValues returns all GenericConfigKind values.
+func (GenericConfigKind) AllValues() []GenericConfigKind {
+	return []GenericConfigKind{
+		GenericConfigKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GenericConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case GenericConfigKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GenericConfigKind) UnmarshalText(data []byte) error {
+	switch GenericConfigKind(data) {
+	case GenericConfigKindGeneric:
+		*s = GenericConfigKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Whether a Contact has a Tag.
 // Ref: #/components/schemas/HasOperator
 type HasOperator string
@@ -35707,106 +35917,6 @@ func NewTelegramInboundResourceInboundResourceSum(v TelegramInboundResource) Inb
 	return s
 }
 
-// The Test inbox has no settings.
-// Ref: #/components/schemas/InboxConfig
-type InboxConfig struct {
-	Kind InboxConfigKind `json:"kind"`
-}
-
-// GetKind returns the value of Kind.
-func (s *InboxConfig) GetKind() InboxConfigKind {
-	return s.Kind
-}
-
-// SetKind sets the value of Kind.
-func (s *InboxConfig) SetKind(val InboxConfigKind) {
-	s.Kind = val
-}
-
-// The Test inbox takes no credentials: a Workspace has at most one.
-// Ref: #/components/schemas/InboxConfigInput
-type InboxConfigInput struct {
-	Kind InboxConfigInputKind `json:"kind"`
-}
-
-// GetKind returns the value of Kind.
-func (s *InboxConfigInput) GetKind() InboxConfigInputKind {
-	return s.Kind
-}
-
-// SetKind sets the value of Kind.
-func (s *InboxConfigInput) SetKind(val InboxConfigInputKind) {
-	s.Kind = val
-}
-
-type InboxConfigInputKind string
-
-const (
-	InboxConfigInputKindInbox InboxConfigInputKind = "inbox"
-)
-
-// AllValues returns all InboxConfigInputKind values.
-func (InboxConfigInputKind) AllValues() []InboxConfigInputKind {
-	return []InboxConfigInputKind{
-		InboxConfigInputKindInbox,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InboxConfigInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case InboxConfigInputKindInbox:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InboxConfigInputKind) UnmarshalText(data []byte) error {
-	switch InboxConfigInputKind(data) {
-	case InboxConfigInputKindInbox:
-		*s = InboxConfigInputKindInbox
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type InboxConfigKind string
-
-const (
-	InboxConfigKindInbox InboxConfigKind = "inbox"
-)
-
-// AllValues returns all InboxConfigKind values.
-func (InboxConfigKind) AllValues() []InboxConfigKind {
-	return []InboxConfigKind{
-		InboxConfigKindInbox,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InboxConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case InboxConfigKindInbox:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InboxConfigKind) UnmarshalText(data []byte) error {
-	switch InboxConfigKind(data) {
-	case InboxConfigKindInbox:
-		*s = InboxConfigKindInbox
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Instance activity actions recorded in the Workspace selected by Staff. Only the Instance can write
 // these actions. They enter the Activity Workspace as ordinary Events and pass through its usual Rule,
 // Automation and Webhook checks.
@@ -36224,7 +36334,7 @@ type IntegrationConfigInputSum struct {
 	Type                         IntegrationConfigInputSumType
 	ConnectedSmtpConfigInput     ConnectedSmtpConfigInput
 	ConnectedSesConfigInput      ConnectedSesConfigInput
-	InboxConfigInput             InboxConfigInput
+	GenericConfigInput           GenericConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 }
@@ -36236,7 +36346,7 @@ type IntegrationConfigInputSumType string
 const (
 	ConnectedSmtpConfigInputIntegrationConfigInputSum     IntegrationConfigInputSumType = "connectedSmtp"
 	ConnectedSesConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "connectedSes"
-	InboxConfigInputIntegrationConfigInputSum             IntegrationConfigInputSumType = "inbox"
+	GenericConfigInputIntegrationConfigInputSum           IntegrationConfigInputSumType = "generic"
 	ConnectedTelegramConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "connectedSms"
 )
@@ -36251,9 +36361,9 @@ func (s IntegrationConfigInputSum) IsConnectedSesConfigInput() bool {
 	return s.Type == ConnectedSesConfigInputIntegrationConfigInputSum
 }
 
-// IsInboxConfigInput reports whether IntegrationConfigInputSum is InboxConfigInput.
-func (s IntegrationConfigInputSum) IsInboxConfigInput() bool {
-	return s.Type == InboxConfigInputIntegrationConfigInputSum
+// IsGenericConfigInput reports whether IntegrationConfigInputSum is GenericConfigInput.
+func (s IntegrationConfigInputSum) IsGenericConfigInput() bool {
+	return s.Type == GenericConfigInputIntegrationConfigInputSum
 }
 
 // IsConnectedTelegramConfigInput reports whether IntegrationConfigInputSum is ConnectedTelegramConfigInput.
@@ -36308,24 +36418,24 @@ func NewConnectedSesConfigInputIntegrationConfigInputSum(v ConnectedSesConfigInp
 	return s
 }
 
-// SetInboxConfigInput sets IntegrationConfigInputSum to InboxConfigInput.
-func (s *IntegrationConfigInputSum) SetInboxConfigInput(v InboxConfigInput) {
-	s.Type = InboxConfigInputIntegrationConfigInputSum
-	s.InboxConfigInput = v
+// SetGenericConfigInput sets IntegrationConfigInputSum to GenericConfigInput.
+func (s *IntegrationConfigInputSum) SetGenericConfigInput(v GenericConfigInput) {
+	s.Type = GenericConfigInputIntegrationConfigInputSum
+	s.GenericConfigInput = v
 }
 
-// GetInboxConfigInput returns InboxConfigInput and true boolean if IntegrationConfigInputSum is InboxConfigInput.
-func (s IntegrationConfigInputSum) GetInboxConfigInput() (v InboxConfigInput, ok bool) {
-	if !s.IsInboxConfigInput() {
+// GetGenericConfigInput returns GenericConfigInput and true boolean if IntegrationConfigInputSum is GenericConfigInput.
+func (s IntegrationConfigInputSum) GetGenericConfigInput() (v GenericConfigInput, ok bool) {
+	if !s.IsGenericConfigInput() {
 		return v, false
 	}
-	return s.InboxConfigInput, true
+	return s.GenericConfigInput, true
 }
 
-// NewInboxConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from InboxConfigInput.
-func NewInboxConfigInputIntegrationConfigInputSum(v InboxConfigInput) IntegrationConfigInputSum {
+// NewGenericConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from GenericConfigInput.
+func NewGenericConfigInputIntegrationConfigInputSum(v GenericConfigInput) IntegrationConfigInputSum {
 	var s IntegrationConfigInputSum
-	s.SetInboxConfigInput(v)
+	s.SetGenericConfigInput(v)
 	return s
 }
 
@@ -36380,7 +36490,7 @@ type IntegrationConfigSum struct {
 	SmtpConfig              SmtpConfig
 	SesConfig               SesConfig
 	SesCompatibleConfig     SesCompatibleConfig
-	InboxConfig             InboxConfig
+	GenericConfig           GenericConfig
 	TelegramConfig          TelegramConfig
 	ConnectedTelegramConfig ConnectedTelegramConfig
 	ConnectedSmsConfig      ConnectedSmsConfig
@@ -36396,7 +36506,7 @@ const (
 	SmtpConfigIntegrationConfigSum              IntegrationConfigSumType = "smtp"
 	SesConfigIntegrationConfigSum               IntegrationConfigSumType = "ses"
 	SesCompatibleConfigIntegrationConfigSum     IntegrationConfigSumType = "sesCompatible"
-	InboxConfigIntegrationConfigSum             IntegrationConfigSumType = "inbox"
+	GenericConfigIntegrationConfigSum           IntegrationConfigSumType = "generic"
 	TelegramConfigIntegrationConfigSum          IntegrationConfigSumType = "telegram"
 	ConnectedTelegramConfigIntegrationConfigSum IntegrationConfigSumType = "connectedTelegram"
 	ConnectedSmsConfigIntegrationConfigSum      IntegrationConfigSumType = "connectedSms"
@@ -36423,8 +36533,10 @@ func (s IntegrationConfigSum) IsSesCompatibleConfig() bool {
 	return s.Type == SesCompatibleConfigIntegrationConfigSum
 }
 
-// IsInboxConfig reports whether IntegrationConfigSum is InboxConfig.
-func (s IntegrationConfigSum) IsInboxConfig() bool { return s.Type == InboxConfigIntegrationConfigSum }
+// IsGenericConfig reports whether IntegrationConfigSum is GenericConfig.
+func (s IntegrationConfigSum) IsGenericConfig() bool {
+	return s.Type == GenericConfigIntegrationConfigSum
+}
 
 // IsTelegramConfig reports whether IntegrationConfigSum is TelegramConfig.
 func (s IntegrationConfigSum) IsTelegramConfig() bool {
@@ -36546,24 +36658,24 @@ func NewSesCompatibleConfigIntegrationConfigSum(v SesCompatibleConfig) Integrati
 	return s
 }
 
-// SetInboxConfig sets IntegrationConfigSum to InboxConfig.
-func (s *IntegrationConfigSum) SetInboxConfig(v InboxConfig) {
-	s.Type = InboxConfigIntegrationConfigSum
-	s.InboxConfig = v
+// SetGenericConfig sets IntegrationConfigSum to GenericConfig.
+func (s *IntegrationConfigSum) SetGenericConfig(v GenericConfig) {
+	s.Type = GenericConfigIntegrationConfigSum
+	s.GenericConfig = v
 }
 
-// GetInboxConfig returns InboxConfig and true boolean if IntegrationConfigSum is InboxConfig.
-func (s IntegrationConfigSum) GetInboxConfig() (v InboxConfig, ok bool) {
-	if !s.IsInboxConfig() {
+// GetGenericConfig returns GenericConfig and true boolean if IntegrationConfigSum is GenericConfig.
+func (s IntegrationConfigSum) GetGenericConfig() (v GenericConfig, ok bool) {
+	if !s.IsGenericConfig() {
 		return v, false
 	}
-	return s.InboxConfig, true
+	return s.GenericConfig, true
 }
 
-// NewInboxConfigIntegrationConfigSum returns new IntegrationConfigSum from InboxConfig.
-func NewInboxConfigIntegrationConfigSum(v InboxConfig) IntegrationConfigSum {
+// NewGenericConfigIntegrationConfigSum returns new IntegrationConfigSum from GenericConfig.
+func NewGenericConfigIntegrationConfigSum(v GenericConfig) IntegrationConfigSum {
 	var s IntegrationConfigSum
-	s.SetInboxConfig(v)
+	s.SetGenericConfig(v)
 	return s
 }
 
@@ -36738,7 +36850,6 @@ type IntegrationProvider string
 const (
 	IntegrationProviderSMTP     IntegrationProvider = "smtp"
 	IntegrationProviderSes      IntegrationProvider = "ses"
-	IntegrationProviderInbox    IntegrationProvider = "inbox"
 	IntegrationProviderTelegram IntegrationProvider = "telegram"
 	IntegrationProviderSMS      IntegrationProvider = "sms"
 	IntegrationProviderGeneric  IntegrationProvider = "generic"
@@ -36749,7 +36860,6 @@ func (IntegrationProvider) AllValues() []IntegrationProvider {
 	return []IntegrationProvider{
 		IntegrationProviderSMTP,
 		IntegrationProviderSes,
-		IntegrationProviderInbox,
 		IntegrationProviderTelegram,
 		IntegrationProviderSMS,
 		IntegrationProviderGeneric,
@@ -36762,8 +36872,6 @@ func (s IntegrationProvider) MarshalText() ([]byte, error) {
 	case IntegrationProviderSMTP:
 		return []byte(s), nil
 	case IntegrationProviderSes:
-		return []byte(s), nil
-	case IntegrationProviderInbox:
 		return []byte(s), nil
 	case IntegrationProviderTelegram:
 		return []byte(s), nil
@@ -36784,9 +36892,6 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 		return nil
 	case IntegrationProviderSes:
 		*s = IntegrationProviderSes
-		return nil
-	case IntegrationProviderInbox:
-		*s = IntegrationProviderInbox
 		return nil
 	case IntegrationProviderTelegram:
 		*s = IntegrationProviderTelegram
@@ -63346,6 +63451,19 @@ func (s *SendTransactionalEmailInput) SetVariables(val OptJsonObject) {
 // SetTrack sets the value of Track.
 func (s *SendTransactionalEmailInput) SetTrack(val OptBool) {
 	s.Track = val
+}
+
+// The values of a sender's fields, by the property names of the Provider's use schema.
+// Ref: #/components/schemas/SenderValues
+type SenderValues map[string]string
+
+func (s *SenderValues) init() SenderValues {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
 }
 
 // A warning about one setting: a code from a closed set and the property of the Provider's schema it

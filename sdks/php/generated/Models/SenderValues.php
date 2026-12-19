@@ -11,9 +11,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * The Test inbox has no settings
+ * The values of a sender's fields, by the property names of the Provider's use schema.
 */
-class InboxConfig implements AdditionalDataHolder, BackedModel, Parsable 
+class SenderValues implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -21,7 +21,7 @@ class InboxConfig implements AdditionalDataHolder, BackedModel, Parsable
     private BackingStore $backingStore;
     
     /**
-     * Instantiates a new InboxConfig and sets the default values.
+     * Instantiates a new SenderValues and sets the default values.
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
@@ -31,10 +31,10 @@ class InboxConfig implements AdditionalDataHolder, BackedModel, Parsable
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
-     * @return InboxConfig
+     * @return SenderValues
     */
-    public static function createFromDiscriminatorValue(ParseNode $parseNode): InboxConfig {
-        return new InboxConfig();
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): SenderValues {
+        return new SenderValues();
     }
 
     /**
@@ -65,20 +65,7 @@ class InboxConfig implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(InboxConfig_kind::class)),
         ];
-    }
-
-    /**
-     * Gets the kind property value. The kind property
-     * @return InboxConfig_kind|null
-    */
-    public function getKind(): ?InboxConfig_kind {
-        $val = $this->getBackingStore()->get('kind');
-        if (is_null($val) || $val instanceof InboxConfig_kind) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
     }
 
     /**
@@ -86,7 +73,6 @@ class InboxConfig implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -104,14 +90,6 @@ class InboxConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
-    }
-
-    /**
-     * Sets the kind property value. The kind property
-     * @param InboxConfig_kind|null $value Value to set for the kind property.
-    */
-    public function setKind(?InboxConfig_kind $value): void {
-        $this->getBackingStore()->set('kind', $value);
     }
 
 }

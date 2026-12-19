@@ -249,7 +249,8 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		accountJSON, smsJSON = "", ""
 	}
 	uses := useSchemas(manifest)
-	if status != SetupOAuth && !UsesAccountSettings(status) {
+	if status != SetupOAuth && !UsesAccountSettings(status) && !manifest.GetBuiltIn() {
+		// A Built-in provider has no account, and its use schemas are what its senders take.
 		uses = map[Capability]string{}
 	}
 	sendersPerAccount := SendersMany

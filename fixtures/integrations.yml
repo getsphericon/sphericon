@@ -87,8 +87,8 @@
   ingest_key: omik_test_integrationglobexinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 2
@@ -130,8 +130,8 @@
   ingest_key: omik_test_integrationumbrellainbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 4
@@ -145,8 +145,8 @@
   ingest_key: omik_test_integrationacmeinboxarchived
   name: Test inbox (archived)
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   discarded_at: '{{daysAgo 5}}'
@@ -288,8 +288,8 @@
   ingest_key: omik_test_brightpath_21001
   name: 'Test inbox'
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 20
@@ -529,8 +529,8 @@
   ingest_key: omik_test_integrationpinewoodinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 85
@@ -789,8 +789,8 @@
   ingest_key: omik_test_integrationinboxesinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 975040
@@ -919,8 +919,8 @@
   ingest_key: omik_test_integrationrazedinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 902200
@@ -1792,8 +1792,8 @@
   ingest_key: omik_test_integrationdominboxcap
   name: Relay
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 950067
@@ -1804,8 +1804,8 @@
   ingest_key: omik_test_integrationdominboxlimit
   name: Relay
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
   max_per_day: 2
@@ -2157,8 +2157,8 @@
   ingest_key: omik_test_integrationhollowinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 946990
@@ -2287,8 +2287,8 @@
   ingest_key: omik_test_sxcursorinbox
   name: SxCursor test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 944100
@@ -2341,8 +2341,8 @@
   revision: 1
   name: 'Test inbox (archived)'
   channel: 'email'
-  provider: 'inbox'
-  config_encrypted: 'AZnMUwZ9leyvRdtuH/45WjLJJL/qLGA5Eb5JtT5gOzBSY2M='
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   ingest_key: 'omik_test_integrationacmeinboxarchived-inrazedall'
   enabled: true
   is_default: false
@@ -2839,8 +2839,8 @@
   ingest_key: omik_test_integrationjeinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 913010
@@ -3262,8 +3262,8 @@
   ingest_key: omik_test_integrationtestinboxdraftinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 1000000
@@ -3401,8 +3401,8 @@
   ingest_key: omik_test_integrationsqconsentdeniedinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 1060030
@@ -3413,8 +3413,8 @@
   ingest_key: omik_test_integrationsqconsentdonttrackinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 1060031
@@ -3425,8 +3425,8 @@
   ingest_key: omik_test_integrationsqconsentgrantedinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 1060032
@@ -3531,8 +3531,8 @@
   ingest_key: omik_test_integrationsqwithdrawinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 1090000
@@ -3557,8 +3557,8 @@
   ingest_key: omik_test_integrationinboxfirstinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1110023
@@ -3611,8 +3611,8 @@
   ingest_key: omik_test_integrationkantoinbox
   name: Test inbox
   channel: email
-  provider: inbox
-  config_encrypted: '{{ encrypt "{}" }}'
+  provider: generic
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 1150000

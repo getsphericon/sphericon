@@ -126,7 +126,11 @@ func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 				return nil, false, err
 			}
 		}
-		built, err := m.catalog.BuildEmail(integ.Provider, config, messaging.Deps{})
+		provider, err := messaging.CatalogProvider(integ, config)
+		if err != nil {
+			return nil, false, err
+		}
+		built, err := m.catalog.BuildEmail(provider, config, messaging.Deps{})
 		if err != nil {
 			return nil, false, err
 		}

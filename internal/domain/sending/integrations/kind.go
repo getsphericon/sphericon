@@ -100,8 +100,6 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			redact:        redactSES,
 			limitRequired: sesLimitRequired, checkConfig: (*Module).checkConfigurationSet,
 		}, nil
-	case providers.Inbox:
-		return providerKind{redact: redactInbox}, nil
 	case providers.Telegram:
 		return providerKind{
 			// A Telegram Integration always reads its bot's updates with the `telegram` adapter, its
@@ -168,7 +166,6 @@ const (
 	KindSMTP          ConfigKind = "smtp"
 	KindSES           ConfigKind = "ses"
 	KindSESCompatible ConfigKind = "sesCompatible"
-	KindInbox         ConfigKind = "inbox"
 	KindTelegram      ConfigKind = "telegram"
 	KindSMS           ConfigKind = "connectedSms"
 	KindGeneric       ConfigKind = "generic"
@@ -181,8 +178,6 @@ func (c RedactedConfig) Kind() ConfigKind {
 		return KindSMTP
 	case c.SES != nil:
 		return sesKind(c.SES.Endpoint)
-	case c.Inbox != nil:
-		return KindInbox
 	case c.Telegram != nil:
 		return KindTelegram
 	case c.SMS != nil:

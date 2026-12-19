@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ConnectedSesConfigInput}, {@link ConnectedSmsConfigInput}, {@link ConnectedSmtpConfigInput}, {@link ConnectedTelegramConfigInput}, {@link InboxConfigInput}
+ * Composed type wrapper for classes {@link ConnectedSesConfigInput}, {@link ConnectedSmsConfigInput}, {@link ConnectedSmtpConfigInput}, {@link ConnectedTelegramConfigInput}, {@link GenericConfigInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -46,8 +46,8 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
                 result.setConnectedSmtpConfigInput(new ConnectedSmtpConfigInput());
             } else if ("connectedTelegram".equalsIgnoreCase(mappingValue)) {
                 result.setConnectedTelegramConfigInput(new ConnectedTelegramConfigInput());
-            } else if ("inbox".equalsIgnoreCase(mappingValue)) {
-                result.setInboxConfigInput(new InboxConfigInput());
+            } else if ("generic".equalsIgnoreCase(mappingValue)) {
+                result.setGenericConfigInput(new GenericConfigInput());
             }
         }
         return result;
@@ -106,18 +106,18 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
             return this.getConnectedSmtpConfigInput().getFieldDeserializers();
         } else if (this.getConnectedTelegramConfigInput() != null) {
             return this.getConnectedTelegramConfigInput().getFieldDeserializers();
-        } else if (this.getInboxConfigInput() != null) {
-            return this.getInboxConfigInput().getFieldDeserializers();
+        } else if (this.getGenericConfigInput() != null) {
+            return this.getGenericConfigInput().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
     }
     /**
-     * Gets the InboxConfigInput property value. Composed type representation for type {@link InboxConfigInput}
-     * @return a {@link InboxConfigInput}
+     * Gets the GenericConfigInput property value. Composed type representation for type {@link GenericConfigInput}
+     * @return a {@link GenericConfigInput}
      */
     @jakarta.annotation.Nullable
-    public InboxConfigInput getInboxConfigInput() {
-        return this.backingStore.get("inboxConfigInput");
+    public GenericConfigInput getGenericConfigInput() {
+        return this.backingStore.get("genericConfigInput");
     }
     /**
      * Serializes information the current object
@@ -133,8 +133,8 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
             writer.writeObjectValue(null, this.getConnectedSmtpConfigInput());
         } else if (this.getConnectedTelegramConfigInput() != null) {
             writer.writeObjectValue(null, this.getConnectedTelegramConfigInput());
-        } else if (this.getInboxConfigInput() != null) {
-            writer.writeObjectValue(null, this.getInboxConfigInput());
+        } else if (this.getGenericConfigInput() != null) {
+            writer.writeObjectValue(null, this.getGenericConfigInput());
         }
     }
     /**
@@ -174,10 +174,10 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
         this.backingStore.set("connectedTelegramConfigInput", value);
     }
     /**
-     * Sets the InboxConfigInput property value. Composed type representation for type {@link InboxConfigInput}
-     * @param value Value to set for the InboxConfigInput property.
+     * Sets the GenericConfigInput property value. Composed type representation for type {@link GenericConfigInput}
+     * @param value Value to set for the GenericConfigInput property.
      */
-    public void setInboxConfigInput(@jakarta.annotation.Nullable final InboxConfigInput value) {
-        this.backingStore.set("inboxConfigInput", value);
+    public void setGenericConfigInput(@jakarta.annotation.Nullable final GenericConfigInput value) {
+        this.backingStore.set("genericConfigInput", value);
     }
 }
