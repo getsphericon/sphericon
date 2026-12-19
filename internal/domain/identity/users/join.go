@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -48,13 +49,13 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 		return nil, err
 	}
 
-	facts := JoinFacts{
+	facts := signinjoin.JoinFacts{
 		SwitchOn:      ws.DomainJoinEnabled,
 		Suspended:     suspension.Is(ws),
 		InDeletion:    ws.DiscardedAt != nil,
 		HasMembership: member,
 	}
-	if DecideJoin(facts).Outcome != JoinAsMember {
+	if signinjoin.DecideJoin(facts).Outcome != signinjoin.JoinAsMember {
 		return nil, nil
 	}
 
