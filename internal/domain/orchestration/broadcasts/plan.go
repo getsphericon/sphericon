@@ -133,7 +133,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 	// exists: a Workspace freeze, no Integration, or an unverified From domain is a
 	// reversible hold (ADR 0015): the broadcast keeps its status, records why, and the
 	// plan is retried later; it is not failed.
-	content, err := outboundmessages.BroadcastContent(b)
+	content, err := contentOf(b)
 	if err != nil {
 		return nil, err
 	}

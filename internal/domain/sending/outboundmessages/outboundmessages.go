@@ -1117,11 +1117,17 @@ func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.Outboun
 // 0150): nil while it still takes them.
 type SourceStop func(context.Context, *ent.Scoped) (*time.Time, error)
 
-// Failure is a Broadcast recipient's send that can never go out: the recipient, the Channel of its
-// Broadcast, which the message is on, why, and the source's stop (Request.Stopped), asked as a
-// claim asks it.
+// Failure is a Broadcast recipient's send that can never go out: the recipient (the Request key its
+// send is made under, and its Broadcast, recipient and Contact ids, which the caller maps from its
+// own rows), how it has waited so far, the Channel of its Broadcast, which the message is on, why,
+// and the source's stop (Request.Stopped), asked as a claim asks it.
 type Failure struct {
-	Recipient *ent.BroadcastRecipient
+	Key         string
+	BroadcastID int64
+	RecipientID int64
+	// ContactID is the recipient's Contact, 0 for none.
+	ContactID int64
+	Waited    Waited
 	Channel   channels.Channel
 	// TopicID is the Topic the Broadcast belongs to (ADR 0276), 0 for none: the Failed message is
 	// stamped as a send of it is (eligibility.BroadcastTopic).
@@ -1142,13 +1148,12 @@ type Failure struct {
 // asked as a claim asks it (Failure.Stopped): a failure recorded where no message was, and a claim
 // left behind after the stop, are withdrawn, and the recipient keeps no row.
 func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (Result, error) {
-	rec, cause := f.Recipient, f.Cause
-	key := broadcastRecipientKey(rec.ID)
+	cause, key := f.Cause, f.Key
 	msg, err := m.find(ctx, s, key)
 	if err != nil {
 		return Result{}, err
 	}
-	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID, TopicID: eligibility.BroadcastTopic(f.Channel, f.TopicID)}, BeforePendingOutcome: f.BeforePendingOutcome}
+	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: f.BroadcastID, RecipientID: f.RecipientID, TopicID: eligibility.BroadcastTopic(f.Channel, f.TopicID)}, BeforePendingOutcome: f.BeforePendingOutcome}
 	if msg == nil {
 		var holder *ent.OutboundMessage
 		res, err := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
@@ -1158,9 +1163,9 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 				SetDeliveryState(outboundmessage.DeliveryStateFailed).
 				SetFailure(cause.Error())
 			stampRef(create, req.Ref)
-			recipientWaited(rec).stamp(create)
-			if rec.ContactID != 0 {
-				create.SetContactID(rec.ContactID)
+			f.Waited.stamp(create)
+			if f.ContactID != 0 {
+				create.SetContactID(f.ContactID)
 			}
 			id, found, err := m.insert(ctx, ts, req, create)
 			holder = found
@@ -1353,14 +1358,15 @@ type Kept struct {
 }
 
 // EnrollmentVariables are the merge tags an Automation's steps bind besides the Contact's: `event`,
-// the copy of the Event the Enrollment began on (#752), empty for a nil run or one no Event began;
+// the copy of the Event the Enrollment began on (#752: its action and properties), empty when no
+// Event began it;
 // `awaited`, the copies of the Events its Wait for event Steps arrived on, by each Step's name (ADR
 // 0136), as `event` is: `awaited.<name>.action` and `awaited.<name>.properties.<key>`; and `http`,
 // the responses its HTTP steps kept, by each Step's name (ADR 0161): `http.<name>.status` and
 // `http.<name>.body.<key>`, the body empty when it was dropped. A name with nothing kept is absent,
 // and `awaited` and `http` are bound even when they hold none, so every such tag then renders empty
 // and a Contact's custom field named `awaited` or `http` never stands in for it.
-func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
+func EnrollmentVariables(eventAction string, eventProperties map[string]any, kept Kept) map[string]any {
 	awaited := make(map[string]any, len(kept.Awaited))
 	for name, a := range kept.Awaited {
 		awaited[name] = EventVariables(a.Action, a.Properties)["event"]
@@ -1373,10 +1379,7 @@ func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
 		}
 		responses[name] = map[string]any{"status": r.Status, "body": body}
 	}
-	vars := EventVariables("", nil)
-	if run != nil {
-		vars = EventVariables(lo.FromPtr(run.EventAction), run.EventProperties)
-	}
+	vars := EventVariables(eventAction, eventProperties)
 	vars["awaited"] = awaited
 	vars["http"] = responses
 	return vars

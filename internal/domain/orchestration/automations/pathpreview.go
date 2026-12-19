@@ -237,7 +237,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		if err != nil {
 			return out, err
 		}
-		req := outboundmessages.AutomationStep(walk.automation, walk.run, walk.version, walk.kept, st.ID, st.Integration(), walk.contact, content, outboundmessages.Waited{})
+		req := stepRequest(walk.automation, walk.run, walk.version, walk.kept, st.ID, st.Integration(), walk.contact, content, outboundmessages.Waited{})
 		message, err := m.out.PreviewAutomationStep(ctx, s, outboundmessages.PreviewAutomationStepInput{
 			Request: req, At: walk.at, OptOuts: walk.optOuts, Counts: walk.counts,
 		})
@@ -273,7 +273,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		}
 	case automationstep.Notify:
 		notify, err := m.notify.PreviewStep(ctx, s, walk.contact, notifies.StepNotify{
-			MembershipIDs: p.MembershipIDs, Text: p.Text, Variables: outboundmessages.EnrollmentVariables(walk.run, walk.kept),
+			MembershipIDs: p.MembershipIDs, Text: p.Text, Variables: enrollmentVariables(walk.run, walk.kept),
 		})
 		if err != nil {
 			return out, err
