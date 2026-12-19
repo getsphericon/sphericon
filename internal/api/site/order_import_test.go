@@ -172,7 +172,7 @@ func exerciseStoreImport(t *testing.T, provider string) {
 	first, err := owner.SiteConnectionsRunOrderImport(ctx, run)
 	require.NoError(t, err)
 	assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Processed: 1}, first)
-	assert.WithinDuration(t, clock.Now(), time.Time(summary().LastActivityAt.Value), time.Microsecond)
+	assert.WithinDuration(t, clock.Now().Truncate(time.Second), time.Time(summary().LastActivityAt.Value), 0)
 	_, err = owner.SiteConnectionsRunOrderImport(ctx, run)
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 	progress, err := owner.SiteConnectionsGetOrderImport(ctx, read)

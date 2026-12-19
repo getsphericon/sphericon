@@ -98,8 +98,8 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	summaries, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: globex})
 	require.NoError(t, err)
 	require.Equal(t, []string{"segment"}, lo.Map(summaries, dataSourceProviderID))
-	assert.EqualValues(t, 1, summaries[0].EnabledCount)
-	assert.EqualValues(t, 1, summaries[0].AttentionCount)
+	assert.EqualValues(t, 2, summaries[0].EnabledCount)
+	assert.EqualValues(t, 2, summaries[0].AttentionCount)
 	assert.True(t, summaries[0].LastActivityAt.Null)
 	assert.True(t, summaries[0].CanViewLiveEvents)
 

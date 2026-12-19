@@ -15,20 +15,26 @@ import (
 )
 
 func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) {
-	env, clock, _ := setupQuiet(t)
+	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.HushedOwnerEmail)
-	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: hushed(), Platform: "segment"}
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
 	// test writes: create the healthy, paused and archived feeds and observe their effect on the summary.
+	const body = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"summary"}`
+	quiet, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Quiet"}, params)
+	require.NoError(t, err)
+	postEventSourceInput(t, env, quiet.Key, body, http.StatusOK)
+	clock.Advance(2 * 24 * time.Hour)
+
 	healthy, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	require.NoError(t, err)
 	paused, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Paused"}, params)
 	require.NoError(t, err)
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-		WorkspaceId: hushed(), Platform: "segment", InputId: paused.Resource.InputId,
+		WorkspaceId: acme(), Platform: "segment", InputId: paused.Resource.InputId,
 	}))
 
-	const body = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"summary"}`
 	latest := clock.Now()
 	postEventSourceInput(t, env, healthy.Key, body, http.StatusOK)
 	clock.Advance(time.Minute)
@@ -36,12 +42,12 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	require.NoError(t, err)
 	postEventSourceInput(t, env, archived.Key, body, http.StatusOK)
 	require.NoError(t, owner.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{
-		WorkspaceId: hushed(), Platform: "segment", InputId: archived.Resource.InputId,
+		WorkspaceId: acme(), Platform: "segment", InputId: archived.Resource.InputId,
 	}))
 
 	read := func() siteapi.SiteDataSourceSummary {
 		t.Helper()
-		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: hushed()})
+		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: acme()})
 		require.NoError(t, err)
 		result := lo.Filter(rows, func(s siteapi.SiteDataSourceSummary, _ int) bool { return s.ProviderId == "segment" })
 		require.Equal(t, []string{"segment"}, lo.Map(result, dataSourceProviderID))
@@ -54,9 +60,9 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	assert.False(t, summary.Disabled)
 	assert.WithinDuration(t, latest, time.Time(summary.LastActivityAt.Value), 0)
 
-	for _, inputID := range []siteapi.EntityId{healthy.Resource.InputId, testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentDefaultID)} {
+	for _, inputID := range []siteapi.EntityId{healthy.Resource.InputId, quiet.Resource.InputId} {
 		require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-			WorkspaceId: hushed(), Platform: "segment", InputId: inputID,
+			WorkspaceId: acme(), Platform: "segment", InputId: inputID,
 		}))
 	}
 	summary = read()
