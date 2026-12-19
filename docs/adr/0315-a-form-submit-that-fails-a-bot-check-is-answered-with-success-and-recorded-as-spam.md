@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3270, 3271, 3272]
 ---
 
 # A Form submit that fails a bot check is answered with success and recorded as spam
