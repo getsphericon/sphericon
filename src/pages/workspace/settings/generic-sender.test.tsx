@@ -13,6 +13,7 @@ import type {
   ConnectionResource,
   SiteIntegrationResource,
 } from '../../../generated/site/types.gen.ts'
+import { zProviderCapability } from '../../../generated/site/zod.gen.ts'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -32,21 +33,22 @@ const object = (required: string[], properties: Record<string, unknown>) =>
 
 // A made-up Provider the console has never heard of: only its use schemas describe its senders
 // (ADR 0319). It sends SMS through the typed kind, and email and Telegram through the generic one.
+const useSchemas = {
+  emailSend: object(['from'], { from: { type: 'string', title: 'From address' } }),
+  smsSend: object(['from'], { from: { type: 'string', title: 'From number' } }),
+  telegramBot: object(['chat'], { chat: { type: 'string', title: 'Chat' } }),
+}
 const madeUp = siteProvider({
   providerId: 'fixture-sender',
   displayName: 'Fixture Sender',
   description: 'A made-up Provider.',
   documentationUrl: '',
   categories: ['email'],
-  capabilities: ['emailSend', 'smsSend', 'telegramBot'],
+  capabilities: zProviderCapability.options.filter((capability) => capability in useSchemas),
   setup: 'sms',
   accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
   smsSendSchema: object(['from'], { from: { type: 'string', title: 'From number' } }),
-  useSchemas: {
-    emailSend: object(['from'], { from: { type: 'string', title: 'From address' } }),
-    smsSend: object(['from'], { from: { type: 'string', title: 'From number' } }),
-    telegramBot: object(['chat'], { chat: { type: 'string', title: 'Chat' } }),
-  },
+  useSchemas,
   accountNoun: 'workspace',
   accountNounPlural: 'workspaces',
 })

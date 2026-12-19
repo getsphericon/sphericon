@@ -1117,6 +1117,20 @@ func (c *InputsImpl) ImageUpload(source site.SiteImagesUploadReq) imageupload.In
 	// imageuploadInput.MembershipID: ignore
 	return imageuploadInput
 }
+func (c *InputsImpl) IntegrationChannelIn(source site.IntegrationChannel) channels.Channel {
+	var channelsChannel channels.Channel
+	switch source {
+	case site.IntegrationChannelEmail:
+		channelsChannel = channels.Email
+	case site.IntegrationChannelSMS:
+		channelsChannel = channels.SMS
+	case site.IntegrationChannelTelegram:
+		channelsChannel = channels.Telegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return channelsChannel
+}
 func (c *InputsImpl) IntegrationCreate(source *site.SiteCreateIntegrationInput) (integrations.CreateInput, error) {
 	var integrationsCreateInput integrations.CreateInput
 	if source != nil {
@@ -1125,7 +1139,7 @@ func (c *InputsImpl) IntegrationCreate(source *site.SiteCreateIntegrationInput) 
 		integrationsCreateInput.IsDefault = boolIn((*source).IsDefault)
 		integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn((*source).MaxPerSecond)
 		integrationsCreateInput.MaxPerDay = maxPerDayPtrIn((*source).MaxPerDay)
-		integrationsConfigInput, err := integrationCreateConfigIn((*source).Config)
+		integrationsConfigInput, err := integrationCreateConfigIn(c, (*source).Config)
 		if err != nil {
 			return integrationsCreateInput, err
 		}
@@ -1143,7 +1157,7 @@ func (c *InputsImpl) IntegrationCredentials(source *site.SiteSaveIntegrationCred
 		// integrationsUpdateInput.IsDefault: ignore
 		// integrationsUpdateInput.MaxPerSecond: ignore
 		// integrationsUpdateInput.MaxPerDay: ignore
-		patchField, err := integrationConfigSet((*source).Config)
+		patchField, err := integrationConfigSet(c, (*source).Config)
 		if err != nil {
 			return integrationsUpdateInput, err
 		}

@@ -341,6 +341,8 @@ type Inputs interface {
 	// goverter:map SendingSource Source | requiredSendingSourceIn
 	ContactOptOut(source *siteapi.ContactOptOutInput) (unsubscriberecording.ContactOptOutInput, error)
 	// goverter:enum:transform value
+	IntegrationChannelIn(source siteapi.IntegrationChannel) channels.Channel
+	// goverter:enum:transform value
 	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
 	EngagementTrackingState(source siteapi.EngagementTrackingState) trackingconsent.State
@@ -1443,7 +1445,7 @@ var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union of a save of the credentials onto the module's
 // provider-neutral input; a oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationConfigIn(c Inputs, in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
 	case siteapi.SiteConnectedSesConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.SiteConnectedSesConfigInput
@@ -1461,13 +1463,13 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	case siteapi.SiteGenericConfigInputSiteIntegrationConfigInputSum:
-		return genericConfigIn(in.OneOf.SiteGenericConfigInput), nil
+		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // integrationCreateConfigIn maps sender selection on creation.
-func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationCreateConfigIn(c Inputs, in siteapi.SiteCreateIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
 	case siteapi.SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.SiteConnectedSesConfigInput
@@ -1485,21 +1487,21 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	case siteapi.SiteGenericConfigInputSiteCreateIntegrationConfigInputSum:
-		return genericConfigIn(in.OneOf.SiteGenericConfigInput), nil
+		return genericConfigIn(c, in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // genericConfigIn maps a sender of any Provider: its Channel, its Connection if it has one and the
 // values the Provider's use schema checks.
-func genericConfigIn(cfg siteapi.SiteGenericConfigInput) integrations.ConfigInput {
+func genericConfigIn(c Inputs, cfg siteapi.SiteGenericConfigInput) integrations.ConfigInput {
 	var connection *int64
 	if id, ok := cfg.ConnectionId.Get(); ok {
 		connection = new(convert.Key(id))
 	}
 	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
 		ProviderID: providers.ID(cfg.ProviderId), ConnectionID: connection,
-		Channel: channels.Channel(cfg.Channel), Values: cfg.Values,
+		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
 	}}
 }
 
@@ -1524,8 +1526,8 @@ func knownSenderConfigIn(in siteapi.KnownSenderConfigInput) (integrations.Config
 }
 
 // integrationConfigSet is the config a save of the credentials sets.
-func integrationConfigSet(in siteapi.SiteIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
-	cfg, err := integrationConfigIn(in)
+func integrationConfigSet(c Inputs, in siteapi.SiteIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
+	cfg, err := integrationConfigIn(c, in)
 	if err != nil {
 		return patch.Field[integrations.ConfigInput]{}, err
 	}

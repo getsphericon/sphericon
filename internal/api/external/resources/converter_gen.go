@@ -2643,6 +2643,16 @@ func (c *ConverterImpl) FrequencyCapToResource(source frequencycap.Setting) exte
 	externalapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return externalapiFrequencyCap
 }
+func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGeneric) external.GenericConfig {
+	var externalapiGenericConfig external.GenericConfig
+	externalapiGenericConfig.Kind = genericConfigKind(source)
+	externalapiGenericConfig.ProviderId = providerIDOut(source.ProviderID)
+	externalapiGenericConfig.ConnectionId = optEntityID(source.ConnectionID)
+	externalapiGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
+	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
+	externalapiGenericConfig.Address = source.Address
+	return externalapiGenericConfig
+}
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
 	var externalapiHoldReason external.HoldReason
 	switch source {
@@ -5662,6 +5672,16 @@ func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.
 	externalapiLinkClicks.URL = source.URL
 	externalapiLinkClicks.Clicks = count(source.Clicks)
 	return externalapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[string]string) external.SenderValues {
+	var externalapiSenderValues external.SenderValues
+	if source != nil {
+		externalapiSenderValues = make(external.SenderValues, len(source))
+		for key, value := range source {
+			externalapiSenderValues[key] = value
+		}
+	}
+	return externalapiSenderValues
 }
 func (c *ConverterImpl) mapStringStringToExternalapiSmsSenderSettings(source map[string]string) external.SmsSenderSettings {
 	var externalapiSmsSenderSettings external.SmsSenderSettings

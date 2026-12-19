@@ -3858,6 +3858,16 @@ func (c *ConverterImpl) FrequencyCapToResource(source frequencycap.Setting) site
 	siteapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return siteapiFrequencyCap
 }
+func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGeneric) site.SiteGenericConfig {
+	var siteapiSiteGenericConfig site.SiteGenericConfig
+	siteapiSiteGenericConfig.Kind = genericConfigKind(source)
+	siteapiSiteGenericConfig.ProviderId = providerIDOut(source.ProviderID)
+	siteapiSiteGenericConfig.ConnectionId = optEntityID(source.ConnectionID)
+	siteapiSiteGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
+	siteapiSiteGenericConfig.Values = c.mapStringStringToSiteapiSiteSenderValues(source.Values)
+	siteapiSiteGenericConfig.Address = source.Address
+	return siteapiSiteGenericConfig
+}
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
 	var siteapiSiteHeldOptOut site.SiteHeldOptOut
 	if source != nil {
@@ -4173,7 +4183,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 			siteapiSiteIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
 		}
 	}
-	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(source, context)
+	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(c, source, context)
 	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(source, context)
 	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	if source.InboundAdapters != nil {
@@ -8900,6 +8910,16 @@ func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clic
 	siteapiLinkClicks.URL = source.URL
 	siteapiLinkClicks.Clicks = count(source.Clicks)
 	return siteapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[string]string) site.SiteSenderValues {
+	var siteapiSiteSenderValues site.SiteSenderValues
+	if source != nil {
+		siteapiSiteSenderValues = make(site.SiteSenderValues, len(source))
+		for key, value := range source {
+			siteapiSiteSenderValues[key] = value
+		}
+	}
+	return siteapiSiteSenderValues
 }
 func (c *ConverterImpl) mapStringStringToSiteapiSmsSenderSettings(source map[string]string) site.SmsSenderSettings {
 	var siteapiSmsSenderSettings site.SmsSenderSettings
