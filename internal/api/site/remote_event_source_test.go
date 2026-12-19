@@ -86,7 +86,8 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 		"userId": "fixture-remote-visitor", "traits": map[string]string{"email": fixtures.ContactAliceEmail},
 	})
 	deliver(paths.TestDelivery, backend.Key, track, http.StatusOK)
-	assert.Equal(t, []string{"testParsed"}, attempts(backend.Resource.InputId))
+	sample := string(siteapi.SiteTrackingOutcomeTestParsed)
+	assert.Equal(t, []string{sample}, attempts(backend.Resource.InputId))
 	afterSample := lo.Filter(listEventSources(t, member), func(input siteapi.SiteEventSourceResource, _ int) bool {
 		return input.Platform == remoteFeedID
 	})
@@ -96,8 +97,9 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	deliver(paths.Delivery, backend.Key, track, http.StatusOK)
 	deliver(paths.Delivery, backend.Key, track, http.StatusOK)
 	deliver(paths.Delivery, backend.Key, identify, http.StatusOK)
-	assert.Equal(t, []string{"accepted"}, attempts(website.Resource.InputId))
-	assert.ElementsMatch(t, []string{"testParsed", "accepted", "duplicate", "accepted"}, attempts(backend.Resource.InputId))
+	accepted := string(siteapi.SiteTrackingOutcomeAccepted)
+	assert.Equal(t, []string{accepted}, attempts(website.Resource.InputId))
+	assert.ElementsMatch(t, []string{sample, accepted, string(siteapi.SiteTrackingOutcomeDuplicate), accepted}, attempts(backend.Resource.InputId))
 
 	exported, err := owner.SiteContactsExport(ctx, siteapi.SiteContactsExportParams{
 		WorkspaceId: acme(), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)),

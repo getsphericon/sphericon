@@ -29,8 +29,8 @@ test('an interrupted authorization can return to Data sources and restart setup'
 })
 
 test.each([
-  { capabilities: ['commerceSync', 'businessEvents'], route: 'connect-store' },
-  { capabilities: ['commerceSync', 'businessEvents', 'eventSource'], route: 'platforms' },
+  { capabilities: SHOPIFY_SETUP_PROVIDER.capabilities, route: 'connect-store' },
+  { capabilities: [...SHOPIFY_SETUP_PROVIDER.capabilities, 'eventSource'], route: 'platforms' },
 ] as const)(
   'a successful authorization returns the member to $route',
   async ({ capabilities, route }) => {
