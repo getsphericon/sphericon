@@ -36,9 +36,9 @@ const (
 )
 
 var (
-	errOAuthCallback     = validation.Unprocessable("connections: invalid OAuth callback", i18n.ErrorsConnectionOauthCallback)
+	errOAuthCallback     = validation.InvalidReference("connections: invalid OAuth callback", i18n.ErrorsConnectionOauthCallback)
 	ErrOAuthAccountTaken = validation.Conflict("connections: external account already connected", i18n.ErrorsConnectionOauthAccountTaken)
-	errOAuthRequired     = validation.Unprocessable("connections: OAuth authorization required", i18n.ErrorsConnectionOauthRequired)
+	errOAuthRequired     = validation.Conflict("connections: OAuth authorization required", i18n.ErrorsConnectionOauthRequired)
 	oauthConstraints     = db.Declare(
 		db.Refusal("connections_active_external_account", ErrOAuthAccountTaken),
 		db.Fault("provider_oauth_attempts_state_hash_key", "the OAuth nonce is random"),

@@ -103,7 +103,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
 	}
 	_, err = other.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: globex})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	require.Zero(t, exchanges.Load())
 
 	// test writes: this store obtains its own OAuth credentials from the provider fixture.
@@ -111,7 +111,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "shopify", row.ProviderId)
 	_, err = owner.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	require.EqualValues(t, 1, exchanges.Load())
 
 	_, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
@@ -128,7 +128,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	_, err = owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 		CallbackQuery: shopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
 	}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	require.EqualValues(t, 1, exchanges.Load())
 
 	readParams := siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ID: row.ID}
