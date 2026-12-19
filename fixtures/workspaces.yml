@@ -4551,7 +4551,8 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 
-# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go);
+# a refund of the live one leaves its lines (segments_order_lines_test.go).
 - id: 1000680 # fixture: SegLinesSku
   revision: 1
   name: SegLinesSku
