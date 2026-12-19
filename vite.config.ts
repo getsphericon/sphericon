@@ -154,6 +154,9 @@ export default defineConfig({
         // worktree's own slot in a linked one.
         port: Number(process.env.FRONTEND_PORT ?? 5173),
         strictPort: true,
+        // Transform the entry and its imports at startup, so the dependency optimizer has run when
+        // the daemon's readiness check (.mise.toml) asks for /src/main.tsx.
+        warmup: { clientFiles: ['./src/main.tsx'] },
         // The dev server listens on every interface (host: true), so it serves only what
         // index.html reaches: the modules it imports and the assets they reference, transitively.
         // Any other file of the checkout is a 403. `strict: 'extended'` (plugin-loaded modules

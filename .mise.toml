@@ -254,7 +254,10 @@ proxy = false
 [daemons.frontend]
 run = "exec pnpm exec vite"
 port = { auto = true, base = 5173 }
-ready_cmd = "nc -z 127.0.0.1 $FRONTEND_PORT"
+# Ready is "the app's entry module transforms", not "the port is open": Vite listens before it has
+# optimized its dependencies, and a page opened then is blank. The request waits for the
+# optimizer, and server.warmup (vite.config.ts) starts that work at startup.
+ready_cmd = "curl -sf -o /dev/null http://127.0.0.1:$FRONTEND_PORT/src/main.tsx"
 proxy = false
 
 # The Brightpath site. NODE_USE_SYSTEM_CA makes Node trust the certificate `caddy trust` installed.

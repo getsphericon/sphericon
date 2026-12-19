@@ -7,7 +7,8 @@
 #
 #   dev-panes.sh open            (dev)
 #   dev-panes.sh close [<dir>]   (dev:down; worktrees:rm passes the worktree's directory)
-#   dev-panes.sh errors          (the errors pane's command)
+#   dev-panes.sh errors [--once] (the errors pane's command; --once prints the stack's warnings
+#                                 and errors so far and exits, for an agent to read)
 #
 # The block IDs Rex returns are kept in the checkout's own git dir, so a second `dev` reopens only
 # a pane that was closed, and `dev:down` closes them from any pane or session. A Rex error warns
@@ -18,6 +19,11 @@
 set -eu
 
 action=$1
+once=0
+if [ "$action" = errors ] && [ "${2:-}" = --once ]; then
+  once=1
+  shift
+fi
 cd "${2:-.}"
 state="$(git rev-parse --absolute-git-dir)/sphericon-dev-panes"
 
@@ -64,17 +70,23 @@ close)
   rm -f "$state"
   ;;
 errors)
-  # Every daemon's warnings and errors: the last 20, then new ones as they come, each line led by
-  # its time and daemon only. pitchfork applies --regex to the history but drops every new line
-  # under --follow, so the live stream is filtered by grep.
+  # Every daemon's warnings and errors since the stack started (`dev` empties the logs of a
+  # stopped stack), then new ones as they come, each line led by its time and daemon only.
+  # Both are filtered by grep: pitchfork's --regex drops every new line under --follow and takes
+  # no \b.
   pattern='\b(WRN|ERR|WARN|ERROR)\b|\[vite\].*(error|failed)'
+  if [ "$once" = 1 ]; then
+    mise daemons logs --group stack --no-pager | grep -E "$pattern" |
+      sed -E 's/^[0-9-]+ ([0-9:]+) \[[^]]*\/([a-z]+)\] /\1 \2 /'
+    exit 0
+  fi
   {
-    mise daemons logs --group stack -n 20 --no-pager --regex "$pattern"
+    mise daemons logs --group stack --no-pager | grep -E "$pattern"
     mise daemons logs --group stack --follow -n 0 | grep --line-buffered -E "$pattern"
   } | sed -l -E 's/^[0-9-]+ ([0-9:]+) \[[^]]*\/([a-z]+)\] /\1 \2 /'
   ;;
 *)
-  echo "usage: dev-panes.sh open | close [<dir>] | errors" >&2
+  echo "usage: dev-panes.sh open | close [<dir>] | errors [--once]" >&2
   exit 2
   ;;
 esac
