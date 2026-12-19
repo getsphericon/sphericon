@@ -194,6 +194,7 @@ type ConfigInput struct {
 	Inbox    *InboxConfig
 	Telegram *TelegramConfig
 	SMS      *SMSConfig
+	Generic  *GenericConfig
 }
 
 // CreateInput is a new Integration. A blank Name names it after where it sends from (defaultName).
@@ -594,7 +595,11 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, kind p
 			return nil, err
 		}
 	}
-	if err := m.validate(provider, plaintext); err != nil {
+	if cfg.Generic != nil {
+		if err := m.refuseGenericChange(row, *cfg.Generic); err != nil {
+			return nil, err
+		}
+	} else if err := m.validate(provider, plaintext); err != nil {
 		return nil, err
 	}
 	if plaintext, err = m.senderConfig(ctx, kind, *cfg, plaintext); err != nil {
@@ -756,7 +761,7 @@ func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (pro
 	if err != nil {
 		return "", "", nil, err
 	}
-	if in.Telegram == nil {
+	if in.Telegram == nil && in.Generic == nil {
 		if err := m.validate(provider, plaintext); err != nil {
 			return "", "", nil, err
 		}
@@ -812,6 +817,8 @@ func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (pr
 		return providers.SMS, providers.SMS.Channel(), plaintext, err
 	case in.Telegram != nil:
 		return providers.Telegram, providers.Telegram.Channel(), []byte("{}"), nil
+	case in.Generic != nil:
+		return m.marshalGeneric(ctx, s, *in.Generic)
 	}
 	return "", "", nil, configError(errUnknownProvider)
 }
@@ -850,8 +857,9 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 			requiredField(fieldname.Region, c.Region, 1),
 			requiredField("accessKeyId", c.AccessKeyID, integrationbounds.NewSecretMinLength),
 			validEndpoint(c.Endpoint))
-	case providers.Inbox, providers.Telegram, providers.SMS:
-		// A Test inbox has no fields, and a bot's or an account's are checked with its provider.
+	case providers.Inbox, providers.Telegram, providers.SMS, providers.Generic:
+		// A Test inbox has no fields, and a bot's, an account's or a generic sender's are checked
+		// with its provider.
 	}
 	return nil
 }
@@ -894,6 +902,8 @@ func defaultName(c RedactedConfig) string {
 		return "Telegram bot"
 	case c.SMS != nil:
 		return "SMS (" + c.SMS.Settings[providers.SMSSenderSetting] + ")"
+	case c.Generic != nil:
+		return cmp.Or(c.Generic.Address, string(c.Generic.ProviderID))
 	}
 	return ""
 }
@@ -927,6 +937,7 @@ type RedactedConfig struct {
 	Inbox    *RedactedInbox
 	Telegram *RedactedTelegram
 	SMS      *SMSConfig
+	Generic  *RedactedGeneric
 }
 
 type (
@@ -977,6 +988,9 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 		if cfg.Telegram != nil {
 			cfg.Telegram.ConnectionID = *row.ConnectionID
 		}
+	}
+	if cfg.Generic != nil {
+		cfg.Generic.ConnectionID = row.ConnectionID
 	}
 	if err == nil && cfg.SMS != nil {
 		if row.ConnectionID == nil {
@@ -1045,6 +1059,8 @@ func senderConnection(in *ConfigInput) *int64 {
 		return &in.SES.ConnectionID
 	case in.Telegram != nil:
 		return &in.Telegram.ConnectionID
+	case in.Generic != nil:
+		return in.Generic.ConnectionID
 	}
 	return nil
 }

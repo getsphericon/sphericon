@@ -143,6 +143,8 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 			}
 		case providers.Inbox:
 			return providerexecutor.SettingsIncompatible
+		case providers.Generic:
+			// A generic sender keeps no setting of the account's, only its own values.
 		}
 	}
 	if from == check.setup.Version {
@@ -170,7 +172,7 @@ func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
 		return providercatalog.SetupSMTP
 	case providers.Telegram:
 		return providercatalog.SetupTelegram
-	case providers.SMS, providers.Inbox:
+	case providers.SMS, providers.Inbox, providers.Generic:
 		return ""
 	}
 	return ""

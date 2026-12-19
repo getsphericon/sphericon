@@ -1460,6 +1460,8 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 	case siteapi.ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
+	case siteapi.SiteGenericConfigInputSiteIntegrationConfigInputSum:
+		return genericConfigIn(in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
@@ -1484,8 +1486,23 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 	case siteapi.ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
+	case siteapi.SiteGenericConfigInputSiteCreateIntegrationConfigInputSum:
+		return genericConfigIn(in.OneOf.SiteGenericConfigInput), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+// genericConfigIn maps a sender of any Provider: its Channel, its Connection if it has one and the
+// values the Provider's use schema checks.
+func genericConfigIn(cfg siteapi.SiteGenericConfigInput) integrations.ConfigInput {
+	var connection *int64
+	if id, ok := cfg.ConnectionId.Get(); ok {
+		connection = new(convert.Key(id))
+	}
+	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
+		ProviderID: providers.ID(cfg.ProviderId), ConnectionID: connection,
+		Channel: channels.Channel(cfg.Channel), Values: cfg.Values,
+	}}
 }
 
 // knownSenderConfigIn maps settings supplied before a Connection exists.

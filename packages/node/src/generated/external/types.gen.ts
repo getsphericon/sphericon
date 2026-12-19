@@ -10421,7 +10421,8 @@ export const IntegrationProvider = {
   SES: 'ses',
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
-  SMS: 'sms'
+  SMS: 'sms',
+  GENERIC: 'generic'
 } as const;
 
 /**

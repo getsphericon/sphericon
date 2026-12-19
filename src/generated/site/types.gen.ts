@@ -6284,7 +6284,29 @@ export type DryRunRuleInput = {
   eventId: EntityId;
 };
 
+export type EditableGenericSenderSettings = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+};
+
 export type EditableSenderConfig = ({
+  kind: 'generic';
+} & EditableGenericSenderSettings) | ({
   kind: 'connectedSmtp';
 } & EditableSmtpSenderSettings) | ({
   kind: 'connectedSes';
@@ -8425,7 +8447,8 @@ export const IntegrationProvider = {
   SES: 'ses',
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
-  SMS: 'sms'
+  SMS: 'sms',
+  GENERIC: 'generic'
 } as const;
 
 /**
@@ -15639,7 +15662,9 @@ export type SiteCreateIntegrationConfigInput = ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput) | ({
   kind: 'connectedSes';
-} & SiteConnectedSesConfigInput);
+} & SiteConnectedSesConfigInput) | ({
+  kind: 'generic';
+} & SiteGenericConfigInput);
 
 /**
  * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
@@ -16698,6 +16723,56 @@ export type SiteForgotPasswordInput = {
 };
 
 /**
+ * A sender of any Provider as the console reads it.
+ */
+export type SiteGenericConfig = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+  /**
+   * The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+   */
+  address: string;
+};
+
+/**
+ * A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
+ */
+export type SiteGenericConfigInput = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Connection the sender sends through; omitted for a Built-in provider.
+   */
+  connectionId?: EntityId;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SiteSenderValues;
+};
+
+/**
  * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
  */
 export type SiteHeldOptOut = {
@@ -16889,7 +16964,9 @@ export type SiteIntegrationConfig = ({
   kind: 'connectedSms';
 } & ConnectedSmsConfig) | ({
   kind: 'connectedSes';
-} & SiteConnectedSesConfig);
+} & SiteConnectedSesConfig) | ({
+  kind: 'generic';
+} & SiteGenericConfig);
 
 /**
  * An Integration's config as the console writes it, discriminated by `kind`
@@ -16902,7 +16979,9 @@ export type SiteIntegrationConfigInput = ({
   kind: 'connectedSms';
 } & ConnectedSmsConfigInput) | ({
   kind: 'connectedSes';
-} & SiteConnectedSesConfigInput);
+} & SiteConnectedSesConfigInput) | ({
+  kind: 'generic';
+} & SiteGenericConfigInput);
 
 /**
  * A workspace sending-provider integration
@@ -19807,6 +19886,13 @@ export type SiteSegmentResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * The values of a sender's fields, by the property names of the Provider's use schema.
+ */
+export type SiteSenderValues = {
+  [key: string]: string;
 };
 
 /**

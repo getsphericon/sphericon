@@ -1,4 +1,4 @@
-import { Alert, Stack } from '@mantine/core'
+import { Alert, SegmentedControl, Stack } from '@mantine/core'
 import { useSessionStorage } from '@mantine/hooks'
 import { useQuery, useSuspenseQueries } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -10,7 +10,12 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
 import { CreateIntegrationForm } from '../../../components/sending-setup/CreateIntegrationForm.tsx'
-import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
+import { GenericSenderForm } from '../../../components/sending-setup/GenericSenderForm.tsx'
+import {
+  CONNECTED_SENDER_CHANNEL,
+  genericSenderChannels,
+  sendingProviderTile,
+} from '../../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
@@ -20,6 +25,7 @@ import {
   siteSendingSetupOutcomeOptions,
   siteSendingSetupRepairStatusOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { IntegrationChannel } from '../../../generated/site/types.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
 import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
@@ -98,10 +104,20 @@ function NewSendingAccountSender({
   }
   const provider = catalog.find(({ providerId }) => providerId === connection.providerId)
   const tile = provider && sendingProviderTile(provider)
-  const unavailable =
-    !tile ||
-    connection.paused ||
-    (tile === 'connectedTelegram' && accountSenders(senders, connectionId).length > 0)
+  const typedTaken =
+    tile === 'connectedTelegram' && accountSenders(senders, connectionId).length > 0
+  // The Channels a sender can be added on: the typed kind's, and the ones the Provider's use schemas
+  // add (GenericSenderForm). A repair is of the typed kind's alone.
+  const typedChannel = tile && !typedTaken ? CONNECTED_SENDER_CHANNEL[tile] : undefined
+  const genericChannels = provider && !repair ? genericSenderChannels(provider) : []
+  const channels = [...(typedChannel ? [typedChannel] : []), ...genericChannels]
+  const [picked, setPicked] = useState<IntegrationChannel | undefined>(undefined)
+  const channel = channels.find((item) => item === picked) ?? channels[0]
+  const channelLabels: Record<IntegrationChannel, string> = {
+    email: t(($) => $.settings.integrations.channels.email),
+    sms: t(($) => $.settings.integrations.channels.sms),
+    telegram: t(($) => $.settings.sendingProviders.messengers),
+  }
   const toAccount = () => void navigate({ to: accountRoute.to, params })
 
   return (
@@ -131,7 +147,7 @@ function NewSendingAccountSender({
             />
           )
         }
-        if (!canManage || unavailable) {
+        if (!canManage || channel === undefined || provider === undefined || connection.paused) {
           return (
             <Stack align="start">
               <Alert>
@@ -144,6 +160,33 @@ function NewSendingAccountSender({
               </ButtonLink>
             </Stack>
           )
+        }
+        const picker = channels.length > 1 && (
+          <SegmentedControl
+            data={channels.map((value) => ({ value, label: channelLabels[value] }))}
+            value={channel}
+            onChange={(value) => setPicked(channels.find((item) => item === value))}
+          />
+        )
+        if (genericChannels.includes(channel)) {
+          return (
+            <Stack>
+              {picker}
+              <GenericSenderForm
+                key={channel}
+                workspaceId={workspaceId}
+                connection={connection}
+                provider={provider}
+                channel={channel}
+                onBack={toAccount}
+                onDone={toAccount}
+              />
+            </Stack>
+          )
+        }
+        if (tile === undefined) {
+          // Only a typed kind has no Channel here but the generic ones, which returned above.
+          return null
         }
         const form = (
           <CreateIntegrationForm
@@ -172,7 +215,12 @@ function NewSendingAccountSender({
         if (repair) {
           return <RepairStatusGate params={params}>{form}</RepairStatusGate>
         }
-        return form
+        return (
+          <Stack>
+            {picker}
+            {form}
+          </Stack>
+        )
       }}
     </SettingsFrame>
   )

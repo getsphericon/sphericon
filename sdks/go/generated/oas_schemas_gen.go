@@ -36741,6 +36741,7 @@ const (
 	IntegrationProviderInbox    IntegrationProvider = "inbox"
 	IntegrationProviderTelegram IntegrationProvider = "telegram"
 	IntegrationProviderSMS      IntegrationProvider = "sms"
+	IntegrationProviderGeneric  IntegrationProvider = "generic"
 )
 
 // AllValues returns all IntegrationProvider values.
@@ -36751,6 +36752,7 @@ func (IntegrationProvider) AllValues() []IntegrationProvider {
 		IntegrationProviderInbox,
 		IntegrationProviderTelegram,
 		IntegrationProviderSMS,
+		IntegrationProviderGeneric,
 	}
 }
 
@@ -36766,6 +36768,8 @@ func (s IntegrationProvider) MarshalText() ([]byte, error) {
 	case IntegrationProviderTelegram:
 		return []byte(s), nil
 	case IntegrationProviderSMS:
+		return []byte(s), nil
+	case IntegrationProviderGeneric:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -36789,6 +36793,9 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 		return nil
 	case IntegrationProviderSMS:
 		*s = IntegrationProviderSMS
+		return nil
+	case IntegrationProviderGeneric:
+		*s = IntegrationProviderGeneric
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
