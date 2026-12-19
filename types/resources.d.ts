@@ -3741,10 +3741,10 @@ export default interface Resources {
         "commerceSync": "Commerce import",
         "error": "Store authorization failed.",
         "finish": "Save authorization",
-        "fixedScopes": "The Shopify app requests a fixed set of permissions. If a required scope is missing, ask the Instance operator to review the app settings before reauthorizing.",
+        "fixedScopes": "The {{provider}} app requests a fixed set of permissions. If a required scope is missing, ask the Instance operator to review the app settings before reauthorizing.",
         "reauthorize": "Reauthorize",
         "revoke": "Revoke authorization",
-        "revokeDescription": "This uninstalls the app from the store and stops its Shopify uses until you authorize it again.",
+        "revokeDescription": "This uninstalls the app from the store and stops its {{provider}} uses until you authorize it again.",
         "revoked": "Store authorization revoked.",
         "stopOrdersBeforeRevoke": "Stop live orders before revoking this authorization.",
         "title": "Store authorization"
@@ -4696,6 +4696,7 @@ export default interface Resources {
         "oauthRequired": "Authorize the account to grant access.",
         "oauthSaved": "The Connection has a saved authorization.",
         "open": "Open store",
+        "orderCallbackVerification": "For {{provider}} order callbacks, Sphericon verifies the signature of the request body and checks the store domain, topic and callback URL for this Connection.",
         "ordersInactive": "Live orders are off",
         "overview": "Store overview",
         "receivingOrders": "Live orders are on",
@@ -4704,8 +4705,7 @@ export default interface Resources {
         "return": "Back to Data sources",
         "saved": "Store authorization saved.",
         "settings": "Store settings",
-        "setupUnavailable": "Store authorization is unavailable.",
-        "shopifyCallbackVerification": "For Shopify paid-order callbacks, Sphericon verifies the HMAC signature of the request body and checks the store domain, topic and callback URL for this Connection."
+        "setupUnavailable": "Store authorization is unavailable."
       },
       "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
       "testEventTitle": "Send a test event",

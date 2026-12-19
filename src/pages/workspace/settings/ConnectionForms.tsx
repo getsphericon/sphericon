@@ -7,11 +7,13 @@ import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { ProviderSetup } from '../../../generated/site/types.gen.ts'
 import type { ConnectionCheck, ConnectionResource } from '../../../generated/site/types.gen.ts'
-import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
+import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 
 export function ConnectionCheckModal({
+  workspaceId,
   record,
   report,
   pending,
@@ -21,6 +23,7 @@ export function ConnectionCheckModal({
   onEdit,
   onReauthorize,
 }: {
+  workspaceId: string
   record: ConnectionResource
   report: ConnectionCheck | undefined
   pending: boolean
@@ -31,6 +34,7 @@ export function ConnectionCheckModal({
   onReauthorize?: (() => void) | undefined
 }) {
   const { t } = useTranslation()
+  const entry = useProviderEntry(workspaceId, record.providerId)
   const missingPermissions = report?.permissions.some(
     ({ availability }) => availability === 'unavailable',
   )
@@ -53,8 +57,10 @@ export function ConnectionCheckModal({
           </Alert>
         )}
         {report && <ConnectionCheckReport report={report} />}
-        {record.providerId === SHOPIFY_PROVIDER_ID && permissionDenied && (
-          <Text size="sm">{t(($) => $.settings.connectionOAuth.fixedScopes)}</Text>
+        {entry?.setup === ProviderSetup.OAUTH && permissionDenied && (
+          <Text size="sm">
+            {t(($) => $.settings.connectionOAuth.fixedScopes, { provider: entry.displayName })}
+          </Text>
         )}
         {!pending && (
           <Group justify="end">
