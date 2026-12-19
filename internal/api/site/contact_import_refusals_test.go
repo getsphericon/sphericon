@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -477,7 +478,7 @@ func TestAnImportedRefusalOfATopicKeepsTheEnrollmentActive(t *testing.T) {
 	})
 	require.NoError(t, err)
 	before := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
-	require.Equal(t, automationrun.ProgressStateActive, before, "Alice is enrolled")
+	require.Equal(t, runstate.ProgressStateActive, before, "Alice is enrolled")
 
 	imp := uploaded(t, owner, "email,status\n"+alice.Email.String()+",promo\n")
 	in := mappingInput(t, imp)
@@ -487,5 +488,5 @@ func TestAnImportedRefusalOfATopicKeepsTheEnrollmentActive(t *testing.T) {
 	runImport(t, env, owner, imp, in)
 
 	after := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
-	assert.Equal(t, automationrun.ProgressStateActive, after, "the Enrollment stays active")
+	assert.Equal(t, runstate.ProgressStateActive, after, "the Enrollment stays active")
 }

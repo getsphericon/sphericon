@@ -5,13 +5,9 @@ package resources
 
 import (
 	"fmt"
-	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
-	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
-	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	sendingsetupsubmission "github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
@@ -65,12 +61,15 @@ import (
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	signupsurvey "github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -347,35 +346,35 @@ func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) 
 	}
 	return broadcastsLocalScheduleInput
 }
-func (c *InputsImpl) BroadcastSendState(source site.BroadcastSendState) broadcast.SendState {
-	var broadcastSendState broadcast.SendState
+func (c *InputsImpl) BroadcastSendState(source site.BroadcastSendState) sendstate.SendState {
+	var sendstateSendState sendstate.SendState
 	switch source {
 	case site.BroadcastSendStateCancelled:
-		broadcastSendState = broadcast.SendStateCancelled
+		sendstateSendState = sendstate.SendStateCancelled
 	case site.BroadcastSendStateDraft:
-		broadcastSendState = broadcast.SendStateDraft
+		sendstateSendState = sendstate.SendStateDraft
 	case site.BroadcastSendStateFailed:
-		broadcastSendState = broadcast.SendStateFailed
+		sendstateSendState = sendstate.SendStateFailed
 	case site.BroadcastSendStateScheduled:
-		broadcastSendState = broadcast.SendStateScheduled
+		sendstateSendState = sendstate.SendStateScheduled
 	case site.BroadcastSendStateSending:
-		broadcastSendState = broadcast.SendStateSending
+		sendstateSendState = sendstate.SendStateSending
 	case site.BroadcastSendStateSent:
-		broadcastSendState = broadcast.SendStateSent
+		sendstateSendState = sendstate.SendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return broadcastSendState
+	return sendstateSendState
 }
-func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []broadcast.SendState {
-	var broadcastSendStateList []broadcast.SendState
+func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []sendstate.SendState {
+	var sendstateSendStateList []sendstate.SendState
 	if source != nil {
-		broadcastSendStateList = make([]broadcast.SendState, len(source))
+		sendstateSendStateList = make([]sendstate.SendState, len(source))
 		for i := 0; i < len(source); i++ {
-			broadcastSendStateList[i] = c.BroadcastSendState(source[i])
+			sendstateSendStateList[i] = c.BroadcastSendState(source[i])
 		}
 	}
-	return broadcastSendStateList
+	return sendstateSendStateList
 }
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
@@ -994,23 +993,23 @@ func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.En
 	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
 	return automationstepEnroll
 }
-func (c *InputsImpl) EnrollmentProgressState(source site.EnrollmentProgressState) automationrun.ProgressState {
-	var automationrunProgressState automationrun.ProgressState
+func (c *InputsImpl) EnrollmentProgressState(source site.EnrollmentProgressState) runstate.ProgressState {
+	var runstateProgressState runstate.ProgressState
 	switch source {
 	case site.EnrollmentProgressStateActive:
-		automationrunProgressState = automationrun.ProgressStateActive
+		runstateProgressState = runstate.ProgressStateActive
 	case site.EnrollmentProgressStateCompleted:
-		automationrunProgressState = automationrun.ProgressStateCompleted
+		runstateProgressState = runstate.ProgressStateCompleted
 	case site.EnrollmentProgressStateExited:
-		automationrunProgressState = automationrun.ProgressStateExited
+		runstateProgressState = runstate.ProgressStateExited
 	case site.EnrollmentProgressStateFailed:
-		automationrunProgressState = automationrun.ProgressStateFailed
+		runstateProgressState = runstate.ProgressStateFailed
 	case site.EnrollmentProgressStateGoalReached:
-		automationrunProgressState = automationrun.ProgressStateGoalReached
+		runstateProgressState = runstate.ProgressStateGoalReached
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return automationrunProgressState
+	return runstateProgressState
 }
 func (c *InputsImpl) EnrollmentTargetFilter(source site.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter {
 	var automationsEnrollmentTargetFilter automations.EnrollmentTargetFilter
@@ -1026,17 +1025,17 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
-func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) automationversion.EntryPolicy {
-	var automationversionEntryPolicy automationversion.EntryPolicy
+func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) entrypolicy.EntryPolicy {
+	var entrypolicyEntryPolicy entrypolicy.EntryPolicy
 	switch source {
 	case site.EntryPolicyAgain:
-		automationversionEntryPolicy = automationversion.EntryPolicyAgain
+		entrypolicyEntryPolicy = entrypolicy.EntryPolicyAgain
 	case site.EntryPolicyOnce:
-		automationversionEntryPolicy = automationversion.EntryPolicyOnce
+		entrypolicyEntryPolicy = entrypolicy.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return automationversionEntryPolicy
+	return entrypolicyEntryPolicy
 }
 func (c *InputsImpl) EventSourceTrust(source *site.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput {
 	var eventsourcesSetServerOnlyInput eventsources.SetServerOnlyInput
@@ -1342,21 +1341,21 @@ func (c *InputsImpl) OnsiteFormDraft(source *site.SiteOnsiteFormInput) onsitefor
 	}
 	return onsiteformsUpdateInput
 }
-func (c *InputsImpl) OnsiteFormFormat(source site.SiteOnsiteFormFormat) onsiteform.Format {
-	var onsiteformFormat onsiteform.Format
+func (c *InputsImpl) OnsiteFormFormat(source site.SiteOnsiteFormFormat) onsiteformdef.Format {
+	var onsiteformdefFormat onsiteformdef.Format
 	switch source {
 	case site.SiteOnsiteFormFormatBar:
-		onsiteformFormat = onsiteform.FormatBar
+		onsiteformdefFormat = onsiteformdef.FormatBar
 	case site.SiteOnsiteFormFormatEmbedded:
-		onsiteformFormat = onsiteform.FormatEmbedded
+		onsiteformdefFormat = onsiteformdef.FormatEmbedded
 	case site.SiteOnsiteFormFormatPopup:
-		onsiteformFormat = onsiteform.FormatPopup
+		onsiteformdefFormat = onsiteformdef.FormatPopup
 	case site.SiteOnsiteFormFormatSlideIn:
-		onsiteformFormat = onsiteform.FormatSlideIn
+		onsiteformdefFormat = onsiteformdef.FormatSlideIn
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return onsiteformFormat
+	return onsiteformdefFormat
 }
 func (c *InputsImpl) OnsiteFormList(source site.SiteOnsiteFormsListParams) onsiteforms.ListInput {
 	var onsiteformsListInput onsiteforms.ListInput

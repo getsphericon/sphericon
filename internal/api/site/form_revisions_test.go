@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -47,7 +48,7 @@ func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 
 	// test writes: a delivery that turns the endpoint off while the editor is open is the concurrent writer the save is tested against.
 	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).
-		SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonPersistentFailure).ExecX(ctx)
+		SetDisabledAt(time.Now()).SetDisabledReason(webhookdisabled.ReasonPersistentFailure).ExecX(ctx)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), Enabled: siteapi.NewOptBool(true)}, params)
 
 	require.NoError(t, err)

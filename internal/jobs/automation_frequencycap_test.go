@@ -5,11 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -109,7 +110,7 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	assert.False(t, due.Before(release), "queued at the release moment")
 	assert.Less(t, due.Sub(release), time.Minute, "with no more than a minute of jitter")
 	waiting := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateActive, waiting.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, waiting.ProgressState)
 	textStep := ct.env.StepIDAt(t, runID, 0)
 	assert.Equal(t, textStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
 	require.NotNil(t, waiting.DeferredSince)
@@ -126,7 +127,7 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	texts := textBodies(ct.env.Twilio.Messages())
 	require.Equal(t, []string{"Hi"}, texts)
 	done := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, done.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, done.ProgressState)
 	msg := ct.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 	assert.Equal(t, deferralcause.FrequencyCap, lo.FromPtr(msg.DeferralCause), "the message keeps why it waited")
@@ -163,7 +164,7 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	require.True(t, stepped)
 
 	moved := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateActive, moved.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, moved.ProgressState)
 	tagStep := ct.env.StepIDAt(t, runID, 1)
 	assert.Equal(t, tagStep, lo.FromPtr(moved.CurrentStepID), "the Enrollment moves to its next step")
 	assert.Nil(t, moved.DeferredSince, "and no longer waits")

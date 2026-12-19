@@ -143,7 +143,7 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 
 	assert.Equal(t, []ruleaction.Outcome{ruleaction.Succeeded, ruleaction.Succeeded, ruleaction.Skipped},
 		lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status }))
-	assert.Equal(t, string(notify.SkipReasonNotifyCap), results[2].Detail)
+	assert.Equal(t, string(automationstep.SkipNotifyCap), results[2].Detail)
 	assert.Equal(t, []string{ownerAddress, ownerAddress}, recipients(env), "the skipped one sent nothing")
 	shown := notifyCapShown(t, env)
 	assert.True(t, shown, "Needs attention shows the cap while a skip lies in the last hour")
@@ -178,7 +178,7 @@ func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {
 
 	f := fireNotify(t, env, contactID, "evt-1", nil)
 
-	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Skipped, Detail: string(notify.SkipReasonNoMembers)}}, f.Results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Skipped, Detail: string(automationstep.SkipNoMembers)}}, f.Results)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

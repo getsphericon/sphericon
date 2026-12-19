@@ -7,24 +7,16 @@ import (
 	"context"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
-	automation "github.com/getsphericon/sphericon/ent/automation"
-	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
-	automationskippedentry "github.com/getsphericon/sphericon/ent/automationskippedentry"
-	automationsteprecord "github.com/getsphericon/sphericon/ent/automationsteprecord"
-	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
-	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
-	rule "github.com/getsphericon/sphericon/ent/rule"
 	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
-	webhookendpoint "github.com/getsphericon/sphericon/ent/webhookendpoint"
 	external "github.com/getsphericon/sphericon/gen/external"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	contactconsent "github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -78,7 +70,9 @@ import (
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	definitionstate "github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -86,11 +80,14 @@ import (
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	window "github.com/getsphericon/sphericon/libs/calendar/window"
@@ -447,12 +444,12 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external
 	}
 	return externalapiAuthorList
 }
-func (c *ConverterImpl) AutomationActivityStateToResource(source automation.ActivityState) external.AutomationActivityState {
+func (c *ConverterImpl) AutomationActivityStateToResource(source definitionstate.ActivityState) external.AutomationActivityState {
 	var externalapiAutomationActivityState external.AutomationActivityState
 	switch source {
-	case automation.ActivityStateActive:
+	case definitionstate.ActivityStateActive:
 		externalapiAutomationActivityState = external.AutomationActivityStateActive
-	case automation.ActivityStateInactive:
+	case definitionstate.ActivityStateInactive:
 		externalapiAutomationActivityState = external.AutomationActivityStateInactive
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -508,12 +505,12 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		pString2 = source.Automation.PublicName
 	}
 	externalapiAutomationResource.PublicName = automationPublicName(pString2)
-	var pAutomationActivityState *automation.ActivityState
+	var pDefinitionstateActivityState *definitionstate.ActivityState
 	if source.Automation != nil {
-		pAutomationActivityState = &source.Automation.ActivityState
+		pDefinitionstateActivityState = &source.Automation.ActivityState
 	}
-	if pAutomationActivityState != nil {
-		externalapiAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
+	if pDefinitionstateActivityState != nil {
+		externalapiAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pDefinitionstateActivityState)
 	}
 	var pEntAutomationVersion *ent.AutomationVersion
 	if source.Automation != nil {
@@ -1186,20 +1183,20 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	}
 	return externalapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState) external.BroadcastSendState {
+func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.SendState) external.BroadcastSendState {
 	var externalapiBroadcastSendState external.BroadcastSendState
 	switch source {
-	case broadcast.SendStateCancelled:
+	case sendstate.SendStateCancelled:
 		externalapiBroadcastSendState = external.BroadcastSendStateCancelled
-	case broadcast.SendStateDraft:
+	case sendstate.SendStateDraft:
 		externalapiBroadcastSendState = external.BroadcastSendStateDraft
-	case broadcast.SendStateFailed:
+	case sendstate.SendStateFailed:
 		externalapiBroadcastSendState = external.BroadcastSendStateFailed
-	case broadcast.SendStateScheduled:
+	case sendstate.SendStateScheduled:
 		externalapiBroadcastSendState = external.BroadcastSendStateScheduled
-	case broadcast.SendStateSending:
+	case sendstate.SendStateSending:
 		externalapiBroadcastSendState = external.BroadcastSendStateSending
-	case broadcast.SendStateSent:
+	case sendstate.SendStateSent:
 		externalapiBroadcastSendState = external.BroadcastSendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1247,12 +1244,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 		pInt643 = source.Broadcast.TopicID
 	}
 	externalapiBroadcastSummary.TopicId = nilEntityID(pInt643)
-	var pBroadcastSendState *broadcast.SendState
+	var pSendstateSendState *sendstate.SendState
 	if source.Broadcast != nil {
-		pBroadcastSendState = &source.Broadcast.SendState
+		pSendstateSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastSendState != nil {
-		externalapiBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
+	if pSendstateSendState != nil {
+		externalapiBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
 	}
 	externalapiBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
@@ -2449,40 +2446,40 @@ func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) exte
 	externalapiEnrollStep.AutomationId = EntityID(source.AutomationID)
 	return externalapiEnrollStep
 }
-func (c *ConverterImpl) EnrollmentExitReasonToResource(source automationrun.ExitReason) external.EnrollmentExitReason {
+func (c *ConverterImpl) EnrollmentExitReasonToResource(source runstate.ExitReason) external.EnrollmentExitReason {
 	var externalapiEnrollmentExitReason external.EnrollmentExitReason
 	switch source {
-	case automationrun.ExitReasonConfigured:
+	case runstate.ExitReasonConfigured:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonConfigured
-	case automationrun.ExitReasonDeactivated:
+	case runstate.ExitReasonDeactivated:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonDeactivated
-	case automationrun.ExitReasonDirect:
+	case runstate.ExitReasonDirect:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonDirect
-	case automationrun.ExitReasonMerged:
+	case runstate.ExitReasonMerged:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonMerged
-	case automationrun.ExitReasonReply:
+	case runstate.ExitReasonReply:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonReply
-	case automationrun.ExitReasonTelegramLink:
+	case runstate.ExitReasonTelegramLink:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonTelegramLink
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiEnrollmentExitReason
 }
-func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.FailureKind) external.EnrollmentFailureKind {
+func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureKind) external.EnrollmentFailureKind {
 	var externalapiEnrollmentFailureKind external.EnrollmentFailureKind
 	switch source {
-	case automationrun.FailureKindBlockedAddress:
+	case runstate.FailureKindBlockedAddress:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindBlockedAddress
-	case automationrun.FailureKindExecution:
+	case runstate.FailureKindExecution:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindExecution
-	case automationrun.FailureKindHTTPStatus:
+	case runstate.FailureKindHTTPStatus:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindHTTPStatus
-	case automationrun.FailureKindInvalidBody:
+	case runstate.FailureKindInvalidBody:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindInvalidBody
-	case automationrun.FailureKindNetwork:
+	case runstate.FailureKindNetwork:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindNetwork
-	case automationrun.FailureKindTimeout:
+	case runstate.FailureKindTimeout:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindTimeout
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2495,18 +2492,18 @@ func (c *ConverterImpl) EnrollmentList(source pagination.NewestPage[*ent.Automat
 	externalapiEnrollmentList.NextCursor = omitEmpty(source.Next)
 	return &externalapiEnrollmentList
 }
-func (c *ConverterImpl) EnrollmentProgressStateToResource(source automationrun.ProgressState) external.EnrollmentProgressState {
+func (c *ConverterImpl) EnrollmentProgressStateToResource(source runstate.ProgressState) external.EnrollmentProgressState {
 	var externalapiEnrollmentProgressState external.EnrollmentProgressState
 	switch source {
-	case automationrun.ProgressStateActive:
+	case runstate.ProgressStateActive:
 		externalapiEnrollmentProgressState = external.EnrollmentProgressStateActive
-	case automationrun.ProgressStateCompleted:
+	case runstate.ProgressStateCompleted:
 		externalapiEnrollmentProgressState = external.EnrollmentProgressStateCompleted
-	case automationrun.ProgressStateExited:
+	case runstate.ProgressStateExited:
 		externalapiEnrollmentProgressState = external.EnrollmentProgressStateExited
-	case automationrun.ProgressStateFailed:
+	case runstate.ProgressStateFailed:
 		externalapiEnrollmentProgressState = external.EnrollmentProgressStateFailed
-	case automationrun.ProgressStateGoalReached:
+	case runstate.ProgressStateGoalReached:
 		externalapiEnrollmentProgressState = external.EnrollmentProgressStateGoalReached
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2561,12 +2558,12 @@ func (c *ConverterImpl) EnrollmentsToResources(source []*ent.AutomationRun) []ex
 	}
 	return externalapiEnrollmentResourceList
 }
-func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPolicy) external.EntryPolicy {
+func (c *ConverterImpl) EntryPolicyToResource(source entrypolicy.EntryPolicy) external.EntryPolicy {
 	var externalapiEntryPolicy external.EntryPolicy
 	switch source {
-	case automationversion.EntryPolicyAgain:
+	case entrypolicy.EntryPolicyAgain:
 		externalapiEntryPolicy = external.EntryPolicyAgain
-	case automationversion.EntryPolicyOnce:
+	case entrypolicy.EntryPolicyOnce:
 		externalapiEntryPolicy = external.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -3721,12 +3718,12 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	}
 	return externalapiRuleActionType
 }
-func (c *ConverterImpl) RuleActivityStateToResource(source rule.ActivityState) external.RuleActivityState {
+func (c *ConverterImpl) RuleActivityStateToResource(source definitionstate.ActivityState) external.RuleActivityState {
 	var externalapiRuleActivityState external.RuleActivityState
 	switch source {
-	case rule.ActivityStateActive:
+	case definitionstate.ActivityStateActive:
 		externalapiRuleActivityState = external.RuleActivityStateActive
-	case rule.ActivityStateInactive:
+	case definitionstate.ActivityStateInactive:
 		externalapiRuleActivityState = external.RuleActivityStateInactive
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4233,25 +4230,61 @@ func (c *ConverterImpl) SkippedEntryList(source pagination.NewestPage[*ent.Autom
 	externalapiSkippedEntryList.NextCursor = omitEmpty(source.Next)
 	return &externalapiSkippedEntryList
 }
-func (c *ConverterImpl) SkippedEntryReasonToResource(source automationskippedentry.Reason) external.SkippedEntryReason {
+func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipReason) external.SkippedEntryReason {
 	var externalapiSkippedEntryReason external.SkippedEntryReason
 	switch source {
-	case automationskippedentry.ReasonActiveEnrollment:
+	case automationstep.SkipActiveEnrollment:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonActiveEnrollment
-	case automationskippedentry.ReasonCooldown:
+	case automationstep.SkipContactErased:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipControlGroup:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipCooldown:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonCooldown
-	case automationskippedentry.ReasonCycle:
+	case automationstep.SkipCycle:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonCycle
-	case automationskippedentry.ReasonEnrollmentCeiling:
+	case automationstep.SkipDateTrigger:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipEnrollmentCeiling:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonEnrollmentCeiling
-	case automationskippedentry.ReasonMissed:
+	case automationstep.SkipFrequencyCap:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipInactiveTarget:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipMissed:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonMissed
-	case automationskippedentry.ReasonNoEnrollmentKey:
+	case automationstep.SkipNoDestination:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoEnrollmentKey:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonNoEnrollmentKey
-	case automationskippedentry.ReasonOnce:
+	case automationstep.SkipNoField:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoLocalTime:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoMembers:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoProperty:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoSystemSender:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNotifyCap:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipOnce:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonOnce
-	case automationskippedentry.ReasonSendLocked:
+	case automationstep.SkipRenderFailed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipSendLocked:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonSendLocked
+	case automationstep.SkipSuppressed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipTypeMismatch:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipUnconfirmed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipUnsubscribedEverything:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipUnsubscribedSource:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4474,14 +4507,14 @@ func (c *ConverterImpl) StepMessageStateToResource(source outboundmessage.Delive
 	}
 	return externalapiStepMessageState
 }
-func (c *ConverterImpl) StepOutcomeToResource(source automationsteprecord.Outcome) external.StepOutcome {
+func (c *ConverterImpl) StepOutcomeToResource(source automationstep.Outcome) external.StepOutcome {
 	var externalapiStepOutcome external.StepOutcome
 	switch source {
-	case automationsteprecord.OutcomeDone:
+	case automationstep.OutcomeDone:
 		externalapiStepOutcome = external.StepOutcomeDone
-	case automationsteprecord.OutcomePath:
+	case automationstep.OutcomePath:
 		externalapiStepOutcome = external.StepOutcomePath
-	case automationsteprecord.OutcomeSkipped:
+	case automationstep.OutcomeSkipped:
 		externalapiStepOutcome = external.StepOutcomeSkipped
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4509,6 +4542,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		externalapiStepSkipReason = external.StepSkipReasonFrequencyCap
 	case automationstep.SkipInactiveTarget:
 		externalapiStepSkipReason = external.StepSkipReasonInactiveTarget
+	case automationstep.SkipMissed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipNoDestination:
 		externalapiStepSkipReason = external.StepSkipReasonNoDestination
 	case automationstep.SkipNoEnrollmentKey:
@@ -4529,6 +4564,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		externalapiStepSkipReason = external.StepSkipReasonOnce
 	case automationstep.SkipRenderFailed:
 		externalapiStepSkipReason = external.StepSkipReasonRenderFailed
+	case automationstep.SkipSendLocked:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipSuppressed:
 		externalapiStepSkipReason = external.StepSkipReasonSuppressed
 	case automationstep.SkipTypeMismatch:
@@ -5153,14 +5190,14 @@ func (c *ConverterImpl) WebhookCreated(source external.WebhookResource) external
 	externalapiWebhookResourceHeaders.Response = source
 	return externalapiWebhookResourceHeaders
 }
-func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) external.WebhookDisabledReason {
+func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookdisabled.Reason) external.WebhookDisabledReason {
 	var externalapiWebhookDisabledReason external.WebhookDisabledReason
 	switch source {
-	case webhookendpoint.DisabledReasonGone:
+	case webhookdisabled.ReasonGone:
 		externalapiWebhookDisabledReason = external.WebhookDisabledReasonGone
-	case webhookendpoint.DisabledReasonOwner:
+	case webhookdisabled.ReasonOwner:
 		externalapiWebhookDisabledReason = external.WebhookDisabledReasonOwner
-	case webhookendpoint.DisabledReasonPersistentFailure:
+	case webhookdisabled.ReasonPersistentFailure:
 		externalapiWebhookDisabledReason = external.WebhookDisabledReasonPersistentFailure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

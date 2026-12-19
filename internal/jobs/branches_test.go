@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,7 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
-func runStatus(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id int64) automationrun.ProgressState {
+func runStatus(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id int64) runstate.ProgressState {
 	t.Helper()
 	return env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState
 }
@@ -40,7 +42,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.ProgressStateFailed, status)
+		assert.Equal(t, runstate.ProgressStateFailed, status)
 		queued := queuedSteps(t, env)
 		assert.Empty(t, queued)
 	})
@@ -51,7 +53,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.ProgressStateCompleted, status)
+		assert.Equal(t, runstate.ProgressStateCompleted, status)
 		queued := queuedSteps(t, env)
 		assert.Empty(t, queued)
 	})
@@ -62,7 +64,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		err := stepOnce(t, env, stepperOf(env, resolvingTo(&fakeSender{})), id)
 		require.Error(t, err)
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.ProgressStateFailed, status)
+		assert.Equal(t, runstate.ProgressStateFailed, status)
 	})
 
 	t.Run("a held workspace waits and asks again later", func(t *testing.T) {
@@ -81,7 +83,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		assert.True(t, schedules[0].After(time.Now().Add(10*time.Minute)))
 		assert.Empty(t, fs.sent)
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.ProgressStateActive, status, "the enrollment is unchanged")
+		assert.Equal(t, runstate.ProgressStateActive, status, "the enrollment is unchanged")
 	})
 
 	// A run that is gone was erased with its Contact (ADR 0021) after its job was

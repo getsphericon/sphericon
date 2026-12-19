@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // ID filters vertices based on their ID field.
@@ -340,43 +341,63 @@ func VersionIDNotIn(vs ...int64) predicate.AutomationRun {
 }
 
 // ProgressStateEQ applies the EQ predicate on the "progress_state" field.
-func ProgressStateEQ(v ProgressState) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldEQ(FieldProgressState, v))
+func ProgressStateEQ(v runstate.ProgressState) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldEQ(FieldProgressState, vc))
 }
 
 // ProgressStateNEQ applies the NEQ predicate on the "progress_state" field.
-func ProgressStateNEQ(v ProgressState) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNEQ(FieldProgressState, v))
+func ProgressStateNEQ(v runstate.ProgressState) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldNEQ(FieldProgressState, vc))
 }
 
 // ProgressStateIn applies the In predicate on the "progress_state" field.
-func ProgressStateIn(vs ...ProgressState) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldIn(FieldProgressState, vs...))
+func ProgressStateIn(vs ...runstate.ProgressState) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldIn(FieldProgressState, v...))
 }
 
 // ProgressStateNotIn applies the NotIn predicate on the "progress_state" field.
-func ProgressStateNotIn(vs ...ProgressState) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNotIn(FieldProgressState, vs...))
+func ProgressStateNotIn(vs ...runstate.ProgressState) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldNotIn(FieldProgressState, v...))
 }
 
 // ExitReasonEQ applies the EQ predicate on the "exit_reason" field.
-func ExitReasonEQ(v ExitReason) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldEQ(FieldExitReason, v))
+func ExitReasonEQ(v runstate.ExitReason) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldEQ(FieldExitReason, vc))
 }
 
 // ExitReasonNEQ applies the NEQ predicate on the "exit_reason" field.
-func ExitReasonNEQ(v ExitReason) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNEQ(FieldExitReason, v))
+func ExitReasonNEQ(v runstate.ExitReason) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldNEQ(FieldExitReason, vc))
 }
 
 // ExitReasonIn applies the In predicate on the "exit_reason" field.
-func ExitReasonIn(vs ...ExitReason) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldIn(FieldExitReason, vs...))
+func ExitReasonIn(vs ...runstate.ExitReason) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldIn(FieldExitReason, v...))
 }
 
 // ExitReasonNotIn applies the NotIn predicate on the "exit_reason" field.
-func ExitReasonNotIn(vs ...ExitReason) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNotIn(FieldExitReason, vs...))
+func ExitReasonNotIn(vs ...runstate.ExitReason) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldNotIn(FieldExitReason, v...))
 }
 
 // ExitReasonIsNil applies the IsNil predicate on the "exit_reason" field.
@@ -1214,23 +1235,33 @@ func DeferralCauseNotNil() predicate.AutomationRun {
 }
 
 // FailureKindEQ applies the EQ predicate on the "failure_kind" field.
-func FailureKindEQ(v FailureKind) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldEQ(FieldFailureKind, v))
+func FailureKindEQ(v runstate.FailureKind) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldEQ(FieldFailureKind, vc))
 }
 
 // FailureKindNEQ applies the NEQ predicate on the "failure_kind" field.
-func FailureKindNEQ(v FailureKind) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNEQ(FieldFailureKind, v))
+func FailureKindNEQ(v runstate.FailureKind) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldNEQ(FieldFailureKind, vc))
 }
 
 // FailureKindIn applies the In predicate on the "failure_kind" field.
-func FailureKindIn(vs ...FailureKind) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldIn(FieldFailureKind, vs...))
+func FailureKindIn(vs ...runstate.FailureKind) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldIn(FieldFailureKind, v...))
 }
 
 // FailureKindNotIn applies the NotIn predicate on the "failure_kind" field.
-func FailureKindNotIn(vs ...FailureKind) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNotIn(FieldFailureKind, vs...))
+func FailureKindNotIn(vs ...runstate.FailureKind) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldNotIn(FieldFailureKind, v...))
 }
 
 // FailureKindIsNil applies the IsNil predicate on the "failure_kind" field.

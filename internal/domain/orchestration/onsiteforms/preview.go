@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
@@ -35,7 +37,7 @@ type previewClaims struct {
 }
 
 type PreviewContent struct {
-	Format  onsiteform.Format
+	Format  onsiteformdef.Format
 	Content onsiteformdef.Content
 }
 
@@ -82,7 +84,7 @@ func (m *Module) ReadPreview(ctx context.Context, s *ent.Scoped, token string) (
 	version, err := s.OnsiteFormVersion().Query().Where(
 		onsiteformversion.ID(claims.VersionID),
 		onsiteformversion.OnsiteFormID(claims.FormID),
-		onsiteformversion.PublicationStateEQ(onsiteformversion.PublicationStateDraft),
+		onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateDraft),
 		onsiteformversion.HasOnsiteFormWith(onsiteform.RevisionEQ(claims.Revision), onsiteform.ArchivedAtIsNil()),
 	).WithOnsiteForm(func(q *ent.OnsiteFormQuery) { q.Select(onsiteform.FieldFormat) }).Only(ctx)
 	if err != nil {

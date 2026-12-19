@@ -4,11 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -128,5 +129,5 @@ func TestABroadcastWithAVolumeWarningCanBeScheduledAndSent(t *testing.T) {
 	sent, err := testhelper.Module[*broadcasts.Module](env).Send(ctx, s, id, testhelper.BroadcastRevisionIn(ctx, t, s, id))
 
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.SendStateSending, sent.SendState)
+	assert.Equal(t, sendstate.SendStateSending, sent.SendState)
 }

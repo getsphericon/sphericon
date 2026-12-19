@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // ID filters vertices based on their ID field.
@@ -321,23 +322,33 @@ func DayContainsFold(v string) predicate.OnsiteFormDailyFigures {
 }
 
 // DeviceEQ applies the EQ predicate on the "device" field.
-func DeviceEQ(v Device) predicate.OnsiteFormDailyFigures {
-	return predicate.OnsiteFormDailyFigures(sql.FieldEQ(FieldDevice, v))
+func DeviceEQ(v onsiteformdef.FigureDevice) predicate.OnsiteFormDailyFigures {
+	vc := v
+	return predicate.OnsiteFormDailyFigures(sql.FieldEQ(FieldDevice, vc))
 }
 
 // DeviceNEQ applies the NEQ predicate on the "device" field.
-func DeviceNEQ(v Device) predicate.OnsiteFormDailyFigures {
-	return predicate.OnsiteFormDailyFigures(sql.FieldNEQ(FieldDevice, v))
+func DeviceNEQ(v onsiteformdef.FigureDevice) predicate.OnsiteFormDailyFigures {
+	vc := v
+	return predicate.OnsiteFormDailyFigures(sql.FieldNEQ(FieldDevice, vc))
 }
 
 // DeviceIn applies the In predicate on the "device" field.
-func DeviceIn(vs ...Device) predicate.OnsiteFormDailyFigures {
-	return predicate.OnsiteFormDailyFigures(sql.FieldIn(FieldDevice, vs...))
+func DeviceIn(vs ...onsiteformdef.FigureDevice) predicate.OnsiteFormDailyFigures {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteFormDailyFigures(sql.FieldIn(FieldDevice, v...))
 }
 
 // DeviceNotIn applies the NotIn predicate on the "device" field.
-func DeviceNotIn(vs ...Device) predicate.OnsiteFormDailyFigures {
-	return predicate.OnsiteFormDailyFigures(sql.FieldNotIn(FieldDevice, vs...))
+func DeviceNotIn(vs ...onsiteformdef.FigureDevice) predicate.OnsiteFormDailyFigures {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OnsiteFormDailyFigures(sql.FieldNotIn(FieldDevice, v...))
 }
 
 // ViewsEQ applies the EQ predicate on the "views" field.

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // WebhookEndpointUpdate is the builder for updating WebhookEndpoint entities.
@@ -153,13 +154,13 @@ func (_u *WebhookEndpointUpdate) ClearHealthGeneration() *WebhookEndpointUpdate 
 }
 
 // SetDisabledReason sets the "disabled_reason" field.
-func (_u *WebhookEndpointUpdate) SetDisabledReason(v webhookendpoint.DisabledReason) *WebhookEndpointUpdate {
+func (_u *WebhookEndpointUpdate) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointUpdate {
 	_u.mutation.SetDisabledReason(v)
 	return _u
 }
 
 // SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableDisabledReason(v *webhookendpoint.DisabledReason) *WebhookEndpointUpdate {
+func (_u *WebhookEndpointUpdate) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointUpdate {
 	if v != nil {
 		_u.SetDisabledReason(*v)
 	}
@@ -584,13 +585,13 @@ func (_u *WebhookEndpointUpdateOne) ClearHealthGeneration() *WebhookEndpointUpda
 }
 
 // SetDisabledReason sets the "disabled_reason" field.
-func (_u *WebhookEndpointUpdateOne) SetDisabledReason(v webhookendpoint.DisabledReason) *WebhookEndpointUpdateOne {
+func (_u *WebhookEndpointUpdateOne) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointUpdateOne {
 	_u.mutation.SetDisabledReason(v)
 	return _u
 }
 
 // SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableDisabledReason(v *webhookendpoint.DisabledReason) *WebhookEndpointUpdateOne {
+func (_u *WebhookEndpointUpdateOne) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointUpdateOne {
 	if v != nil {
 		_u.SetDisabledReason(*v)
 	}

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -78,7 +79,7 @@ type Broadcast struct {
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID *int64 `json:"integration_id,omitempty"`
 	// SendState holds the value of the "send_state" field.
-	SendState broadcast.SendState `json:"send_state,omitempty"`
+	SendState sendstate.SendState `json:"send_state,omitempty"`
 	// ScheduledAt holds the value of the "scheduled_at" field.
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
 	// LocalDate holds the value of the "local_date" field.
@@ -404,7 +405,7 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field send_state", values[i])
 			} else if value.Valid {
-				_m.SendState = broadcast.SendState(value.String)
+				_m.SendState = sendstate.SendState(value.String)
 			}
 		case broadcast.FieldScheduledAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

@@ -5,6 +5,9 @@ import (
 	"math"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -74,24 +77,31 @@ type SkippedCounts struct {
 	Cycle, ActiveEnrollment, Once, Cooldown, NoEnrollmentKey, EnrollmentCeiling, Missed, SendLocked int
 }
 
-func (c *SkippedCounts) add(reason automationskippedentry.Reason, n int) {
+func (c *SkippedCounts) add(reason automationstep.SkipReason, n int) {
 	switch reason {
-	case automationskippedentry.ReasonCycle:
+	case automationstep.SkipCycle:
 		c.Cycle += n
-	case automationskippedentry.ReasonActiveEnrollment:
+	case automationstep.SkipActiveEnrollment:
 		c.ActiveEnrollment += n
-	case automationskippedentry.ReasonOnce:
+	case automationstep.SkipOnce:
 		c.Once += n
-	case automationskippedentry.ReasonCooldown:
+	case automationstep.SkipCooldown:
 		c.Cooldown += n
-	case automationskippedentry.ReasonNoEnrollmentKey:
+	case automationstep.SkipNoEnrollmentKey:
 		c.NoEnrollmentKey += n
-	case automationskippedentry.ReasonEnrollmentCeiling:
+	case automationstep.SkipEnrollmentCeiling:
 		c.EnrollmentCeiling += n
-	case automationskippedentry.ReasonMissed:
+	case automationstep.SkipMissed:
 		c.Missed += n
-	case automationskippedentry.ReasonSendLocked:
+	case automationstep.SkipSendLocked:
 		c.SendLocked += n
+	case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
+		automationstep.SkipControlGroup, automationstep.SkipUnconfirmed, automationstep.SkipNoDestination,
+		automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
+		automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger, automationstep.SkipNoProperty,
+		automationstep.SkipTypeMismatch, automationstep.SkipNoField, automationstep.SkipNoMembers,
+		automationstep.SkipNoSystemSender, automationstep.SkipNotifyCap, automationstep.SkipRenderFailed:
+		// a Step's reason: no skipped entry keeps it
 	}
 }
 
@@ -102,17 +112,17 @@ type ResultsPoint struct {
 	Date string
 }
 
-func (c *ResultCounts) add(status automationrun.ProgressState, n int) {
+func (c *ResultCounts) add(status runstate.ProgressState, n int) {
 	switch status {
-	case automationrun.ProgressStateCompleted:
+	case runstate.ProgressStateCompleted:
 		c.Completed += n
-	case automationrun.ProgressStateGoalReached:
+	case runstate.ProgressStateGoalReached:
 		c.GoalReached += n
-	case automationrun.ProgressStateExited:
+	case runstate.ProgressStateExited:
 		c.Exited += n
-	case automationrun.ProgressStateFailed:
+	case runstate.ProgressStateFailed:
 		c.Failed += n
-	case automationrun.ProgressStateActive:
+	case runstate.ProgressStateActive:
 		// An active Enrollment has not ended, so it has no ended_at to be counted by.
 	}
 }
@@ -180,9 +190,9 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 		byDay[r.Day] = c
 	}
 	var ended []struct {
-		Day           string                      `sql:"day"`
-		ProgressState automationrun.ProgressState `sql:"progress_state"`
-		N             int                         `sql:"n"`
+		Day           string                 `sql:"day"`
+		ProgressState runstate.ProgressState `sql:"progress_state"`
+		N             int                    `sql:"n"`
 	}
 	err = s.AutomationRun().Query().
 		Where(automationrun.AutomationID(id), automationrun.EndedAtGTE(w.Since), automationrun.EndedAtLT(w.Until)).
@@ -263,8 +273,8 @@ func contactsBegun(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 // skippedIn counts the Automation's skipped entries whose moment falls in the window, by reason.
 func skippedIn(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (SkippedCounts, error) {
 	var rows []struct {
-		Reason automationskippedentry.Reason `json:"reason"`
-		Count  int                           `json:"count"`
+		Reason automationstep.SkipReason `json:"reason"`
+		Count  int                       `json:"count"`
 	}
 	err := s.AutomationSkippedEntry().Query().
 		Where(

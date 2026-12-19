@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 
 	"github.com/stretchr/testify/assert"
@@ -113,8 +115,8 @@ func TestScopedConditionalBulkUpdate(t *testing.T) {
 		claim := func() int {
 			// test writes: the scoped conditional update claiming a row once is the subject
 			n, err := acmeScope.Broadcast().Update().
-				Where(broadcast.ID(fixtures.BroadcastScheduledID), broadcast.SendStateEQ(broadcast.SendStateScheduled)).
-				SetSendState(broadcast.SendStateSending).
+				Where(broadcast.ID(fixtures.BroadcastScheduledID), broadcast.SendStateEQ(sendstate.SendStateScheduled)).
+				SetSendState(sendstate.SendStateSending).
 				SetSendingStartedAt(time.Now()).
 				Save(ctx)
 			require.NoError(t, err)
@@ -128,19 +130,19 @@ func TestScopedConditionalBulkUpdate(t *testing.T) {
 		// test writes: the scoped update never claiming a foreign row is the subject
 		n, err := acmeScope.Broadcast().Update().
 			Where(broadcast.ID(fixtures.BroadcastGlobexID)).
-			SetSendState(broadcast.SendStateSending).
+			SetSendState(sendstate.SendStateSending).
 			Save(ctx)
 		require.NoError(t, err)
 		assert.Zero(t, n)
 		got, err := env.Unscoped.Broadcast.Get(ctx, fixtures.BroadcastGlobexID)
 		require.NoError(t, err)
-		assert.NotEqual(t, broadcast.SendStateSending, got.SendState)
+		assert.NotEqual(t, sendstate.SendStateSending, got.SendState)
 	})
 
 	t.Run("update-by-id carries an extra fence", func(t *testing.T) {
 		// test writes: the scoped update-by-id carrying an extra fence is the subject
 		err := acmeScope.Broadcast().UpdateOneID(fixtures.BroadcastDraftID).
-			Where(broadcast.SendStateEQ(broadcast.SendStateSent)).
+			Where(broadcast.SendStateEQ(sendstate.SendStateSent)).
 			SetName("fenced").
 			Exec(ctx)
 		assert.True(t, ent.IsNotFound(err))
@@ -221,7 +223,7 @@ func TestScopedUpsert(t *testing.T) {
 			return s.Broadcast().Create().
 				SetName("upsert").
 				SetChannel(channels.Email).
-				SetSendState(broadcast.SendStateDraft).
+				SetSendState(sendstate.SendStateDraft).
 				SetLinkPreview(true).
 				SetLinkTracking(true).
 				SetSegmentID(fixtures.SegmentGlobexID).

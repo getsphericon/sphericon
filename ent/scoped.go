@@ -122,25 +122,32 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
@@ -4678,7 +4685,7 @@ func (x *AutomationScopedCreate) SetNillableArchivedAt(v *time.Time) *Automation
 const RoleOf_AutomationScopedCreate_SetNillableArchivedAt = RoleStep
 
 // SetActivityState sets the "activity_state" field.
-func (x *AutomationScopedCreate) SetActivityState(v automation.ActivityState) *AutomationScopedCreate {
+func (x *AutomationScopedCreate) SetActivityState(v definitionstate.ActivityState) *AutomationScopedCreate {
 	x.set = append(x.set, func(b *AutomationCreate) { b.SetActivityState(v) })
 	return x
 }
@@ -4990,7 +4997,7 @@ const RoleOf_AutomationScopedUpdateOne_ClearArchivedAt = RoleStep
 const ClearsState_AutomationScopedUpdateOne_ClearArchivedAt = "ArchivedAt"
 
 // SetActivityState sets the "activity_state" field.
-func (x *AutomationScopedUpdateOne) SetActivityState(v automation.ActivityState) *AutomationScopedUpdateOne {
+func (x *AutomationScopedUpdateOne) SetActivityState(v definitionstate.ActivityState) *AutomationScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetActivityState(v) })
 	return x
 }
@@ -5000,7 +5007,7 @@ const RoleOf_AutomationScopedUpdateOne_SetActivityState = RoleStep
 const SetsState_AutomationScopedUpdateOne_SetActivityState = "ActivityState"
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *AutomationScopedUpdateOne) SetNillableActivityState(v *automation.ActivityState) *AutomationScopedUpdateOne {
+func (x *AutomationScopedUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *AutomationScopedUpdateOne {
 	if v != nil {
 		x.SetActivityState(*v)
 	}
@@ -5367,7 +5374,7 @@ const RoleOf_AutomationScopedUpdate_ClearArchivedAt = RoleStep
 const ClearsState_AutomationScopedUpdate_ClearArchivedAt = "ArchivedAt"
 
 // SetActivityState sets the "activity_state" field.
-func (x *AutomationScopedUpdate) SetActivityState(v automation.ActivityState) *AutomationScopedUpdate {
+func (x *AutomationScopedUpdate) SetActivityState(v definitionstate.ActivityState) *AutomationScopedUpdate {
 	x.set = append(x.set, func(b *AutomationUpdate) { b.SetActivityState(v) })
 	return x
 }
@@ -5377,7 +5384,7 @@ const RoleOf_AutomationScopedUpdate_SetActivityState = RoleStep
 const SetsState_AutomationScopedUpdate_SetActivityState = "ActivityState"
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *AutomationScopedUpdate) SetNillableActivityState(v *automation.ActivityState) *AutomationScopedUpdate {
+func (x *AutomationScopedUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *AutomationScopedUpdate {
 	if v != nil {
 		x.SetActivityState(*v)
 	}
@@ -8495,7 +8502,7 @@ func (x *AutomationRunScopedCreate) SetVersionID(v int64) *AutomationRunScopedCr
 const RoleOf_AutomationRunScopedCreate_SetVersionID = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *AutomationRunScopedCreate) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedCreate {
+func (x *AutomationRunScopedCreate) SetProgressState(v runstate.ProgressState) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetProgressState(v) })
 	return x
 }
@@ -8503,7 +8510,7 @@ func (x *AutomationRunScopedCreate) SetProgressState(v automationrun.ProgressSta
 const RoleOf_AutomationRunScopedCreate_SetProgressState = RoleStep
 
 // SetExitReason sets the "exit_reason" field.
-func (x *AutomationRunScopedCreate) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedCreate {
+func (x *AutomationRunScopedCreate) SetExitReason(v runstate.ExitReason) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetExitReason(v) })
 	return x
 }
@@ -8511,7 +8518,7 @@ func (x *AutomationRunScopedCreate) SetExitReason(v automationrun.ExitReason) *A
 const RoleOf_AutomationRunScopedCreate_SetExitReason = RoleStep
 
 // SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (x *AutomationRunScopedCreate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunScopedCreate {
+func (x *AutomationRunScopedCreate) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunScopedCreate {
 	if v != nil {
 		x.SetExitReason(*v)
 	}
@@ -8797,7 +8804,7 @@ func (x *AutomationRunScopedCreate) SetNillableDeferralCause(v *deferralcause.Ca
 const RoleOf_AutomationRunScopedCreate_SetNillableDeferralCause = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
-func (x *AutomationRunScopedCreate) SetFailureKind(v automationrun.FailureKind) *AutomationRunScopedCreate {
+func (x *AutomationRunScopedCreate) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetFailureKind(v) })
 	return x
 }
@@ -8805,7 +8812,7 @@ func (x *AutomationRunScopedCreate) SetFailureKind(v automationrun.FailureKind) 
 const RoleOf_AutomationRunScopedCreate_SetFailureKind = RoleStep
 
 // SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (x *AutomationRunScopedCreate) SetNillableFailureKind(v *automationrun.FailureKind) *AutomationRunScopedCreate {
+func (x *AutomationRunScopedCreate) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunScopedCreate {
 	if v != nil {
 		x.SetFailureKind(*v)
 	}
@@ -9044,7 +9051,7 @@ func (u *AutomationRunScopedUpsert) UpdateContactID() *AutomationRunScopedUpsert
 const RoleOf_AutomationRunScopedUpsert_UpdateContactID = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (u *AutomationRunScopedUpsert) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedUpsert {
+func (u *AutomationRunScopedUpsert) SetProgressState(v runstate.ProgressState) *AutomationRunScopedUpsert {
 	u.u.Set(automationrun.FieldProgressState, v)
 	return u
 }
@@ -9064,7 +9071,7 @@ const RoleOf_AutomationRunScopedUpsert_UpdateProgressState = RoleStep
 const SetsState_AutomationRunScopedUpsert_UpdateProgressState = "ProgressState"
 
 // SetExitReason sets the "exit_reason" field.
-func (u *AutomationRunScopedUpsert) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedUpsert {
+func (u *AutomationRunScopedUpsert) SetExitReason(v runstate.ExitReason) *AutomationRunScopedUpsert {
 	u.u.Set(automationrun.FieldExitReason, v)
 	return u
 }
@@ -9232,7 +9239,7 @@ func (u *AutomationRunScopedUpsert) ClearDeferralCause() *AutomationRunScopedUps
 const RoleOf_AutomationRunScopedUpsert_ClearDeferralCause = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
-func (u *AutomationRunScopedUpsert) SetFailureKind(v automationrun.FailureKind) *AutomationRunScopedUpsert {
+func (u *AutomationRunScopedUpsert) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpsert {
 	u.u.Set(automationrun.FieldFailureKind, v)
 	return u
 }
@@ -9513,7 +9520,7 @@ func (x *AutomationRunScopedUpdateOne) SetNillableContactID(v *int64) *Automatio
 const RoleOf_AutomationRunScopedUpdateOne_SetNillableContactID = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *AutomationRunScopedUpdateOne) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedUpdateOne {
+func (x *AutomationRunScopedUpdateOne) SetProgressState(v runstate.ProgressState) *AutomationRunScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetProgressState(v) })
 	return x
 }
@@ -9523,7 +9530,7 @@ const RoleOf_AutomationRunScopedUpdateOne_SetProgressState = RoleStep
 const SetsState_AutomationRunScopedUpdateOne_SetProgressState = "ProgressState"
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *AutomationRunScopedUpdateOne) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunScopedUpdateOne {
+func (x *AutomationRunScopedUpdateOne) SetNillableProgressState(v *runstate.ProgressState) *AutomationRunScopedUpdateOne {
 	if v != nil {
 		x.SetProgressState(*v)
 	}
@@ -9535,7 +9542,7 @@ const RoleOf_AutomationRunScopedUpdateOne_SetNillableProgressState = RoleStep
 const SetsState_AutomationRunScopedUpdateOne_SetNillableProgressState = "ProgressState"
 
 // SetExitReason sets the "exit_reason" field.
-func (x *AutomationRunScopedUpdateOne) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedUpdateOne {
+func (x *AutomationRunScopedUpdateOne) SetExitReason(v runstate.ExitReason) *AutomationRunScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetExitReason(v) })
 	return x
 }
@@ -9543,7 +9550,7 @@ func (x *AutomationRunScopedUpdateOne) SetExitReason(v automationrun.ExitReason)
 const RoleOf_AutomationRunScopedUpdateOne_SetExitReason = RoleStep
 
 // SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (x *AutomationRunScopedUpdateOne) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunScopedUpdateOne {
+func (x *AutomationRunScopedUpdateOne) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunScopedUpdateOne {
 	if v != nil {
 		x.SetExitReason(*v)
 	}
@@ -9717,7 +9724,7 @@ func (x *AutomationRunScopedUpdateOne) ClearDeferralCause() *AutomationRunScoped
 const RoleOf_AutomationRunScopedUpdateOne_ClearDeferralCause = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
-func (x *AutomationRunScopedUpdateOne) SetFailureKind(v automationrun.FailureKind) *AutomationRunScopedUpdateOne {
+func (x *AutomationRunScopedUpdateOne) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetFailureKind(v) })
 	return x
 }
@@ -9725,7 +9732,7 @@ func (x *AutomationRunScopedUpdateOne) SetFailureKind(v automationrun.FailureKin
 const RoleOf_AutomationRunScopedUpdateOne_SetFailureKind = RoleStep
 
 // SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (x *AutomationRunScopedUpdateOne) SetNillableFailureKind(v *automationrun.FailureKind) *AutomationRunScopedUpdateOne {
+func (x *AutomationRunScopedUpdateOne) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunScopedUpdateOne {
 	if v != nil {
 		x.SetFailureKind(*v)
 	}
@@ -10007,7 +10014,7 @@ func (x *AutomationRunScopedUpdate) SetNillableContactID(v *int64) *AutomationRu
 const RoleOf_AutomationRunScopedUpdate_SetNillableContactID = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *AutomationRunScopedUpdate) SetProgressState(v automationrun.ProgressState) *AutomationRunScopedUpdate {
+func (x *AutomationRunScopedUpdate) SetProgressState(v runstate.ProgressState) *AutomationRunScopedUpdate {
 	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetProgressState(v) })
 	return x
 }
@@ -10017,7 +10024,7 @@ const RoleOf_AutomationRunScopedUpdate_SetProgressState = RoleStep
 const SetsState_AutomationRunScopedUpdate_SetProgressState = "ProgressState"
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *AutomationRunScopedUpdate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunScopedUpdate {
+func (x *AutomationRunScopedUpdate) SetNillableProgressState(v *runstate.ProgressState) *AutomationRunScopedUpdate {
 	if v != nil {
 		x.SetProgressState(*v)
 	}
@@ -10029,7 +10036,7 @@ const RoleOf_AutomationRunScopedUpdate_SetNillableProgressState = RoleStep
 const SetsState_AutomationRunScopedUpdate_SetNillableProgressState = "ProgressState"
 
 // SetExitReason sets the "exit_reason" field.
-func (x *AutomationRunScopedUpdate) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedUpdate {
+func (x *AutomationRunScopedUpdate) SetExitReason(v runstate.ExitReason) *AutomationRunScopedUpdate {
 	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetExitReason(v) })
 	return x
 }
@@ -10037,7 +10044,7 @@ func (x *AutomationRunScopedUpdate) SetExitReason(v automationrun.ExitReason) *A
 const RoleOf_AutomationRunScopedUpdate_SetExitReason = RoleStep
 
 // SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (x *AutomationRunScopedUpdate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunScopedUpdate {
+func (x *AutomationRunScopedUpdate) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunScopedUpdate {
 	if v != nil {
 		x.SetExitReason(*v)
 	}
@@ -10211,7 +10218,7 @@ func (x *AutomationRunScopedUpdate) ClearDeferralCause() *AutomationRunScopedUpd
 const RoleOf_AutomationRunScopedUpdate_ClearDeferralCause = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
-func (x *AutomationRunScopedUpdate) SetFailureKind(v automationrun.FailureKind) *AutomationRunScopedUpdate {
+func (x *AutomationRunScopedUpdate) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpdate {
 	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetFailureKind(v) })
 	return x
 }
@@ -10219,7 +10226,7 @@ func (x *AutomationRunScopedUpdate) SetFailureKind(v automationrun.FailureKind) 
 const RoleOf_AutomationRunScopedUpdate_SetFailureKind = RoleStep
 
 // SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (x *AutomationRunScopedUpdate) SetNillableFailureKind(v *automationrun.FailureKind) *AutomationRunScopedUpdate {
+func (x *AutomationRunScopedUpdate) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunScopedUpdate {
 	if v != nil {
 		x.SetFailureKind(*v)
 	}
@@ -10651,7 +10658,7 @@ func (x *AutomationSegmentObservationScopedCreate) SetContactID(v int64) *Automa
 const RoleOf_AutomationSegmentObservationScopedCreate_SetContactID = RoleStep
 
 // SetVerdict sets the "verdict" field.
-func (x *AutomationSegmentObservationScopedCreate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedCreate {
+func (x *AutomationSegmentObservationScopedCreate) SetVerdict(v segmentverdict.Verdict) *AutomationSegmentObservationScopedCreate {
 	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetVerdict(v) })
 	return x
 }
@@ -10813,7 +10820,7 @@ func (x *AutomationSegmentObservationScopedUpdateOne) SetUpdatedAt(v time.Time) 
 const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetVerdict sets the "verdict" field.
-func (x *AutomationSegmentObservationScopedUpdateOne) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdateOne {
+func (x *AutomationSegmentObservationScopedUpdateOne) SetVerdict(v segmentverdict.Verdict) *AutomationSegmentObservationScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationSegmentObservationUpdateOne) { b.SetVerdict(v) })
 	return x
 }
@@ -10821,7 +10828,7 @@ func (x *AutomationSegmentObservationScopedUpdateOne) SetVerdict(v automationseg
 const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetVerdict = RoleStep
 
 // SetNillableVerdict sets the "verdict" field if the given value is not nil.
-func (x *AutomationSegmentObservationScopedUpdateOne) SetNillableVerdict(v *automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdateOne {
+func (x *AutomationSegmentObservationScopedUpdateOne) SetNillableVerdict(v *segmentverdict.Verdict) *AutomationSegmentObservationScopedUpdateOne {
 	if v != nil {
 		x.SetVerdict(*v)
 	}
@@ -10965,7 +10972,7 @@ func (x *AutomationSegmentObservationScopedUpdate) SetUpdatedAt(v time.Time) *Au
 const RoleOf_AutomationSegmentObservationScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetVerdict sets the "verdict" field.
-func (x *AutomationSegmentObservationScopedUpdate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdate {
+func (x *AutomationSegmentObservationScopedUpdate) SetVerdict(v segmentverdict.Verdict) *AutomationSegmentObservationScopedUpdate {
 	x.set = append(x.set, func(b *AutomationSegmentObservationUpdate) { b.SetVerdict(v) })
 	return x
 }
@@ -10973,7 +10980,7 @@ func (x *AutomationSegmentObservationScopedUpdate) SetVerdict(v automationsegmen
 const RoleOf_AutomationSegmentObservationScopedUpdate_SetVerdict = RoleStep
 
 // SetNillableVerdict sets the "verdict" field if the given value is not nil.
-func (x *AutomationSegmentObservationScopedUpdate) SetNillableVerdict(v *automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdate {
+func (x *AutomationSegmentObservationScopedUpdate) SetNillableVerdict(v *segmentverdict.Verdict) *AutomationSegmentObservationScopedUpdate {
 	if v != nil {
 		x.SetVerdict(*v)
 	}
@@ -11401,7 +11408,7 @@ func (x *AutomationSkippedEntryScopedCreate) SetNillableOccurrence(v *datetrigge
 const RoleOf_AutomationSkippedEntryScopedCreate_SetNillableOccurrence = RoleStep
 
 // SetReason sets the "reason" field.
-func (x *AutomationSkippedEntryScopedCreate) SetReason(v automationskippedentry.Reason) *AutomationSkippedEntryScopedCreate {
+func (x *AutomationSkippedEntryScopedCreate) SetReason(v automationstep.SkipReason) *AutomationSkippedEntryScopedCreate {
 	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetReason(v) })
 	return x
 }
@@ -12127,7 +12134,7 @@ func (x *AutomationStepRecordScopedCreate) SetNillableLeftAt(v *time.Time) *Auto
 const RoleOf_AutomationStepRecordScopedCreate_SetNillableLeftAt = RoleStep
 
 // SetOutcome sets the "outcome" field.
-func (x *AutomationStepRecordScopedCreate) SetOutcome(v automationsteprecord.Outcome) *AutomationStepRecordScopedCreate {
+func (x *AutomationStepRecordScopedCreate) SetOutcome(v automationstep.Outcome) *AutomationStepRecordScopedCreate {
 	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetOutcome(v) })
 	return x
 }
@@ -12135,7 +12142,7 @@ func (x *AutomationStepRecordScopedCreate) SetOutcome(v automationsteprecord.Out
 const RoleOf_AutomationStepRecordScopedCreate_SetOutcome = RoleStep
 
 // SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (x *AutomationStepRecordScopedCreate) SetNillableOutcome(v *automationsteprecord.Outcome) *AutomationStepRecordScopedCreate {
+func (x *AutomationStepRecordScopedCreate) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordScopedCreate {
 	if v != nil {
 		x.SetOutcome(*v)
 	}
@@ -12509,7 +12516,7 @@ const RoleOf_AutomationStepRecordScopedUpdateOne_ClearLeftAt = RoleStep
 const ClearsState_AutomationStepRecordScopedUpdateOne_ClearLeftAt = "LeftAt"
 
 // SetOutcome sets the "outcome" field.
-func (x *AutomationStepRecordScopedUpdateOne) SetOutcome(v automationsteprecord.Outcome) *AutomationStepRecordScopedUpdateOne {
+func (x *AutomationStepRecordScopedUpdateOne) SetOutcome(v automationstep.Outcome) *AutomationStepRecordScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetOutcome(v) })
 	return x
 }
@@ -12519,7 +12526,7 @@ const RoleOf_AutomationStepRecordScopedUpdateOne_SetOutcome = RoleStep
 const SetsState_AutomationStepRecordScopedUpdateOne_SetOutcome = "Outcome"
 
 // SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdateOne) SetNillableOutcome(v *automationsteprecord.Outcome) *AutomationStepRecordScopedUpdateOne {
+func (x *AutomationStepRecordScopedUpdateOne) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordScopedUpdateOne {
 	if v != nil {
 		x.SetOutcome(*v)
 	}
@@ -12923,7 +12930,7 @@ const RoleOf_AutomationStepRecordScopedUpdate_ClearLeftAt = RoleStep
 const ClearsState_AutomationStepRecordScopedUpdate_ClearLeftAt = "LeftAt"
 
 // SetOutcome sets the "outcome" field.
-func (x *AutomationStepRecordScopedUpdate) SetOutcome(v automationsteprecord.Outcome) *AutomationStepRecordScopedUpdate {
+func (x *AutomationStepRecordScopedUpdate) SetOutcome(v automationstep.Outcome) *AutomationStepRecordScopedUpdate {
 	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.SetOutcome(v) })
 	return x
 }
@@ -12933,7 +12940,7 @@ const RoleOf_AutomationStepRecordScopedUpdate_SetOutcome = RoleStep
 const SetsState_AutomationStepRecordScopedUpdate_SetOutcome = "Outcome"
 
 // SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdate) SetNillableOutcome(v *automationsteprecord.Outcome) *AutomationStepRecordScopedUpdate {
+func (x *AutomationStepRecordScopedUpdate) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordScopedUpdate {
 	if v != nil {
 		x.SetOutcome(*v)
 	}
@@ -13547,7 +13554,7 @@ func (x *AutomationVersionScopedCreate) SetVersion(v int) *AutomationVersionScop
 const RoleOf_AutomationVersionScopedCreate_SetVersion = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *AutomationVersionScopedCreate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionScopedCreate {
+func (x *AutomationVersionScopedCreate) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetPublicationState(v) })
 	return x
 }
@@ -13627,7 +13634,7 @@ func (x *AutomationVersionScopedCreate) SetGoal(v *eventmatcher.Matcher) *Automa
 const RoleOf_AutomationVersionScopedCreate_SetGoal = RoleStep
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (x *AutomationVersionScopedCreate) SetEntryPolicy(v automationversion.EntryPolicy) *AutomationVersionScopedCreate {
+func (x *AutomationVersionScopedCreate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetEntryPolicy(v) })
 	return x
 }
@@ -13829,7 +13836,7 @@ func (x *AutomationVersionScopedUpdateOne) SetNillableAutomationID(v *int64) *Au
 const RoleOf_AutomationVersionScopedUpdateOne_SetNillableAutomationID = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *AutomationVersionScopedUpdateOne) SetPublicationState(v automationversion.PublicationState) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetPublicationState(v) })
 	return x
 }
@@ -13839,7 +13846,7 @@ const RoleOf_AutomationVersionScopedUpdateOne_SetPublicationState = RoleStep
 const SetsState_AutomationVersionScopedUpdateOne_SetPublicationState = "PublicationState"
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *AutomationVersionScopedUpdateOne) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *AutomationVersionScopedUpdateOne {
 	if v != nil {
 		x.SetPublicationState(*v)
 	}
@@ -14015,7 +14022,7 @@ func (x *AutomationVersionScopedUpdateOne) ClearGoal() *AutomationVersionScopedU
 const RoleOf_AutomationVersionScopedUpdateOne_ClearGoal = RoleStep
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (x *AutomationVersionScopedUpdateOne) SetEntryPolicy(v automationversion.EntryPolicy) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetEntryPolicy(v) })
 	return x
 }
@@ -14023,7 +14030,7 @@ func (x *AutomationVersionScopedUpdateOne) SetEntryPolicy(v automationversion.En
 const RoleOf_AutomationVersionScopedUpdateOne_SetEntryPolicy = RoleStep
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (x *AutomationVersionScopedUpdateOne) SetNillableEntryPolicy(v *automationversion.EntryPolicy) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionScopedUpdateOne {
 	if v != nil {
 		x.SetEntryPolicy(*v)
 	}
@@ -14249,7 +14256,7 @@ func (x *AutomationVersionScopedUpdate) SetNillableAutomationID(v *int64) *Autom
 const RoleOf_AutomationVersionScopedUpdate_SetNillableAutomationID = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *AutomationVersionScopedUpdate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetPublicationState(v) })
 	return x
 }
@@ -14259,7 +14266,7 @@ const RoleOf_AutomationVersionScopedUpdate_SetPublicationState = RoleStep
 const SetsState_AutomationVersionScopedUpdate_SetPublicationState = "PublicationState"
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *AutomationVersionScopedUpdate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *AutomationVersionScopedUpdate {
 	if v != nil {
 		x.SetPublicationState(*v)
 	}
@@ -14435,7 +14442,7 @@ func (x *AutomationVersionScopedUpdate) ClearGoal() *AutomationVersionScopedUpda
 const RoleOf_AutomationVersionScopedUpdate_ClearGoal = RoleStep
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (x *AutomationVersionScopedUpdate) SetEntryPolicy(v automationversion.EntryPolicy) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetEntryPolicy(v) })
 	return x
 }
@@ -14443,7 +14450,7 @@ func (x *AutomationVersionScopedUpdate) SetEntryPolicy(v automationversion.Entry
 const RoleOf_AutomationVersionScopedUpdate_SetEntryPolicy = RoleStep
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (x *AutomationVersionScopedUpdate) SetNillableEntryPolicy(v *automationversion.EntryPolicy) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionScopedUpdate {
 	if v != nil {
 		x.SetEntryPolicy(*v)
 	}
@@ -17827,7 +17834,7 @@ func (x *BroadcastScopedCreate) SetNillableIntegrationID(v *int64) *BroadcastSco
 const RoleOf_BroadcastScopedCreate_SetNillableIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (x *BroadcastScopedCreate) SetSendState(v broadcast.SendState) *BroadcastScopedCreate {
+func (x *BroadcastScopedCreate) SetSendState(v sendstate.SendState) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSendState(v) })
 	return x
 }
@@ -18752,7 +18759,7 @@ func (u *BroadcastScopedUpsert) ClearIntegrationID() *BroadcastScopedUpsert {
 const RoleOf_BroadcastScopedUpsert_ClearIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (u *BroadcastScopedUpsert) SetSendState(v broadcast.SendState) *BroadcastScopedUpsert {
+func (u *BroadcastScopedUpsert) SetSendState(v sendstate.SendState) *BroadcastScopedUpsert {
 	u.u.Set(broadcast.FieldSendState, v)
 	return u
 }
@@ -19923,7 +19930,7 @@ func (x *BroadcastScopedUpdateOne) ClearIntegrationID() *BroadcastScopedUpdateOn
 const RoleOf_BroadcastScopedUpdateOne_ClearIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (x *BroadcastScopedUpdateOne) SetSendState(v broadcast.SendState) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetSendState(v sendstate.SendState) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSendState(v) })
 	return x
 }
@@ -19933,7 +19940,7 @@ const RoleOf_BroadcastScopedUpdateOne_SetSendState = RoleStep
 const SetsState_BroadcastScopedUpdateOne_SetSendState = "SendState"
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (x *BroadcastScopedUpdateOne) SetNillableSendState(v *broadcast.SendState) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetNillableSendState(v *sendstate.SendState) *BroadcastScopedUpdateOne {
 	if v != nil {
 		x.SetSendState(*v)
 	}
@@ -21052,7 +21059,7 @@ func (x *BroadcastScopedUpdate) ClearIntegrationID() *BroadcastScopedUpdate {
 const RoleOf_BroadcastScopedUpdate_ClearIntegrationID = RoleStep
 
 // SetSendState sets the "send_state" field.
-func (x *BroadcastScopedUpdate) SetSendState(v broadcast.SendState) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetSendState(v sendstate.SendState) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetSendState(v) })
 	return x
 }
@@ -21062,7 +21069,7 @@ const RoleOf_BroadcastScopedUpdate_SetSendState = RoleStep
 const SetsState_BroadcastScopedUpdate_SetSendState = "SendState"
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (x *BroadcastScopedUpdate) SetNillableSendState(v *broadcast.SendState) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetNillableSendState(v *sendstate.SendState) *BroadcastScopedUpdate {
 	if v != nil {
 		x.SetSendState(*v)
 	}
@@ -62035,7 +62042,7 @@ func (x *NotifyScopedCreate) SetNillableStepID(v *automationstep.ID) *NotifyScop
 const RoleOf_NotifyScopedCreate_SetNillableStepID = RoleStep
 
 // SetOutcome sets the "outcome" field.
-func (x *NotifyScopedCreate) SetOutcome(v notify.Outcome) *NotifyScopedCreate {
+func (x *NotifyScopedCreate) SetOutcome(v notifyoutcome.Outcome) *NotifyScopedCreate {
 	x.set = append(x.set, func(b *NotifyCreate) { b.SetOutcome(v) })
 	return x
 }
@@ -62043,7 +62050,7 @@ func (x *NotifyScopedCreate) SetOutcome(v notify.Outcome) *NotifyScopedCreate {
 const RoleOf_NotifyScopedCreate_SetOutcome = RoleStep
 
 // SetSkipReason sets the "skip_reason" field.
-func (x *NotifyScopedCreate) SetSkipReason(v notify.SkipReason) *NotifyScopedCreate {
+func (x *NotifyScopedCreate) SetSkipReason(v automationstep.SkipReason) *NotifyScopedCreate {
 	x.set = append(x.set, func(b *NotifyCreate) { b.SetSkipReason(v) })
 	return x
 }
@@ -62051,7 +62058,7 @@ func (x *NotifyScopedCreate) SetSkipReason(v notify.SkipReason) *NotifyScopedCre
 const RoleOf_NotifyScopedCreate_SetSkipReason = RoleStep
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (x *NotifyScopedCreate) SetNillableSkipReason(v *notify.SkipReason) *NotifyScopedCreate {
+func (x *NotifyScopedCreate) SetNillableSkipReason(v *automationstep.SkipReason) *NotifyScopedCreate {
 	if v != nil {
 		x.SetSkipReason(*v)
 	}
@@ -63673,7 +63680,7 @@ func (x *OnsiteFormScopedCreate) SetNillableRevision(v *int64) *OnsiteFormScoped
 const RoleOf_OnsiteFormScopedCreate_SetNillableRevision = RoleStep
 
 // SetActivityState sets the "activity_state" field.
-func (x *OnsiteFormScopedCreate) SetActivityState(v onsiteform.ActivityState) *OnsiteFormScopedCreate {
+func (x *OnsiteFormScopedCreate) SetActivityState(v definitionstate.ActivityState) *OnsiteFormScopedCreate {
 	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetActivityState(v) })
 	return x
 }
@@ -63707,7 +63714,7 @@ func (x *OnsiteFormScopedCreate) SetName(v string) *OnsiteFormScopedCreate {
 const RoleOf_OnsiteFormScopedCreate_SetName = RoleStep
 
 // SetFormat sets the "format" field.
-func (x *OnsiteFormScopedCreate) SetFormat(v onsiteform.Format) *OnsiteFormScopedCreate {
+func (x *OnsiteFormScopedCreate) SetFormat(v onsiteformdef.Format) *OnsiteFormScopedCreate {
 	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetFormat(v) })
 	return x
 }
@@ -63889,7 +63896,7 @@ const RoleOf_OnsiteFormScopedUpdateOne_ClearArchivedAt = RoleStep
 const ClearsState_OnsiteFormScopedUpdateOne_ClearArchivedAt = "ArchivedAt"
 
 // SetActivityState sets the "activity_state" field.
-func (x *OnsiteFormScopedUpdateOne) SetActivityState(v onsiteform.ActivityState) *OnsiteFormScopedUpdateOne {
+func (x *OnsiteFormScopedUpdateOne) SetActivityState(v definitionstate.ActivityState) *OnsiteFormScopedUpdateOne {
 	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.SetActivityState(v) })
 	return x
 }
@@ -63899,7 +63906,7 @@ const RoleOf_OnsiteFormScopedUpdateOne_SetActivityState = RoleStep
 const SetsState_OnsiteFormScopedUpdateOne_SetActivityState = "ActivityState"
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *OnsiteFormScopedUpdateOne) SetNillableActivityState(v *onsiteform.ActivityState) *OnsiteFormScopedUpdateOne {
+func (x *OnsiteFormScopedUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *OnsiteFormScopedUpdateOne {
 	if v != nil {
 		x.SetActivityState(*v)
 	}
@@ -64124,7 +64131,7 @@ const RoleOf_OnsiteFormScopedUpdate_ClearArchivedAt = RoleStep
 const ClearsState_OnsiteFormScopedUpdate_ClearArchivedAt = "ArchivedAt"
 
 // SetActivityState sets the "activity_state" field.
-func (x *OnsiteFormScopedUpdate) SetActivityState(v onsiteform.ActivityState) *OnsiteFormScopedUpdate {
+func (x *OnsiteFormScopedUpdate) SetActivityState(v definitionstate.ActivityState) *OnsiteFormScopedUpdate {
 	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.SetActivityState(v) })
 	return x
 }
@@ -64134,7 +64141,7 @@ const RoleOf_OnsiteFormScopedUpdate_SetActivityState = RoleStep
 const SetsState_OnsiteFormScopedUpdate_SetActivityState = "ActivityState"
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *OnsiteFormScopedUpdate) SetNillableActivityState(v *onsiteform.ActivityState) *OnsiteFormScopedUpdate {
+func (x *OnsiteFormScopedUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *OnsiteFormScopedUpdate {
 	if v != nil {
 		x.SetActivityState(*v)
 	}
@@ -65902,7 +65909,7 @@ func (x *OnsiteFormDailyFiguresScopedCreate) SetDay(v string) *OnsiteFormDailyFi
 const RoleOf_OnsiteFormDailyFiguresScopedCreate_SetDay = RoleStep
 
 // SetDevice sets the "device" field.
-func (x *OnsiteFormDailyFiguresScopedCreate) SetDevice(v onsiteformdailyfigures.Device) *OnsiteFormDailyFiguresScopedCreate {
+func (x *OnsiteFormDailyFiguresScopedCreate) SetDevice(v onsiteformdef.FigureDevice) *OnsiteFormDailyFiguresScopedCreate {
 	x.set = append(x.set, func(b *OnsiteFormDailyFiguresCreate) { b.SetDevice(v) })
 	return x
 }
@@ -67183,7 +67190,7 @@ func (x *OnsiteFormVersionScopedCreate) SetVersion(v int) *OnsiteFormVersionScop
 const RoleOf_OnsiteFormVersionScopedCreate_SetVersion = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *OnsiteFormVersionScopedCreate) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionScopedCreate {
+func (x *OnsiteFormVersionScopedCreate) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionScopedCreate {
 	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetPublicationState(v) })
 	return x
 }
@@ -67429,7 +67436,7 @@ func (x *OnsiteFormVersionScopedUpdateOne) SetNillableOnsiteFormID(v *int64) *On
 const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableOnsiteFormID = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *OnsiteFormVersionScopedUpdateOne) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdateOne {
+func (x *OnsiteFormVersionScopedUpdateOne) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetPublicationState(v) })
 	return x
 }
@@ -67439,7 +67446,7 @@ const RoleOf_OnsiteFormVersionScopedUpdateOne_SetPublicationState = RoleStep
 const SetsState_OnsiteFormVersionScopedUpdateOne_SetPublicationState = "PublicationState"
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *OnsiteFormVersionScopedUpdateOne) SetNillablePublicationState(v *onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdateOne {
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *OnsiteFormVersionScopedUpdateOne {
 	if v != nil {
 		x.SetPublicationState(*v)
 	}
@@ -67731,7 +67738,7 @@ func (x *OnsiteFormVersionScopedUpdate) SetNillableOnsiteFormID(v *int64) *Onsit
 const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableOnsiteFormID = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *OnsiteFormVersionScopedUpdate) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdate {
+func (x *OnsiteFormVersionScopedUpdate) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionScopedUpdate {
 	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetPublicationState(v) })
 	return x
 }
@@ -67741,7 +67748,7 @@ const RoleOf_OnsiteFormVersionScopedUpdate_SetPublicationState = RoleStep
 const SetsState_OnsiteFormVersionScopedUpdate_SetPublicationState = "PublicationState"
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *OnsiteFormVersionScopedUpdate) SetNillablePublicationState(v *onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdate {
+func (x *OnsiteFormVersionScopedUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *OnsiteFormVersionScopedUpdate {
 	if v != nil {
 		x.SetPublicationState(*v)
 	}
@@ -78240,7 +78247,7 @@ func (x *RuleScopedCreate) SetNillableDiscardedAt(v *time.Time) *RuleScopedCreat
 const RoleOf_RuleScopedCreate_SetNillableDiscardedAt = RoleStep
 
 // SetActivityState sets the "activity_state" field.
-func (x *RuleScopedCreate) SetActivityState(v rule.ActivityState) *RuleScopedCreate {
+func (x *RuleScopedCreate) SetActivityState(v definitionstate.ActivityState) *RuleScopedCreate {
 	x.set = append(x.set, func(b *RuleCreate) { b.SetActivityState(v) })
 	return x
 }
@@ -78482,7 +78489,7 @@ const RoleOf_RuleScopedUpdateOne_ClearDiscardedAt = RoleStep
 const ClearsState_RuleScopedUpdateOne_ClearDiscardedAt = "DiscardedAt"
 
 // SetActivityState sets the "activity_state" field.
-func (x *RuleScopedUpdateOne) SetActivityState(v rule.ActivityState) *RuleScopedUpdateOne {
+func (x *RuleScopedUpdateOne) SetActivityState(v definitionstate.ActivityState) *RuleScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleUpdateOne) { b.SetActivityState(v) })
 	return x
 }
@@ -78492,7 +78499,7 @@ const RoleOf_RuleScopedUpdateOne_SetActivityState = RoleStep
 const SetsState_RuleScopedUpdateOne_SetActivityState = "ActivityState"
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *RuleScopedUpdateOne) SetNillableActivityState(v *rule.ActivityState) *RuleScopedUpdateOne {
+func (x *RuleScopedUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *RuleScopedUpdateOne {
 	if v != nil {
 		x.SetActivityState(*v)
 	}
@@ -78757,7 +78764,7 @@ const RoleOf_RuleScopedUpdate_ClearDiscardedAt = RoleStep
 const ClearsState_RuleScopedUpdate_ClearDiscardedAt = "DiscardedAt"
 
 // SetActivityState sets the "activity_state" field.
-func (x *RuleScopedUpdate) SetActivityState(v rule.ActivityState) *RuleScopedUpdate {
+func (x *RuleScopedUpdate) SetActivityState(v definitionstate.ActivityState) *RuleScopedUpdate {
 	x.set = append(x.set, func(b *RuleUpdate) { b.SetActivityState(v) })
 	return x
 }
@@ -78767,7 +78774,7 @@ const RoleOf_RuleScopedUpdate_SetActivityState = RoleStep
 const SetsState_RuleScopedUpdate_SetActivityState = "ActivityState"
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (x *RuleScopedUpdate) SetNillableActivityState(v *rule.ActivityState) *RuleScopedUpdate {
+func (x *RuleScopedUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *RuleScopedUpdate {
 	if v != nil {
 		x.SetActivityState(*v)
 	}
@@ -81746,7 +81753,7 @@ func (x *RuleVersionScopedCreate) SetVersion(v int) *RuleVersionScopedCreate {
 const RoleOf_RuleVersionScopedCreate_SetVersion = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *RuleVersionScopedCreate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionScopedCreate {
+func (x *RuleVersionScopedCreate) SetPublicationState(v definitionstate.PublicationState) *RuleVersionScopedCreate {
 	x.set = append(x.set, func(b *RuleVersionCreate) { b.SetPublicationState(v) })
 	return x
 }
@@ -81964,7 +81971,7 @@ func (x *RuleVersionScopedUpdateOne) SetNillableRuleID(v *int64) *RuleVersionSco
 const RoleOf_RuleVersionScopedUpdateOne_SetNillableRuleID = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *RuleVersionScopedUpdateOne) SetPublicationState(v ruleversion.PublicationState) *RuleVersionScopedUpdateOne {
+func (x *RuleVersionScopedUpdateOne) SetPublicationState(v definitionstate.PublicationState) *RuleVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionUpdateOne) { b.SetPublicationState(v) })
 	return x
 }
@@ -81974,7 +81981,7 @@ const RoleOf_RuleVersionScopedUpdateOne_SetPublicationState = RoleStep
 const SetsState_RuleVersionScopedUpdateOne_SetPublicationState = "PublicationState"
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *RuleVersionScopedUpdateOne) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionScopedUpdateOne {
+func (x *RuleVersionScopedUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *RuleVersionScopedUpdateOne {
 	if v != nil {
 		x.SetPublicationState(*v)
 	}
@@ -82224,7 +82231,7 @@ func (x *RuleVersionScopedUpdate) SetNillableRuleID(v *int64) *RuleVersionScoped
 const RoleOf_RuleVersionScopedUpdate_SetNillableRuleID = RoleStep
 
 // SetPublicationState sets the "publication_state" field.
-func (x *RuleVersionScopedUpdate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionScopedUpdate {
+func (x *RuleVersionScopedUpdate) SetPublicationState(v definitionstate.PublicationState) *RuleVersionScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionUpdate) { b.SetPublicationState(v) })
 	return x
 }
@@ -82234,7 +82241,7 @@ const RoleOf_RuleVersionScopedUpdate_SetPublicationState = RoleStep
 const SetsState_RuleVersionScopedUpdate_SetPublicationState = "PublicationState"
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (x *RuleVersionScopedUpdate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionScopedUpdate {
+func (x *RuleVersionScopedUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *RuleVersionScopedUpdate {
 	if v != nil {
 		x.SetPublicationState(*v)
 	}
@@ -105587,7 +105594,7 @@ func (x *WebhookEndpointScopedCreate) SetNillableHealthGeneration(v *int64) *Web
 const RoleOf_WebhookEndpointScopedCreate_SetNillableHealthGeneration = RoleStep
 
 // SetDisabledReason sets the "disabled_reason" field.
-func (x *WebhookEndpointScopedCreate) SetDisabledReason(v webhookendpoint.DisabledReason) *WebhookEndpointScopedCreate {
+func (x *WebhookEndpointScopedCreate) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointScopedCreate {
 	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetDisabledReason(v) })
 	return x
 }
@@ -105595,7 +105602,7 @@ func (x *WebhookEndpointScopedCreate) SetDisabledReason(v webhookendpoint.Disabl
 const RoleOf_WebhookEndpointScopedCreate_SetDisabledReason = RoleStep
 
 // SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (x *WebhookEndpointScopedCreate) SetNillableDisabledReason(v *webhookendpoint.DisabledReason) *WebhookEndpointScopedCreate {
+func (x *WebhookEndpointScopedCreate) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointScopedCreate {
 	if v != nil {
 		x.SetDisabledReason(*v)
 	}
@@ -106002,7 +106009,7 @@ func (x *WebhookEndpointScopedUpdateOne) ClearHealthGeneration() *WebhookEndpoin
 const RoleOf_WebhookEndpointScopedUpdateOne_ClearHealthGeneration = RoleStep
 
 // SetDisabledReason sets the "disabled_reason" field.
-func (x *WebhookEndpointScopedUpdateOne) SetDisabledReason(v webhookendpoint.DisabledReason) *WebhookEndpointScopedUpdateOne {
+func (x *WebhookEndpointScopedUpdateOne) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointScopedUpdateOne {
 	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetDisabledReason(v) })
 	return x
 }
@@ -106010,7 +106017,7 @@ func (x *WebhookEndpointScopedUpdateOne) SetDisabledReason(v webhookendpoint.Dis
 const RoleOf_WebhookEndpointScopedUpdateOne_SetDisabledReason = RoleStep
 
 // SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (x *WebhookEndpointScopedUpdateOne) SetNillableDisabledReason(v *webhookendpoint.DisabledReason) *WebhookEndpointScopedUpdateOne {
+func (x *WebhookEndpointScopedUpdateOne) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointScopedUpdateOne {
 	if v != nil {
 		x.SetDisabledReason(*v)
 	}
@@ -106327,7 +106334,7 @@ func (x *WebhookEndpointScopedUpdate) ClearHealthGeneration() *WebhookEndpointSc
 const RoleOf_WebhookEndpointScopedUpdate_ClearHealthGeneration = RoleStep
 
 // SetDisabledReason sets the "disabled_reason" field.
-func (x *WebhookEndpointScopedUpdate) SetDisabledReason(v webhookendpoint.DisabledReason) *WebhookEndpointScopedUpdate {
+func (x *WebhookEndpointScopedUpdate) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointScopedUpdate {
 	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetDisabledReason(v) })
 	return x
 }
@@ -106335,7 +106342,7 @@ func (x *WebhookEndpointScopedUpdate) SetDisabledReason(v webhookendpoint.Disabl
 const RoleOf_WebhookEndpointScopedUpdate_SetDisabledReason = RoleStep
 
 // SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (x *WebhookEndpointScopedUpdate) SetNillableDisabledReason(v *webhookendpoint.DisabledReason) *WebhookEndpointScopedUpdate {
+func (x *WebhookEndpointScopedUpdate) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointScopedUpdate {
 	if v != nil {
 		x.SetDisabledReason(*v)
 	}

@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -63,9 +65,9 @@ func (s State) where() predicate.Rule {
 	case StateDraft:
 		return rule.Not(rule.HasLiveVersion())
 	case StateActive:
-		return rule.ActivityStateEQ(rule.ActivityStateActive)
+		return rule.ActivityStateEQ(definitionstate.ActivityStateActive)
 	case StateInactive:
-		return rule.And(rule.ActivityStateEQ(rule.ActivityStateInactive), rule.HasLiveVersion())
+		return rule.And(rule.ActivityStateEQ(definitionstate.ActivityStateInactive), rule.HasLiveVersion())
 	}
 	return rule.Or()
 }

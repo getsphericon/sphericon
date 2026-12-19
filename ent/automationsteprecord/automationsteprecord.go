@@ -128,24 +128,10 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Outcome defines the type for the "outcome" enum field.
-type Outcome string
-
-// Outcome values.
-const (
-	OutcomeDone    Outcome = "done"
-	OutcomeSkipped Outcome = "skipped"
-	OutcomePath    Outcome = "path"
-)
-
-func (o Outcome) String() string {
-	return string(o)
-}
-
 // OutcomeValidator is a validator for the "outcome" field enum values. It is called by the builders before save.
-func OutcomeValidator(o Outcome) error {
+func OutcomeValidator(o automationstep.Outcome) error {
 	switch o {
-	case OutcomeDone, OutcomeSkipped, OutcomePath:
+	case "done", "skipped", "path":
 		return nil
 	default:
 		return fmt.Errorf("automationsteprecord: invalid enum value for outcome field: %q", o)
@@ -155,7 +141,7 @@ func OutcomeValidator(o Outcome) error {
 // SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
 func SkipReasonValidator(sr automationstep.SkipReason) error {
 	switch sr {
-	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed":
+	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed", "missed", "send_locked":
 		return nil
 	default:
 		return fmt.Errorf("automationsteprecord: invalid enum value for skip_reason field: %q", sr)
@@ -313,8 +299,3 @@ const (
 	ReadsOf_HasRunWith       = "AutomationRun"
 	ReadsOf_ByRunField       = "AutomationRun"
 )
-
-// Values is every value of the Outcome enum, in the schema's order.
-func (Outcome) Values() []string {
-	return []string{"done", "skipped", "path"}
-}

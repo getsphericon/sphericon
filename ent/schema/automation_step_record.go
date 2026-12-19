@@ -57,7 +57,7 @@ func (AutomationStepRecord) Fields() []ent.Field {
 		// on through an exit, a goal, a failure or an unsubscribe: its end says why. Written in
 		// the latch of left_at, never after it.
 		field.Enum("outcome").
-			Values("done", "skipped", "path").
+			GoType(automationstep.Outcome("")).
 			Annotations(Latch()).
 			Optional().
 			Nillable(),

@@ -8,6 +8,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
@@ -129,47 +131,20 @@ var (
 	DefaultExits []eventmatcher.Matcher
 )
 
-// PublicationState defines the type for the "publication_state" enum field.
-type PublicationState string
-
-// PublicationState values.
-const (
-	PublicationStateDraft      PublicationState = "draft"
-	PublicationStateLive       PublicationState = "live"
-	PublicationStateSuperseded PublicationState = "superseded"
-)
-
-func (ps PublicationState) String() string {
-	return string(ps)
-}
-
 // PublicationStateValidator is a validator for the "publication_state" field enum values. It is called by the builders before save.
-func PublicationStateValidator(ps PublicationState) error {
+func PublicationStateValidator(ps definitionstate.PublicationState) error {
 	switch ps {
-	case PublicationStateDraft, PublicationStateLive, PublicationStateSuperseded:
+	case "draft", "live", "superseded":
 		return nil
 	default:
 		return fmt.Errorf("automationversion: invalid enum value for publication_state field: %q", ps)
 	}
 }
 
-// EntryPolicy defines the type for the "entry_policy" enum field.
-type EntryPolicy string
-
-// EntryPolicy values.
-const (
-	EntryPolicyOnce  EntryPolicy = "once"
-	EntryPolicyAgain EntryPolicy = "again"
-)
-
-func (ep EntryPolicy) String() string {
-	return string(ep)
-}
-
 // EntryPolicyValidator is a validator for the "entry_policy" field enum values. It is called by the builders before save.
-func EntryPolicyValidator(ep EntryPolicy) error {
+func EntryPolicyValidator(ep entrypolicy.EntryPolicy) error {
 	switch ep {
-	case EntryPolicyOnce, EntryPolicyAgain:
+	case "once", "again":
 		return nil
 	default:
 		return fmt.Errorf("automationversion: invalid enum value for entry_policy field: %q", ep)
@@ -297,13 +272,3 @@ const (
 	ReadsOf_ByRunsCount       = "AutomationRun"
 	ReadsOf_ByRuns            = "AutomationRun"
 )
-
-// Values is every value of the PublicationState enum, in the schema's order.
-func (PublicationState) Values() []string {
-	return []string{"draft", "live", "superseded"}
-}
-
-// Values is every value of the EntryPolicy enum, in the schema's order.
-func (EntryPolicy) Values() []string {
-	return []string{"once", "again"}
-}

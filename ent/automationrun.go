@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
@@ -42,9 +43,9 @@ type AutomationRun struct {
 	// VersionID holds the value of the "version_id" field.
 	VersionID int64 `json:"version_id,omitempty"`
 	// ProgressState holds the value of the "progress_state" field.
-	ProgressState automationrun.ProgressState `json:"progress_state,omitempty"`
+	ProgressState runstate.ProgressState `json:"progress_state,omitempty"`
 	// ExitReason holds the value of the "exit_reason" field.
-	ExitReason *automationrun.ExitReason `json:"exit_reason,omitempty"`
+	ExitReason *runstate.ExitReason `json:"exit_reason,omitempty"`
 	// DecidingAction holds the value of the "deciding_action" field.
 	DecidingAction *string `json:"deciding_action,omitempty"`
 	// BeganAt holds the value of the "began_at" field.
@@ -80,7 +81,7 @@ type AutomationRun struct {
 	// DeferralCause holds the value of the "deferral_cause" field.
 	DeferralCause *deferralcause.Cause `json:"deferral_cause,omitempty"`
 	// FailureKind holds the value of the "failure_kind" field.
-	FailureKind *automationrun.FailureKind `json:"failure_kind,omitempty"`
+	FailureKind *runstate.FailureKind `json:"failure_kind,omitempty"`
 	// FailureStatus holds the value of the "failure_status" field.
 	FailureStatus *int `json:"failure_status,omitempty"`
 	// FailureExcerpt holds the value of the "failure_excerpt" field.
@@ -269,14 +270,14 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field progress_state", values[i])
 			} else if value.Valid {
-				_m.ProgressState = automationrun.ProgressState(value.String)
+				_m.ProgressState = runstate.ProgressState(value.String)
 			}
 		case automationrun.FieldExitReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field exit_reason", values[i])
 			} else if value.Valid {
-				_m.ExitReason = new(automationrun.ExitReason)
-				*_m.ExitReason = automationrun.ExitReason(value.String)
+				_m.ExitReason = new(runstate.ExitReason)
+				*_m.ExitReason = runstate.ExitReason(value.String)
 			}
 		case automationrun.FieldDecidingAction:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -401,8 +402,8 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field failure_kind", values[i])
 			} else if value.Valid {
-				_m.FailureKind = new(automationrun.FailureKind)
-				*_m.FailureKind = automationrun.FailureKind(value.String)
+				_m.FailureKind = new(runstate.FailureKind)
+				*_m.FailureKind = runstate.FailureKind(value.String)
 			}
 		case automationrun.FieldFailureStatus:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

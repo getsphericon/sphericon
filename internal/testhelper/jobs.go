@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
@@ -16,7 +18,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -269,7 +270,7 @@ func (env *TestEnv) SendBroadcastThrough(t *testing.T, mod *outboundmessages.Mod
 // Broadcast already sending, directly.
 func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 	t.Helper()
-	if b.SendState == broadcast.SendStateSending {
+	if b.SendState == sendstate.SendStateSending {
 		env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: b.WorkspaceID, BroadcastID: b.ID})
 		return
 	}

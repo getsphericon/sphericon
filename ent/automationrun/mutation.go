@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
@@ -23,8 +24,8 @@ type Mutation struct {
 	created_at               *time.Time
 	updated_at               *time.Time
 	segment_entry            **segmenttrigger.Entry
-	progress_state           *ProgressState
-	exit_reason              *ExitReason
+	progress_state           *runstate.ProgressState
+	exit_reason              *runstate.ExitReason
 	deciding_action          *string
 	began_at                 *time.Time
 	event_action             *string
@@ -45,7 +46,7 @@ type Mutation struct {
 	resume_at                *time.Time
 	deferred_since           *time.Time
 	deferral_cause           *deferralcause.Cause
-	failure_kind             *FailureKind
+	failure_kind             *runstate.FailureKind
 	failure_status           *int
 	addfailure_status        *int
 	failure_excerpt          *string
@@ -230,12 +231,12 @@ func (m *Mutation) ResetVersionID() {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (m *Mutation) SetProgressState(as ProgressState) {
-	m.progress_state = &as
+func (m *Mutation) SetProgressState(rs runstate.ProgressState) {
+	m.progress_state = &rs
 }
 
 // ProgressState returns the value of the "progress_state" field in the mutation.
-func (m *Mutation) ProgressState() (r ProgressState, exists bool) {
+func (m *Mutation) ProgressState() (r runstate.ProgressState, exists bool) {
 	v := m.progress_state
 	if v == nil {
 		return
@@ -249,12 +250,12 @@ func (m *Mutation) ResetProgressState() {
 }
 
 // SetExitReason sets the "exit_reason" field.
-func (m *Mutation) SetExitReason(ar ExitReason) {
-	m.exit_reason = &ar
+func (m *Mutation) SetExitReason(rr runstate.ExitReason) {
+	m.exit_reason = &rr
 }
 
 // ExitReason returns the value of the "exit_reason" field in the mutation.
-func (m *Mutation) ExitReason() (r ExitReason, exists bool) {
+func (m *Mutation) ExitReason() (r runstate.ExitReason, exists bool) {
 	v := m.exit_reason
 	if v == nil {
 		return
@@ -863,12 +864,12 @@ func (m *Mutation) ResetDeferralCause() {
 }
 
 // SetFailureKind sets the "failure_kind" field.
-func (m *Mutation) SetFailureKind(ak FailureKind) {
-	m.failure_kind = &ak
+func (m *Mutation) SetFailureKind(rk runstate.FailureKind) {
+	m.failure_kind = &rk
 }
 
 // FailureKind returns the value of the "failure_kind" field in the mutation.
-func (m *Mutation) FailureKind() (r FailureKind, exists bool) {
+func (m *Mutation) FailureKind() (r runstate.FailureKind, exists bool) {
 	v := m.failure_kind
 	if v == nil {
 		return
@@ -1476,14 +1477,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetVersionID(v)
 		return nil
 	case FieldProgressState:
-		v, ok := value.(ProgressState)
+		v, ok := value.(runstate.ProgressState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProgressState(v)
 		return nil
 	case FieldExitReason:
-		v, ok := value.(ExitReason)
+		v, ok := value.(runstate.ExitReason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -1609,7 +1610,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetDeferralCause(v)
 		return nil
 	case FieldFailureKind:
-		v, ok := value.(FailureKind)
+		v, ok := value.(runstate.FailureKind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

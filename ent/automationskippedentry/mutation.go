@@ -28,7 +28,7 @@ type Mutation struct {
 	enrolling_step_id      *automationstep.ID
 	occurrence             *datetrigger.StoredOccurrence
 	addoccurrence          *datetrigger.StoredOccurrence
-	reason                 *Reason
+	reason                 *automationstep.SkipReason
 	occurred_at            *time.Time
 	clearedFields          map[string]struct{}
 	workspace              *int64
@@ -420,12 +420,12 @@ func (m *Mutation) ResetOccurrence() {
 }
 
 // SetReason sets the "reason" field.
-func (m *Mutation) SetReason(a Reason) {
-	m.reason = &a
+func (m *Mutation) SetReason(ar automationstep.SkipReason) {
+	m.reason = &ar
 }
 
 // Reason returns the value of the "reason" field in the mutation.
-func (m *Mutation) Reason() (r Reason, exists bool) {
+func (m *Mutation) Reason() (r automationstep.SkipReason, exists bool) {
 	v := m.reason
 	if v == nil {
 		return
@@ -806,7 +806,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOccurrence(v)
 		return nil
 	case FieldReason:
-		v, ok := value.(Reason)
+		v, ok := value.(automationstep.SkipReason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

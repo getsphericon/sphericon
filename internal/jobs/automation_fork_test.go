@@ -4,12 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -32,7 +33,7 @@ func TestAnEndInAForksPathCompletesTheEnrollmentBeforeTheStepsAfterTheFork(t *te
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
 	aliceRun := env.Unscoped.AutomationRun.GetX(t.Context(), alice)
-	assert.Equal(t, automationrun.ProgressStateCompleted, aliceRun.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, aliceRun.ProgressState)
 	assert.Equal(t, end.ID, lo.FromPtr(aliceRun.CurrentStepID), "it ended on the End inside the path")
 	aliceEnd := recordOf(t, env, alice, end.ID)
 	assert.NotNil(t, aliceEnd.LeftAt, "the End is left as it completes the Enrollment")
@@ -59,7 +60,7 @@ type kept struct {
 
 // place is where the Enrollment stands and what it kept of every Step it reached.
 type place struct {
-	status  automationrun.ProgressState
+	status  runstate.ProgressState
 	current automationstep.ID
 	records []kept
 	queued  []map[string]any
