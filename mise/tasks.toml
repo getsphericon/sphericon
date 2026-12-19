@@ -1187,7 +1187,11 @@ done < <(git ls-files -z --cached --others --exclude-standard)
 # 128, osv-scanner's own code for nothing to scan: its 1 means a finding (the nightly workflow reads it).
 [ "$count" -gt 0 ] || { echo "check:osv: git listed no files" >&2; exit 128; }
 # It prints a "Scanning dir" line for each path it is given; pipefail keeps its exit status.
-osv-scanner scan source --no-ignore --config osv-scanner.toml "${files[@]}" | grep -v '^Scanning dir '
+# No Go call analysis: since 2.8.0 it builds the call graph of the whole program from go.mod, the
+# source scan that outgrew the nightly's runner for govulncheck (check:vulns) and took this step
+# from under a minute past the job's timeout. Which vulnerable Go code is reachable is check:vulns'
+# question, answered from the binary; this one asks which locked versions have an advisory.
+osv-scanner scan source --no-ignore --no-call-analysis=go --config osv-scanner.toml "${files[@]}" | grep -v '^Scanning dir '
 '''
 
 ["check:contract"]
