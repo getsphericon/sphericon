@@ -1447,7 +1447,8 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i),
 			do.MustInvoke[*engagementtracking.Module](i),
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*preferencerequests.Module](i),
-			do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i),
+			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1633,9 +1634,7 @@ func staffSurface(i do.Injector) (http.Handler, error) {
 func linksSurface(i do.Injector) http.Handler {
 	return apitracking.New(apitracking.Deps{
 		Engagement:  do.MustInvoke[*engagement.Recorder](i),
-		Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
 		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
-		Workspaces:  do.MustInvoke[*workspaces.Module](i),
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})
