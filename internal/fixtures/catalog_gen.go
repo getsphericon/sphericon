@@ -135,6 +135,12 @@ const (
 	ArmedBearerScopedTokenPrefix = "armedscoped1"
 	// ArmedBearerScopedTokenSecret is from fixtures/api_tokens.
 	ArmedBearerScopedTokenSecret = "armed-bearer-scopedtoken-secret-00000000"
+	// AttentionKeptCollectKey is from fixtures/workspaces.
+	AttentionKeptCollectKey = "omck_test_attentionkept_collect_key"
+	// AttentionKeptID is from fixtures/workspaces.
+	AttentionKeptID = 1130003
+	// AttentionKeptName is from fixtures/workspaces.
+	AttentionKeptName = "AttentionKept"
 	// AttentionLossCollectKey is from fixtures/workspaces.
 	AttentionLossCollectKey = "omck_test_attentionloss_collect_key"
 	// AttentionLossID is from fixtures/workspaces.
@@ -8237,6 +8243,12 @@ const (
 	DomUnpluggedID = 950045
 	// DomUnpluggedName is from fixtures/workspaces.
 	DomUnpluggedName = "DomUnplugged"
+	// DomUnreadableConfigCollectKey is from fixtures/workspaces.
+	DomUnreadableConfigCollectKey = "omck_test_unreadableconfig_collect_key"
+	// DomUnreadableConfigID is from fixtures/workspaces.
+	DomUnreadableConfigID = 1130004
+	// DomUnreadableConfigName is from fixtures/workspaces.
+	DomUnreadableConfigName = "DomUnreadableConfig"
 	// DomWarnedCollectKey is from fixtures/workspaces.
 	DomWarnedCollectKey = "omck_test_warned_collect_key"
 	// DomWarnedID is from fixtures/workspaces.
@@ -12419,6 +12431,14 @@ const (
 	IntegrationUnpluggedTelegramName = "Unplugged bot"
 	// IntegrationUnpluggedTelegramProvider is from fixtures/integrations.
 	IntegrationUnpluggedTelegramProvider = "telegram"
+	// IntegrationUnreadableConfigSesID is from fixtures/integrations.
+	IntegrationUnreadableConfigSesID = 1130004
+	// IntegrationUnreadableConfigSesIngestKey is from fixtures/integrations.
+	IntegrationUnreadableConfigSesIngestKey = "omik_test_integrationunreadableconfigses"
+	// IntegrationUnreadableConfigSesName is from fixtures/integrations.
+	IntegrationUnreadableConfigSesName = "Amazon SES (unreadable config)"
+	// IntegrationUnreadableConfigSesProvider is from fixtures/integrations.
+	IntegrationUnreadableConfigSesProvider = "ses"
 	// IntegrationUnstatedConfirmingDefaultID is from fixtures/integrations.
 	IntegrationUnstatedConfirmingDefaultID = 900600
 	// IntegrationUnstatedConfirmingDefaultIngestKey is from fixtures/integrations.
@@ -19015,6 +19035,14 @@ const (
 	WebhookAcmeSmsStopsID = 910002
 	// WebhookAcmeSmsStopsURL is from fixtures/webhook_endpoints.
 	WebhookAcmeSmsStopsURL = "https://stops.codebasics.dev/hook"
+	// WebhookAttentionKeptFirstID is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptFirstID = 1130003
+	// WebhookAttentionKeptFirstURL is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptFirstURL = "https://attentionkept.example.test/first"
+	// WebhookAttentionKeptSecondID is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptSecondID = 1130004
+	// WebhookAttentionKeptSecondURL is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptSecondURL = "https://attentionkept.example.test/second"
 	// WebhookAttentionLossSecondID is from fixtures/webhook_endpoints.
 	WebhookAttentionLossSecondID = 1130001
 	// WebhookAttentionLossSecondURL is from fixtures/webhook_endpoints.

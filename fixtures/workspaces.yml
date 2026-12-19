@@ -5216,6 +5216,37 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# AttentionKept: AttentionLoss with both endpoints subscribed to needs_attention.resolved, so the observed lost Sending domain
+# is still reported once the first endpoint is gone (internal/domain/insights/attentionobservation).
+- id: 1130003 # fixture: AttentionKept
+  revision: 1
+  name: AttentionKept
+  collect_key: omck_test_attentionkept_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# UnreadableConfig: an SES Integration whose stored config is no ciphertext (refreshquota_test.go in integrations).
+- id: 1130004 # fixture: DomUnreadableConfig
+  revision: 1
+  name: DomUnreadableConfig
+  collect_key: omck_test_unreadableconfig_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
 # Kanto: a Workspace in Japan, its Postal address written in its own layout with the region picked from the list,
 # its default email Integration a Test inbox, its confirmation email set up, a Contact a Broadcast reaches and a
 # transactional Template (internal/api/site test_inbox_test.go, internal/api/external templates_test.go).
