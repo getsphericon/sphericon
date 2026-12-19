@@ -152,6 +152,9 @@ namespace Emails {
    * after the send) and sends no second email, a key whose first request is still in flight
    * returns `409`, and a key repeated with a different body returns `422`. A request without a
    * key sends each time.
+   *
+   * A provider that did not take the message answers `503`: nothing was sent and the send is not
+   * queued, so send it again; the key is freed for that retry.
    */
   @post
   @requiresScopes(#[ApiTokenScope.emailsSend])

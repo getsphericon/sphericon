@@ -3,6 +3,7 @@ package outboundmessages
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -181,6 +182,17 @@ type contentError struct{ err error }
 
 func (e contentError) Error() string { return e.err.Error() }
 func (e contentError) Unwrap() error { return e.err }
+
+// providerError is a provider's refusal of a message's first target that nothing else names (a
+// relay that answered 4xx, or dropped the connection; a reply no adapter classifies): nothing left,
+// so the claim is released and the caller may send again (ADR 0023).
+type providerError struct {
+	dest string
+	err  error
+}
+
+func (e providerError) Error() string { return fmt.Sprintf("outbound: send to %s: %v", e.dest, e.err) }
+func (e providerError) Unwrap() error { return e.err }
 
 func isContentError(err error) bool {
 	_, ok := errors.AsType[contentError](err)

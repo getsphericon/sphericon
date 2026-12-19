@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -42,6 +43,10 @@ var (
 	// message, so a retry waits (ADR 0245); it reads as a key still in use.
 	ErrTransactionalInUse = validation.Conflict("transactional: a request with this key is still running", i18n.ErrorsIdempotencyKeyInUse).
 				Coded(validation.CodeIdempotencyKeyInUse)
+	// ErrTransactionalProviderUnavailable: the provider did not take the message and said nothing
+	// that names a cause of the message's own (a relay's 4xx, a dropped connection). Nothing was
+	// sent and a Transactional send never defers (ADR 0023): the caller sends again.
+	ErrTransactionalProviderUnavailable = validation.Unavailable("transactional: the provider did not take the message", i18n.ErrorsTransactionalProviderUnavailable)
 )
 
 // TransactionalRequest is one Transactional send (GLOSSARY, ADR 0005). Variables are raw JSON
@@ -106,6 +111,12 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	}))
 	if errors.Is(err, ErrInProgress) {
 		return nil, ErrTransactionalInUse
+	}
+	if refused, ok := errors.AsType[providerError](err); ok {
+		// The client sees that the provider did not take it, never the provider's words: they name
+		// the Instance's relay. Not kept under an Idempotency-Key, so the retry sends (ADR 0245).
+		slog.WarnContext(ctx, "transactional send: the provider did not take the message", "err", refused)
+		return nil, retryable.Mark(ErrTransactionalProviderUnavailable)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("transactional send: %w", err)

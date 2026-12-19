@@ -176,6 +176,28 @@ func TestAnEmailsSendWithoutAKeySendsEachTime(t *testing.T) {
 	assert.Equal(t, []string{"twice@example.com", "twice@example.com"}, sentTo(env))
 }
 
+// A provider that did not take the message and named no cause of its own (a relay's 4xx, a dropped
+// connection) is a 503 the client may retry, never a 500: nothing was sent, a Transactional send
+// never defers (ADR 0023), and the key is freed, so the retry under it sends once (ADR 0245).
+func TestAProviderThatDidNotTakeTheSendIsA503TheKeyRetries(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("relay-4xx-1")}
+	input := &externalapi.SendTransactionalEmailInput{TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: "relay@example.com"}
+
+	env.CustomerMail.SetErr(errors.New("smtp: relay transaction failed"))
+	_, err := c.EmailsSend(ctx, input, params)
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusServiceUnavailable)
+	assert.NotContains(t, refused.Detail.Value, "relay", "the provider's words stay in the log")
+	env.CustomerMail.SetErr(nil)
+	retried, err := c.EmailsSend(ctx, input, params)
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, retried.DeliveryState)
+	assert.Equal(t, []string{"relay@example.com"}, sentTo(env))
+}
+
 // sentTo is the recipient of each message the provider was called with.
 func sentTo(env *testhelper.TestEnv) []string {
 	return lo.Map(env.CustomerMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })

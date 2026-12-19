@@ -955,7 +955,7 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 		if isContentError(err) {
 			return delivery{skip: d.skip, err: err}
 		}
-		return delivery{skip: d.skip, err: fmt.Errorf("outbound: send to %s: %w", t.dest, err)}
+		return delivery{skip: d.skip, err: providerError{dest: t.dest, err: err}}
 	}
 	if d.first == nil && refused != nil && !d.unanswered {
 		d.err = contentError{errors.New(refused.description)}
