@@ -207,7 +207,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	if issue != "" {
 		return issue
 	}
-	options := check.setup.SMS.Properties["from"].Options
+	options := check.setup.SMS.Properties[providers.SMSSenderSetting].Options
 	exclusive := options != nil && options.Exclusive
 	if check.setup.SMS.Validate(selected) != nil ||
 		exclusive != (config.ClaimProvider != "") || (exclusive && !maps.Equal(settings, selected)) {

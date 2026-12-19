@@ -32,6 +32,7 @@ type Schema struct {
 
 // Field is the part of a property the server acts on beyond its validation.
 type Field struct {
+	Title        string        `json:"title"`
 	Callback     bool          `json:"x-callback"`
 	CallbackOnly bool          `json:"x-callback-only"`
 	WriteOnly    bool          `json:"writeOnly"`
@@ -62,8 +63,8 @@ func (s Setup) compatibleSMS() bool {
 			return false
 		}
 	}
-	from, ok := s.SMS.Properties["from"]
-	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, "from") && s.compatibleSenderOptions(from)
+	from, ok := s.SMS.Properties[providers.SMSSenderSetting]
+	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, providers.SMSSenderSetting) && s.compatibleSenderOptions(from)
 }
 
 // The sender can depend on static, non-secret settings. Only those fields
@@ -129,6 +130,8 @@ func parseSchema(raw string) (*Schema, error) {
 	compiler := jsonschema.NewCompiler()
 	compiler.DefaultDraft(jsonschema.Draft2020)
 	compiler.UseLoader(noLoader{})
+	// The console's validator asserts `format`, and the server answers the same (ADR 0307).
+	compiler.AssertFormat()
 	if err := compiler.AddResource(schemaResource, doc); err != nil {
 		return nil, err
 	}
@@ -179,7 +182,7 @@ func (s *Schema) Validate(values map[string]string) error {
 // looked up, is left out of what is required and must not be given.
 func (s *Schema) ValidateDependencies(values map[string]string, selectedField string) error {
 	if _, exists := values[selectedField]; exists {
-		return invalidSetup()
+		return s.Refuse(selectedField, i18n.ErrorsProviderSettingLookedUp)
 	}
 	return s.validate(values, selectedField)
 }
@@ -189,75 +192,94 @@ func (s *Schema) validate(values map[string]string, ignoredRequired string) erro
 	instance := make(map[string]any, len(values))
 	for name, value := range values {
 		if _, exists := s.Properties[name]; !exists {
-			refused[name] = append(refused[name], i18n.T(i18n.ErrorsProviderSettingNotOffered, map[string]any{"Field": name}))
+			refused[name] = append(refused[name], i18n.T(i18n.ErrorsProviderSettingNotOffered, s.field(name)))
 			continue
 		}
-		instance[name] = value
-	}
-	for _, name := range s.Required {
-		if name != ignoredRequired && strings.TrimSpace(values[name]) == "" {
-			refused[name] = []string{i18n.T(i18n.ErrorsIntegrationFieldRequired, nil)}
+		// A blank value is a value not given, as the console's form leaves it out.
+		if strings.TrimSpace(value) != "" {
+			instance[name] = value
 		}
 	}
 	err := s.compiled.Validate(instance)
 	if invalid, ok := errors.AsType[*jsonschema.ValidationError](err); ok {
-		collectRefusals(invalid, refused, ignoredRequired)
+		s.collectRefusals(invalid, refused, ignoredRequired)
 	} else if err != nil {
 		return invalidSetup()
 	}
 	if len(refused) == 0 {
 		return nil
 	}
-	names := slices.Sorted(maps.Keys(refused))
+	// A refusal of the whole is reported under the empty name, which Under places at its parent.
 	form := &validation.FieldsError{}
-	for _, name := range names {
+	for _, name := range slices.Sorted(maps.Keys(refused)) {
 		form.Add(name, i18n.ID{}, lo.Uniq(refused[name])...)
 	}
 	return form
 }
 
+// Refuse refuses the setting name with the message id, worded with the setting's title: a refusal
+// at that field, for a rule the schema cannot state.
+func (s *Schema) Refuse(name string, id i18n.ID) *validation.FieldsError {
+	form := &validation.FieldsError{}
+	form.Add(name, i18n.ID{}, i18n.T(id, s.field(name)))
+	return form
+}
+
+// field is the arguments a message about the property name is worded with: its title, or its key
+// where the manifest gives none.
+func (s *Schema) field(name string) map[string]any {
+	label := s.Properties[name].Title
+	if label == "" {
+		label = name
+	}
+	return map[string]any{"Field": label}
+}
+
 // collectRefusals words each leaf of the validator's errors for the field it is at, from its kind
-// alone: the validator's own text names the value, which an error never carries. A field already
-// refused as blank keeps that one message.
-func collectRefusals(err *jsonschema.ValidationError, refused map[string][]string, ignoredRequired string) {
+// alone: the validator's own text names the value, which an error never carries. A leaf at no field
+// refuses the settings as a whole, whatever its kind.
+func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[string][]string, ignoredRequired string) {
 	if len(err.Causes) > 0 {
 		for _, cause := range err.Causes {
-			collectRefusals(cause, refused, ignoredRequired)
+			s.collectRefusals(cause, refused, ignoredRequired)
 		}
 		return
 	}
 	if missing, ok := err.ErrorKind.(*kind.Required); ok {
 		for _, name := range missing.Missing {
-			if _, blank := refused[name]; !blank && name != ignoredRequired {
-				refused[name] = []string{i18n.T(i18n.ErrorsIntegrationFieldRequired, nil)}
+			if name != ignoredRequired {
+				refused[name] = append(refused[name], i18n.T(i18n.ErrorsIntegrationFieldRequired, nil))
 			}
 		}
 		return
 	}
 	if len(err.InstanceLocation) == 0 {
+		refused[""] = append(refused[""], i18n.T(i18n.ErrorsProviderSettingsDoNotFit, nil))
 		return
 	}
 	name := err.InstanceLocation[0]
-	if len(refused[name]) > 0 && refused[name][0] == i18n.T(i18n.ErrorsIntegrationFieldRequired, nil) {
-		return
-	}
-	field := map[string]any{"Field": name}
+	args := s.field(name)
 	var message string
 	switch k := err.ErrorKind.(type) {
 	case *kind.MinLength:
-		field["Min"] = k.Want
-		message = i18n.T(i18n.ErrorsTooShort, field)
+		args["Min"] = k.Want
+		message = i18n.T(i18n.ErrorsTooShort, args)
 	case *kind.MaxLength:
-		field["Max"] = k.Want
-		message = i18n.T(i18n.ErrorsTooLong, field)
+		args["Max"] = k.Want
+		message = i18n.T(i18n.ErrorsTooLong, args)
 	case *kind.Pattern:
-		message = i18n.T(i18n.ErrorsPatternMismatch, field)
+		message = i18n.T(i18n.ErrorsPatternMismatch, args)
+	case *kind.Format:
+		args["Format"] = k.Want
+		message = i18n.T(i18n.ErrorsProviderSettingFormat, args)
+	case *kind.Const, *kind.Enum:
+		message = i18n.T(i18n.ErrorsProviderSettingNotOffered, args)
 	default:
-		message = i18n.T(i18n.ErrorsProviderSettingNotOffered, field)
+		message = i18n.T(i18n.ErrorsProviderSettingInvalid, args)
 	}
 	refused[name] = append(refused[name], message)
 }
 
 func invalidSetup() error {
-	return validation.Unprocessable("invalid provider settings", i18n.ErrorsProviderSettingsInvalid)
+	return validation.Refuse("invalid provider settings", i18n.ErrorsProviderSettingsInvalid)
 }

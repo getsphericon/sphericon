@@ -151,6 +151,41 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	assert.Equal(t, update.Name, updated.Name)
 }
 
+func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
+	manifest := vonage.New(nil, "").Manifest()
+	manifest.AccountSchemaJson = `{
+		"$schema":"https://json-schema.org/draft/2020-12/schema",
+		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret"],
+		"not":{"required":["apiKey"],"properties":{"apiKey":{"const":"reserved"}}},
+		"properties":{
+			"apiKey":{"type":"string","writeOnly":true},
+			"apiSecret":{"type":"string","writeOnly":true},
+			"contact":{"type":"string","title":"Contact email","format":"email"}
+		}
+	}`
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	create := func(authorization siteapi.ConnectionSettings) (*siteapi.ConnectionResource, error) {
+		return actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+			ProviderId: "vonage", Name: "Whole refusal", Authorization: authorization,
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}
+	// A rule of the whole schema that names no property refuses the settings as a whole.
+	_, err := create(siteapi.ConnectionSettings{"apiKey": "reserved", "apiSecret": "fixture-secret"})
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/authorization"}, webhookRefusalFields(refusal.Errors))
+	// The server asserts `format`, as the console does, and words the field by its title.
+	_, err = create(siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "not-an-address"})
+	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/authorization/contact"}, webhookRefusalFields(refusal.Errors))
+	assert.Equal(t, []string{"Contact email must be a valid email"}, testhelper.FieldDetails(refusal.Errors)["/authorization/contact"])
+	assert.NotContains(t, refusal.Detail.Value, "not-an-address")
+	// test writes: settings the schema takes.
+	_, err = create(siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "ops@example.com"})
+	require.NoError(t, err)
+}
+
 func TestSiteProviderCatalogRejectsSchemasTheAppCannotTake(t *testing.T) {
 	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema",`
 	withSchema := func(id, schema string) *integrationv1.ProviderManifest {

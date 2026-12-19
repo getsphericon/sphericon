@@ -72,8 +72,8 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	}
 	_, err = create(siteapi.SmsSenderSettings{"region": "west", "from": "EastShop"})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	require.Empty(t, problem.Errors)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/config/settings/from"}, webhookRefusalFields(problem.Errors))
 	// test writes: save the sender once the account and dependency authorize it.
 	sender, err := create(siteapi.SmsSenderSettings{"region": "east", "from": "EastShop"})
 	require.NoError(t, err)
@@ -103,7 +103,8 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	// A dependency outside its list, one missing, and the looked-up field itself are refused.
 	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "north"}), http.StatusBadRequest)
 	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{}), http.StatusBadRequest)
-	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east", "from": "EastShop"}), http.StatusUnprocessableEntity)
+	looked := testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east", "from": "EastShop"}), http.StatusBadRequest)
+	assert.Equal(t, []string{"/dependencies/from"}, webhookRefusalFields(looked.Errors))
 	require.NoError(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east"}))
 }
 

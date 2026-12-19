@@ -4,6 +4,8 @@ package providercatalog
 import (
 	"cmp"
 	"context"
+	"errors"
+	"log/slog"
 	"net/url"
 	"slices"
 	"sync/atomic"
@@ -99,7 +101,13 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		seen[id] = struct{}{}
 		accountJSON := manifest.GetAccountSchemaJson()
 		smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
-		settings, status := ManifestSetup(manifest)
+		reading := readManifest(manifest)
+		settings, status := reading.settings, reading.status
+		if reading.problem != nil && refresh {
+			// The reason stays with the operator: the Member sees the Provider as one that cannot be
+			// set up, which is all they can act on (ADR 0307).
+			slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
+		}
 		if status == SetupOAuth {
 			if app := m.oauthApps[id]; app.ClientID == "" || app.ClientSecret == "" {
 				status = SetupOAuthNotConfigured
@@ -314,27 +322,44 @@ func knownNames[T comparable, N ~string](values []T, names map[T]N) []N {
 }
 
 // ManifestSetup interprets an offered manifest without activating its executor.
-func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, status SetupStatus) {
+func ManifestSetup(manifest *integrationv1.ProviderManifest) (Setup, SetupStatus) {
+	read := readManifest(manifest)
+	return read.settings, read.status
+}
+
+// manifestReading is what ManifestSetup says of a manifest and, for a schema the app cannot take,
+// the reason, which the catalog logs.
+type manifestReading struct {
+	settings Setup
+	status   SetupStatus
+	problem  error
+}
+
+func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	account, accountErr := parseSchema(manifest.GetAccountSchemaJson())
 	sms, smsErr := parseSchema(manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()])
-	settings = Setup{
+	settings := Setup{
 		ProviderID:        ManifestID(manifest),
 		Account:           account,
 		SMS:               sms,
 		Version:           manifest.GetSettingsVersion(),
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 	}
-	status = setupStatus(manifest)
+	status := setupStatus(manifest)
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that
 	// cannot be set up, and nothing of the schema is dropped silently.
 	if (accountErr != nil || smsErr != nil) && slices.Contains(accountKinds, status) {
-		return Setup{ProviderID: settings.ProviderID, Version: settings.Version}, SetupUnsupportedProvider
+		return manifestReading{
+			settings: Setup{ProviderID: settings.ProviderID, Version: settings.Version},
+			status:   SetupUnsupportedProvider,
+			problem:  errors.Join(accountErr, smsErr),
+		}
 	}
 	if ((status == SetupSES || status == SetupSMTP || status == SetupTelegram) && settings.Account == nil) ||
 		(status == SetupSMS && !settings.compatibleSMS()) {
-		return settings, SetupUpgradeRequired
+		return manifestReading{settings: settings, status: SetupUpgradeRequired}
 	}
-	return settings, status
+	return manifestReading{settings: settings, status: status}
 }
 
 func manifestStatus(manifest *integrationv1.ProviderManifest) SetupStatus {

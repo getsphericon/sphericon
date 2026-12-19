@@ -125,3 +125,7 @@ type ID string
 
 // ID is the Provider's id in the provider catalog.
 func (p Provider) ID() ID { return ID(p) }
+
+// SMSSenderSetting is the key of the sender in the settings an SMS use schema describes (ADR 0307):
+// the number or name a message goes out from, which the other settings of the schema may select.
+const SMSSenderSetting = "from"

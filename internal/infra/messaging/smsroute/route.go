@@ -18,7 +18,7 @@ type Config struct {
 }
 
 // From is the sender the settings name.
-func (cfg Config) From() string { return cfg.Settings["from"] }
+func (cfg Config) From() string { return cfg.Settings[providers.SMSSenderSetting] }
 
 type sender struct{ messaging.ExecutorSMSSender }
 

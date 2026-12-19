@@ -456,7 +456,11 @@ var (
 	ErrorsPrivacyAddressInvalid                           = ID{key: "errors.privacy_address_invalid"}
 	ErrorsPrivacyEmailInvalid                             = ID{key: "errors.privacy_email_invalid"}
 	ErrorsProviderCatalogUnavailable                      = ID{key: "errors.provider_catalog_unavailable"}
+	ErrorsProviderSettingFormat                           = ID{key: "errors.provider_setting_format"}
+	ErrorsProviderSettingInvalid                          = ID{key: "errors.provider_setting_invalid"}
+	ErrorsProviderSettingLookedUp                         = ID{key: "errors.provider_setting_looked_up"}
 	ErrorsProviderSettingNotOffered                       = ID{key: "errors.provider_setting_not_offered"}
+	ErrorsProviderSettingsDoNotFit                        = ID{key: "errors.provider_settings_do_not_fit"}
 	ErrorsProviderSettingsInvalid                         = ID{key: "errors.provider_settings_invalid"}
 	ErrorsProviderSetupUnsupported                        = ID{key: "errors.provider_setup_unsupported"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}

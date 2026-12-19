@@ -122,7 +122,8 @@ func TestSiteTwilioRefusesASenderTheConnectionDoesNotOwn(t *testing.T) {
 	account := env.Twilio.AddAccount()
 	id := siteTwilioAccount(t, c, workspace, account, twiliotest.APIKey{})
 	_, err := createTwilio(t, c, workspace, id, "number", "+14155552671")
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/config/settings/from"}, webhookRefusalFields(refusal.Errors))
 }
 
 func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T) {

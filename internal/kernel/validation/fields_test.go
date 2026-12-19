@@ -160,6 +160,15 @@ func TestUnderNamesEveryFieldWithinTheParent(t *testing.T) {
 	assert.Equal(t, []string{"name", "phone"}, namesOf(inner))
 }
 
+// A refusal of the whole part has no name of its own, and is reported at the request field itself.
+func TestUnderPlacesARefusalOfTheWholeAtTheParent(t *testing.T) {
+	inner := &validation.FieldsError{}
+	inner.Add("", i18n.ID{}, "these do not fit")
+	inner.Add(fieldname.Name, i18n.ID{}, "too long")
+
+	assert.Equal(t, []string{"content", "content.name"}, namesOf(inner.Under(fieldname.Content)))
+}
+
 func fieldsOf(t *testing.T, err error) *validation.FieldsError {
 	t.Helper()
 	form, ok := errors.AsType[*validation.FieldsError](err)

@@ -128,7 +128,7 @@ func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, err
 }
 
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
-	options := account.Setup.SMS.Properties["from"].Options
+	options := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
 	if options == nil || !options.Exclusive {
 		return plaintext, nil
 	}

@@ -754,7 +754,7 @@ func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (pr
 	case in.Inbox != nil:
 		return providers.Inbox, providers.Inbox.Channel(), []byte("{}"), nil
 	case in.SMS != nil:
-		plaintext, err := json.Marshal(smsroute.Config{Settings: trimmed(in.SMS.Settings)})
+		plaintext, err := json.Marshal(smsroute.Config{Settings: connections.SMSSenderOptions{Settings: in.SMS.Settings}.Trimmed()})
 		return providers.SMS, providers.SMS.Channel(), plaintext, err
 	case in.Telegram != nil:
 		return providers.Telegram, providers.Telegram.Channel(), []byte("{}"), nil
@@ -839,7 +839,7 @@ func defaultName(c RedactedConfig) string {
 	case c.Telegram != nil:
 		return "Telegram bot"
 	case c.SMS != nil:
-		return "SMS (" + c.SMS.Settings["from"] + ")"
+		return "SMS (" + c.SMS.Settings[providers.SMSSenderSetting] + ")"
 	}
 	return ""
 }
@@ -1116,13 +1116,4 @@ func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationS
 	row.Edges.ProviderState = state
 
 	return row, nil
-}
-
-// trimmed is settings with the space around each value dropped.
-func trimmed(settings map[string]string) map[string]string {
-	out := make(map[string]string, len(settings))
-	for name, value := range settings {
-		out[name] = strings.TrimSpace(value)
-	}
-	return out
 }
