@@ -17,11 +17,11 @@ import (
 // selecting eventTypes (every customer-facing event when there are none), and returns the Hook.
 // The endpoint's signing secret is never shown through /api: the Hook takes it from the Webhooks
 // settings of the app, where the User copies it, and verifies every delivery with it.
-func (w *Workspace) SubscribeWebhook(eventTypes ...string) *Hook {
+func (w *Workspace) SubscribeWebhook(eventTypes ...externalapi.SystemEventAction) *Hook {
 	w.t.Helper()
 	// The endpoint's secret exists only once the endpoint does, so the Hook gets it after.
 	hook := w.NewHook(false)
-	res, err := w.api.WebhooksCreate(w.t.Context(), &externalapi.CreateWebhookInput{URL: hook.URL, EventTypes: lo.Map(eventTypes, func(action string, _ int) externalapi.WebhookEventSelectionInput {
+	res, err := w.api.WebhooksCreate(w.t.Context(), &externalapi.CreateWebhookInput{URL: hook.URL, EventTypes: lo.Map(eventTypes, func(action externalapi.SystemEventAction, _ int) externalapi.WebhookEventSelectionInput {
 		return testhelper.ExternalSystemWebhook(action)
 	})}, externalapi.WebhooksCreateParams{})
 	ok[externalapi.WebhookResourceHeaders](w.t, "create webhook", res, err)

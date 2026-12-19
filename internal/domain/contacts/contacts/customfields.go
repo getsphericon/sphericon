@@ -173,7 +173,7 @@ type CustomFieldUpdateInput struct {
 	// the last write wins (ADR 0205).
 	Revision *int64
 	Name     patch.Field[string]
-	Type patch.Field[customfield.Type]
+	Type     patch.Field[customfield.Type]
 }
 
 // CustomField returns the Custom field with the given id, ErrCustomFieldNotFound when the Workspace
