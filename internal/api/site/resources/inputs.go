@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -551,6 +553,11 @@ type Inputs interface {
 	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
 	CustomFieldType(source siteapi.CustomFieldType) customfield.Type
 
+	// goverter:enum:transform value
+	EnrollmentProgressState(source siteapi.EnrollmentProgressState) automationrun.ProgressState
+	// goverter:enum:transform value
+	TrackingCall(source siteapi.SiteTrackingCall) trackingattempt.Call
+
 	IntegrationCreate(source *siteapi.SiteCreateIntegrationInput) (integrations.CreateInput, error)
 	// The credentials are saved apart (IntegrationCredentials): an update keeps them.
 	// goverter:ignore Config
@@ -762,9 +769,13 @@ func namePatch(o siteapi.OptName) patch.Field[string]       { return convert.Str
 func nameIn(n siteapi.Name) string                          { return string(n) }
 func namePtrIn(o siteapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
-// customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
-func customFieldTypePatch(o siteapi.OptCustomFieldType) patch.Field[string] {
-	return convert.StringPatch(o)
+// customFieldTypePatch is a Custom field's new type through the enum's method.
+func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfield.Type] {
+	v, ok := o.Get()
+	if !ok {
+		return patch.Keep[customfield.Type]()
+	}
+	return patch.Set(c.CustomFieldType(v))
 }
 func boolPatch(o siteapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
@@ -1629,7 +1640,13 @@ func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Ch
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
-func enrollmentProgressStateIn(o siteapi.OptEnrollmentProgressState) string { return string(o.Or("")) }
+func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) automationrun.ProgressState {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.EnrollmentProgressState(v)
+}
 
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {
@@ -1694,7 +1711,14 @@ func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
 
 func trackingSourceIn(o siteapi.OptString) string { return o.Or("") }
 
-func trackingCallIn(o siteapi.OptSiteTrackingCall) string { return string(o.Or("")) }
+// trackingCallIn is the call the live event list is narrowed to: empty for every one.
+func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingattempt.Call {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.TrackingCall(v)
+}
 
 func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }
 

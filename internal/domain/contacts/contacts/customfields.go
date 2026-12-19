@@ -173,9 +173,7 @@ type CustomFieldUpdateInput struct {
 	// the last write wins (ADR 0205).
 	Revision *int64
 	Name     patch.Field[string]
-	// Type is a value of the contract's enum, which is ent's: a type a field cannot have is refused
-	// at the edge and never reaches the module.
-	Type patch.Field[string]
+	Type patch.Field[customfield.Type]
 }
 
 // CustomField returns the Custom field with the given id, ErrCustomFieldNotFound when the Workspace

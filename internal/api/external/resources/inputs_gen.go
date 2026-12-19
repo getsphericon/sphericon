@@ -5,6 +5,7 @@ package resources
 
 import (
 	"fmt"
+	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
@@ -447,7 +448,7 @@ func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput, 
 		}
 		contactsCustomFieldUpdateInput.Revision = pInt64
 		contactsCustomFieldUpdateInput.Name = namePatch((*source).Name)
-		contactsCustomFieldUpdateInput.Type = customFieldTypePatch((*source).Type)
+		contactsCustomFieldUpdateInput.Type = customFieldTypePatch(c, (*source).Type)
 	}
 	return contactsCustomFieldUpdateInput, nil
 }
@@ -619,11 +620,29 @@ func (c *InputsImpl) EnrollStepIn(source external.EnrollStepInput) automationste
 	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
 	return automationstepEnroll
 }
+func (c *InputsImpl) EnrollmentProgressState(source external.EnrollmentProgressState) automationrun.ProgressState {
+	var automationrunProgressState automationrun.ProgressState
+	switch source {
+	case external.EnrollmentProgressStateActive:
+		automationrunProgressState = automationrun.ProgressStateActive
+	case external.EnrollmentProgressStateCompleted:
+		automationrunProgressState = automationrun.ProgressStateCompleted
+	case external.EnrollmentProgressStateExited:
+		automationrunProgressState = automationrun.ProgressStateExited
+	case external.EnrollmentProgressStateFailed:
+		automationrunProgressState = automationrun.ProgressStateFailed
+	case external.EnrollmentProgressStateGoalReached:
+		automationrunProgressState = automationrun.ProgressStateGoalReached
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return automationrunProgressState
+}
 func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	// automationsEnrollmentsFilter.WithFailure: ignore
 	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(source.ProgressState)
+	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(c, source.ProgressState)
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
 }

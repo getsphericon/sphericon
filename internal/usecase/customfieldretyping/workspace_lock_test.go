@@ -48,7 +48,7 @@ func newRetypeRace(t *testing.T) *retypeRace {
 	}}
 	r.retype = testhelper.Writer{Name: "retype", Run: func() error {
 		// test writes: the retype is the write under test: the callers assert it waits for the Workspace's lock
-		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Type: patch.Set(string(customfield.TypeString))})
+		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Type: patch.Set(customfield.TypeString)})
 		return err
 	}}
 	r.saveSegment = testhelper.Writer{Name: "save", Run: func() error {

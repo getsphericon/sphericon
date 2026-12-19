@@ -58,3 +58,29 @@ func Counts[T ~string](members []T, by map[T]int) []Count[T] {
 	}
 	return counts
 }
+
+// Parse reads s as one of members, the one place a string becomes a member of a closed enum: ok is
+// false for a value outside the set, which a conversion `T(s)` would pass as a member.
+func Parse[T ~string](s string, members []T) (T, bool) {
+	if i := slices.Index(members, T(s)); i >= 0 {
+		return members[i], true
+	}
+	var none T
+	return none, false
+}
+
+// Parse reads s as a member of the Order's enum, as Parse does: ok is false for a value outside it.
+func (o Order[T]) Parse(s string) (T, bool) {
+	if _, ok := o[T(s)]; ok {
+		return T(s), true
+	}
+	var none T
+	return none, false
+}
+
+// ParseValid reads s as a member of an ent enum, which lists its members through its Validator:
+// ok is false for a value the Validator refuses.
+func ParseValid[T ~string](s string, validate func(T) error) (T, bool) {
+	member := T(s)
+	return member, validate(member) == nil
+}

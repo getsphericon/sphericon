@@ -72,8 +72,8 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 // SES bounce and complaint notifications count under provider "ses".
 func TestRecordSendOutcomeBounceAndComplaint(t *testing.T) {
 	metricstest.StartMetrics(t)
-	messaging.RecordSendOutcome(t.Context(), providers.SES, messaging.SendBounce)
-	messaging.RecordSendOutcome(t.Context(), providers.SES, messaging.SendComplaint)
+	messaging.RecordSendOutcome(t.Context(), string(providers.SES), messaging.SendBounce)
+	messaging.RecordSendOutcome(t.Context(), string(providers.SES), messaging.SendComplaint)
 
 	scrape := metricstest.ScrapeMetrics(t)
 	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"})

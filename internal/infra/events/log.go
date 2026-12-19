@@ -104,11 +104,15 @@ func UnsubscribedFrom(sources ...sendingsource.Source) predicate.Event {
 // sourceOf is the Sending source of the kind an Event names: its Automation for `automation` and its
 // Topic (the `topicId` property) for `topic`. An Event of a Topic names its own Automation beside
 // it, the Automation of the message the opt-out answered, which is not the source's.
-func sourceOf(e *ent.Event, kind string) (sendingsource.Source, error) {
-	if sendingsource.Kind(kind) == sendingsource.KindTopic {
+func sourceOf(e *ent.Event, text string) (sendingsource.Source, error) {
+	kind, ok := sendingsource.ParseKind(text)
+	if !ok {
+		return sendingsource.Source{}, sendingsource.ErrInvalid
+	}
+	if kind == sendingsource.KindTopic {
 		return sendingsource.Of(sendingsource.KindTopic, nil, new(integerOf(e, TopicIDProperty)))
 	}
-	return sendingsource.Of(sendingsource.Kind(kind), e.AutomationID, nil)
+	return sendingsource.Of(kind, e.AutomationID, nil)
 }
 
 // ResubscribedSource is the Sending source an email.resubscribed or telegram.resubscribed Event

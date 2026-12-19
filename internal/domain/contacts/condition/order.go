@@ -88,7 +88,7 @@ func decodeOrder(l entry) (node, error) {
 	}
 	switch t.Measure {
 	case conditiontree.MeasureCount:
-		count, err := eventCountOf(conditiontree.EventCountOperator(t.Operator))
+		count, err := eventCountOf(t.Operator)
 		if err != nil {
 			return nil, err
 		}
@@ -125,7 +125,7 @@ func decodeOrder(l entry) (node, error) {
 // decodeOrderRevenue reads the revenue measure: its operator, its amount in the minor unit, its
 // currency and its window.
 func decodeOrderRevenue(t storedOrder) (node, error) {
-	count, err := eventCountOf(conditiontree.EventCountOperator(t.Operator))
+	count, err := eventCountOf(t.Operator)
 	if err != nil {
 		return nil, err
 	}

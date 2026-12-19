@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -370,12 +371,12 @@ func entryOf(f consentFact, e *ent.Event) HistoryEntry {
 	out := HistoryEntry{Kind: HistoryKind(f.Kind), OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
 	switch f.Kind {
 	case factConfirmed:
-		out.Provenance = known(provenance.Confirmation(f.Provenance), confirmation.ProvenanceValidator)
+		out.Provenance = known(f.Provenance, confirmation.ProvenanceValidator)
 		out.LiftedRefusal = f.LiftedRefusal
 		out.Wording, out.EvidenceSource, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
 	case factOptedOut:
 		out.SendingSource = f.SendingSource
-		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
+		out.Via = known(f.Via, unsubscribe.ViaValidator)
 		if !f.ChangedNothing {
 			out.Message = messageOf(f.Channel, e)
 		}
@@ -383,9 +384,9 @@ func entryOf(f consentFact, e *ent.Event) HistoryEntry {
 		out.SendingSource = f.SendingSource
 		out.ReturnVia = f.Via
 		// Also keep the shared API origin in the opt-out field for existing readers.
-		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
+		out.Via = known(f.Via, unsubscribe.ViaValidator)
 	case factTrackingGranted, factTrackingDenied:
-		out.TrackingProvenance = known(provenance.Tracking(f.Provenance), engagementtrackingconsent.ProvenanceValidator)
+		out.TrackingProvenance = known(f.Provenance, engagementtrackingconsent.ProvenanceValidator)
 	}
 	return out
 }
@@ -394,8 +395,9 @@ func entryOf(f consentFact, e *ent.Event) HistoryEntry {
 // carries none ("") or a value the enum does not have. That is the decision, not an error to pass on:
 // an Event is kept whatever its age (ADR 0019) and records what the code of its day wrote, so its
 // entry shows the value as not said rather than failing the Contact's whole history.
-func known[T ~string](v T, valid func(T) error) *T {
-	if err := valid(v); err != nil {
+func known[T ~string](s string, valid func(T) error) *T {
+	v, ok := closedset.ParseValid(s, valid)
+	if !ok {
 		return nil
 	}
 	return &v

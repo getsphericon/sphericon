@@ -202,3 +202,7 @@ func (s *Source) UnmarshalText(text []byte) error {
 	*s = parsed
 	return nil
 }
+
+// ParseKind reads s as a Kind, the one way a stored or received string becomes one: ok is false for
+// a value that names none.
+func ParseKind(s string) (Kind, bool) { return order.Parse(s) }

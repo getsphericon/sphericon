@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -198,7 +199,7 @@ func checkLineKeys(g filterGroup) error {
 				return fmt.Errorf("entry %d: %w", i, err)
 			}
 		case filterLeaf:
-			if !slices.Contains(conditiontree.LineKeys, conditiontree.LineKey(n.key)) {
+			if _, ok := closedset.Parse(n.key, conditiontree.LineKeys); !ok {
 				return fmt.Errorf("entry %d: %q is no key of a line", i, n.key)
 			}
 		case sentByLeaf:

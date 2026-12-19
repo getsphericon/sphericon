@@ -5,6 +5,7 @@ package resources
 
 import (
 	"fmt"
+	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	connection "github.com/getsphericon/sphericon/ent/connection"
@@ -16,6 +17,7 @@ import (
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	sendingsetupsubmission "github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
+	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -800,7 +802,7 @@ func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) 
 	if source != nil {
 		contactsCustomFieldUpdateInput.Revision = noRevision((*source).Revision)
 		contactsCustomFieldUpdateInput.Name = namePatch((*source).Name)
-		contactsCustomFieldUpdateInput.Type = customFieldTypePatch((*source).Type)
+		contactsCustomFieldUpdateInput.Type = customFieldTypePatch(c, (*source).Type)
 	}
 	return contactsCustomFieldUpdateInput
 }
@@ -980,6 +982,24 @@ func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.En
 	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
 	return automationstepEnroll
 }
+func (c *InputsImpl) EnrollmentProgressState(source site.EnrollmentProgressState) automationrun.ProgressState {
+	var automationrunProgressState automationrun.ProgressState
+	switch source {
+	case site.EnrollmentProgressStateActive:
+		automationrunProgressState = automationrun.ProgressStateActive
+	case site.EnrollmentProgressStateCompleted:
+		automationrunProgressState = automationrun.ProgressStateCompleted
+	case site.EnrollmentProgressStateExited:
+		automationrunProgressState = automationrun.ProgressStateExited
+	case site.EnrollmentProgressStateFailed:
+		automationrunProgressState = automationrun.ProgressStateFailed
+	case site.EnrollmentProgressStateGoalReached:
+		automationrunProgressState = automationrun.ProgressStateGoalReached
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return automationrunProgressState
+}
 func (c *InputsImpl) EnrollmentTargetFilter(source site.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter {
 	var automationsEnrollmentTargetFilter automations.EnrollmentTargetFilter
 	automationsEnrollmentTargetFilter.SourceAutomationID = entityIDIn(source.SourceAutomationId)
@@ -990,7 +1010,7 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
 	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(source.ProgressState)
+	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(c, source.ProgressState)
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
@@ -1200,7 +1220,7 @@ func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) even
 	eventlogpageAttemptFilter.Outcome = trackingOutcomeIn(source.Outcome)
 	eventlogpageAttemptFilter.Action = stringIn(source.Action)
 	eventlogpageAttemptFilter.Identifier = stringIn(source.Identifier)
-	eventlogpageAttemptFilter.Call = trackingCallIn(source.Call)
+	eventlogpageAttemptFilter.Call = trackingCallIn(c, source.Call)
 	eventlogpageAttemptFilter.InputID = entityIDIn(source.InputId)
 	return eventlogpageAttemptFilter
 }
@@ -2314,6 +2334,22 @@ func (c *InputsImpl) TrackerConsentSet(source *site.SiteSetTrackerConsentInput) 
 		workspaceviewSetTrackerConsentInput.RequireTrackerConsent = (*source).RequireTrackerConsent
 	}
 	return workspaceviewSetTrackerConsentInput
+}
+func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingattempt.Call {
+	var trackingattemptCall trackingattempt.Call
+	switch source {
+	case site.SiteTrackingCallAlias:
+		trackingattemptCall = trackingattempt.CallAlias
+	case site.SiteTrackingCallEvent:
+		trackingattemptCall = trackingattempt.CallEvent
+	case site.SiteTrackingCallGroup:
+		trackingattemptCall = trackingattempt.CallGroup
+	case site.SiteTrackingCallIdentify:
+		trackingattemptCall = trackingattempt.CallIdentify
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return trackingattemptCall
 }
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter

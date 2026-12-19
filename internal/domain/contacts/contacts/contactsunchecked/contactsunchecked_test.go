@@ -56,7 +56,7 @@ func plan(t *testing.T, env *testhelper.TestEnv) *ent.CustomField {
 func TestApplyingARetypeChangesTheTypeOfTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := plan(t, env)
-	in := contacts.CustomFieldUpdateInput{Revision: new(before.Revision), Type: patch.Set(string(customfield.TypeNumber))}
+	in := contacts.CustomFieldUpdateInput{Revision: new(before.Revision), Type: patch.Set(customfield.TypeNumber)}
 	var key string
 	var retype customfield.Type
 	var retypes bool
@@ -83,7 +83,7 @@ func TestAnEditThatKeepsTheTypeIsNoRetype(t *testing.T) {
 	env := testhelper.Setup(t)
 	revision := plan(t, env).Revision
 	for name, in := range map[string]contacts.CustomFieldUpdateInput{
-		"the same type": {Revision: new(revision), Type: patch.Set(string(customfield.TypeString))},
+		"the same type": {Revision: new(revision), Type: patch.Set(customfield.TypeString)},
 		"a rename":      {Revision: new(revision), Name: patch.Set("Pricing plan")},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -25,7 +26,7 @@ type engagementTrackingLeaf struct {
 // compares the consent with granted or denied by one of the contract's StateOperators, or a
 // presence test.
 func decodeEngagementTracking(e entry) (node, error) {
-	channel, err := trackingChannelOf(conditiontree.TrackingChannel(e.Channel))
+	channel, err := trackingChannelOf(e.Channel)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +54,8 @@ func decodeEngagementTracking(e entry) (node, error) {
 
 // trackingChannelOf is the Channel an engagementTracking leaf names, or a refusal of one outside
 // the contract.
-func trackingChannelOf(c conditiontree.TrackingChannel) (channels.Channel, error) {
+func trackingChannelOf(raw string) (channels.Channel, error) {
+	c, _ := closedset.Parse(raw, conditiontree.TrackingChannels)
 	switch c {
 	case conditiontree.TrackingEmail:
 		return channels.Email, nil
@@ -62,7 +64,7 @@ func trackingChannelOf(c conditiontree.TrackingChannel) (channels.Channel, error
 	case conditiontree.TrackingTelegram:
 		return channels.Telegram, nil
 	}
-	return "", fmt.Errorf("unknown engagement tracking channel %q", c)
+	return "", fmt.Errorf("unknown engagement tracking channel %q", raw)
 }
 
 // contact is the leaf as a predicate, read live from the consent module's own SQL form. It is never

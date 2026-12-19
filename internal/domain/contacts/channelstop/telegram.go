@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -131,10 +130,14 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 	if st.ContactID != 0 && !slices.Contains(contactIDs, st.ContactID) {
 		contactIDs = append([]int64{st.ContactID}, contactIDs...)
 	}
+	via, err := viaOf(st.Via)
+	if err != nil {
+		return TelegramStopped{}, err
+	}
 	o := unsubscribes.OptOut{
 		Channel: channels.Telegram, Destination: st.Destination, Source: cmp.Or(st.Source, sendingsource.Everything()),
 		// The ways of stopping (events.UnsubscribedBy*) are the row's own values.
-		Via: unsubscribe.Via(st.Via),
+		Via: via,
 		At:  consentstamps.Occurrence{At: st.At, IntegrationID: st.IntegrationID, Sequence: st.Sequence},
 		// The opt-out holds the Contact the stop was made for, else the first one Bound.
 		ContactID: st.ContactID,

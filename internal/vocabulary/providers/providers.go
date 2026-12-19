@@ -129,3 +129,7 @@ func (p Provider) ID() ID { return ID(p) }
 // SMSSenderSetting is the key of the sender in the settings an SMS use schema describes (ADR 0307):
 // the number or name a message goes out from, which the other settings of the schema may select.
 const SMSSenderSetting = "from"
+
+// Parse reads s as a Provider, the one way a stored or received string becomes one: ok is false
+// for a value that names none.
+func Parse(s string) (Provider, bool) { return order.Parse(s) }

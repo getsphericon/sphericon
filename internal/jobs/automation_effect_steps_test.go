@@ -386,7 +386,7 @@ func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsATypeMisma
 	field, err := testhelper.Module[*contacts.Module](env).CustomFieldByKey(ctx, s, "courses_completed")
 	require.NoError(t, err)
 	// test writes: the retype under test, which nothing holds any more
-	_, err = testhelper.Module[*customfieldretyping.UseCase](env).Update(ctx, s, field.ID, contacts.CustomFieldUpdateInput{Type: patch.Set(string(customfield.TypeString))})
+	_, err = testhelper.Module[*customfieldretyping.UseCase](env).Update(ctx, s, field.ID, contacts.CustomFieldUpdateInput{Type: patch.Set(customfield.TypeString)})
 	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{})

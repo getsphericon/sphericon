@@ -72,9 +72,10 @@ func ChannelOf(action string, value any) channels.Channel {
 		}
 	}
 	recorded, _ := value.(string)
-	channel := channels.Channel(recorded)
-	if _, ok := v.ChannelUses[channel]; ok {
-		return channel
+	if channel, ok := channels.Parse(recorded); ok {
+		if _, applies := v.ChannelUses[channel]; applies {
+			return channel
+		}
 	}
 	return ""
 }

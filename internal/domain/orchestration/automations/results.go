@@ -180,9 +180,9 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 		byDay[r.Day] = c
 	}
 	var ended []struct {
-		Day           string `sql:"day"`
-		ProgressState string `sql:"progress_state"`
-		N             int    `sql:"n"`
+		Day           string                      `sql:"day"`
+		ProgressState automationrun.ProgressState `sql:"progress_state"`
+		N             int                         `sql:"n"`
 	}
 	err = s.AutomationRun().Query().
 		Where(automationrun.AutomationID(id), automationrun.EndedAtGTE(w.Since), automationrun.EndedAtLT(w.Until)).
@@ -196,7 +196,7 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 	}
 	for _, r := range ended {
 		c := byDay[r.Day]
-		c.add(automationrun.ProgressState(r.ProgressState), r.N)
+		c.add(r.ProgressState, r.N)
 		byDay[r.Day] = c
 	}
 	return byDay, nil

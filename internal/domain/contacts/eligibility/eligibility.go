@@ -131,7 +131,14 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decis
 	if reason[0] == workspaceMissing {
 		return Decision{}, fmt.Errorf("eligibility check: workspace %d not found", s.WorkspaceID())
 	}
-	return Decision{Eligible: reason[0] == "", Reason: skipreason.Reason(reason[0])}, nil
+	if reason[0] == "" {
+		return Decision{Eligible: true}, nil
+	}
+	refused, ok := skipreason.Parse(reason[0])
+	if !ok {
+		return Decision{}, fmt.Errorf("eligibility check: %q is no Skipped reason", reason[0])
+	}
+	return Decision{Reason: refused}, nil
 }
 
 // workspaceMissing is the sentinel the check expression yields when the scoped

@@ -264,9 +264,9 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		out.Orders += r.Orders
 	}
 	var credited []struct {
-		Channel *string `sql:"channel"`
-		Amount  *int64  `sql:"amount"`
-		Orders  int     `sql:"orders"`
+		Channel *channels.Channel `sql:"channel"`
+		Amount  *int64            `sql:"amount"`
+		Orders  int               `sql:"orders"`
 	}
 	err = s.OrderMovement().Query().
 		Where(inWindow...).
@@ -287,7 +287,7 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		// A credit set before the Channel was stored has none (nothing is backfilled): it counts
 		// in Credited, and in no Channel's part.
 		if r.Channel != nil {
-			ch := channels.Channel(*r.Channel)
+			ch := *r.Channel
 			parts[ch] = ChannelCredit{Channel: ch, Credited: lo.FromPtr(r.Amount), CreditedOrders: r.Orders}
 		}
 	}
