@@ -8,6 +8,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -35,7 +36,7 @@ func (remoteFeed) Manifest() *integrationv1.ProviderManifest {
 func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(remoteFeed{}))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(serveRemoteExecutor(t, registry)))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)

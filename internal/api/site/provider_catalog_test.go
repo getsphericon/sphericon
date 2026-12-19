@@ -393,14 +393,9 @@ func (e catalogExecutor) ListProviders(context.Context) ([]*integrationv1.Provid
 
 func remoteCatalog(t *testing.T, manifests []*integrationv1.ProviderManifest) providerexec.Executor {
 	t.Helper()
-	return serveRemoteExecutor(t, catalogExecutor{providers: manifests})
-}
-
-func serveRemoteExecutor(t *testing.T, executor providerexec.Executor) providerexec.Executor {
-	t.Helper()
 	listener := bufconn.Listen(64 * 1024)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, executor)
+	providerexec.RegisterServer(server, catalogExecutor{providers: manifests})
 	serveErr := make(chan error, 1)
 	go func() {
 		serveErr <- server.Serve(listener)
