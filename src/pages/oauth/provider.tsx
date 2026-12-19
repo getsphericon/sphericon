@@ -12,8 +12,8 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { dataSourceKind, dataSourceLink } from '../../utils/dataSourceLink.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
-import { storeServiceLink } from '../../utils/storeProvider.ts'
 
 export function ProviderOAuthPage() {
   const { t } = useTranslation()
@@ -46,8 +46,9 @@ export function ProviderOAuthPage() {
   function returnLink(id: string) {
     const params = { workspaceId: id }
     if (providerId && !catalog.isPending) {
+      const kind = provider ? dataSourceKind(provider) : undefined
       return (
-        <ButtonLink {...storeServiceLink(id, providerId, provider)} variant="default">
+        <ButtonLink {...dataSourceLink(id, providerId, kind ?? 'store')} variant="default">
           {finish.data ? t(($) => $.settings.store.open) : t(($) => $.settings.store.continue)}
         </ButtonLink>
       )

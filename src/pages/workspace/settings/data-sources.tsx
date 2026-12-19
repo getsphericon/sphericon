@@ -28,10 +28,10 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { dataSourceKind, dataSourceLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
-import { isStoreProvider, storeServiceLink } from '../../../utils/storeProvider.ts'
+import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 import { EventSourceStatus } from './EventSourceStatus.tsx'
@@ -133,10 +133,7 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
       logo: (
         <DataSourceLogo entry={entry} workspaceId={workspaceId} kind="platform" size={ROW_LOGO} />
       ),
-      link: linkOptions({
-        to: platformRoute.to,
-        params: { workspaceId, platform: source.platform },
-      }),
+      link: dataSourceLink(workspaceId, source.platform, 'platform'),
       status: (
         <EventSourceStatus
           workspaceId={workspaceId}
@@ -163,7 +160,7 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
     logo: (
       <DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" size={ROW_LOGO} />
     ),
-    link: storeServiceLink(workspaceId, store.providerId, provider),
+    link: dataSourceLink(workspaceId, store.providerId, dataSourceKind(provider) ?? 'store'),
     status: <StoreStatus store={store} tracksOrders={tracksOrders} />,
     lastActivity: showsOrders ? (
       <StoreLastActivity workspaceId={workspaceId} connectionId={store.id} />

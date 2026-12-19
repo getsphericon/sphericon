@@ -23,7 +23,7 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	ctx := t.Context()
 	workspaceID, inputID := acme(), issued.Resource.InputId
 	// test writes: a second feed must continue accepting deliveries while the first is disabled.
-	sibling, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Backend"},
+	sibling, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Backend"},
 		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspaceID, Platform: "segment"})
 	require.NoError(t, err)
 	readInput := func() siteapi.SiteEventSourceResource {
