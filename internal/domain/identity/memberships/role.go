@@ -32,5 +32,5 @@ func InvitedRole(r invitation.Role) membership.Role {
 	case invitation.RoleMember:
 		return membership.RoleMember
 	}
-	return membership.RoleMember
+	panic("memberships: unknown Invitation role " + string(r))
 }

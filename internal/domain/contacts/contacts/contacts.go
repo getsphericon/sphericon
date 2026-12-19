@@ -595,7 +595,7 @@ func intakeOrigin(s contact.Source) intakemetrics.Origin {
 	case contact.SourceOnsiteForm:
 		return intakemetrics.OriginOnsiteForm
 	}
-	return intakemetrics.OriginManual
+	panic("contacts: unknown Contact source " + string(s))
 }
 
 // written saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its

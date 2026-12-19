@@ -127,7 +127,7 @@ func envelopeStateOf(s sendingdomainenvelope.State) EnvelopeState {
 	case sendingdomainenvelope.StateUnknown:
 		return EnvelopeUnknown
 	}
-	return EnvelopeUnknown
+	panic("sendingdomains: unknown envelope state " + string(s))
 }
 
 // envelopeOf is the envelope of integ as row, the last read of it for the domain (nil when none

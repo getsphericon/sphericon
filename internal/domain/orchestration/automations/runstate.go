@@ -59,7 +59,7 @@ func failureKindOf(k webhookerror.Kind) automationrun.FailureKind {
 	case webhookerror.Network:
 		return automationrun.FailureKindNetwork
 	}
-	return automationrun.FailureKindNetwork
+	panic("automations: unknown delivery error kind " + string(k))
 }
 
 // failureOfDelivery is the record of a call to a third party that failed: the kind of the
