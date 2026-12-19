@@ -97,8 +97,23 @@ func exerciseCustomerImport(t *testing.T, provider string) {
 	}
 	setParams := siteapi.SiteConnectionsSetCustomerImportParams{WorkspaceId: acme, ID: account.ID}
 	require.NoError(t, owner.SiteConnectionsSetCustomerImport(ctx, settings, setParams))
+	lastSync := func() siteapi.NilTimestamp {
+		t.Helper()
+		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: acme})
+		require.NoError(t, err)
+		for _, row := range rows {
+			if row.ProviderId == account.ProviderId {
+				return row.LastActivityAt
+			}
+		}
+		t.Fatal("store missing from Data sources")
+		return siteapi.NilTimestamp{}
+	}
+	assert.True(t, lastSync().Null, "previewing store customers is not a synchronization")
+
 	page, err := owner.SiteConnectionsRunCustomerImport(ctx, pageInput, runParams)
 	require.NoError(t, err)
+	assert.False(t, lastSync().Null)
 	assert.Equal(t, &siteapi.CustomerImportPage{Updated: 1}, page)
 
 	contactParams := siteapi.SiteContactsGetParams{WorkspaceId: acme, ID: bounced}

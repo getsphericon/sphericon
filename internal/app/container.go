@@ -160,6 +160,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
+	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
@@ -1459,6 +1460,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*datasources.UseCase, error) {
+		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1754,6 +1758,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		AutomationViews: do.MustInvoke[*automations.Views](i),
 		JoinDomains:     do.MustInvoke[*joindomains.Module](i),
 		EventSources:    do.MustInvoke[*eventsources.Module](i),
+		DataSources:     do.MustInvoke[*datasources.UseCase](i),
 		Sessions:        do.MustInvoke[*apiauth.Sessions](i),
 		Tracker:         do.MustInvoke[*messagetoken.Tracker](i),
 		SecondFactor:    do.MustInvoke[*secondfactors.Module](i),

@@ -164,6 +164,26 @@ func (_u *ConnectionUpdate) ClearOrderSubscriptionSince() *ConnectionUpdate {
 	return _u
 }
 
+// SetLastStoreSyncAt sets the "last_store_sync_at" field.
+func (_u *ConnectionUpdate) SetLastStoreSyncAt(v time.Time) *ConnectionUpdate {
+	_u.mutation.SetLastStoreSyncAt(v)
+	return _u
+}
+
+// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionUpdate {
+	if v != nil {
+		_u.SetLastStoreSyncAt(*v)
+	}
+	return _u
+}
+
+// ClearLastStoreSyncAt clears the value of the "last_store_sync_at" field.
+func (_u *ConnectionUpdate) ClearLastStoreSyncAt() *ConnectionUpdate {
+	_u.mutation.ClearLastStoreSyncAt()
+	return _u
+}
+
 // SetLastOrderConflictAt sets the "last_order_conflict_at" field.
 func (_u *ConnectionUpdate) SetLastOrderConflictAt(v time.Time) *ConnectionUpdate {
 	_u.mutation.SetLastOrderConflictAt(v)
@@ -579,6 +599,12 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.OrderSubscriptionSinceCleared() {
 		_spec.ClearField(connection.FieldOrderSubscriptionSince, field.TypeTime)
 	}
+	if value, ok := _u.mutation.LastStoreSyncAt(); ok {
+		_spec.SetField(connection.FieldLastStoreSyncAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastStoreSyncAtCleared() {
+		_spec.ClearField(connection.FieldLastStoreSyncAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.LastOrderConflictAt(); ok {
 		_spec.SetField(connection.FieldLastOrderConflictAt, field.TypeTime, value)
 	}
@@ -905,6 +931,26 @@ func (_u *ConnectionUpdateOne) SetNillableOrderSubscriptionSince(v *time.Time) *
 // ClearOrderSubscriptionSince clears the value of the "order_subscription_since" field.
 func (_u *ConnectionUpdateOne) ClearOrderSubscriptionSince() *ConnectionUpdateOne {
 	_u.mutation.ClearOrderSubscriptionSince()
+	return _u
+}
+
+// SetLastStoreSyncAt sets the "last_store_sync_at" field.
+func (_u *ConnectionUpdateOne) SetLastStoreSyncAt(v time.Time) *ConnectionUpdateOne {
+	_u.mutation.SetLastStoreSyncAt(v)
+	return _u
+}
+
+// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionUpdateOne {
+	if v != nil {
+		_u.SetLastStoreSyncAt(*v)
+	}
+	return _u
+}
+
+// ClearLastStoreSyncAt clears the value of the "last_store_sync_at" field.
+func (_u *ConnectionUpdateOne) ClearLastStoreSyncAt() *ConnectionUpdateOne {
+	_u.mutation.ClearLastStoreSyncAt()
 	return _u
 }
 
@@ -1352,6 +1398,12 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	}
 	if _u.mutation.OrderSubscriptionSinceCleared() {
 		_spec.ClearField(connection.FieldOrderSubscriptionSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LastStoreSyncAt(); ok {
+		_spec.SetField(connection.FieldLastStoreSyncAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastStoreSyncAtCleared() {
+		_spec.ClearField(connection.FieldLastStoreSyncAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.LastOrderConflictAt(); ok {
 		_spec.SetField(connection.FieldLastOrderConflictAt, field.TypeTime, value)

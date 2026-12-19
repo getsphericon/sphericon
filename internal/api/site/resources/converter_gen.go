@@ -68,6 +68,7 @@ import (
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	datasources "github.com/getsphericon/sphericon/internal/usecase/datasources"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -2937,6 +2938,29 @@ func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.Cust
 		siteapiCustomerImportSettings.Fields[i] = source.Fields[i]
 	}
 	return siteapiCustomerImportSettings
+}
+func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.SiteDataSourceSummary {
+	var siteapiSiteDataSourceSummary site.SiteDataSourceSummary
+	siteapiSiteDataSourceSummary.ProviderId = providerIDOut(source.ProviderID)
+	siteapiSiteDataSourceSummary.ConnectionCount = source.ConnectionCount
+	siteapiSiteDataSourceSummary.EnabledCount = source.EnabledCount
+	siteapiSiteDataSourceSummary.AttentionCount = source.AttentionCount
+	siteapiSiteDataSourceSummary.Disabled = source.Disabled
+	siteapiSiteDataSourceSummary.LastActivityAt = nilTimestamp(source.LastActivityAt)
+	siteapiSiteDataSourceSummary.CanViewLiveEvents = source.CanViewLiveEvents
+	siteapiSiteDataSourceSummary.StoreActivity = make([]site.SiteStoreActivity, len(source.StoreActivity))
+	for i := 0; i < len(source.StoreActivity); i++ {
+		siteapiSiteDataSourceSummary.StoreActivity[i] = c.StoreActivityToResource(source.StoreActivity[i])
+	}
+	return siteapiSiteDataSourceSummary
+}
+func (c *ConverterImpl) DataSourcesToResources(source []datasources.Summary) []site.SiteDataSourceSummary {
+	var siteapiSiteDataSourceSummaryList []site.SiteDataSourceSummary
+	siteapiSiteDataSourceSummaryList = make([]site.SiteDataSourceSummary, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteDataSourceSummaryList[i] = c.DataSourceToResource(source[i])
+	}
+	return siteapiSiteDataSourceSummaryList
 }
 func (c *ConverterImpl) DateRecurrenceToResource(source localcalendar.Recurrence) site.DateRecurrence {
 	var siteapiDateRecurrence site.DateRecurrence
@@ -7349,6 +7373,12 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiStepSkipReason
+}
+func (c *ConverterImpl) StoreActivityToResource(source connections.StoreActivity) site.SiteStoreActivity {
+	var siteapiSiteStoreActivity site.SiteStoreActivity
+	siteapiSiteStoreActivity.ConnectionId = EntityID(source.ConnectionID)
+	siteapiSiteStoreActivity.LastActivityAt = nilTimestamp(source.LastActivityAt)
+	return siteapiSiteStoreActivity
 }
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {
 	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome

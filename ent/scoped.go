@@ -26812,6 +26812,24 @@ func (x *ConnectionScopedCreate) SetNillableOrderSubscriptionSince(v *time.Time)
 
 const RoleOf_ConnectionScopedCreate_SetNillableOrderSubscriptionSince = RoleStep
 
+// SetLastStoreSyncAt sets the "last_store_sync_at" field.
+func (x *ConnectionScopedCreate) SetLastStoreSyncAt(v time.Time) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetLastStoreSyncAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetLastStoreSyncAt = RoleStep
+
+// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetLastStoreSyncAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableLastStoreSyncAt = RoleStep
+
 // SetLastOrderConflictAt sets the "last_order_conflict_at" field.
 func (x *ConnectionScopedCreate) SetLastOrderConflictAt(v time.Time) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetLastOrderConflictAt(v) })
@@ -27309,6 +27327,32 @@ func (x *ConnectionScopedUpdateOne) ClearOrderSubscriptionSince() *ConnectionSco
 }
 
 const RoleOf_ConnectionScopedUpdateOne_ClearOrderSubscriptionSince = RoleStep
+
+// SetLastStoreSyncAt sets the "last_store_sync_at" field.
+func (x *ConnectionScopedUpdateOne) SetLastStoreSyncAt(v time.Time) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetLastStoreSyncAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetLastStoreSyncAt = RoleStep
+
+// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionScopedUpdateOne {
+	if v != nil {
+		x.SetLastStoreSyncAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableLastStoreSyncAt = RoleStep
+
+// ClearLastStoreSyncAt clears the value of the "last_store_sync_at" field.
+func (x *ConnectionScopedUpdateOne) ClearLastStoreSyncAt() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearLastStoreSyncAt() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearLastStoreSyncAt = RoleStep
 
 // SetLastOrderConflictAt sets the "last_order_conflict_at" field.
 func (x *ConnectionScopedUpdateOne) SetLastOrderConflictAt(v time.Time) *ConnectionScopedUpdateOne {
@@ -27923,6 +27967,32 @@ func (x *ConnectionScopedUpdate) ClearOrderSubscriptionSince() *ConnectionScoped
 }
 
 const RoleOf_ConnectionScopedUpdate_ClearOrderSubscriptionSince = RoleStep
+
+// SetLastStoreSyncAt sets the "last_store_sync_at" field.
+func (x *ConnectionScopedUpdate) SetLastStoreSyncAt(v time.Time) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetLastStoreSyncAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetLastStoreSyncAt = RoleStep
+
+// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionScopedUpdate {
+	if v != nil {
+		x.SetLastStoreSyncAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableLastStoreSyncAt = RoleStep
+
+// ClearLastStoreSyncAt clears the value of the "last_store_sync_at" field.
+func (x *ConnectionScopedUpdate) ClearLastStoreSyncAt() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearLastStoreSyncAt() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearLastStoreSyncAt = RoleStep
 
 // SetLastOrderConflictAt sets the "last_order_conflict_at" field.
 func (x *ConnectionScopedUpdate) SetLastOrderConflictAt(v time.Time) *ConnectionScopedUpdate {

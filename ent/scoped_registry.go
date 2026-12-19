@@ -1966,6 +1966,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.OrderSubscriptionSince != nil {
 					b.SetOrderSubscriptionSince(*src.OrderSubscriptionSince)
 				}
+				if src.LastStoreSyncAt != nil {
+					b.SetLastStoreSyncAt(*src.LastStoreSyncAt)
+				}
 				if src.LastOrderConflictAt != nil {
 					b.SetLastOrderConflictAt(*src.LastOrderConflictAt)
 				}

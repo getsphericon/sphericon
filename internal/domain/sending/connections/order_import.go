@@ -61,6 +61,7 @@ func (m *Module) saveOrderImportIn(ctx context.Context, l *ent.WorkspaceLocked, 
 		SetOrderImportBefore(checkpoint.Before).
 		SetOrderImportCursor(checkpoint.Cursor).
 		SetOrderImportProcessed(checkpoint.Processed).
+		SetLastStoreSyncAt(m.now()).
 		Exec(ctx)
 }
 
@@ -72,7 +73,7 @@ type OrderReconciliationCheckpoint struct {
 
 // saveOrderReconciliationIn advances the store's reconciliation checkpoint with its accepted facts.
 func (m *Module) saveOrderReconciliationIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, checkpoint OrderReconciliationCheckpoint) error {
-	update := l.Scope().Connection().UpdateOneID(id).SetOrderReconcileFrom(checkpoint.From)
+	update := l.Scope().Connection().UpdateOneID(id).SetOrderReconcileFrom(checkpoint.From).SetLastStoreSyncAt(m.now())
 	if checkpoint.Until == nil {
 		return update.ClearOrderReconcileUntil().ClearOrderReconcileCursor().Exec(ctx)
 	}

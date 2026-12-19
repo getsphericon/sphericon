@@ -14,6 +14,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -159,9 +160,19 @@ func exerciseStoreImport(t *testing.T, provider string) {
 	initial, err := owner.SiteConnectionsGetOrderImport(ctx, read)
 	require.NoError(t, err)
 	assert.False(t, initial.Started)
+	summary := func() siteapi.SiteDataSourceSummary {
+		t.Helper()
+		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: workspace})
+		require.NoError(t, err)
+		require.Equal(t, []string{account.ProviderId}, lo.Map(rows, dataSourceProviderID))
+		return rows[0]
+	}
+	assert.True(t, summary().LastActivityAt.Null, "authorizing a store and registering live orders is not activity")
+	clock.Advance(2 * time.Minute)
 	first, err := owner.SiteConnectionsRunOrderImport(ctx, run)
 	require.NoError(t, err)
 	assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Processed: 1}, first)
+	assert.WithinDuration(t, clock.Now(), time.Time(summary().LastActivityAt.Value), time.Microsecond)
 	_, err = owner.SiteConnectionsRunOrderImport(ctx, run)
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 	progress, err := owner.SiteConnectionsGetOrderImport(ctx, read)
@@ -181,6 +192,13 @@ func exerciseStoreImport(t *testing.T, provider string) {
 	second := connectShopifyImport(t, owner, workspace, provider, "another-store.myshopify.com", siteapi.OptEntityId{})
 	_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: second.ID})
 	require.NoError(t, err)
+	storeSummary := summary()
+	assert.EqualValues(t, 2, storeSummary.ConnectionCount)
+	assert.EqualValues(t, 2, storeSummary.EnabledCount)
+	assert.Zero(t, storeSummary.AttentionCount)
+	assert.ElementsMatch(t, []siteapi.EntityId{account.ID, second.ID}, lo.Map(storeSummary.StoreActivity, func(store siteapi.SiteStoreActivity, _ int) siteapi.EntityId {
+		return store.ConnectionId
+	}))
 	// test writes: duplicate delivery is accepted and produces the live effects only once.
 	duplicate := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
 	assert.Equal(t, http.StatusOK, duplicate)

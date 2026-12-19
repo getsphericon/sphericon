@@ -107,7 +107,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 		rows = append(rows, store.intake(subject, customer, settings))
 	}
 	if len(rows) == 0 {
-		return summary, nil
+		return summary, u.connections.NoteCustomerSync(ctx, s, id)
 	}
 	result, err := u.contacts.Import(ctx, s, contacts.ImportInput{Rows: rows, Cause: events.Backfill()})
 	if err != nil {
@@ -126,7 +126,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 			summary.Updated++
 		}
 	}
-	return summary, nil
+	return summary, u.connections.NoteCustomerSync(ctx, s, id)
 }
 
 // The Provider and stable account qualify each customer independently of the Connection.

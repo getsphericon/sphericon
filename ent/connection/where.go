@@ -134,6 +134,11 @@ func OrderSubscriptionSince(v time.Time) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionSince, v))
 }
 
+// LastStoreSyncAt applies equality check predicate on the "last_store_sync_at" field. It's identical to LastStoreSyncAtEQ.
+func LastStoreSyncAt(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldLastStoreSyncAt, v))
+}
+
 // LastOrderConflictAt applies equality check predicate on the "last_order_conflict_at" field. It's identical to LastOrderConflictAtEQ.
 func LastOrderConflictAt(v time.Time) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldLastOrderConflictAt, v))
@@ -791,6 +796,56 @@ func OrderSubscriptionSinceIsNil() predicate.Connection {
 // OrderSubscriptionSinceNotNil applies the NotNil predicate on the "order_subscription_since" field.
 func OrderSubscriptionSinceNotNil() predicate.Connection {
 	return predicate.Connection(sql.FieldNotNull(FieldOrderSubscriptionSince))
+}
+
+// LastStoreSyncAtEQ applies the EQ predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldLastStoreSyncAt, v))
+}
+
+// LastStoreSyncAtNEQ applies the NEQ predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtNEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldLastStoreSyncAt, v))
+}
+
+// LastStoreSyncAtIn applies the In predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldLastStoreSyncAt, vs...))
+}
+
+// LastStoreSyncAtNotIn applies the NotIn predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtNotIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldLastStoreSyncAt, vs...))
+}
+
+// LastStoreSyncAtGT applies the GT predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtGT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldLastStoreSyncAt, v))
+}
+
+// LastStoreSyncAtGTE applies the GTE predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtGTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldLastStoreSyncAt, v))
+}
+
+// LastStoreSyncAtLT applies the LT predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtLT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldLastStoreSyncAt, v))
+}
+
+// LastStoreSyncAtLTE applies the LTE predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtLTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldLastStoreSyncAt, v))
+}
+
+// LastStoreSyncAtIsNil applies the IsNil predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldLastStoreSyncAt))
+}
+
+// LastStoreSyncAtNotNil applies the NotNil predicate on the "last_store_sync_at" field.
+func LastStoreSyncAtNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldLastStoreSyncAt))
 }
 
 // LastOrderConflictAtEQ applies the EQ predicate on the "last_order_conflict_at" field.

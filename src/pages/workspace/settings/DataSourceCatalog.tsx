@@ -8,8 +8,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
-  siteEventSourcesListOptions,
+  siteDataSourcesListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
@@ -66,19 +65,10 @@ export function DataSourceCatalog({
 function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const { t } = useTranslation()
   const path = { workspaceId }
-  const [{ data: catalog }, { data: connections }, { data: inputs }] = useSuspenseQueries({
-    queries: [
-      siteConnectionsCatalogOptions({ path }),
-      siteConnectionsListOptions({ path }),
-      siteEventSourcesListOptions({ path }),
-    ],
+  const [{ data: catalog }, { data: summaries }] = useSuspenseQueries({
+    queries: [siteConnectionsCatalogOptions({ path }), siteDataSourcesListOptions({ path })],
   })
-  const connectedProviders = new Set([
-    ...connections.map((connection) => connection.providerId),
-    ...inputs
-      .filter((input) => input.archivedAt === null && input.keyPrefix !== null)
-      .map((input) => input.platform),
-  ])
+  const connectedProviders = new Set(summaries.map(({ providerId }) => providerId))
   const groups: Record<'platform' | 'store' | 'guide', SiteProviderCatalogEntry[]> = {
     platform: [],
     store: [],

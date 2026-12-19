@@ -11421,6 +11421,28 @@ export const zSiteSmsBroadcastResource = z.object({
 });
 
 /**
+ * Last activity observed for one connected store.
+ */
+export const zSiteStoreActivity = z.object({
+  connectionId: zEntityId,
+  lastActivityAt: zTimestamp.nullable()
+});
+
+/**
+ * Observable activity and configuration across the current connections of one service.
+ */
+export const zSiteDataSourceSummary = z.object({
+  providerId: z.string(),
+  connectionCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  enabledCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  attentionCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  disabled: z.boolean(),
+  lastActivityAt: zTimestamp.nullable(),
+  canViewLiveEvents: z.boolean(),
+  storeActivity: z.array(zSiteStoreActivity)
+});
+
+/**
  * A suppressed destination: the send path skips it on every surface
  */
 export const zSiteSuppressionResource = z.object({
@@ -16993,6 +17015,15 @@ export const zSiteCustomFieldsUnreadCountQuery = z.object({
  * The request has succeeded.
  */
 export const zSiteCustomFieldsUnreadCountResponse = zCustomFieldUnreadCount;
+
+export const zSiteDataSourcesListPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteDataSourcesListResponse = z.array(zSiteDataSourceSummary);
 
 export const zSiteWorkspacesDeleteBody = zSiteDeleteWorkspaceInput;
 

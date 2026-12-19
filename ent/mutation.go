@@ -8603,6 +8603,23 @@ func (m *ConnectionMutation) OldOrderSubscriptionSince(ctx context.Context) (v *
 	return oldValue.OrderSubscriptionSince, nil
 }
 
+// OldLastStoreSyncAt returns the old "last_store_sync_at" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldLastStoreSyncAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastStoreSyncAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastStoreSyncAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastStoreSyncAt: %w", err)
+	}
+	return oldValue.LastStoreSyncAt, nil
+}
+
 // OldLastOrderConflictAt returns the old "last_order_conflict_at" field's value of the Connection entity.
 // If the Connection object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -8810,6 +8827,8 @@ func (m *ConnectionMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldOrderSubscriptionState(ctx)
 	case connection.FieldOrderSubscriptionSince:
 		return m.OldOrderSubscriptionSince(ctx)
+	case connection.FieldLastStoreSyncAt:
+		return m.OldLastStoreSyncAt(ctx)
 	case connection.FieldLastOrderConflictAt:
 		return m.OldLastOrderConflictAt(ctx)
 	case connection.FieldAuthorizationEncrypted:

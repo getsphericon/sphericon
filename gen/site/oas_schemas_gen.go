@@ -77851,6 +77851,101 @@ func (s *SiteCustomFieldsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// Observable activity and configuration across the current connections of one service.
+// Ref: #/components/schemas/SiteDataSourceSummary
+type SiteDataSourceSummary struct {
+	ProviderId      string `json:"providerId"`
+	ConnectionCount int32  `json:"connectionCount"`
+	EnabledCount    int32  `json:"enabledCount"`
+	AttentionCount  int32  `json:"attentionCount"`
+	Disabled        bool   `json:"disabled"`
+	// Latest observed delivery or synchronization, including from paused connections.
+	LastActivityAt NilTimestamp `json:"lastActivityAt"`
+	// Whether the configured Event source can be inspected in Live Events.
+	CanViewLiveEvents bool                `json:"canViewLiveEvents"`
+	StoreActivity     []SiteStoreActivity `json:"storeActivity"`
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *SiteDataSourceSummary) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionCount returns the value of ConnectionCount.
+func (s *SiteDataSourceSummary) GetConnectionCount() int32 {
+	return s.ConnectionCount
+}
+
+// GetEnabledCount returns the value of EnabledCount.
+func (s *SiteDataSourceSummary) GetEnabledCount() int32 {
+	return s.EnabledCount
+}
+
+// GetAttentionCount returns the value of AttentionCount.
+func (s *SiteDataSourceSummary) GetAttentionCount() int32 {
+	return s.AttentionCount
+}
+
+// GetDisabled returns the value of Disabled.
+func (s *SiteDataSourceSummary) GetDisabled() bool {
+	return s.Disabled
+}
+
+// GetLastActivityAt returns the value of LastActivityAt.
+func (s *SiteDataSourceSummary) GetLastActivityAt() NilTimestamp {
+	return s.LastActivityAt
+}
+
+// GetCanViewLiveEvents returns the value of CanViewLiveEvents.
+func (s *SiteDataSourceSummary) GetCanViewLiveEvents() bool {
+	return s.CanViewLiveEvents
+}
+
+// GetStoreActivity returns the value of StoreActivity.
+func (s *SiteDataSourceSummary) GetStoreActivity() []SiteStoreActivity {
+	return s.StoreActivity
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *SiteDataSourceSummary) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionCount sets the value of ConnectionCount.
+func (s *SiteDataSourceSummary) SetConnectionCount(val int32) {
+	s.ConnectionCount = val
+}
+
+// SetEnabledCount sets the value of EnabledCount.
+func (s *SiteDataSourceSummary) SetEnabledCount(val int32) {
+	s.EnabledCount = val
+}
+
+// SetAttentionCount sets the value of AttentionCount.
+func (s *SiteDataSourceSummary) SetAttentionCount(val int32) {
+	s.AttentionCount = val
+}
+
+// SetDisabled sets the value of Disabled.
+func (s *SiteDataSourceSummary) SetDisabled(val bool) {
+	s.Disabled = val
+}
+
+// SetLastActivityAt sets the value of LastActivityAt.
+func (s *SiteDataSourceSummary) SetLastActivityAt(val NilTimestamp) {
+	s.LastActivityAt = val
+}
+
+// SetCanViewLiveEvents sets the value of CanViewLiveEvents.
+func (s *SiteDataSourceSummary) SetCanViewLiveEvents(val bool) {
+	s.CanViewLiveEvents = val
+}
+
+// SetStoreActivity sets the value of StoreActivity.
+func (s *SiteDataSourceSummary) SetStoreActivity(val []SiteStoreActivity) {
+	s.StoreActivity = val
+}
+
 // Confirmation of User deletion (ADR 0050): the User's own email typed in, their password (a User with
 // no password sends the token of the mailed link instead) and, when a Second factor is enrolled, a
 // current code.
@@ -95264,6 +95359,33 @@ func (s *SiteStartSegmentErasureInput) GetConfirmedCount() uint32 {
 // SetConfirmedCount sets the value of ConfirmedCount.
 func (s *SiteStartSegmentErasureInput) SetConfirmedCount(val uint32) {
 	s.ConfirmedCount = val
+}
+
+// Last activity observed for one connected store.
+// Ref: #/components/schemas/SiteStoreActivity
+type SiteStoreActivity struct {
+	ConnectionId   EntityId     `json:"connectionId"`
+	LastActivityAt NilTimestamp `json:"lastActivityAt"`
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SiteStoreActivity) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// GetLastActivityAt returns the value of LastActivityAt.
+func (s *SiteStoreActivity) GetLastActivityAt() NilTimestamp {
+	return s.LastActivityAt
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SiteStoreActivity) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+// SetLastActivityAt sets the value of LastActivityAt.
+func (s *SiteStoreActivity) SetLastActivityAt(val NilTimestamp) {
+	s.LastActivityAt = val
 }
 
 // A suppressed destination: the send path skips it on every surface.

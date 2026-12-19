@@ -49,6 +49,8 @@ const (
 	FieldOrderSubscriptionState = "order_subscription_state"
 	// FieldOrderSubscriptionSince holds the string denoting the order_subscription_since field in the database.
 	FieldOrderSubscriptionSince = "order_subscription_since"
+	// FieldLastStoreSyncAt holds the string denoting the last_store_sync_at field in the database.
+	FieldLastStoreSyncAt = "last_store_sync_at"
 	// FieldLastOrderConflictAt holds the string denoting the last_order_conflict_at field in the database.
 	FieldLastOrderConflictAt = "last_order_conflict_at"
 	// FieldAuthorizationEncrypted holds the string denoting the authorization_encrypted field in the database.
@@ -128,6 +130,7 @@ var Columns = []string{
 	FieldOrderSubscriptionURL,
 	FieldOrderSubscriptionState,
 	FieldOrderSubscriptionSince,
+	FieldLastStoreSyncAt,
 	FieldLastOrderConflictAt,
 	FieldAuthorizationEncrypted,
 	FieldCustomerImportMode,
@@ -277,6 +280,11 @@ func ByOrderSubscriptionState(opts ...sql.OrderTermOption) OrderOption {
 // ByOrderSubscriptionSince orders the results by the order_subscription_since field.
 func ByOrderSubscriptionSince(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOrderSubscriptionSince, opts...).ToFunc()
+}
+
+// ByLastStoreSyncAt orders the results by the last_store_sync_at field.
+func ByLastStoreSyncAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastStoreSyncAt, opts...).ToFunc()
 }
 
 // ByLastOrderConflictAt orders the results by the last_order_conflict_at field.

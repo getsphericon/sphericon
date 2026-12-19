@@ -130,6 +130,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteCustomFieldsListOperation:                       {workspace: true},
 	siteapi.SiteCustomFieldsUnreadCountOperation:                {workspace: true},
 	siteapi.SiteCustomFieldsUpdateOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermCustomFieldsManage}},
+	siteapi.SiteDataSourcesListOperation:                        {workspace: true},
 	siteapi.SiteDomainJoinGetOperation:                          {workspace: true, permissions: []memberships.Permission{memberships.PermJoinDomainsManage}},
 	siteapi.SiteDomainJoinSetOperation:                          {workspace: true, permissions: []memberships.Permission{memberships.PermJoinDomainsManage}},
 	siteapi.SiteEmailBroadcastsCreateOperation:                  {workspace: true},

@@ -514,3 +514,40 @@ namespace SiteSendingSetup {
     @body body: SiteCreateIntegrationInput,
   ): SendingSetupOutcome | Problem;
 }
+
+/** Observable activity and configuration across the current connections of one service. */
+model SiteDataSourceSummary {
+  providerId: string;
+  connectionCount: int32;
+  enabledCount: int32;
+  attentionCount: int32;
+  disabled: boolean;
+
+  /** Latest observed delivery or synchronization, including from paused connections. */
+  lastActivityAt: Timestamp | null;
+
+  /** Whether the configured Event source can be inspected in Live Events. */
+  canViewLiveEvents: boolean;
+
+  storeActivity: SiteStoreActivity[];
+}
+
+/** Last activity observed for one connected store. */
+model SiteStoreActivity {
+  connectionId: EntityId;
+  lastActivityAt: Timestamp | null;
+}
+
+@tag("Site Data sources")
+namespace SiteDataSources {
+  /** Read the summaries of configured services in the Workspace. */
+  @route("/workspaces/{workspaceId}/data-sources")
+  @get
+  @requiresPermissions(#[])
+  op list(@path workspaceId: EntityId):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteDataSourceSummary[];
+      }
+    | Problem;
+}

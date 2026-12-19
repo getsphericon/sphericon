@@ -179,6 +179,20 @@ func (_c *ConnectionCreate) SetNillableOrderSubscriptionSince(v *time.Time) *Con
 	return _c
 }
 
+// SetLastStoreSyncAt sets the "last_store_sync_at" field.
+func (_c *ConnectionCreate) SetLastStoreSyncAt(v time.Time) *ConnectionCreate {
+	_c.mutation.SetLastStoreSyncAt(v)
+	return _c
+}
+
+// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionCreate {
+	if v != nil {
+		_c.SetLastStoreSyncAt(*v)
+	}
+	return _c
+}
+
 // SetLastOrderConflictAt sets the "last_order_conflict_at" field.
 func (_c *ConnectionCreate) SetLastOrderConflictAt(v time.Time) *ConnectionCreate {
 	_c.mutation.SetLastOrderConflictAt(v)
@@ -579,6 +593,10 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.OrderSubscriptionSince(); ok {
 		_spec.SetField(connection.FieldOrderSubscriptionSince, field.TypeTime, value)
 		_node.OrderSubscriptionSince = &value
+	}
+	if value, ok := _c.mutation.LastStoreSyncAt(); ok {
+		_spec.SetField(connection.FieldLastStoreSyncAt, field.TypeTime, value)
+		_node.LastStoreSyncAt = &value
 	}
 	if value, ok := _c.mutation.LastOrderConflictAt(); ok {
 		_spec.SetField(connection.FieldLastOrderConflictAt, field.TypeTime, value)

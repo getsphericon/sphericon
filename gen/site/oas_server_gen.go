@@ -897,6 +897,12 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/custom-fields/{id}
 	SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
+	// SiteDataSourcesList implements SiteDataSources_list operation.
+	//
+	// Read the summaries of configured services in the Workspace.
+	//
+	// GET /workspaces/{workspaceId}/data-sources
+	SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams) ([]SiteDataSourceSummary, error)
 	// SiteDomainJoinGet implements SiteDomainJoin_get operation.
 	//
 	// Read the domain join switch (owner and admin only).

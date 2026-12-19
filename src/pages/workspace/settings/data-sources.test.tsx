@@ -9,11 +9,12 @@ import {
   handleSiteEventSourcesList,
   handleSiteEventSourcesRevokeKey,
   handleSiteConnectionsList,
-  handleSiteConnectionsListStoreOrderEvents,
+  handleSiteDataSourcesList,
   handleSiteLiveEventsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
+  SiteDataSourceSummary,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
@@ -75,8 +76,22 @@ const workflow: SiteProviderCatalogEntry = {
 }
 
 beforeEach(() => {
-  worker.use(handleSiteEventSourcesList({ body: [] }))
+  worker.use(handleSiteEventSourcesList({ body: [] }), handleSiteDataSourcesList({ body: [] }))
 })
+
+function summary(overrides: Partial<SiteDataSourceSummary> = {}): SiteDataSourceSummary {
+  return {
+    providerId: 'segment',
+    connectionCount: 1,
+    enabledCount: 1,
+    attentionCount: 0,
+    disabled: false,
+    lastActivityAt: null,
+    canViewLiveEvents: true,
+    storeActivity: [],
+    ...overrides,
+  }
+}
 
 test('a new Workspace can find Web and Mobile setup before its first event', async () => {
   worker.use(
@@ -181,6 +196,7 @@ test('a Member can open the one platform guide from the catalog without granting
 
 test('a connected service with several Capabilities has one catalog link and one destination', async () => {
   worker.use(
+    handleSiteDataSourcesList({ body: [summary()] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
@@ -314,6 +330,16 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   }
   let attention = [quiet]
   worker.use(
+    handleSiteDataSourcesList({
+      body: [
+        summary({
+          connectionCount: 3,
+          enabledCount: 2,
+          attentionCount: 1,
+          lastActivityAt: '2026-01-03T00:00:00Z',
+        }),
+      ],
+    }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
@@ -342,9 +368,15 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   })
 
   const row = screen.getByRole('row', { name: /Segment/ })
-  await expect.element(row.getByText('Quiet', { exact: true })).toBeVisible()
-  await expect.element(row.getByText('Connected', { exact: true })).not.toBeInTheDocument()
-  await expect.element(row.getByRole('time')).toHaveAttribute('datetime', '2026-01-02T00:00:00Z')
+  await expect.element(row.getByText('2 of 3 enabled')).toBeVisible()
+  await expect.element(row.getByText('1 needs attention')).toBeVisible()
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Live Events' }))
+    .toHaveAttribute('href', '/workspaces/101/live-events?source=segment')
+  await userEvent.keyboard('{Escape}')
+  await expect.element(row.getByRole('time')).toHaveAttribute('datetime', '2026-01-03T00:00:00Z')
+  await expect.element(screen.getByRole('columnheader', { name: 'Type' })).not.toBeInTheDocument()
   const sourceLink = screen.getByRole('link', { name: 'Segment' })
   await expect
     .element(sourceLink)
@@ -384,82 +416,24 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await expectAccessible()
 })
 
-test('shows the store’s live subscription and latest observed activity', async () => {
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteConnectionsList({
-      body: [
-        {
-          id: testId(45),
-          name: 'Test store',
-          providerId: 'shopify',
-          settingsVersion: 1,
-          paused: false,
-          managed: false,
-          canChangeAuthorization: true,
-          canSetPause: true,
-          canDelete: true,
-          orderSubscriptionState: 'active',
-        },
-      ],
-    }),
-    handleSiteConnectionsListStoreOrderEvents({
-      body: {
-        items: [
-          {
-            id: testId(56),
-            kind: 'orderPaid',
-            outcome: 'applied',
-            receivedAt: '2026-12-17T10:00:00Z',
-          },
-        ],
-      },
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <DataSourcesPage />,
-    routeMount(dataSourcesRoute, { workspaceId: '101' }),
-  )
-  const store = screen.getByRole('row', { name: /Test store/ })
-  await expect
-    .element(store.getByRole('link', { name: 'Test store' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
-  await expect.element(store.getByText('Live orders are on')).toBeVisible()
-  await expect.element(store.getByText('Accepted', { exact: true })).toBeVisible()
-  await expectAccessible()
-})
-
-test('a paused store says so, and one with a stuck subscription says what to retry', async () => {
-  const store = {
-    providerId: 'shopify',
-    settingsVersion: 1,
-    managed: false,
-    canChangeAuthorization: true,
-    canSetPause: true,
-    canDelete: true,
-  } as const
+test('a read-only Member sees one disabled service for two stores without observed activity', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteConnectionsList({
+    handleSiteDataSourcesList({
       body: [
-        {
-          ...store,
-          id: testId(45),
-          name: 'Paused store',
-          paused: true,
-          orderSubscriptionState: 'active',
-        },
-        {
-          ...store,
-          id: testId(46),
-          name: 'Stuck store',
-          paused: false,
-          orderSubscriptionState: 'registering',
-        },
+        summary({
+          providerId: 'shopify',
+          canViewLiveEvents: false,
+          connectionCount: 2,
+          enabledCount: 0,
+          disabled: true,
+          storeActivity: [
+            { connectionId: testId(45), lastActivityAt: null },
+            { connectionId: testId(46), lastActivityAt: null },
+          ],
+        }),
       ],
     }),
   )
@@ -467,26 +441,30 @@ test('a paused store says so, and one with a stuck subscription says what to ret
     <DataSourcesPage />,
     routeMount(dataSourcesRoute, { workspaceId: '101' }),
   )
-
-  const paused = screen.getByRole('row', { name: /Paused store/ })
-  await expect.element(paused.getByText('Paused', { exact: true })).toBeVisible()
-  await expect.element(paused.getByText('Live orders are on')).not.toBeInTheDocument()
-  const stuck = screen.getByRole('row', { name: /Stuck store/ })
-  await stuck.getByRole('button', { name: 'Needs retry' }).click()
+  const stores = screen.getByRole('row', { name: /Shopify/ })
+  await expect.element(stores.getByText('2', { exact: true })).toBeVisible()
+  await expect.element(stores.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect.element(stores.getByText('Waiting for activity')).toBeVisible()
   await expect
-    .element(screen.getByText('Live order registration needs to be retried'))
-    .toBeVisible()
+    .element(stores.getByRole('link', { name: 'Shopify' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
+  await stores.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Open setup' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Live Events' }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('Refresh reads every query the rows are drawn from', async () => {
-  let connected: SiteEventSourceResource[] = []
+  let connected: SiteDataSourceSummary[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({ body: [segment] }),
     handleSiteAttentionGet({ body: { items: [] } }),
-    handleSiteEventSourcesList(() => HttpResponse.json(connected)),
+    handleSiteDataSourcesList(() => HttpResponse.json(connected)),
   )
   const { screen } = await renderWithRouter(
     <DataSourcesPage />,
@@ -495,23 +473,7 @@ test('Refresh reads every query the rows are drawn from', async () => {
 
   await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Segment' })).not.toBeInTheDocument()
-  connected = [
-    {
-      id: testId(7),
-      platform: 'segment',
-      inputId: testId(70),
-      inputName: 'Default',
-      enabled: true,
-      archivedAt: null,
-      keyExpiresAt: null,
-      keyLastUsedAt: null,
-      keyPrefix: 'abcdefghij12',
-      keyIssuedAt: '2026-01-01T00:00:00Z',
-      serverOnly: true,
-      lastDeliveredAt: null,
-      createdAt: '2026-01-01T00:00:00Z',
-    },
-  ]
+  connected = [summary()]
   await screen.getByRole('button', { name: 'Refresh' }).click()
   await expect.element(screen.getByRole('link', { name: 'Segment' })).toBeVisible()
 })

@@ -135,6 +135,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteCustomFieldsListOperation:                       []string{},
 	SiteCustomFieldsUnreadCountOperation:                []string{},
 	SiteCustomFieldsUpdateOperation:                     []string{},
+	SiteDataSourcesListOperation:                        []string{},
 	SiteDomainJoinGetOperation:                          []string{},
 	SiteDomainJoinSetOperation:                          []string{},
 	SiteEmailBroadcastsCreateOperation:                  []string{},

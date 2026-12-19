@@ -1345,6 +1345,7 @@ var (
 		{Name: "order_subscription_url", Type: field.TypeString, Nullable: true},
 		{Name: "order_subscription_state", Type: field.TypeEnum, Enums: []string{"inactive", "registering", "active", "releasing"}},
 		{Name: "order_subscription_since", Type: field.TypeTime, Nullable: true},
+		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_order_conflict_at", Type: field.TypeTime, Nullable: true},
 		{Name: "authorization_encrypted", Type: field.TypeString},
 		{Name: "customer_import_mode", Type: field.TypeEnum, Enums: []string{"disabled", "all", "manual"}},
@@ -1365,7 +1366,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[26]},
+				Columns:    []*schema.Column{ConnectionsColumns[27]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1374,7 +1375,7 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[26], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[27], ConnectionsColumns[4], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",

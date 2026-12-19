@@ -1,16 +1,20 @@
 import { Alert, Badge, EmptyState, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { AddButton } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteConnectionsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteConnectionsListOptions,
+  siteDataSourcesListOptions,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { ProviderCapability, ProviderSetup } from '../../../generated/site/types.gen.ts'
 import type {
   ConnectionResource,
@@ -82,8 +86,17 @@ function StoreConnectionTable({
   onSelect,
 }: StoreConnectionsProps) {
   const { t } = useTranslation()
-  const options = siteConnectionsListOptions({ path: { workspaceId: workspace.id } })
-  const { data } = useSuspenseQuery(options)
+  const path = { workspaceId: workspace.id }
+  const options = siteConnectionsListOptions({ path })
+  const activityOptions = siteDataSourcesListOptions({ path })
+  const [{ data }, { data: summaries }] = useSuspenseQueries({
+    queries: [options, activityOptions],
+  })
+  const activity = new Map(
+    summaries
+      .find(({ providerId }) => providerId === provider.providerId)
+      ?.storeActivity.map(({ connectionId: id, lastActivityAt }) => [id, lastActivityAt]),
+  )
   const stores = data.filter(({ providerId }) => providerId === provider.providerId)
   const selected = stores.find(({ id }) => id === connectionId)
   const tracksOrders = provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS)
@@ -100,6 +113,7 @@ function StoreConnectionTable({
         rowClick={{ open: openStore }}
         search={false}
         refreshQueryKey={options.queryKey}
+        refreshAlsoQueryKeys={[activityOptions.queryKey]}
         emptyState={<EmptyState title={t(($) => $.settings.eventSources.noConnections)} />}
         columns={[
           {
@@ -108,6 +122,18 @@ function StoreConnectionTable({
             cell: ({ row: { original: store } }) => (
               <RowButton onClick={() => openStore(store)}>{store.name}</RowButton>
             ),
+          },
+          {
+            id: 'activity',
+            header: t(($) => $.settings.dataSources.lastActivity),
+            cell: ({ row }) => {
+              const latest = activity.get(row.original.id)
+              return latest ? (
+                <RelativeTime value={latest} />
+              ) : (
+                t(($) => $.settings.dataSources.waitingForActivity)
+              )
+            },
           },
           {
             id: 'status',

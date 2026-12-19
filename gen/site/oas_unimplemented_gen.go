@@ -1256,6 +1256,15 @@ func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteDataSourcesList implements SiteDataSources_list operation.
+//
+// Read the summaries of configured services in the Workspace.
+//
+// GET /workspaces/{workspaceId}/data-sources
+func (UnimplementedHandler) SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams) (r []SiteDataSourceSummary, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteDomainJoinGet implements SiteDomainJoin_get operation.
 //
 // Read the domain join switch (owner and admin only).

@@ -85,6 +85,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -963,6 +964,14 @@ type Converter interface {
 	// goverter:ignore CanAddEventSourceInput CanAuthorizeAccount
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
+
+	// goverter:useEmptyOnNil:slice
+	// goverter:map ProviderID ProviderId | providerIDOut
+	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary
+	// goverter:map ConnectionID ConnectionId | EntityID
+	StoreActivityToResource(source connections.StoreActivity) siteapi.SiteStoreActivity
+	// goverter:useEmptyOnNil:slice
+	DataSourcesToResources(source []datasources.Summary) []siteapi.SiteDataSourceSummary
 
 	// The Integration's View: the row by name, and beside it what the integrations module built
 	// (the Inbound adapter, the hook URL and the Provider limit). The config is a oneOf,

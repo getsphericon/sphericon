@@ -6,6 +6,7 @@ import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsGet,
   handleSiteConnectionsList,
+  handleSiteDataSourcesList,
   handleSiteEventSourcesList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
@@ -56,6 +57,7 @@ test('draws OAuth setup for a discovered Provider using its account schema', asy
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsCatalog({ body: [provider] }),
+    handleSiteDataSourcesList({ body: [] }),
     handleSiteConnectionsList({ body: [] }),
   )
   const { screen } = await renderStore()
@@ -82,6 +84,7 @@ test.each([
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsCatalog({ body: [{ ...catalog, setup }] }),
+    handleSiteDataSourcesList({ body: [] }),
     handleSiteConnectionsList({
       body: [
         {
@@ -133,6 +136,23 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
     handleSiteConnectionsCatalog({ body: [{ ...provider, canAuthorizeAccount: false }] }),
+    handleSiteDataSourcesList({
+      body: [
+        {
+          providerId: provider.providerId,
+          connectionCount: 2,
+          enabledCount: 1,
+          attentionCount: 0,
+          disabled: false,
+          lastActivityAt: '2026-12-17T10:00:00Z',
+          canViewLiveEvents: false,
+          storeActivity: [
+            { connectionId: first.id, lastActivityAt: null },
+            { connectionId: second.id, lastActivityAt: '2026-12-17T10:00:00Z' },
+          ],
+        },
+      ],
+    }),
     handleSiteConnectionsList({ body: [first, second] }),
     handleSiteConnectionsGet(({ params }) => {
       expect(params.id).toBe(second.id)
@@ -141,6 +161,12 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
   )
   const { screen } = await renderStore()
   await expect.element(screen.getByRole('button', { name: 'North store' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('row', { name: /North store/ }).getByText('Waiting for activity'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('row', { name: /South store/ }).getByRole('time'))
+    .toHaveAttribute('datetime', '2026-12-17T10:00:00Z')
   const south = screen.getByRole('button', { name: 'South store' })
   await expect.element(south).toBeVisible()
   await expect.element(screen.getByText(instructions)).toBeVisible()
@@ -178,6 +204,7 @@ test('a single service page lets a manager authorize a store and open Event sour
       ],
     }),
     handleSiteEventSourcesList({ body: [] }),
+    handleSiteDataSourcesList({ body: [] }),
     handleSiteConnectionsList({ body: [] }),
   )
   const { screen } = await renderWithRouter(

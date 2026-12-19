@@ -124,6 +124,7 @@ const (
 	SiteCustomFieldsListOperation                       OperationName = "SiteCustomFieldsList"
 	SiteCustomFieldsUnreadCountOperation                OperationName = "SiteCustomFieldsUnreadCount"
 	SiteCustomFieldsUpdateOperation                     OperationName = "SiteCustomFieldsUpdate"
+	SiteDataSourcesListOperation                        OperationName = "SiteDataSourcesList"
 	SiteDomainJoinGetOperation                          OperationName = "SiteDomainJoinGet"
 	SiteDomainJoinSetOperation                          OperationName = "SiteDomainJoinSet"
 	SiteEmailBroadcastsCreateOperation                  OperationName = "SiteEmailBroadcastsCreate"
