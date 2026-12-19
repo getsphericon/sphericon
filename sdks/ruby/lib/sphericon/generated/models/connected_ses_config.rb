@@ -40,15 +40,6 @@ module Sphericon
           @backing_store.set("configurationSet", value)
         end
 
-        # The configurationSetMissing property
-        def configuration_set_missing
-          @backing_store.get("configurationSetMissing")
-        end
-
-        def configuration_set_missing=(value)
-          @backing_store.set("configurationSetMissing", value)
-        end
-
         # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
         def connection_id
           @backing_store.get("connectionId")
@@ -107,7 +98,6 @@ module Sphericon
           {
             "compatible" => ->(n) { @backing_store.set("compatible", n.get_boolean_value) },
             "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigurationSetName.create_from_discriminator_value(pn) })) },
-            "configurationSetMissing" => ->(n) { @backing_store.set("configurationSetMissing", n.get_boolean_value) },
             "connectionId" => ->(n) { @backing_store.set("connectionId", n.get_string_value) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
             "fromName" => ->(n) { @backing_store.set("fromName", n.get_string_value) },
@@ -123,7 +113,6 @@ module Sphericon
 
           writer.write_boolean_value("compatible", @backing_store.get("compatible"))
           writer.write_object_value("configurationSet", @backing_store.get("configurationSet"))
-          writer.write_boolean_value("configurationSetMissing", @backing_store.get("configurationSetMissing"))
           writer.write_string_value("connectionId", @backing_store.get("connectionId"))
           writer.write_string_value("from", @backing_store.get("from"))
           writer.write_string_value("fromName", @backing_store.get("fromName"))

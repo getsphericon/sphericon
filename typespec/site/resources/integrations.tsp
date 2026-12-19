@@ -56,7 +56,6 @@ model SiteConnectedSesConfigInput {
 
 model SiteConnectedSesConfig {
   ...SiteConnectedSesConfigInput;
-  configurationSetMissing: boolean;
   compatible: boolean;
 }
 
@@ -84,9 +83,6 @@ model SiteSesConfig {
 
   /** The SES configuration set every send names; `''` when sends go through the account's default pool */
   configurationSet: SiteSesConfigurationSet;
-
-  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
-  configurationSetMissing: boolean;
 }
 
 /** An SES-compatible service's settings, at its own endpoint */
@@ -116,9 +112,6 @@ model SiteSesCompatibleConfig {
 
   /** The SES configuration set every send names; `''` when sends go through the account's default pool */
   configurationSet: SiteSesConfigurationSet;
-
-  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
-  configurationSetMissing: boolean;
 }
 
 /** A Telegram bot of the Workspace's own */
@@ -471,6 +464,9 @@ model SiteIntegrationResource {
 
   /** Provider config, its secrets blank */
   config: SiteIntegrationConfig;
+
+  /** What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is. */
+  warnings: SenderWarning[];
 
   /** Current sender settings in the save operation's shape, when this Member may edit them. */
   editableSettings?: EditableSenderSettings;

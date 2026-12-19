@@ -109,6 +109,7 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
             'features' => fn(ParseNode $n) => $o->setFeatures($n->getCollectionOfObjectValues([ConnectionFeatureCheck::class, 'createFromDiscriminatorValue'])),
             'issue' => fn(ParseNode $n) => $o->setIssue($n->getEnumValue(ConnectionCheckIssue::class)),
             'permissions' => fn(ParseNode $n) => $o->setPermissions($n->getCollectionOfObjectValues([ConnectionPermissionCheck::class, 'createFromDiscriminatorValue'])),
+            'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfObjectValues([SenderWarning::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -139,6 +140,20 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the warnings property value. What the check found wrong with a setting, by code and property.
+     * @return array<SenderWarning>|null
+    */
+    public function getWarnings(): ?array {
+        $val = $this->getBackingStore()->get('warnings');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, SenderWarning::class);
+            /** @var array<SenderWarning>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'warnings'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -148,6 +163,7 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('features', $this->getFeatures());
         $writer->writeEnumValue('issue', $this->getIssue());
         $writer->writeCollectionOfObjectValues('permissions', $this->getPermissions());
+        $writer->writeCollectionOfObjectValues('warnings', $this->getWarnings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -205,6 +221,14 @@ class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setPermissions(?array $value): void {
         $this->getBackingStore()->set('permissions', $value);
+    }
+
+    /**
+     * Sets the warnings property value. What the check found wrong with a setting, by code and property.
+     * @param array<SenderWarning>|null $value Value to set for the warnings property.
+    */
+    public function setWarnings(?array $value): void {
+        $this->getBackingStore()->set('warnings', $value);
     }
 
 }

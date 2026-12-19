@@ -83,18 +83,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the configurationSetMissing property value. True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-     * @return bool|null
-    */
-    public function getConfigurationSetMissing(): ?bool {
-        $val = $this->getBackingStore()->get('configurationSetMissing');
-        if (is_null($val) || is_bool($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'configurationSetMissing'");
-    }
-
-    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -103,7 +91,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'accessKeyIdLast4' => fn(ParseNode $n) => $o->setAccessKeyIdLast4($n->getObjectValue([SesConfig_accessKeyIdLast4::class, 'createFromDiscriminatorValue'])),
             'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getObjectValue([SesConfigurationSetName::class, 'createFromDiscriminatorValue'])),
-            'configurationSetMissing' => fn(ParseNode $n) => $o->setConfigurationSetMissing($n->getBooleanValue()),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SesConfig_fromName::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SesConfig_kind::class)),
@@ -166,7 +153,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('accessKeyIdLast4', $this->getAccessKeyIdLast4());
         $writer->writeObjectValue('configurationSet', $this->getConfigurationSet());
-        $writer->writeBooleanValue('configurationSetMissing', $this->getConfigurationSetMissing());
         $writer->writeStringValue('from', $this->getFrom());
         $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeEnumValue('kind', $this->getKind());
@@ -204,14 +190,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setConfigurationSet(?SesConfigurationSetName $value): void {
         $this->getBackingStore()->set('configurationSet', $value);
-    }
-
-    /**
-     * Sets the configurationSetMissing property value. True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-     * @param bool|null $value Value to set for the configurationSetMissing property.
-    */
-    public function setConfigurationSetMissing(?bool $value): void {
-        $this->getBackingStore()->set('configurationSetMissing', $value);
     }
 
     /**

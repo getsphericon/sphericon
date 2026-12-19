@@ -626,8 +626,11 @@ func documentationURL(raw string) string {
 }
 
 type CheckAccountInput struct {
-	Credentials                map[string]string
-	ExpectedTelegramWebhookURL string
+	Credentials map[string]string
+	// ExpectedHookURL is where the account's callbacks should reach the app, blank when none is meant.
+	ExpectedHookURL string
+	// UseSettings are the values of the sender use the account is checked for, blank for the account alone.
+	UseSettings map[string]string
 }
 
 // CheckAccount inspects the selected implementation for this account.
@@ -638,7 +641,7 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 	}
 	report, err := checker.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(setup.ProviderID), SettingsVersion: setup.Version, Credentials: input.Credentials,
-		ExpectedTelegramWebhookUrl: input.ExpectedTelegramWebhookURL,
+		ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
 	})
 	if err != nil || report == nil {
 		report = &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}

@@ -54,12 +54,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("configurationSet", value); }
         }
 #endif
-        /// <summary>True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer</summary>
-        public bool? ConfigurationSetMissing
-        {
-            get { return BackingStore?.Get<bool?>("configurationSetMissing"); }
-            set { BackingStore?.Set("configurationSetMissing", value); }
-        }
         /// <summary>The from property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -142,7 +136,6 @@ namespace Sphericon.Generated.Models
             {
                 { "accessKeyIdLast4", n => { AccessKeyIdLast4 = n.GetObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_accessKeyIdLast4>(global::Sphericon.Generated.Models.SesConfig.SesConfig_accessKeyIdLast4.CreateFromDiscriminatorValue); } },
                 { "configurationSet", n => { ConfigurationSet = n.GetObjectValue<global::Sphericon.Generated.Models.SesConfigurationSetName>(global::Sphericon.Generated.Models.SesConfigurationSetName.CreateFromDiscriminatorValue); } },
-                { "configurationSetMissing", n => { ConfigurationSetMissing = n.GetBoolValue(); } },
                 { "from", n => { From = n.GetStringValue(); } },
                 { "fromName", n => { FromName = n.GetObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_fromName>(global::Sphericon.Generated.Models.SesConfig.SesConfig_fromName.CreateFromDiscriminatorValue); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SesConfig_kind>(); } },
@@ -158,7 +151,6 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_accessKeyIdLast4>("accessKeyIdLast4", AccessKeyIdLast4);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfigurationSetName>("configurationSet", ConfigurationSet);
-            writer.WriteBoolValue("configurationSetMissing", ConfigurationSetMissing);
             writer.WriteStringValue("from", From);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_fromName>("fromName", FromName);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SesConfig_kind>("kind", Kind);

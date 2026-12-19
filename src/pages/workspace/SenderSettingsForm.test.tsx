@@ -79,7 +79,6 @@ const senders = {
       from: 'a@acme.com',
       fromName: 'Acme',
       configurationSet: 'marketing',
-      configurationSetMissing: false,
       compatible: false,
     },
   }),

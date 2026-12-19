@@ -20,11 +20,16 @@ type SMSAccount struct {
 }
 
 func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forSend bool) (SMSAccount, error) {
+	return m.authorize(ctx, s, id, forSend, m.catalog.SMSSetup)
+}
+
+// authorize opens the account's authorization against the setup its Provider's manifest gives.
+func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend bool, setupOf func(context.Context, providers.ID) (providercatalog.Setup, error)) (SMSAccount, error) {
 	row, err := readAccount(ctx, s, id, forSend)
 	if err != nil {
 		return SMSAccount{}, err
 	}
-	setup, err := m.catalog.SMSSetup(ctx, row.ProviderID)
+	setup, err := setupOf(ctx, row.ProviderID)
 	if err != nil {
 		return SMSAccount{}, err
 	}

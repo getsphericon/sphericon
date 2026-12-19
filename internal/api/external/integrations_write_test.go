@@ -260,12 +260,12 @@ func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 	assert.Equal(t, "marketing", string(created.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSet.Or("")))
-	assert.True(t, created.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSetMissing)
+	assert.Equal(t, []externalapi.SenderWarning{{Code: externalapi.SenderWarningCodeSettingNotFound, Property: "configurationSet"}}, created.Response.Warnings)
 
 	got, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "marketing", string(got.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSet.Or("")))
-	assert.True(t, got.Response.Config.OneOf.ConnectedSesConfig.ConfigurationSetMissing)
+	assert.Equal(t, created.Response.Warnings, got.Response.Warnings)
 }
 
 func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {

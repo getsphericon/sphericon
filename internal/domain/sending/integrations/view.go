@@ -10,6 +10,7 @@ import (
 	accountrow "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -27,6 +28,8 @@ type View struct {
 	AuthorizationRefused bool
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
+	// Warnings are what is wrong with the Integration's settings, by code and property.
+	Warnings []connections.CheckWarning
 	// Inbound is the Inbound adapter the Integration reads its callbacks with, nil when it names none.
 	Inbound *InboundView
 	// InboundAdapters are the Inbound adapters the Integration's provider lets a caller choose
@@ -146,6 +149,7 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			providerID = providerIDs[*row.ConnectionID]
 		}
 		out[i] = View{
+			Warnings:             warningsOf(cfg),
 			ProviderID:           providerID,
 			AuthorizationRefused: providerlimit.Refused(row) != nil,
 			Row:                  row,
@@ -206,4 +210,13 @@ func smsProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration)
 		providerIDs[account.ID] = account.ProviderID
 	}
 	return providerIDs, nil
+}
+
+// warningsOf is what a save found wrong with the config, as the closed codes say it. The warning is
+// recorded in the config when the save asks the Provider (checkConfigurationSet).
+func warningsOf(cfg RedactedConfig) []connections.CheckWarning {
+	if cfg.SES != nil && cfg.SES.ConfigurationSetMissing {
+		return []connections.CheckWarning{{Code: connections.WarningSettingNotFound, Property: "configurationSet"}}
+	}
+	return nil
 }

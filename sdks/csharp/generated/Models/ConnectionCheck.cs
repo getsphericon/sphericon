@@ -82,6 +82,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("permissions", value); }
         }
 #endif
+        /// <summary>What the check found wrong with a setting, by code and property.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.SenderWarning>? Warnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.SenderWarning>?>("warnings"); }
+            set { BackingStore?.Set("warnings", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.SenderWarning> Warnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.SenderWarning>>("warnings"); }
+            set { BackingStore?.Set("warnings", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConnectionCheck"/> and sets the default values.
         /// </summary>
@@ -113,6 +129,7 @@ namespace Sphericon.Generated.Models
                 { "features", n => { Features = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionFeatureCheck>(global::Sphericon.Generated.Models.ConnectionFeatureCheck.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "issue", n => { Issue = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectionCheckIssue>(); } },
                 { "permissions", n => { Permissions = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionPermissionCheck>(global::Sphericon.Generated.Models.ConnectionPermissionCheck.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "warnings", n => { Warnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SenderWarning>(global::Sphericon.Generated.Models.SenderWarning.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -127,6 +144,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionFeatureCheck>("features", Features);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectionCheckIssue>("issue", Issue);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionPermissionCheck>("permissions", Permissions);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SenderWarning>("warnings", Warnings);
             writer.WriteAdditionalData(AdditionalData);
         }
     }
