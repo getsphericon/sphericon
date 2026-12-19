@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
@@ -66,7 +67,7 @@ func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, recipien
 // the time it asks for, and anything else spends an attempt.
 func outcomeOf(err error) jobrun.Outcome {
 	if _, held := errors.AsType[*HeldError](err); held {
-		return jobrun.Outcome{Err: err, Wait: outboundmessages.HoldRetry().After}
+		return jobrun.Outcome{Err: err, Wait: sendpolicy.HoldRetry().After}
 	}
 	if deferred, ok := errors.AsType[*DeferredError](err); ok {
 		return jobrun.Outcome{Err: err, Wait: deferred.Delay}

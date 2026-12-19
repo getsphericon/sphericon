@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -136,7 +137,7 @@ func deferralBackoff(err error) time.Duration {
 	case errors.Is(err, messaging.ErrExecutorBusy):
 		// A local slot can free as soon as another call completes. Queue a
 		// normal jittered retry without applying a provider throttle penalty.
-		return deferralFloor
+		return sendpolicy.DeferralFloor
 	case errors.Is(err, messaging.ErrQuotaExceeded):
 		return QuotaBackoff
 	case errors.Is(err, messaging.ErrBusy):
@@ -493,7 +494,7 @@ type Request struct {
 
 	// checkSendingWindow is what the Sending window said of the send at this attempt, which its message keeps
 	// (how many zones judged it, windowZones). Only Send sets it, once it has read the window.
-	window sendingwindow.Judgement
+	window sendpolicy.Judgement
 }
 
 // Kind is the surface that asked for the send: its Ref's.
@@ -503,7 +504,7 @@ func (r Request) Kind() messagekind.Kind { return r.Ref.Kind() }
 func (r Request) Mode() eligibility.Mode { return r.Ref.mode() }
 
 // policy is what the limits on the way out may make the message do: its Ref's.
-func (r Request) policy() kindPolicy { return r.Ref.policy() }
+func (r Request) policy() sendpolicy.Kind { return sendpolicy.KindOf(r.Kind()) }
 
 // source is the unsubscribe Sending source of a marketing message (`broadcasts`, an
 // Automation's), the zero Source for a message that carries none.
@@ -809,7 +810,7 @@ func renderedSubject(rendered any) string {
 // recorded as one decided before the claim. A STOP or anything else that came while it waited is
 // read again from the top when it opens, and the Frequency cap only then. The Result is nil when the
 // send goes on, and the zero one with an error.
-func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Request, eligible []target, at time.Time) (sendingwindow.Judgement, *Result, error) {
+func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Request, eligible []target, at time.Time) (sendpolicy.Judgement, *Result, error) {
 	judged, err := m.judgeWindow(ctx, s, req, eligible, at)
 	switch {
 	case err != nil:
@@ -823,17 +824,17 @@ func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Requ
 }
 
 // judgeWindow reads the Sending window for req at now (ADR 0134): a message that may wait
-// (kindPolicy.waits) is judged by the window of its Channel that holds its number, the one target a
+// (sendpolicy.Kind.Waits) is judged by the window of its Channel that holds its number, the one target a
 // text has, and by the Contact's time zone; a Channel no window holds is open. Any other message is
 // open whatever the hour.
-func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target, at time.Time) (sendingwindow.Judgement, error) {
+func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target, at time.Time) (sendpolicy.Judgement, error) {
 	policy := req.policy()
-	if !policy.waits {
-		return sendingwindow.Judgement{Open: true}, nil
+	if !policy.Waits {
+		return sendpolicy.Judgement{Open: true}, nil
 	}
 	rule, err := m.windows.Rule(ctx, s, req.Channel())
 	if err != nil {
-		return sendingwindow.Judgement{}, err
+		return sendpolicy.Judgement{}, err
 	}
 	var zone *string
 	if req.Contact != nil {
@@ -980,7 +981,7 @@ func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Re
 		return &Result{Outcome: Held, Hold: reason}, err
 	}
 	policy := req.policy()
-	if wait := deferralBackoff(err); wait > 0 && policy.defers {
+	if wait := deferralBackoff(err); wait > 0 && policy.Defers {
 		// The provider answered "too fast" or "quota exceeded": it refused the
 		// message, so nothing left. A Deferral, like our own spent limit: the claim
 		// is dropped, no attempt is consumed and the same Request runs again later.
