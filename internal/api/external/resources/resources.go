@@ -504,6 +504,10 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderMaturityToResource(source providercatalog.Maturity) externalapi.ProviderMaturity
 	// goverter:enum:transform value
+	ProviderSchemaProblemToResource(source providercatalog.SchemaProblem) externalapi.ProviderSchemaProblem
+	// goverter:map Property Property | optNonEmpty
+	ProviderUnsupportedToResource(source providercatalog.Unsupported) externalapi.ProviderUnsupported
+	// goverter:enum:transform value
 	ProviderCategoryToResource(source providercatalog.Category) externalapi.ProviderCategory
 	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
@@ -527,6 +531,7 @@ type Converter interface {
 	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) externalapi.OrderSubscriptionState
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
+	// goverter:map Unsupported | optProviderUnsupported
 	// goverter:map IconURL IconUrl | optNonEmpty
 	// goverter:map SetupInstructions SetupInstructions | optNonEmpty
 	ProviderCatalogEntryToResource(source providercatalog.Entry) externalapi.ProviderCatalogEntry
@@ -2901,6 +2906,10 @@ func optStepMessageState(c Converter, v *outboundmessage.DeliveryState) external
 
 func optHTTPFailure(c Converter, v *automationrun.FailureKind) externalapi.OptEnrollmentFailureKind {
 	return convert.OptVia[externalapi.OptEnrollmentFailureKind](v, c.EnrollmentFailureKindToResource)
+}
+
+func optProviderUnsupported(c Converter, v *providercatalog.Unsupported) externalapi.OptProviderUnsupported {
+	return convert.OptVia[externalapi.OptProviderUnsupported](v, c.ProviderUnsupportedToResource)
 }
 
 func optProviderMaturity(c Converter, v *providercatalog.Maturity) externalapi.OptProviderMaturity {

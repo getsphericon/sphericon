@@ -46855,6 +46855,71 @@ func (o OptProviderMaturity) Ptr() *ProviderMaturity {
 	return &v
 }
 
+// NewOptProviderUnsupported returns new OptProviderUnsupported with value set to v.
+func NewOptProviderUnsupported(v ProviderUnsupported) OptProviderUnsupported {
+	return OptProviderUnsupported{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptProviderUnsupported is optional ProviderUnsupported.
+type OptProviderUnsupported struct {
+	Value ProviderUnsupported
+	Set   bool
+}
+
+// IsSet returns true if OptProviderUnsupported was set.
+func (o OptProviderUnsupported) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptProviderUnsupported) Reset() {
+	var v ProviderUnsupported
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptProviderUnsupported) SetTo(v ProviderUnsupported) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptProviderUnsupported) Get() (v ProviderUnsupported, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptProviderUnsupported) Or(d ProviderUnsupported) ProviderUnsupported {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptProviderUnsupportedFromPtr returns new OptProviderUnsupported with value set to *v.
+//
+// A nil v is not set.
+func NewOptProviderUnsupportedFromPtr(v *ProviderUnsupported) OptProviderUnsupported {
+	if v == nil {
+		return OptProviderUnsupported{}
+	}
+	return NewOptProviderUnsupported(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProviderUnsupported) Ptr() *ProviderUnsupported {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
 func NewOptRuleConditionInput(v RuleConditionInput) OptRuleConditionInput {
 	return OptRuleConditionInput{
@@ -52668,12 +52733,14 @@ type ProviderCatalogEntry struct {
 	Description          string  `json:"description"`
 	DocumentationUrl     string  `json:"documentationUrl"`
 	// How far the adapter is along; absent when its manifest names none.
-	Maturity      OptProviderMaturity  `json:"maturity"`
-	Categories    []ProviderCategory   `json:"categories"`
-	Capabilities  []ProviderCapability `json:"capabilities"`
-	Setup         ProviderSetup        `json:"setup"`
-	AccountSchema string               `json:"accountSchema"`
-	SmsSendSchema string               `json:"smsSendSchema"`
+	Maturity     OptProviderMaturity  `json:"maturity"`
+	Categories   []ProviderCategory   `json:"categories"`
+	Capabilities []ProviderCapability `json:"capabilities"`
+	Setup        ProviderSetup        `json:"setup"`
+	// Present when `setup` is `unsupportedProvider` because of a setup schema.
+	Unsupported   OptProviderUnsupported `json:"unsupported"`
+	AccountSchema string                 `json:"accountSchema"`
+	SmsSendSchema string                 `json:"smsSendSchema"`
 }
 
 // GetIconUrl returns the value of IconUrl.
@@ -52729,6 +52796,11 @@ func (s *ProviderCatalogEntry) GetCapabilities() []ProviderCapability {
 // GetSetup returns the value of Setup.
 func (s *ProviderCatalogEntry) GetSetup() ProviderSetup {
 	return s.Setup
+}
+
+// GetUnsupported returns the value of Unsupported.
+func (s *ProviderCatalogEntry) GetUnsupported() OptProviderUnsupported {
+	return s.Unsupported
 }
 
 // GetAccountSchema returns the value of AccountSchema.
@@ -52794,6 +52866,11 @@ func (s *ProviderCatalogEntry) SetCapabilities(val []ProviderCapability) {
 // SetSetup sets the value of Setup.
 func (s *ProviderCatalogEntry) SetSetup(val ProviderSetup) {
 	s.Setup = val
+}
+
+// SetUnsupported sets the value of Unsupported.
+func (s *ProviderCatalogEntry) SetUnsupported(val OptProviderUnsupported) {
+	s.Unsupported = val
 }
 
 // SetAccountSchema sets the value of AccountSchema.
@@ -53141,6 +53218,84 @@ func (s *ProviderMaturity) UnmarshalText(data []byte) error {
 	}
 }
 
+// Why the app cannot take a Provider's setup schema; the console words each itself.
+// Ref: #/components/schemas/ProviderSchemaProblem
+type ProviderSchemaProblem string
+
+const (
+	ProviderSchemaProblemDoesNotCompile       ProviderSchemaProblem = "doesNotCompile"
+	ProviderSchemaProblemTooLarge             ProviderSchemaProblem = "tooLarge"
+	ProviderSchemaProblemRootNotObject        ProviderSchemaProblem = "rootNotObject"
+	ProviderSchemaProblemRootNotClosed        ProviderSchemaProblem = "rootNotClosed"
+	ProviderSchemaProblemPropertyNotString    ProviderSchemaProblem = "propertyNotString"
+	ProviderSchemaProblemPropertyNameNotPlain ProviderSchemaProblem = "propertyNameNotPlain"
+	ProviderSchemaProblemRequiredNotDeclared  ProviderSchemaProblem = "requiredNotDeclared"
+)
+
+// AllValues returns all ProviderSchemaProblem values.
+func (ProviderSchemaProblem) AllValues() []ProviderSchemaProblem {
+	return []ProviderSchemaProblem{
+		ProviderSchemaProblemDoesNotCompile,
+		ProviderSchemaProblemTooLarge,
+		ProviderSchemaProblemRootNotObject,
+		ProviderSchemaProblemRootNotClosed,
+		ProviderSchemaProblemPropertyNotString,
+		ProviderSchemaProblemPropertyNameNotPlain,
+		ProviderSchemaProblemRequiredNotDeclared,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderSchemaProblem) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderSchemaProblemDoesNotCompile:
+		return []byte(s), nil
+	case ProviderSchemaProblemTooLarge:
+		return []byte(s), nil
+	case ProviderSchemaProblemRootNotObject:
+		return []byte(s), nil
+	case ProviderSchemaProblemRootNotClosed:
+		return []byte(s), nil
+	case ProviderSchemaProblemPropertyNotString:
+		return []byte(s), nil
+	case ProviderSchemaProblemPropertyNameNotPlain:
+		return []byte(s), nil
+	case ProviderSchemaProblemRequiredNotDeclared:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderSchemaProblem) UnmarshalText(data []byte) error {
+	switch ProviderSchemaProblem(data) {
+	case ProviderSchemaProblemDoesNotCompile:
+		*s = ProviderSchemaProblemDoesNotCompile
+		return nil
+	case ProviderSchemaProblemTooLarge:
+		*s = ProviderSchemaProblemTooLarge
+		return nil
+	case ProviderSchemaProblemRootNotObject:
+		*s = ProviderSchemaProblemRootNotObject
+		return nil
+	case ProviderSchemaProblemRootNotClosed:
+		*s = ProviderSchemaProblemRootNotClosed
+		return nil
+	case ProviderSchemaProblemPropertyNotString:
+		*s = ProviderSchemaProblemPropertyNotString
+		return nil
+	case ProviderSchemaProblemPropertyNameNotPlain:
+		*s = ProviderSchemaProblemPropertyNameNotPlain
+		return nil
+	case ProviderSchemaProblemRequiredNotDeclared:
+		*s = ProviderSchemaProblemRequiredNotDeclared
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app
 // understands, or the reason the adapter's manifest or its executor holds it back.
 // Ref: #/components/schemas/ProviderSetup
@@ -53281,6 +53436,34 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema.
+// Ref: #/components/schemas/ProviderUnsupported
+type ProviderUnsupported struct {
+	Problem ProviderSchemaProblem `json:"problem"`
+	// The property the problem concerns, absent when it concerns the schema as a whole.
+	Property OptString `json:"property"`
+}
+
+// GetProblem returns the value of Problem.
+func (s *ProviderUnsupported) GetProblem() ProviderSchemaProblem {
+	return s.Problem
+}
+
+// GetProperty returns the value of Property.
+func (s *ProviderUnsupported) GetProperty() OptString {
+	return s.Property
+}
+
+// SetProblem sets the value of Problem.
+func (s *ProviderUnsupported) SetProblem(val ProviderSchemaProblem) {
+	s.Problem = val
+}
+
+// SetProperty sets the value of Property.
+func (s *ProviderUnsupported) SetProperty(val OptString) {
+	s.Property = val
 }
 
 // A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is

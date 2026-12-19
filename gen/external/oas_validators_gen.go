@@ -24089,6 +24089,24 @@ func (s *ProviderCatalogEntry) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Unsupported.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "unsupported",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -24289,6 +24307,27 @@ func (s ProviderMaturity) Validate() error {
 	}
 }
 
+func (s ProviderSchemaProblem) Validate() error {
+	switch s {
+	case "doesNotCompile":
+		return nil
+	case "tooLarge":
+		return nil
+	case "rootNotObject":
+		return nil
+	case "rootNotClosed":
+		return nil
+	case "propertyNotString":
+		return nil
+	case "propertyNameNotPlain":
+		return nil
+	case "requiredNotDeclared":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s ProviderSetup) Validate() error {
 	switch s {
 	case "oauth":
@@ -24326,6 +24365,29 @@ func (s ProviderSetup) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *ProviderUnsupported) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Problem.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "problem",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *RateTriple) Validate() error {

@@ -3408,6 +3408,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 		}
 	}
 	externalapiProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
+	externalapiProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
 	externalapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	return externalapiProviderCatalogEntry
@@ -3501,6 +3502,28 @@ func (c *ConverterImpl) ProviderMaturityToResource(source providercatalog.Maturi
 	}
 	return externalapiProviderMaturity
 }
+func (c *ConverterImpl) ProviderSchemaProblemToResource(source providercatalog.SchemaProblem) external.ProviderSchemaProblem {
+	var externalapiProviderSchemaProblem external.ProviderSchemaProblem
+	switch source {
+	case providercatalog.ProblemDoesNotCompile:
+		externalapiProviderSchemaProblem = external.ProviderSchemaProblemDoesNotCompile
+	case providercatalog.ProblemPropertyNameNotPlain:
+		externalapiProviderSchemaProblem = external.ProviderSchemaProblemPropertyNameNotPlain
+	case providercatalog.ProblemPropertyNotString:
+		externalapiProviderSchemaProblem = external.ProviderSchemaProblemPropertyNotString
+	case providercatalog.ProblemRequiredNotDeclared:
+		externalapiProviderSchemaProblem = external.ProviderSchemaProblemRequiredNotDeclared
+	case providercatalog.ProblemRootNotClosed:
+		externalapiProviderSchemaProblem = external.ProviderSchemaProblemRootNotClosed
+	case providercatalog.ProblemRootNotObject:
+		externalapiProviderSchemaProblem = external.ProviderSchemaProblemRootNotObject
+	case providercatalog.ProblemTooLarge:
+		externalapiProviderSchemaProblem = external.ProviderSchemaProblemTooLarge
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiProviderSchemaProblem
+}
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) external.ProviderSetup {
 	var externalapiProviderSetup external.ProviderSetup
 	switch source {
@@ -3540,6 +3563,12 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiProviderSetup
+}
+func (c *ConverterImpl) ProviderUnsupportedToResource(source providercatalog.Unsupported) external.ProviderUnsupported {
+	var externalapiProviderUnsupported external.ProviderUnsupported
+	externalapiProviderUnsupported.Problem = c.ProviderSchemaProblemToResource(source.Problem)
+	externalapiProviderUnsupported.Property = optNonEmpty(source.Property)
+	return externalapiProviderUnsupported
 }
 func (c *ConverterImpl) RateToTriple(source reputation.Rate) external.RateTriple {
 	var externalapiRateTriple external.RateTriple

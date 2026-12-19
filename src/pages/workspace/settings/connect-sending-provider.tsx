@@ -18,6 +18,7 @@ import {
 } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
 import type { ConnectTile } from '../../../components/sending-setup/providerSetup.ts'
+import { useUnsupportedMessage } from '../../../components/sending-setup/UnsupportedMessage.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
@@ -57,6 +58,7 @@ export function ConnectSendingProviderPage() {
 function ConnectSendingProvider() {
   const { workspaceId, providerId } = Route.useParams()
   const { t } = useTranslation()
+  const unsupportedMessage = useUnsupportedMessage()
   const kind = useResourceKind('sendingProvider')
   const path = { workspaceId }
   const [{ data: catalog }] = useSuspenseQueries({
@@ -85,7 +87,7 @@ function ConnectSendingProvider() {
         } else if (!tile) {
           const message =
             provider.setup === 'unsupportedProvider'
-              ? t(($) => $.settings.providerCatalog.unsupported)
+              ? unsupportedMessage(provider.unsupported, 'long')
               : t(($) => $.settings.providerCatalog.setupUnavailable)
           setup = <Alert>{message}</Alert>
         } else if (can(workspace, 'integrations:manage')) {

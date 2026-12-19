@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .provider_category import ProviderCategory
     from .provider_maturity import ProviderMaturity
     from .provider_setup import ProviderSetup
+    from .provider_unsupported import ProviderUnsupported
 
 @dataclass
 class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
@@ -47,6 +48,8 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
     setup_instructions: Optional[str] = None
     # The smsSendSchema property
     sms_send_schema: Optional[str] = None
+    # Present when `setup` is `unsupportedProvider` because of a setup schema.
+    unsupported: Optional[ProviderUnsupported] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ProviderCatalogEntry:
@@ -68,11 +71,13 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         from .provider_category import ProviderCategory
         from .provider_maturity import ProviderMaturity
         from .provider_setup import ProviderSetup
+        from .provider_unsupported import ProviderUnsupported
 
         from .provider_capability import ProviderCapability
         from .provider_category import ProviderCategory
         from .provider_maturity import ProviderMaturity
         from .provider_setup import ProviderSetup
+        from .provider_unsupported import ProviderUnsupported
 
         fields: dict[str, Callable[[Any], None]] = {
             "accountSchema": lambda n : setattr(self, 'account_schema', n.get_str_value()),
@@ -88,6 +93,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
             "setup": lambda n : setattr(self, 'setup', n.get_enum_value(ProviderSetup)),
             "setupInstructions": lambda n : setattr(self, 'setup_instructions', n.get_str_value()),
             "smsSendSchema": lambda n : setattr(self, 'sms_send_schema', n.get_str_value()),
+            "unsupported": lambda n : setattr(self, 'unsupported', n.get_object_value(ProviderUnsupported)),
         }
         return fields
     
@@ -112,6 +118,7 @@ class ProviderCatalogEntry(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("setup", self.setup)
         writer.write_str_value("setupInstructions", self.setup_instructions)
         writer.write_str_value("smsSendSchema", self.sms_send_schema)
+        writer.write_object_value("unsupported", self.unsupported)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -33,7 +33,11 @@ other way: a ready-made library draws a dynamic schema.
   and the executors need it: the root is an object with properties that takes none it does not
   declare, and every property is a string, since settings travel as strings. A schema that does not
   compile or breaks these rules gives the Provider the setup status `unsupportedProvider` with no
-  form; nothing is dropped silently.
+  form; nothing is dropped silently. The catalog entry says why in `unsupported`: a `problem` of a
+  closed set (`doesNotCompile`, `tooLarge`, `rootNotObject`, `rootNotClosed`, `propertyNotString`,
+  `propertyNameNotPlain`, `requiredNotDeclared`) and, where the problem concerns one, its `property`.
+  The console words each problem itself; no validator text and no value reaches the contract (the
+  catalog logs the validator's text for the operator).
 - **The vendor keywords the server acts on stay annotations** read from the same schema:
   `x-identity`, `x-callback`, `x-callback-only`, `x-callback-headers`, `x-options` (`source`,
   `dependsOn`, `exclusive`), and the Provider-specific sender rules.
@@ -92,7 +96,7 @@ other way: a ready-made library draws a dynamic schema.
   sent; that the server then keeps the stored one is #3136's. A render that throws is caught by an error boundary and shown as the setup failing. The
   console no longer decides whether a schema is supported: it draws the form for a Provider whose
   setup status is a setup flow. A Provider with `unsupportedProvider` stays in the picker marked
-  as one that cannot be set up, and its page says so and shows no form.
+  as one that cannot be set up, with the reason, and its page says so and shows no form.
 
 ## Consequences
 

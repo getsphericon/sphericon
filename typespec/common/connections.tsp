@@ -243,6 +243,38 @@ model ConnectionAccountBalance {
   currency: string;
 }
 
+/** Why the app cannot take a Provider's setup schema; the console words each itself. */
+enum ProviderSchemaProblem {
+  /** The schema is not valid JSON Schema 2020-12, or refers outside its own document. */
+  doesNotCompile,
+
+  tooLarge,
+
+  /** The root is not an object with properties. */
+  rootNotObject,
+
+  /** The root takes properties it does not declare. */
+  rootNotClosed,
+
+  /** A property is not a string: settings travel as strings. */
+  propertyNotString,
+
+  /** A property's name is not a plain identifier. */
+  propertyNameNotPlain,
+
+  /** The root requires a property it does not declare. */
+  requiredNotDeclared,
+}
+
+/** Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema. */
+model ProviderUnsupported {
+  problem: ProviderSchemaProblem;
+
+  /** The property the problem concerns, absent when it concerns the schema as a whole. */
+  @untrusted
+  property?: string;
+}
+
 /** Installed Provider metadata independent of any connected account. */
 model ProviderCatalogEntry {
   @untrusted
@@ -265,6 +297,10 @@ model ProviderCatalogEntry {
   categories: ProviderCategory[];
   capabilities: ProviderCapability[];
   setup: ProviderSetup;
+
+  /** Present when `setup` is `unsupportedProvider` because of a setup schema. */
+  unsupported?: ProviderUnsupported;
+
   accountSchema: string;
   smsSendSchema: string;
 }

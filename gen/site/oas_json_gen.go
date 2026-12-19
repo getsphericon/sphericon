@@ -79557,6 +79557,46 @@ func (s *OptProviderMaturity) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderUnsupported as json.
+func (o OptProviderUnsupported) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes ProviderUnsupported from json.
+func (o *OptProviderUnsupported) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptProviderUnsupported to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptProviderUnsupported) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptProviderUnsupported) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptProviderUnsupported{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes RuleConditionInput as json.
 func (o OptRuleConditionInput) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -89777,6 +89817,56 @@ func (s *ProviderMaturity) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderSchemaProblem as json.
+func (s ProviderSchemaProblem) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderSchemaProblem from json.
+func (s *ProviderSchemaProblem) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderSchemaProblem to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderSchemaProblem(v) {
+	case ProviderSchemaProblemDoesNotCompile:
+		*s = ProviderSchemaProblemDoesNotCompile
+	case ProviderSchemaProblemTooLarge:
+		*s = ProviderSchemaProblemTooLarge
+	case ProviderSchemaProblemRootNotObject:
+		*s = ProviderSchemaProblemRootNotObject
+	case ProviderSchemaProblemRootNotClosed:
+		*s = ProviderSchemaProblemRootNotClosed
+	case ProviderSchemaProblemPropertyNotString:
+		*s = ProviderSchemaProblemPropertyNotString
+	case ProviderSchemaProblemPropertyNameNotPlain:
+		*s = ProviderSchemaProblemPropertyNameNotPlain
+	case ProviderSchemaProblemRequiredNotDeclared:
+		*s = ProviderSchemaProblemRequiredNotDeclared
+	default:
+		*s = ProviderSchemaProblem(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderSchemaProblem) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderSchemaProblem) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ProviderSetup as json.
 func (s ProviderSetup) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -89841,6 +89931,117 @@ func (s ProviderSetup) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProviderSetup) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ProviderUnsupported) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ProviderUnsupported) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("problem")
+		s.Problem.Encode(e)
+	}
+	{
+		if s.Property.Set {
+			e.FieldStart("property")
+			s.Property.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfProviderUnsupported = [2]string{
+	0: "problem",
+	1: "property",
+}
+
+// Decode decodes ProviderUnsupported from json.
+func (s *ProviderUnsupported) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderUnsupported to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "problem":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Problem.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"problem\"")
+			}
+		case "property":
+			if err := func() error {
+				s.Property.Reset()
+				if err := s.Property.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"property\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ProviderUnsupported")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfProviderUnsupported) {
+					name = jsonFieldsNameOfProviderUnsupported[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ProviderUnsupported) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderUnsupported) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -144770,6 +144971,12 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		s.Setup.Encode(e)
 	}
 	{
+		if s.Unsupported.Set {
+			e.FieldStart("unsupported")
+			s.Unsupported.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("accountSchema")
 		e.Str(s.AccountSchema)
 	}
@@ -144795,7 +145002,7 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [16]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [17]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -144807,11 +145014,12 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [16]string{
 	8:  "categories",
 	9:  "capabilities",
 	10: "setup",
-	11: "accountSchema",
-	12: "smsSendSchema",
-	13: "senderSetupMode",
-	14: "logoHash",
-	15: "eventSourcePaths",
+	11: "unsupported",
+	12: "accountSchema",
+	13: "smsSendSchema",
+	14: "senderSetupMode",
+	15: "logoHash",
+	16: "eventSourcePaths",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -144819,7 +145027,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteProviderCatalogEntry to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -144957,8 +145165,18 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"setup\"")
 			}
+		case "unsupported":
+			if err := func() error {
+				s.Unsupported.Reset()
+				if err := s.Unsupported.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unsupported\"")
+			}
 		case "accountSchema":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.AccountSchema = string(v)
@@ -144970,7 +145188,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountSchema\"")
 			}
 		case "smsSendSchema":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.SmsSendSchema = string(v)
@@ -144992,7 +145210,7 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderSetupMode\"")
 			}
 		case "logoHash":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.LogoHash = string(v)
@@ -145022,9 +145240,10 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b01111000,
-		0b01011111,
+		0b10110111,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

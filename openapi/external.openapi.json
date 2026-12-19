@@ -40743,6 +40743,10 @@
           "setup": {
             "$ref": "#/components/schemas/ProviderSetup"
           },
+          "unsupported": {
+            "$ref": "#/components/schemas/ProviderUnsupported",
+            "description": "Present when `setup` is `unsupportedProvider` because of a setup schema."
+          },
           "accountSchema": {
             "type": "string"
           },
@@ -40854,6 +40858,19 @@
         "enum": ["stable", "beta", "experimental", "deprecated"],
         "description": "How far a Provider's adapter is along."
       },
+      "ProviderSchemaProblem": {
+        "type": "string",
+        "enum": [
+          "doesNotCompile",
+          "tooLarge",
+          "rootNotObject",
+          "rootNotClosed",
+          "propertyNotString",
+          "propertyNameNotPlain",
+          "requiredNotDeclared"
+        ],
+        "description": "Why the app cannot take a Provider's setup schema; the console words each itself."
+      },
       "ProviderSetup": {
         "type": "string",
         "enum": [
@@ -40875,6 +40892,21 @@
           "settingsIncompatible"
         ],
         "description": "How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back."
+      },
+      "ProviderUnsupported": {
+        "type": "object",
+        "required": ["problem"],
+        "properties": {
+          "problem": {
+            "$ref": "#/components/schemas/ProviderSchemaProblem"
+          },
+          "property": {
+            "type": "string",
+            "description": "The property the problem concerns, absent when it concerns the schema as a whole.",
+            "x-untrusted": true
+          }
+        },
+        "description": "Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema."
       },
       "RateLimitHeaders": {
         "type": "object",

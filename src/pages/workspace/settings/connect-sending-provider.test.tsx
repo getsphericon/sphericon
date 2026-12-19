@@ -435,6 +435,30 @@ test('shows a Provider whose setup the app cannot take as one that cannot be set
   await expectAccessible()
 })
 
+test('says why a Provider cannot be set up, with the setting it concerns and no form', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({
+        body: [
+          {
+            ...smtp,
+            setup: 'unsupportedProvider',
+            unsupported: { problem: 'propertyNotString', property: 'port' },
+          },
+        ],
+      }),
+    ],
+  )
+  await expect
+    .element(screen.getByText(/its setting "port" is not text, and Sphericon stores every/))
+    .toBeVisible()
+  await expect.element(screen.getByText(/ask your administrator/)).toBeVisible()
+  await expect.element(screen.getByRole('textbox', { name: 'Server host' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Connect' })).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
 test('names the account after the Provider unless the Workspace has one of that name', async () => {
   const bodies: unknown[] = []
   const { screen } = await mount(

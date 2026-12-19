@@ -120,7 +120,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("accountSchema", (n) -> { this.setAccountSchema(n.getStringValue()); });
         deserializerMap.put("capabilities", (n) -> { this.setCapabilities(n.getCollectionOfEnumValues(ProviderCapability::forValue)); });
         deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfEnumValues(ProviderCategory::forValue)); });
@@ -134,6 +134,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         deserializerMap.put("setup", (n) -> { this.setSetup(n.getEnumValue(ProviderSetup::forValue)); });
         deserializerMap.put("setupInstructions", (n) -> { this.setSetupInstructions(n.getStringValue()); });
         deserializerMap.put("smsSendSchema", (n) -> { this.setSmsSendSchema(n.getStringValue()); });
+        deserializerMap.put("unsupported", (n) -> { this.setUnsupported(n.getObjectValue(ProviderUnsupported::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -185,6 +186,14 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("smsSendSchema");
     }
     /**
+     * Gets the unsupported property value. Present when `setup` is `unsupportedProvider` because of a setup schema.
+     * @return a {@link ProviderUnsupported}
+     */
+    @jakarta.annotation.Nullable
+    public ProviderUnsupported getUnsupported() {
+        return this.backingStore.get("unsupported");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -203,6 +212,7 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         writer.writeEnumValue("setup", this.getSetup());
         writer.writeStringValue("setupInstructions", this.getSetupInstructions());
         writer.writeStringValue("smsSendSchema", this.getSmsSendSchema());
+        writer.writeObjectValue("unsupported", this.getUnsupported());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -310,5 +320,12 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
      */
     public void setSmsSendSchema(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("smsSendSchema", value);
+    }
+    /**
+     * Sets the unsupported property value. Present when `setup` is `unsupportedProvider` because of a setup schema.
+     * @param value Value to set for the unsupported property.
+     */
+    public void setUnsupported(@jakarta.annotation.Nullable final ProviderUnsupported value) {
+        this.backingStore.set("unsupported", value);
     }
 }
