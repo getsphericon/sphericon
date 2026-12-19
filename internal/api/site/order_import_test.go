@@ -30,6 +30,7 @@ import (
 // The same store protocol is available under an operator-supplied Provider ID.
 type remoteStore struct {
 	*shopify.Adapter
+
 	id string
 }
 
@@ -118,96 +119,93 @@ func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi
 
 func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 	for _, provider := range []string{shopify.ID, "example-commerce"} {
-		t.Run(provider, func(t *testing.T) { exerciseStoreImport(t, provider) })
-	}
-}
+		t.Run(provider, func(t *testing.T) {
+			fixture := &orderImportFixture{}
+			clock := testhelper.NewClock(time.Now())
+			registry := providerexec.NewRegistry()
+			require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+				return fixture.reply(t, req)
+			})})}))
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)), testhelper.WithClock(clock.Now),
+				testhelper.WithConfig(func(cfg *config.Config) {
+					cfg.AppURL = origin.HTTPS("app.example.com")
+					cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+				}))
+			fixture.importedAt = clock.Now().Add(-24 * time.Hour)
+			ctx := t.Context()
+			owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
+			workspace := testhelper.EID[siteapi.EntityId](fixtures.CappedID)
 
-func exerciseStoreImport(t *testing.T, provider string) {
-	t.Helper()
-	fixture := &orderImportFixture{}
-	clock := testhelper.NewClock(time.Now())
-	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-		return fixture.reply(t, req)
-	})})}))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)), testhelper.WithClock(clock.Now),
-		testhelper.WithConfig(func(cfg *config.Config) {
-			cfg.AppURL = origin.HTTPS("app.example.com")
-			cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
-		}))
-	fixture.importedAt = clock.Now().Add(-24 * time.Hour)
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.CappedID)
-
-	// test writes: import checkpoints span interruption and reauthorization, and order IDs span stores.
-	account := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.OptEntityId{})
-	// test writes: the live subscription shares this store with the historical import.
-	active, err := owner.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true},
-		siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ID: account.ID})
-	require.NoError(t, err)
-	require.Equal(t, siteapi.OrderSubscriptionStateActive, active.OrderSubscriptionState)
-	callback, err := url.Parse(fixture.target)
-	require.NoError(t, err)
-	require.NotEmpty(t, callback.Path)
-	run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: account.ID}
-	read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceId: workspace, ID: account.ID}
-	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err = other.SiteConnectionsGetOrderImport(ctx, siteapi.SiteConnectionsGetOrderImportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: account.ID,
-	})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	initial, err := owner.SiteConnectionsGetOrderImport(ctx, read)
-	require.NoError(t, err)
-	assert.False(t, initial.Started)
-	summary := func() siteapi.SiteDataSourceSummary {
-		t.Helper()
-		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: workspace})
-		require.NoError(t, err)
-		require.Equal(t, []string{account.ProviderId}, lo.Map(rows, dataSourceProviderID))
-		return rows[0]
+			// test writes: import checkpoints span interruption and reauthorization, and order IDs span stores.
+			account := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.OptEntityId{})
+			// test writes: the live subscription shares this store with the historical import.
+			active, err := owner.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true},
+				siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ID: account.ID})
+			require.NoError(t, err)
+			require.Equal(t, siteapi.OrderSubscriptionStateActive, active.OrderSubscriptionState)
+			callback, err := url.Parse(fixture.target)
+			require.NoError(t, err)
+			require.NotEmpty(t, callback.Path)
+			run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: account.ID}
+			read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceId: workspace, ID: account.ID}
+			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
+			_, err = other.SiteConnectionsGetOrderImport(ctx, siteapi.SiteConnectionsGetOrderImportParams{
+				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: account.ID,
+			})
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			initial, err := owner.SiteConnectionsGetOrderImport(ctx, read)
+			require.NoError(t, err)
+			assert.False(t, initial.Started)
+			summary := func() siteapi.SiteDataSourceSummary {
+				t.Helper()
+				rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: workspace})
+				require.NoError(t, err)
+				require.Equal(t, []string{account.ProviderId}, lo.Map(rows, dataSourceProviderID))
+				return rows[0]
+			}
+			assert.True(t, summary().LastActivityAt.Null, "authorizing a store and registering live orders is not activity")
+			clock.Advance(2 * time.Minute)
+			first, err := owner.SiteConnectionsRunOrderImport(ctx, run)
+			require.NoError(t, err)
+			assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Processed: 1}, first)
+			assert.WithinDuration(t, clock.Now().Truncate(time.Second), time.Time(summary().LastActivityAt.Value), 0)
+			_, err = owner.SiteConnectionsRunOrderImport(ctx, run)
+			testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+			progress, err := owner.SiteConnectionsGetOrderImport(ctx, read)
+			require.NoError(t, err)
+			assert.Equal(t, first, progress)
+			reconnected := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.NewOptEntityId(account.ID))
+			assert.Equal(t, account.ID, reconnected.ID)
+			clock.Advance(time.Minute)
+			liveAt := clock.Now().UTC().Format(time.RFC3339)
+			fixture.onResume = func() {
+				code := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
+				assert.Equal(t, http.StatusOK, code, "Shopify delivers a live purchase during the resumed page read")
+			}
+			completed, err := owner.SiteConnectionsRunOrderImport(ctx, run)
+			require.NoError(t, err)
+			assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Complete: true, Processed: 2}, completed)
+			second := connectShopifyImport(t, owner, workspace, provider, "another-store.myshopify.com", siteapi.OptEntityId{})
+			_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: second.ID})
+			require.NoError(t, err)
+			storeSummary := summary()
+			assert.EqualValues(t, 2, storeSummary.ConnectionCount)
+			assert.EqualValues(t, 2, storeSummary.EnabledCount)
+			assert.Zero(t, storeSummary.AttentionCount)
+			assert.ElementsMatch(t, []siteapi.EntityId{account.ID, second.ID}, lo.Map(storeSummary.StoreActivity, func(store siteapi.SiteStoreActivity, _ int) siteapi.EntityId {
+				return store.ConnectionId
+			}))
+			// test writes: duplicate delivery is accepted and produces the live effects only once.
+			duplicate := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
+			assert.Equal(t, http.StatusOK, duplicate)
+			env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+			revenue := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+			assert.EqualValues(t, 4600, revenue.Current.Total)
+			assert.EqualValues(t, 3, revenue.Current.Orders)
+			matches := previewCountIn(t, owner, fixtures.CappedID, orderCount("atLeast", 2, within(7)))
+			assert.EqualValues(t, 1, matches)
+			enrollments := shopifyEnrollments(t, owner, workspace)
+			assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.ContactCappedDanID)}, enrollments)
+		})
 	}
-	assert.True(t, summary().LastActivityAt.Null, "authorizing a store and registering live orders is not activity")
-	clock.Advance(2 * time.Minute)
-	first, err := owner.SiteConnectionsRunOrderImport(ctx, run)
-	require.NoError(t, err)
-	assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Processed: 1}, first)
-	assert.WithinDuration(t, clock.Now().Truncate(time.Second), time.Time(summary().LastActivityAt.Value), 0)
-	_, err = owner.SiteConnectionsRunOrderImport(ctx, run)
-	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
-	progress, err := owner.SiteConnectionsGetOrderImport(ctx, read)
-	require.NoError(t, err)
-	assert.Equal(t, first, progress)
-	reconnected := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.NewOptEntityId(account.ID))
-	assert.Equal(t, account.ID, reconnected.ID)
-	clock.Advance(time.Minute)
-	liveAt := clock.Now().UTC().Format(time.RFC3339)
-	fixture.onResume = func() {
-		code := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
-		assert.Equal(t, http.StatusOK, code, "Shopify delivers a live purchase during the resumed page read")
-	}
-	completed, err := owner.SiteConnectionsRunOrderImport(ctx, run)
-	require.NoError(t, err)
-	assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Complete: true, Processed: 2}, completed)
-	second := connectShopifyImport(t, owner, workspace, provider, "another-store.myshopify.com", siteapi.OptEntityId{})
-	_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: second.ID})
-	require.NoError(t, err)
-	storeSummary := summary()
-	assert.EqualValues(t, 2, storeSummary.ConnectionCount)
-	assert.EqualValues(t, 2, storeSummary.EnabledCount)
-	assert.Zero(t, storeSummary.AttentionCount)
-	assert.ElementsMatch(t, []siteapi.EntityId{account.ID, second.ID}, lo.Map(storeSummary.StoreActivity, func(store siteapi.SiteStoreActivity, _ int) siteapi.EntityId {
-		return store.ConnectionId
-	}))
-	// test writes: duplicate delivery is accepted and produces the live effects only once.
-	duplicate := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
-	assert.Equal(t, http.StatusOK, duplicate)
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	revenue := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, 4600, revenue.Current.Total)
-	assert.EqualValues(t, 3, revenue.Current.Orders)
-	matches := previewCountIn(t, owner, fixtures.CappedID, orderCount("atLeast", 2, within(7)))
-	assert.EqualValues(t, 1, matches)
-	enrollments := shopifyEnrollments(t, owner, workspace)
-	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.ContactCappedDanID)}, enrollments)
 }

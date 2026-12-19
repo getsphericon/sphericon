@@ -194,8 +194,8 @@ func fields(customer *v1.Customer, prefix string) map[string]any {
 	return values
 }
 
-func (store storeIdentity) intake(subject string, customer *v1.Customer, settings connections.CustomerImportSettings) contacts.IntakeInput {
-	values := fields(customer, store.prefix())
+func (s storeIdentity) intake(subject string, customer *v1.Customer, settings connections.CustomerImportSettings) contacts.IntakeInput {
+	values := fields(customer, s.prefix())
 	if settings.Mode == customerimportmode.Manual {
 		for key := range values {
 			if _, selected := slices.BinarySearch(settings.Fields, key); !selected {
@@ -220,7 +220,7 @@ func (store storeIdentity) intake(subject string, customer *v1.Customer, setting
 		in.Locale = patch.Set(locale)
 	}
 	for key := range values {
-		if !strings.HasPrefix(key, store.prefix()) {
+		if !strings.HasPrefix(key, s.prefix()) {
 			delete(values, key)
 		}
 	}
