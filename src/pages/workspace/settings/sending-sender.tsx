@@ -11,12 +11,13 @@ import { SenderSetupSections } from '../../../components/sending-setup/SenderSet
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteIntegrationsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { Route as providersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
 import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { Route as editSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
-import { Route as inboxRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { ProviderIssueBadge, ProviderIssuesModal } from '../ProviderIssues.tsx'
@@ -69,9 +70,7 @@ function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string })
               </AnchorLink>
             )}
             {isBuiltInConfig(config) && (
-              <AnchorLink to={inboxRoute.to} params={{ workspaceId }}>
-                {t(($) => $.settings.integrations.providers.inbox)}
-              </AnchorLink>
+              <BuiltInProviderLink workspaceId={workspaceId} providerId={config.providerId} />
             )}
             {canManage && (sender.editableSettings ?? sender.attachmentSettings) && (
               <ButtonLink
@@ -94,6 +93,22 @@ function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string })
         )
       }}
     </SettingsFrame>
+  )
+}
+
+// A Built-in provider's sender has no account: it leads back to the Provider's own page.
+function BuiltInProviderLink({
+  workspaceId,
+  providerId,
+}: {
+  workspaceId: string
+  providerId: string
+}) {
+  const provider = useProviderEntry(workspaceId, providerId)
+  return (
+    <AnchorLink to={providerRoute.to} params={{ workspaceId, providerId }}>
+      {provider?.displayName ?? providerId}
+    </AnchorLink>
   )
 }
 

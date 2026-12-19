@@ -59,7 +59,9 @@ export function deliveryFeedback(
 
 // A Built-in provider's sender (the Test inbox) is a generic sender with no Connection: it sends
 // nothing outside and has no account (ADR 0319).
-export function isBuiltInConfig(config: SiteIntegrationConfig) {
+export function isBuiltInConfig(
+  config: SiteIntegrationConfig,
+): config is Extract<SiteIntegrationConfig, { kind: 'generic' }> {
   return config.kind === 'generic' && config.connectionId === undefined
 }
 
