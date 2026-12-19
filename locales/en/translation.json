@@ -4784,6 +4784,7 @@
       "oauthRequired": "Authorize the account to grant access.",
       "oauthSaved": "The Connection has a saved authorization.",
       "open": "Open store",
+      "orderCallbackVerification": "For {{provider}} order callbacks, Sphericon verifies the signature of the request body and checks the store domain, topic and callback URL for this Connection.",
       "ordersInactive": "Live orders are off",
       "overview": "Store overview",
       "receivingOrders": "Live orders are on",
@@ -4792,8 +4793,7 @@
       "return": "Back to Data sources",
       "saved": "Store authorization saved.",
       "settings": "Store settings",
-      "setupUnavailable": "Store authorization is unavailable.",
-      "orderCallbackVerification": "For {{provider}} order callbacks, Sphericon verifies the signature of the request body and checks the store domain, topic and callback URL for this Connection."
+      "setupUnavailable": "Store authorization is unavailable."
     },
     "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
     "testEventTitle": "Send a test event",
