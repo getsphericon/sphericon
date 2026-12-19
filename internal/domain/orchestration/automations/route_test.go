@@ -3,10 +3,11 @@ package automations_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -66,7 +67,7 @@ func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T)
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
 	status := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationRestingHeldID).ActivityState
-	assert.Equal(t, automation.ActivityStateInactive, status)
+	assert.Equal(t, definitionstate.ActivityStateInactive, status)
 }
 
 // An Automation with no send step sends through no Integration, so no route is asked and nothing

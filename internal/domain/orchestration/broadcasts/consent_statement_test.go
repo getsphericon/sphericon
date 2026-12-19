@@ -4,11 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -40,7 +41,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.
 	require.NoError(t, err)
 	assert.Nil(t, ws.MarketingEmailArmedAt)
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID)
-	assert.Equal(t, broadcast.SendStateDraft, got.SendState)
+	assert.Equal(t, sendstate.SendStateDraft, got.SendState)
 	queued := env.JobsOf(t, sendKind)
 	assert.Empty(t, queued, "no send job is queued")
 }
@@ -55,7 +56,7 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.T) {
 	_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), s, fixtures.BroadcastUnstatedDraftID, revision)
 
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
-	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
+	assert.Equal(t, sendstate.SendStateDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
 }
 
 // After the statement the Broadcast is scheduled.
@@ -73,7 +74,7 @@ func TestScheduleOfAnEmailBroadcastGoesThroughAfterTheConsentStatement(t *testin
 	err = scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
 
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.SendStateScheduled, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
+	assert.Equal(t, sendstate.SendStateScheduled, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
 }
 
 // A self-hosted Instance is never asked.

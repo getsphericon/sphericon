@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -22,7 +21,7 @@ type Observation struct {
 	VisitorID     string
 	Kind          onsiteformdef.ObservationKind
 	Step          onsiteformdef.Step
-	Device        onsiteformdailyfigures.Device
+	Device        onsiteformdef.FigureDevice
 	Context       ResponseContext
 }
 

@@ -5,6 +5,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -104,7 +106,7 @@ type failedGroup struct {
 func failedRunsQuery(s *ent.Scoped, since time.Time) *ent.AutomationRunQuery {
 	return s.AutomationRun().Query().
 		Where(
-			automationrun.ProgressStateEQ(automationrun.ProgressStateFailed),
+			automationrun.ProgressStateEQ(runstate.ProgressStateFailed),
 			automationrun.EndedAtGTE(since),
 			automationrun.HasAutomationWith(automation.ArchivedAtIsNil()),
 		)

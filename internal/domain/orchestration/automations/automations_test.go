@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -71,7 +73,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 		Steps: steps(automationstep.ApplyTag{Tag: " new "}, automationstep.Wait{Seconds: 5}),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateInactive, a.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, a.ActivityState)
 	assert.EqualValues(t, fixtures.AcmeID, a.WorkspaceID)
 	createdSteps := draftSteps(t, a)
 	assert.Equal(t, []automationstep.Payload{automationstep.ApplyTag{Tag: "new"}, automationstep.Wait{Seconds: 5}}, createdSteps)
@@ -182,14 +184,14 @@ func TestPublishAndDeactivateFlipTheStatus(t *testing.T) {
 
 	off, err := m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateInactive, off.Automation.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, off.Automation.ActivityState)
 	on, err := m.Publish(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID))
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateActive, on.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, on.ActivityState)
 
 	stored, err := env.Unscoped.Automation.Get(ctx, fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateActive, stored.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, stored.ActivityState)
 }
 
 // An Automation is archived, never deleted (ADR 0100): a never-published one too. It is still read
@@ -239,7 +241,7 @@ func TestOperationsNeverReachAnotherWorkspacesAutomation(t *testing.T) {
 	stored, err := env.Unscoped.Automation.Get(ctx, foreign.ID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
-	assert.Equal(t, automation.ActivityStateInactive, stored.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
 }
 
 // An archived Automation is read-only until it is unarchived (ADR 0100): Publish and Deactivate

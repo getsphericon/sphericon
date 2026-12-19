@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // AutomationCreate is the builder for creating a Automation entity.
@@ -74,7 +75,7 @@ func (_c *AutomationCreate) SetNillableArchivedAt(v *time.Time) *AutomationCreat
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_c *AutomationCreate) SetActivityState(v automation.ActivityState) *AutomationCreate {
+func (_c *AutomationCreate) SetActivityState(v definitionstate.ActivityState) *AutomationCreate {
 	_c.mutation.SetActivityState(v)
 	return _c
 }

@@ -4,8 +4,9 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -56,7 +57,7 @@ func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	}
 	body, err := renderBody(call.Body, c, run, kept)
 	if err != nil {
-		return m.failHTTP(ctx, s, run.ID, failure{Kind: automationrun.FailureKindInvalidBody}, jobrun.Outcome{Cancel: err})
+		return m.failHTTP(ctx, s, run.ID, failure{Kind: runstate.FailureKindInvalidBody}, jobrun.Outcome{Cancel: err})
 	}
 	// An exit committed before this fence prevents the call; an exit during it waits until
 	// the call returns. Release it before the lifecycle move, which takes the row's write lock.

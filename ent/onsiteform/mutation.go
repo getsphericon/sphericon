@@ -10,6 +10,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // Mutation represents an operation that mutates the OnsiteForm nodes in the graph.
@@ -21,10 +23,10 @@ type Mutation struct {
 	archived_at      *time.Time
 	revision         *int64
 	addrevision      *int64
-	activity_state   *ActivityState
+	activity_state   *definitionstate.ActivityState
 	activated_at     *time.Time
 	name             *string
-	format           *Format
+	format           *onsiteformdef.Format
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -177,12 +179,12 @@ func (m *Mutation) ResetRevision() {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (m *Mutation) SetActivityState(os ActivityState) {
-	m.activity_state = &os
+func (m *Mutation) SetActivityState(ds definitionstate.ActivityState) {
+	m.activity_state = &ds
 }
 
 // ActivityState returns the value of the "activity_state" field in the mutation.
-func (m *Mutation) ActivityState() (r ActivityState, exists bool) {
+func (m *Mutation) ActivityState() (r definitionstate.ActivityState, exists bool) {
 	v := m.activity_state
 	if v == nil {
 		return
@@ -247,12 +249,12 @@ func (m *Mutation) ResetName() {
 }
 
 // SetFormat sets the "format" field.
-func (m *Mutation) SetFormat(o Format) {
+func (m *Mutation) SetFormat(o onsiteformdef.Format) {
 	m.format = &o
 }
 
 // Format returns the value of the "format" field in the mutation.
-func (m *Mutation) Format() (r Format, exists bool) {
+func (m *Mutation) Format() (r onsiteformdef.Format, exists bool) {
 	v := m.format
 	if v == nil {
 		return
@@ -486,7 +488,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetRevision(v)
 		return nil
 	case FieldActivityState:
-		v, ok := value.(ActivityState)
+		v, ok := value.(definitionstate.ActivityState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -507,7 +509,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetName(v)
 		return nil
 	case FieldFormat:
-		v, ok := value.(Format)
+		v, ok := value.(onsiteformdef.Format)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

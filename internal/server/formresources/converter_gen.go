@@ -6,8 +6,6 @@ package formresources
 import (
 	"fmt"
 	altchalibgo "github.com/altcha-org/altcha-lib-go"
-	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
-	onsiteformdailyfigures "github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	forms "github.com/getsphericon/sphericon/gen/forms"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -38,17 +36,17 @@ func (c *ConverterImpl) Challenge(source altchalibgo.Challenge) forms.FormChalle
 	formsapiFormChallenge.MaxNumber = source.MaxNumber
 	return formsapiFormChallenge
 }
-func (c *ConverterImpl) Device(source forms.SiteOnsiteFormDevice) onsiteformdailyfigures.Device {
-	var onsiteformdailyfiguresDevice onsiteformdailyfigures.Device
+func (c *ConverterImpl) Device(source forms.SiteOnsiteFormDevice) onsiteformdef.FigureDevice {
+	var onsiteformdefFigureDevice onsiteformdef.FigureDevice
 	switch source {
 	case forms.SiteOnsiteFormDeviceDesktop:
-		onsiteformdailyfiguresDevice = onsiteformdailyfigures.DeviceDesktop
+		onsiteformdefFigureDevice = onsiteformdef.FigureDeviceDesktop
 	case forms.SiteOnsiteFormDeviceMobile:
-		onsiteformdailyfiguresDevice = onsiteformdailyfigures.DeviceMobile
+		onsiteformdefFigureDevice = onsiteformdef.FigureDeviceMobile
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return onsiteformdailyfiguresDevice
+	return onsiteformdefFigureDevice
 }
 func (c *ConverterImpl) DisplayRules(source onsiteformdef.Rules) forms.FormDisplayRules {
 	var formsapiFormDisplayRules forms.FormDisplayRules
@@ -72,16 +70,16 @@ func (c *ConverterImpl) DisplayRules(source onsiteformdef.Rules) forms.FormDispl
 	formsapiFormDisplayRules.CloseFrequencyDays = formOptInt(source.CloseFrequencyDays)
 	return formsapiFormDisplayRules
 }
-func (c *ConverterImpl) Format(source onsiteform.Format) forms.SiteOnsiteFormFormat {
+func (c *ConverterImpl) Format(source onsiteformdef.Format) forms.SiteOnsiteFormFormat {
 	var formsapiSiteOnsiteFormFormat forms.SiteOnsiteFormFormat
 	switch source {
-	case onsiteform.FormatBar:
+	case onsiteformdef.FormatBar:
 		formsapiSiteOnsiteFormFormat = forms.SiteOnsiteFormFormatBar
-	case onsiteform.FormatEmbedded:
+	case onsiteformdef.FormatEmbedded:
 		formsapiSiteOnsiteFormFormat = forms.SiteOnsiteFormFormatEmbedded
-	case onsiteform.FormatPopup:
+	case onsiteformdef.FormatPopup:
 		formsapiSiteOnsiteFormFormat = forms.SiteOnsiteFormFormatPopup
-	case onsiteform.FormatSlideIn:
+	case onsiteformdef.FormatSlideIn:
 		formsapiSiteOnsiteFormFormat = forms.SiteOnsiteFormFormatSlideIn
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

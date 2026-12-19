@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/localdue"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -117,10 +118,10 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 }
 
 // dueAt is when a Contact in zone is sent: at, or under a Local-time schedule the moment the plan
-// freezes on its Recipient (LocalTime.dueFor).
+// freezes on its Recipient (localdue.For).
 func dueAt(schedule Schedule, zone, workspaceZone *string, at time.Time) (time.Time, error) {
 	if l, ok := schedule.(LocalTime); ok {
-		return l.dueFor(zone, workspaceZone)
+		return localdue.For(l.Date, l.Time, zone, workspaceZone)
 	}
 	return at, nil
 }

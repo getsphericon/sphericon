@@ -10,12 +10,14 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // ErrNotDiscardable: the lifecycle discarded a Versioned definition that is archived, never
@@ -99,7 +101,7 @@ func (_m *Automation) VersionState() VersionState[Automation, AutomationVersion]
 		Live:        _m.LiveVersion(),
 		Draft:       _m.DraftVersion(),
 	}
-	st.Active = _m.ActivityState == automation.ActivityStateActive
+	st.Active = _m.ActivityState == definitionstate.ActivityStateActive
 	st.Archived = _m.ArchivedAt != nil
 	if st.Live != nil {
 		st.LiveID = st.Live.ID
@@ -113,16 +115,16 @@ func (_m *Automation) VersionState() VersionState[Automation, AutomationVersion]
 // LiveVersion returns the Automation's live version among the versions loaded on its edge
 // (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func (_m *Automation) LiveVersion() *AutomationVersion {
-	return _m.versionIn(automationversion.PublicationStateLive)
+	return _m.versionIn(definitionstate.PublicationStateLive)
 }
 
 // DraftVersion returns the Automation's draft among the versions loaded on its edge
 // (WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func (_m *Automation) DraftVersion() *AutomationVersion {
-	return _m.versionIn(automationversion.PublicationStateDraft)
+	return _m.versionIn(definitionstate.PublicationStateDraft)
 }
 
-func (_m *Automation) versionIn(state automationversion.PublicationState) *AutomationVersion {
+func (_m *Automation) versionIn(state definitionstate.PublicationState) *AutomationVersion {
 	for _, v := range _m.Edges.Versions {
 		if v.PublicationState == state {
 			return v
@@ -140,19 +142,19 @@ const (
 // WithLiveVersion loads the Automation's live version on its versions edge, which LiveVersion
 // reads; opts shape the version query (its child rows, its columns).
 func (q *AutomationQuery) WithLiveVersion(opts ...func(*AutomationVersionQuery)) *AutomationQuery {
-	return q.withPublication(opts, automationversion.PublicationStateLive)
+	return q.withPublication(opts, definitionstate.PublicationStateLive)
 }
 
 // WithLiveAndDraftVersions loads the Automation's live version and draft on its versions edge, which
 // LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
 // WithVersions loaded: the query loads its versions once.
 func (q *AutomationQuery) WithLiveAndDraftVersions(opts ...func(*AutomationVersionQuery)) *AutomationQuery {
-	return q.withPublication(opts, automationversion.PublicationStateLive, automationversion.PublicationStateDraft)
+	return q.withPublication(opts, definitionstate.PublicationStateLive, definitionstate.PublicationStateDraft)
 }
 
 // withPublication loads the versions in the states; a query that selects its columns keeps the
 // publication state, which LiveVersion and DraftVersion read.
-func (q *AutomationQuery) withPublication(opts []func(*AutomationVersionQuery), states ...automationversion.PublicationState) *AutomationQuery {
+func (q *AutomationQuery) withPublication(opts []func(*AutomationVersionQuery), states ...definitionstate.PublicationState) *AutomationQuery {
 	return q.WithVersions(func(vq *AutomationVersionQuery) {
 		for _, opt := range opts {
 			opt(vq)
@@ -266,9 +268,9 @@ func (p *AutomationVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 		}
 	}
 	if before.Active {
-		u.Where(automation.ActivityStateEQ(automation.ActivityStateActive))
+		u.Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive))
 	} else {
-		u.Where(automation.ActivityStateEQ(automation.ActivityStateInactive))
+		u.Where(automation.ActivityStateEQ(definitionstate.ActivityStateInactive))
 	}
 	verb := "update"
 	switch {
@@ -294,12 +296,12 @@ func (p *AutomationVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 		}
 	}
 	if after.Active {
-		u.SetActivityState(automation.ActivityStateActive)
+		u.SetActivityState(definitionstate.ActivityStateActive)
 		if !before.Active {
 			u.SetActivatedAt(at)
 		}
 	} else {
-		u.SetActivityState(automation.ActivityStateInactive)
+		u.SetActivityState(definitionstate.ActivityStateInactive)
 	}
 	_, err := u.move(ctx, verb)
 	if IsNotFound(err) {
@@ -310,11 +312,11 @@ func (p *AutomationVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 	}
 	if after.LiveID != before.LiveID {
 		if before.LiveID != 0 {
-			if err := p.publication(ctx, before.ID, before.LiveID, automationversion.PublicationStateLive, automationversion.PublicationStateSuperseded); err != nil {
+			if err := p.publication(ctx, before.ID, before.LiveID, definitionstate.PublicationStateLive, definitionstate.PublicationStateSuperseded); err != nil {
 				return false, err
 			}
 		}
-		if err := p.publication(ctx, before.ID, after.LiveID, automationversion.PublicationStateDraft, automationversion.PublicationStateLive); err != nil {
+		if err := p.publication(ctx, before.ID, after.LiveID, definitionstate.PublicationStateDraft, definitionstate.PublicationStateLive); err != nil {
 			return false, err
 		}
 	}
@@ -324,7 +326,7 @@ func (p *AutomationVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 // publication moves the Automation's version from one publication state to the next. The owner's
 // move fenced it, so a version that is not in the state it is moved from is a broken invariant,
 // not a race.
-func (p *AutomationVersionedStore) publication(ctx context.Context, id, versionID int64, from, to automationversion.PublicationState) error {
+func (p *AutomationVersionedStore) publication(ctx context.Context, id, versionID int64, from, to definitionstate.PublicationState) error {
 	n, err := p.t.s.AutomationVersion().Update().
 		Where(automationversion.ID(versionID), automationversion.AutomationID(id), automationversion.PublicationStateEQ(from)).
 		SetPublicationState(to).
@@ -355,7 +357,7 @@ func (p *AutomationVersionedStore) Newest(ctx context.Context, id int64) (int, e
 // DeleteDraft removes the Automation's draft with the versionID; any other version stays.
 func (p *AutomationVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
 	return p.t.s.AutomationVersion().DeleteOneID(versionID).
-		Where(automationversion.AutomationID(id), automationversion.PublicationStateEQ(automationversion.PublicationStateDraft)).
+		Where(automationversion.AutomationID(id), automationversion.PublicationStateEQ(definitionstate.PublicationStateDraft)).
 		Exec(ctx)
 }
 
@@ -373,7 +375,7 @@ func (_m *OnsiteForm) VersionState() VersionState[OnsiteForm, OnsiteFormVersion]
 		Live:        _m.LiveVersion(),
 		Draft:       _m.DraftVersion(),
 	}
-	st.Active = _m.ActivityState == onsiteform.ActivityStateActive
+	st.Active = _m.ActivityState == definitionstate.ActivityStateActive
 	st.Archived = _m.ArchivedAt != nil
 	if st.Live != nil {
 		st.LiveID = st.Live.ID
@@ -387,16 +389,16 @@ func (_m *OnsiteForm) VersionState() VersionState[OnsiteForm, OnsiteFormVersion]
 // LiveVersion returns the OnsiteForm's live version among the versions loaded on its edge
 // (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func (_m *OnsiteForm) LiveVersion() *OnsiteFormVersion {
-	return _m.versionIn(onsiteformversion.PublicationStateLive)
+	return _m.versionIn(definitionstate.PublicationStateLive)
 }
 
 // DraftVersion returns the OnsiteForm's draft among the versions loaded on its edge
 // (WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func (_m *OnsiteForm) DraftVersion() *OnsiteFormVersion {
-	return _m.versionIn(onsiteformversion.PublicationStateDraft)
+	return _m.versionIn(definitionstate.PublicationStateDraft)
 }
 
-func (_m *OnsiteForm) versionIn(state onsiteformversion.PublicationState) *OnsiteFormVersion {
+func (_m *OnsiteForm) versionIn(state definitionstate.PublicationState) *OnsiteFormVersion {
 	for _, v := range _m.Edges.Versions {
 		if v.PublicationState == state {
 			return v
@@ -414,19 +416,19 @@ const (
 // WithLiveVersion loads the OnsiteForm's live version on its versions edge, which LiveVersion
 // reads; opts shape the version query (its child rows, its columns).
 func (q *OnsiteFormQuery) WithLiveVersion(opts ...func(*OnsiteFormVersionQuery)) *OnsiteFormQuery {
-	return q.withPublication(opts, onsiteformversion.PublicationStateLive)
+	return q.withPublication(opts, definitionstate.PublicationStateLive)
 }
 
 // WithLiveAndDraftVersions loads the OnsiteForm's live version and draft on its versions edge, which
 // LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
 // WithVersions loaded: the query loads its versions once.
 func (q *OnsiteFormQuery) WithLiveAndDraftVersions(opts ...func(*OnsiteFormVersionQuery)) *OnsiteFormQuery {
-	return q.withPublication(opts, onsiteformversion.PublicationStateLive, onsiteformversion.PublicationStateDraft)
+	return q.withPublication(opts, definitionstate.PublicationStateLive, definitionstate.PublicationStateDraft)
 }
 
 // withPublication loads the versions in the states; a query that selects its columns keeps the
 // publication state, which LiveVersion and DraftVersion read.
-func (q *OnsiteFormQuery) withPublication(opts []func(*OnsiteFormVersionQuery), states ...onsiteformversion.PublicationState) *OnsiteFormQuery {
+func (q *OnsiteFormQuery) withPublication(opts []func(*OnsiteFormVersionQuery), states ...definitionstate.PublicationState) *OnsiteFormQuery {
 	return q.WithVersions(func(vq *OnsiteFormVersionQuery) {
 		for _, opt := range opts {
 			opt(vq)
@@ -533,9 +535,9 @@ func (p *OnsiteFormVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 		u.SetName(after.Rename)
 	}
 	if before.Active {
-		u.Where(onsiteform.ActivityStateEQ(onsiteform.ActivityStateActive))
+		u.Where(onsiteform.ActivityStateEQ(definitionstate.ActivityStateActive))
 	} else {
-		u.Where(onsiteform.ActivityStateEQ(onsiteform.ActivityStateInactive))
+		u.Where(onsiteform.ActivityStateEQ(definitionstate.ActivityStateInactive))
 	}
 	verb := "update"
 	switch {
@@ -561,12 +563,12 @@ func (p *OnsiteFormVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 		}
 	}
 	if after.Active {
-		u.SetActivityState(onsiteform.ActivityStateActive)
+		u.SetActivityState(definitionstate.ActivityStateActive)
 		if !before.Active {
 			u.SetActivatedAt(at)
 		}
 	} else {
-		u.SetActivityState(onsiteform.ActivityStateInactive)
+		u.SetActivityState(definitionstate.ActivityStateInactive)
 	}
 	_, err := u.move(ctx, verb)
 	if IsNotFound(err) {
@@ -577,11 +579,11 @@ func (p *OnsiteFormVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 	}
 	if after.LiveID != before.LiveID {
 		if before.LiveID != 0 {
-			if err := p.publication(ctx, before.ID, before.LiveID, onsiteformversion.PublicationStateLive, onsiteformversion.PublicationStateSuperseded); err != nil {
+			if err := p.publication(ctx, before.ID, before.LiveID, definitionstate.PublicationStateLive, definitionstate.PublicationStateSuperseded); err != nil {
 				return false, err
 			}
 		}
-		if err := p.publication(ctx, before.ID, after.LiveID, onsiteformversion.PublicationStateDraft, onsiteformversion.PublicationStateLive); err != nil {
+		if err := p.publication(ctx, before.ID, after.LiveID, definitionstate.PublicationStateDraft, definitionstate.PublicationStateLive); err != nil {
 			return false, err
 		}
 	}
@@ -591,7 +593,7 @@ func (p *OnsiteFormVersionedStore) CompareAndSwap(ctx context.Context, before Ve
 // publication moves the OnsiteForm's version from one publication state to the next. The owner's
 // move fenced it, so a version that is not in the state it is moved from is a broken invariant,
 // not a race.
-func (p *OnsiteFormVersionedStore) publication(ctx context.Context, id, versionID int64, from, to onsiteformversion.PublicationState) error {
+func (p *OnsiteFormVersionedStore) publication(ctx context.Context, id, versionID int64, from, to definitionstate.PublicationState) error {
 	n, err := p.t.s.OnsiteFormVersion().Update().
 		Where(onsiteformversion.ID(versionID), onsiteformversion.OnsiteFormID(id), onsiteformversion.PublicationStateEQ(from)).
 		SetPublicationState(to).
@@ -622,7 +624,7 @@ func (p *OnsiteFormVersionedStore) Newest(ctx context.Context, id int64) (int, e
 // DeleteDraft removes the OnsiteForm's draft with the versionID; any other version stays.
 func (p *OnsiteFormVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
 	return p.t.s.OnsiteFormVersion().DeleteOneID(versionID).
-		Where(onsiteformversion.OnsiteFormID(id), onsiteformversion.PublicationStateEQ(onsiteformversion.PublicationStateDraft)).
+		Where(onsiteformversion.OnsiteFormID(id), onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateDraft)).
 		Exec(ctx)
 }
 
@@ -640,7 +642,7 @@ func (_m *Rule) VersionState() VersionState[Rule, RuleVersion] {
 		Live:        _m.LiveVersion(),
 		Draft:       _m.DraftVersion(),
 	}
-	st.Active = _m.ActivityState == rule.ActivityStateActive
+	st.Active = _m.ActivityState == definitionstate.ActivityStateActive
 	st.Discarded = _m.DiscardedAt != nil
 	if st.Live != nil {
 		st.LiveID = st.Live.ID
@@ -654,16 +656,16 @@ func (_m *Rule) VersionState() VersionState[Rule, RuleVersion] {
 // LiveVersion returns the Rule's live version among the versions loaded on its edge
 // (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func (_m *Rule) LiveVersion() *RuleVersion {
-	return _m.versionIn(ruleversion.PublicationStateLive)
+	return _m.versionIn(definitionstate.PublicationStateLive)
 }
 
 // DraftVersion returns the Rule's draft among the versions loaded on its edge
 // (WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func (_m *Rule) DraftVersion() *RuleVersion {
-	return _m.versionIn(ruleversion.PublicationStateDraft)
+	return _m.versionIn(definitionstate.PublicationStateDraft)
 }
 
-func (_m *Rule) versionIn(state ruleversion.PublicationState) *RuleVersion {
+func (_m *Rule) versionIn(state definitionstate.PublicationState) *RuleVersion {
 	for _, v := range _m.Edges.Versions {
 		if v.PublicationState == state {
 			return v
@@ -681,19 +683,19 @@ const (
 // WithLiveVersion loads the Rule's live version on its versions edge, which LiveVersion
 // reads; opts shape the version query (its child rows, its columns).
 func (q *RuleQuery) WithLiveVersion(opts ...func(*RuleVersionQuery)) *RuleQuery {
-	return q.withPublication(opts, ruleversion.PublicationStateLive)
+	return q.withPublication(opts, definitionstate.PublicationStateLive)
 }
 
 // WithLiveAndDraftVersions loads the Rule's live version and draft on its versions edge, which
 // LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
 // WithVersions loaded: the query loads its versions once.
 func (q *RuleQuery) WithLiveAndDraftVersions(opts ...func(*RuleVersionQuery)) *RuleQuery {
-	return q.withPublication(opts, ruleversion.PublicationStateLive, ruleversion.PublicationStateDraft)
+	return q.withPublication(opts, definitionstate.PublicationStateLive, definitionstate.PublicationStateDraft)
 }
 
 // withPublication loads the versions in the states; a query that selects its columns keeps the
 // publication state, which LiveVersion and DraftVersion read.
-func (q *RuleQuery) withPublication(opts []func(*RuleVersionQuery), states ...ruleversion.PublicationState) *RuleQuery {
+func (q *RuleQuery) withPublication(opts []func(*RuleVersionQuery), states ...definitionstate.PublicationState) *RuleQuery {
 	return q.WithVersions(func(vq *RuleVersionQuery) {
 		for _, opt := range opts {
 			opt(vq)
@@ -800,9 +802,9 @@ func (p *RuleVersionedStore) CompareAndSwap(ctx context.Context, before VersionS
 		u.SetName(after.Rename)
 	}
 	if before.Active {
-		u.Where(rule.ActivityStateEQ(rule.ActivityStateActive))
+		u.Where(rule.ActivityStateEQ(definitionstate.ActivityStateActive))
 	} else {
-		u.Where(rule.ActivityStateEQ(rule.ActivityStateInactive))
+		u.Where(rule.ActivityStateEQ(definitionstate.ActivityStateInactive))
 	}
 	verb := "update"
 	switch {
@@ -823,12 +825,12 @@ func (p *RuleVersionedStore) CompareAndSwap(ctx context.Context, before VersionS
 		verb = "discard"
 	}
 	if after.Active {
-		u.SetActivityState(rule.ActivityStateActive)
+		u.SetActivityState(definitionstate.ActivityStateActive)
 		if !before.Active {
 			u.SetActivatedAt(at)
 		}
 	} else {
-		u.SetActivityState(rule.ActivityStateInactive)
+		u.SetActivityState(definitionstate.ActivityStateInactive)
 	}
 	_, err := u.move(ctx, verb)
 	if IsNotFound(err) {
@@ -839,11 +841,11 @@ func (p *RuleVersionedStore) CompareAndSwap(ctx context.Context, before VersionS
 	}
 	if after.LiveID != before.LiveID {
 		if before.LiveID != 0 {
-			if err := p.publication(ctx, before.ID, before.LiveID, ruleversion.PublicationStateLive, ruleversion.PublicationStateSuperseded); err != nil {
+			if err := p.publication(ctx, before.ID, before.LiveID, definitionstate.PublicationStateLive, definitionstate.PublicationStateSuperseded); err != nil {
 				return false, err
 			}
 		}
-		if err := p.publication(ctx, before.ID, after.LiveID, ruleversion.PublicationStateDraft, ruleversion.PublicationStateLive); err != nil {
+		if err := p.publication(ctx, before.ID, after.LiveID, definitionstate.PublicationStateDraft, definitionstate.PublicationStateLive); err != nil {
 			return false, err
 		}
 	}
@@ -853,7 +855,7 @@ func (p *RuleVersionedStore) CompareAndSwap(ctx context.Context, before VersionS
 // publication moves the Rule's version from one publication state to the next. The owner's
 // move fenced it, so a version that is not in the state it is moved from is a broken invariant,
 // not a race.
-func (p *RuleVersionedStore) publication(ctx context.Context, id, versionID int64, from, to ruleversion.PublicationState) error {
+func (p *RuleVersionedStore) publication(ctx context.Context, id, versionID int64, from, to definitionstate.PublicationState) error {
 	n, err := p.t.s.RuleVersion().Update().
 		Where(ruleversion.ID(versionID), ruleversion.RuleID(id), ruleversion.PublicationStateEQ(from)).
 		SetPublicationState(to).
@@ -884,6 +886,6 @@ func (p *RuleVersionedStore) Newest(ctx context.Context, id int64) (int, error) 
 // DeleteDraft removes the Rule's draft with the versionID; any other version stays.
 func (p *RuleVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
 	return p.t.s.RuleVersion().DeleteOneID(versionID).
-		Where(ruleversion.RuleID(id), ruleversion.PublicationStateEQ(ruleversion.PublicationStateDraft)).
+		Where(ruleversion.RuleID(id), ruleversion.PublicationStateEQ(definitionstate.PublicationStateDraft)).
 		Exec(ctx)
 }

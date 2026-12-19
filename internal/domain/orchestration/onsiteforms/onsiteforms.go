@@ -5,8 +5,9 @@ import (
 	"context"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -79,7 +80,7 @@ func formHosts(_, version *ent.OnsiteFormVersion) ([]contenthosts.Host, error) {
 
 type CreateInput struct {
 	Name       string
-	Format     onsiteform.Format
+	Format     onsiteformdef.Format
 	Definition Definition
 }
 
@@ -89,7 +90,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 		return nil, err
 	}
 	create := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
-		form, err := ts.OnsiteForm().Create().SetName(name).SetFormat(input.Format).SetActivityState(onsiteform.ActivityStateInactive).Save(ctx)
+		form, err := ts.OnsiteForm().Create().SetName(name).SetFormat(input.Format).SetActivityState(definitionstate.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -202,7 +203,7 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 		return draft.ID, write.Exec(ctx)
 	}
 	v, err := l.OnsiteFormVersion().Create().SetOnsiteFormID(id).SetVersion(number).
-		SetPublicationState(onsiteformversion.PublicationStateDraft).
+		SetPublicationState(definitionstate.PublicationStateDraft).
 		SetContent(def.Content).SetDisplayRules(def.DisplayRules).SetAudience(def.Audience).SetNillableSegmentID(def.SegmentID).Save(ctx)
 	if err != nil {
 		return 0, err
@@ -211,7 +212,7 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 }
 
 func (versioned) Publishable(_ context.Context, _ *ent.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
-	issue, err := version.Content.Check(form.Format == onsiteform.FormatPopup)
+	issue, err := version.Content.Check(form.Format == onsiteformdef.FormatPopup)
 	if err != nil || issue == nil {
 		return err
 	}

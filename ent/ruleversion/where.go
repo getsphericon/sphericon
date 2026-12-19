@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // ID filters vertices based on their ID field.
@@ -241,23 +242,33 @@ func VersionLTE(v int) predicate.RuleVersion {
 }
 
 // PublicationStateEQ applies the EQ predicate on the "publication_state" field.
-func PublicationStateEQ(v PublicationState) predicate.RuleVersion {
-	return predicate.RuleVersion(sql.FieldEQ(FieldPublicationState, v))
+func PublicationStateEQ(v definitionstate.PublicationState) predicate.RuleVersion {
+	vc := v
+	return predicate.RuleVersion(sql.FieldEQ(FieldPublicationState, vc))
 }
 
 // PublicationStateNEQ applies the NEQ predicate on the "publication_state" field.
-func PublicationStateNEQ(v PublicationState) predicate.RuleVersion {
-	return predicate.RuleVersion(sql.FieldNEQ(FieldPublicationState, v))
+func PublicationStateNEQ(v definitionstate.PublicationState) predicate.RuleVersion {
+	vc := v
+	return predicate.RuleVersion(sql.FieldNEQ(FieldPublicationState, vc))
 }
 
 // PublicationStateIn applies the In predicate on the "publication_state" field.
-func PublicationStateIn(vs ...PublicationState) predicate.RuleVersion {
-	return predicate.RuleVersion(sql.FieldIn(FieldPublicationState, vs...))
+func PublicationStateIn(vs ...definitionstate.PublicationState) predicate.RuleVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RuleVersion(sql.FieldIn(FieldPublicationState, v...))
 }
 
 // PublicationStateNotIn applies the NotIn predicate on the "publication_state" field.
-func PublicationStateNotIn(vs ...PublicationState) predicate.RuleVersion {
-	return predicate.RuleVersion(sql.FieldNotIn(FieldPublicationState, vs...))
+func PublicationStateNotIn(vs ...definitionstate.PublicationState) predicate.RuleVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RuleVersion(sql.FieldNotIn(FieldPublicationState, v...))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

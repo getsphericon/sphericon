@@ -5,6 +5,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -21,7 +23,7 @@ import (
 func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, error) {
 	return s.Broadcast().Query().
 		Where(
-			broadcast.SendStateIn(broadcast.SendStateScheduled, broadcast.SendStateSending),
+			broadcast.SendStateIn(sendstate.SendStateScheduled, sendstate.SendStateSending),
 			broadcast.HoldReasonIn(holdreason.Source()...),
 		).
 		Order(ent.Asc(broadcast.FieldID)).
@@ -33,7 +35,7 @@ func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, err
 // and the moment it failed.
 func (m *Module) FailedSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]*ent.Broadcast, error) {
 	return s.Broadcast().Query().
-		Where(broadcast.SendStateEQ(broadcast.SendStateFailed), broadcast.FailedAtGTE(since)).
+		Where(broadcast.SendStateEQ(sendstate.SendStateFailed), broadcast.FailedAtGTE(since)).
 		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFailedAt).
 		All(ctx)
 }
@@ -65,7 +67,7 @@ func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCa
 	now := m.now()
 	scheduled, err := s.Broadcast().Query().
 		Where(
-			broadcast.SendStateEQ(broadcast.SendStateScheduled),
+			broadcast.SendStateEQ(sendstate.SendStateScheduled),
 			broadcast.HoldReasonIsNil(),
 			broadcast.ScheduledAtLTE(now.Add(overSendCapWindow)),
 		).

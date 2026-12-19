@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 )
 
 // ID filters vertices based on their ID field.
@@ -256,23 +258,33 @@ func VersionLTE(v int) predicate.AutomationVersion {
 }
 
 // PublicationStateEQ applies the EQ predicate on the "publication_state" field.
-func PublicationStateEQ(v PublicationState) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldEQ(FieldPublicationState, v))
+func PublicationStateEQ(v definitionstate.PublicationState) predicate.AutomationVersion {
+	vc := v
+	return predicate.AutomationVersion(sql.FieldEQ(FieldPublicationState, vc))
 }
 
 // PublicationStateNEQ applies the NEQ predicate on the "publication_state" field.
-func PublicationStateNEQ(v PublicationState) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldNEQ(FieldPublicationState, v))
+func PublicationStateNEQ(v definitionstate.PublicationState) predicate.AutomationVersion {
+	vc := v
+	return predicate.AutomationVersion(sql.FieldNEQ(FieldPublicationState, vc))
 }
 
 // PublicationStateIn applies the In predicate on the "publication_state" field.
-func PublicationStateIn(vs ...PublicationState) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldIn(FieldPublicationState, vs...))
+func PublicationStateIn(vs ...definitionstate.PublicationState) predicate.AutomationVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationVersion(sql.FieldIn(FieldPublicationState, v...))
 }
 
 // PublicationStateNotIn applies the NotIn predicate on the "publication_state" field.
-func PublicationStateNotIn(vs ...PublicationState) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldNotIn(FieldPublicationState, vs...))
+func PublicationStateNotIn(vs ...definitionstate.PublicationState) predicate.AutomationVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationVersion(sql.FieldNotIn(FieldPublicationState, v...))
 }
 
 // TriggerActionEQ applies the EQ predicate on the "trigger_action" field.
@@ -401,23 +413,33 @@ func GoalNotNil() predicate.AutomationVersion {
 }
 
 // EntryPolicyEQ applies the EQ predicate on the "entry_policy" field.
-func EntryPolicyEQ(v EntryPolicy) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldEQ(FieldEntryPolicy, v))
+func EntryPolicyEQ(v entrypolicy.EntryPolicy) predicate.AutomationVersion {
+	vc := v
+	return predicate.AutomationVersion(sql.FieldEQ(FieldEntryPolicy, vc))
 }
 
 // EntryPolicyNEQ applies the NEQ predicate on the "entry_policy" field.
-func EntryPolicyNEQ(v EntryPolicy) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldNEQ(FieldEntryPolicy, v))
+func EntryPolicyNEQ(v entrypolicy.EntryPolicy) predicate.AutomationVersion {
+	vc := v
+	return predicate.AutomationVersion(sql.FieldNEQ(FieldEntryPolicy, vc))
 }
 
 // EntryPolicyIn applies the In predicate on the "entry_policy" field.
-func EntryPolicyIn(vs ...EntryPolicy) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldIn(FieldEntryPolicy, vs...))
+func EntryPolicyIn(vs ...entrypolicy.EntryPolicy) predicate.AutomationVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationVersion(sql.FieldIn(FieldEntryPolicy, v...))
 }
 
 // EntryPolicyNotIn applies the NotIn predicate on the "entry_policy" field.
-func EntryPolicyNotIn(vs ...EntryPolicy) predicate.AutomationVersion {
-	return predicate.AutomationVersion(sql.FieldNotIn(FieldEntryPolicy, vs...))
+func EntryPolicyNotIn(vs ...entrypolicy.EntryPolicy) predicate.AutomationVersion {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationVersion(sql.FieldNotIn(FieldEntryPolicy, v...))
 }
 
 // CooldownSecondsEQ applies the EQ predicate on the "cooldown_seconds" field.

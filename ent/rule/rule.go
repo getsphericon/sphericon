@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 const (
@@ -100,23 +101,10 @@ var (
 	NameValidator func(string) error
 )
 
-// ActivityState defines the type for the "activity_state" enum field.
-type ActivityState string
-
-// ActivityState values.
-const (
-	ActivityStateActive   ActivityState = "active"
-	ActivityStateInactive ActivityState = "inactive"
-)
-
-func (as ActivityState) String() string {
-	return string(as)
-}
-
 // ActivityStateValidator is a validator for the "activity_state" field enum values. It is called by the builders before save.
-func ActivityStateValidator(as ActivityState) error {
+func ActivityStateValidator(as definitionstate.ActivityState) error {
 	switch as {
-	case ActivityStateActive, ActivityStateInactive:
+	case "active", "inactive":
 		return nil
 	default:
 		return fmt.Errorf("rule: invalid enum value for activity_state field: %q", as)
@@ -242,8 +230,3 @@ const (
 	ReadsOf_ByFiringsCount   = "RuleFiring"
 	ReadsOf_ByFirings        = "RuleFiring"
 )
-
-// Values is every value of the ActivityState enum, in the schema's order.
-func (ActivityState) Values() []string {
-	return []string{"active", "inactive"}
-}

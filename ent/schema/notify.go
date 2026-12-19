@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 )
 
 // Notify is the Notify row (ADR 0125, ADR 0168): one run of a Notify, the Action of a Rule or a
@@ -58,14 +59,14 @@ func (Notify) Fields() []ent.Field {
 			Immutable(),
 		// How the Notify ended: `queued` (a Notice's event was published), or `skipped` with its reason.
 		field.Enum("outcome").
-			Values("queued", "skipped").
+			GoType(notifyoutcome.Outcome("")).
 			Immutable(),
 		// Why a skipped Notify did nothing, in the order of the checks: `no_members` (every chosen
 		// Member has left the Workspace), `no_system_sender` (the Instance has no outbound mail),
 		// `notify_cap` (the Workspace's hourly cap of queued Notifies was reached) or `render_failed`
 		// (the text cannot be rendered with this Contact's data). Null when queued.
 		field.Enum("skip_reason").
-			Values("no_members", "no_system_sender", "notify_cap", "render_failed").
+			GoType(automationstep.SkipReason("")).
 			Optional().
 			Nillable().
 			Immutable(),

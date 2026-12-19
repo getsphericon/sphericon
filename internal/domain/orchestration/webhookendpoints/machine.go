@@ -5,12 +5,13 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
@@ -44,7 +45,7 @@ type HealthChange struct {
 	Trigger HealthTrigger
 	Failure *webhook.DeliveryError
 	At      time.Time
-	Reason  webhookendpoint.DisabledReason
+	Reason  webhookdisabled.Reason
 }
 
 // Judge is c against before, the endpoint as read in the transaction that applies c: a Fail carries
@@ -125,12 +126,12 @@ func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, writes Heal
 // disableReason decides from the current run plus this next failure, never from the snapshot
 // that preceded the HTTP request. A 410 retires immediately; otherwise both bounds must hold.
 // It is empty when the failure does not retire the endpoint.
-func disableReason(e *ent.WebhookEndpoint, failure *webhook.DeliveryError, now time.Time) webhookendpoint.DisabledReason {
+func disableReason(e *ent.WebhookEndpoint, failure *webhook.DeliveryError, now time.Time) webhookdisabled.Reason {
 	if failure == nil {
 		return ""
 	}
 	if failure.Kind == webhookerror.HTTPStatus && failure.Status == http.StatusGone {
-		return webhookendpoint.DisabledReasonGone
+		return webhookdisabled.ReasonGone
 	}
 	h := HealthOf(e)
 	failures := 1
@@ -138,7 +139,7 @@ func disableReason(e *ent.WebhookEndpoint, failure *webhook.DeliveryError, now t
 		failures += *h.ConsecutiveFailures
 	}
 	if failures >= DisableFailures && h.FailingSince != nil && now.Sub(*h.FailingSince) >= DisableWindow {
-		return webhookendpoint.DisabledReasonPersistentFailure
+		return webhookdisabled.ReasonPersistentFailure
 	}
 	return ""
 }

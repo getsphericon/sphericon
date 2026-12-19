@@ -19,6 +19,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/oklog/ulid/v2"
 	"github.com/riverqueue/river"
 	"github.com/samber/lo"
@@ -233,7 +235,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 	}
 	in.Name = name
 	owner := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
-		r, err := ts.Rule().Create().SetName(in.Name).SetActivityState(rule.ActivityStateInactive).Save(ctx)
+		r, err := ts.Rule().Create().SetName(in.Name).SetActivityState(definitionstate.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -345,7 +347,7 @@ func saveVersion(ctx context.Context, l *ent.WorkspaceLocked, ruleID int64, numb
 	v, err := l.RuleVersion().Create().
 		SetRuleID(ruleID).
 		SetVersion(number).
-		SetPublicationState(ruleversion.PublicationStateDraft).
+		SetPublicationState(definitionstate.PublicationStateDraft).
 		SetCondition(def.condition).
 		SetActions(def.actions).
 		Save(ctx)
@@ -795,7 +797,7 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	ev.Properties = events.BoundedProperties(ev.Properties)
 	active, err := s.Rule().Query().
 		Where(
-			rule.ActivityStateEQ(rule.ActivityStateActive),
+			rule.ActivityStateEQ(definitionstate.ActivityStateActive),
 			rule.ActivatedAtLTE(ev.RecordedAt),
 			rule.HasLiveVersionWith(ruleversion.HasTriggersWith(ruleversiontrigger.Action(ev.Action))),
 		).
@@ -899,7 +901,7 @@ func shareFiring(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Even
 	still, err := s.Rule().Query().
 		Where(
 			rule.ID(v.RuleID),
-			rule.ActivityStateEQ(rule.ActivityStateActive),
+			rule.ActivityStateEQ(definitionstate.ActivityStateActive),
 			rule.ActivatedAtLTE(ev.RecordedAt),
 		).
 		ForShare().
@@ -1160,7 +1162,7 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 // every reader of Live use does (ADR 0108).
 func (m *Module) ActiveEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Rule, error) {
 	active, err := l.Rule().Query().
-		Where(rule.ActivityStateEQ(rule.ActivityStateActive), rule.HasLiveVersion()).
+		Where(rule.ActivityStateEQ(definitionstate.ActivityStateActive), rule.HasLiveVersion()).
 		WithLiveVersion(withTriggers).
 		Order(ent.Asc(rule.FieldID)).
 		All(ctx)
@@ -1217,7 +1219,7 @@ func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, i
 		return ruleaction.Result{}, nil, err
 	}
 	if !out.Queued() {
-		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(out.StepReason())}, nil, nil
+		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(out.Skipped)}, nil, nil
 	}
 	return ruleaction.Result{Status: ruleaction.Succeeded}, nil, nil
 }

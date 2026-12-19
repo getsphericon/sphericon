@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -53,13 +54,13 @@ func (_u *OnsiteFormVersionUpdate) SetNillableOnsiteFormID(v *int64) *OnsiteForm
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_u *OnsiteFormVersionUpdate) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionUpdate {
+func (_u *OnsiteFormVersionUpdate) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionUpdate {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillablePublicationState(v *onsiteformversion.PublicationState) *OnsiteFormVersionUpdate {
+func (_u *OnsiteFormVersionUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *OnsiteFormVersionUpdate {
 	if v != nil {
 		_u.SetPublicationState(*v)
 	}
@@ -392,13 +393,13 @@ func (_u *OnsiteFormVersionUpdateOne) SetNillableOnsiteFormID(v *int64) *OnsiteF
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_u *OnsiteFormVersionUpdateOne) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionUpdateOne {
+func (_u *OnsiteFormVersionUpdateOne) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionUpdateOne {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillablePublicationState(v *onsiteformversion.PublicationState) *OnsiteFormVersionUpdateOne {
+func (_u *OnsiteFormVersionUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *OnsiteFormVersionUpdateOne {
 	if v != nil {
 		_u.SetPublicationState(*v)
 	}

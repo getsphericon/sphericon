@@ -8,6 +8,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 const (
@@ -94,48 +96,20 @@ var (
 	NameValidator func(string) error
 )
 
-// ActivityState defines the type for the "activity_state" enum field.
-type ActivityState string
-
-// ActivityState values.
-const (
-	ActivityStateActive   ActivityState = "active"
-	ActivityStateInactive ActivityState = "inactive"
-)
-
-func (as ActivityState) String() string {
-	return string(as)
-}
-
 // ActivityStateValidator is a validator for the "activity_state" field enum values. It is called by the builders before save.
-func ActivityStateValidator(as ActivityState) error {
+func ActivityStateValidator(as definitionstate.ActivityState) error {
 	switch as {
-	case ActivityStateActive, ActivityStateInactive:
+	case "active", "inactive":
 		return nil
 	default:
 		return fmt.Errorf("onsiteform: invalid enum value for activity_state field: %q", as)
 	}
 }
 
-// Format defines the type for the "format" enum field.
-type Format string
-
-// Format values.
-const (
-	FormatPopup    Format = "popup"
-	FormatSlideIn  Format = "slide-in"
-	FormatBar      Format = "bar"
-	FormatEmbedded Format = "embedded"
-)
-
-func (f Format) String() string {
-	return string(f)
-}
-
 // FormatValidator is a validator for the "format" field enum values. It is called by the builders before save.
-func FormatValidator(f Format) error {
+func FormatValidator(f onsiteformdef.Format) error {
 	switch f {
-	case FormatPopup, FormatSlideIn, FormatBar, FormatEmbedded:
+	case "popup", "slide-in", "bar", "embedded":
 		return nil
 	default:
 		return fmt.Errorf("onsiteform: invalid enum value for format field: %q", f)
@@ -241,13 +215,3 @@ const (
 	ReadsOf_ByVersionsCount  = "OnsiteFormVersion"
 	ReadsOf_ByVersions       = "OnsiteFormVersion"
 )
-
-// Values is every value of the ActivityState enum, in the schema's order.
-func (ActivityState) Values() []string {
-	return []string{"active", "inactive"}
-}
-
-// Values is every value of the Format enum, in the schema's order.
-func (Format) Values() []string {
-	return []string{"popup", "slide-in", "bar", "embedded"}
-}

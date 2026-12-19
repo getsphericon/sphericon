@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -63,7 +63,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	env.RunQueuedSteps(t, stepper)
 
 	ended := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, ended.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, ended.ProgressState)
 	assert.Equal(t, []string{fixtures.ContactJeNewYorkTrialAheadEmail}, fs.recipients(), "at its moment the email after the Wait until is sent")
 }
 
@@ -96,11 +96,11 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 			records := stepRecordsOf(t, env, runID)
 			steps := []automationstep.ID{env.StepIDAt(t, runID, 0), env.StepIDAt(t, runID, 1)}
 			require.Equal(t, steps, recordStepIDs(records))
-			assert.Equal(t, automationrun.ProgressStateCompleted, ended.ProgressState)
+			assert.Equal(t, runstate.ProgressStateCompleted, ended.ProgressState)
 			assert.Equal(t, []string{tc.email}, fs.recipients(), "the email after the Wait until is sent at once")
 			assert.Equal(t, &tc.want, records[0].WentOn)
 			assert.Nil(t, records[0].DueAt, "no moment to wait for")
-			assert.Equal(t, new(automationsteprecord.OutcomeDone), records[0].Outcome)
+			assert.Equal(t, new(automationstep.OutcomeDone), records[0].Outcome)
 			assert.Equal(t, records[0].ReachedAt, *records[0].LeftAt, "left as it was reached")
 		})
 	}
