@@ -1183,12 +1183,15 @@ export default interface Resources {
         "telegram": "A message from your bot, with an image and link buttons"
       },
       "channelLabel": "Channel",
+      "channelPlaceholder": "Pick a channel",
       "channels": {
         "email": "Email",
         "sms": "SMS",
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
+      "channelsNotSetUp": "Not set up yet",
+      "channelsReady": "Ready to send",
       "checklist": {
         "from": "From",
         "modeAt": "At a time",
