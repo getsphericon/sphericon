@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3242, 3243, 3244, 3245, 3246]
 ---
 
 # Every enum column is a vocabulary type
