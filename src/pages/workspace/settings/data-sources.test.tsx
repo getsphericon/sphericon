@@ -113,9 +113,6 @@ test('a new Workspace can find Web and Mobile setup before its first event', asy
   })
 
   await expect.element(screen.getByRole('heading', { name: 'Data sources' })).toBeVisible()
-  await addConnection('Website')
-  await addConnection('Backend')
-
   const website = screen.getByRole('row', { name: /Website/ })
   await expect
     .element(website.getByRole('link', { name: 'Website and Mobile' }))
