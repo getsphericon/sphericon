@@ -8,6 +8,7 @@ import { usesConnectionSettings } from '../../../components/sending-setup/provid
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionCheck, ConnectionResource } from '../../../generated/site/types.gen.ts'
+import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 
 export function ConnectionCheckModal({
@@ -52,7 +53,7 @@ export function ConnectionCheckModal({
           </Alert>
         )}
         {report && <ConnectionCheckReport report={report} />}
-        {record.providerId === 'shopify' && permissionDenied && (
+        {record.providerId === SHOPIFY_PROVIDER_ID && permissionDenied && (
           <Text size="sm">{t(($) => $.settings.connectionOAuth.fixedScopes)}</Text>
         )}
         {!pending && (

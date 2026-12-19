@@ -5,12 +5,13 @@ import type { AnyFormApi, AnyFormState } from '@tanstack/react-form'
 import type { ReactNode } from 'react'
 
 import { shownError } from '../../forms/fieldState.ts'
+import type { ChecklistRowId } from './checklistRows.ts'
 
 // A row of the checklist: what it is, what it holds now, and the fields it opens to. `fields` are
 // names in `form`, the Broadcast's or Schedule's, of which the row reads only the state: an error on
 // one marks the row, and a closed row shows it in place of its summary.
 export interface ChecklistRow {
-  value: string
+  value: ChecklistRowId
   label: string
   summary: ReactNode
   done: boolean

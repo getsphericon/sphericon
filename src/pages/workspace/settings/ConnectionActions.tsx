@@ -16,6 +16,7 @@ import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { siteConnectionsCheckMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
 import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
 import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
 import type { ConnectionUseAction } from './ConnectionUsesDialog.tsx'
@@ -82,11 +83,13 @@ export function ConnectionActions({
             : t(($) => $.settings.connections.pause)}
         </Menu.Item>
       )}
-      {canManage && connection.providerId === 'shopify' && connection.canChangeAuthorization && (
-        <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
-          {t(($) => $.settings.connectionOAuth.revoke)}
-        </Menu.Item>
-      )}
+      {canManage &&
+        connection.providerId === SHOPIFY_PROVIDER_ID &&
+        connection.canChangeAuthorization && (
+          <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
+            {t(($) => $.settings.connectionOAuth.revoke)}
+          </Menu.Item>
+        )}
     </>
   )
   return (

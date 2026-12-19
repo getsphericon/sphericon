@@ -31,6 +31,7 @@ import { Route as platformInputRoute } from '../../../routes/workspaces/$workspa
 import { Route as storeSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
@@ -154,7 +155,8 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
       return []
     }
     const tracksOrders =
-      provider.providerId === 'shopify' && provider.capabilities.includes('businessEvents')
+      provider.providerId === SHOPIFY_PROVIDER_ID &&
+      provider.capabilities.includes('businessEvents')
     return [{ store, provider, tracksOrders, showsOrders: tracksOrders && canReadOrders }]
   })
   const storeRows = stores.map(({ store, provider, tracksOrders, showsOrders }): DataSource => ({

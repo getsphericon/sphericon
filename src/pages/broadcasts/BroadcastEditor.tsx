@@ -50,6 +50,7 @@ import { useBroadcastKind } from './BroadcastKind.tsx'
 import { scheduleOf, scheduleSchema } from './broadcastValues.ts'
 import type { ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
+import type { ChecklistRowId } from './checklistRows.ts'
 import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
 import { TestSend } from './TestSendForm.tsx'
 
@@ -170,7 +171,7 @@ export function BroadcastEditor({
   const zone = useQuery(workspaceOptions(workspaceId)).data?.timezone
 
   // Which checklist row is open, and whether the draft goes out now or at a time.
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<ChecklistRowId | null>(null)
   const [mode, setMode] = useState<SendMode>('now')
   // The delivery waiting to be confirmed, with the revision its review was read on.
   const [confirming, setConfirming] = useState<Confirming | null>(null)

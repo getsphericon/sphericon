@@ -25,6 +25,7 @@ import type {
 import { PreviewWaitOutcome } from '../../generated/site/types.gen.ts'
 import {
   zJsonObject,
+  zPathPreviewVersion,
   zSiteAutomationPathPreviewsPreviewBody,
 } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -195,7 +196,10 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
         allowDeselect={false}
         disabled={preview.isPending}
         onChange={(value) => {
-          form.reset({ contactId, ...assumptions(value === 'draft' ? 'draft' : 'live') })
+          form.reset({
+            contactId,
+            ...assumptions(zPathPreviewVersion.catch('live').parse(value)),
+          })
           preview.reset()
         }}
       />

@@ -11,6 +11,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
+// The shopping Events before an order, as the RudderStack E-Commerce Events spec names them
+// (the order Events are in package orders).
+const (
+	actionProductViewed   = "Product Viewed"
+	actionProductAdded    = "Product Added"
+	actionCartViewed      = "Cart Viewed"
+	actionCartUpdated     = "Cart Updated"
+	actionCheckoutStarted = "Checkout Started"
+)
+
 // StructuralWarning identifies advice about an Automation setting or Step.
 type StructuralWarning struct {
 	Code    WarningCode
@@ -28,7 +38,7 @@ func StructuralWarnings(v *ent.AutomationVersion) []StructuralWarning {
 
 	var warnings []StructuralWarning
 	switch trigger.Matcher.Action {
-	case "Product Viewed", "Product Added", "Cart Viewed", "Cart Updated", "Checkout Started":
+	case actionProductViewed, actionProductAdded, actionCartViewed, actionCartUpdated, actionCheckoutStarted:
 		if !slices.ContainsFunc(def.exits, coversCompletedOrder) && (def.goal == nil || !coversCompletedOrder(*def.goal)) {
 			warnings = append(warnings, StructuralWarning{Code: WarningPurchaseEndingMissing, Setting: SettingExitEvents})
 		}

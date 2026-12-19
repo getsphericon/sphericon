@@ -18,6 +18,7 @@ import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
@@ -68,20 +69,21 @@ function StoreSource() {
               <Text>{provider.displayName}</Text>
               <StoreAuthentication store={store} oauth={provider.setup === 'oauth'} />
               {store.paused && <Alert>{t(($) => $.settings.store.connectionPaused)}</Alert>}
-              {provider.providerId === 'shopify' && can(workspace, 'integrations:manage') && (
-                <>
-                  {provider.capabilities.includes('commerceSync') && (
-                    <StoreSync
-                      workspaceId={workspaceId}
-                      store={store}
-                      canImportCustomers={can(workspace, 'contacts:import')}
-                    />
-                  )}
-                  {provider.capabilities.includes('businessEvents') && (
-                    <StoreEvents workspaceId={workspaceId} store={store} />
-                  )}
-                </>
-              )}
+              {provider.providerId === SHOPIFY_PROVIDER_ID &&
+                can(workspace, 'integrations:manage') && (
+                  <>
+                    {provider.capabilities.includes('commerceSync') && (
+                      <StoreSync
+                        workspaceId={workspaceId}
+                        store={store}
+                        canImportCustomers={can(workspace, 'contacts:import')}
+                      />
+                    )}
+                    {provider.capabilities.includes('businessEvents') && (
+                      <StoreEvents workspaceId={workspaceId} store={store} />
+                    )}
+                  </>
+                )}
               <StoreSettings
                 workspaceId={workspaceId}
                 store={store}
@@ -133,7 +135,7 @@ function StoreAuthentication({ store, oauth }: { store: ConnectionDetails; oauth
       ) : (
         <Text>{t(($) => $.settings.store.accountCredentials)}</Text>
       )}
-      {store.providerId === 'shopify' && (
+      {store.providerId === SHOPIFY_PROVIDER_ID && (
         <Text>{t(($) => $.settings.store.shopifyCallbackVerification)}</Text>
       )}
     </Stack>

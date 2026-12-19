@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/ogen-go/ogen/ogenerrors"
+	"github.com/ogen-go/ogen/openapi"
 	"github.com/ogen-go/ogen/validate"
 
 	"github.com/getsphericon/sphericon/internal/kernel/etag"
@@ -18,7 +19,7 @@ const ifMatch = "If-Match"
 // code of its own.
 func missingIfMatch(err error) bool {
 	param, ok := errors.AsType[*ogenerrors.DecodeParamError](err)
-	if !ok || param.In != "header" || param.Name != ifMatch {
+	if !ok || param.In != openapi.LocationHeader || param.Name != ifMatch {
 		return false
 	}
 	missing, ok := errors.AsType[*validate.Error](param.Err)

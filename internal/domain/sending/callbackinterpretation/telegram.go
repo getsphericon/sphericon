@@ -48,7 +48,7 @@ func (t telegram) InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMe
 		return err
 	}
 	switch command(m.Text) {
-	case "/start":
+	case bindings.StartCommand:
 		return t.resume(ctx, tx, resumption{destination: m.Destination, id: m.ID, at: m.OccurredAt, by: startedBy(bound)})
 	case "/stop":
 		return t.stop(ctx, tx, m, events.UnsubscribedByKeyword, nil)

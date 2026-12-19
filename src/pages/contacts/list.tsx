@@ -57,6 +57,9 @@ import { useContactActions } from './useContactActions.ts'
 
 // The filter of the Tags column: the Workspace's Tags (the first hundred), fetched once the chip
 // first opens, and the Tags of the URL, so a link to a Tag the first page misses still shows it.
+// The `importId` search param is the id of an import, or this while a file is being chosen for a new one.
+const NEW_IMPORT = 'new'
+
 function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
   const [opened, setOpened] = useState(false)
   const tags = useQuery({
@@ -171,17 +174,17 @@ export function ContactsListPage() {
         opened={Boolean(importId)}
         onClose={() => {
           showImport(undefined)
-          if (importId && importId !== 'new') {
+          if (importId && importId !== NEW_IMPORT) {
             void queryClient.invalidateQueries({
               queryKey: siteContactsListQueryKey({ path: { workspaceId } }),
             })
           }
         }}
-        size={importId === 'new' ? 'md' : 'xl'}
+        size={importId === NEW_IMPORT ? 'md' : 'xl'}
         title={t(($) => $.contactImports.uploadTitle)}
       >
         {importId &&
-          (importId === 'new' ? (
+          (importId === NEW_IMPORT ? (
             <ContactImportUpload workspaceId={workspaceId} onUploaded={showImport} />
           ) : (
             <ContactImportDetails workspaceId={workspaceId} importId={importId} />
@@ -208,7 +211,10 @@ export function ContactsListPage() {
               moreLabel={t(($) => $.contacts.moreWaysToAdd)}
             >
               {can(workspace, 'contacts:import') && (
-                <Menu.Item leftSection={<IconUpload size={16} />} onClick={() => showImport('new')}>
+                <Menu.Item
+                  leftSection={<IconUpload size={16} />}
+                  onClick={() => showImport(NEW_IMPORT)}
+                >
                   {t(($) => $.contacts.importCsv)}
                 </Menu.Item>
               )}
