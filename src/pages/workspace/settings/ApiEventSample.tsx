@@ -34,7 +34,7 @@ export function ApiEventSample({ format }: { format: 'curl' | 'http' }) {
       </Text>
       <HighlightedCode
         code={request}
-        language={format === 'curl' ? 'bash' : undefined}
+        language={format === 'curl' ? 'bash' : 'http'}
         copyLabel={t(($) => $.settings.dataSources.copySampleRequest)}
       />
       <Text>{t(($) => $.settings.dataSources.apiSampleVerification)}</Text>
