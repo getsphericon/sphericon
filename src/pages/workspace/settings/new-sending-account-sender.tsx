@@ -99,7 +99,9 @@ function NewSendingAccountSender({
     setEditing(false)
   }
   const repairProvider =
-    connection.providerId === IntegrationProvider.TWILIO ? 'twilio' : 'telegram'
+    connection.providerId === IntegrationProvider.TWILIO
+      ? IntegrationProvider.TWILIO
+      : IntegrationProvider.TELEGRAM
   const provider = catalog.find(({ providerId }) => providerId === connection.providerId)
   const tile = provider && sendingProviderTile(provider)
   const unavailable =
@@ -194,13 +196,13 @@ function RepairStatusGate({
   children,
 }: {
   params: { workspaceId: string; connectionId: string }
-  provider: 'twilio' | 'telegram'
+  provider: typeof IntegrationProvider.TWILIO | typeof IntegrationProvider.TELEGRAM
   children: ReactElement
 }) {
   const { t } = useTranslation()
   const path = { workspaceId: params.workspaceId, id: params.connectionId }
   const status = useQuery({
-    ...(provider === 'twilio'
+    ...(provider === IntegrationProvider.TWILIO
       ? siteSendingSetupTwilioRepairStatusOptions({ path })
       : siteSendingSetupTelegramRepairStatusOptions({ path })),
     refetchOnMount: 'always',
