@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The fixed caps on a Rule (ADR 0054). There is none on the number of Rules.
@@ -771,7 +772,8 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurren
 	if err != nil {
 		return err
 	}
-	if !PermitsOccurrence(row.Action, row.Properties) {
+	if !PermitsOccurrence(row.Action, row.Properties) ||
+		(systemevent.IsInstanceActivity(row.Action) && !strings.HasPrefix(occurrence.SourceID, events.InstanceSourceIDPrefix(s.WorkspaceID()))) {
 		return nil
 	}
 	_, err = m.Evaluate(ctx, s, Event{

@@ -56,19 +56,13 @@ func freezeMatcher(m eventmatcher.Matcher) eventmatcher.Matcher {
 	return m
 }
 
-func instanceActivitySourcePrefix(workspaceID int64) string {
-	return (events.Envelope{
-		Name: events.NameCollected, DedupKey: events.DedupKey(events.SourceInstance, workspaceID, ""),
-	}).SourceID()
-}
-
 // matching is the predicate that a stored Event matches m (ADR 0133): it is of m's action and its
 // properties pass m's filter, compiled to one SQL/JSON path that Postgres runs on them (ADR 0180).
 // A filter that does not compile is an error: the save refuses one (validateTrigger).
 func matching(workspaceID int64, m eventmatcher.Matcher, extra ...predicate.Event) (predicate.Event, error) {
 	preds := []predicate.Event{event.Action(m.Action)}
 	if systemevent.IsInstanceActivity(m.Action) {
-		preds = append(preds, event.SourceIDHasPrefix(instanceActivitySourcePrefix(workspaceID)))
+		preds = append(preds, event.SourceIDHasPrefix(events.InstanceSourceIDPrefix(workspaceID)))
 	}
 	if capability, ok := systemevent.ForAction(m.Action); ok && len(capability.ApplicableChannels()) > 1 && len(m.Channels) > 0 {
 		preds = append(preds, func(s *sql.Selector) {

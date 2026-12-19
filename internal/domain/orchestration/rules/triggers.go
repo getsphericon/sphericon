@@ -179,7 +179,8 @@ func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventm
 // and only an occurrence the Rule policy permits (PermitsOccurrence).
 func Fires(p events.Published) bool {
 	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && reactions.Reactive(p) &&
-		PermitsOccurrence(p.Projection.Action, p.Projection.Properties)
+		PermitsOccurrence(p.Projection.Action, p.Projection.Properties) &&
+		(!systemevent.IsInstanceActivity(p.Projection.Action) || p.FromInstance())
 }
 
 // PermitsOccurrence gates the consumer and the stored occurrence check by the same Rule policy.

@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -56,6 +57,20 @@ func EventSourceInputNamespace(sourceID, inputID int64, isDefault bool) string {
 // Event source id. The bus independently scopes consumption receipts to the Workspace and fact.
 func DedupKey(source string, workspaceID int64, clientEventID string) string {
 	return fmt.Sprintf("%s:%d:%s", source, workspaceID, clientEventID)
+}
+
+// InstanceSourceIDPrefix is the prefix of the stored source id of every Event the Instance owns in
+// a Workspace: the one place that encodes how an Instance Event is told apart, for a query over
+// stored Events (event.SourceIDHasPrefix). A Published event is tested by FromInstance.
+func InstanceSourceIDPrefix(workspaceID int64) string {
+	return Envelope{Name: NameCollected, DedupKey: DedupKey(SourceInstance, workspaceID, "")}.SourceID()
+}
+
+// FromInstance reports whether p is an Event the Instance itself recorded (its id is in the
+// Instance's own namespace, which no customer's client can name), not a customer's.
+func (p Published) FromInstance() bool {
+	collected, ok := p.Event.(*CollectedEvent)
+	return ok && strings.HasPrefix(collected.DedupID, DedupKey(SourceInstance, p.Envelope.WorkspaceID, ""))
 }
 
 // ErrRejected marks a customer's Event the platform refuses. It carries no code and no message
