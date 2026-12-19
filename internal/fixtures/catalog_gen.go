@@ -1193,6 +1193,12 @@ const (
 	AutomationJlWaitUntilName = "Jl wait until"
 	// AutomationJlWaitUntilVersionID is from fixtures/automation_versions.
 	AutomationJlWaitUntilVersionID = 922000
+	// AutomationJobsArchivedID is from fixtures/automations.
+	AutomationJobsArchivedID = 5569
+	// AutomationJobsArchivedName is from fixtures/automations.
+	AutomationJobsArchivedName = "Jobs archived"
+	// AutomationJobsArchivedVersionID is from fixtures/automation_versions.
+	AutomationJobsArchivedVersionID = 5569
 	// AutomationJobsBranchesID is from fixtures/automations.
 	AutomationJobsBranchesID = 5563
 	// AutomationJobsBranchesName is from fixtures/automations.
@@ -14919,6 +14925,10 @@ const (
 	RuleEnrollArchivedDraftName = "Enroll in a retired greeting"
 	// RuleEnrollArchivedDraftVersionID is from fixtures/rule_versions.
 	RuleEnrollArchivedDraftVersionID = 7320
+	// RuleEnrollArchivedID is from fixtures/rules.
+	RuleEnrollArchivedID = 108
+	// RuleEnrollArchivedName is from fixtures/rules.
+	RuleEnrollArchivedName = "Enroll in the archived automation"
 	// RuleEnrollGreetingID is from fixtures/rules.
 	RuleEnrollGreetingID = 106
 	// RuleEnrollGreetingName is from fixtures/rules.
@@ -14937,10 +14947,6 @@ const (
 	RuleEnrollRecoveryID = 112
 	// RuleEnrollRecoveryName is from fixtures/rules.
 	RuleEnrollRecoveryName = "Enroll in payment recovery"
-	// RuleEnrollSingleEmailID is from fixtures/rules.
-	RuleEnrollSingleEmailID = 108
-	// RuleEnrollSingleEmailName is from fixtures/rules.
-	RuleEnrollSingleEmailName = "Enroll in the single-email automation"
 	// RuleEnrollWaitFirstID is from fixtures/rules.
 	RuleEnrollWaitFirstID = 109
 	// RuleEnrollWaitFirstName is from fixtures/rules.
@@ -14967,6 +14973,10 @@ const (
 	RuleFiringDoneAction = "rule_click"
 	// RuleFiringDoneID is from fixtures/rule_firings.
 	RuleFiringDoneID = 100
+	// RuleFiringEnrollArchivedPendingAction is from fixtures/rule_firings.
+	RuleFiringEnrollArchivedPendingAction = "rule_enroll_single"
+	// RuleFiringEnrollArchivedPendingID is from fixtures/rule_firings.
+	RuleFiringEnrollArchivedPendingID = 7505
 	// RuleFiringEnrollDraftPendingAction is from fixtures/rule_firings.
 	RuleFiringEnrollDraftPendingAction = "rule_enroll_draft"
 	// RuleFiringEnrollDraftPendingID is from fixtures/rule_firings.
@@ -14979,10 +14989,6 @@ const (
 	RuleFiringEnrollGreetingPendingAction = "rule_enroll"
 	// RuleFiringEnrollGreetingPendingID is from fixtures/rule_firings.
 	RuleFiringEnrollGreetingPendingID = 7502
-	// RuleFiringEnrollSingleEmailPendingAction is from fixtures/rule_firings.
-	RuleFiringEnrollSingleEmailPendingAction = "rule_enroll_single"
-	// RuleFiringEnrollSingleEmailPendingID is from fixtures/rule_firings.
-	RuleFiringEnrollSingleEmailPendingID = 7505
 	// RuleFiringErasableAction is from fixtures/rule_firings.
 	RuleFiringErasableAction = "rule_initech"
 	// RuleFiringErasableID is from fixtures/rule_firings.

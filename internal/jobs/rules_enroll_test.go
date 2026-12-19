@@ -34,10 +34,9 @@ func TestRuleActionEnrollsTheContactInAnAutomation(t *testing.T) {
 
 func TestRuleActionSkipsAnAutomationThatIsNotActive(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Automation().Archive(t.Context(), fixtures.AutomationJobsSingleEmailID, time.Now()))
 
 	draft := runFiring(t, env, fixtures.RuleFiringEnrollDraftPendingID)
-	archived := runFiring(t, env, fixtures.RuleFiringEnrollSingleEmailPendingID)
+	archived := runFiring(t, env, fixtures.RuleFiringEnrollArchivedPendingID)
 
 	for _, f := range []*ent.RuleFiring{draft, archived} {
 		res := f.Results
@@ -45,7 +44,7 @@ func TestRuleActionSkipsAnAutomationThatIsNotActive(t *testing.T) {
 		assert.NotEmpty(t, res[0].Detail)
 	}
 	enrolled := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingInactiveID, fixtures.AutomationJobsSingleEmailID)).
+		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingInactiveID, fixtures.AutomationJobsArchivedID)).
 		IDsX(t.Context())
 	assert.Empty(t, enrolled)
 }

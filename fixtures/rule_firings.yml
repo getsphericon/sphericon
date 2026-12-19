@@ -78,8 +78,8 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# Of RuleEnrollSingleEmail for Bob.
-- id: 7505 # fixture: RuleFiringEnrollSingleEmailPending
+# Of RuleEnrollArchived for Bob.
+- id: 7505 # fixture: RuleFiringEnrollArchivedPending
   rule_id: 108
   version_id: 108
   contact_id: 2
