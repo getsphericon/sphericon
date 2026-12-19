@@ -1,5 +1,18 @@
-import { Anchor, Box, Badge, Group, Stack, Switch, Text, Title } from '@mantine/core'
+import {
+  Anchor,
+  Badge,
+  Box,
+  Code,
+  Group,
+  SegmentedControl,
+  Stack,
+  Switch,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
@@ -42,17 +55,20 @@ function WebsiteActivity({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-// TestEvent shows a copy-paste curl command that posts a real event through the
-// /collect pipeline (RudderStack-style): the user runs it, then watches it land
-// in the activity feed. No in-app injection, so test traffic stays explicit.
-function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl: string }) {
-  const { t } = useTranslation()
-  const command = [
+// Run the sample through the same /collect endpoint as the installed tracker.
+function collectEventCommand(trackerUrl: string, collectKey: string, action: string) {
+  const body = JSON.stringify({ events: [{ visitorId: 'test', action }] })
+  return [
     `curl -X POST "${trackerUrl}/collect/events" \\`,
     `  -H "content-type: application/json" \\`,
     `  -H "x-collect-key: ${collectKey}" \\`,
-    `  -d '{"events":[{"visitorId":"test","action":"test.event"}]}'`,
+    `  -d '${body}'`,
   ].join('\n')
+}
+
+function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl: string }) {
+  const { t } = useTranslation()
+  const command = collectEventCommand(trackerUrl, collectKey, 'test.event')
 
   return (
     <Box>
@@ -67,6 +83,38 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
   )
 }
 
+const MOBILE_SAMPLE_ACTION = 'app.setup_test'
+
+function MobileSetup({
+  workspace,
+  trackerUrl,
+}: {
+  workspace: SiteWorkspaceResource
+  trackerUrl: string
+}) {
+  const { t } = useTranslation()
+  const command = collectEventCommand(trackerUrl, workspace.collectKey, MOBILE_SAMPLE_ACTION)
+  return (
+    <Stack gap="sm">
+      <Text>{t(($) => $.settings.dataSources.mobileInstructions)}</Text>
+      <Text>{t(($) => $.settings.dataSources.mobileTestInstructions)}</Text>
+      <HighlightedCode
+        code={command}
+        language="bash"
+        copyLabel={t(($) => $.settings.dataSources.copySampleRequest)}
+      />
+      <AnchorLink
+        to={liveEventsRoute.to}
+        params={{ workspaceId: workspace.id }}
+        search={{ source: 'browser', call: 'event', action: MOBILE_SAMPLE_ACTION, page: 1 }}
+        size="sm"
+      >
+        {t(($) => $.settings.viewActivity)}
+      </AnchorLink>
+    </Stack>
+  )
+}
+
 function TrackingSection({
   collectKey,
   formUrl,
@@ -77,6 +125,7 @@ function TrackingSection({
   trackerUrl: string
 }) {
   const { t } = useTranslation()
+  const [method, setMethod] = useState<'direct' | 'tagManager'>('direct')
   // The stub creates the command queue the tracker drains once t.js has loaded, so
   // `_omq.push(['track', …])` works from the first line while t.js loads asynchronously.
   const snippet = `<script>
@@ -95,10 +144,27 @@ function TrackingSection({
       <Title order={4} mb="xs">
         {t(($) => $.settings.trackingTitle)}
       </Title>
+      <SegmentedControl
+        role="radiogroup"
+        aria-label={t(($) => $.settings.dataSources.webMethod)}
+        mb="sm"
+        data={[
+          { value: 'direct', label: t(($) => $.settings.dataSources.webDirect) },
+          { value: 'tagManager', label: t(($) => $.settings.dataSources.webTagManager) },
+        ]}
+        value={method}
+        onChange={setMethod}
+      />
       <Text variant="description" c="dimmed" size="sm" mb="sm">
-        {t(($) => $.settings.trackingDescription)}
+        {method === 'direct'
+          ? t(($) => $.settings.trackingDescription)
+          : t(($) => $.settings.dataSources.webTagManagerInstructions)}
       </Text>
-      <HighlightedCode code={snippet} language="html" />
+      <HighlightedCode
+        code={snippet}
+        language="html"
+        copyLabel={t(($) => $.settings.dataSources.copySnippet)}
+      />
     </Box>
   )
 }
@@ -155,24 +221,44 @@ export function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }
 
   return (
     <Stack gap="xl">
-      <TrackingSection
-        collectKey={workspace.collectKey}
-        formUrl={workspace.formUrl}
-        trackerUrl={trackerUrl}
-      />
-      <Stack gap="xs">
-        <Title order={4}>{t(($) => $.settings.installStatusTitle)}</Title>
-        <WebsiteActivity workspaceId={workspace.id} />
-        <AnchorLink
-          to={liveEventsRoute.to}
-          params={{ workspaceId: workspace.id }}
-          search={{ source: 'browser', page: 1 }}
-          size="sm"
-        >
-          {t(($) => $.settings.viewActivity)}
-        </AnchorLink>
-      </Stack>
-      <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
+      <Tabs defaultValue="web" keepMounted={false}>
+        <Tabs.List aria-label={t(($) => $.settings.dataSources.installation)}>
+          <Tabs.Tab value="web">{t(($) => $.settings.dataSources.web)}</Tabs.Tab>
+          <Tabs.Tab value="mobile">{t(($) => $.settings.dataSources.mobile)}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="web" pt="md">
+          <Stack gap="xl">
+            <TrackingSection
+              collectKey={workspace.collectKey}
+              formUrl={workspace.formUrl}
+              trackerUrl={trackerUrl}
+            />
+            <Stack gap="xs">
+              <Title order={4}>{t(($) => $.settings.installStatusTitle)}</Title>
+              <Text size="sm">
+                <Trans
+                  t={t}
+                  i18nKey={($) => $.settings.dataSources.webVerify}
+                  components={{ code: <Code /> }}
+                />
+              </Text>
+              <WebsiteActivity workspaceId={workspace.id} />
+              <AnchorLink
+                to={liveEventsRoute.to}
+                params={{ workspaceId: workspace.id }}
+                search={{ source: 'browser', page: 1 }}
+                size="sm"
+              >
+                {t(($) => $.settings.viewActivity)}
+              </AnchorLink>
+            </Stack>
+            <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="mobile" pt="md">
+          <MobileSetup workspace={workspace} trackerUrl={trackerUrl} />
+        </Tabs.Panel>
+      </Tabs>
       {workspace.trackingTarget ? (
         <Text size="sm" c="dimmed">
           <Trans

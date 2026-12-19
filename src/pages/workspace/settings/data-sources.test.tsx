@@ -19,7 +19,7 @@ import type {
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   attentionItem,
@@ -34,7 +34,8 @@ import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
 import { DataSourcesPage } from './data-sources.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
-import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
+import { PlatformSourcePage } from './platform-source.tsx'
+import { WebsiteSourcePage } from './website-source.tsx'
 
 const segment: SiteProviderCatalogEntry = {
   providerId: 'segment',
@@ -60,28 +61,35 @@ beforeEach(() => {
   worker.use(handleSiteEventSourcesList({ body: [] }))
 })
 
-test('a new Workspace can find Website before its first event', async () => {
+test('a new Workspace can find Web and Mobile setup before its first event', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({ body: [] }),
   )
-  const { screen } = await renderWithRouter(
-    <DataSourcesPage />,
-    routeMount(dataSourcesRoute, { workspaceId: '101' }),
-  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: websiteRoute, ui: <WebsiteSourcePage /> }],
+  })
 
   await expect.element(screen.getByRole('heading', { name: 'Data sources' })).toBeVisible()
   const website = screen.getByRole('row', { name: /Website/ })
   await expect
-    .element(website.getByRole('link', { name: 'Website' }))
+    .element(website.getByRole('link', { name: 'Website and Mobile' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/website')
   await expectAccessible()
   await website.getByRole('button', { name: 'No recent events' }).click()
   await expect
     .element(screen.getByText('No accepted website events in the last 24 hours'))
     .toBeVisible()
+
+  await screen.getByRole('button', { name: 'Add source' }).click()
+  const catalog = screen.getByRole('dialog', { name: 'Add source' })
+  await expect.element(catalog.getByRole('link', { name: /^Browser SDK/ })).not.toBeInTheDocument()
+  await catalog.getByRole('link', { name: /^Website and Mobile/ }).click()
+  await expect.element(screen.getByRole('tab', { name: 'Web' })).toBeVisible()
+  await expect.element(screen.getByRole('tab', { name: 'Mobile' })).toBeVisible()
 })
 
 test('groups the available ways to add a data source', async () => {
@@ -141,14 +149,14 @@ test('a Member can open the one platform guide from the catalog without granting
     destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
-  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
   await expect.element(catalog.getByRole('link', { name: /^HTTP API/ })).toBeVisible()
   await catalog.getByRole('link', { name: /^Segment/ }).click()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect
-    .element(screen.getByRole('button', { name: 'Connect Segment' }))
+    .element(screen.getByRole('button', { name: 'Add connection' }))
     .not.toBeInTheDocument()
   await expectAccessible()
 })
@@ -212,7 +220,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
-    destinations: [{ route: platformInputRoute, ui: <PlatformInputPage /> }],
+    destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
   const row = screen.getByRole('row', { name: /Segment/ })
@@ -222,28 +230,28 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   const sourceLink = screen.getByRole('link', { name: 'Segment' })
   await expect
     .element(sourceLink)
-    .toHaveAttribute(
-      'href',
-      `/workspaces/101/settings/data-sources/platforms/segment/${listed.inputId}`,
-    )
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
   await sourceLink.click()
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Default' }))
-    .toHaveAttribute('aria-current', 'page')
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Data source', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
   await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
+  await screen.getByRole('button', { name: 'Default' }).click()
+  const settings = screen.getByRole('dialog', { name: 'Default' })
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
   await screen
-    .getByRole('dialog')
+    .getByRole('dialog', { name: 'Revoke access to this input?' })
     .getByRole('textbox', { name: /Type Default/ })
     .fill('Default')
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revoke access' }).click()
-  await expect.element(screen.getByText('Not connected', { exact: true })).toBeVisible()
+  await screen
+    .getByRole('dialog', { name: 'Revoke access to this input?' })
+    .getByRole('button', { name: 'Revoke access' })
+    .click()
+  await expect.element(settings.getByText('Not connected', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Quiet', { exact: true })).not.toBeInTheDocument()
 
   await screen.getByRole('button', { name: 'Issue a Key' }).click()
@@ -251,7 +259,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_reconnect')
   await expect.element(screen.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
-  await expect.element(screen.getByText(/^Last delivered /)).toBeVisible()
+  await expect.element(settings.getByText(/^Last delivered /)).toBeVisible()
   await expect
     .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
     .toBeChecked()
@@ -367,7 +375,7 @@ test('Refresh reads every query the rows are drawn from', async () => {
     routeMount(dataSourcesRoute, { workspaceId: '101' }),
   )
 
-  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Segment' })).not.toBeInTheDocument()
   connected = [
     {

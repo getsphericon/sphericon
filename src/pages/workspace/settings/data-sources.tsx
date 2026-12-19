@@ -28,7 +28,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as storeSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { can } from '../../../utils/permissions.ts'
@@ -135,8 +135,8 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
         <DataSourceLogo entry={entry} workspaceId={workspaceId} kind="platform" size={ROW_LOGO} />
       ),
       link: linkOptions({
-        to: platformInputRoute.to,
-        params: { workspaceId, platform: source.platform, inputId: source.inputId },
+        to: platformRoute.to,
+        params: { workspaceId, platform: source.platform },
       }),
       status: (
         <EventSourceStatus
