@@ -44,7 +44,7 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceId: acme()})
 	require.NoError(t, err)
 	entries := lo.Filter(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) bool { return entry.ProviderId == remoteFeedID })
-	require.Equal(t, []string{remoteFeedID}, lo.Map(entries, providerCatalogID))
+	require.Equal(t, []string{remoteFeedID}, providerCatalogIDs(entries))
 	feed := entries[0]
 	assert.Equal(t, "Example Event Feed", feed.DisplayName)
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward events", Body: "Use the connection's Key."}}, feed.SetupSections)
