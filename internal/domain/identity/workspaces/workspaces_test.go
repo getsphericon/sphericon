@@ -42,3 +42,35 @@ func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, next)
 }
+
+func TestResolveCollectKeyNamesTheLiveWorkspaceOfTheKey(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*workspaces.Module](env)
+
+	got, err := m.ResolveCollectKey(t.Context(), fixtures.AcmeCollectKey, 0)
+	require.NoError(t, err)
+	assert.EqualValues(t, fixtures.AcmeID, got.WorkspaceID)
+	assert.EqualValues(t, fixtures.AcmeID, got.Scoped.WorkspaceID())
+
+	onHost, err := m.ResolveCollectKey(t.Context(), fixtures.AcmeCollectKey, fixtures.AcmeID)
+	require.NoError(t, err)
+	assert.EqualValues(t, fixtures.AcmeID, onHost.WorkspaceID)
+}
+
+func TestResolveCollectKeyRefusesAKeyThatIsNotAcceptedHere(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*workspaces.Module](env)
+
+	for name, c := range map[string]struct {
+		key  string
+		host int64
+	}{
+		"empty":                       {"", 0},
+		"unknown":                     {"omck_nope", 0},
+		"a Workspace that is deleted": {fixtures.ElderCollectKey, 0},
+		"another Workspace's host":    {fixtures.AcmeCollectKey, fixtures.GlobexID},
+	} {
+		_, err := m.ResolveCollectKey(t.Context(), c.key, c.host)
+		assert.ErrorIs(t, err, workspaces.ErrInvalidCollectKey, name)
+	}
+}
