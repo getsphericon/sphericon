@@ -4,20 +4,17 @@
 package emailblocksrenderbounds
 
 // HexColor is a color written #rrggbb, a message style's value.
-// From site HexColor.
 const (
 	HexColorPattern = `^#[0-9a-fA-F]{6}$`
 )
 
 // FontFamily is a CSS font-family list of web-safe families, a message style's value.
-// From site FontFamily.
 const (
 	FontFamilyMaxLength = 200
 	FontFamilyPattern   = `^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$`
 )
 
 // MessageStyleButtonRadius is the corner radius of a message's buttons, in pixels.
-// From site SiteSaveBrandKitInput.buttonRadius, site MessageStyleInput.buttonRadius.
 const (
 	MessageStyleButtonRadiusMin = 0
 	MessageStyleButtonRadiusMax = 32

@@ -8,7 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class MessageStyle(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit'smessage fields copied when the message is authored and changed for that message alone, held tothe Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field isrequired.
+    The style of an email message (ADR 0218): its colors, fonts and button radius, set when themessage is authored and changed for that message alone. A write without one takes the Workspace'ssaved style. Every field is required.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

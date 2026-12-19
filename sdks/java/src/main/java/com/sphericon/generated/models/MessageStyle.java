@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit&apos;smessage fields copied when the message is authored and changed for that message alone, held tothe Brand kit&apos;s rules. A write without one takes the Workspace&apos;s Brand kit. Every field isrequired.
+ * The style of an email message (ADR 0218): its colors, fonts and button radius, set when themessage is authored and changed for that message alone. A write without one takes the Workspace&apos;ssaved style. Every field is required.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class MessageStyle implements AdditionalDataHolder, BackedModel, Parsable {

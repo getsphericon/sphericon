@@ -4,20 +4,17 @@
 package localcalendarbounds
 
 // DateOffsetDays is how many whole days before (negative) or after a Contact's date its occurrence comes (ADR 0126).
-// From site DateOffsetDays.
 const (
 	DateOffsetDaysMin = -365
 	DateOffsetDaysMax = 365
 )
 
 // LocalTime is a local time of day, HH:MM in whole minutes (ADR 0126).
-// From site LocalTime.
 const (
 	LocalTimePattern = `^([01]\d|2[0-3]):[0-5]\d$`
 )
 
 // LocalDateTime is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).
-// From site LocalDateTime.
 const (
 	LocalDateTimePattern = `^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$`
 )

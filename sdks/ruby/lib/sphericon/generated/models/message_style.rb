@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit'smessage fields copied when the message is authored and changed for that message alone, held tothe Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field isrequired.
+      # The style of an email message (ADR 0218): its colors, fonts and button radius, set when themessage is authored and changed for that message alone. A write without one takes the Workspace'ssaved style. Every field is required.
       class MessageStyle
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
