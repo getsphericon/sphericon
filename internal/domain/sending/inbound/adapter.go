@@ -29,10 +29,11 @@ type Adapter[S Settings] interface {
 }
 
 // Input is what an adapter handles: the request, and the clock a scheme with a timestamp's
-// tolerance is read at.
+// tolerance is read at, and the account the Integration's configuration adds.
 type Input struct {
 	Request Request
 	Now     time.Time
+	Account Account
 }
 
 // Registered is an adapter bound to its settings type (Bind), as the Registry holds it.

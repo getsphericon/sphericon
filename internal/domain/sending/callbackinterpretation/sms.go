@@ -51,7 +51,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	default:
 		return nil
 	}
-	code := lo.Ternary(result == outboundmessages.ResultUndelivered, safeDeliveryCode(n.ErrorCode), "")
+	code := lo.Ternary(result == outboundmessages.ResultUndelivered, n.ErrorCode, "")
 	// The provider's adapter says what the error code means; the code itself is only recorded.
 	refusal := n.SMSRefusal
 	observedAt := occurred(tx, n.ObservedAt)

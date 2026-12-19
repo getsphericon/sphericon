@@ -39,23 +39,27 @@ type CallbackSetup struct {
 	Headers               []string
 }
 
-// VerifiedByExecutor reports whether the Integration's callbacks are verified and read through the
-// provider executor, not through a built-in Inbound adapter.
-func (m *Module) VerifiedByExecutor(row *ent.Integration) bool {
-	return row.Provider == providers.Twilio || m.CallbacksOfConnection(row)
-}
-
 // CallbacksOfConnection reports whether the Integration is an SMS one whose callbacks come from the
-// account of its Connection.
+// account of its Connection, with no Inbound adapter of its own.
 func (m *Module) CallbacksOfConnection(row *ent.Integration) bool {
 	return row.Provider == providers.SMS
 }
 
+// CallbackAccount is what the Integration's configuration adds to its Inbound adapter's settings
+// when a callback is verified: the Twilio account and sender. Another Integration adds none.
+func (m *Module) CallbackAccount(row *ent.Integration) (inbound.Account, error) {
+	if row.Provider != providers.Twilio {
+		return inbound.Account{}, nil
+	}
+	cfg, err := m.twilioConfigOf(row)
+	if err != nil {
+		return inbound.Account{}, err
+	}
+	return inbound.Account{Credentials: map[string]string{"accountSid": cfg.AccountSID}, Settings: cfg.Settings()}, nil
+}
+
 // SMSCallbackSetup opens only the account fields used for callback verification.
 func (m *Module) SMSCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackSetup, error) {
-	if row.Provider == providers.Twilio {
-		return m.twilioCallbackSetup(row)
-	}
 	if row.ConnectionID == nil {
 		return CallbackSetup{}, nil
 	}
@@ -75,36 +79,6 @@ func (m *Module) SMSCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.I
 		return CallbackSetup{}, err
 	}
 	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings, Headers: account.Setup.Account.CallbackHeaders}, nil
-}
-
-func (m *Module) twilioCallbackSetup(row *ent.Integration) (CallbackSetup, error) {
-	if row.InboundAdapter == nil {
-		return CallbackSetup{}, nil
-	}
-	cfg, err := m.twilioConfigOf(row)
-	if err != nil {
-		return CallbackSetup{}, err
-	}
-	settings, err := m.InboundSettings(row)
-	if err != nil {
-		return CallbackSetup{}, err
-	}
-	twilio, ok := settings.(inbound.TwilioSettings)
-	if !ok {
-		return CallbackSetup{}, nil
-	}
-	tokens := twilio.AuthToken.Accepted()
-	if len(tokens) == 0 {
-		return CallbackSetup{}, nil
-	}
-	credentials := map[string]string{"accountSid": cfg.AccountSID, "authToken": tokens[0]}
-	if len(tokens) > 1 {
-		credentials["previousAuthToken"] = tokens[1]
-	}
-	return CallbackSetup{
-		Provider: providers.Twilio.ID(), Credentials: credentials, Settings: cfg.Settings(),
-		Headers: []string{"X-Twilio-Signature"},
-	}, nil
 }
 
 func (m *Module) repointConnectedTwilio(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error) {
