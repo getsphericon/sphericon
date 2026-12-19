@@ -195,7 +195,12 @@ hold no domain rule (a filtered count takes its rule as a caller's predicate), s
 infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints`, and the
 rest of the context but the Removal check and its readers is `domain-orchestration`. Insights, above orchestration, is
 one component (`domain-insights`): the read packages `setupchecklist` and `auditlog` (the spec's list), with `dataexport`, the Data export of one
-Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration.
+Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration, and
+`attentionobservation`, which owns the items the Needs attention webhooks diff (`AttentionItem`, `AttentionBaseline`;
+ADR 0187) and publishes each opening and resolution. The `needsattentionreport` use case records an observation
+through it and asks `webhookendpoints` who subscribes; `webhookendpoints` is handed the module as a
+port (`AttentionForgetter`) to clear the observation in the transaction that ends the last subscription,
+since an orchestration module imports no insights package.
 Instance, the top context (`domain-instance`), is `instancestates` and `instanceauditentries`,
 which hold the raw client, `upgrade`, `upgradenote` and `activityfacts` (which events tell the
 Instance activity a fact, a pure mapping the consumer's filter and its use case both ask). The Release check and the
