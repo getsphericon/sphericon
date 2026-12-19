@@ -5,6 +5,12 @@ build: [3122, 3138, 3139, 3140, 3141, 3142, 3143]
 
 # Retrying sender setup keeps the saved account
 
+> **Amended by [[0319-the-app-has-no-code-for-a-particular-provider]]:** the Connection and its first sender are created together in one request, so
+> an account is never saved without its first sender. The typed result with `senderRequired`, the
+> account kept for a retry and the stored outcome of a submission with its session ID are gone: a
+> refusal returns field errors and saves nothing. A change at the Provider whose result is
+> unknown, and its check, stay as written for the webhook of a Provider (ADR 0308).
+
 A Connection authorizes the account. A Sending integration uses that authorization
 for one Channel (ADR 0292). A person can enter both in one form and lose the reply
 after either save. Two accounts can have the same name. Listing them cannot establish

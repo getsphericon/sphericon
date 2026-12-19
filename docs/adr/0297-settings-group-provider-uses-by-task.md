@@ -5,6 +5,12 @@ build: [2995]
 
 # Settings group provider uses by task
 
+> **Amended by [[0319-the-app-has-no-code-for-a-particular-provider]]:** Sending providers lists one row per Provider and opens
+> a page per Provider and per account, as below; a sender is a modal over the account page. A
+> Provider's difference from another is data in its manifest, never a case in the app. The
+> unused-account actions "resume setup" and the flow of ADR 0298 are replaced by ADR 0319's
+> one-step creation.
+
 A person adding a sender had to leave the Channel, authorize an account in Connections and
 find their way back. A store can also supply both orders and live events. Expose each task
 where people start it and share the underlying authorization. This supersedes ADR 0221 and
@@ -37,16 +43,26 @@ when one exists. Opening a second use never silently activates it or requires re
 valid credentials. Ask for additional permissions only when needed. Use the same account
 controls in each relevant view. Show every affected use before disabling access. Preserve
 ADR 0292's restrictions on rotation and deletion. Keep unused accounts visible under the
-relevant Provider with actions to resume setup, add a use or remove the account.
+relevant Provider with actions to add a use or remove the account.
 
-- **Sending providers** groups senders under named accounts. Show each Channel and its
-  default, authorization health and individual use status. Add sender reuses the account.
-  See ADR 0298.
+- **Sending providers** lists one row per Provider, with the columns Service, Channels,
+  Accounts, Senders and Status ("N needs attention"). A Built-in provider, such as the Test
+  inbox, has a row too. The list has a grid search. Add provider opens a two-column catalog
+  grouped Email, SMS and Messengers, with a Connected badge on a Provider that has accounts.
+  A row opens the Provider's page, `/settings/sending-providers/$providerId`, with its accounts
+  table; the page of a Built-in provider shows its senders table directly. An account opens its
+  own page, `.../accounts/$accountId`, with its access, its readiness, its setup steps and its
+  senders, edited in place: there is no edit page. A sender is a modal over the account page,
+  `.../senders/new` and `.../senders/$senderId`; there is no sender page. The default sender
+  shows only in sender tables. See ADRs 0298 and 0319.
 - **Privacy and consent** holds the Privacy requests and the confirmed opt-in policy with its
   confirmation email (ADR 0013). The policy is the Workspace's consent rule, about email only,
   not an option of an account: under Sending providers it read as a setting of every Channel.
   Every member opens the entry and sees whether the policy is on; the requests are offered to
   those who may erase.
+- **Why a Provider has a page and a data source a dialog.** A sending account carries much more
+  than a data source: access, readiness, setup steps and senders, so it gets a page, and a row
+  opens it. A data source carries little, so a row opens a dialog. The difference is intended.
 - **Data sources** shows type, health and last activity where known. Include Website from
   the start with installation instructions, detection, a test event, Live Events, Identity
   and Consent. Preserve visitor identity secrets, link identity and tracker consent controls.

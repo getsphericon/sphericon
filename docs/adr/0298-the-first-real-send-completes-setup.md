@@ -5,6 +5,10 @@ build: [2995]
 
 # The first real send completes setup
 
+> **Amended by [[0319-the-app-has-no-code-for-a-particular-provider]]:** setup is created in one go and has no resumable flow, no Continue
+> setup and no step that is saved and continued. What cannot finish at once stays a To-do step on
+> the account's page.
+
 An email sender with an unverified domain and a Contact with only a phone number could finish
 the old checklist. Contacts can arrive through Events, forms, sync or the API. Requiring an
 import would add work even for a Workspace already sending successfully. This supersedes
@@ -24,13 +28,14 @@ the System sender), or Test inbox capture never counts. Waiting for delivery wou
 Channels without delivery reports. A Member may dismiss the checklist independently of others.
 Later failures go to Needs attention with a direct repair action. Never restart onboarding.
 
-## One resumable setup flow
+## One form creates the account and its first sender
 
-Use the same flow from Overview, Sending providers (ADR 0297), a Broadcast or an Automation.
+Use the same form from Overview, Sending providers (ADR 0297), a Broadcast or an Automation.
 Show Providers grouped by Channel without a separate Channel selection screen. Respect the
-originating Channel when known. Save completed steps, skip satisfied or irrelevant ones,
-offer Continue setup both on Overview and on the account, and return to the originating task.
-The user can finish without hunting through Settings.
+originating Channel when known. The form creates the account and its first sender in one go
+(ADR 0299), and the user returns to the originating task. What cannot finish at once, the steps
+2 to 4 below, are To-do steps on the account's page and in its "needs attention" status: an
+ordinary state of the account, not a setup to continue. Overview links to that page.
 
 1. Authorize or reuse an account and configure the sender together. For email collect From
    name and address. Keep the first real default rule and allow several senders per account.

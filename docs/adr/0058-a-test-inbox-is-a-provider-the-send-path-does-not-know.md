@@ -4,6 +4,11 @@ status: accepted
 
 # A Test inbox is a provider the send path does not know
 
+> **Amended by [[0319-the-app-has-no-code-for-a-particular-provider]]:** the Test inbox is a Built-in provider: a catalog entry with the Built-in
+> flag, its page at `/settings/sending-providers/inbox` like any Provider's, and nothing in the app
+> special-cases its kind. It can be set as default by hand like any Integration; only the
+> automatic "the first sender becomes the default" skips it.
+
 A Workspace cannot see what its mail will look like and do until a real provider and its DNS exist, and
 the development stack and the end-to-end suite lean on an external Mailpit for the same need (ADR 0024).
 We add a **Test inbox**: a third email provider of an Integration, beside `smtp` and `ses`, that sends
