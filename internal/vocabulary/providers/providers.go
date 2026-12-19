@@ -125,12 +125,7 @@ type ID string
 
 // Named is the Provider an id names; false for an adapter this app does not name.
 func (id ID) Named() (Provider, bool) {
-	for _, p := range order.Members() {
-		if p.ID() == id {
-			return p, true
-		}
-	}
-	return "", false
+	return order.Parse(string(id))
 }
 
 // ID is the Provider's id in the provider catalog.

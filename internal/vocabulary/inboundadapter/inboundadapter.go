@@ -31,12 +31,7 @@ var order = closedset.Order[Adapter]{
 // Named is the Adapter of the provider the catalog names by id; false when no built-in adapter
 // reads that provider's callbacks.
 func Named(id providers.ID) (Adapter, bool) {
-	for _, a := range order.Members() {
-		if string(a) == string(id) {
-			return a, true
-		}
-	}
-	return "", false
+	return order.Parse(string(id))
 }
 
 // Values is every Adapter as a string, for the ent enum column typed with it.
