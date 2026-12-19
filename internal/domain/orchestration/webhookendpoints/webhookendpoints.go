@@ -140,11 +140,15 @@ func (m *Module) RegenerateSecret(ctx context.Context, s *ent.Scoped, id int64) 
 // TestSend delivers a sample event of the given type to the endpoint, shaped and signed as a real
 // delivery of that type (events.SampleWebhook), and returns what the receiver answered. It is synchronous, works on a
 // disabled endpoint and never touches the failure state. Its delivery is also
-// recorded as an explicit Audit entry (webhook_endpoint.test).
-func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventType string) (TestResult, error) {
+// recorded as an explicit Audit entry (webhook_endpoint.test). A Suppression event type is sent only
+// when authorizeSuppressions, the caller's authority, allows it, as for Create and Update.
+func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventType string, authorizeSuppressions func() error) (TestResult, error) {
 	selection := SelectionOf(eventType)
 	if !selection.valid() || len(selection.Channels) > 1 {
 		return TestResult{}, ErrInvalidEventType
+	}
+	if err := authorizeSuppressionSubscription([]string{eventType}, authorizeSuppressions); err != nil {
+		return TestResult{}, err
 	}
 	if selection.Action == events.NameAuditEntry && (m.lic == nil || !m.lic.Licensed()) {
 		return TestResult{}, validation.RefuseField(fieldname.EventType, "webhooks: audit.entry needs an Enterprise license", i18n.ErrorsWebhookAuditNeedsLicense)

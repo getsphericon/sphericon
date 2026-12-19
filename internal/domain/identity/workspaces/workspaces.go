@@ -420,6 +420,34 @@ func (m *Module) Exists(ctx context.Context, id int64) error {
 	return err
 }
 
+// Journal reads the publication metadata of the Workspace id's event journal, whatever its
+// deletion state. An unknown id, 0 included, is ErrNotFound: it is never read as the Instance.
+func (m *Module) Journal(ctx context.Context, id int64, q events.JournalQuery) (events.JournalPage, error) {
+	if err := m.Exists(ctx, id); err != nil {
+		return events.JournalPage{}, err
+	}
+	return m.bus.WorkspaceJournal(ctx, id, q)
+}
+
+// ReplayEvents queues one report consumer's jobs again for the events the Workspace id recorded in
+// the request's interval (events.Bus.Replay). A Workspace that is unknown, deleted or erased is
+// events.ErrReplayWorkspaceUnavailable, naming the id; the bus checks the last two again under the
+// Workspace's lock in its own transaction.
+func (m *Module) ReplayEvents(ctx context.Context, id int64, req events.ReplayRequest) (events.ReplayResult, error) {
+	err := m.Exists(ctx, id)
+	if errors.Is(err, ErrNotFound) {
+		err = events.ErrReplayWorkspaceUnavailable
+	}
+	if err != nil {
+		return events.ReplayResult{}, fmt.Errorf("workspace %d: %w", id, err)
+	}
+	result, err := m.bus.Replay(ctx, id, req)
+	if errors.Is(err, events.ErrReplayWorkspaceUnavailable) {
+		return events.ReplayResult{}, fmt.Errorf("workspace %d: %w", id, err)
+	}
+	return result, err
+}
+
 // Live is a Workspace that is not deleted (ADR 0043): every lookup that must not reach a
 // deleted Workspace (its Members' scope, the lists, the Instance-wide readers) uses it, so
 // "live" is stated once.

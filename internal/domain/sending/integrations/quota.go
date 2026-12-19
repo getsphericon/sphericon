@@ -70,8 +70,16 @@ func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, l
 // sends into a stopped account. A later success clears the warning. Providers that
 // cannot report a quota (SMTP) are left untouched.
 // An error is returned only when the stored config cannot be read or the row cannot
-// be written.
-func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+// be written. An Integration that is gone or deleted (ADR 0099) since the job was queued is nothing to
+// do.
+func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) error {
+	integ, err := s.Integration().Query().Where(integration.ID(id)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
 	reader, ok, err := m.quotaReader(ctx, s, integ)
 	if err != nil || !ok {
 		return err
