@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -128,8 +127,8 @@ func (st Stats) Figures() Figures {
 	case channels.Telegram: // Telegram gives only the acceptance (Sent), and cannot tell an open.
 	}
 	// A Sending window holds the Channel's messages, so it reports the sends judged by a single
-	// zone (workspaces.HasSendingWindow).
-	if workspaces.HasSendingWindow(st.Channel) {
+	// zone (channels.Channel.HasSendingWindow).
+	if st.Channel.HasSendingWindow() {
 		f.SingleZone = &st.SingleZone
 	}
 	return f

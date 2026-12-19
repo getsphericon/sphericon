@@ -55,9 +55,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -268,11 +271,11 @@ type Inputs interface {
 	// goverter:enum:transform value
 	OrderFeedIn(source siteapi.OrderFeed) orderorigin.Feed
 	// A change of the Control group (ADR 0163): a field left out stays as it is.
-	ControlGroupSet(source *siteapi.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput
+	ControlGroupSet(source *siteapi.SiteUpdateControlGroupInput) eligibility.SetControlGroupInput
 	// The whole of the Workspace's sending rules (ADR 0134, ADR 0137).
-	SendingRulesReplace(source *siteapi.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput
-	FrequencyCapIn(source siteapi.FrequencyCapInput) workspaces.FrequencyCap
-	SendingWindowIn(source siteapi.SendingWindowInput) workspaces.SendingWindowInput
+	SendingRulesReplace(source *siteapi.SiteReplaceSendingRulesInput) sendingrules.ReplaceInput
+	FrequencyCapIn(source siteapi.FrequencyCapInput) frequencycap.Setting
+	SendingWindowIn(source siteapi.SendingWindowInput) sendingwindow.SettingInput
 	// goverter:enum:transform value
 	FrequencyCapChannelIn(source siteapi.FrequencyCapChannel) channels.Channel
 	// goverter:enum:transform value
@@ -510,6 +513,11 @@ type Inputs interface {
 	// goverter:map EventTypes | webhookEventTypesIn
 	// goverter:ignore AuthorizeSuppressions
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
+	// The sample of a webhook test. The caller's authority over Suppression events is the request's,
+	// which the handler assigns.
+	// goverter:map EventType | WebhookEventType
+	// goverter:ignore AuthorizeSuppressions
+	WebhookTest(source *siteapi.TestWebhookInput) webhookendpoints.TestSendInput
 	// goverter:map EventTypes | webhookEventTypesPatch
 	// goverter:ignore AuthorizeSuppressions
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput

@@ -643,12 +643,19 @@ func HoldsWebhook(row *ent.Integration) bool {
 
 // ReleaseWebhook lets the bot of a deleted Telegram Integration go of its webhook, best effort: a
 // refusal of Telegram is logged and not retried, as the release on disabling a bot is. It is the
-// work of the job ReleaseWebhookArgs, queued by the deletion; row is the Integration as the job
-// reads it, and a kept one or one of another provider holds what it holds, so nothing is released.
+// work of the job ReleaseWebhookArgs, queued by the deletion; id is the Integration the job names,
+// read here in s (one erased since is nothing to release), and a kept one or one of another provider holds what it holds, so nothing is released.
 // Nor is a bot connected again since, which a kept Integration of any Workspace now holds: deleting
 // its webhook would take the new Integration's (ADR 0145). An error checking the claim is
 // returned for the job to retry.
-func (m *Module) ReleaseWebhook(ctx context.Context, s *ent.Scoped, row *ent.Integration) error {
+func (m *Module) ReleaseWebhook(ctx context.Context, s *ent.Scoped, id int64) error {
+	row, err := m.Get(ctx, s, id)
+	if errors.Is(err, ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
 	held := heldOf(row.Provider)
 	if held == nil || row.DiscardedAt == nil {
 		return nil

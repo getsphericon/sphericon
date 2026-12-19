@@ -36064,9 +36064,9 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 	}
 }
 
-// The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
-// message fields copied when the message is authored and changed for that message alone, held to the
-// Brand kit's rules. A write without one takes the Workspace's Brand kit. Every field is required.
+// The style of an email message (ADR 0218): its colors, fonts and button radius, set when the message
+// is authored and changed for that message alone. A write without one takes the Workspace's saved
+// style. Every field is required.
 // Ref: #/components/schemas/MessageStyle
 type MessageStyle struct {
 	// Color behind the message, `#rrggbb`.

@@ -45,9 +45,8 @@ func TestBroadcastAndAutomationSendsKeepTheirRenderedSubject(t *testing.T) {
 	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
 
-	broadcastReq, err := outboundmessages.BroadcastRecipient(bc, rec, contact)
-	require.NoError(t, err)
-	stepReq := outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, welcomeFirstEmailStepID, nil, contact,
+	broadcastReq := broadcastRequest(bc, rec, contact)
+	stepReq := automationStep(automation, run, welcomeFirstEmailStepID, nil, contact,
 		outboundmessages.EmailContent{Subject: "Hi {{ first_name }}, from a step", Body: htmlBody}, outboundmessages.Waited{})
 
 	for name, req := range map[string]outboundmessages.Request{"a recipient": broadcastReq, "a step": stepReq} {

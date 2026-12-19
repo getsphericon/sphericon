@@ -24,7 +24,7 @@ var ErrConflictingFact = errors.New("order fact conflicts with an accepted finan
 var _ = db.Declare(db.Fault("orderfactidentity_workspace_id_identity_key", "financial identity bindings are inserted under the Workspace's Orders lock"))
 
 // LockKey is the advisory lock of a Workspace's order facts: the intake (AcceptIn) and the
-// recorder (events.RecordOrder) hold it to the end of their transactions.
+// recorder (orderrecording.UseCase.RecordFromEvent) hold it to the end of their transactions.
 func LockKey(workspaceID int64) int64 { return postgres.WorkspaceKey("orders", workspaceID) }
 
 // LockIntake takes the Workspace's Orders lock in the transaction s is bound to, to its end. An

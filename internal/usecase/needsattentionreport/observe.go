@@ -9,7 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
@@ -19,20 +19,23 @@ import (
 func (m *UseCase) Observe(ctx context.Context, s *ent.Scoped) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		subscribed, err := m.endpoints.SubscribesToAttention(ctx, l.Scope())
-		if err != nil || !subscribed {
+		if err != nil {
 			return err
+		}
+		if !subscribed {
+			return m.observation.Forget(ctx, l)
 		}
 		blocked, err := m.blocked(ctx, l.Scope())
 		if err != nil {
 			return err
 		}
-		return m.endpoints.RecordAttention(ctx, l, blocked)
+		return m.observation.Record(ctx, l, blocked)
 	})
 }
 
 // blocked is the blocked items of the report and the Workspace's own standing, both read from one
 // read of its row. Only the readers that can yield a blocked item run.
-func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoints.BlockedItem, error) {
+func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]attentionobservation.BlockedItem, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -41,11 +44,11 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 	if err != nil {
 		return nil, err
 	}
-	var blocked []webhookendpoints.BlockedItem
+	var blocked []attentionobservation.BlockedItem
 	// aboutWorkspace adds a blocked item whose object is the Workspace itself: its standing, or a
 	// missing postal address or Consent statement (ADR 0209, ADR 0268). A zero start is the first observation's.
 	aboutWorkspace := func(kind orchestrationevents.AttentionKind, start time.Time) {
-		blocked = append(blocked, webhookendpoints.BlockedItem{
+		blocked = append(blocked, attentionobservation.BlockedItem{
 			Kind: kind, ObjectType: orchestrationevents.AttentionObjectWorkspace,
 			ObjectID: strconv.FormatInt(s.WorkspaceID(), 10), StartedAt: start,
 		})
@@ -63,7 +66,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 		if item.Subject == nil {
 			return nil, fmt.Errorf("blocked attention item %s has no subject", item.Kind)
 		}
-		blocked = append(blocked, webhookendpoints.BlockedItem{
+		blocked = append(blocked, attentionobservation.BlockedItem{
 			Kind: attentionKindOf(item.Kind), ObjectType: attentionObjectTypeOf(item.Subject.Type),
 			ObjectID: strconv.FormatInt(item.Subject.ID, 10), StartedAt: start, Bounces: attentionBounces(item.Bounces),
 		})

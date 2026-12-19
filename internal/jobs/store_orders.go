@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 )
 
 type ProcessStoreOrderArgs = callbackinterpretation.ProcessStoreOrderArgs
@@ -75,10 +74,10 @@ type ReconcileStoreOrdersWorker struct {
 	river.WorkerDefaults[ReconcileStoreOrdersArgs]
 
 	ent    *ent.Unscoped
-	orders *orderimport.UseCase
+	orders *connections.Module
 }
 
-func NewReconcileStoreOrdersWorker(client *ent.Unscoped, orders *orderimport.UseCase) *ReconcileStoreOrdersWorker {
+func NewReconcileStoreOrdersWorker(client *ent.Unscoped, orders *connections.Module) *ReconcileStoreOrdersWorker {
 	return &ReconcileStoreOrdersWorker{ent: client, orders: orders}
 }
 
@@ -87,5 +86,5 @@ func (*ReconcileStoreOrdersWorker) Timeout(*river.Job[ReconcileStoreOrdersArgs])
 }
 
 func (w *ReconcileStoreOrdersWorker) Work(ctx context.Context, job *river.Job[ReconcileStoreOrdersArgs]) error {
-	return w.orders.Reconcile(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.ConnectionID)
+	return w.orders.ReconcileOrders(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.ConnectionID)
 }

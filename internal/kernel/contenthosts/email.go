@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"golang.org/x/net/html"
+
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 // email is the extraction of an email: its HTML as written, parsed as a mail client parses it
@@ -93,12 +95,8 @@ func srcset(value string) []string {
 
 // pastTag is the index after the character at i of s, or after the whole merge tag that opens at i.
 func pastTag(s string, i int) int {
-	for _, tag := range [][2]string{{"{{", "}}"}, {"{%", "%}"}} {
-		if strings.HasPrefix(s[i:], tag[0]) {
-			if end := strings.Index(s[i+2:], tag[1]); end >= 0 {
-				return i + 2 + end + 2
-			}
-		}
+	if end := liquid.End(s, i); end != -1 {
+		return end
 	}
 	return i + 1
 }

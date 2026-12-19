@@ -4,7 +4,6 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/auth"
 )
 
 // SiteAuthForgotPassword asks for a reset link to be mailed (users.Requests.PasswordReset). It
@@ -36,7 +35,7 @@ func (h *Handlers) SiteAuthVerifyEmail(ctx context.Context, req *siteapi.SiteVer
 		return nil, err
 	}
 	// The session starts after the epoch bump VerifyEmailLink made, so it is the only one.
-	cookie, err := h.Sessions.Issue(done.User, auth.Session{Method: auth.MethodEmail})
+	cookie, err := h.Sessions.Issue(done.User, done.Session)
 	if err != nil {
 		return nil, err
 	}

@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -237,7 +239,7 @@ func TestAWithheldOwnerCannotSwitchTheRequirementOn(t *testing.T) {
 func TestAStrongSessionMeetsTheRequirementWithoutASecondFactor(t *testing.T) {
 	env := requirementEnv(t, ritaGraceEnds.Add(time.Hour))
 	path := "/site/workspaces/" + testhelper.ID(fixtures.UmbrellaID) + "/tags"
-	get := func(method apiauth.Method) int {
+	get := func(method sessions.Method) int {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 		token := env.SiteToken(t, fixtures.UmbrellaOwnerRitaEmail, func(c *apiauth.SessionClaims) {
 			c.Method = method
@@ -247,10 +249,10 @@ func TestAStrongSessionMeetsTheRequirementWithoutASecondFactor(t *testing.T) {
 		return rec.Code
 	}
 
-	assert.Equal(t, http.StatusForbidden, get(apiauth.MethodPassword))
-	assert.Equal(t, http.StatusForbidden, get(apiauth.MethodProvider))
-	assert.Equal(t, http.StatusOK, get(apiauth.MethodSecondFactor))
-	assert.Equal(t, http.StatusOK, get(apiauth.MethodPasskey))
+	assert.Equal(t, http.StatusForbidden, get(sessions.MethodPassword))
+	assert.Equal(t, http.StatusForbidden, get(sessions.MethodProvider))
+	assert.Equal(t, http.StatusOK, get(sessions.MethodSecondFactor))
+	assert.Equal(t, http.StatusOK, get(sessions.MethodPasskey))
 }
 
 // The grace end the Workspace list shows follows the withhold decision: a Passkey session
@@ -259,7 +261,7 @@ func TestTheGraceEndFollowsTheStrengthOfTheSession(t *testing.T) {
 	// Keys' requirement began 2026-06-01 12:00; its owner holds a Passkey and no Second factor.
 	c := testhelper.NewClock(time.Date(2026, 6, 2, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	graceEnds := func(method apiauth.Method) any {
+	graceEnds := func(method sessions.Method) any {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil)
 		token := env.SiteToken(t, fixtures.KeysOwnerEmail, func(c *apiauth.SessionClaims) {
 			c.Method = method
@@ -274,8 +276,8 @@ func TestTheGraceEndFollowsTheStrengthOfTheSession(t *testing.T) {
 		return list[0]["secondFactorGraceEndsAt"]
 	}
 
-	assert.NotNil(t, graceEnds(apiauth.MethodPassword))
-	assert.NotNil(t, graceEnds(apiauth.MethodProvider))
-	assert.Nil(t, graceEnds(apiauth.MethodPasskey), "a Passkey session has no grace to count down")
-	assert.Nil(t, graceEnds(apiauth.MethodSecondFactor))
+	assert.NotNil(t, graceEnds(sessions.MethodPassword))
+	assert.NotNil(t, graceEnds(sessions.MethodProvider))
+	assert.Nil(t, graceEnds(sessions.MethodPasskey), "a Passkey session has no grace to count down")
+	assert.Nil(t, graceEnds(sessions.MethodSecondFactor))
 }

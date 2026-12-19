@@ -78,7 +78,10 @@ const onsiteFormsPath = "internal/domain/orchestration/onsiteforms"
 // notifiesPath is the package of the notifies module, which owns the Notify table.
 const notifiesPath = "internal/domain/orchestration/notifies"
 
-// webhookEndpointsPath owns webhook subscriptions, delivery and attention observations.
+// attentionObservationPath owns the Needs attention observation the webhooks diff.
+const attentionObservationPath = "internal/domain/insights/attentionobservation"
+
+// webhookEndpointsPath owns webhook subscriptions and delivery.
 const webhookEndpointsPath = "internal/domain/orchestration/webhookendpoints"
 
 // workspacesPath is the package of the workspaces module, which owns the Workspace and the settings
@@ -119,7 +122,7 @@ var owners = map[string]string{
 	"ContactImportChunk":            "internal/domain/contacts/contactimports",
 	"ContactImportReportRow":        "internal/domain/contacts/contactimports",
 	"ContactTag":                    "internal/domain/contacts/contacts",
-	"ControlGroupPeriod":            workspacesPath,
+	"ControlGroupPeriod":            "internal/domain/contacts/eligibility",
 	"CustomField":                   "internal/domain/contacts/contacts",
 	"DefaultSendCap":                "internal/domain/identity/suspension",
 	"DownloadLink":                  "internal/domain/identity/downloadlinks",
@@ -136,7 +139,7 @@ var owners = map[string]string{
 	"EventJournalEntry":             "internal/infra/events",
 	"TrackingAttempt":               "internal/infra/events",
 	"EventReceipt":                  "internal/infra/events",
-	"FrequencyCap":                  workspacesPath,
+	"FrequencyCap":                  "internal/domain/sending/frequencycap",
 	"FrequencyCount":                "internal/domain/sending/frequencycap",
 	"HeldOrderEvent":                ordersPath,
 	"Hold":                          "internal/domain/sending/holds",
@@ -188,7 +191,7 @@ var owners = map[string]string{
 	"SendingDomain":                 "internal/domain/sending/sendingdomains",
 	"SendingDomainEnvelope":         "internal/domain/sending/sendingdomains",
 	"SendingSetupSubmission":        "internal/domain/sending/connections",
-	"SendingWindow":                 workspacesPath,
+	"SendingWindow":                 "internal/domain/sending/sendingwindow",
 	"ServiceCredential":             "ee/domain/identity/servicecredentials",
 	"SignupItem":                    "internal/domain/identity/signupitems",
 	"SignupSurveyResponse":          "internal/domain/identity/signupsurveyresponses",
@@ -210,8 +213,8 @@ var owners = map[string]string{
 	"UserIdentity":                  "internal/domain/identity/users",
 	"UserTombstone":                 "internal/domain/identity/usertombstones",
 	"Visitor":                       "internal/domain/contacts/visitors",
-	"AttentionBaseline":             webhookEndpointsPath,
-	"AttentionItem":                 webhookEndpointsPath,
+	"AttentionBaseline":             attentionObservationPath,
+	"AttentionItem":                 attentionObservationPath,
 	"WebhookEndpoint":               webhookEndpointsPath,
 	"WebhookAttempt":                webhookEndpointsPath,
 	"WebhookEndpointHealth":         webhookEndpointsPath,

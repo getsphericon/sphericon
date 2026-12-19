@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -237,7 +238,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		if err != nil {
 			return out, err
 		}
-		req := outboundmessages.AutomationStep(walk.automation, walk.run, walk.version, walk.kept, st.ID, st.Integration(), walk.contact, content, outboundmessages.Waited{})
+		req := stepRequest(walk.automation, walk.run, walk.version, walk.kept, st.ID, st.Integration(), walk.contact, content, outboundmessages.Waited{})
 		message, err := m.out.PreviewAutomationStep(ctx, s, outboundmessages.PreviewAutomationStepInput{
 			Request: req, At: walk.at, OptOuts: walk.optOuts, Counts: walk.counts,
 		})
@@ -273,7 +274,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		}
 	case automationstep.Notify:
 		notify, err := m.notify.PreviewStep(ctx, s, walk.contact, notifies.StepNotify{
-			MembershipIDs: p.MembershipIDs, Text: p.Text, Variables: outboundmessages.EnrollmentVariables(walk.run, walk.kept),
+			MembershipIDs: p.MembershipIDs, Text: p.Text, Variables: enrollmentVariables(walk.run, walk.kept),
 		})
 		if err != nil {
 			return out, err
@@ -324,7 +325,7 @@ func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationst
 	}
 	write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: props}
 	value, err := m.people.PreviewFieldWrite(ctx, s, write)
-	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+	if reason, skipped := rules.FieldWriteSkip(err); skipped {
 		return nil, new(reason), nil
 	}
 	if err != nil {

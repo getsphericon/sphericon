@@ -3,8 +3,9 @@
 // the recipient's, and if not the next moment it is open in all of them, or that none comes within
 // a week. The zones are those the number's prefix may be in (phone.Zones: every zone of its country
 // when the prefix maps none), and the Contact's own when it is a valid one, which narrows the window
-// and, for a number in no zone, is the one zone it is judged in. It writes nothing: the windows are the Workspace's settings
-// (internal/domain/identity/workspaces), which it reads.
+// and, for a number in no zone, is the one zone it is judged in. The Workspace's windows are its own table: it owns their rows, their
+// checks and their replacement (settings.go), which the sending rules edit
+// (internal/domain/sending/sendingrules) coordinates with the Workspace's revision.
 package sendingwindow
 
 import (
@@ -15,7 +16,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entwindow "github.com/getsphericon/sphericon/ent/sendingwindow"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
@@ -29,7 +29,7 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // Rule is the Sending window rule of a Workspace's Channel: which of its windows holds a number. A
-// country's row outranks the Channel's for a number of that country (workspaces.TakesCountry).
+// country's row outranks the Channel's for a number of that country (channels.Channel.TakesCountry).
 type Rule struct {
 	channel channels.Channel
 	// own is the Channel's own window, nil without one; countries the windows of countries.
@@ -38,18 +38,26 @@ type Rule struct {
 }
 
 // Rule reads the Sending window rule of the scoped Workspace's Channel ch from its window rows. A
-// Channel no window holds (workspaces.HasSendingWindow) has a rule with none.
+// Channel no window holds (channels.Channel.HasSendingWindow) has a rule with none.
 func (m *Module) Rule(ctx context.Context, s *ent.Scoped, ch channels.Channel) (Rule, error) {
 	rule := Rule{channel: ch, countries: map[string]window.Window{}}
-	if !workspaces.HasSendingWindow(ch) {
+	if !ch.HasSendingWindow() {
 		return rule, nil
 	}
 	rows, err := s.SendingWindow().Query().Where(entwindow.ChannelEQ(ch)).All(ctx)
 	if err != nil {
 		return Rule{}, fmt.Errorf("sendingwindow: read the windows: %w", err)
 	}
+	settings := make([]Setting, 0, len(rows)+1)
 	for _, r := range rows {
-		w := window.NewWindow(workspaces.WindowHours(r))
+		settings = append(settings, Setting{Channel: r.Channel, Country: r.Country, Hours: Hours(r)})
+	}
+	// The Channel's Default holds while the Workspace has no row of its own on it.
+	for _, r := range WithDefaults(settings) {
+		if r.Channel != ch {
+			continue
+		}
+		w := window.NewWindow(r.Hours)
 		if r.Country == nil {
 			rule.own = &w
 			continue
@@ -62,7 +70,7 @@ func (m *Module) Rule(ctx context.Context, s *ent.Scoped, ch channels.Channel) (
 // window is the window that holds number, and whether one does: its country's row when the
 // Channel takes one and the Workspace has it, else the Channel's own.
 func (r Rule) window(number string) (window.Window, bool) {
-	if workspaces.TakesCountry(r.channel) {
+	if r.channel.TakesCountry() {
 		if w, ok := r.countries[phone.Country(number)]; ok {
 			return w, true
 		}

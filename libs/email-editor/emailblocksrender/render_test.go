@@ -14,7 +14,7 @@ import (
 
 var update = flag.Bool("update", false, "rewrite testdata/golden.html from the current render")
 
-// style is a message's style as a Brand kit gives it.
+// style is a message's style as a default style gives it.
 var style = emailblocks.Style{
 	BackgroundColor: "#ffffff",
 	TextColor:       "#111827",

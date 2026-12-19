@@ -89,15 +89,49 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		if err != nil || target.FormEngagementConsentAt == 0 {
 			return err
 		}
-		_, err = m.tracking.RecordIn(ctx, sc, engagementtracking.RecordInput{
-			Channel: channels.Email, Destination: dest, State: engagementtracking.Granted,
-			Provenance: engagementtracking.OnsiteForm, OccurredAt: time.Unix(target.FormEngagementConsentAt, 0),
-		})
-		if errors.Is(err, engagementtracking.ErrRefusalStands) {
-			return nil
-		}
-		return err
+		return m.grantFormTracking(ctx, sc, dest, time.Unix(target.FormEngagementConsentAt, 0))
 	})
+}
+
+// grantFormTracking records the Engagement tracking consent a form's permission gave email
+// destination at observedAt. A refusal of tracking the person made stands: nothing is recorded then
+// and it is no error (ErrRefusalStands).
+func (m *Module) grantFormTracking(ctx context.Context, s *ent.Scoped, destination string, observedAt time.Time) error {
+	_, err := m.tracking.RecordIn(ctx, s, engagementtracking.RecordInput{
+		Channel: channels.Email, Destination: destination, State: engagementtracking.Granted,
+		Provenance: engagementtracking.OnsiteForm, OccurredAt: observedAt,
+	})
+	if errors.Is(err, engagementtracking.ErrRefusalStands) {
+		return nil
+	}
+	return err
+}
+
+// ObserveForm decides what a form submit observing target's address does to its consent, in the
+// transaction s is bound to. It reports whether the person must confirm the address (double
+// opt-in): the Workspace requires confirmed opt-in or the address opted out of everything, and the
+// caller then sends the confirmation request, which this module cannot. Otherwise, when the
+// submit carried the permission (target.FormEngagementConsentAt), it grants the address Engagement
+// tracking consent as of observedAt, a standing refusal of tracking left as it is. The confirmation
+// carry (Carry) and the import (contactimports) keep their own rules: Carry moves a Confirmation
+// that already exists and an import records consent its file names with evidence; neither asks a
+// person to confirm.
+func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, observedAt time.Time) (bool, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return false, err
+	}
+	optedOut, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, target.Destination)
+	if err != nil {
+		return false, err
+	}
+	if ws.RequireConfirmedOptIn || optedOut {
+		return true, nil
+	}
+	if target.FormEngagementConsentAt == 0 {
+		return false, nil
+	}
+	return false, m.grantFormTracking(ctx, s, target.Destination, observedAt)
 }
 
 // A page return requires a standing opt-out and the current holder. Read them under the
@@ -137,8 +171,7 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return fmt.Errorf("lock the returning contact: %w", err)
 	}
-	return m.bus.PublishIn(ctx, s, &contactevents.EmailResubscribed{
-		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
-		Source: sendingsource.KindEverything, Via: via, ObservedAt: at,
+	return m.unsubs.PublishEmailReturn(ctx, s, unsubscribes.EmailReturn{
+		ContactID: holder, Email: address, Source: sendingsource.Everything(), Via: via, ObservedAt: at,
 	})
 }

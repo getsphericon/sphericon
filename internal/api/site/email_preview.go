@@ -11,7 +11,7 @@ import (
 // body a save of the same content would store (ADR 0218), shown as a send renders it (ADR 0256): the
 // footer, the wrapped links and the pixel, every token inert. It writes nothing.
 func (h *Handlers) SiteEmailPreviewRender(ctx context.Context, req *siteapi.SitePreviewEmailInput, _ siteapi.SiteEmailPreviewRenderParams) (*siteapi.SitePreviewEmailResult, error) {
-	body, err := h.EmailPreview.Run(ctx, workspaceScope(ctx), inputs.EmailPreview(req))
+	body, err := h.Outbound.PreviewEmail(ctx, workspaceScope(ctx), inputs.EmailPreview(req))
 	if err != nil {
 		return nil, err
 	}

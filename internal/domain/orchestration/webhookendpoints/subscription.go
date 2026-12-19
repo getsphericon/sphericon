@@ -48,33 +48,28 @@ func receives(filter []string, delivery events.WebhookDelivery) bool {
 	})
 }
 
+// attentionEvents are the events a filter names to subscribe to Needs attention (ADR 0187).
+var attentionEvents = []string{orchestrationevents.NameAttentionOpened, orchestrationevents.NameAttentionResolved}
+
+// NamesAttention reports whether an event filter explicitly names an attention event.
+func NamesAttention(eventTypes []string) bool {
+	return slices.ContainsFunc(attentionEvents, func(name string) bool { return slices.Contains(eventTypes, name) })
+}
+
 // AttentionSubscriber selects enabled endpoints whose filter explicitly names an attention event.
 func AttentionSubscriber() predicate.WebhookEndpoint {
 	return webhookendpoint.And(webhookendpoint.DisabledAtIsNil(), func(s *sql.Selector) {
-		s.Where(sql.Or(
-			sqljson.ValueContains(webhookendpoint.FieldEventTypes, orchestrationevents.NameAttentionOpened),
-			sqljson.ValueContains(webhookendpoint.FieldEventTypes, orchestrationevents.NameAttentionResolved),
-		))
+		named := make([]*sql.Predicate, 0, len(attentionEvents))
+		for _, name := range attentionEvents {
+			named = append(named, sqljson.ValueContains(webhookendpoint.FieldEventTypes, name))
+		}
+		s.Where(sql.Or(named...))
 	})
 }
 
 // SubscribesToAttention reports whether this Workspace observes blocked items (ADR 0187).
 func (*Module) SubscribesToAttention(ctx context.Context, s *ent.Scoped) (bool, error) {
 	return s.WebhookEndpoint().Query().Where(AttentionSubscriber()).Exist(ctx)
-}
-
-// forgetUnsubscribed drops the previous observation in the transaction that ends a subscription.
-// Even a gap entirely between observations must start the next subscription with a silent baseline.
-func (m *Module) forgetUnsubscribed(ctx context.Context, l *ent.WorkspaceLocked) error {
-	subscribed, err := m.SubscribesToAttention(ctx, l.Scope())
-	if err != nil || subscribed {
-		return err
-	}
-	if _, err := l.AttentionItem().Delete().Exec(ctx); err != nil {
-		return err
-	}
-	_, err = l.AttentionBaseline().Delete().Exec(ctx)
-	return err
 }
 
 // Delivery is where a queued delivery goes: the endpoint's URL and its opened signing secret.

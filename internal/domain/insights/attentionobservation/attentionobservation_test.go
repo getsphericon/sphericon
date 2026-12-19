@@ -1,0 +1,181 @@
+package attentionobservation_test
+
+import (
+	"net/http"
+	"strconv"
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+)
+
+// observing observes AttentionLoss: its first endpoint is subscribed to the resolved event and the
+// Workspace has observed the fixture's lost Sending domain (fixtures/attention_items.yml).
+type observing struct {
+	t         *testing.T
+	env       *testhelper.TestEnv
+	endpoints *webhookendpoints.Module
+	editing   *webhookendpointediting.UseCase
+	module    *attentionobservation.Module
+}
+
+func newObserving(t *testing.T) *observing {
+	t.Helper()
+	env := testhelper.Setup(t)
+	return &observing{t: t, env: env, endpoints: testhelper.Module[*webhookendpoints.Module](env), editing: testhelper.Module[*webhookendpointediting.UseCase](env), module: testhelper.Module[*attentionobservation.Module](env)}
+}
+
+func (o *observing) scope() *ent.Scoped { return o.env.DB.Scoped(fixtures.AttentionLossID) }
+
+func (o *observing) endpoint(id int64) *ent.WebhookEndpoint {
+	o.t.Helper()
+	e, err := o.endpoints.Get(o.t.Context(), o.scope(), id)
+	require.NoError(o.t, err)
+	return e.WebhookEndpoint
+}
+
+func (o *observing) subscribed() *ent.WebhookEndpoint {
+	return o.endpoint(fixtures.WebhookAttentionLossSubscribedID)
+}
+
+func (o *observing) subscribeToAttention() {
+	o.t.Helper()
+	e := o.endpoint(fixtures.WebhookAttentionLossSecondID)
+	// test writes: subscribing after the observation is the change the next observation must not report
+	_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
+		Revision: new(e.Revision), EventTypes: patch.Set([]string{orchestrationevents.NameAttentionResolved}),
+	})
+	require.NoError(o.t, err)
+}
+
+func (o *observing) observe(blocked ...attentionobservation.BlockedItem) {
+	o.t.Helper()
+	ctx := o.t.Context()
+	require.NoError(o.t, o.env.Bus.WithinWorkspaceLockTx(ctx, o.scope(), func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		// test writes: Record is the operation under test: every caller asserts the items it observes and resolves
+		return o.module.Record(ctx, l, blocked)
+	}))
+}
+
+func (o *observing) stored() (items int, baseline bool) {
+	o.t.Helper()
+	items, err := o.scope().AttentionItem().Query().Count(o.t.Context())
+	require.NoError(o.t, err)
+	baseline, err = o.scope().AttentionBaseline().Query().Exist(o.t.Context())
+	require.NoError(o.t, err)
+	return items, baseline
+}
+
+// Lose and restore a subscription between observations. Only an uninterrupted subscription should
+// report the resolution of a previously observed blocked item.
+func TestObservationAfterLosingTheLastSubscriber(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		lose func(*observing) error
+	}{
+		{"filter replaced", func(o *observing) error {
+			e := o.subscribed()
+			// test writes: replacing the filter loses the last subscriber, the change between two observations that the test is about
+			_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
+				Revision: new(e.Revision), EventTypes: patch.Set([]string{"contact.created"}),
+			})
+			return err
+		}},
+		{"disabled by owner", func(o *observing) error {
+			e := o.subscribed()
+			// test writes: disabling the endpoint loses the last subscriber, the change between two observations that the test is about
+			_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
+				Revision: new(e.Revision), Enabled: patch.Set(false),
+			})
+			return err
+		}},
+		{"disabled after HTTP 410", func(o *observing) error {
+			// test writes: the provider's 410 disables the endpoint and loses the last subscriber, the change between two observations that the test is about
+			return o.endpoints.RecordDelivery(o.t.Context(), o.scope(), o.subscribed(), &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusGone})
+		}},
+		{"last endpoint deleted", func(o *observing) error {
+			// test writes: deleting the last endpoint loses the last subscriber, the change between two observations that the test is about
+			return o.endpoints.Delete(o.t.Context(), o.scope(), o.subscribed().ID)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			o := newObserving(t)
+			items, baseline := o.stored()
+			require.True(t, baseline)
+			require.NotZero(t, items)
+
+			require.NoError(t, tc.lose(o))
+			o.subscribeToAttention()
+			o.observe()
+
+			resolutions := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionResolved)
+			assert.Empty(t, resolutions, "a subscription that began after the observation does not report what it saw")
+			items, baseline = o.stored()
+			assert.Zero(t, items)
+			assert.True(t, baseline, "the observation after the gap is a first one")
+		})
+	}
+}
+
+func TestTheFirstObservationOfANewSubscriptionOnlyRecords(t *testing.T) {
+	o := newObserving(t)
+	// test writes: deleting the subscribed endpoint is the loss of a subscriber the observation then runs after
+	require.NoError(t, o.endpoints.Delete(t.Context(), o.scope(), o.subscribed().ID))
+	o.subscribeToAttention()
+
+	o.observe(attentionobservation.BlockedItem{
+		Kind: orchestrationevents.AttentionBroadcastHeld, ObjectType: orchestrationevents.AttentionObjectBroadcast, ObjectID: "2001",
+	})
+
+	opened := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionOpened)
+	assert.Empty(t, opened)
+	items, baseline := o.stored()
+	assert.Equal(t, 1, items)
+	assert.True(t, baseline)
+}
+
+func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
+	o := newObserving(t)
+	o.subscribeToAttention()
+	// test writes: deleting the subscribed endpoint is the loss of a subscriber the observation then runs after
+	require.NoError(t, o.endpoints.Delete(t.Context(), o.scope(), o.subscribed().ID))
+	o.observe()
+	changes := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionResolved)
+	resolvedIDs := lo.Map(changes, func(c *orchestrationevents.AttentionChange, _ int) string { return c.ObjectID })
+	assert.Equal(t, []string{strconv.FormatInt(fixtures.SendingDomainLostID, 10)}, resolvedIDs)
+}
+
+// An opening of a held Broadcast carries the hard bounces, the messages sent and the Recipients left
+// as they stood when it opened (ADR 0269); a resolution keeps no figures.
+func TestTheOpeningOfABroadcastHeldForItsBouncesCarriesTheirFigures(t *testing.T) {
+	o := newObserving(t)
+
+	o.observe(attentionobservation.BlockedItem{
+		Kind: orchestrationevents.AttentionBroadcastHeld, ObjectType: orchestrationevents.AttentionObjectBroadcast, ObjectID: "2001",
+		Bounces: &orchestrationevents.AttentionBounces{HardBounces: 12, Sent: 100, Left: 40},
+	})
+	o.observe()
+
+	opened := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionOpened)
+	resolved := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionResolved)
+	openedBounces := lo.Map(opened, func(c *orchestrationevents.AttentionChange, _ int) *orchestrationevents.AttentionBounces {
+		return c.Bounces
+	})
+	assert.Equal(t, []*orchestrationevents.AttentionBounces{{HardBounces: 12, Sent: 100, Left: 40}}, openedBounces)
+	for _, change := range resolved {
+		assert.Nil(t, change.Bounces)
+	}
+}

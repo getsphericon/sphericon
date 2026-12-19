@@ -1401,3 +1401,5212 @@
   sunday_closes: 1440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Every other Workspace holds an own SMS window open all day (a default window would hold a text by
+# the hour the test runs at), so no fixture Workspace sends under sendingwindow.Default.
+- id: 3001555
+  workspace_id: 1555
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900000
+  workspace_id: 900000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900100
+  workspace_id: 900100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900200
+  workspace_id: 900200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900300
+  workspace_id: 900300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900400
+  workspace_id: 900400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3970000
+  workspace_id: 970000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3970001
+  workspace_id: 970001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3970002
+  workspace_id: 970002
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3970003
+  workspace_id: 970003
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3975000
+  workspace_id: 975000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3975010
+  workspace_id: 975010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3975020
+  workspace_id: 975020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3975040
+  workspace_id: 975040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3975050
+  workspace_id: 975050
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3975060
+  workspace_id: 975060
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904000
+  workspace_id: 904000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904100
+  workspace_id: 904100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904200
+  workspace_id: 904200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901000
+  workspace_id: 901000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902000
+  workspace_id: 902000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902100
+  workspace_id: 902100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902400
+  workspace_id: 902400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902500
+  workspace_id: 902500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902200
+  workspace_id: 902200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902300
+  workspace_id: 902300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902110
+  workspace_id: 902110
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902600
+  workspace_id: 902600
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902700
+  workspace_id: 902700
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3903100
+  workspace_id: 903100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3903200
+  workspace_id: 903200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3903400
+  workspace_id: 903400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3903300
+  workspace_id: 903300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3960000
+  workspace_id: 960000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3930100
+  workspace_id: 930100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3930200
+  workspace_id: 930200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3930300
+  workspace_id: 930300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3930500
+  workspace_id: 930500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3930400
+  workspace_id: 930400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980010
+  workspace_id: 980010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980011
+  workspace_id: 980011
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980012
+  workspace_id: 980012
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980020
+  workspace_id: 980020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980030
+  workspace_id: 980030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980040
+  workspace_id: 980040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980050
+  workspace_id: 980050
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980060
+  workspace_id: 980060
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980070
+  workspace_id: 980070
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980080
+  workspace_id: 980080
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980090
+  workspace_id: 980090
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3980100
+  workspace_id: 980100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920000
+  workspace_id: 920000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920200
+  workspace_id: 920200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920300
+  workspace_id: 920300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920400
+  workspace_id: 920400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920420
+  workspace_id: 920420
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920440
+  workspace_id: 920440
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920460
+  workspace_id: 920460
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920480
+  workspace_id: 920480
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920500
+  workspace_id: 920500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920520
+  workspace_id: 920520
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910100
+  workspace_id: 910100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910300
+  workspace_id: 910300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910200
+  workspace_id: 910200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910400
+  workspace_id: 910400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910500
+  workspace_id: 910500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910501
+  workspace_id: 910501
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910600
+  workspace_id: 910600
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910610
+  workspace_id: 910610
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910611
+  workspace_id: 910611
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3910612
+  workspace_id: 910612
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950000
+  workspace_id: 950000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950010
+  workspace_id: 950010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950011
+  workspace_id: 950011
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950012
+  workspace_id: 950012
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950013
+  workspace_id: 950013
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950014
+  workspace_id: 950014
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950015
+  workspace_id: 950015
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950016
+  workspace_id: 950016
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950017
+  workspace_id: 950017
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950018
+  workspace_id: 950018
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950030
+  workspace_id: 950030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950031
+  workspace_id: 950031
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950032
+  workspace_id: 950032
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950033
+  workspace_id: 950033
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950040
+  workspace_id: 950040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950041
+  workspace_id: 950041
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950042
+  workspace_id: 950042
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950043
+  workspace_id: 950043
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950045
+  workspace_id: 950045
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950050
+  workspace_id: 950050
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950051
+  workspace_id: 950051
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950052
+  workspace_id: 950052
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950053
+  workspace_id: 950053
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950054
+  workspace_id: 950054
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950055
+  workspace_id: 950055
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950060
+  workspace_id: 950060
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950061
+  workspace_id: 950061
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950062
+  workspace_id: 950062
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950063
+  workspace_id: 950063
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950064
+  workspace_id: 950064
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950065
+  workspace_id: 950065
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950066
+  workspace_id: 950066
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950067
+  workspace_id: 950067
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950068
+  workspace_id: 950068
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950069
+  workspace_id: 950069
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3950093
+  workspace_id: 950093
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946000
+  workspace_id: 946000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946100
+  workspace_id: 946100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946200
+  workspace_id: 946200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946300
+  workspace_id: 946300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946400
+  workspace_id: 946400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946500
+  workspace_id: 946500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946700
+  workspace_id: 946700
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946800
+  workspace_id: 946800
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946900
+  workspace_id: 946900
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946960
+  workspace_id: 946960
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3946990
+  workspace_id: 946990
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947000
+  workspace_id: 947000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947100
+  workspace_id: 947100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947200
+  workspace_id: 947200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947300
+  workspace_id: 947300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947400
+  workspace_id: 947400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947500
+  workspace_id: 947500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947600
+  workspace_id: 947600
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947700
+  workspace_id: 947700
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947800
+  workspace_id: 947800
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947900
+  workspace_id: 947900
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3947950
+  workspace_id: 947950
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3955200
+  workspace_id: 955200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3944100
+  workspace_id: 944100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3944200
+  workspace_id: 944200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3986001
+  workspace_id: 986001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3986002
+  workspace_id: 986002
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3988000
+  workspace_id: 988000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3988100
+  workspace_id: 988100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928000
+  workspace_id: 928000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928010
+  workspace_id: 928010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928100
+  workspace_id: 928100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928101
+  workspace_id: 928101
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928102
+  workspace_id: 928102
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928103
+  workspace_id: 928103
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928104
+  workspace_id: 928104
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928105
+  workspace_id: 928105
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928110
+  workspace_id: 928110
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928200
+  workspace_id: 928200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928210
+  workspace_id: 928210
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928220
+  workspace_id: 928220
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928230
+  workspace_id: 928230
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3919000
+  workspace_id: 919000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3919100
+  workspace_id: 919100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3919200
+  workspace_id: 919200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3919300
+  workspace_id: 919300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3919400
+  workspace_id: 919400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3974000
+  workspace_id: 974000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3974001
+  workspace_id: 974001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3974002
+  workspace_id: 974002
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3974010
+  workspace_id: 974010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3974020
+  workspace_id: 974020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3974030
+  workspace_id: 974030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3974040
+  workspace_id: 974040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3913000
+  workspace_id: 913000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3913010
+  workspace_id: 913010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3913020
+  workspace_id: 913020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3913030
+  workspace_id: 913030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3913040
+  workspace_id: 913040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922000
+  workspace_id: 922000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922010
+  workspace_id: 922010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922101
+  workspace_id: 922101
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922110
+  workspace_id: 922110
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922120
+  workspace_id: 922120
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922130
+  workspace_id: 922130
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922140
+  workspace_id: 922140
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3922300
+  workspace_id: 922300
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3991000
+  workspace_id: 991000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3991001
+  workspace_id: 991001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3993000
+  workspace_id: 993000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3995000
+  workspace_id: 995000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3995010
+  workspace_id: 995010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3995020
+  workspace_id: 995020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3995030
+  workspace_id: 995030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3995040
+  workspace_id: 995040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3996000
+  workspace_id: 996000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3996001
+  workspace_id: 996001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3996100
+  workspace_id: 996100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3996101
+  workspace_id: 996101
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3996200
+  workspace_id: 996200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998000
+  workspace_id: 998000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998010
+  workspace_id: 998010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998020
+  workspace_id: 998020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998030
+  workspace_id: 998030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998040
+  workspace_id: 998040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998050
+  workspace_id: 998050
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998060
+  workspace_id: 998060
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998070
+  workspace_id: 998070
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998080
+  workspace_id: 998080
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998090
+  workspace_id: 998090
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998200
+  workspace_id: 998200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998210
+  workspace_id: 998210
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998220
+  workspace_id: 998220
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998120
+  workspace_id: 998120
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998130
+  workspace_id: 998130
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3998230
+  workspace_id: 998230
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000000
+  workspace_id: 1000000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000010
+  workspace_id: 1000010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000400
+  workspace_id: 1000400
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000410
+  workspace_id: 1000410
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000420
+  workspace_id: 1000420
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000500
+  workspace_id: 1000500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000520
+  workspace_id: 1000520
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000540
+  workspace_id: 1000540
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000560
+  workspace_id: 1000560
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000580
+  workspace_id: 1000580
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000600
+  workspace_id: 1000600
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000620
+  workspace_id: 1000620
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000640
+  workspace_id: 1000640
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000660
+  workspace_id: 1000660
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000680
+  workspace_id: 1000680
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000700
+  workspace_id: 1000700
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000720
+  workspace_id: 1000720
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000740
+  workspace_id: 1000740
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4000760
+  workspace_id: 1000760
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4010000
+  workspace_id: 1010000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4020000
+  workspace_id: 1020000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4020002
+  workspace_id: 1020002
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4020003
+  workspace_id: 1020003
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4020004
+  workspace_id: 1020004
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4020005
+  workspace_id: 1020005
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4020006
+  workspace_id: 1020006
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4040000
+  workspace_id: 1040000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4040001
+  workspace_id: 1040001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4040002
+  workspace_id: 1040002
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4050000
+  workspace_id: 1050000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4050100
+  workspace_id: 1050100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4060000
+  workspace_id: 1060000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4060020
+  workspace_id: 1060020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4060030
+  workspace_id: 1060030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4060031
+  workspace_id: 1060031
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4060032
+  workspace_id: 1060032
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4070010
+  workspace_id: 1070010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4070011
+  workspace_id: 1070011
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4090000
+  workspace_id: 1090000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4090010
+  workspace_id: 1090010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4080010
+  workspace_id: 1080010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4080020
+  workspace_id: 1080020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4080110
+  workspace_id: 1080110
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4110010
+  workspace_id: 1110010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4110020
+  workspace_id: 1110020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4110021
+  workspace_id: 1110021
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4110022
+  workspace_id: 1110022
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4110023
+  workspace_id: 1110023
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4120010
+  workspace_id: 1120010
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4130000
+  workspace_id: 1130000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4130001
+  workspace_id: 1130001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4130002
+  workspace_id: 1130002
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4150000
+  workspace_id: 1150000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4777000
+  workspace_id: 1777000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920700
+  workspace_id: 920700
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3920730
+  workspace_id: 920730
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4160000
+  workspace_id: 1160000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3903500
+  workspace_id: 903500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3903800
+  workspace_id: 903800
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4310000
+  workspace_id: 1310000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904700
+  workspace_id: 904700
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900500
+  workspace_id: 900500
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900600
+  workspace_id: 900600
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3928001
+  workspace_id: 928001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 5786000
+  workspace_id: 2786000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900800
+  workspace_id: 900800
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900810
+  workspace_id: 900810
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900820
+  workspace_id: 900820
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900830
+  workspace_id: 900830
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3971000
+  workspace_id: 971000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3940000
+  workspace_id: 940000
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -62,7 +63,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
-	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
@@ -90,6 +90,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/userlogin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
@@ -123,6 +124,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -157,21 +161,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
-	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
-	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -179,6 +181,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
+	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -496,11 +499,12 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(do.MustInvoke[*ent.Client](i), clock, do.MustInvoke[*events.Registry](i))
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
-		unsubs := unsubscribes.New()
+		unsubs := unsubscribes.New(bus)
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
+		bus.UseSubscribers(setupchecklist.Subscribers(workspaces.New(do.MustInvoke[*ent.Client](i), bus, clock))...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
@@ -571,7 +575,6 @@ var infraPackage = do.Package(
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
-			OrderImport:           do.MustInvoke[*orderimport.UseCase](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
@@ -858,6 +861,7 @@ var identityPackage = do.Package(
 			Throttle:            do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin),
 			Passwords:           do.MustInvoke[*credentials.Hasher](i),
 			Challenges:          do.MustInvoke[*authtoken.Signer](i),
+			Now:                 do.MustInvoke[Clock](i),
 			RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 		}), nil
 	}),
@@ -1124,6 +1128,16 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*frequencycap.Module, error) {
 		return frequencycap.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
+	// The Workspace's sending rules (ADR 0134, ADR 0137), the caps and windows of their owners read
+	// and replaced as one setting on the Workspace's revision.
+	do.Lazy(func(i do.Injector) (*sendingrules.Module, error) {
+		return sendingrules.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
+			do.MustInvoke[*frequencycap.Module](i), sendingwindow.New()), nil
+	}),
+	// The Workspace's Control group as a setting (ADR 0163).
+	do.Lazy(func(i do.Injector) (*eligibility.ControlGroups, error) {
+		return eligibility.NewControlGroups(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
 	// The Outbound send module (ADR 0015): the one place an email leaves sphericon on a
 	// Workspace's behalf, for every send surface.
 	do.Lazy(func(i do.Injector) (*outboundmessages.Module, error) {
@@ -1167,7 +1181,7 @@ var sendingPackage = do.Package(
 		return connections.NewWithdrawal(do.MustInvoke[*ent.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connections.Module, error) {
-		return connections.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).AppURL), nil
+		return connections.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1216,8 +1230,17 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*removalcheck.Module, error) {
 		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i)), nil
 	}),
+	// The Needs attention observation: the items the webhooks diff.
+	do.Lazy(func(i do.Injector) (*attentionobservation.Module, error) {
+		return attentionobservation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
 	// Webhooks, the one module of the test sends and of the delivery worker: the audit.entry rule
 	// asks the Edition whether the license is active.
+	// The creation and the edit of an endpoint, which drop the Needs attention observation of a Workspace
+	// nobody subscribes to before they may begin a subscription (ADR 0187).
+	do.Lazy(func(i do.Injector) (*webhookendpointediting.UseCase, error) {
+		return webhookendpointediting.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
 		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
@@ -1235,7 +1258,7 @@ var orchestrationPackage = do.Package(
 		return onsiteforms.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*onsiteforms.Submissions, error) {
-		return onsiteforms.NewSubmissions(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
+		return onsiteforms.NewSubmissions(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
@@ -1249,7 +1272,7 @@ var orchestrationPackage = do.Package(
 	// The Notify of a Rule's Action and, later, an Automation's Step: it asks whether the Instance
 	// has a System sender and how many Notifies a Workspace may queue in an hour.
 	do.Lazy(func(i do.Injector) (*notifies.Module, error) {
-		return notifies.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).NotifyCapPerHour,
+		return notifies.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).NotifyCapPerHour,
 			do.MustInvoke[SystemSender](i).EmailSender != nil), nil
 	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
@@ -1328,7 +1351,7 @@ var usecasePackage = do.Package(
 		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
-		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+		return orderrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
 	// The Instance activity (ADR 0231): the one consumer that records the facts of adoption.
 	do.Lazy(func(i do.Injector) (*instanceactivity.UseCase, error) {
@@ -1369,9 +1392,6 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*orderimport.UseCase, error) {
-		return orderimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexec.Executor](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
-	}),
 	do.Lazy(func(i do.Injector) (*customerimport.UseCase, error) {
 		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
 	}),
@@ -1384,8 +1404,8 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*brandkitsaving.UseCase, error) {
 		return brandkitsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emailtemplates.Module](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*emailpreview.UseCase, error) {
-		return emailpreview.New(brandkits.New(), do.MustInvoke[*outboundmessages.Module](i)), nil
+	do.Lazy(func(i do.Injector) (*templateediting.UseCase, error) {
+		return templateediting.New(do.MustInvoke[*emailtemplates.Module](i), templateuse.New()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*segmentpreview.UseCase, error) {
 		return segmentpreview.New(do.MustInvoke[*segments.Module](i)), nil
@@ -1393,8 +1413,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*eventsourceintake.UseCase, error) {
-		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i)), nil
+	do.Lazy(func(i do.Injector) (*eventsourceintake.Module, error) {
+		normalizer, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.EventSourceNormalizer)
+		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i), normalizer, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
@@ -1421,7 +1442,8 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i),
 			do.MustInvoke[*engagementtracking.Module](i),
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*preferencerequests.Module](i),
-			do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i),
+			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1433,7 +1455,7 @@ var usecasePackage = do.Package(
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
-		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that
@@ -1545,16 +1567,17 @@ var surfacesPackage = do.Package(
 		if err != nil {
 			return Handler{}, err
 		}
-		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
+		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i),
 			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
-				Links:    linksSurface(i),
-				Hooks:    apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), do.MustInvoke[*config.Config](i).AppURL),
-				Sources:  eventSourcesSurface(i),
-				Media:    apimedia.New(do.MustInvoke[*images.Module](i)),
-				External: do.MustInvoke[*externalAPI](i).Handler,
-				MCP:      mcp,
-				Staff:    staff,
+				Workspaces: do.MustInvoke[*workspaces.Module](i),
+				Links:      linksSurface(i),
+				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), do.MustInvoke[*config.Config](i).AppURL),
+				Sources:    eventSourcesSurface(i),
+				Media:      apimedia.New(do.MustInvoke[*images.Module](i)),
+				External:   do.MustInvoke[*externalAPI](i).Handler,
+				MCP:        mcp,
+				Staff:      staff,
 			}, do.MustInvoke[*oauth.Server](i))
 		if err != nil {
 			return Handler{}, err
@@ -1606,9 +1629,7 @@ func staffSurface(i do.Injector) (http.Handler, error) {
 func linksSurface(i do.Injector) http.Handler {
 	return apitracking.New(apitracking.Deps{
 		Engagement:  do.MustInvoke[*engagement.Recorder](i),
-		Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
 		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
-		Workspaces:  do.MustInvoke[*workspaces.Module](i),
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})
@@ -1617,16 +1638,13 @@ func linksSurface(i do.Injector) http.Handler {
 // eventSourcesSurface serves the Event sources' intake (`/sources/`, internal/api/sources).
 func eventSourcesSurface(i do.Injector) http.Handler {
 	keys := apiauth.NewEventSourceSecurity(do.MustInvoke[*ent.Client](i), do.MustInvoke[*eventsources.Module](i))
-	executor := do.MustInvoke[providerexec.Executor](i)
-	normalizer, _ := executor.(providerexec.EventSourceNormalizer)
-	return apisources.New(keys, do.MustInvoke[*eventsourceintake.UseCase](i), normalizer, do.MustInvoke[Clock](i))
+	return apisources.New(keys, do.MustInvoke[*eventsourceintake.Module](i))
 }
 
 // sharedDeps is what the /api and the /site handlers are both built from.
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
 		CustomerImport:       do.MustInvoke[*customerimport.UseCase](i),
-		OrderImport:          do.MustInvoke[*orderimport.UseCase](i),
 		OrderHooks:           do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 		Connections:          do.MustInvoke[*connections.Module](i),
 		ProviderCatalog:      do.MustInvoke[*providercatalog.Module](i),
@@ -1638,6 +1656,8 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Workspaces:           do.MustInvoke[*workspaces.Module](i),
 		WorkspaceView:        do.MustInvoke[*workspaceview.UseCase](i),
 		Revenues:             do.MustInvoke[*orders.Revenues](i),
+		SendingRules:         do.MustInvoke[*sendingrules.Module](i),
+		ControlGroups:        do.MustInvoke[*eligibility.ControlGroups](i),
 		Contacts:             do.MustInvoke[*contacts.Module](i),
 		Erasure:              do.MustInvoke[*contacterasure.UseCase](i),
 		Segments:             do.MustInvoke[*segments.Module](i),
@@ -1646,7 +1666,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Topics:               do.MustInvoke[*topics.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
 		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
-		EmailPreview:         do.MustInvoke[*emailpreview.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
 		CustomFieldRetyping:  do.MustInvoke[*customfieldretyping.UseCase](i),
@@ -1658,7 +1677,9 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Consent:              do.MustInvoke[*consentview.UseCase](i),
 		Templates:            do.MustInvoke[*emailtemplates.Module](i),
 		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
+		TemplateEditing:      do.MustInvoke[*templateediting.UseCase](i),
 		Webhooks:             do.MustInvoke[*webhookendpoints.Module](i),
+		WebhookEditing:       do.MustInvoke[*webhookendpointediting.UseCase](i),
 		Outbound:             do.MustInvoke[*outboundmessages.Module](i),
 
 		Integrations:          do.MustInvoke[*integrations.Module](i),

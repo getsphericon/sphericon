@@ -536,6 +536,7 @@ var (
 	ErrorsStaffInvitationInvalid                          = ID{key: "errors.staff_invitation_invalid"}
 	ErrorsStaffInvitationNotFound                         = ID{key: "errors.staff_invitation_not_found"}
 	ErrorsStaffInvitationTaken                            = ID{key: "errors.staff_invitation_taken"}
+	ErrorsStaffInvitationUndeliverable                    = ID{key: "errors.staff_invitation_undeliverable"}
 	ErrorsStaffLastAccessManager                          = ID{key: "errors.staff_last_access_manager"}
 	ErrorsStaffMemberDisabled                             = ID{key: "errors.staff_member_disabled"}
 	ErrorsStaffNotFound                                   = ID{key: "errors.staff_not_found"}

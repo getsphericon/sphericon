@@ -54,7 +54,7 @@ func (s *soukShop) sendCredited(n int, props map[string]any, channel channels.Ch
 // sendCreditedWith is sendCredited under ctx.
 func (s *soukShop) sendCreditedWith(ctx context.Context, n int, props map[string]any, channel channels.Channel) {
 	s.t.Helper()
-	in := events.OrderEvent{
+	in := orders.OrderEvent{
 		Action: orders.ActionCompleted, Properties: props, ContactID: fixtures.ContactSoukBuyerID,
 		OccurredAt: s.at(n), EventID: fmt.Sprintf("souk-%d", len(s.sent)+1),
 	}

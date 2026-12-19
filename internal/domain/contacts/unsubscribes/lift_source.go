@@ -20,6 +20,12 @@ type LiftSourceInput struct {
 	At  consentstamps.Occurrence
 }
 
+// SupportsSourceReturn reports whether a person can return to one source of the Channel: email and
+// Telegram can, and an SMS opt-out is lifted only as a whole (LiftSMS).
+func SupportsSourceReturn(channel channels.Channel) bool {
+	return channel == channels.Email || channel == channels.Telegram
+}
+
 var errSourceReturnUnavailable = validation.InvalidReference("unsubscribe: source return not available", i18n.ErrorsSendingSourceInvalid)
 
 // LiftSource lifts one email or Telegram source opt-out using fresh Destination proof. It joins
@@ -29,9 +35,7 @@ func (m *Module) LiftSource(ctx context.Context, s *ent.Scoped, in LiftSourceInp
 	if err := proof.Require(s.WorkspaceID(), key.Channel, key.Destination); err != nil {
 		return false, err
 	}
-	switch key.Channel {
-	case channels.Email, channels.Telegram:
-	case channels.SMS:
+	if !SupportsSourceReturn(key.Channel) {
 		return false, errSourceReturnUnavailable
 	}
 	if key.Source == sendingsource.Everything() {

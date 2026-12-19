@@ -256,3 +256,13 @@ func TestACallCarriesNoURL(t *testing.T) {
 		}))
 	})
 }
+
+// A merge tag ends at its closing delimiter outside a quoted string of Liquid: a `}}` and a space
+// inside a literal belong to the tag, so a srcset candidate holding it stays one URL.
+func TestAQuotedClosingDelimiterDoesNotEndAMergeTag(t *testing.T) {
+	got := hostsOfEmail(`<img srcset='https://{{ "}} x" }}/a.png 1x' alt="">`)
+
+	assert.Equal(t, []contenthosts.Host{
+		perRecipient(`https://{{ "}} x" }}/a.png`, contenthosts.Image),
+	}, got)
+}

@@ -304,10 +304,10 @@ func TestRegenerateSecretSignsWithTheNewSecretOnly(t *testing.T) {
 	assert.Equal(t, got.Secret, again.Secret)
 
 	rcv := newReceiver(t, got.Secret, http.StatusOK)
-	_, err = moduleAllowing(t, env, rcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, systemevent.ContactCreated)
+	_, err = moduleAllowing(t, env, rcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
 	require.NoError(t, err)
 	oldRcv := newReceiver(t, oldSecret, http.StatusOK)
-	_, err = moduleAllowing(t, env, oldRcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, systemevent.ContactCreated)
+	_, err = moduleAllowing(t, env, oldRcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
 	require.NoError(t, err)
 
 	current := rcv.deliveries()
@@ -331,7 +331,7 @@ func TestTestSendNamesTheVersionTheEndpointPins(t *testing.T) {
 	const older apiversion.Version = "2026-01-01"
 	require.Equal(t, older, pinned.APIVersion, "the fixture endpoint pins the version before the current one")
 
-	_, err = moduleAllowing(t, env, rcv).TestSend(t.Context(), hooked, pinned.ID, systemevent.EmailOpened)
+	_, err = moduleAllowing(t, env, rcv).TestSend(t.Context(), hooked, pinned.ID, webhookendpoints.TestSendInput{EventType: systemevent.EmailOpened})
 	require.NoError(t, err)
 
 	got := rcv.deliveries()
@@ -351,7 +351,7 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusAccepted)
 
-	res, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acme, fixtures.WebhookCodebasicsID, "email.confirmed")
+	res, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: "email.confirmed"})
 	require.NoError(t, err)
 	assert.True(t, res.Delivered)
 	assert.Equal(t, http.StatusAccepted, res.Status)
@@ -388,7 +388,7 @@ func TestTestSendReportsTheErrorKindAndLeavesTheFailureStateAlone(t *testing.T) 
 	require.NoError(t, err)
 	require.Nil(t, blockedBefore.Edges.Health.ConsecutiveFailures, "the loopback endpoint starts with no failure run")
 
-	res, err := moduleAllowing(t, env, rcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsFailingID, systemevent.EmailOpened)
+	res, err := moduleAllowing(t, env, rcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsFailingID, webhookendpoints.TestSendInput{EventType: systemevent.EmailOpened})
 	require.NoError(t, err)
 	assert.False(t, res.Delivered)
 	assert.Equal(t, webhookerror.HTTPStatus, res.Kind)
@@ -396,7 +396,7 @@ func TestTestSendReportsTheErrorKindAndLeavesTheFailureStateAlone(t *testing.T) 
 	assert.Equal(t, []string{fixtures.WebhookCodebasicsFailingURL}, lo.Map(rcv.deliveries(), deliveryAimedAt), "aimed at the endpoint's URL")
 
 	// A loopback address is a blocked one for the hardened client (WebhookHookedLoopback).
-	res, err = module(env, nil).TestSend(ctx, hooked, fixtures.WebhookHookedLoopbackID, systemevent.EmailOpened)
+	res, err = module(env, nil).TestSend(ctx, hooked, fixtures.WebhookHookedLoopbackID, webhookendpoints.TestSendInput{EventType: systemevent.EmailOpened})
 	require.NoError(t, err)
 	assert.Equal(t, webhookerror.BlockedAddress, res.Kind)
 	assert.Zero(t, res.Status)
@@ -423,14 +423,14 @@ func TestTestSendWorksOnADisabledEndpointAndRefusesABlankType(t *testing.T) {
 	rcv := newReceiver(t, "whsec_Y29kZWJhc2ljc19kaXNhYmxlZF9zZWNyZXQ=", http.StatusOK)
 	m := moduleAllowing(t, env, rcv)
 
-	res, err := m.TestSend(ctx, acme, fixtures.WebhookCodebasicsDisabledID, systemevent.ContactCreated)
+	res, err := m.TestSend(ctx, acme, fixtures.WebhookCodebasicsDisabledID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
 	require.NoError(t, err)
 	assert.True(t, res.Delivered)
 	assert.Equal(t, []string{fixtures.WebhookCodebasicsDisabledURL}, lo.Map(rcv.deliveries(), deliveryAimedAt), "aimed at the endpoint's URL")
 
-	_, err = m.TestSend(ctx, acme, fixtures.WebhookCodebasicsDisabledID, " ")
+	_, err = m.TestSend(ctx, acme, fixtures.WebhookCodebasicsDisabledID, webhookendpoints.TestSendInput{EventType: " "})
 	require.ErrorIs(t, err, webhookendpoints.ErrInvalidEventType)
-	_, err = m.TestSend(ctx, acme, fixtures.WebhookGlobexID, systemevent.ContactCreated)
+	_, err = m.TestSend(ctx, acme, fixtures.WebhookGlobexID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
 	require.ErrorIs(t, err, webhookendpoints.ErrNotFound)
 }
 
@@ -441,7 +441,7 @@ func TestTestSendIsAuditedAsAWebhookEndpointTest(t *testing.T) {
 	acting := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusOK)
 
-	_, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acting, fixtures.WebhookCodebasicsID, systemevent.EmailOpened)
+	_, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acting, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.EmailOpened})
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{fixtures.WebhookCodebasicsURL}, lo.Map(rcv.deliveries(), deliveryAimedAt), "aimed at the endpoint's URL")

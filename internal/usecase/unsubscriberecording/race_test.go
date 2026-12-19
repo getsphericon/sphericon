@@ -63,7 +63,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 func firstOptOut(ctx context.Context, dest string) func(ts *ent.Scoped, _ events.Publisher) error {
 	return func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the first opt-out is the write the racing opt-out under test is compared with
-		added, err := unsubscribes.New().Add(ctx, ts, unsubscribes.OptOut{
+		added, err := unsubscribes.New(nil).Add(ctx, ts, unsubscribes.OptOut{
 			Channel: channels.Email, Destination: dest, Source: sendingsource.Everything(),
 			Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
 		})

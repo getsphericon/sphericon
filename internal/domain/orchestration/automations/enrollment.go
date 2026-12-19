@@ -416,7 +416,7 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 	exits, goal := ExitsOf(v), v.Goal
 	ending := make([]predicate.Event, 0, len(exits)+1)
 	for _, exit := range exits {
-		if _, problem := validateSelection(exit, systemevent.UseExit); problem != "" {
+		if exit.Selection().Check(systemevent.UseExit) != nil {
 			continue
 		}
 		p, err := matching(s.WorkspaceID(), exit, exitScope(exit, a)...)
@@ -426,7 +426,7 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 		ending = append(ending, p)
 	}
 	if goal != nil {
-		if _, problem := validateSelection(*goal, systemevent.UseGoal); problem == "" {
+		if goal.Selection().Check(systemevent.UseGoal) == nil {
 			p, err := matching(s.WorkspaceID(), *goal)
 			if err != nil {
 				return "", nil, err
@@ -667,7 +667,7 @@ func endingOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, a *e
 		}
 	}
 	if v.Goal != nil {
-		if _, problem := validateSelection(*v.Goal, systemevent.UseGoal); problem == "" {
+		if v.Goal.Selection().Check(systemevent.UseGoal) == nil {
 			reached, err := matchesEvent(ctx, s, *v.Goal, action, row, liveOccurrence())
 			if err != nil || reached {
 				return triggerReachGoal, reached, err
@@ -686,7 +686,7 @@ func matchingExit(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, 
 		if (scopedOnly && !exit.CoversAutomationEmail) || (exit.CoversAutomationEmail && a == nil) {
 			continue
 		}
-		if _, problem := validateSelection(exit, systemevent.UseExit); problem != "" {
+		if exit.Selection().Check(systemevent.UseExit) != nil {
 			continue
 		}
 		extra := append(exitScope(exit, a), liveOccurrence())

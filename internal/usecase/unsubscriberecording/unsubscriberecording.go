@@ -57,6 +57,8 @@ type UseCase struct {
 	locks                *contactlock.Module
 	confirmations        *confirmations.Module
 	confirmationRequests *confirmationrequests.Module
+	tracker              *messagetoken.Tracker
+	workspaces           *workspaces.Module
 	now                  func() time.Time
 }
 
@@ -65,12 +67,13 @@ type UseCase struct {
 // the opt-outs, which an opt-out by hand is read back from, the Channel stops, which record an
 // opt-out on email, telegram and sms with its contacts effects, the consent read, which a
 // Contact's opt-out from its page answers, the Topics and the Preference page's Engagement tracking, Contacts and Integrations,
-// the Confirmation writer and requests, and the Instance clock.
+// the Confirmation writer and requests, the Tracker that reads the links, the Workspaces that scope
+// them, and the Instance clock.
 func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations.Module, unsubs *unsubscribes.Module,
-	stops *channelstop.Module, consent *contactconsent.Module, topicsModule *topics.Module, tracking *engagementtracking.Module, people *contacts.Module, providers *integrations.Module, requests *preferencerequests.Module, emailConfirmations *confirmations.Module, confirmationRequests *confirmationrequests.Module, now func() time.Time,
+	stops *channelstop.Module, consent *contactconsent.Module, topicsModule *topics.Module, tracking *engagementtracking.Module, people *contacts.Module, providers *integrations.Module, requests *preferencerequests.Module, emailConfirmations *confirmations.Module, confirmationRequests *confirmationrequests.Module, tracker *messagetoken.Tracker, spaces *workspaces.Module, now func() time.Time,
 ) *UseCase {
 	return &UseCase{
-		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, topics: topicsModule, tracking: tracking, contacts: people, integrations: providers, requests: requests, locks: contactlock.New(), confirmations: emailConfirmations, confirmationRequests: confirmationRequests, now: now,
+		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, topics: topicsModule, tracking: tracking, contacts: people, integrations: providers, requests: requests, locks: contactlock.New(), confirmations: emailConfirmations, confirmationRequests: confirmationRequests, tracker: tracker, workspaces: spaces, now: now,
 	}
 }
 
@@ -119,12 +122,20 @@ type stop struct {
 
 // record is RecordLink for an opt-out made as st says.
 func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, st stop) error {
-	dest, err := destinationOf(target.Channel, target.Destination)
-	if err != nil {
+	// A link signed with no destination records nothing; any other is the owner's to normalize.
+	if strings.TrimSpace(target.Destination) == "" {
+		return nil
+	}
+	dest, err := unsubscribes.Destination(target.Channel, target.Destination)
+	switch {
+	case errors.Is(err, unsubscribes.ErrDestinationInvalid) && target.Channel == channels.Email:
+		// The link was signed with it: an email string that is no address is a fault, not a refusal.
+		return emailaddress.ErrInvalid
+	case err != nil:
 		return err
 	}
 	target.Destination = dest
-	if target.Destination == "" || target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
+	if target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
 		return nil
 	}
 	// The Workspace comes from the sealed unsubscribe token (no membership or api
@@ -283,23 +294,4 @@ func publishAttribution(ctx context.Context, pub events.Publisher, target linkta
 		return nil
 	}
 	return pub.Publish(ctx, &contactevents.MessageUnsubscribed{WorkspaceID: target.WorkspaceID, OutboundMessageID: target.OutboundMessageID, ObservedAt: at})
-}
-
-// destinationOf is raw as the Destination of an opt-out on the Channel is keyed: an email address
-// in its Email case (ADR 0244), another Channel's trimmed. "" is none; an email string that is no
-// address is refused, as the link was signed with one.
-func destinationOf(channel channels.Channel, raw string) (string, error) {
-	switch channel {
-	case channels.Email:
-		address, err := emailaddress.Parse(raw)
-		switch {
-		case errors.Is(err, emailaddress.ErrRequired):
-			return "", nil
-		case err != nil:
-			return "", err
-		}
-		return address.String(), nil
-	case channels.SMS, channels.Telegram:
-	}
-	return strings.TrimSpace(raw), nil
 }

@@ -52,7 +52,7 @@ func Check(doc []byte, style emailblocks.Style) error {
 	return orNil(refused)
 }
 
-// CheckDocument holds a document of Email blocks that is not a message's (the Brand kit's footer) to
+// CheckDocument holds a document of Email blocks that is not a message's (a footer) to
 // the same schema and limits as Check, naming each violation under root (footer[0].type) instead of
 // under doc.
 func CheckDocument(doc []byte, root string) error {

@@ -7,6 +7,7 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
+	"github.com/getsphericon/sphericon/libs/liquid"
 	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
@@ -64,10 +65,8 @@ func webHref(n *html.Node) (string, bool) {
 		}
 		href := strings.TrimSpace(a.Val)
 		tag := len(href)
-		for _, open := range []string{"{{", "{%"} {
-			if i := strings.Index(href, open); i >= 0 {
-				tag = min(tag, i)
-			}
+		if spans := liquid.Spans(href); len(spans) > 0 {
+			tag = spans[0][0]
 		}
 		s := strings.ToLower(writtenScheme.FindString(href[:tag]))
 		return a.Val, s == "http:" || s == "https:" || (s == "" && tag < len(href))

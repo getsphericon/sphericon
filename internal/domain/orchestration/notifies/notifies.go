@@ -22,9 +22,9 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -59,19 +59,21 @@ var (
 
 // Module is the Notify.
 type Module struct {
-	bus *events.Bus
-	now func() time.Time
+	bus         *events.Bus
+	memberships *memberships.Module
+	now         func() time.Time
 	// capPerHour is how many queued Notifies a Workspace may have in an hour; at least 1.
 	capPerHour int
 	// systemSender says the Instance has outbound mail: a System sender.
 	systemSender bool
 }
 
-// New builds the Notify over the bus whose transaction carries a Notify's row and event. capPerHour
+// New builds the Notify over the bus whose transaction carries a Notify's row and event, and the
+// Memberships that say who of its recipients is still a Member. capPerHour
 // is the Instance's hourly cap of queued Notifies per Workspace, systemSender whether the Instance
 // has a System sender, and now the Instance clock.
-func New(bus *events.Bus, now func() time.Time, capPerHour int, systemSender bool) *Module {
-	return &Module{bus: bus, now: now, capPerHour: max(capPerHour, 1), systemSender: systemSender}
+func New(bus *events.Bus, ms *memberships.Module, now func() time.Time, capPerHour int, systemSender bool) *Module {
+	return &Module{bus: bus, memberships: ms, now: now, capPerHour: max(capPerHour, 1), systemSender: systemSender}
 }
 
 // Check refuses a Notify that cannot be saved or published: not one to ten Memberships, one twice,
@@ -90,7 +92,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, membershipIDs []int64
 	if _, err := liquid.Render(text, outboundmessages.Bindings(nil, outboundmessages.EventVariables("", nil))); err != nil {
 		return ErrTextUnparsable.Args(map[string]any{"Reason": err.Error()})
 	}
-	found, err := s.Membership().Query().Where(membership.IDIn(membershipIDs...)).IDs(ctx)
+	found, err := m.memberships.Known(ctx, s, membershipIDs)
 	if err != nil {
 		return fmt.Errorf("read the memberships of a notify: %w", err)
 	}
@@ -144,7 +146,7 @@ type StepNotify struct {
 	ContactID      int64
 	AutomationName string
 	// Variables are the merge tags the Enrollment binds besides the Contact's: `event`, `awaited`
-	// and `http` (outboundmessages.EnrollmentVariables).
+	// and `http` (outboundmessages.EnrollmentVariables, bound by automations).
 	Variables     map[string]any
 	MembershipIDs []int64
 	Text          string
@@ -291,7 +293,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 		return Outcome{Skipped: reason}, err
 	}
 
-	members, err := ts.Membership().Query().Where(membership.IDIn(in.membershipIDs...)).IDs(ctx)
+	members, err := m.memberships.Known(ctx, ts, in.membershipIDs)
 	if err != nil {
 		return Outcome{}, err
 	}
@@ -363,7 +365,7 @@ func (m *Module) CapReachedSince(ctx context.Context, s *ent.Scoped) (*time.Time
 
 // PreviewStep reads the existing Members and renders the text in the same way as a queued Notify.
 func (m *Module) PreviewStep(ctx context.Context, s *ent.Scoped, contact *ent.Contact, in StepNotify) (Outcome, error) {
-	members, err := s.Membership().Query().Where(membership.IDIn(in.MembershipIDs...)).IDs(ctx)
+	members, err := m.memberships.Known(ctx, s, in.MembershipIDs)
 	if err != nil {
 		return Outcome{}, err
 	}

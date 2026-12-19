@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+
 	"github.com/golang-jwt/jwt/v5"
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/require"
@@ -370,7 +372,7 @@ func (env *TestEnv) mintSiteToken(ctx context.Context, email string, edit func(*
 		return "", err
 	}
 	cfg := Module[*config.Config](env)
-	claims := apiauth.NewSessionClaims(u, apiauth.Session{Method: apiauth.MethodPassword}, Module[app.Clock](env)(), cfg.SessionTTL)
+	claims := apiauth.NewSessionClaims(u, sessions.Session{Method: sessions.MethodPassword}, Module[app.Clock](env)(), cfg.SessionTTL)
 	if edit != nil {
 		edit(&claims)
 	}

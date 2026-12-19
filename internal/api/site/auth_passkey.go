@@ -40,7 +40,7 @@ func (h *Handlers) SitePasskeyLoginFinish(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(res.Principal, auth.Session{Method: auth.MethodPasskey, PasskeyCheckAt: h.Clock()})
+	cookie, err := h.Sessions.Issue(res.Principal, res.Session)
 	if err != nil {
 		return nil, err
 	}

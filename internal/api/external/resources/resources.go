@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
@@ -60,6 +61,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -77,7 +80,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -512,7 +514,7 @@ type Converter interface {
 	CustomerImportModeToResource(source connection.CustomerImportMode) externalapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) externalapi.CustomerImportPreview
 	CustomerImportPageToResource(source customerimport.Page) externalapi.CustomerImportPage
-	OrderImportProgressToResource(source orderimport.Progress) externalapi.OrderImportProgress
+	OrderImportProgressToResource(source connections.OrderImportProgress) externalapi.OrderImportProgress
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -1155,14 +1157,14 @@ type Converter interface {
 	InboundAdapterNameToResource(source inboundadapter.Adapter) externalapi.InboundAdapterName
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	// goverter:useEmptyOnNil:slice
-	SendingRulesToResource(source workspaces.SendingRules) externalapi.SendingRules
-	FrequencyCapToResource(source workspaces.FrequencyCap) externalapi.FrequencyCap
+	SendingRulesToResource(source sendingrules.Rules) externalapi.SendingRules
+	FrequencyCapToResource(source frequencycap.Setting) externalapi.FrequencyCap
 	// goverter:useEmptyOnNil:slice
-	SendingWindowToResource(source workspaces.SendingWindow) externalapi.SendingWindow
+	SendingWindowToResource(source sendingwindow.Setting) externalapi.SendingWindow
 	SendingWindowHoursToResource(source window.OpenHours) externalapi.SendingWindowHours
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) externalapi.FrequencyCapChannel
-	// Only SMS has a Sending window (workspaces.HasSendingWindow).
+	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic

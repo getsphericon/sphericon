@@ -1,13 +1,18 @@
 package rules_test
 
 import (
+	"errors"
+	"fmt"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -49,4 +54,20 @@ func TestASetFieldIsSavedOnlyWhenItsFieldAndItsValueFit(t *testing.T) {
 	require.ErrorIs(t, create(set("plan", property(conditiontree.SourceHttp, "plan"))), rules.ErrInvalid, "a Rule has no HTTP step")
 	require.ErrorIs(t, create(set("plan", property(conditiontree.SourceTrigger, " "))), rules.ErrInvalid, "no key")
 	require.ErrorIs(t, create(set("plan", ruleaction.Value{})), rules.ErrInvalid, "no value")
+}
+
+// A Rule's Set field and an Automation's Set field step skip a refused field write for the same
+// reasons, whatever wraps the contacts module's sentinel; any other error is a failure.
+func TestAFieldWriteRefusalIsSkippedForTheReasonOfItsKind(t *testing.T) {
+	for err, want := range map[error]automationstep.SkipReason{
+		contacts.ErrNoSuchProperty:      automationstep.SkipNoProperty,
+		contacts.ErrCustomFieldType:     automationstep.SkipTypeMismatch,
+		contacts.ErrCustomFieldNotFound: automationstep.SkipNoField,
+	} {
+		reason, skipped := rules.FieldWriteSkip(fmt.Errorf("write: %w", err))
+		assert.True(t, skipped)
+		assert.Equal(t, want, reason)
+	}
+	_, skipped := rules.FieldWriteSkip(errors.New("the Contact is gone"))
+	assert.False(t, skipped, "any other error is a failure, not a skip")
 }

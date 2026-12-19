@@ -14,9 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -29,7 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -64,15 +62,14 @@ type Submissions struct {
 	bus           *events.Bus
 	contacts      *contacts.Module
 	visitors      *visitors.Module
-	tracking      *engagementtracking.Module
+	consent       *confirmations.Module
 	now           func() time.Time
 	proofSecret   string
-	unsubs        *unsubscribes.Module
 	confirmations *confirmationrequests.Module
 }
 
-func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visitors.Module, tracking *engagementtracking.Module, unsubs *unsubscribes.Module, confirmations *confirmationrequests.Module, proofSecret string, now func() time.Time) *Submissions {
-	return &Submissions{bus: bus, contacts: people, visitors: visitorStore, tracking: tracking, unsubs: unsubs, confirmations: confirmations, now: now, proofSecret: proofSecret}
+func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visitors.Module, consent *confirmations.Module, requests *confirmationrequests.Module, proofSecret string, now func() time.Time) *Submissions {
+	return &Submissions{bus: bus, contacts: people, visitors: visitorStore, consent: consent, confirmations: requests, now: now, proofSecret: proofSecret}
 }
 
 func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) error {
@@ -195,32 +192,11 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 	if lo.FromPtr(in.Permission) {
 		target.FormEngagementConsentAt = ev.OccurredAt.Unix()
 	}
-	return m.recordEmailConsent(ctx, s, target, ev.OccurredAt)
-}
-
-func (m *Submissions) recordEmailConsent(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, observedAt time.Time) error {
-	ws, err := s.Workspace(ctx)
-	if err != nil {
+	ask, err := m.consent.ObserveForm(ctx, s, target, ev.OccurredAt)
+	if err != nil || !ask {
 		return err
 	}
-	optedOut, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, target.Destination)
-	if err != nil {
-		return err
-	}
-	if ws.RequireConfirmedOptIn || optedOut {
-		return m.confirmations.AskByFormIn(ctx, s, target)
-	}
-	if target.FormEngagementConsentAt == 0 {
-		return nil
-	}
-	_, err = m.tracking.RecordIn(ctx, s, engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: target.Destination,
-		State: engagementtracking.Granted, Provenance: engagementtracking.OnsiteForm, OccurredAt: observedAt,
-	})
-	if errors.Is(err, engagementtracking.ErrRefusalStands) {
-		return nil
-	}
-	return err
+	return m.confirmations.AskByFormIn(ctx, s, target)
 }
 
 // submissionVersion keeps a formerly visible version eligible briefly while its open displays finish.

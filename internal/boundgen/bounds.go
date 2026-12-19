@@ -104,7 +104,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "ControlGroupShare", Doc: "is the percentage of a Workspace's Contacts its Control group holds back.",
-		Spec: site, Schema: "ControlGroupShare", Owners: []string{workspaceOwner},
+		Spec: site, Schema: "ControlGroupShare", Owners: []string{"ControlGroupPeriod"},
 	},
 	{
 		Name: "RetentionDays", Doc: "is how many days a Workspace's Audit log is kept.",
@@ -174,11 +174,11 @@ var Bounds = []Bound{
 	},
 	{Name: "ContactAvatar", Spec: site, Schema: "SiteUpdateContactInput", Property: "avatar"},
 	{
-		Name: "HexColor", Doc: "is a color written #rrggbb, a message style's and a Brand kit's.",
+		Name: "HexColor", Doc: "is a color written #rrggbb, a message style's value.",
 		Spec: site, Schema: "HexColor", Owners: []string{styleOwner},
 	},
 	{
-		Name: "FontFamily", Doc: "is a CSS font-family list of web-safe families, a message style's and a Brand kit's.",
+		Name: "FontFamily", Doc: "is a CSS font-family list of web-safe families, a message style's value.",
 		Spec: site, Schema: "FontFamily", Owners: []string{styleOwner},
 	},
 	{
@@ -190,13 +190,13 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "websiteUrl", Owners: []string{brandKitOwner},
 	},
 	{
-		Name: "BrandKitButtonRadius", Doc: "is the corner radius of a Brand kit's buttons, in pixels.",
+		Name: "MessageStyleButtonRadius", Doc: "is the corner radius of a message's buttons, in pixels.",
 		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{styleOwner},
 	},
 	// A message's style takes the Brand kit's rules (ADR 0218), and the Email blocks' style schema
 	// checks both (emailblocksrender.CheckStyle); /api's MessageStyleInput, HexColor and FontFamily are the
 	// same places as /site's.
-	{Name: "BrandKitButtonRadius", Spec: site, Schema: "MessageStyleInput", Property: "buttonRadius"},
+	{Name: "MessageStyleButtonRadius", Spec: site, Schema: "MessageStyleInput", Property: "buttonRadius"},
 	{
 		Name: "PreviewText", Doc: "is the line an inbox shows after a message's subject (ADR 0218).",
 		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},

@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/tools/analyzers/callshape"
 	"github.com/getsphericon/sphericon/tools/analyzers/closedenum"
+	"github.com/getsphericon/sphericon/tools/analyzers/contextapi"
 	"github.com/getsphericon/sphericon/tools/analyzers/coreport"
 	"github.com/getsphericon/sphericon/tools/analyzers/driverops"
 	"github.com/getsphericon/sphericon/tools/analyzers/entityaccess"
@@ -37,7 +38,7 @@ type Plugin struct {
 
 // New builds the plugin; it takes no settings.
 func New(any) (register.LinterPlugin, error) {
-	return Plugin{analyzers: []*analysis.Analyzer{noprint.Analyzer, rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer, weakassert.Analyzer}}, nil
+	return Plugin{analyzers: []*analysis.Analyzer{noprint.Analyzer, rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer, weakassert.Analyzer, contextapi.Analyzer}}, nil
 }
 
 // BuildAnalyzers returns the checks registered for this linter.

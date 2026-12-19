@@ -2,10 +2,12 @@ package sendingdomains
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -43,7 +45,7 @@ func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Sc
 	}
 	err := s.OutboundMessage().Query().
 		Where(outboundmessage.SendingDomainEQ(domain), outboundmessage.ChannelEQ(channels.Email),
-			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent), outboundmessage.Captured(false),
+			handedover.Counted(),
 			outboundmessage.SentAtGTE(now.Add(-mailstreamAdviceWindow)), outboundmessage.SentAtLTE(now)).
 		GroupBy(outboundmessage.FieldKind).
 		Aggregate(ent.Count()).
@@ -56,13 +58,12 @@ func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Sc
 	var marketing, transactional bool
 	for _, row := range counts {
 		total += row.Count
-		switch row.Kind {
-		case outboundmessage.KindBroadcast, outboundmessage.KindAutomation:
+		if slices.Contains(handedover.MarketingKinds(), row.Kind) {
 			marketing = true
-		case outboundmessage.KindTransactional:
+		}
+		// Confirmation and Preference emails add to total volume and establish neither stream.
+		if row.Kind == outboundmessage.KindTransactional {
 			transactional = true
-		case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
-			// Confirmation and Preference emails add to total volume and establish neither stream.
 		}
 	}
 	return total > mailstreamAdviceThreshold && marketing && transactional, nil

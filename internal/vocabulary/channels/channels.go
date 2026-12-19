@@ -35,6 +35,23 @@ func (Channel) Values() []string { return rank.Values() }
 // Valid reports whether c is a Channel: one a stored or signed value may name.
 func (c Channel) Valid() bool { return rank.Has(c) }
 
+// TakesCountry reports whether rules of the Channel may be set for a country, by the number's
+// country: only on a phone Channel (ADR 0134, ADR 0137).
+func (c Channel) TakesCountry() bool {
+	switch c {
+	case SMS:
+		return true
+	case Email, Telegram:
+		return false
+	}
+	return false
+}
+
+// HasSendingWindow reports whether marketing messages on the Channel wait for a Sending window
+// (ADR 0134): those of a phone Channel (TakesCountry), whose number says which zones its recipient
+// may be in. Email and Telegram, which no law restricts by the hour, do not.
+func (c Channel) HasSendingWindow() bool { return c.TakesCountry() }
+
 // Parse reads s as a Channel, the one way a stored or received string becomes one: ok is false for
 // a value that names none.
 func Parse(s string) (Channel, bool) { return rank.Parse(s) }

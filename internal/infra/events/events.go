@@ -21,14 +21,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -36,22 +34,6 @@ import (
 // CollectedEvent.Action. The bus type of a System event is its action (package systemevent); the
 // bus types of the events no Event row records are declared next to their events.
 const NameCollected = "event.collected"
-
-// reservedPrefixes names the namespaces supplied by the system, including explicit Webhook
-// subscriptions and message outcomes. Intake reserves the entire namespace so a customer
-// action cannot impersonate a current or future System event.
-var reservedPrefixes = []string{
-	"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.",
-	"message.", "onsite_form.", "audit.", "needs_attention.", "suppression.",
-	systemevent.InstanceActivityPrefix,
-}
-
-// ReservedAction reports whether action belongs to the system and is refused from a
-// customer's Event.
-func ReservedAction(action string) bool {
-	a := strings.ToLower(strings.TrimSpace(action))
-	return slices.ContainsFunc(reservedPrefixes, func(prefix string) bool { return strings.HasPrefix(a, prefix) })
-}
 
 // The surfaces a client event id arrives on, and the Instance itself; each has its own id space.
 const (
@@ -75,6 +57,20 @@ func EventSourceInputNamespace(sourceID, inputID int64, isDefault bool) string {
 // Event source id. The bus independently scopes consumption receipts to the Workspace and fact.
 func DedupKey(source string, workspaceID int64, clientEventID string) string {
 	return fmt.Sprintf("%s:%d:%s", source, workspaceID, clientEventID)
+}
+
+// InstanceSourceIDPrefix is the prefix of the stored source id of every Event the Instance owns in
+// a Workspace: the one place that encodes how an Instance Event is told apart, for a query over
+// stored Events (event.SourceIDHasPrefix). A Published event is tested by FromInstance.
+func InstanceSourceIDPrefix(workspaceID int64) string {
+	return Envelope{Name: NameCollected, DedupKey: DedupKey(SourceInstance, workspaceID, "")}.SourceID()
+}
+
+// FromInstance reports whether p is an Event the Instance itself recorded (its id is in the
+// Instance's own namespace, which no customer's client can name), not a customer's.
+func (p Published) FromInstance() bool {
+	collected, ok := p.Event.(*CollectedEvent)
+	return ok && strings.HasPrefix(collected.DedupID, DedupKey(SourceInstance, p.Envelope.WorkspaceID, ""))
 }
 
 // ErrRejected marks a customer's Event the platform refuses. It carries no code and no message

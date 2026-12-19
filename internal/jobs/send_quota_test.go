@@ -43,7 +43,7 @@ func TestRefreshIntegrationQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 	fake.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 	worker := jobs.NewRefreshIntegrationQuotaWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 	run := func() {
-		require.NoError(t, worker.Work(ctx, job(integrations.RefreshQuotaArgs{IntegrationID: fixtures.IntegrationAcmeSesID})))
+		require.NoError(t, worker.Work(ctx, job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: fixtures.IntegrationAcmeSesID})))
 	}
 	effective := func() providerlimit.Effective {
 		row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(fixtures.IntegrationAcmeSesID)).WithProviderState().Only(ctx)
@@ -72,7 +72,7 @@ func TestRefreshIntegrationQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 func TestRefreshIntegrationQuotaOfADeletedIntegrationIsNothingToDo(t *testing.T) {
 	env := testhelper.Setup(t)
 	worker := jobs.NewRefreshIntegrationQuotaWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
-	require.NoError(t, worker.Work(t.Context(), job(integrations.RefreshQuotaArgs{IntegrationID: 424242})))
+	require.NoError(t, worker.Work(t.Context(), job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: 424242})))
 }
 
 // A refresh queued before the Integration was deleted checks again when it runs and stores nothing.
@@ -83,7 +83,7 @@ func TestRefreshIntegrationQuotaOfAnIntegrationDeletedAfterItWasQueuedChangesNot
 	fake.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 	worker := jobs.NewRefreshIntegrationQuotaWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 
-	err := worker.Work(ctx, job(integrations.RefreshQuotaArgs{IntegrationID: fixtures.IntegrationGoneSesID}))
+	err := worker.Work(ctx, job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: fixtures.IntegrationGoneSesID}))
 
 	require.NoError(t, err)
 	row, err := env.Unscoped.Integration.Query().Where(integration.ID(fixtures.IntegrationGoneSesID)).WithProviderState().Only(ctx)

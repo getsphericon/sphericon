@@ -52,13 +52,24 @@ func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	in.Via = optOutVia(auth.GetTokenAuth(ctx))
+	token := auth.GetTokenAuth(ctx)
+	in.Via = optOutVia(token)
 	u, err := h.Unsubscribe.OptOut(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}
 	created := mapper.UnsubscribeCreated(u)
 	return &created, nil
+}
+
+// optOutVia is how an opt-out recorded through /api reached the Workspace (ADR 0270): `api` when an
+// API token (the Workspace's or a Personal one) recorded it, `manual` when an Agent connection did,
+// since an agent's call is not the customer's server mirroring a box the person cleared.
+func optOutVia(token *auth.TokenAuth) string {
+	if token != nil && token.AgentConnection {
+		return events.UnsubscribedByManual
+	}
+	return events.UnsubscribedByAPI
 }
 
 // UnsubscribesList lists the Unsubscribes of the Workspace, a page at a time.
@@ -117,16 +128,6 @@ func (h *Handlers) DestinationsLookup(ctx context.Context, req *externalapi.Look
 	}
 	res := mapper.DestinationStateToResource(read)
 	return &res, nil
-}
-
-// optOutVia is how an opt-out recorded through /api reached the Workspace (ADR 0270): `api` when an
-// API token (the Workspace's or a Personal one) recorded it, `manual` when an Agent connection did,
-// since an agent's call is not the customer's server mirroring a box the person cleared.
-func optOutVia(token *auth.TokenAuth) string {
-	if token != nil && token.AgentConnection {
-		return events.UnsubscribedByManual
-	}
-	return events.UnsubscribedByAPI
 }
 
 // UnsubscribesLift lifts the email opt-out an API token recorded (ADR 0270). It is no MCP tool.

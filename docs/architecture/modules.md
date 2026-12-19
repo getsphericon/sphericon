@@ -39,7 +39,9 @@ component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, com
 commands in `cmd/sphericon` and their driver package `internal/commandline`, which holds what they
 print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or
 a use case and returns or records the result (review rule 5, analyzer `driverops`), and no core
-tier imports one. A domain module
+tier imports one. A driver reads no table either: the one read it keeps is the scope lookup of a job, a
+row's Workspace id by its id (`Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID)`), and the
+module it then calls reads the row in that scope (`driverops` fails any other read). A domain module
 or a use case writes to no `io.Writer` (ADR 0104, ADR 0111, analyzer `nowriter`): it returns a value or an iterator
 (`iter.Seq2`), which a command prints and an HTTP handler streams (`internal/kernel/seqreader`
 turns the chunks of an export into the response's body). A domain operation is called the way a use
@@ -78,8 +80,7 @@ outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releas
 Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,
 which stays at the root). Every component may import it, and easement fails its import of
-anything of ours but the kernel and the generated ent client: the bus knows no consumer (the
-wiring registers them; `suppressions` handles delivery notices on the publishing transaction, and the send-outcome
+anything of ours but the kernel and the generated ent client: the bus knows no consumer, and no rule of one: Order recording (the Workspace's order-facts lock, the `FOR SHARE` read of the source Event, the Contact copied for attribution) is `usecase/orderrecording`, which runs its transaction through `Bus.WithinScopedEnqueueTx` and takes the lock with `Bus.LockIn`, and `OrderEvent` is `orders`' (the wiring registers the consumers; `suppressions` handles delivery notices on the publishing transaction, and the send-outcome
 counter of a bounce or a complaint is `jobs.RecordSendOutcome`, registered with `Bus.OnStored`; the intake counters
 of `intakemetrics` count a write through `db.AfterCommit`, once its transaction committed), and
 the database package installs no ent hook (`internal/app/entclient` builds every client). No core
@@ -130,25 +131,33 @@ its readers). Its raw-client holders are named package by package in the `allow_
 down to the infrastructure and the kernel (ADR 0111): a component imports those below it and
 none above, so an import against the order fails `check:arch` with the
 context's reason. Every module of the core is in its context. Identity, the bottom context: the Workspaces and the
-Memberships (`domain-identity-base`, which imports no other domain module: every module may read a
-Workspace, ask a Permission or tell the Owners something), the raw-client holders `apitokens`, `consentrecords`,
+Memberships (`workspaces` and `memberships`, `domain-identity-base`, which imports no other domain module: every module may read a
+Workspace, ask a Permission or tell the Owners something). `workspaces` owns the Workspace's own columns
+and its creation defaults: the revenue settings, the engagement tracking default, the consent statement, the
+confirmed opt-in and arming settings. It owns no rule of another context: the Frequency caps are
+`frequencycap`'s and the Sending windows `sendingwindow`'s (their rows, checks and defaults, `Default`: a new Workspace
+writes none, so identity imports nothing of sending), the Control group's periods and their rule are `eligibility`'s
+(`ControlGroups`), and the two settings that edit a Workspace's revision through `workspaces.Module.EditSettingsIn` are
+`sendingrules` (the caps and windows as one setting, a domain module of sending with no table) and `eligibility.ControlGroups`.
+The other raw-client holders of identity are `apitokens`, `consentrecords`,
+`idempotencykeys` (the external API's Idempotency-Keys, ADR 0222),
 `invitations`, `joindomains`, `noticedelivery` (Notice delivery, which has no table: the Notices
-a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `signup` (the Sign-up,
+a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `botcheck` (the bot check of the requests anyone can trigger, ADR 0237, which has no table: the Guard asks a Verifier, one Turnstile adapter), `sessions` (the console session's policy: how a session began, which are strong, how one falls back when a proof is gone, the epoch a token must carry; the site driver only signs it into the cookie), `signup` (the Sign-up,
 which has no table: every step that makes a User Verified with its first Workspace), `signupitems`,
 `signupsurveyresponses`, `signupswitch` (the sign-up switch, ADR 0237, which `instancestates` changes and audits and the Sign-up and `users` read in the transaction that creates a User), `staffmembers`, `suspension`, `users`, `usertombstones` and `workspacefeed`,
 and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `downloadlinks` (the one-time
 link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).
 An identity module imports no module of another context: not `providerlimit`, not `contacts`.
 Contacts, above it, is one component (`domain-contacts`, the glob of
-`internal/domain/contacts`): `contacts`, `segments`, `tags`, `topics` (the subjects a person can leave as a whole, ADR 0276), `condition`, `confirmations`,
-`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` and
-`eventsources` (a Workspace's Event sources and their Keys, ADR 0236; `Resolve` takes the raw client to name the Workspace of a presented Key), `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
+`internal/domain/contacts`): `contacts`, `segments`, `tags`, `topics` (the subjects a person can leave as a whole, ADR 0276), `condition` (the shared grammar and compiler of Segments, Rules and Branches, ADR 0153 and 0180; its Enrollment inputs, `automationstep.ID`-keyed truth values such as `SentMessage`, are computed by the caller, `automations`), `confirmations`,
+`contactconsent` (a Contact's consent on every Channel, ADR 0141 and 0213, which has no table: the one read the Contact's page, the API and MCP answer), `engagementtracking` (the one place Engagement tracking consent is written, ADR 0120), `identitytokens` (the Workspace's Identity secret and the check of an Identity token, ADR 0171),
+`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` (which owns the Order's credit: a Broadcast's and an Automation's ids are opaque keys of columns it stores, and whether a message is tracked is `outboundmessages`', ADR 0194) and
+`eventsources` (a Workspace's Event sources and their Keys, ADR 0236; `Resolve` takes the raw client to name the Workspace of a presented Key), `eventsourceintake` (the intake of an Event source's request: its one operation `Receive` normalizes the body through the provider's adapter and applies the messages, so the driver `internal/api/sources` only reads and writes HTTP, ADR 0236), `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
 (the CSV export of a Segment's Contacts, which has no table, ADR 0138) and `contactimports` (the CSV
 import of Contacts, its file and its report, ADR 0138), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which
 `unsubscribes` and `confirmations` ask before they change a consent state; the Email case of every stored address is the kernel's
-(`internal/vocabulary/emailaddress`, `Address`), which each owner of an address holds. The Instance-wide Start token prune in
-`bindings` and the expiry in `contactimports` take the raw client. A contacts module imports no module of a
+(`internal/vocabulary/emailaddress`, `Address`), which each owner of an address holds. Its raw-client holders are `bindings` (the Instance-wide Start token prune), `contactimports` (the expiry), `eventsources`, `contacts` (`activity.go`) and `segments` (`erasure.go`, the recovery sweep). A contacts module imports no module of a
 context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of
@@ -156,22 +165,23 @@ Content, above contacts, is one component too (`domain-content`, the glob of
 ADR 0078: the Image rows and the files in the storage the operator configures, read by key for the
 image route). `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
-`brandkitsaving` (ADR 0195). An upload's address is built on an origin the use case `imageupload`
-chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
+`brandkitsaving` (ADR 0195). The Template edit an Agent connection without `mcp:send` is refused once a Transactional send used the Template (ADR 0132) is the use case `templateediting`, over the `templateuse` latch of sending. An upload's address is built on an origin the use case `imageupload`
+chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`, `sendingwindow` (the Sending windows, their rows, checks and defaults), `sendingrules`,
+`connections` (a Workspace's authorizations for Provider accounts, with the import rules of a Connection's customers), `providercatalog` (what the installed adapters' manifests say a Workspace can set up), `handedover` (which Outbound messages were handed to a provider, the one list every cap and report counts, ADR 0245), `confirmationrequests` (the double opt-in confirmation email, ADR 0013), `preferencerequests` (fresh Preference page links, ADR 0121),
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
-`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `mailboxproviders` (the
+`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `templateuse` (the Templates a Transactional send used, ADR 0132), `mailboxproviders` (the
 Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with three packages
 placed by the same rule: `inbound`, the seam of the Inbound adapters that read an Integration's callbacks
 (the facts and the `Adapter` interface, with one subpackage per
 adapter and `inbound/builtin`, their registry; ADR 0254), and `callbackinterpretation` (the Callback
 interpretation, which has no table: what the facts an adapter parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
-domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `frequencycap`,
-`integrations`, `privaterelayranges`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,
+domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `connections` (its compatibility check, secrets, order sync and withdrawal), `frequencycap`, `holds`,
+`integrations`, `mailboxproviders`, `outboundmessages/engagement`, `privaterelayranges`, `providerlimit`, `reputation`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,
 and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,
 `automations`, `rules`, `webhookendpoints` or a use case.
 Orchestration, above sending, is `broadcasts`, `automations`, `rules` and
-`webhookendpoints` (the spec's list), with five packages placed by the same rule: `reactions`, the one
+`webhookendpoints` (the spec's list), with `onsiteforms` (the draft and publication lifecycle of On-site forms) and `notifies` (the Notify, ADR 0125: the one place that mails chosen Members a Notice about a Contact, for a Rule's Action), and with six packages placed by the same rule: `reactions`, the one
 definition of the Events orchestration reacts to, a leaf below `automations` and `rules`, whose
 event consumers' filters read it (`rules.Fires` adds the Rules' own limits), `versioneddefinition`, the
 lifecycle every Versioned definition shares, which approves each Publish through the Known hosts
@@ -180,21 +190,37 @@ refused removal (ADR 0049), a leaf below `broadcasts` and `automations`, which r
 `messagesenders`, which tells the Broadcasts and Automations an Event filter's sent-by test names
 (ADR 0153) from ids the Workspace lacks, a leaf `rules`, `automations` and the segment saving use
 case each build and ask before they refuse in their own words, and
+`reachbackunchecked`, a refusal's reach-back (ADR 0120 and 0113: the unchecked operation that withdraws a Destination's tracking from its earlier messages across four owners, imported only by use cases, so it sits in `domain-orchestration-unchecked`), and
 `removalcheck`, the Removal check at the top of the context, which reads the Segments below it and
 the Broadcasts, Automations and Rules beside it through their `<module>use` readers and is a
 component of its own (`domain-orchestration-removalcheck`, imported only by the use cases and the
 wiring). The ent aggregate functions and filtered counts of the reports
 hold no domain rule (a filtered count takes its rule as a caller's predicate), so they are
-infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints`, and the
+infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints` (`notifies` and `onsiteforms` take a scope), and the
 rest of the context but the Removal check and its readers is `domain-orchestration`. Insights, above orchestration, is
 one component (`domain-insights`): the read packages `setupchecklist` and `auditlog` (the spec's list), with `dataexport`, the Data export of one
-Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration.
+Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration, and
+`attentionobservation`, which owns the items the Needs attention webhooks diff (`AttentionItem`, `AttentionBaseline`;
+ADR 0187) and publishes each opening and resolution. The `needsattentionreport` use case records an observation
+through it and asks `webhookendpoints` who subscribes; `webhookendpoints` knows no observation. The
+`webhookendpointediting` use case drops it before a create or an edit that may begin a subscription
+while nobody subscribes, so a gap between two observations starts the next subscription from a silent
+baseline.
 Instance, the top context (`domain-instance`), is `instancestates` and `instanceauditentries`,
-which hold the raw client, `upgrade`, `upgradenote` and `activityfacts` (which events tell the
+which hold the raw client, `upgrade`, `upgradenote`, `orderofmagnitude` (the one place the Telemetry report drops an exact number: a count goes out as the band it falls in, ADR 0032) and `activityfacts` (which events tell the
 Instance activity a fact, a pure mapping the consumer's filter and its use case both ask). The Release check and the
 Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.
+The Enterprise Edition's domain modules (`ee/domain/<context>/<module>`, ADR 0102) sit in the core's contexts
+and import the core's modules of their context and of those below, never one above. Identity
+(`ee-domain-identity`): `servicecredentials`, the Service credentials, the machine identity of the
+service endpoints, which the command line issues, rotates and revokes (ADR 0026). Insights
+(`ee-domain-insights`): `auditentries` (the Audit entries and their consumer, ADR 0022) and `usages` (the Usage
+rows, ADR 0009), which own their tables, `abusedetector` (the Abuse detector's limits and its
+reading of a Workspace's standing, ADR 0026) and `workspaceoversight`, the Staff console's look across
+Workspaces, at the top of the context: it owns no rows, since each change goes through the module that does.
+An Enterprise `<module>unchecked` subpackage is imported only by an Enterprise use case; none exists today.
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of
@@ -224,6 +250,15 @@ the harness has two real sides and stays: an outside party's adapter that fills 
 several modules lives in the infrastructure (`releasehost`). The fix of a port in front of a module
 of the core is one of ADR 0102's moves: move the code into the module that needs it, move a shared
 piece below both, or compose the two above in a use case.
+
+**A domain package's API names no entity of a higher context (ADR 0194, analyzer `contextapi`).**
+The order of the contexts holds for types as well as for imports: an exported function, method,
+field, interface method, variable or type of a package of a context that names an `ent` entity
+(as a parameter, a result, a field or an embedded type) whose table a higher context owns fails the
+lint. The analyzer reads the tiers from `tools/analyzers/tier`, the owner of each entity from the
+ownership map of `entityaccess` and the order of the contexts from `layers` in `easement.yml`, and
+keeps no list of its own. A lower module takes the neutral values it needs, and the higher context
+maps its row to them.
 
 ## Table ownership
 

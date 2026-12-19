@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -179,7 +181,7 @@ func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *tes
 
 	tags := "/site/workspaces/" + testhelper.ID(fixtures.KeysID) + "/tags"
 	session := env.SiteToken(t, fixtures.KeysOwnerEmail, func(claims *apiauth.SessionClaims) {
-		claims.Method = apiauth.MethodPasskey
+		claims.Method = sessions.MethodPasskey
 	})
 	status := func(session string) int {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, tags, nil)

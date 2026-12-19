@@ -65,8 +65,8 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		var seen []eventmatcher.Matcher
 		for i, matcher := range a.Matchers {
 			matcher = normalizeMatcher(matcher)
-			if field, problem := validateSelection(matcher, systemevent.UseWait); problem != "" {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, field)), "an awaited event: "+problem)
+			if wrong := matcher.Selection().Check(systemevent.UseWait); wrong != nil {
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, selectionField(wrong.Field))), "an awaited event: "+wrong.Reason)
 			}
 			if matcher.Filter != nil {
 				if size := matcher.Filter.Size(); size > rules.MaxConditionNodes {
@@ -220,7 +220,7 @@ func checkAwaitedEndings(def definition) error {
 func anyMatcher(workspaceID int64, matchers []eventmatcher.Matcher) (predicate.Event, error) {
 	preds := make([]predicate.Event, 0, len(matchers))
 	for _, m := range matchers {
-		if _, problem := validateSelection(m, systemevent.UseWait); problem != "" {
+		if m.Selection().Check(systemevent.UseWait) != nil {
 			continue
 		}
 		p, err := matching(workspaceID, m)

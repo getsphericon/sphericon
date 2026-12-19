@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // pageView is a page view a person made, recorded on a Contact: an Event that fires the Rules.
@@ -52,4 +53,21 @@ func TestAnEventThatFiresTheRulesIsReactive(t *testing.T) {
 		p.Projection.ReactionSuppressed = rapid.Bool().Draw(rt, "suppressed")
 		assert.False(t, rules.Fires(p) && !reactions.Reactive(p))
 	})
+}
+
+// A customer's Event named like an Instance activity fires no Rule: only an Event the Instance
+// recorded does.
+func TestACustomersEventNamedLikeAnInstanceActivityFiresNoRule(t *testing.T) {
+	action := string(systemevent.InstanceActivityWorkspaceCreated)
+	published := func(source string) events.Published {
+		return events.Published{
+			Envelope:   events.Envelope{WorkspaceID: 1},
+			Event:      &events.CollectedEvent{WorkspaceID: 1, Action: action, DedupID: events.DedupKey(source, 1, "k1")},
+			Projected:  true,
+			Projection: events.Projection{Action: action, ContactID: 7},
+		}
+	}
+	assert.True(t, rules.Fires(published(events.SourceInstance)))
+	assert.False(t, rules.Fires(published(events.SourceAPI)))
+	assert.False(t, rules.Fires(published(events.SourceCollect)))
 }

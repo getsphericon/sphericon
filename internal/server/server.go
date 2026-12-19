@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
@@ -53,6 +54,8 @@ import (
 // Surfaces are the handlers the container builds for New to mount beside the ogen servers it builds
 // itself.
 type Surfaces struct {
+	// Workspaces resolves the collect key of the Collect API and the On-site form endpoints.
+	Workspaces *workspaces.Module
 	// Links serves the tracked links (`/e/`, `/c/`, internal/api/tracking).
 	Links http.Handler
 	// Hooks serves the Ingest hook (`/hooks/`, internal/api/hooks).
@@ -70,15 +73,14 @@ type Surfaces struct {
 }
 
 // New composes the HTTP handler: the ogen servers of the surfaces, the drivers of the public
-// endpoints, the SPA and the middleware around them. client is the raw ent client: only the
-// pieces whose Workspace is not known up front take it (auth); the site, external and
-// collect handlers get none (ADR 0017). schema answers the development schema guard
+// endpoints, the SPA and the middleware around them. The site, external and
+// collect handlers get no ent client (ADR 0017). schema answers the development schema guard
 // (SchemaGuard). limiter is the process's request budgets, shared with the internal listener.
 // surfaces is the handlers the container builds, and domains is the Instance-wide Tracking host
 // index the host gate reads (ADR 0038). collect is the handlers of the Collect API, which the
 // container builds over the use cases they call (ADR 0111). oauthServer is the OAuth server's
 // protocol endpoints, which the container builds over the API tokens module.
-func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.Client, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, surfaces Surfaces, oauthServer *oauth.Server) (http.Handler, error) {
+func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, surfaces Surfaces, oauthServer *oauth.Server) (http.Handler, error) {
 	mux := http.NewServeMux()
 
 	// Login and logout are /site operations (ADR 0020), and the login operation is
@@ -94,7 +96,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	siteHandlers := apisite.NewHandlers(site)
 	siteSrv, err := siteapi.NewServer(
 		siteHandlers,
-		apiauth.NewSiteSecurityHandler(cfg.JWTSecret, client, site.Clock, cfg.JWTVerifySecrets()...),
+		apiauth.NewSiteSecurityHandler(cfg.JWTSecret, site.Users, site.Clock, cfg.JWTVerifySecrets()...),
 		siteapi.WithPathPrefix(paths.Site),
 		siteapi.WithMiddleware(siteHandlers.Access),
 		siteapi.WithErrorHandler(problem.ErrorHandler),
@@ -139,7 +141,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 
 	// Collect API — /collect (x-collect-key via generated SecurityHandler).
 	observer := intakeObserver{now: site.Clock}
-	collectKeys := apiauth.NewCollectSecurityHandler(client)
+	collectKeys := apiauth.NewCollectSecurityHandler(surfaces.Workspaces)
 	colSrv, err := collectapi.NewServer(
 		collectErrors{Handler: collect, observer: observer},
 		collectKeys,

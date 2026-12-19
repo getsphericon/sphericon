@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -51,6 +52,8 @@ type Config struct {
 	Passwords *credentials.Hasher
 	// Challenges signs the second step's challenge.
 	Challenges *authtoken.Signer
+	// Now is the Instance clock, the time of a Passkey login's session.
+	Now func() time.Time
 	// RequireVerification is the verification gate (ADR 0030): an Unverified User may not sign in.
 	RequireVerification bool
 }
@@ -62,11 +65,38 @@ type Module struct {
 	passkeys   *passkeys.Module
 	challenges *authtoken.Signer
 	login      *login.Module[*ent.User]
+	now        func() time.Time
+}
+
+// PasswordResult is the answer of the password step: the login module's, and the Session an
+// Authenticated outcome starts.
+type PasswordResult struct {
+	login.Result[*ent.User]
+
+	Session sessions.Session
+}
+
+// SecondResult is the answer of the second step and the Session it starts: a Second factor
+// session, which keeps the time of the provider login the challenge followed.
+type SecondResult struct {
+	login.SecondResult[*ent.User]
+
+	Session sessions.Session
+}
+
+// PasskeyResult is the answer of the Passkey step and the Session it starts.
+type PasskeyResult struct {
+	login.PasskeyResult[*ent.User]
+
+	Session sessions.Session
 }
 
 // New builds the Login of a User.
 func New(cfg Config) *Module {
-	m := &Module{users: cfg.Users, factors: cfg.SecondFactors, passkeys: cfg.Passkeys, challenges: cfg.Challenges}
+	if cfg.Now == nil {
+		panic("userlogin: the Login needs the Instance clock")
+	}
+	m := &Module{now: cfg.Now, users: cfg.Users, factors: cfg.SecondFactors, passkeys: cfg.Passkeys, challenges: cfg.Challenges}
 	lc := login.Config[*ent.User]{
 		Throttle:      cfg.Throttle,
 		Store:         store{m},
@@ -86,33 +116,33 @@ func New(cfg Config) *Module {
 
 // Password is the first step for an address and a password as typed (login.Module.Password). An
 // Authenticated result is recorded as `user.login` by password.
-func (m *Module) Password(ctx context.Context, address, password string) (login.Result[*ent.User], error) {
+func (m *Module) Password(ctx context.Context, address, password string) (PasswordResult, error) {
 	res, err := m.login.Password(ctx, address, password)
 	if err == nil && res.Outcome == login.Authenticated {
 		m.users.RecordLogin(ctx, res.Principal, users.LoginPassword)
 	}
-	return res, err
+	return PasswordResult{Result: res, Session: sessions.Password()}, err
 }
 
 // SecondFactor is the second step for a challenge and a code as typed (login.Module.SecondFactor).
 // Its result is recorded as `user.login` with the method the challenge carries:
 // a password, or the Sign-in provider whose login it follows.
-func (m *Module) SecondFactor(ctx context.Context, challenge, code string) (login.SecondResult[*ent.User], error) {
+func (m *Module) SecondFactor(ctx context.Context, challenge, code string) (SecondResult, error) {
 	res, err := m.login.SecondFactor(ctx, challenge, code)
 	if err == nil {
 		m.users.RecordLogin(ctx, res.Principal, res.Method)
 	}
-	return res, err
+	return SecondResult{SecondResult: res, Session: sessions.SecondFactor(res.ProviderLoginAt)}, err
 }
 
 // Passkey is the Passkey login for a response as the browser sent it (login.Module.Passkey). A
 // result is recorded as `user.login` by Passkey.
-func (m *Module) Passkey(ctx context.Context, a login.PasskeyAssertion) (login.PasskeyResult[*ent.User], error) {
+func (m *Module) Passkey(ctx context.Context, a login.PasskeyAssertion) (PasskeyResult, error) {
 	res, err := m.login.Passkey(ctx, a)
 	if err == nil {
 		m.users.RecordLogin(ctx, res.Principal, users.LoginPasskey)
 	}
-	return res, err
+	return PasskeyResult{PasskeyResult: res, Session: sessions.Passkey(m.now())}, err
 }
 
 // Challenge signs the second step's challenge of User u, bound to binding

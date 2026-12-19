@@ -352,8 +352,10 @@ func TestSiteSendingRulesReplaceTakesTheRulesAsRead(t *testing.T) {
 	updated, err := c.SiteWorkspacesReplaceSendingRules(ctx, &body, siteapi.SiteWorkspacesReplaceSendingRulesParams(params))
 	require.NoError(t, err)
 
+	// A window left out is lifted, not given its Channel's default: it reads as the SMS window open
+	// all day, which is the one the Workspace had.
 	want := *read
-	want.SendingWindows, want.Revision = read.SendingWindows[1:], updated.Revision
+	want.Revision = updated.Revision
 	assert.Equal(t, want, *updated)
 }
 

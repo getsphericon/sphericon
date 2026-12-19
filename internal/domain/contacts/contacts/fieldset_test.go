@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -106,10 +105,11 @@ func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 	assert.False(t, locked(), "a write without the mark lifts it")
 }
 
-// The write a Rule's Set field and an Automation's Set field step share is skipped for the same
-// reasons in both: a source with no such property, a literal the field's type does not read (a field
-// retyped since the save, the same refusal as a copied value) and a field the catalogue lacks.
-func TestAFieldWriteThatCannotBeDoneIsSkippedForTheReasonOfItsKind(t *testing.T) {
+// A write that cannot be done is refused with the sentinel of its kind, which a Rule's Set field and
+// an Automation's Set field step both map to a skip reason: a source with no such property, a literal
+// the field's type does not read (a field retyped since the save, the same refusal as a copied value)
+// and a field the catalogue lacks.
+func TestAFieldWriteThatCannotBeDoneIsRefusedWithTheSentinelOfItsKind(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
@@ -118,15 +118,9 @@ func TestAFieldWriteThatCannotBeDoneIsSkippedForTheReasonOfItsKind(t *testing.T)
 	literal := ruleaction.SetFieldMember{Field: "courses_completed", Value: ruleaction.Value{Kind: ruleaction.Literal, Literal: "42"}}
 	gone := ruleaction.SetFieldMember{Field: "no_such_field", Value: ruleaction.Value{Kind: ruleaction.Clear}}
 
-	noProperty, noPropertySkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: property, Source: map[string]any{"other": 1}}))
-	mismatch, mismatchSkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: literal, Source: nil}))
-	noField, noFieldSkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: gone, Source: nil}))
-	_, failure := contacts.FieldWriteSkip(m.WriteField(ctx, acme, 999999, contacts.FieldWrite{Set: property, Source: map[string]any{"plan": "pro"}}))
-
-	assert.True(t, noPropertySkip && mismatchSkip && noFieldSkip)
-	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipNoProperty, automationstep.SkipTypeMismatch, automationstep.SkipNoField},
-		[]automationstep.SkipReason{noProperty, mismatch, noField})
-	assert.False(t, failure, "a Contact that is gone is a failure, not a skip")
+	require.ErrorIs(t, m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: property, Source: map[string]any{"other": 1}}), contacts.ErrNoSuchProperty)
+	require.ErrorIs(t, m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: literal, Source: nil}), contacts.ErrCustomFieldType)
+	require.ErrorIs(t, m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: gone, Source: nil}), contacts.ErrCustomFieldNotFound)
 }
 
 func TestTheCatalogueCheckOfASetFieldRefusesAMissingFieldAndALiteralTheTypeDoesNotRead(t *testing.T) {

@@ -9079,3 +9079,20 @@
     occurred_at: '{{daysAgo 14}}',
     created_at: '{{daysAgo 14}}',
   }
+# DomInstanceEvents: the Instance's own Event of an Instance activity action, whose stored source id is
+# in the Instance's namespace, and a customer's Event of the same action sent through /api, whose is
+# not (instance_source_test.go).
+- id: 950095 # fixture: EventDomInstanceOwn
+  workspace_id: 950095
+  subject_id: s-instance
+  action: instance_activity.workspace_created
+  source_id: 'event.collected:instance:950095:k1'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 950096 # fixture: EventDomInstanceCustomers
+  workspace_id: 950095
+  subject_id: s-api
+  action: instance_activity.workspace_created
+  source_id: 'event.collected:api:950095:k1'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'

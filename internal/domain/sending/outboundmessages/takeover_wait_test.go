@@ -63,7 +63,7 @@ func TestARecipientGivenUpBeforeAClaimKeepsItsWait(t *testing.T) {
 	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientDomDeferredID)
 	b := env.Unscoped.Broadcast.GetX(ctx, rec.BroadcastID)
 
-	res, err := newModule(env).FailRecipient(ctx, env.DB.Scoped(fixtures.DomDeferredID), outboundmessages.Failure{Recipient: rec, Channel: b.Channel, Cause: errors.New("content did not render")})
+	res, err := newModule(env).FailRecipient(ctx, env.DB.Scoped(fixtures.DomDeferredID), recipientFailure(b, rec, errors.New("content did not render")))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)

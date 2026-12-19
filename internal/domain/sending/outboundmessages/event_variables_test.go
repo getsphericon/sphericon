@@ -31,7 +31,7 @@ func TestAnEmptyEventRendersEveryTagEmpty(t *testing.T) {
 	c := &ent.Contact{CustomFields: map[string]any{"event": map[string]any{"action": "forged"}}}
 
 	email, err := emailrender.RenderEmail("[{{ event.action }}]", "<p>[{{ event.properties.amount }}]</p>",
-		outboundmessages.Bindings(c, outboundmessages.EnrollmentVariables(nil, outboundmessages.Kept{})))
+		outboundmessages.Bindings(c, outboundmessages.EnrollmentVariables("", nil, outboundmessages.Kept{})))
 
 	require.NoError(t, err)
 	assert.Equal(t, "[]", email.Subject)
@@ -54,7 +54,7 @@ func TestAwaitedEventsRenderByNameAndACustomFieldNeverStandsIn(t *testing.T) {
 		"no properties": {map[string]outboundmessages.AwaitedEvent{"purchase": {Action: "order.created"}}, "<p>[order.created|]</p>"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			email, err := emailrender.RenderEmail("Thanks", body, outboundmessages.Bindings(c, outboundmessages.EnrollmentVariables(nil, outboundmessages.Kept{Awaited: tc.awaited})))
+			email, err := emailrender.RenderEmail("Thanks", body, outboundmessages.Bindings(c, outboundmessages.EnrollmentVariables("", nil, outboundmessages.Kept{Awaited: tc.awaited})))
 
 			require.NoError(t, err)
 			assert.Contains(t, email.HTML, tc.renders)

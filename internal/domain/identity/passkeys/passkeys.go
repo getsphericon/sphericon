@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
 	"github.com/getsphericon/sphericon/ent/useridentity"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -216,6 +217,15 @@ type Removal struct {
 	User     *ent.User
 	Passkey  *ent.Passkey
 	NoneLeft bool
+}
+
+// Session is the acting session after the removal: the last Passkey gone ends a Passkey session's
+// strength, and any other removal keeps it.
+func (r Removal) Session(current sessions.Session) sessions.Session {
+	if r.NoneLeft {
+		return current.WithoutPasskeys()
+	}
+	return current
 }
 
 // RemoveInput names the Passkey to remove and carries the proof of identity its removal takes.

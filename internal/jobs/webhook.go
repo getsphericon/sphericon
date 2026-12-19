@@ -59,16 +59,13 @@ func NewDeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints
 }
 
 func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverWebhookArgs]) error {
-	// Job entry point: the args carry only the endpoint id, so the Workspace is not
-	// known up front and this one read uses the Unscoped (ADR 0017).
-	e, err := w.ent.WebhookEndpoint.Get(ctx, job.Args.EndpointID)
-	if ent.IsNotFound(err) {
-		return nil // endpoint deleted since enqueue; drop the delivery
-	}
-	if err != nil {
+	// Job entry point: the Workspace is the endpoint's, read by its id (ADR 0017). An endpoint
+	// deleted since enqueue drops the delivery.
+	s, err := endpointScope(ctx, w.ent, job.Args.EndpointID)
+	if err != nil || s == nil {
 		return err
 	}
-	x, err := w.mod.Deliver(ctx, w.ent.Scoped(e.WorkspaceID), e, webhookendpoints.DeliverInput{
+	x, err := w.mod.Deliver(ctx, s, job.Args.EndpointID, webhookendpoints.DeliverInput{
 		EventName: job.Args.EventName, DeliveryID: job.Args.DeliveryID, Body: job.Args.Body,
 		Attempt: attemptOf(job.JobRow),
 	})
