@@ -961,7 +961,9 @@ The reversible, per-source Outcome that stops sending without consuming recipien
 pauses with its remaining recipients pending, Automation Enrollments wait, a Transactional request
 is refused. Distinct from _Skipped_, which is final for one destination. The reasons are
 `workspace_suspended`, `workspace_pending_deletion`, `staff_hold`, `no_integration`,
-`unverified_domain`, `provider_stopped`, `provider_refused`, `high_bounces` and `content_refused`. `high_bounces` holds one
+`unverified_domain`, `provider_stopped`, `provider_refused`, `template_unavailable`, `high_bounces` and
+`content_refused`. `template_unavailable` holds a WhatsApp Broadcast or send step whose Meta template is
+paused, disabled or rejected (ADR 0079). `high_bounces` holds one
 email Broadcast whose hard bounces passed the core's limit, and `content_refused` one SMS Broadcast whose
 text was refused too often; these two alone are lifted by a person: a Member continues or cancels the
 Broadcast in the console. `unverified_domain` holds a send that
@@ -1794,7 +1796,8 @@ _Avoid_: Webhook (unqualified), inbound webhook
 How an SMS sender's callbacks come to reach its Integration's **Ingest hook**: `registered` when the app
 pointed them there through the Provider's API, `manual` when the user pastes the hook URL at the
 Provider, `none` when the sender has no callback. The app registers only where the Provider's adapter
-declares it can, and never takes a sender whose callbacks something else holds.
+declares it can, and never takes a sender whose callbacks something else holds. A callback the Provider
+sends only to the account's address reaches the Integration through its **Connection** (ADR 0309).
 _Avoid_: Webhook registration, callbacks set
 
 **Callback interpretation**:

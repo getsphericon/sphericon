@@ -3,6 +3,9 @@ status: accepted
 build: done
 ---
 
+> **Amended by [[0310-a-library-another-repository-uses-is-a-module-of-its-own-under-libs]]:** a library
+> that another repository uses is its own Go module under `libs/<name>`.
+
 # Libraries live beside the application in one module
 
 Amends ADR 0102, ADR 0253 and ADR 0264. A kernel package may read application vocabulary and

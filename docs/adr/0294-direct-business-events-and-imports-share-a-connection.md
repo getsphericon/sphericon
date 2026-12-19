@@ -4,6 +4,10 @@ build: [2926]
 terms: [Data sync, Business event]
 ---
 
+> **Amended by [[0309-a-callback-sent-only-to-the-accounts-address-reaches-its-integration-through-the-connection]]:**
+> a sending callback the Provider sends only to the account's address arrives at the Connection's endpoint,
+> which hands it to the Integration it names.
+
 # Direct business events and imports share a Connection
 
 A store can send new purchases while a Workspace imports older orders. A historical purchase should
