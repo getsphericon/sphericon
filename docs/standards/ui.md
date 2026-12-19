@@ -98,8 +98,9 @@ tables and controls use the width their layout provides.
   every row) is not in the header but at the table ("Lists and tables").
 - A resource that is authored after it exists (an Automation, a Broadcast) is created from a modal
   that asks only what it cannot be without, or cannot change later: its name, a Broadcast's
-  Channel (a `SegmentedControl` of the choices, those without a provider disabled with the way to
-  set one up). Create makes the draft and opens its editor, where everything else is set, a
+  Channel (a `Select` with none picked, since it cannot change later; the Channels that can send
+  are grouped first, and one without a provider can still be picked, its editor setting one up,
+  ADR 0299). Create makes the draft and opens its editor, where everything else is set, a
   Broadcast's audience included (ADR 0202); there is no create page that repeats the editor.
 - A text about the whole page or form (what it is for, what can't be changed once it is created)
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps

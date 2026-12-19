@@ -6,6 +6,7 @@ import type * as z from 'zod'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { chosen } from '../../forms/chosen.ts'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -24,10 +25,11 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 
-// The create's form: the name every Channel's create takes, and the Channel whose create it calls.
+// The create's form: the name every Channel's create takes, and the Channel whose create it calls,
+// none picked until the person picks one.
 const createSchema = zSiteCreateBroadcastFields
   .pick({ name: true })
-  .extend({ channel: zBroadcastChannel })
+  .extend({ channel: chosen(zBroadcastChannel) })
 type CreateBroadcastValues = z.input<typeof createSchema>
 
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
@@ -53,9 +55,10 @@ export function CreateBroadcastModal({
   )
 }
 
-// Mounted with the modal, so each opening starts blank, once the Integrations are read: the form
-// opens on the first Channel the Workspace can send on. Its values are the name the Channel's create
-// takes (ADR 0203) and the Channel itself; the draft's other fields take their defaults.
+// Mounted with the modal, so each opening starts blank, once the Integrations are read. Its values
+// are the name the Channel's create takes (ADR 0203) and the Channel itself, none picked: a default
+// would be a choice the person never made, and it cannot be changed later. The draft's other fields
+// take their defaults.
 function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -69,10 +72,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const sendable = (channel: BroadcastChannel) =>
     integrations.some((i) => i.enabled && i.channel === channel)
 
-  const blank: CreateBroadcastValues = {
-    name: '',
-    channel: zBroadcastChannel.options.find((c) => sendable(c)) ?? 'email',
-  }
+  const blank: CreateBroadcastValues = { name: '', channel: null }
   const form = useAppForm({
     defaultValues: blank,
     validators: {
@@ -125,9 +125,26 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
       createTelegram.mutateAsync({ path: { workspaceId }, body: { name } }),
   } satisfies Record<BroadcastChannel, unknown>
   async function create(value: CreateBroadcastValues) {
-    await creates[value.channel](value.name)
+    if (value.channel !== null) {
+      await creates[value.channel](value.name)
+    }
   }
-  const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
+  // Every Channel can be picked: a draft is written before its Channel can send, and its editor
+  // opens the sender's setup (ADR 0299). The Channels that can send come first.
+  const channelOption = (c: BroadcastChannel) => ({
+    value: c,
+    label: t(($) => $.broadcasts.channels[c]),
+  })
+  const channelGroups = [
+    {
+      group: t(($) => $.broadcasts.channelsReady),
+      items: zBroadcastChannel.options.filter((c) => sendable(c)).map((c) => channelOption(c)),
+    },
+    {
+      group: t(($) => $.broadcasts.channelsNotSetUp),
+      items: zBroadcastChannel.options.filter((c) => !sendable(c)).map((c) => channelOption(c)),
+    },
+  ].filter(({ items }) => items.length > 0)
 
   return (
     <SaveForm form={form} pending={pending}>
@@ -144,29 +161,24 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         </form.AppField>
         {/* The Channel picks the create: a draft's content starts blank on its Channel. */}
         <form.AppField name="channel">
-          {(field) => (
-            <Stack gap={4}>
-              <field.SegmentedControlField
+          {(field) => {
+            const picked = field.state.value
+            const PickedIcon = picked === null ? null : channelIcons[picked]
+            return (
+              <field.SelectField
                 label={t(($) => $.broadcasts.channelLabel)}
                 description={t(($) => $.broadcasts.createDescription)}
+                placeholder={t(($) => $.broadcasts.channelPlaceholder)}
                 withAsterisk
-                fullWidth
-                data={zBroadcastChannel.options.map((c) => {
-                  const Icon = channelIcons[c]
-                  return {
-                    value: c,
-                    label: (
-                      <Group gap={6} justify="center" wrap="nowrap">
-                        <Icon size={16} aria-hidden />
-                        <span>{channelName(c)}</span>
-                      </Group>
-                    ),
-                  }
-                })}
+                allowDeselect={false}
+                data={channelGroups}
+                leftSection={PickedIcon ? <PickedIcon size={16} aria-hidden /> : undefined}
+                renderOption={({ option }) => (
+                  <ChannelOption channel={zBroadcastChannel.parse(option.value)} />
+                )}
               />
-              <ChannelDescription channel={field.state.value} />
-            </Stack>
-          )}
+            )
+          }}
         </form.AppField>
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
@@ -181,12 +193,19 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   )
 }
 
-// What a Channel's broadcast is, under the choice of it.
-function ChannelDescription({ channel }: { channel: BroadcastChannel }) {
+// A Channel in the picker's list: its name and what its broadcast is.
+function ChannelOption({ channel }: { channel: BroadcastChannel }) {
   const { t } = useTranslation()
+  const Icon = channelIcons[channel]
   return (
-    <Text size="xs" c="dimmed">
-      {t(($) => $.broadcasts.channelDescriptions[channel])}
-    </Text>
+    <Group gap="xs" wrap="nowrap">
+      <Icon size={16} aria-hidden />
+      <Stack gap={0}>
+        <Text size="sm">{t(($) => $.broadcasts.channels[channel])}</Text>
+        <Text size="xs" c="dimmed">
+          {t(($) => $.broadcasts.channelDescriptions[channel])}
+        </Text>
+      </Stack>
+    </Group>
   )
 }
