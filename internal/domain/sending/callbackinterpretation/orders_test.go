@@ -1,8 +1,10 @@
 package callbackinterpretation_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -21,6 +23,8 @@ import (
 // The order hook takes a verified result only as the orders case with exactly one order: any other
 // case, and an orders case of zero or two orders, is unreadable, and the store records nothing.
 func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testing.T) {
+	hook, err := url.Parse(fixtures.ConnectionAcmeSubscribedShopifyOrderSubscriptionURL)
+	require.NoError(t, err)
 	challenge := &integrationv1.CallbackChallenge{Body: []byte("ok"), ContentType: "text/plain"}
 	for name, response := range map[string]*integrationv1.VerifyCallbackResponse{
 		"no result":         {},
@@ -36,11 +40,20 @@ func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testin
 			require.NoError(t, registry.Register(shopify.New(nil)))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Executor: registry, response: response}),
 				testhelper.WithConfig(func(cfg *config.Config) {
-					cfg.AppURL = origin.HTTPS("app.example.com")
+					cfg.AppURL = origin.HTTPS(hook.Host)
 					cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", "fixture-app-secret"
 				}))
+			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			store := siteapi.SiteConnectionsSetPauseParams{
+				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+				ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeSubscribedShopifyID),
+			}
+			// test writes: the fixture store stays paused so that no other test's sweep of the subscribed stores
+			// reconciles it; resumed, it records an order the hook accepts, so the history below can show one.
+			_, err := owner.SiteConnectionsSetPause(t.Context(), &siteapi.SetConnectionPauseInput{Paused: false}, store)
+			require.NoError(t, err)
 
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/orders/985007/fixture-order-key",
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, hook.Path,
 				strings.NewReader(`{"admin_graphql_api_id":"gid://shopify/Order/42"}`))
 			req.Header.Set("X-Shopify-Topic", "orders/paid")
 			req.Header.Set("X-Shopify-Event-Id", "fixture-event")
@@ -48,11 +61,13 @@ func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testin
 			posted := env.Serve(req)
 
 			require.Equal(t, http.StatusInternalServerError, posted.Code, posted.Body.String())
-			history, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsListStoreOrderEvents(t.Context(),
-				siteapi.SiteConnectionsListStoreOrderEventsParams{
-					WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-					ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeSubscribedShopifyID),
-				})
+			var problem struct {
+				Detail string `json:"detail"`
+			}
+			require.NoError(t, json.Unmarshal(posted.Body.Bytes(), &problem))
+			require.Equal(t, "the request could not be read", problem.Detail)
+			history, err := owner.SiteConnectionsListStoreOrderEvents(t.Context(),
+				siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceId: store.WorkspaceId, ID: store.ID})
 			require.NoError(t, err)
 			require.Empty(t, history.Items)
 		})

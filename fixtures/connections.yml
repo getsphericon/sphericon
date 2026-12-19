@@ -72,7 +72,8 @@
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
 # A store whose paid order subscription is active, read by the order hook's tests through
-# https://app.example.com (callbackinterpretation). Paused, so no sweep of other tests reconciles it.
+# https://app.example.com (callbackinterpretation). Paused, so that the order sweep of other tests
+# (connection_shopify_orders_test.go) never reconciles it: a test of the hook resumes it first.
 - id: 985007 # fixture: ConnectionAcmeSubscribedShopify
   workspace_id: 1
   name: Acme subscribed Shopify store
