@@ -11,8 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
-// The tests build a Request as the Broadcast and Automation modules do from their rows (their own
-// tests pin the key formats): Outbound send takes neutral values and holds no such constructor.
+// The tests build a Request from the rows of a Broadcast and of an Automation. Outbound send takes
+// neutral values and its key is opaque to it, so a test names a send by a key of its own, one no
+// Broadcast or Automation module writes, and the key formats stay those modules' alone.
 
 // broadcastRequest is the email Request of recipient rec of Broadcast b to c.
 func broadcastRequest(b *ent.Broadcast, rec *ent.BroadcastRecipient, c *ent.Contact) outboundmessages.Request {
@@ -20,7 +21,7 @@ func broadcastRequest(b *ent.Broadcast, rec *ent.BroadcastRecipient, c *ent.Cont
 		Subject: lo.FromPtr(b.Subject), Body: lo.FromPtr(b.Body), FromEmail: lo.FromPtr(b.FromEmail), FromName: lo.FromPtr(b.FromName),
 	}
 	return outboundmessages.Request{
-		Key:         fmt.Sprintf("broadcast:%d", rec.ID),
+		Key:         fmt.Sprintf("test-recipient:%d", rec.ID),
 		Destination: outboundmessages.ContactDestination(content.Channel(), c),
 		Contact:     c,
 		Content:     content,
@@ -33,7 +34,7 @@ func broadcastRequest(b *ent.Broadcast, rec *ent.BroadcastRecipient, c *ent.Cont
 // recipientFailure is the Failure of recipient rec of Broadcast b.
 func recipientFailure(b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error) outboundmessages.Failure {
 	return outboundmessages.Failure{
-		Key: fmt.Sprintf("broadcast:%d", rec.ID), BroadcastID: rec.BroadcastID, RecipientID: rec.ID, ContactID: rec.ContactID,
+		Key: fmt.Sprintf("test-recipient:%d", rec.ID), BroadcastID: rec.BroadcastID, RecipientID: rec.ID, ContactID: rec.ContactID,
 		Waited:  outboundmessages.Waited{Since: lo.FromPtr(rec.DeferredSince), Cause: lo.FromPtr(rec.DeferralCause)},
 		Channel: b.Channel, TopicID: lo.FromPtr(b.TopicID), Cause: cause,
 	}
@@ -42,7 +43,7 @@ func recipientFailure(b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error
 // automationStep is the Request for the send Step stepID of the version run stands on.
 func automationStep(a *ent.Automation, run *ent.AutomationRun, stepID automationstep.ID, integrationID *int64, c *ent.Contact, content outboundmessages.Content, waited outboundmessages.Waited) outboundmessages.Request {
 	return outboundmessages.Request{
-		Key:         fmt.Sprintf("automation:%d:%s", run.ID, stepID),
+		Key:         fmt.Sprintf("test-step:%d:%s", run.ID, stepID),
 		Destination: outboundmessages.ContactDestination(content.Channel(), c),
 		Contact:     c,
 		Content:     content,

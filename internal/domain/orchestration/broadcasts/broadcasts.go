@@ -382,18 +382,24 @@ func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) 
 // cannot drift. The Workspace is read in the claim's transaction, under the Workspace lock a
 // clearing of the postal address takes too.
 func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) []func() error {
+	topic := func() error { return m.requireKeptTopic(ctx, ts, b) }
+	unsubscribe := func() error { return m.requireSMSUnsubscribe(ctx, ts, b) }
 	content, err := contentOf(b)
 	if err != nil {
-		return []func() error{func() error { return err }}
+		// Content that cannot be read is refused where its From and its written length are checked,
+		// after the Workspace's and the route's rules, not before them.
+		unreadable := func() error { return err }
+		return append(fromRefusals(m.out.ChannelArmingChecks(ctx, ts, b.Channel, b.IntegrationID, topic)), unreadable, unreadable, unsubscribe)
 	}
-	topic := func() error { return m.requireKeptTopic(ctx, ts, b) }
-	rules := lo.Map(m.out.ArmingChecks(ctx, ts, content, b.IntegrationID, topic), func(check func() error, _ int) func() error {
+	rules := fromRefusals(m.out.ArmingChecks(ctx, ts, content, b.IntegrationID, topic))
+	return append(rules, func() error { return checkWritten(b) }, unsubscribe)
+}
+
+// fromRefusals are checks that answer a From on no verified Sending domain as fromRefusal does.
+func fromRefusals(checks []func() error) []func() error {
+	return lo.Map(checks, func(check func() error, _ int) func() error {
 		return func() error { return fromRefusal(check()) }
 	})
-	return append(rules,
-		func() error { return checkWritten(b) },
-		func() error { return m.requireSMSUnsubscribe(ctx, ts, b) },
-	)
 }
 
 func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {

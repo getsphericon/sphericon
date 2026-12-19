@@ -68,7 +68,14 @@ func (m *Module) Armable(ctx context.Context, s *ent.Scoped, content Content, in
 // check (Content.CheckWritten). A caller whose own rule sits between the route and the From passes
 // it as between, and it runs there.
 func (m *Module) ArmingChecks(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64, between ...func() error) []func() error {
-	ch := content.Channel()
+	checks := m.ChannelArmingChecks(ctx, s, content.Channel(), integrationID, between...)
+	return append(checks, func() error { return m.RequireVerifiedFrom(ctx, s, content, integrationID) })
+}
+
+// ChannelArmingChecks are the checks of ArmingChecks that need the Channel and the Integration
+// alone, before the From's: for a caller whose content cannot be read, so that its refusal comes
+// where the From's check would have been.
+func (m *Module) ChannelArmingChecks(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, between ...func() error) []func() error {
 	checks := []func() error{
 		func() error { return m.RequirePostalAddress(ctx, s, ch) },
 		func() error { return m.RequireConsentStatement(ctx, s, ch) },
@@ -80,6 +87,5 @@ func (m *Module) ArmingChecks(ctx context.Context, s *ent.Scoped, content Conten
 			return route.Armable()
 		},
 	}
-	checks = append(checks, between...)
-	return append(checks, func() error { return m.RequireVerifiedFrom(ctx, s, content, integrationID) })
+	return append(checks, between...)
 }
