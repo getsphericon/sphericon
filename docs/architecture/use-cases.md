@@ -217,7 +217,16 @@ withdrawn on `everything`, `contact.consent_superseded` when a later return stan
 opens for a link or an opt-out by hand. A Telegram link's are the stop a Telegram button makes, from
 the same core as `channelstop.StopTelegram` (`StopTelegramByLink`, then `PublishTelegramStop`): the
 opt-out of the link's source and `telegram.unsubscribed` for every Contact the user is Bound to, keyed
-by the opt-out, so a click after a `/start` is a new Event. A link of an erased Workspace records
+by the opt-out, so a click after a `/start` is a new Event. A return is the owners' too: a lift's
+`email.resubscribed` (with the `unsubscribe.lift` Audit entry of an API token's lift) is
+`unsubscribes.PublishEmailReturn`, called by `LiftOptOut`, the page's return and the Confirmation's
+return from `everything`, and a Telegram return's `telegram.resubscribed` is
+`channelstop.PublishTelegramReturn`, which the use case and the `/start` resumption call. The consent
+rules of the Preference page sit with the rows they read: whether a link proves its Destination
+(a fresh link, or a message sent there within `RecentPreferenceWindow`) is
+`outboundmessages.PreferenceProof`, and which Channels return to one source is
+`unsubscribes.SupportsSourceReturn`; the use case only composes them. Every opt-out's Destination is
+normalized by `unsubscribes.Destination`. A link of an erased Workspace records
 nothing (`workspaces.Erasures`, the one rule of every write a link reached through
 `workspaces.Module.LinkScope` makes), and the Contact import (`contactimports`) records each opt-out
 of its refusal columns through `channelstop` on every Channel. No opt-out writes a Broadcast row: the recipient row is the

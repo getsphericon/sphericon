@@ -122,12 +122,20 @@ type stop struct {
 
 // record is RecordLink for an opt-out made as st says.
 func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, st stop) error {
-	dest, err := destinationOf(target.Channel, target.Destination)
-	if err != nil {
+	// A link signed with no destination records nothing; any other is the owner's to normalize.
+	if strings.TrimSpace(target.Destination) == "" {
+		return nil
+	}
+	dest, err := unsubscribes.Destination(target.Channel, target.Destination)
+	switch {
+	case errors.Is(err, unsubscribes.ErrDestinationInvalid) && target.Channel == channels.Email:
+		// The link was signed with it: an email string that is no address is a fault, not a refusal.
+		return emailaddress.ErrInvalid
+	case err != nil:
 		return err
 	}
 	target.Destination = dest
-	if target.Destination == "" || target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
+	if target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
 		return nil
 	}
 	// The Workspace comes from the sealed unsubscribe token (no membership or api
@@ -286,23 +294,4 @@ func publishAttribution(ctx context.Context, pub events.Publisher, target linkta
 		return nil
 	}
 	return pub.Publish(ctx, &contactevents.MessageUnsubscribed{WorkspaceID: target.WorkspaceID, OutboundMessageID: target.OutboundMessageID, ObservedAt: at})
-}
-
-// destinationOf is raw as the Destination of an opt-out on the Channel is keyed: an email address
-// in its Email case (ADR 0244), another Channel's trimmed. "" is none; an email string that is no
-// address is refused, as the link was signed with one.
-func destinationOf(channel channels.Channel, raw string) (string, error) {
-	switch channel {
-	case channels.Email:
-		address, err := emailaddress.Parse(raw)
-		switch {
-		case errors.Is(err, emailaddress.ErrRequired):
-			return "", nil
-		case err != nil:
-			return "", err
-		}
-		return address.String(), nil
-	case channels.SMS, channels.Telegram:
-	}
-	return strings.TrimSpace(raw), nil
 }

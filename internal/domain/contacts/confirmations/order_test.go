@@ -32,7 +32,7 @@ func TestAConfirmationOlderThanTheWithdrawalIsRefused(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
 	}))
 
-	given := confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return stopped.Add(-time.Hour) })
+	given := confirmations.New(env.Bus, unsubscribes.New(env.Bus), func() time.Time { return stopped.Add(-time.Hour) })
 	_, err := given.Confirm(t.Context(), env.DB.Scoped(fixtures.AcmeID), confirmations.ConfirmInput{
 		Channel: channels.SMS, Destination: number, Evidence: evidence,
 	})
@@ -51,7 +51,7 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.InitechID)
 	left := time.Date(2026, 1, 5, 0, 0, 0, 0, time.UTC)
 
-	followed := confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(-time.Minute) })
+	followed := confirmations.New(env.Bus, unsubscribes.New(env.Bus), func() time.Time { return left.Add(-time.Minute) })
 	target := linktarget.Confirmation{
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactInitechLeftID, Destination: fixtures.ContactInitechLeftEmail,
 	}
