@@ -25,7 +25,7 @@ minimumReleaseAgeExclude:
   # Mantine is taken as soon as it is released, without the release-age wait.
   - '@mantine/*'
   - i18next@27.2.1
-  - knip@6.46.1 || 6.51.0 || 6.53.0 || 6.54.0 || 6.56.0 || 6.56.2
+  - knip@6.46.1 || 6.51.0 || 6.53.0 || 6.54.0 || 6.56.0 || 6.56.2 || 6.57.0
   - libphonenumber-js@1.13.16 || 1.13.18
   - '@react-querybuilder/core@8.27.1 || 8.28.0 || 8.29.0 || 8.29.3'
   - '@react-querybuilder/mantine@8.27.1 || 8.28.0 || 8.29.0 || 8.29.3'
@@ -63,7 +63,7 @@ minimumReleaseAgeExclude:
   - oxlint-tsgolint@7.0.2008 || 7.0.2009
   - '@types/node@26.6.11 || 26.6.12'
   - hono@4.13.23 || 5.0.1
-  - msw@3.0.8
+  - msw@3.0.8 || 3.0.12
   - numeric-quantity@3.3.9
   - vite@8.4.0
   - '@commitlint/cli@21.3.0'
@@ -92,10 +92,10 @@ minimumReleaseAgeExclude:
   - '@typespec/rest@0.89.0'
   - '@typespec/versioning@0.89.0'
   - flag-icons@7.7.0
-  - '@tabler/icons-react@3.57.0 || 3.58.0'
-  - '@tabler/icons@3.57.0 || 3.58.0'
-  - '@tanstack/react-virtual@3.14.34 || 3.15.2'
-  - '@tanstack/virtual-core@3.20.0 || 3.22.0'
+  - '@tabler/icons-react@3.57.0 || 3.58.0 || 3.60.0'
+  - '@tabler/icons@3.57.0 || 3.58.0 || 3.60.0'
+  - '@tanstack/react-virtual@3.14.34 || 3.15.2 || 3.15.4'
+  - '@tanstack/virtual-core@3.20.0 || 3.22.0 || 3.22.2'
   - '@xyflow/react@13.1.0'
   - '@xyflow/system@1.0.2'
   - '@typescript/typescript-aix-ppc64@7.1.2'
@@ -120,6 +120,12 @@ minimumReleaseAgeExclude:
   - '@typescript/typescript-win32-arm64@7.1.2'
   - '@typescript/typescript-win32-x64@7.1.2'
   - typescript@7.1.2
+  - globster@1.0.2
+  - '@tiptap/core@3.35.3'
+  - '@tiptap/extension-bubble-menu@3.35.3'
+  - '@tiptap/extension-floating-menu@3.35.3'
+  - '@tiptap/extension-link@3.35.3'
+  - '@tiptap/react@3.35.3'
 # Transitive dependencies of the build tooling that an advisory has fixed; pnpm picks the fixed
 # release whichever package asks for them.
 overrides:
@@ -162,18 +168,13 @@ permissions:
 skills:
   dirs:
     - .agents/skills
-# The data grid's ESM type entry (`lib/index.d.mts`) re-exports its modules without an extension,
-# which ESM resolution does not find, so `useDataGrid` and the rest of its `export *` modules are
-# missing from its types; Mantine's other packages write `.js`. The patch adds it. Drop it once the
-# package ships its entry with the extensions: https://github.com/mantinedev/mantine/issues/9590
 patchedDependencies:
   # BlockNote's schema constraints exclude its own heading (exact optional properties) and
   # boolean styles (render and extensions can take undefined). Drop when both specs infer without the patch.
   '@blocknote/core@0.58.0': patches/@blocknote__core@0.58.0.patch
   # The ESM entry re-exports CommonJS declarations. Resolve Editor against the same Tiptap
   # class as useEditor until Mantine ships ESM declarations throughout.
-  '@mantine/tiptap@10.0.0-alpha.0': patches/@mantine__tiptap@10.0.0-alpha.0.patch
-  '@mantine/data-grid@10.0.0-alpha.0': patches/@mantine__data-grid@10.0.0-alpha.0.patch
+  '@mantine/tiptap@10.0.0-alpha.1': patches/@mantine__tiptap@10.0.0-alpha.1.patch
   # A hidden Activity deleted while a child of it waits for data throws an unhandled rejection when the
   # data arrives (Mantine renders one for a closed `keepMounted` Popover or Transition); the patch is
   # React's own fix, merged after 19.3.1 (src/test/hiddenActivity.test.tsx). Drop it with the release

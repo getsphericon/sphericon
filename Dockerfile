@@ -4,7 +4,7 @@
 # which just wraps the prebuilt binary.
 
 # --- Stage 1: frontend (SPA + tracker bundle) ---
-FROM node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f AS frontend
+FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS frontend
 
 RUN npm install -g pnpm@12.28.0
 WORKDIR /src
@@ -22,7 +22,7 @@ COPY . .
 RUN pnpm build:tracker && pnpm build
 
 # --- Stage 2: Go binary with embedded assets ---
-FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS gobuild
+FROM golang:1.27.5-alpine3.25@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS gobuild
 
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -40,7 +40,7 @@ RUN cp CHANGELOG.md internal/domain/instance/upgradenote/CHANGELOG.md \
     -o /sphericon ./cmd/sphericon
 
 # --- Stage 3: the runtime files scratch lacks ---
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS rootfs
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS rootfs
 RUN apk add --no-cache ca-certificates tzdata \
     && mkdir -p /rootfs/etc/ssl/certs /rootfs/usr/share \
     && cp /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ \
