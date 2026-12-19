@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -116,7 +117,7 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.SendS
 // (ErrAudienceNotChosen, ADR 0202). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
 // ErrSegmentArchived, naming it.
-func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, to broadcast.SendState, u *ent.BroadcastScopedUpdate) error {
+func copyCondition(ctx context.Context, segs *segments.Module, s *ent.Scoped, b *ent.Broadcast, from, to broadcast.SendState, u *ent.BroadcastScopedUpdate) error {
 	if to == broadcast.SendStateDraft {
 		u.ClearCondition()
 		return nil
@@ -126,7 +127,7 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 	}
 	// The write also matches the Segment read here, so a draft re-targeted meanwhile loses the race
 	// instead of pairing one Segment's copy with another as provenance.
-	seg, err := keptAudience(ctx, s, b)
+	seg, err := keptAudience(ctx, segs, s, b)
 	if err != nil {
 		return err
 	}
@@ -136,12 +137,16 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 
 // tableOf builds the table of the Broadcast b the move c reads, over storage, with what entering
 // sending does at the time at in the scope s. tableOn makes the one that does it for real.
-type tableOf func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine
+type tableOf struct {
+	build func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine
+	// segments is the owner of the Segment a move out of draft copies the Condition of (copyCondition).
+	segments *segments.Module
+}
 
 // tableOn is the table of the Broadcast lifecycle whose entry into sending stamps when the send
 // started and tells bus of it (orchestrationevents.BroadcastSendingStarted), in the transaction of the move.
-func tableOn(bus *events.Bus) tableOf {
-	return func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine {
+func tableOn(bus *events.Bus, segs *segments.Module) tableOf {
+	build := func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine {
 		return table(b, c, storage, func(ctx context.Context, _ ...any) error {
 			if _, err := s.Broadcast().Update().Where(broadcast.ID(b.ID)).SetSendingStartedAt(at).Save(ctx); err != nil {
 				return err
@@ -155,6 +160,7 @@ func tableOn(bus *events.Bus) tableOf {
 			})
 		})
 	}
+	return tableOf{build: build, segments: segs}
 }
 
 // fire makes one move of the Broadcast id, read here, writing set with the status: a
@@ -174,7 +180,7 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
-	return newTable(b, c, lifecycle.Storage[broadcast.SendState]{
+	return newTable.build(b, c, lifecycle.Storage[broadcast.SendState]{
 		Write: func(ctx context.Context, from, to broadcast.SendState) (bool, error) {
 			u := s.Broadcast().Update().
 				Where(broadcast.ID(id), broadcast.SendStateEQ(from)).
@@ -186,7 +192,7 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 			if set != nil {
 				set(u)
 			}
-			if err := copyCondition(ctx, s, b, from, to, u); err != nil {
+			if err := copyCondition(ctx, newTable.segments, s, b, from, to, u); err != nil {
 				return false, err
 			}
 			n, err := u.Save(ctx)
@@ -208,7 +214,7 @@ func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) 
 func (d *Delivery) begin(ctx context.Context, s *ent.Scoped, id int64, c change) error {
 	at := d.now()
 	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return tableOn(d.bus).fire(ctx, ts, id, c, at, nil)
+		return tableOn(d.bus, d.segments).fire(ctx, ts, id, c, at, nil)
 	})
 }
 
@@ -222,7 +228,7 @@ func canTransition(ctx context.Context, b *ent.Broadcast, c change) error {
 
 // failBroadcast moves a sending Broadcast to failed, stamping when it failed.
 func (d *Delivery) failBroadcast(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	return tableOn(d.bus).fire(ctx, s, id, change{trigger: triggerFail}, at, func(u *ent.BroadcastScopedUpdate) {
+	return tableOn(d.bus, d.segments).fire(ctx, s, id, change{trigger: triggerFail}, at, func(u *ent.BroadcastScopedUpdate) {
 		u.SetFailedAt(at)
 	})
 }

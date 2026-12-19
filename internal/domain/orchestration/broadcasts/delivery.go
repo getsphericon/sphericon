@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -46,12 +47,13 @@ type Delivery struct {
 	out       *outboundmessages.Module
 	sched     Scheduler
 	audiences audiences
+	segments  *segments.Module
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
 // send module, and the scheduler it hands a planned Broadcast's sends to.
 func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, now func() time.Time) *Delivery {
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now)}
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now), segments: segments.New(bus, now)}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
@@ -81,7 +83,7 @@ func (d *Delivery) SendRecipient(ctx context.Context, s *ent.Scoped, recipientID
 			return err
 		}
 	}
-	return finalize(ctx, s, d.bus, rec.BroadcastID, d.now())
+	return finalize(ctx, s, d.bus, d.segments, rec.BroadcastID, d.now())
 }
 
 func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.BroadcastRecipient) error {
@@ -300,7 +302,7 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 	if err := d.fail(ctx, s, b, rec, cause); err != nil {
 		return err
 	}
-	return finalize(ctx, s, d.bus, rec.BroadcastID, d.now())
+	return finalize(ctx, s, d.bus, d.segments, rec.BroadcastID, d.now())
 }
 
 // setHold records why a Broadcast is held: the reason Outbound send held it for, a
