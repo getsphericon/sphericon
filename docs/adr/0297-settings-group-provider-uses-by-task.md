@@ -16,19 +16,19 @@ Use this order without group headings or nested links. Channels, Tracking and Co
 lose their separate entries. Preserve entry points from setup, drafts, Needs attention,
 credentials and authorization callbacks.
 
-| Entry             | Task                                                                                    |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| General           | Edit Workspace details and postal address                                               |
-| Team              | Invite Members and manage access                                                        |
-| Sending providers | Configure senders, defaults, credentials, routing, limits, replies and delivery notices |
-| Domains           | Manage Sending domains and the Tracking domain                                          |
-| Data sources      | Bring in customer data and inspect source activity                                      |
-| AI agents         | Connect MCP clients and manage agent access                                             |
-| API access        | Issue and revoke API tokens                                                             |
-| Webhooks          | Subscribe external endpoints to outgoing events                                         |
-| Security          | Manage Workspace security controls                                                      |
-| Audit log         | Inspect who changed what                                                                |
-| Privacy requests  | Handle requests about personal data                                                     |
+| Entry               | Task                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| General             | Edit Workspace details and postal address                                               |
+| Team                | Invite Members and manage access                                                        |
+| Sending providers   | Configure senders, defaults, credentials, routing, limits, replies and delivery notices |
+| Domains             | Manage Sending domains and the Tracking domain                                          |
+| Data sources        | Bring in customer data and inspect source activity                                      |
+| AI agents           | Connect MCP clients and manage agent access                                             |
+| API access          | Issue and revoke API tokens                                                             |
+| Webhooks            | Subscribe external endpoints to outgoing events                                         |
+| Security            | Manage Workspace security controls                                                      |
+| Audit log           | Inspect who changed what                                                                |
+| Privacy and consent | Handle requests about personal data and set the confirmed opt-in policy                 |
 
 ## One catalog, several entry points
 
@@ -41,7 +41,12 @@ relevant Provider with actions to resume setup, add a use or remove the account.
 
 - **Sending providers** groups senders under named accounts. Show each Channel and its
   default, authorization health and individual use status. Add sender reuses the account.
-  Keep shared options such as Confirmed opt-in in a Channel settings tab. See ADR 0298.
+  See ADR 0298.
+- **Privacy and consent** holds the Privacy requests and the confirmed opt-in policy with its
+  confirmation email (ADR 0013). The policy is the Workspace's consent rule, about email only,
+  not an option of an account: under Sending providers it read as a setting of every Channel.
+  Every member opens the entry and sees whether the policy is on; the requests are offered to
+  those who may erase.
 - **Data sources** shows type, health and last activity where known. Include Website from
   the start with installation instructions, detection, a test event, Live Events, Identity
   and Consent. Preserve visitor identity secrets, link identity and tracker consent controls.

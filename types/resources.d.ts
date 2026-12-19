@@ -4289,7 +4289,7 @@ export default interface Resources {
         "auditLog": "Audit log",
         "domains": "Domains",
         "general": "General",
-        "privacy": "Privacy requests",
+        "privacy": "Privacy and consent",
         "security": "Security",
         "team": "Team",
         "trackingIdentity": "Identity",
@@ -4390,6 +4390,7 @@ export default interface Resources {
         "standingTitle": "Refusals that stand",
         "suppressed": "Suppressed: {{reason}}",
         "suppressions": "Suppressions: {{n, number}}",
+        "title": "Privacy requests",
         "trackingRefused": "Refused engagement tracking",
         "unsubscribes": "Unsubscribes: {{n, number}}"
       },
@@ -4566,7 +4567,6 @@ export default interface Resources {
         "authorizationConfigured": "Configured",
         "authorizationRefused": "Authorization refused",
         "channel": "Channel",
-        "channelSettings": "Channel settings",
         "checkSavedSetup": "Check again",
         "chooseAccount": "Choose an existing account or connect another one.",
         "connect": {
