@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // Whatever arrives as `return_to`, what comes back is either nothing or a path inside the
@@ -87,7 +88,7 @@ func TestGoogleTrustRefusesAnotherAddressWithoutAHostedDomain(t *testing.T) {
 
 	got := p.Trust("google", signinprovider.Profile{Email: "ann@corp.test", EmailVerified: true})
 
-	assert.Equal(t, signinprovider.ReasonEmailNotTrusted, got)
+	assert.Equal(t, signinreason.EmailNotTrusted, got)
 }
 
 func TestGoogleTrustRefusesAnUnverifiedAddressWhateverItsDomain(t *testing.T) {
@@ -98,7 +99,7 @@ func TestGoogleTrustRefusesAnUnverifiedAddressWhateverItsDomain(t *testing.T) {
 
 		got := p.Trust("google", signinprovider.Profile{Email: emailaddress.Address(email), EmailVerified: false, HostedDomain: hd})
 
-		require.Equal(t, signinprovider.ReasonEmailUnverified, got)
+		require.Equal(t, signinreason.EmailUnverified, got)
 	})
 }
 
@@ -107,7 +108,7 @@ func TestTrustRefusesAProviderThatIsNotEnabled(t *testing.T) {
 
 	got := p.Trust("google", signinprovider.Profile{Email: "ann@gmail.com", EmailVerified: true})
 
-	assert.Equal(t, signinprovider.ReasonProviderUnavailable, got)
+	assert.Equal(t, signinreason.ProviderUnavailable, got)
 }
 
 func TestOnlyConfiguredProvidersAreListed(t *testing.T) {
@@ -235,8 +236,8 @@ func newProvidersOf(creds config.SigninProviders) *signinprovider.Providers {
 }
 
 func TestReasonsAreTheContractsErrorCodes(t *testing.T) {
-	got := make([]string, 0, len(signinprovider.Reasons()))
-	for _, r := range signinprovider.Reasons() {
+	got := make([]string, 0, len(signinreason.Reasons()))
+	for _, r := range signinreason.Reasons() {
 		got = append(got, string(r))
 	}
 

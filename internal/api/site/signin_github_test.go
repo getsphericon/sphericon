@@ -10,10 +10,10 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 const signinGitHubStartPath = "/site/auth/signin/github/start"
@@ -110,7 +110,7 @@ func TestSigninGitHubRefusesWhenThereIsNoVerifiedPrimaryEmail(t *testing.T) {
 			resp := signInWithGitHub(t, fake, b, who)
 
 			code := refusalCode(t, resp, loginErrorPath)
-			assert.Equal(t, signinprovider.ReasonEmailUnverified, code)
+			assert.Equal(t, signinreason.EmailUnverified, code)
 			status := meStatus(t, b)
 			assert.Equal(t, http.StatusUnauthorized, status)
 		})
@@ -133,7 +133,7 @@ func TestSigninGitHubADeniedConsentLandsOnLoginWithAnError(t *testing.T) {
 	denied := b.Get(t, fake.Deny(t, resp.Header.Get("Location")))
 
 	code := refusalCode(t, denied, loginErrorPath)
-	assert.Equal(t, signinprovider.ReasonDenied, code)
+	assert.Equal(t, signinreason.Denied, code)
 }
 
 func TestSigninGitHubANewPersonGetsAnAccountOnASelfHostedInstanceWhoseSignUpIsOpen(t *testing.T) {

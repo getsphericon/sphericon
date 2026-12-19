@@ -15,8 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // SignInConfig is what a sign-in through a Sign-in provider needs besides the users module.
@@ -92,7 +94,7 @@ func (m *Module) SignInWithProvider(ctx context.Context, in ProviderSignInInput)
 	if err != nil {
 		// The error names the provider's failure, never a token or the subject.
 		slog.WarnContext(ctx, "signin: the provider's answer was not usable", "provider", flow.Provider, "error", err)
-		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonProviderError}
+		return nil, &users.SigninRefusedError{Reason: signinreason.ProviderError}
 	}
 	at := m.now()
 	if flow.LinkUserID != 0 {
@@ -103,7 +105,7 @@ func (m *Module) SignInWithProvider(ctx context.Context, in ProviderSignInInput)
 	if flow.Invitation != "" {
 		invite, err = cfg.Invitations.PendingInvitation(ctx, flow.Invitation)
 		if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
-			return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvitationInvalid}
+			return nil, &users.SigninRefusedError{Reason: signinreason.InvitationInvalid}
 		}
 		if err != nil {
 			return nil, err
@@ -182,18 +184,18 @@ func (m *Module) StartLink(ctx context.Context, u *ent.User, in LinkStartInput) 
 // later session epoch ended, is ReasonInvalidState; a subject of another User ReasonIdentityInUse.
 func (m *Module) linkIdentity(ctx context.Context, flow signinprovider.Flow, session users.SessionHolder, subject string, at time.Time) (*ProviderSignInResult, error) {
 	if session.UserID != flow.LinkUserID {
-		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvalidState}
+		return nil, &users.SigninRefusedError{Reason: signinreason.InvalidState}
 	}
 	holder, err := m.users.User(ctx, session.UserID)
 	if err != nil {
 		return nil, err
 	}
 	if holder.SessionEpoch != session.Epoch {
-		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvalidState}
+		return nil, &users.SigninRefusedError{Reason: signinreason.InvalidState}
 	}
 	link, err := m.users.LinkIdentity(ctx, users.LinkIdentityInput{UserID: flow.LinkUserID, Provider: flow.Provider, Subject: subject})
 	if errors.Is(err, users.ErrIdentityInUse) {
-		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonIdentityInUse}
+		return nil, &users.SigninRefusedError{Reason: signinreason.IdentityInUse}
 	}
 	if err != nil {
 		return nil, err
@@ -206,7 +208,7 @@ func (m *Module) linkIdentity(ctx context.Context, flow signinprovider.Flow, ses
 }
 
 // signInWithIdentity applies a provider's answer to a sign-in: it reads the facts, takes the one
-// decision (users.DecideSignin) and applies it. Only the User of the identity, or a new User, comes
+// decision (signinjoin.DecideSignin) and applies it. Only the User of the identity, or a new User, comes
 // back; a refusal is a *users.SigninRefusedError. It writes no login Audit entry:
 // SignInWithProvider does, once the Second factor is accounted for.
 //
@@ -224,7 +226,7 @@ func (m *Module) signInWithIdentity(ctx context.Context, in users.ProviderLogin)
 	// accepted is left to the decision (a Linked identity may still sign in, then is held to
 	// the address below).
 	if in.TrustFailure == "" && in.Email != lo.FromPtr(in.Invitation.Email) {
-		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvitationEmailMismatch}
+		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
 	}
 	in.SurveyDue = false
 	signedIn, err := m.signIn(ctx, in)
@@ -237,7 +239,7 @@ func (m *Module) signInWithIdentity(ctx context.Context, in users.ProviderLogin)
 	}
 	if signedIn.User.Email != lo.FromPtr(in.Invitation.Email) {
 		// A Linked identity of an account with another address: nothing was created.
-		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvitationEmailMismatch}
+		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
 	}
 	// The provider's proof of the address is the session proof AcceptInvitation asks of a
 	// Verified User.
@@ -256,9 +258,9 @@ func (m *Module) signIn(ctx context.Context, in users.ProviderLogin) (*users.Pro
 		}
 		known, holder := decided.Known, decided.Holder
 		switch decided.Decision.Outcome {
-		case users.SigninKnown:
+		case signinjoin.SigninKnown:
 			return &users.ProviderSignin{User: known}, nil
-		case users.SigninCreate:
+		case signinjoin.SigninCreate:
 			created, err := m.createFromProvider(ctx, in)
 			if lostRace(err) && attempt == 0 {
 				// Two sign-ins of one person raced: read the facts again, where the winner's
@@ -269,13 +271,13 @@ func (m *Module) signIn(ctx context.Context, in users.ProviderLogin) (*users.Pro
 				return nil, err
 			}
 			return &users.ProviderSignin{User: created, Created: true}, nil
-		case users.SigninPending:
+		case signinjoin.SigninPending:
 			held, err := m.users.HoldPending(ctx, in)
 			if err != nil {
 				return nil, err
 			}
 			return &users.ProviderSignin{Pending: held}, nil
-		case users.SigninLink:
+		case signinjoin.SigninLink:
 			linked, identityID, err := m.linkToHolder(ctx, holder.ID, in)
 			if lostRace(err) && attempt == 0 {
 				continue // the same sign-in raced itself: read the facts again
@@ -284,7 +286,7 @@ func (m *Module) signIn(ctx context.Context, in users.ProviderLogin) (*users.Pro
 				return nil, err
 			}
 			return &users.ProviderSignin{User: linked, LinkedIdentityID: identityID}, nil
-		case users.SigninTakeOver:
+		case signinjoin.SigninTakeOver:
 			taken, err := m.takeOver(ctx, holder.ID, in)
 			if (errors.Is(err, users.ErrAlreadyVerified) || lostRace(err)) && attempt == 0 {
 				// The person who signed up verified the address first (it is a Verified User now), or
@@ -410,7 +412,7 @@ func (m *Module) CompletePendingSignup(ctx context.Context, reference string, an
 		taken = done.Pending
 		return m.provedIn(ctx, tx, done.User, err)
 	})
-	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok && refused.Reason == signinprovider.ReasonSignupClosed {
+	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok && refused.Reason == signinreason.SignupClosed {
 		return nil, ErrSignupClosed
 	}
 	if err != nil {
