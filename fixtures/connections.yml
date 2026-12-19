@@ -136,6 +136,22 @@
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Deleted: Delete dropped its credentials and discarded it (ADR 0100), so its owner no longer finds it.
+- id: 985007 # fixture: ConnectionAcmeDeleted
+  workspace_id: 1
+  name: Acme old Vonage account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: vonage
+  settings_version: 1
+  authorization_encrypted: ''
+  discarded_at: '{{daysAgo 5}}'
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 5}}'
 - id: 985006 # fixture: ConnectionMeridianSmtp
   workspace_id: 83
   name: Meridian relay

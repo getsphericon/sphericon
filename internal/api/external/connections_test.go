@@ -51,6 +51,16 @@ func TestExternalConnectionControlsRespectManagedRestrictions(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
+// A deleted Connection is gone for its owner: deleting it again is not found, like reading it.
+func TestExternalConnectionDeletedAgainIsNotFound(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+
+	err := manager.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ID: entityIDString(fixtures.ConnectionAcmeDeletedID)})
+
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
+
 func TestExternalConnectionRequiresOAuthToReplaceRevokedAuthorization(t *testing.T) {
 	env := testhelper.Setup(t)
 	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
