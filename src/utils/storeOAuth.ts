@@ -3,7 +3,6 @@ import * as z from 'zod'
 const storeAttempt = z.object({
   state: z.string(),
   providerId: z.string(),
-  connectionId: z.string().optional(),
   draft: z.object({ name: z.string(), account: z.string() }).optional(),
 })
 

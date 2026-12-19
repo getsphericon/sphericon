@@ -40,6 +40,7 @@ import type {
   SiteEventSourceKeyResponse,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
+  SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
@@ -47,6 +48,7 @@ import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceI
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
@@ -59,11 +61,20 @@ import { EventSourceRotationActions, PreviousKeyMetadata } from './EventSourceRo
 import { EventSourceStatus } from './EventSourceStatus.tsx'
 import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
 import { PlatformSetup } from './PlatformSetup.tsx'
+import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
+import { AddStoreConnection, StoreConnections } from './StoreConnections.tsx'
 
 export function PlatformSourcePage() {
   const { workspaceId, platform } = platformRoute.useParams()
-  const { inputId } = platformRoute.useSearch()
-  return <PlatformPage workspaceId={workspaceId} platform={platform} inputId={inputId} />
+  const { inputId, connectionId } = platformRoute.useSearch()
+  return (
+    <PlatformPage
+      workspaceId={workspaceId}
+      platform={platform}
+      inputId={inputId}
+      connectionId={connectionId}
+    />
+  )
 }
 
 export function PlatformInputPage() {
@@ -75,9 +86,10 @@ interface PlatformAddress {
   workspaceId: string
   platform: string
   inputId?: string | undefined
+  connectionId?: string | undefined
 }
 
-function PlatformPage({ workspaceId, platform, inputId }: PlatformAddress) {
+function PlatformPage({ workspaceId, platform, inputId, connectionId }: PlatformAddress) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
@@ -85,18 +97,23 @@ function PlatformPage({ workspaceId, platform, inputId }: PlatformAddress) {
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.settings.eventSources.loadError)}
     >
-      <PlatformSource workspaceId={workspaceId} platform={platform} inputId={inputId} />
+      <PlatformSource
+        workspaceId={workspaceId}
+        platform={platform}
+        inputId={inputId}
+        connectionId={connectionId}
+      />
     </QueryBoundary>
   )
 }
 
-type PlatformProps = Omit<PlatformAddress, 'inputId'> & {
+type PlatformProps = Pick<PlatformAddress, 'workspaceId' | 'platform'> & {
   entry: SiteProviderCatalogEntry | undefined
   inputs: SiteEventSourceResource[]
   canManage: boolean
 }
 
-function PlatformSource({ workspaceId, platform, inputId }: PlatformAddress) {
+function PlatformSource({ workspaceId, platform, inputId, connectionId }: PlatformAddress) {
   const { t } = useTranslation()
   const path = { workspaceId }
   const [{ data: workspace }, { data: catalog }, { data: sources }] = useSuspenseQueries({
@@ -127,7 +144,14 @@ function PlatformSource({ workspaceId, platform, inputId }: PlatformAddress) {
   if (!entry && inputs.length === 0) {
     return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
   }
-  return <PlatformOverview {...props} inputId={inputId} />
+  return (
+    <PlatformOverview
+      {...props}
+      workspace={workspace}
+      inputId={inputId}
+      connectionId={connectionId}
+    />
+  )
 }
 
 function PlatformOverview({
@@ -137,7 +161,10 @@ function PlatformOverview({
   inputs,
   canManage,
   inputId,
-}: PlatformProps & Pick<PlatformAddress, 'inputId'>) {
+  connectionId,
+  workspace,
+}: PlatformProps &
+  Pick<PlatformAddress, 'inputId' | 'connectionId'> & { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const navigate = platformRoute.useNavigate()
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
@@ -253,7 +280,32 @@ function PlatformOverview({
           </Group>
         </Stack>
       )}
-      {!available && <Alert>{t(($) => $.settings.eventSources.executorUnavailable)}</Alert>}
+      {entry && isStoreProvider(entry) && (
+        <Stack gap="xs">
+          <PageHeader order={2} title={t(($) => $.settings.store.connections)}>
+            <AddStoreConnection
+              workspaceId={workspaceId}
+              provider={entry}
+              label={t(($) => $.settings.store.addConnection)}
+            />
+          </PageHeader>
+          <StoreConnections
+            workspace={workspace}
+            provider={entry}
+            connectionId={inputId === undefined ? connectionId : undefined}
+            onSelect={(id) =>
+              void navigate({
+                to: platformRoute.to,
+                params: { workspaceId, platform },
+                search: { connectionId: id },
+                replace: id === undefined,
+                resetScroll: false,
+              })
+            }
+          />
+        </Stack>
+      )}
+      {!available && <ProviderSetupNotice entry={entry} eventSource />}
       {canManage && <CurrentInputSecret source={connected} issued={issuedKey} />}
       <PlatformSetup entry={entry} />
       <Modal

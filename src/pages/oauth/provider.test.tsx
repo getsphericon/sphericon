@@ -28,7 +28,7 @@ test('an interrupted authorization can return to Data sources and restart setup'
   await expectAccessible()
 })
 
-test('a successful authorization returns the member to the saved store', async () => {
+test('a successful authorization returns the member to the service', async () => {
   const id = testId(45)
   const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
   worker.use(
@@ -57,7 +57,7 @@ test('a successful authorization returns the member to the saved store', async (
   })
   await screen.getByRole('button', { name: 'Save authorization' }).click()
   await expect
-    .element(screen.getByRole('link', { name: 'Open store' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/data-sources/stores/${id}`)
+    .element(screen.getByRole('link', { name: 'Open store connections' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/store-provider')
   await expectAccessible()
 })

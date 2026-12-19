@@ -307,7 +307,7 @@ test('shows the store’s live subscription and latest observed activity', async
   const store = screen.getByRole('row', { name: /Test store/ })
   await expect
     .element(store.getByRole('link', { name: 'Test store' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/data-sources/stores/${testId(45)}`)
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
   await expect.element(store.getByText('Live orders are on')).toBeVisible()
   await expect.element(store.getByText('Accepted', { exact: true })).toBeVisible()
   await expectAccessible()
