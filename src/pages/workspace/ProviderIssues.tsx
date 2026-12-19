@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
+import { useProviderName } from '../../components/sending-setup/useProviderName.ts'
 import type {
   ProviderLimitWarning,
   SiteIntegrationResource,
@@ -20,8 +21,9 @@ interface Issue {
 }
 
 // List the delivery blocker first, then warnings about provider settings, feedback and limits.
-function useProviderIssues(record: SiteIntegrationResource) {
+function useProviderIssues(workspaceId: string, record: SiteIntegrationResource) {
   const { t } = useTranslation()
+  const provider = useProviderName(workspaceId, record.provider)
   const issues: Issue[] = []
   const limits = record.providerLimit.warnings
   const addLimit = (warning: ProviderLimitWarning, title: string, body: string) => {
@@ -55,7 +57,7 @@ function useProviderIssues(record: SiteIntegrationResource) {
   if (feedback?.warning === 'smsCallbacks') {
     issues.push({
       title: t(($) => $.settings.integrations.smsCallbacks.title),
-      body: t(($) => $.settings.integrations.smsCallbacks.body),
+      body: t(($) => $.settings.integrations.smsCallbacks.body, { provider }),
       hookUrl: record.hookUrl,
       color: 'yellow',
     })
@@ -94,15 +96,17 @@ function useProviderIssues(record: SiteIntegrationResource) {
 }
 
 export function ProviderIssueBadge({
+  workspaceId,
   record,
   onOpen,
   fallback,
 }: {
+  workspaceId: string
   record: SiteIntegrationResource
   onOpen: () => void
   fallback?: ReactElement | false
 }) {
-  const [first] = useProviderIssues(record)
+  const [first] = useProviderIssues(workspaceId, record)
   if (!first) {
     return fallback ?? null
   }
@@ -135,16 +139,18 @@ export function ProviderIssueBadge({
 }
 
 export function ProviderIssuesModal({
+  workspaceId,
   record,
   onClose,
   canManage,
 }: {
+  workspaceId: string
   record: SiteIntegrationResource
   onClose: () => void
   canManage: boolean
 }) {
   const { t } = useTranslation()
-  const issues = useProviderIssues(record)
+  const issues = useProviderIssues(workspaceId, record)
   return (
     <Modal
       opened={issues.length > 0}

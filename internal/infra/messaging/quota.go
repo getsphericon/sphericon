@@ -2,6 +2,7 @@ package messaging
 
 import (
 	"context"
+	"errors"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -17,6 +18,11 @@ type Quota struct {
 	// Sandbox is set while the provider delivers only to the account's verified addresses.
 	Sandbox bool
 }
+
+// ErrAccountUnavailable is a provider's answer that the account cannot be used: its credentials or
+// permission are refused, or the provider cannot tell. It is the account's standing, which the
+// Connection's own check reports to its owners, not a failure of the application.
+var ErrAccountUnavailable = errors.New("the provider answers that the account is unavailable")
 
 // QuotaReader is implemented by a sender whose provider can report its quota (SES
 // GetAccount). Providers that cannot (SMTP) do not implement it and have no

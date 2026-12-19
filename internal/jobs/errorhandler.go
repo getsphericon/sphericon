@@ -2,10 +2,13 @@ package jobs
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
 )
 
 // errorHandler is river's centralized error/panic sink. Without it, a job that
@@ -13,7 +16,10 @@ import (
 // river's default logger — both invisible in production. It logs each with
 // enough context (kind, attempt, queue) to alert on, and is the natural seam for
 // wiring Sentry later. It cancels nothing: a refusal is ended by RefusalsEnd before it gets
-// here, and every other failure follows river's retry schedule.
+// here, and every other failure follows river's retry schedule. A receiver's failed answer to an
+// outbound call (a webhook.DeliveryError: a Webhook delivery, an HTTP step, a Rule's HTTP Action)
+// is no error of the application's: its owner records it (the endpoint's health, the step's
+// result), so it is retried without a line in the log.
 type errorHandler struct {
 	logger *slog.Logger
 }
@@ -27,6 +33,9 @@ func NewErrorHandler(logger *slog.Logger) river.ErrorHandler {
 }
 
 func (h *errorHandler) HandleError(ctx context.Context, job *rivertype.JobRow, err error) *river.ErrorHandlerResult {
+	if _, ok := errors.AsType[*webhook.DeliveryError](err); ok {
+		return &river.ErrorHandlerResult{}
+	}
 	h.logger.ErrorContext(ctx, "river job errored",
 		slog.String("kind", job.Kind),
 		slog.String("queue", job.Queue),

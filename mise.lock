@@ -741,50 +741,50 @@ url = "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.1/ag
 url_api = "https://api.github.com/repos/vercel-labs/agent-browser/releases/assets/882858552"
 
 [[tools.air]]
-version = "1.67.7"
+version = "1.68.0"
 backend = "aqua:air-verse/air"
 specifiers = ["latest"]
 
 [tools.air."platforms.linux-arm64"]
-checksum = "sha256:8a8f9780066b7c6f3332d5dc6712ee94fa78a01a65f0f1eace309913cffb03c2"
+checksum = "sha256:e80e0b8ae990d9ecc99b257f5f1d114b69b7f0544e0e453ba077259f81a0aa70"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.7/air_1.67.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/886235544"
+url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/900105669"
 
 [tools.air."platforms.linux-arm64-musl"]
-checksum = "sha256:8a8f9780066b7c6f3332d5dc6712ee94fa78a01a65f0f1eace309913cffb03c2"
+checksum = "sha256:e80e0b8ae990d9ecc99b257f5f1d114b69b7f0544e0e453ba077259f81a0aa70"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.7/air_1.67.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/886235544"
+url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/900105669"
 
 [tools.air."platforms.linux-x64"]
-checksum = "sha256:412c7ce5ae99098f437cc301aaf1dcaaa291aac43088646a4b1e2a3d9fd03d20"
+checksum = "sha256:48e08ed1e485a28d0769c4711e2d9db48c2bc64fea9fff4be8c2b6ef99112e31"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.7/air_1.67.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/886235214"
+url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/900105667"
 
 [tools.air."platforms.linux-x64-musl"]
-checksum = "sha256:412c7ce5ae99098f437cc301aaf1dcaaa291aac43088646a4b1e2a3d9fd03d20"
+checksum = "sha256:48e08ed1e485a28d0769c4711e2d9db48c2bc64fea9fff4be8c2b6ef99112e31"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.7/air_1.67.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/886235214"
+url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/900105667"
 
 [tools.air."platforms.macos-arm64"]
-checksum = "sha256:01e8cf8c11502c2d782cf95785e028ed894ee1b02ae4d1f12a4050c551319f33"
-url = "https://github.com/air-verse/air/releases/download/v1.67.7/air_1.67.7_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/886235203"
+checksum = "sha256:1570469e8b5ec9f9b5a3540f793bae2689f819d3f6c6780c3578fee34a688560"
+url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/900105916"
 
 [tools.air."platforms.macos-x64"]
-checksum = "sha256:d1605bd0a3ce8fde1d468c44e08a17ed27238859ec1d680f0326152ea2fd3377"
+checksum = "sha256:b4f183db9db17038c4ac7b83c5205e283b4c8ee6048edbd3d07df7dbd12e3855"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.7/air_1.67.7_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/886235215"
+url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/900105939"
 
 [tools.air."platforms.windows-x64"]
-checksum = "sha256:11b05c83332fce6a672675423913d9505ac789df533c2c2410be5b25af4020c4"
+checksum = "sha256:f5b4a645b9c5a7656474fa7455dde62964861583616485f74cd00a4f2417eb19"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.7/air_1.67.7_windows_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/886235552"
+url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_windows_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/900105668"
 
 [[tools."aqua:boyter/scc"]]
 version = "4.1.0"
@@ -1658,37 +1658,37 @@ signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [[tools."http:jakubkrehel-skills"]]
-version = "f8457b0f6c786ae1342d20ecd85ef8e332d652a2"
+version = "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a"
 backend = "http:jakubkrehel-skills"
 specifiers = ["latest"]
 
 [tools."http:jakubkrehel-skills"."platforms.linux-arm64"]
-checksum = "sha256:a048d03fe8922bf294b3faf2c66b3cb417120c1c2fdb2d52888cad1b2c902e9e"
-url = "https://github.com/jakubkrehel/skills/archive/f8457b0f6c786ae1342d20ecd85ef8e332d652a2.tar.gz"
+checksum = "sha256:bfc5259df6d43aa216b36dba77937aafd5cdcc379f1635427e60f7ea0d531fc0"
+url = "https://github.com/jakubkrehel/skills/archive/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.linux-arm64-musl"]
-checksum = "sha256:a048d03fe8922bf294b3faf2c66b3cb417120c1c2fdb2d52888cad1b2c902e9e"
-url = "https://github.com/jakubkrehel/skills/archive/f8457b0f6c786ae1342d20ecd85ef8e332d652a2.tar.gz"
+checksum = "sha256:bfc5259df6d43aa216b36dba77937aafd5cdcc379f1635427e60f7ea0d531fc0"
+url = "https://github.com/jakubkrehel/skills/archive/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.linux-x64"]
-checksum = "sha256:a048d03fe8922bf294b3faf2c66b3cb417120c1c2fdb2d52888cad1b2c902e9e"
-url = "https://github.com/jakubkrehel/skills/archive/f8457b0f6c786ae1342d20ecd85ef8e332d652a2.tar.gz"
+checksum = "sha256:bfc5259df6d43aa216b36dba77937aafd5cdcc379f1635427e60f7ea0d531fc0"
+url = "https://github.com/jakubkrehel/skills/archive/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.linux-x64-musl"]
-checksum = "sha256:a048d03fe8922bf294b3faf2c66b3cb417120c1c2fdb2d52888cad1b2c902e9e"
-url = "https://github.com/jakubkrehel/skills/archive/f8457b0f6c786ae1342d20ecd85ef8e332d652a2.tar.gz"
+checksum = "sha256:bfc5259df6d43aa216b36dba77937aafd5cdcc379f1635427e60f7ea0d531fc0"
+url = "https://github.com/jakubkrehel/skills/archive/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.macos-arm64"]
-checksum = "blake3:0dacf8cd26e99274ae4b87810cfabda40135f0dd0e2070da3851c2517f45dfb6"
-url = "https://github.com/jakubkrehel/skills/archive/f8457b0f6c786ae1342d20ecd85ef8e332d652a2.tar.gz"
+checksum = "sha256:bfc5259df6d43aa216b36dba77937aafd5cdcc379f1635427e60f7ea0d531fc0"
+url = "https://github.com/jakubkrehel/skills/archive/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.macos-x64"]
-checksum = "sha256:a048d03fe8922bf294b3faf2c66b3cb417120c1c2fdb2d52888cad1b2c902e9e"
-url = "https://github.com/jakubkrehel/skills/archive/f8457b0f6c786ae1342d20ecd85ef8e332d652a2.tar.gz"
+checksum = "sha256:bfc5259df6d43aa216b36dba77937aafd5cdcc379f1635427e60f7ea0d531fc0"
+url = "https://github.com/jakubkrehel/skills/archive/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.windows-x64"]
-checksum = "sha256:a048d03fe8922bf294b3faf2c66b3cb417120c1c2fdb2d52888cad1b2c902e9e"
-url = "https://github.com/jakubkrehel/skills/archive/f8457b0f6c786ae1342d20ecd85ef8e332d652a2.tar.gz"
+checksum = "sha256:bfc5259df6d43aa216b36dba77937aafd5cdcc379f1635427e60f7ea0d531fc0"
+url = "https://github.com/jakubkrehel/skills/archive/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a.tar.gz"
 
 [[tools."http:jetbrains-go-modern-guidelines"]]
 version = "0.1.1"
@@ -2141,6 +2141,15 @@ specifiers = ["latest"]
 
 [tools."npm:@sourcegraph/scip-typescript".provenance]
 repository = "github.com/sourcegraph/scip-typescript"
+
+[[tools."npm:sentry"]]
+version = "4.9.0"
+aube = { path = ".mise/locks/npm-sentry/4.9.0", digest = "sha256:e42699db0e103460c9c2a6bbaf37591d0bea8dd8d9fb92d87295747f45432a7f" }
+backend = "npm:sentry"
+specifiers = ["4.9.0"]
+
+[tools."npm:sentry".provenance]
+repository = "github.com/getsentry/toolkit"
 
 [[tools.pinact]]
 version = "5.0.2"
@@ -2635,50 +2644,50 @@ url = "https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0
 url_api = "https://api.github.com/repos/crate-ci/typos/releases/assets/815616739"
 
 [[tools.uv]]
-version = "0.13.17"
+version = "0.14.0"
 backend = "aqua:astral-sh/uv"
 specifiers = ["latest"]
 
 [tools.uv."platforms.linux-arm64"]
-checksum = "sha256:2eefc2d3869caf3d37b709ac7c06b5edf41fedae286a0c0d98f62ee20f8980b4"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.17/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/892583295"
+checksum = "sha256:8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257719"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-arm64-musl"]
-checksum = "sha256:3dbbf7b37a9d0af4522ac710a56b76217ee99679f4aded4b1ceb6f72ee37d825"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.17/uv-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/892583316"
+checksum = "sha256:b2e6fd5c9810c7a510850c23d53b673c46c38cbdf88c20c20a4e2f2fcc6c699c"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257758"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:aed32e5d7f83da8d91dc5cd266791282eb2c4d0393ae825d26786d1cf72ac55c"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.17/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/892583713"
+checksum = "sha256:5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-x64-musl"]
-checksum = "sha256:fc144c577172cbfa374cba6d7c5495007e9d176cc8eea57b028797e8cce817d5"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.17/uv-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/892583730"
+checksum = "sha256:faea6f7a44be208b108a0356a889cad02491e558920276c8622cf8c9d2caca08"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258131"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-arm64"]
-checksum = "sha256:12d7e5283a4107716389940d8b7b9eff3e5e8152edf3cf51b26d3a7b6736b4ab"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.17/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/892583241"
+checksum = "sha256:9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257654"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-x64"]
-checksum = "sha256:eb37547e938896bcaa35fb0d7e52b41cb5f62cf4e41f5ea5cc676216e8ef25ff"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.17/uv-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/892583652"
+checksum = "sha256:07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258066"
 provenance = "github-attestations"
 
 [tools.uv."platforms.windows-x64"]
-checksum = "sha256:36f0b1614657755db8782842a627bc56f293a6275cfc5d14fa2d62b215646a55"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.17/uv-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/892583674"
+checksum = "sha256:4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258082"
 provenance = "github-attestations"
 
 [[tools.zizmor]]

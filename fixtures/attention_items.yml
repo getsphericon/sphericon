@@ -42,3 +42,12 @@
   started_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# AttentionKept: the same lost Sending domain, observed while both of its endpoints were subscribed.
+- id: 1130001
+  workspace_id: 1130003
+  kind: sendingDomainVerificationLost
+  object_type: sendingDomain
+  object_id: '6'
+  started_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

@@ -12,6 +12,7 @@ import {
   BroadcastRecipients,
   BroadcastWhen,
 } from '../../components/BroadcastSummaryCells.tsx'
+import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -110,7 +111,7 @@ export function BroadcastsListPage() {
             accessorKey: 'channel',
             header: t(($) => $.broadcasts.channelLabel),
             filterFn: selectFilterFn,
-            cell: ({ row }) => t(($) => $.broadcasts.channels[row.original.channel]),
+            cell: ({ row }) => <ChannelIcon channel={row.original.channel} />,
           },
           {
             accessorKey: 'sendState',

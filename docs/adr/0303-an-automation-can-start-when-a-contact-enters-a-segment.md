@@ -6,6 +6,9 @@ terms: [Segment entry]
 
 # An Automation can start when a Contact enters a Segment
 
+> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** the Trigger pins a Segment version at
+> Publish instead of copying the Condition; the recorded name and Revision and the refresh action go.
+
 Extends ADRs 0029, 0065, 0126, 0127, 0132 and 0165. Applies
 [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]].
 

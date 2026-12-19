@@ -50,10 +50,7 @@ func ResourceMetadataURL(mcpOrigin origin.Origin) string {
 	return mcpResourceMetadataEndpoint.Link().On(mcpOrigin)
 }
 
-const (
-	grantAuthorizationCode = oauthclients.GrantAuthorizationCode
-	grantRefreshToken      = "refresh_token"
-)
+const grantRefreshToken = "refresh_token"
 
 // Server serves the OAuth protocol endpoints.
 type Server struct {
@@ -97,7 +94,7 @@ func (s *Server) authServerMetadata(w http.ResponseWriter, r *http.Request) {
 		RegistrationEndpoint:              registerEndpoint.Link().On(s.issuer),
 		ScopesSupported:                   oauthclients.SupportedScopes(),
 		ResponseTypesSupported:            []string{oauthclients.ResponseTypeCode},
-		GrantTypesSupported:               []string{grantAuthorizationCode, grantRefreshToken},
+		GrantTypesSupported:               []string{oauthclients.GrantAuthorizationCode, grantRefreshToken},
 		TokenEndpointAuthMethodsSupported: []string{oauthclients.AuthMethodNone},
 		CodeChallengeMethodsSupported:     []string{oauthclients.PKCEMethodS256},
 		ClientIDMetadataDocumentSupported: true,
@@ -132,7 +129,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	resp := oauthex.ClientRegistrationResponse{
 		RedirectURIs:            row.RedirectUris,
 		TokenEndpointAuthMethod: oauthclients.AuthMethodNone,
-		GrantTypes:              []string{grantAuthorizationCode, grantRefreshToken},
+		GrantTypes:              []string{oauthclients.GrantAuthorizationCode, grantRefreshToken},
 		ResponseTypes:           []string{oauthclients.ResponseTypeCode},
 		ClientName:              row.Name,
 		ClientID:                row.ClientID,
@@ -172,7 +169,10 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 // checkAuthorizeParams returns the OAuth error code and description for an
 // invalid authorization request (oauthclients.CheckAuthorize holds the policy).
 func checkAuthorizeParams(q url.Values, resource string) (kind errorCode, msg string) {
-	err := oauthclients.CheckAuthorize(q.Get("response_type"), q.Get("code_challenge_method"), q.Get("code_challenge"), q.Get("resource"), resource)
+	err := oauthclients.CheckAuthorize(oauthclients.AuthorizeRequest{
+		ResponseType: q.Get("response_type"), CodeChallengeMethod: q.Get("code_challenge_method"),
+		CodeChallenge: q.Get("code_challenge"), Resource: q.Get("resource"),
+	}, resource)
 	switch {
 	case err == nil:
 		return "", ""
@@ -199,7 +199,7 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 		err error
 	)
 	switch r.PostForm.Get("grant_type") {
-	case grantAuthorizationCode:
+	case oauthclients.GrantAuthorizationCode:
 		out, err = s.agentConnections.ExchangeCode(r.Context(), oauthclients.CodeClaim{
 			Code: r.PostForm.Get("code"), ClientID: r.PostForm.Get("client_id"),
 			RedirectURI: r.PostForm.Get("redirect_uri"), Verifier: r.PostForm.Get("code_verifier"),

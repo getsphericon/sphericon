@@ -27,8 +27,9 @@ The number on the row of a resource a person edits (a Template, a Contact, a Seg
 settings, …) that every write of the row moves by one, except a write that changes nothing. State
 that background work writes is kept beside the row, not in it. An edit names the revision it was made on, and is refused when the row
 has moved past it: someone wrote it since it was read. A console write may name none, and then the
-last write wins (ADR 0205); `/api`, MCP and an operation a review approved always name one. A version
-of a Versioned definition is not a revision.
+last write wins (ADR 0205); `/api`, MCP and an operation a review approved always name one. A revision
+only guards edits: it never marks content a reader pinned, which is a version (of a Versioned
+definition, or a **Segment version**).
 _Avoid_: version
 
 **Workspace summary**:
@@ -387,12 +388,20 @@ _Avoid_: Lead score (it scores any Contact), rating, points field, engagement sc
 **Segment**:
 A named, reusable Condition: "which contacts match these conditions", the one targeting
 primitive. Membership is never materialized and shifts as data changes. There is no other
-segment kind; a segment is always a Condition.
+segment kind; a segment is always a Condition. Its Condition is kept in **Segment versions**; its name
+is a label, and a rename does not change what any use reaches.
 _Avoid_: List, group, filter, snapshot, and "audience" as a name (it stays prose for who a Broadcast reaches)
 
+**Segment version**:
+One immutable state of a Segment's Condition, numbered within the Segment; every edit of the
+Condition makes the next one, a rename or an archive none. A use pins one when it is armed (a
+Broadcast at Schedule; a Broadcast series, a Segment entry or an On-site form at Publish) and a
+draft follows the latest. A Segment is not a Versioned definition: it has no draft and no Publish.
+_Avoid_: Revision (that guards edits), copy, snapshot
+
 **Segment entry**:
-A Trigger that starts an Automation when a Contact first matches its published copy of a Segment's
-Condition after being outside it. A match already present when observation begins is silent.
+A Trigger that starts an Automation when a Contact first matches the **Segment version** its live
+version pinned after being outside it. A match already present when observation begins is silent.
 _Avoid_: Segment subscription, list membership, Segment event
 
 **Rule**:
@@ -747,9 +756,9 @@ default). It is never converted to another Channel, nor copied into one. A new B
 its Channel first, among the Channels the Workspace has an enabled Integration for, and the
 Broadcasts of every Channel share one list with a Channel column and filter. Its audience is a
 Segment or all Contacts, always chosen as such, never the absence of a choice, reached at the Channel's Destination: a Contact without one is never a
-Recipient. An SMS Broadcast needs an SMS Integration in the Workspace to be created at all. Scheduling takes a **copy of the
-Segment's Condition**, so a later edit of the Segment does not change who the Broadcast reaches;
-the copy is resolved and **frozen into Recipients at send time**, then filtered per-recipient by
+Recipient. An SMS Broadcast needs an SMS Integration in the Workspace to be created at all. Scheduling pins the
+**Segment version** that is latest then, so a later edit of the Segment does not change who the Broadcast reaches;
+the pinned version is resolved and **frozen into Recipients at send time**, then filtered per-recipient by
 Send-eligibility. Sends under the
 shared "broadcasts" unsubscribe scope, or its series' scope inside it, which, like every Unsubscribe, is separate per Channel. There is no "active contacts" audience — eligibility is
 derived, not a contact status. "Audience" is prose for whoever a Broadcast reaches; the thing
@@ -1246,8 +1255,8 @@ _Avoid_: Webhook step, action
 
 **Broadcast series**:
 A Versioned definition that makes an ordinary Broadcast, an **issue**, at each occurrence of its
-weekly or monthly schedule in the Workspace time zone, from the content and the copy of its Segment's
-Condition its live version took at Publish. It is its own Sending source. With a feed, an issue carries the items new since the
+weekly or monthly schedule in the Workspace time zone, from the content and the **Segment version**
+its live version pinned at Publish. It is its own Sending source. With a feed, an issue carries the items new since the
 last one, and an occurrence with none, or with an unreadable feed, is skipped; so is one while the
 previous issue is still sending.
 _Avoid_: Recurring campaign, newsletter, RSS campaign, drip (that is an Automation)
@@ -1361,7 +1370,7 @@ _Avoid_: Dependency, reference, in use
 
 **Definition use**:
 A definition that names a row: a Segment's Condition, the live version or the draft of a kept
-Automation, Rule or Broadcast series, the Condition an armed Broadcast copied from its Segment, or a **Score**. A row in Definition
+Automation, Rule or Broadcast series, a **Segment version** an armed use pinned, or a **Score**. A row in Definition
 use is not deleted, nor changed in a way the definition would stop reading (a Custom field's type).
 _Avoid_: Dependency, reference, in use
 
@@ -2398,30 +2407,34 @@ content, without merge tags. An On-site form is outside the Channel model. Showi
 creates no Outbound message (ADR 0085).
 
 The browser can display a title, description, email and first-name fields and a permission
-checkbox. The editor design also covers a sequence of steps, an optional success step, a Teaser
-for popups and slide-ins, and per-device overrides (ADR 0094).
+checkbox. The editor design also covers a graph of **Form steps**, Questions and Form results
+(ADR 0313), a Teaser for popups and slide-ins, and per-device overrides (ADR 0094).
 _Avoid_: On-site message, site message, campaign, widget, popup (as the umbrella term)
 
 **Form submit**:
 A visitor sending the displayed version of an On-site form. Archive ends acceptance immediately.
-Replacement or deactivation allows an hour to finish. There is one `onsite_form.submitted` Event per filling, at the step that
-names the person (or at the last step of a form that names no one). Unlike Identify it is typed by
+Replacement or deactivation allows an hour to finish. There is one `onsite_form.submitted` Event per filling, at the Form step that
+names the person (or at the last step of a form that names no one); in a **Quiz** it carries the
+answers, the path and the Form result the server picked. Unlike Identify it is typed by
 anyone, so it binds only an anonymous Visitor to the Contact it names, never moves a Visitor that
 belongs to another Contact, and only fills a known Contact's empty attributes. A ticked tracking
 checkbox grants **Engagement tracking consent** for the email typed into it, with that email's
 consent: at once under single opt-in, on confirmation otherwise. It acts on nothing else: Tags, enrollments and calls are a Rule's, reacting to its Event. There is no submission record
 besides that Event. It records no consent for a phone typed into it (that comes from a message the
 person sends) and never lifts an `everything` Unsubscribe or a Suppression; returning through a
-form takes the email confirmation link.
+form takes the email confirmation link. An address at a domain that cannot receive mail is refused in
+the form, as at Contact intake (ADR 0117). A filling that fails a bot check (a honeypot, a minimum fill
+time) is shown success and is no Form submit: it records nothing but the form's spam count (ADR 0315).
 _Avoid_: Submission, lead, conversion (that is a figure)
 
 **Display rules**:
-What decides when, where and to whom an On-site form shows: its triggers (on load, a delay, a scroll
-depth, exit intent on a desktop, pages seen, an Event the tracker records on the page, or only a
-click or a call from the site), its page rules (URL, device, new or returning Visitor, the UTM and
-referrer the visit began with), its audience (everyone, anonymous Visitors, known ones, in or not in
-a Segment, whose Condition is copied when the form is published) and its schedule. The browser
-applies the triggers and page rules; the server decides the audience.
+What decides when, where and to whom an On-site form shows: its triggers, any one of which shows it
+(a delay, a scroll depth, exit intent on a desktop, an Event the tracker records on the page), or
+instead only a click or a call from the site; and its conditions, which must all hold: page rules
+(pages seen, URL, device, new or returning Visitor, the UTM and referrer the visit began with), its
+audience (everyone, anonymous Visitors, known ones, in or not in a Segment, whose Condition is copied
+when the form is published) and its schedule (ADR 0314). The browser applies the triggers and page
+rules; the server decides the audience.
 _Avoid_: Targeting rules, conditions (a Condition is the Segment grammar), triggers (only one part)
 
 **Form priority**:
@@ -2442,9 +2455,38 @@ Chosen when the form is created and never changed; a form in another Format is m
 **Duplicate**.
 _Avoid_: Type, layout, kind
 
+**Form step**:
+One screen of an On-site form. A form is a graph of them: a Form step with a Question leads to the
+next by the first condition on the answers that matches, or to its default step. One Form step names
+the person, on every path to a Form result; the step after a plain form's submit is its success step
+(ADR 0313).
+_Avoid_: Step (an Automation's), page, screen
+
+**Question**:
+A Form block offering one or several choices fixed at authoring, whose answer leads to the next Form
+step and the Form result. Its answer stays in the Form submit's Event and, when it is mapped, fills an
+empty Custom field.
+_Avoid_: Field (typed, not chosen), poll, survey item
+
+**Form result**:
+The last Form step of a Quiz, which the server picks from the answers against the version the visitor
+saw: the first condition that matches, else the default. It acts on nothing; a Rule acts on it
+(ADR 0313).
+_Avoid_: Outcome (an Outbound send's), ending
+
+**Quiz**:
+An On-site form whose Form steps branch on Questions to a Form result. Not a Format or a kind of
+form: any Format can hold one.
+_Avoid_: Survey, funnel
+
+**Hidden field**:
+A Form block the visitor never sees, filled from a URL parameter, a cookie or a value the site's code
+sets, and kept in the Form submit's Event; mapped, it fills an empty Custom field.
+_Avoid_: Hidden input, tracking parameter
+
 **Form block**:
 One piece of content in the On-site form editor design (ADR 0094). Blocks include headings,
-text, images, email fields, buttons and two columns of blocks. The design lets an author see
+text, images, email fields, Questions, Hidden fields, buttons and two columns of blocks. The design lets an author see
 what the site will show and change or hide a block on a phone. Planned opt-in blocks include
 a Telegram start button, a web push button and a prefilled START link for SMS or WhatsApp
 with a QR code on desktop (ADR 0088).

@@ -22,10 +22,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
-// observing observes AttentionLoss: its first endpoint is subscribed to the resolved event and the
-// Workspace has observed the fixture's lost Sending domain (fixtures/attention_items.yml).
+// observing observes a fixture Workspace that has already observed a lost Sending domain
+// (fixtures/attention_items.yml): AttentionLoss, whose first endpoint is subscribed to the resolved
+// event and whose second is not, or AttentionKept, whose two endpoints both are.
 type observing struct {
 	t         *testing.T
+	workspace int64
+	first     int64
 	env       *testhelper.TestEnv
 	endpoints *webhookendpoints.Module
 	editing   *webhookendpointediting.UseCase
@@ -34,11 +37,16 @@ type observing struct {
 
 func newObserving(t *testing.T) *observing {
 	t.Helper()
-	env := testhelper.Setup(t)
-	return &observing{t: t, env: env, endpoints: testhelper.Module[*webhookendpoints.Module](env), editing: testhelper.Module[*webhookendpointediting.UseCase](env), module: testhelper.Module[*attentionobservation.Module](env)}
+	return observingWorkspace(t, fixtures.AttentionLossID, fixtures.WebhookAttentionLossSubscribedID)
 }
 
-func (o *observing) scope() *ent.Scoped { return o.env.DB.Scoped(fixtures.AttentionLossID) }
+func observingWorkspace(t *testing.T, workspace, first int64) *observing {
+	t.Helper()
+	env := testhelper.Setup(t)
+	return &observing{t: t, workspace: workspace, first: first, env: env, endpoints: testhelper.Module[*webhookendpoints.Module](env), editing: testhelper.Module[*webhookendpointediting.UseCase](env), module: testhelper.Module[*attentionobservation.Module](env)}
+}
+
+func (o *observing) scope() *ent.Scoped { return o.env.DB.Scoped(o.workspace) }
 
 func (o *observing) endpoint(id int64) *ent.WebhookEndpoint {
 	o.t.Helper()
@@ -48,13 +56,13 @@ func (o *observing) endpoint(id int64) *ent.WebhookEndpoint {
 }
 
 func (o *observing) subscribed() *ent.WebhookEndpoint {
-	return o.endpoint(fixtures.WebhookAttentionLossSubscribedID)
+	return o.endpoint(o.first)
 }
 
 func (o *observing) subscribeToAttention() {
 	o.t.Helper()
 	e := o.endpoint(fixtures.WebhookAttentionLossSecondID)
-	// test writes: subscribing after the observation is the change the next observation must not report
+	// test writes: subscribing after the observation is the change between two observations that the test is about
 	_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 		Revision: new(e.Revision), EventTypes: patch.Set([]string{orchestrationevents.NameAttentionResolved}),
 	})
@@ -148,9 +156,8 @@ func TestTheFirstObservationOfANewSubscriptionOnlyRecords(t *testing.T) {
 }
 
 func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
-	o := newObserving(t)
-	o.subscribeToAttention()
-	// test writes: deleting the subscribed endpoint is the loss of a subscriber the observation then runs after
+	o := observingWorkspace(t, fixtures.AttentionKeptID, fixtures.WebhookAttentionKeptFirstID)
+	// test writes: deleting the first subscribed endpoint is the change between two observations that the test is about
 	require.NoError(t, o.endpoints.Delete(t.Context(), o.scope(), o.subscribed().ID))
 	o.observe()
 	changes := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionResolved)

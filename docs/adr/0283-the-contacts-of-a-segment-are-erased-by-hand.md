@@ -5,6 +5,9 @@ build: [2879, 2881]
 
 # The Contacts of a Segment are erased by hand
 
+> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** the erasure pins the Segment's
+> version at its start, and its Audit log entry names that version instead of the Condition.
+
 > Amends [[0021-gdpr-erasure-and-export]] (an Erasure is of one Contact, in one
 > transaction) and answers the purge [[0215-facts-are-never-deleted-by-age]] left open.
 

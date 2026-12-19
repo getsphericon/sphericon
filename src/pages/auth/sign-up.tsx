@@ -128,7 +128,7 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
   // too.
   const schema = signUpForm.refine((values) => values.confirm === values.password, {
     path: ['confirm'],
-    message: t(($) => $.signUp.mismatch),
+    error: t(($) => $.signUp.mismatch),
     when: () => true,
   })
   const blank: SignUpValues = {

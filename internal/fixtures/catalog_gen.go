@@ -135,6 +135,12 @@ const (
 	ArmedBearerScopedTokenPrefix = "armedscoped1"
 	// ArmedBearerScopedTokenSecret is from fixtures/api_tokens.
 	ArmedBearerScopedTokenSecret = "armed-bearer-scopedtoken-secret-00000000"
+	// AttentionKeptCollectKey is from fixtures/workspaces.
+	AttentionKeptCollectKey = "omck_test_attentionkept_collect_key"
+	// AttentionKeptID is from fixtures/workspaces.
+	AttentionKeptID = 1130003
+	// AttentionKeptName is from fixtures/workspaces.
+	AttentionKeptName = "AttentionKept"
 	// AttentionLossCollectKey is from fixtures/workspaces.
 	AttentionLossCollectKey = "omck_test_attentionloss_collect_key"
 	// AttentionLossID is from fixtures/workspaces.
@@ -19015,6 +19021,14 @@ const (
 	WebhookAcmeSmsStopsID = 910002
 	// WebhookAcmeSmsStopsURL is from fixtures/webhook_endpoints.
 	WebhookAcmeSmsStopsURL = "https://stops.codebasics.dev/hook"
+	// WebhookAttentionKeptFirstID is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptFirstID = 1130003
+	// WebhookAttentionKeptFirstURL is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptFirstURL = "https://attentionkept.example.test/first"
+	// WebhookAttentionKeptSecondID is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptSecondID = 1130004
+	// WebhookAttentionKeptSecondURL is from fixtures/webhook_endpoints.
+	WebhookAttentionKeptSecondURL = "https://attentionkept.example.test/second"
 	// WebhookAttentionLossSecondID is from fixtures/webhook_endpoints.
 	WebhookAttentionLossSecondID = 1130001
 	// WebhookAttentionLossSecondURL is from fixtures/webhook_endpoints.

@@ -172,7 +172,11 @@ function AccountSections({
       <SendingAccountAccess {...section} access={access} refused={refused} />
       {canManage && !connection.paused && (
         <QueryBoundary fallback={null} errorTitle={t(($) => $.settings.integrations.loadError)}>
-          <SenderRepairLink workspaceId={workspace.id} connectionId={connection.id} />
+          <SenderRepairLink
+            workspaceId={workspace.id}
+            connectionId={connection.id}
+            provider={provider?.displayName ?? connection.providerId}
+          />
         </QueryBoundary>
       )}
       {bots.length > 0 ? (
@@ -216,9 +220,11 @@ export function SendingAccountPage() {
 function SenderRepairLink({
   workspaceId,
   connectionId,
+  provider,
 }: {
   workspaceId: string
   connectionId: string
+  provider: string
 }) {
   const { t } = useTranslation()
   const path = { workspaceId, id: connectionId }
@@ -232,7 +238,7 @@ function SenderRepairLink({
   return (
     <Alert title={t(($) => $.settings.sendingProviders.senderSetupRepair.title)}>
       <ButtonLink to={repairRoute.to} params={{ workspaceId, connectionId }}>
-        {t(($) => $.settings.sendingProviders.senderSetupRepair.action)}
+        {t(($) => $.settings.sendingProviders.senderSetupRepair.action, { provider })}
       </ButtonLink>
     </Alert>
   )

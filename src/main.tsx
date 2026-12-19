@@ -37,16 +37,21 @@ if (!container) {
   throw new Error('Root element not found')
 }
 
-// Reporting is opt-in: without a DSN the reporter is never fetched. A reporter that fails to
-// load (a content blocker may refuse it) must not keep the app from starting.
+// Reporting is opt-in: an Instance's DSN or, in development, the dev stack's Sentry local server
+// (SENTRY_SPOTLIGHT), which logs every browser error with the requests, navigations and console
+// lines before it. Without either the reporter is never fetched. A reporter that fails to load (a
+// content blocker may refuse it) must not keep the app from starting.
 async function loadRootOptions(): Promise<RootOptions> {
   const dsn = sentryDsn()
-  if (dsn === '') {
+  // Vite exposes it through `envPrefix` (vite.config.ts), untyped.
+  const spotlightUrl: unknown = import.meta.env.DEV ? import.meta.env.SENTRY_SPOTLIGHT : undefined
+  const spotlight = typeof spotlightUrl === 'string' ? spotlightUrl : ''
+  if (dsn === '' && spotlight === '') {
     return {}
   }
   try {
     const { startReporting } = await import('./sentry.ts')
-    return startReporting(dsn)
+    return startReporting({ dsn, spotlight })
   } catch {
     return {}
   }
