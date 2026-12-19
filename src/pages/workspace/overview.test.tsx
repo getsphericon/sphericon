@@ -36,6 +36,7 @@ import {
   SUMMARY_FIGURES,
   testId,
   workspace,
+  siteProvider,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
@@ -539,7 +540,7 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'smtp',
           displayName: 'SMTP',
           description: '',
@@ -550,7 +551,7 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
           accountSchema: '',
           smsSendSchema: '',
           logoHash: '',
-        },
+        }),
       ],
     }),
     handleSiteConnectionsList({ body: [] }),

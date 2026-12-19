@@ -28,7 +28,12 @@ import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/se
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { emailIntegration, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import {
+  emailIntegration,
+  testId,
+  workspace as workspacePayload,
+  siteProvider,
+} from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
@@ -39,7 +44,7 @@ import {
   RepairSendingAccountSenderPage,
 } from './new-sending-account-sender.tsx'
 
-const smtp: SiteProviderCatalogEntry = {
+const smtp: SiteProviderCatalogEntry = siteProvider({
   providerId: 'smtp',
   displayName: 'SMTP',
   description: 'Send through any SMTP server.',
@@ -61,7 +66,7 @@ const smtp: SiteProviderCatalogEntry = {
   }),
   smsSendSchema: '',
   logoHash: '',
-}
+})
 
 const relay: ConnectionResource = {
   id: testId(10),
