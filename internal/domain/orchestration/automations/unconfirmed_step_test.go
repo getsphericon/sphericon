@@ -5,10 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -26,7 +27,7 @@ func TestAnEnrollmentGoesOnAfterAnUnconfirmedEmail(t *testing.T) {
 	f.run(t)
 
 	status := statusOf(t, f.env, f.runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, status, "the Enrollment did not stall or fail on the unanswered call")
+	assert.Equal(t, runstate.ProgressStateCompleted, status, "the Enrollment did not stall or fail on the unanswered call")
 	message, err := f.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(f.runID)).Only(t.Context())
 	require.NoError(t, err, "one message, never resent")
 	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, message.DeliveryState)

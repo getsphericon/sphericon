@@ -18,6 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
@@ -76,7 +78,7 @@ func (_c *AutomationVersionCreate) SetVersion(v int) *AutomationVersionCreate {
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_c *AutomationVersionCreate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionCreate {
+func (_c *AutomationVersionCreate) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionCreate {
 	_c.mutation.SetPublicationState(v)
 	return _c
 }
@@ -136,7 +138,7 @@ func (_c *AutomationVersionCreate) SetGoal(v *eventmatcher.Matcher) *AutomationV
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (_c *AutomationVersionCreate) SetEntryPolicy(v automationversion.EntryPolicy) *AutomationVersionCreate {
+func (_c *AutomationVersionCreate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionCreate {
 	_c.mutation.SetEntryPolicy(v)
 	return _c
 }

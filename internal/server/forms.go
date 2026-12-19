@@ -9,7 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -134,7 +135,7 @@ func (h formHandlers) FormSubmitCreate(ctx context.Context, req *formsapi.FormSu
 	if err != nil {
 		return nil, err
 	}
-	var device onsiteformdailyfigures.Device
+	var device onsiteformdef.FigureDevice
 	if value, ok := req.Device.Get(); ok {
 		device = h.resources.Device(value)
 	}

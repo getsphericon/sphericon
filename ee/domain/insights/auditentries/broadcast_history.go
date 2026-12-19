@@ -4,6 +4,8 @@ import (
 	"context"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
 
@@ -21,8 +23,8 @@ func (l *Log) PreviouslyScheduledBroadcasts(ctx context.Context, s *ent.Scoped) 
 	targets, err := s.AuditEntry().Query().
 		Where(auditentry.TargetType(broadcast.Label), auditentry.ActionEQ("broadcast.update"), auditentry.TargetIDNotNil(), func(sel *sql.Selector) {
 			sel.Where(sql.Or(
-				sqljson.ValueEQ(auditentry.FieldDiff, string(broadcast.SendStateScheduled), sqljson.Path(broadcast.FieldSendState, events.DiffTo)),
-				sqljson.ValueEQ(auditentry.FieldDiff, string(broadcast.SendStateScheduled), sqljson.Path(broadcast.FieldSendState, events.DiffFrom)),
+				sqljson.ValueEQ(auditentry.FieldDiff, string(sendstate.SendStateScheduled), sqljson.Path(broadcast.FieldSendState, events.DiffTo)),
+				sqljson.ValueEQ(auditentry.FieldDiff, string(sendstate.SendStateScheduled), sqljson.Path(broadcast.FieldSendState, events.DiffFrom)),
 			))
 		}).
 		Unique(true).Select(auditentry.FieldTargetID).Strings(ctx)

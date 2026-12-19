@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -33,7 +34,7 @@ type OnsiteFormVersion struct {
 	// Version holds the value of the "version" field.
 	Version int `json:"version,omitempty"`
 	// PublicationState holds the value of the "publication_state" field.
-	PublicationState onsiteformversion.PublicationState `json:"publication_state,omitempty"`
+	PublicationState definitionstate.PublicationState `json:"publication_state,omitempty"`
 	// Content holds the value of the "content" field.
 	Content onsiteformdef.Content `json:"content,omitempty"`
 	// DisplayRules holds the value of the "display_rules" field.
@@ -155,7 +156,7 @@ func (_m *OnsiteFormVersion) assignValues(columns []string, values []any) error 
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field publication_state", values[i])
 			} else if value.Valid {
-				_m.PublicationState = onsiteformversion.PublicationState(value.String)
+				_m.PublicationState = definitionstate.PublicationState(value.String)
 			}
 		case onsiteformversion.FieldContent:
 			if value, ok := values[i].(*[]byte); !ok {

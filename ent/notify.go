@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 )
 
 // Notify is the model entity for the Notify schema.
@@ -38,9 +39,9 @@ type Notify struct {
 	// StepID holds the value of the "step_id" field.
 	StepID *automationstep.ID `json:"step_id,omitempty"`
 	// Outcome holds the value of the "outcome" field.
-	Outcome notify.Outcome `json:"outcome,omitempty"`
+	Outcome notifyoutcome.Outcome `json:"outcome,omitempty"`
 	// SkipReason holds the value of the "skip_reason" field.
-	SkipReason *notify.SkipReason `json:"skip_reason,omitempty"`
+	SkipReason *automationstep.SkipReason `json:"skip_reason,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the NotifyQuery when eager-loading is set.
 	Edges        NotifyEdges `json:"edges"`
@@ -183,14 +184,14 @@ func (_m *Notify) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field outcome", values[i])
 			} else if value.Valid {
-				_m.Outcome = notify.Outcome(value.String)
+				_m.Outcome = notifyoutcome.Outcome(value.String)
 			}
 		case notify.FieldSkipReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field skip_reason", values[i])
 			} else if value.Valid {
-				_m.SkipReason = new(notify.SkipReason)
-				*_m.SkipReason = notify.SkipReason(value.String)
+				_m.SkipReason = new(automationstep.SkipReason)
+				*_m.SkipReason = automationstep.SkipReason(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

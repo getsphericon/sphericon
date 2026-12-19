@@ -5,10 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -55,7 +56,7 @@ func TestFiguresAreLiveWhileSending(t *testing.T) {
 
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Sent: 1, Pending: 1}, d.stats())
 	assert.Equal(t, 1, d.stats().Processed())
-	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.SendStateSending, d.broadcastRow().SendState)
 }
 
 // A recipient is pending until its message leaves pending: no message, or one still claimed.
@@ -82,12 +83,12 @@ func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
 	d.atBobsClaim(clock)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, first))
-	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState, "a claimed send is still pending")
+	assert.Equal(t, sendstate.SendStateSending, d.broadcastRow().SendState, "a claimed send is still pending")
 
 	clock.Advance(time.Hour) // the claimed send's lease runs out, and its send ends (Bob opted out: skipped)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, second))
 	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, d.broadcastID))
-	assert.Equal(t, broadcast.SendStateSent, d.broadcastRow().SendState)
+	assert.Equal(t, sendstate.SendStateSent, d.broadcastRow().SendState)
 	assert.NotNil(t, d.broadcastRow().SentAt)
 }
 

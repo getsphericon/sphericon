@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 const (
@@ -113,24 +114,10 @@ var (
 	HealthGenerationValidator func(int64) error
 )
 
-// DisabledReason defines the type for the "disabled_reason" enum field.
-type DisabledReason string
-
-// DisabledReason values.
-const (
-	DisabledReasonOwner             DisabledReason = "owner"
-	DisabledReasonGone              DisabledReason = "gone"
-	DisabledReasonPersistentFailure DisabledReason = "persistent_failure"
-)
-
-func (dr DisabledReason) String() string {
-	return string(dr)
-}
-
 // DisabledReasonValidator is a validator for the "disabled_reason" field enum values. It is called by the builders before save.
-func DisabledReasonValidator(dr DisabledReason) error {
+func DisabledReasonValidator(dr webhookdisabled.Reason) error {
 	switch dr {
-	case DisabledReasonOwner, DisabledReasonGone, DisabledReasonPersistentFailure:
+	case "owner", "gone", "persistent_failure":
 		return nil
 	default:
 		return fmt.Errorf("webhookendpoint: invalid enum value for disabled_reason field: %q", dr)
@@ -258,8 +245,3 @@ const (
 	ReadsOf_HasHealthWith    = "WebhookEndpointHealth"
 	ReadsOf_ByHealthField    = "WebhookEndpointHealth"
 )
-
-// Values is every value of the DisabledReason enum, in the schema's order.
-func (DisabledReason) Values() []string {
-	return []string{"owner", "gone", "persistent_failure"}
-}

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -148,8 +149,8 @@ func (Broadcast) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		field.Enum("send_state").
-			Annotations(Machine()).
-			Values("draft", "scheduled", "sending", "sent", "failed", "cancelled"),
+			GoType(sendstate.SendState("")).
+			Annotations(Machine()),
 		field.Time("scheduled_at").
 			Annotations(Attribute("the planned send time, written with its send state by its machine")).
 			Optional().

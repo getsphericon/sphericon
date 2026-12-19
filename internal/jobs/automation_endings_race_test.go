@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/assert"
@@ -108,6 +110,6 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	after, err := e.env.Unscoped.AutomationRun.Get(ctx, run.ID)
 	require.NoError(t, err)
 
-	assert.Equal(t, automationrun.ProgressStateGoalReached, after.ProgressState)
+	assert.Equal(t, runstate.ProgressStateGoalReached, after.ProgressState)
 	assert.Empty(t, fs.sent, "the first step sends no recovery mail to a payer")
 }

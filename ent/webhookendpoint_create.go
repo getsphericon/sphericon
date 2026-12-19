@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // WebhookEndpointCreate is the builder for creating a WebhookEndpoint entity.
@@ -125,13 +126,13 @@ func (_c *WebhookEndpointCreate) SetNillableHealthGeneration(v *int64) *WebhookE
 }
 
 // SetDisabledReason sets the "disabled_reason" field.
-func (_c *WebhookEndpointCreate) SetDisabledReason(v webhookendpoint.DisabledReason) *WebhookEndpointCreate {
+func (_c *WebhookEndpointCreate) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointCreate {
 	_c.mutation.SetDisabledReason(v)
 	return _c
 }
 
 // SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (_c *WebhookEndpointCreate) SetNillableDisabledReason(v *webhookendpoint.DisabledReason) *WebhookEndpointCreate {
+func (_c *WebhookEndpointCreate) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointCreate {
 	if v != nil {
 		_c.SetDisabledReason(*v)
 	}

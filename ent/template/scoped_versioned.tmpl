@@ -23,6 +23,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	{{- range $n := $nodes }}
 	"{{ $.Config.Package }}/{{ $n.Package }}"
 	{{- $V := versionOf $n }}
@@ -119,7 +120,7 @@ func ({{ $n.Receiver }} *{{ $N }}) VersionState() VersionState[{{ $N }}, {{ $V.N
         Live: {{ $n.Receiver }}.LiveVersion(),
         Draft: {{ $n.Receiver }}.DraftVersion(),
     }
-    st.Active = {{ $n.Receiver }}.ActivityState == {{ $P }}.ActivityStateActive
+    st.Active = {{ $n.Receiver }}.ActivityState == definitionstate.ActivityStateActive
     {{- if $R }}
     st.Archived = {{ $n.Receiver }}.ArchivedAt != nil
     {{- else }}
@@ -137,16 +138,16 @@ func ({{ $n.Receiver }} *{{ $N }}) VersionState() VersionState[{{ $N }}, {{ $V.N
 // LiveVersion returns the {{ $N }}'s live version among the versions loaded on its edge
 // (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func ({{ $n.Receiver }} *{{ $N }}) LiveVersion() *{{ $V.Name }} {
-    return {{ $n.Receiver }}.versionIn({{ $VP }}.PublicationStateLive)
+    return {{ $n.Receiver }}.versionIn(definitionstate.PublicationStateLive)
 }
 
 // DraftVersion returns the {{ $N }}'s draft among the versions loaded on its edge
 // (WithLiveAndDraftVersions), nil when it has none or none was loaded.
 func ({{ $n.Receiver }} *{{ $N }}) DraftVersion() *{{ $V.Name }} {
-    return {{ $n.Receiver }}.versionIn({{ $VP }}.PublicationStateDraft)
+    return {{ $n.Receiver }}.versionIn(definitionstate.PublicationStateDraft)
 }
 
-func ({{ $n.Receiver }} *{{ $N }}) versionIn(state {{ $VP }}.PublicationState) *{{ $V.Name }} {
+func ({{ $n.Receiver }} *{{ $N }}) versionIn(state definitionstate.PublicationState) *{{ $V.Name }} {
     for _, v := range {{ $n.Receiver }}.Edges.Versions {
         if v.PublicationState == state {
             return v
@@ -164,19 +165,19 @@ const (
 // WithLiveVersion loads the {{ $N }}'s live version on its versions edge, which LiveVersion
 // reads; opts shape the version query (its child rows, its columns).
 func (q *{{ $N }}Query) WithLiveVersion(opts ...func(*{{ $V.Name }}Query)) *{{ $N }}Query {
-    return q.withPublication(opts, {{ $VP }}.PublicationStateLive)
+    return q.withPublication(opts, definitionstate.PublicationStateLive)
 }
 
 // WithLiveAndDraftVersions loads the {{ $N }}'s live version and draft on its versions edge, which
 // LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
 // WithVersions loaded: the query loads its versions once.
 func (q *{{ $N }}Query) WithLiveAndDraftVersions(opts ...func(*{{ $V.Name }}Query)) *{{ $N }}Query {
-    return q.withPublication(opts, {{ $VP }}.PublicationStateLive, {{ $VP }}.PublicationStateDraft)
+    return q.withPublication(opts, definitionstate.PublicationStateLive, definitionstate.PublicationStateDraft)
 }
 
 // withPublication loads the versions in the states; a query that selects its columns keeps the
 // publication state, which LiveVersion and DraftVersion read.
-func (q *{{ $N }}Query) withPublication(opts []func(*{{ $V.Name }}Query), states ...{{ $VP }}.PublicationState) *{{ $N }}Query {
+func (q *{{ $N }}Query) withPublication(opts []func(*{{ $V.Name }}Query), states ...definitionstate.PublicationState) *{{ $N }}Query {
     return q.WithVersions(func(vq *{{ $V.Name }}Query) {
         for _, opt := range opts {
             opt(vq)
@@ -298,9 +299,9 @@ func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before Vers
     }
     {{- end }}
     if before.Active {
-        u.Where({{ $P }}.ActivityStateEQ({{ $P }}.ActivityStateActive))
+        u.Where({{ $P }}.ActivityStateEQ(definitionstate.ActivityStateActive))
     } else {
-        u.Where({{ $P }}.ActivityStateEQ({{ $P }}.ActivityStateInactive))
+        u.Where({{ $P }}.ActivityStateEQ(definitionstate.ActivityStateInactive))
     }
     verb := "{{ verb $n "update" }}"
     switch {
@@ -338,12 +339,12 @@ func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before Vers
     }
     {{- end }}
     if after.Active {
-        u.SetActivityState({{ $P }}.ActivityStateActive)
+        u.SetActivityState(definitionstate.ActivityStateActive)
         if !before.Active {
             u.SetActivatedAt(at)
         }
     } else {
-        u.SetActivityState({{ $P }}.ActivityStateInactive)
+        u.SetActivityState(definitionstate.ActivityStateInactive)
     }
     _, err := u.move(ctx, verb)
     if IsNotFound(err) {
@@ -354,11 +355,11 @@ func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before Vers
     }
     if after.LiveID != before.LiveID {
         if before.LiveID != 0 {
-            if err := p.publication(ctx, before.ID, before.LiveID, {{ $VP }}.PublicationStateLive, {{ $VP }}.PublicationStateSuperseded); err != nil {
+            if err := p.publication(ctx, before.ID, before.LiveID, definitionstate.PublicationStateLive, definitionstate.PublicationStateSuperseded); err != nil {
                 return false, err
             }
         }
-        if err := p.publication(ctx, before.ID, after.LiveID, {{ $VP }}.PublicationStateDraft, {{ $VP }}.PublicationStateLive); err != nil {
+        if err := p.publication(ctx, before.ID, after.LiveID, definitionstate.PublicationStateDraft, definitionstate.PublicationStateLive); err != nil {
             return false, err
         }
     }
@@ -368,7 +369,7 @@ func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before Vers
 // publication moves the {{ $N }}'s version from one publication state to the next. The owner's
 // move fenced it, so a version that is not in the state it is moved from is a broken invariant,
 // not a race.
-func (p *{{ $N }}VersionedStore) publication(ctx context.Context, id, versionID int64, from, to {{ $VP }}.PublicationState) error {
+func (p *{{ $N }}VersionedStore) publication(ctx context.Context, id, versionID int64, from, to definitionstate.PublicationState) error {
     n, err := p.t.s.{{ $V.Name }}().Update().
         Where({{ $VP }}.ID(versionID), {{ $VP }}.{{ $of.StructField }}(id), {{ $VP }}.PublicationStateEQ(from)).
         SetPublicationState(to).
@@ -399,7 +400,7 @@ func (p *{{ $N }}VersionedStore) Newest(ctx context.Context, id int64) (int, err
 // DeleteDraft removes the {{ $N }}'s draft with the versionID; any other version stays.
 func (p *{{ $N }}VersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
 	return p.t.s.{{ $V.Name }}().DeleteOneID(versionID).
-		Where({{ $VP }}.{{ $of.StructField }}(id), {{ $VP }}.PublicationStateEQ({{ $VP }}.PublicationStateDraft)).
+		Where({{ $VP }}.{{ $of.StructField }}(id), {{ $VP }}.PublicationStateEQ(definitionstate.PublicationStateDraft)).
 		Exec(ctx)
 }
 

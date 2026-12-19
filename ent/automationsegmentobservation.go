@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 )
 
 // AutomationSegmentObservation is the model entity for the AutomationSegmentObservation schema.
@@ -31,7 +32,7 @@ type AutomationSegmentObservation struct {
 	// ContactID holds the value of the "contact_id" field.
 	ContactID int64 `json:"contact_id,omitempty"`
 	// Verdict holds the value of the "verdict" field.
-	Verdict automationsegmentobservation.Verdict `json:"verdict,omitempty"`
+	Verdict segmentverdict.Verdict `json:"verdict,omitempty"`
 	// ObservedAt holds the value of the "observed_at" field.
 	ObservedAt time.Time `json:"observed_at,omitempty"`
 	// Latest evidence read under the Contact lock
@@ -154,7 +155,7 @@ func (_m *AutomationSegmentObservation) assignValues(columns []string, values []
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field verdict", values[i])
 			} else if value.Valid {
-				_m.Verdict = automationsegmentobservation.Verdict(value.String)
+				_m.Verdict = segmentverdict.Verdict(value.String)
 			}
 		case automationsegmentobservation.FieldObservedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

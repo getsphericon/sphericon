@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 const (
@@ -240,27 +241,10 @@ func ChannelValidator(c channels.Channel) error {
 	}
 }
 
-// SendState defines the type for the "send_state" enum field.
-type SendState string
-
-// SendState values.
-const (
-	SendStateDraft     SendState = "draft"
-	SendStateScheduled SendState = "scheduled"
-	SendStateSending   SendState = "sending"
-	SendStateSent      SendState = "sent"
-	SendStateFailed    SendState = "failed"
-	SendStateCancelled SendState = "cancelled"
-)
-
-func (ss SendState) String() string {
-	return string(ss)
-}
-
 // SendStateValidator is a validator for the "send_state" field enum values. It is called by the builders before save.
-func SendStateValidator(ss SendState) error {
+func SendStateValidator(ss sendstate.SendState) error {
 	switch ss {
-	case SendStateDraft, SendStateScheduled, SendStateSending, SendStateSent, SendStateFailed, SendStateCancelled:
+	case "draft", "scheduled", "sending", "sent", "failed", "cancelled":
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for send_state field: %q", ss)
@@ -584,8 +568,3 @@ const (
 	ReadsOf_HasBouncesAccepterWith = "User"
 	ReadsOf_ByBouncesAccepterField = "User"
 )
-
-// Values is every value of the SendState enum, in the schema's order.
-func (SendState) Values() []string {
-	return []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}
-}

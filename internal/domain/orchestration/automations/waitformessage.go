@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -222,7 +224,7 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 		return nil
 	}
 	run, err := s.AutomationRun().Query().
-		Where(automationrun.ID(*msg.AutomationRunID), automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive), automationrun.CurrentStepIDNotNil()).
+		Where(automationrun.ID(*msg.AutomationRunID), automationrun.ContactID(contactID), automationrun.ProgressStateEQ(runstate.ProgressStateActive), automationrun.CurrentStepIDNotNil()).
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return nil

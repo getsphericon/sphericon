@@ -13,6 +13,9 @@ import (
 	"context"
 	"slices"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
@@ -72,7 +75,7 @@ func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, k
 // the Topic is archived.
 func (m *Module) ActiveInTopic(ctx context.Context, l *ent.WorkspaceLocked, topicID int64) ([]*ent.Automation, error) {
 	return l.Automation().Query().
-		Where(automation.TopicID(topicID), automation.ActivityStateEQ(automation.ActivityStateActive)).
+		Where(automation.TopicID(topicID), automation.ActivityStateEQ(definitionstate.ActivityStateActive)).
 		Order(ent.Asc(automation.FieldID)).
 		All(ctx)
 }
@@ -218,7 +221,7 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 // still run.
 func sendingVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Automation, error) {
 	active, err := l.Automation().Query().
-		Where(automation.ActivityStateEQ(automation.ActivityStateActive), automation.ArchivedAtIsNil(), automation.HasLiveVersion()).
+		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.ArchivedAtIsNil(), automation.HasLiveVersion()).
 		WithLiveVersion(func(q *ent.AutomationVersionQuery) { q.Select(automationversion.FieldID) }).
 		All(ctx)
 	if err != nil {
@@ -228,7 +231,7 @@ func sendingVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Automa
 	versions, err := l.AutomationVersion().Query().
 		Where(automationversion.Or(
 			automationversion.IDIn(live...),
-			automationversion.HasRunsWith(automationrun.ProgressStateEQ(automationrun.ProgressStateActive)),
+			automationversion.HasRunsWith(automationrun.ProgressStateEQ(runstate.ProgressStateActive)),
 		)).
 		Order(ent.Asc(automationversion.FieldID)).
 		All(ctx)

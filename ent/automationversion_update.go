@@ -20,6 +20,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
@@ -59,13 +61,13 @@ func (_u *AutomationVersionUpdate) SetNillableAutomationID(v *int64) *Automation
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_u *AutomationVersionUpdate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionUpdate {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *AutomationVersionUpdate {
 	if v != nil {
 		_u.SetPublicationState(*v)
 	}
@@ -197,13 +199,13 @@ func (_u *AutomationVersionUpdate) ClearGoal() *AutomationVersionUpdate {
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (_u *AutomationVersionUpdate) SetEntryPolicy(v automationversion.EntryPolicy) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionUpdate {
 	_u.mutation.SetEntryPolicy(v)
 	return _u
 }
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableEntryPolicy(v *automationversion.EntryPolicy) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionUpdate {
 	if v != nil {
 		_u.SetEntryPolicy(*v)
 	}
@@ -576,13 +578,13 @@ func (_u *AutomationVersionUpdateOne) SetNillableAutomationID(v *int64) *Automat
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_u *AutomationVersionUpdateOne) SetPublicationState(v automationversion.PublicationState) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionUpdateOne {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *AutomationVersionUpdateOne {
 	if v != nil {
 		_u.SetPublicationState(*v)
 	}
@@ -714,13 +716,13 @@ func (_u *AutomationVersionUpdateOne) ClearGoal() *AutomationVersionUpdateOne {
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (_u *AutomationVersionUpdateOne) SetEntryPolicy(v automationversion.EntryPolicy) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionUpdateOne {
 	_u.mutation.SetEntryPolicy(v)
 	return _u
 }
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableEntryPolicy(v *automationversion.EntryPolicy) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionUpdateOne {
 	if v != nil {
 		_u.SetEntryPolicy(*v)
 	}

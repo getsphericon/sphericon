@@ -13,6 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // OnsiteFormCreate is the builder for creating a OnsiteForm entity.
@@ -85,7 +87,7 @@ func (_c *OnsiteFormCreate) SetNillableRevision(v *int64) *OnsiteFormCreate {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_c *OnsiteFormCreate) SetActivityState(v onsiteform.ActivityState) *OnsiteFormCreate {
+func (_c *OnsiteFormCreate) SetActivityState(v definitionstate.ActivityState) *OnsiteFormCreate {
 	_c.mutation.SetActivityState(v)
 	return _c
 }
@@ -111,7 +113,7 @@ func (_c *OnsiteFormCreate) SetName(v string) *OnsiteFormCreate {
 }
 
 // SetFormat sets the "format" field.
-func (_c *OnsiteFormCreate) SetFormat(v onsiteform.Format) *OnsiteFormCreate {
+func (_c *OnsiteFormCreate) SetFormat(v onsiteformdef.Format) *OnsiteFormCreate {
 	_c.mutation.SetFormat(v)
 	return _c
 }

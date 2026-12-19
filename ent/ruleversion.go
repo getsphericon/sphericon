@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -33,7 +34,7 @@ type RuleVersion struct {
 	// Version holds the value of the "version" field.
 	Version int `json:"version,omitempty"`
 	// PublicationState holds the value of the "publication_state" field.
-	PublicationState ruleversion.PublicationState `json:"publication_state,omitempty"`
+	PublicationState definitionstate.PublicationState `json:"publication_state,omitempty"`
 	// Condition holds the value of the "condition" field.
 	Condition conditiontree.Rule `json:"condition,omitempty"`
 	// Actions holds the value of the "actions" field.
@@ -167,7 +168,7 @@ func (_m *RuleVersion) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field publication_state", values[i])
 			} else if value.Valid {
-				_m.PublicationState = ruleversion.PublicationState(value.String)
+				_m.PublicationState = definitionstate.PublicationState(value.String)
 			}
 		case ruleversion.FieldCondition:
 			if value, ok := values[i].(*[]byte); !ok {
