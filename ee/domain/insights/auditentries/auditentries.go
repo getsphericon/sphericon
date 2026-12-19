@@ -10,7 +10,6 @@ import (
 	"cmp"
 	"context"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"slices"
 	"time"
 
@@ -24,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
 // The unique constraint of the Audit entries table (ADR 0106): one entry per audit Event.

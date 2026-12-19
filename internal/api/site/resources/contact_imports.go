@@ -1,17 +1,17 @@
 package resources
 
 import (
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"io"
 	"strconv"
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ent/customfield"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 

@@ -2,7 +2,6 @@ package onsiteforms
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -12,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 

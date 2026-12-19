@@ -2,17 +2,17 @@
 package formresources
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/samber/lo"
 	"time"
 
 	altcha "github.com/altcha-org/altcha-lib-go"
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
