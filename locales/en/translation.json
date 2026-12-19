@@ -4486,10 +4486,10 @@
       "errors": {
         "format": "{{field}} must be a valid {{format}}. Check it for typos.",
         "invalid": "{{field}} is not a value this provider takes. Check it against the provider's instructions.",
-        "maxLength_one": "{{field}} must be at most {{count}} character. Shorten it.",
-        "maxLength_other": "{{field}} must be at most {{count}} characters. Shorten it.",
-        "minLength_one": "{{field}} must be at least {{count}} character.",
-        "minLength_other": "{{field}} must be at least {{count}} characters.",
+        "maxLength_one": "{{field}} must be at most {{count, number}} character. Shorten it.",
+        "maxLength_other": "{{field}} must be at most {{count, number}} characters. Shorten it.",
+        "minLength_one": "{{field}} must be at least {{count, number}} character.",
+        "minLength_other": "{{field}} must be at least {{count, number}} characters.",
         "offered": "{{field}} must be one of the offered values. Choose one from the list.",
         "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
         "required": "{{field}} is required. Fill it in."

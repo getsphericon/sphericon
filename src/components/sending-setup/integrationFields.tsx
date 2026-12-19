@@ -108,10 +108,10 @@ export const ConfigFields = withFieldGroup({
         }
         return (
           <>
-            {connection((connectionId) =>
+            {connection((nextConnectionId) =>
               group.setFieldValue(
                 'config.settings',
-                schemaDefaults(smsSetup?.schemaFor(connectionId) ?? ''),
+                schemaDefaults(smsSetup?.schemaFor(nextConnectionId) ?? ''),
               ),
             )}
             {smsSetup && schema && (

@@ -4405,8 +4405,8 @@ export default interface Resources {
         "errors": {
           "format": "{{field}} must be a valid {{format}}. Check it for typos.",
           "invalid": "{{field}} is not a value this provider takes. Check it against the provider's instructions.",
-          "maxLength": "{{field}} must be at most {{count}} character. Shorten it." | "{{field}} must be at most {{count}} characters. Shorten it.",
-          "minLength": "{{field}} must be at least {{count}} character." | "{{field}} must be at least {{count}} characters.",
+          "maxLength": "{{field}} must be at most {{count, number}} character. Shorten it." | "{{field}} must be at most {{count, number}} characters. Shorten it.",
+          "minLength": "{{field}} must be at least {{count, number}} character." | "{{field}} must be at least {{count, number}} characters.",
           "offered": "{{field}} must be one of the offered values. Choose one from the list.",
           "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
           "required": "{{field}} is required. Fill it in."
