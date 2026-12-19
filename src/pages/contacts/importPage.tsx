@@ -448,127 +448,135 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     },
   ]
 
+  // The preview is read, not edited, so it sits outside the form: a pending Save disables the
+  // form's fieldset, which would take the preview's scrolling region out of the tab order.
   return (
-    <SaveForm form={form} pending={save.isPending}>
-      <Stack>
-        {/* A pending Save carries the changes: leaving then loses nothing. */}
-        <LeaveDialog
-          dirty={changed && !save.isPending}
-          message={t(($) => $.contactImports.leaveMessage)}
-        />
-        <Group justify="space-between">
-          <Title order={3}>{t(($) => $.contactImports.mappingTitle)}</Title>
-          <Button variant="default" disabled={!undecided || save.isPending} onClick={skipUndecided}>
-            {t(($) => $.contactImports.skipUndecided)}
-          </Button>
-        </Group>
-        {undecided ? <Text>{t(($) => $.contactImports.decisionsRequired)}</Text> : null}
-        <Table striped>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.contactImports.column)}</Table.Th>
-              <Table.Th>{t(($) => $.contactImports.columnDecision)}</Table.Th>
-              <Table.Th>{t(($) => $.contactImports.writes)}</Table.Th>
-              <Table.Th>{t(($) => $.contactImports.dateFormat)}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {imp.header.map((_, at) => (
-              <ColumnFields
-                // oxlint-disable-next-line react/no-array-index-key -- a column is its place in the CSV, whose headers may repeat or be empty
-                key={at}
-                form={form}
-                at={at}
-                header={imp.header}
-                sample={sample}
-                fields={fields}
-                targetData={targetData}
-                canSuppress={can(workspace, 'suppressions:manage')}
-                workspaceId={workspaceId}
-              />
-            ))}
-          </Table.Tbody>
-        </Table>
+    <Stack>
+      <SaveForm form={form} pending={save.isPending}>
+        <Stack>
+          {/* A pending Save carries the changes: leaving then loses nothing. */}
+          <LeaveDialog
+            dirty={changed && !save.isPending}
+            message={t(($) => $.contactImports.leaveMessage)}
+          />
+          <Group justify="space-between">
+            <Title order={3}>{t(($) => $.contactImports.mappingTitle)}</Title>
+            <Button
+              variant="default"
+              disabled={!undecided || save.isPending}
+              onClick={skipUndecided}
+            >
+              {t(($) => $.contactImports.skipUndecided)}
+            </Button>
+          </Group>
+          {undecided ? <Text>{t(($) => $.contactImports.decisionsRequired)}</Text> : null}
+          <Table striped>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t(($) => $.contactImports.column)}</Table.Th>
+                <Table.Th>{t(($) => $.contactImports.columnDecision)}</Table.Th>
+                <Table.Th>{t(($) => $.contactImports.writes)}</Table.Th>
+                <Table.Th>{t(($) => $.contactImports.dateFormat)}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {imp.header.map((_, at) => (
+                <ColumnFields
+                  // oxlint-disable-next-line react/no-array-index-key -- a column is its place in the CSV, whose headers may repeat or be empty
+                  key={at}
+                  form={form}
+                  at={at}
+                  header={imp.header}
+                  sample={sample}
+                  fields={fields}
+                  targetData={targetData}
+                  canSuppress={can(workspace, 'suppressions:manage')}
+                  workspaceId={workspaceId}
+                />
+              ))}
+            </Table.Tbody>
+          </Table>
 
-        <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <form.AppField name="decimalSeparator">
-            {(field) => (
-              <field.SelectField
-                label={t(($) => $.contactImports.decimalSeparator)}
-                data={zContactImportDecimalSeparator.options.map((sep) => ({
-                  value: sep,
-                  label:
-                    sep === 'point'
-                      ? t(($) => $.contactImports.point)
-                      : t(($) => $.contactImports.comma),
-                }))}
-                allowDeselect={false}
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="defaultCountry">
-            {(field) => (
-              <field.SelectField
-                label={t(($) => $.contactImports.defaultCountry)}
-                description={t(($) => $.contactImports.defaultCountryHint)}
-                data={countryOptions}
-                searchable
-                clearable
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="tag">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.contactImports.tag)}
-                description={t(($) => $.contactImports.tagHint)}
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="onlyAddNew">
-            {(field) => (
-              <field.CheckboxField
-                mt="lg"
-                label={t(($) => $.contactImports.onlyAddNew)}
-                description={t(($) => $.contactImports.onlyAddNewHint)}
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="asNewSignUps">
-            {(field) => (
-              <field.CheckboxField
-                mt="lg"
-                label={t(($) => $.contactImports.asNewSignUps)}
-                description={t(($) => $.contactImports.asNewSignUpsHint)}
-              />
-            )}
-          </form.AppField>
-        </SimpleGrid>
+          <SimpleGrid cols={{ base: 1, sm: 2 }}>
+            <form.AppField name="decimalSeparator">
+              {(field) => (
+                <field.SelectField
+                  label={t(($) => $.contactImports.decimalSeparator)}
+                  data={zContactImportDecimalSeparator.options.map((sep) => ({
+                    value: sep,
+                    label:
+                      sep === 'point'
+                        ? t(($) => $.contactImports.point)
+                        : t(($) => $.contactImports.comma),
+                  }))}
+                  allowDeselect={false}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="defaultCountry">
+              {(field) => (
+                <field.SelectField
+                  label={t(($) => $.contactImports.defaultCountry)}
+                  description={t(($) => $.contactImports.defaultCountryHint)}
+                  data={countryOptions}
+                  searchable
+                  clearable
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="tag">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.contactImports.tag)}
+                  description={t(($) => $.contactImports.tagHint)}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="onlyAddNew">
+              {(field) => (
+                <field.CheckboxField
+                  mt="lg"
+                  label={t(($) => $.contactImports.onlyAddNew)}
+                  description={t(($) => $.contactImports.onlyAddNewHint)}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="asNewSignUps">
+              {(field) => (
+                <field.CheckboxField
+                  mt="lg"
+                  label={t(($) => $.contactImports.asNewSignUps)}
+                  description={t(($) => $.contactImports.asNewSignUpsHint)}
+                />
+              )}
+            </form.AppField>
+          </SimpleGrid>
 
-        {canCreateFields ? null : (
-          <Text c="dimmed">{t(($) => $.contactImports.newCustomFieldNeedsPermission)}</Text>
-        )}
-        {can(workspace, 'suppressions:manage') ? null : (
-          <Text c="dimmed">{t(($) => $.contactImports.facts.suppressionNeedsPermission)}</Text>
-        )}
-        {run.isError ? (
-          <ApiErrorAlert error={run.error} title={t(($) => $.contactImports.runError)} />
-        ) : null}
-        <Group>
-          <Button type="submit" variant="default" loading={save.isPending}>
-            {t(($) => $.contactImports.preview)}
-          </Button>
-          {/* The run reads the saved mapping: it waits for this one to be saved and previewed. */}
-          <Button disabled={!ready} loading={run.isPending} onClick={() => run.mutate({ path })}>
-            {t(($) => $.contactImports.run)}
-          </Button>
-        </Group>
-        {preview.isError ? (
-          <ApiErrorAlert error={preview.error} title={t(($) => $.contactImports.previewError)} />
-        ) : null}
-        <PreviewView header={imp.header} preview={preview.data} changed={changed} />
-      </Stack>
-    </SaveForm>
+          {canCreateFields ? null : (
+            <Text c="dimmed">{t(($) => $.contactImports.newCustomFieldNeedsPermission)}</Text>
+          )}
+          {can(workspace, 'suppressions:manage') ? null : (
+            <Text c="dimmed">{t(($) => $.contactImports.facts.suppressionNeedsPermission)}</Text>
+          )}
+          {run.isError ? (
+            <ApiErrorAlert error={run.error} title={t(($) => $.contactImports.runError)} />
+          ) : null}
+          <Group>
+            <Button type="submit" variant="default" loading={save.isPending}>
+              {t(($) => $.contactImports.preview)}
+            </Button>
+            {/* The run reads the saved mapping: it waits for this one to be saved and previewed. */}
+            <Button disabled={!ready} loading={run.isPending} onClick={() => run.mutate({ path })}>
+              {t(($) => $.contactImports.run)}
+            </Button>
+          </Group>
+          {preview.isError ? (
+            <ApiErrorAlert error={preview.error} title={t(($) => $.contactImports.previewError)} />
+          ) : null}
+        </Stack>
+      </SaveForm>
+      <PreviewView header={imp.header} preview={preview.data} changed={changed} />
+    </Stack>
   )
 }
 
