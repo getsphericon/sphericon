@@ -540,9 +540,12 @@ run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools int
 description = "Go tests once under the race detector and with coverage over cmd/, tools/, internal/, libs/ and ee/, two packages at a time, failing under the total in .testcoverage.yml (slow, so this runs nightly, not per pull request)"
 extends = "test-db"
 # Under -race Go counts coverage atomically, so -covermode=atomic is the mode in effect either way.
+# -timeout: go test's default 10m per package is the time of internal/api/site alone under -race and
+# coverage (444 s to over 600 s in the nightly); 30m leaves it room and still ends a hang with a
+# goroutine dump inside the job's 90 minutes.
 env = { CGO_ENABLED = "1" }
 run = [
-  "heavy -- go test -race -shuffle=on -p 2 ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/...,./ee/... -coverprofile=cover.out -covermode=atomic",
+  "heavy -- go test -race -shuffle=on -p 2 -timeout 30m ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/...,./ee/... -coverprofile=cover.out -covermode=atomic",
   "go tool go-test-coverage --config=.testcoverage.yml",
 ]
 
@@ -1187,7 +1190,11 @@ done < <(git ls-files -z --cached --others --exclude-standard)
 # 128, osv-scanner's own code for nothing to scan: its 1 means a finding (the nightly workflow reads it).
 [ "$count" -gt 0 ] || { echo "check:osv: git listed no files" >&2; exit 128; }
 # It prints a "Scanning dir" line for each path it is given; pipefail keeps its exit status.
-osv-scanner scan source --no-ignore --config osv-scanner.toml "${files[@]}" | grep -v '^Scanning dir '
+# No Go call analysis: since 2.8.0 it builds the call graph of the whole program from go.mod, the
+# source scan that outgrew the nightly's runner for govulncheck (check:vulns) and took this step
+# from under a minute past the job's timeout. Which vulnerable Go code is reachable is check:vulns'
+# question, answered from the binary; this one asks which locked versions have an advisory.
+osv-scanner scan source --no-ignore --no-call-analysis=go --config osv-scanner.toml "${files[@]}" | grep -v '^Scanning dir '
 '''
 
 ["check:contract"]
