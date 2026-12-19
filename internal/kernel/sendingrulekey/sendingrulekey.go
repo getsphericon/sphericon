@@ -7,6 +7,8 @@ package sendingrulekey
 import (
 	"cmp"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -62,19 +64,13 @@ func Check(at string, ch channels.Channel, country *string, countryPattern strin
 	return Key{Channel: ch, Country: *country}, nil
 }
 
+// Of is the Key of a Channel and an optional country, nil for the Channel's own.
+func Of(ch channels.Channel, country *string) Key {
+	return Key{Channel: ch, Country: lo.FromPtr(country)}
+}
+
 // Compare orders rules as the rows are read: by Channel, then the Channel's own row before a
 // country's, the countries in order.
-func Compare(aCh channels.Channel, aCountry *string, bCh channels.Channel, bCountry *string) int {
-	if c := cmp.Compare(aCh, bCh); c != 0 {
-		return c
-	}
-	switch {
-	case aCountry == nil && bCountry == nil:
-		return 0
-	case aCountry == nil:
-		return -1
-	case bCountry == nil:
-		return 1
-	}
-	return cmp.Compare(*aCountry, *bCountry)
+func Compare(a, b Key) int {
+	return cmp.Or(cmp.Compare(a.Channel, b.Channel), cmp.Compare(a.Country, b.Country))
 }

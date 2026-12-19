@@ -153,7 +153,7 @@ func Check(windows []SettingInput) ([]Setting, error) {
 		}
 		out = append(out, Setting{Channel: w.Channel, Country: w.Country, Hours: hours})
 	}
-	slices.SortFunc(out, func(a, b Setting) int { return sendingrulekey.Compare(a.Channel, a.Country, b.Channel, b.Country) })
+	slices.SortFunc(out, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
 	return out, nil
 }
 
@@ -184,6 +184,9 @@ func checkWeek(at string, week Week) ([]window.OpenHours, error) {
 	}
 	return hours, nil
 }
+
+// Key is the Channel and the country the setting is for.
+func (s Setting) Key() sendingrulekey.Key { return sendingrulekey.Of(s.Channel, s.Country) }
 
 // Same reports whether two settings are one window.
 func Same(a, b Setting) bool {
@@ -219,7 +222,26 @@ func WithDefaults(rows []Setting) []Setting {
 		}
 		rows = append(rows, *d)
 	}
-	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Channel, a.Country, b.Channel, b.Country) })
+	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
+	return rows
+}
+
+// WithoutFallback is rows with, for each Channel that has a Default and no own row among them, an
+// own row open all day: a replacement that leaves such a Channel out lifts the window there rather
+// than leaving the Default to apply.
+func WithoutFallback(rows []Setting) []Setting {
+	rows = slices.Clone(rows)
+	for _, ch := range channels.All() {
+		if Default(ch) == nil || slices.ContainsFunc(rows, func(r Setting) bool { return r.Channel == ch && r.Country == nil }) {
+			continue
+		}
+		hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
+		for _, day := range localcalendar.Weekdays {
+			hours = append(hours, lo.Must(window.ParseHours(day, "00:00", "00:00")))
+		}
+		rows = append(rows, Setting{Channel: ch, Hours: hours})
+	}
+	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
 	return rows
 }
 

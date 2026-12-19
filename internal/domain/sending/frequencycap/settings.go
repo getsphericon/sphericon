@@ -42,6 +42,9 @@ type Setting struct {
 	PeriodMinutes *int             `json:"periodMinutes"`
 }
 
+// Key is the Channel and the country the setting is for.
+func (s Setting) Key() sendingrulekey.Key { return sendingrulekey.Of(s.Channel, s.Country) }
+
 // Same reports whether two settings are one cap.
 func Same(a, b Setting) bool {
 	return a.Channel == b.Channel && optional.Equal(a.Country, b.Country) &&
@@ -73,7 +76,22 @@ func WithDefaults(rows []Setting) []Setting {
 		}
 		rows = append(rows, *d)
 	}
-	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Channel, a.Country, b.Channel, b.Country) })
+	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
+	return rows
+}
+
+// WithoutFallback is rows with, for each Channel that has a Default and no own row among them, an
+// own row with no cap: a replacement that leaves such a Channel out lifts the cap there rather than
+// leaving the Default to apply.
+func WithoutFallback(rows []Setting) []Setting {
+	rows = slices.Clone(rows)
+	for _, ch := range channels.All() {
+		if Default(ch) == nil || slices.ContainsFunc(rows, func(r Setting) bool { return r.Channel == ch && r.Country == nil }) {
+			continue
+		}
+		rows = append(rows, Setting{Channel: ch})
+	}
+	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
 	return rows
 }
 
@@ -153,6 +171,6 @@ func Check(caps []Setting) ([]Setting, error) {
 		}
 		out = append(out, c)
 	}
-	slices.SortFunc(out, func(a, b Setting) int { return sendingrulekey.Compare(a.Channel, a.Country, b.Channel, b.Country) })
+	slices.SortFunc(out, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
 	return out, nil
 }

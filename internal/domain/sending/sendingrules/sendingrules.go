@@ -48,7 +48,8 @@ type Rules struct {
 }
 
 // ReplaceInput is the whole of the Workspace's sending rules, made on Revision (ADR 0119): a cap or
-// a window it leaves out is removed, and a Channel left with no own row has its default again.
+// a window it leaves out is removed, and a Channel with a default that is left with no own row is
+// given a row with no cap and a row open all day, so that the default does not apply to it.
 type ReplaceInput struct {
 	Revision       *int64
 	FrequencyCaps  []frequencycap.Setting
@@ -103,20 +104,20 @@ func (m *Module) Replace(ctx context.Context, s *ent.Scoped, in ReplaceInput) (R
 	if err != nil {
 		return Rules{}, err
 	}
+	// A Channel with a default that the request leaves out gets the row that lifts it, so what is
+	// left out stays unlimited as it was before the defaults.
+	caps, windows = frequencycap.WithoutFallback(caps), sendingwindow.WithoutFallback(windows)
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		before, err := m.read(ctx, ts)
 		if err != nil {
 			return err
 		}
-		// What a Channel with no own row holds is its default, so a replacement is compared with the
-		// rules as they are read.
-		afterCaps, afterWindows := frequencycap.WithDefaults(caps), sendingwindow.WithDefaults(windows)
 		diff := map[string]any{}
-		if !slices.EqualFunc(before.FrequencyCaps, afterCaps, frequencycap.Same) {
-			diff[DiffFrequencyCaps] = events.Change(before.FrequencyCaps, afterCaps)
+		if !slices.EqualFunc(before.FrequencyCaps, caps, frequencycap.Same) {
+			diff[DiffFrequencyCaps] = events.Change(before.FrequencyCaps, caps)
 		}
-		if !slices.EqualFunc(before.SendingWindows, afterWindows, sendingwindow.Same) {
-			diff[DiffSendingWindows] = events.Change(before.SendingWindows, afterWindows)
+		if !slices.EqualFunc(before.SendingWindows, windows, sendingwindow.Same) {
+			diff[DiffSendingWindows] = events.Change(before.SendingWindows, windows)
 		}
 		if len(diff) == 0 {
 			_, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision, false)

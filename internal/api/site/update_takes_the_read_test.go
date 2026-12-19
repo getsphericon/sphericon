@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -348,15 +347,14 @@ func TestSiteSendingRulesReplaceTakesTheRulesAsRead(t *testing.T) {
 	read, err := c.SiteWorkspacesGetSendingRules(ctx, params)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteReplaceSendingRulesInput](t, read)
-	// A window left out would come back as the default of its Channel, so the first one is changed.
-	body.SendingWindows[0].Days.Monday.Closes = "12:00"
+	body.SendingWindows = body.SendingWindows[1:]
 
 	updated, err := c.SiteWorkspacesReplaceSendingRules(ctx, &body, siteapi.SiteWorkspacesReplaceSendingRulesParams(params))
 	require.NoError(t, err)
 
+	// A window left out is lifted, not given its Channel's default: it reads as the SMS window open
+	// all day, which is the one the Workspace had.
 	want := *read
-	want.SendingWindows = slices.Clone(read.SendingWindows)
-	want.SendingWindows[0].Days.Monday.Closes = "12:00"
 	want.Revision = updated.Revision
 	assert.Equal(t, want, *updated)
 }

@@ -8155,6 +8155,12 @@ const (
 	DomNoCapID = 950066
 	// DomNoCapName is from fixtures/workspaces.
 	DomNoCapName = "DomNoCap"
+	// DomNoSendingRulesCollectKey is from fixtures/workspaces.
+	DomNoSendingRulesCollectKey = "omck_test_domnosendingrules_collect_key"
+	// DomNoSendingRulesID is from fixtures/workspaces.
+	DomNoSendingRulesID = 950094
+	// DomNoSendingRulesName is from fixtures/workspaces.
+	DomNoSendingRulesName = "DomNoSendingRules"
 	// DomOptInCollectKey is from fixtures/workspaces.
 	DomOptInCollectKey = "omck_test_domoptin_collect_key"
 	// DomOptInID is from fixtures/workspaces.
