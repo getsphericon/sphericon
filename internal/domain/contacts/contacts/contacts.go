@@ -193,6 +193,14 @@ type UpsertInput struct {
 	VouchedKeys bool
 }
 
+// Proven sets how the write stands: a proven one is vouched for by the customer's server (a proven
+// Identify, a server-only Event source), any other is a claim nobody proved (ADR 0171, ADR 0265).
+// It is the one place the two flags are decided together.
+func (in UpsertInput) Proven(proven bool) UpsertInput {
+	in.Claimed, in.VouchedKeys = !proven, proven
+	return in
+}
+
 // Result is the outcome of an Upsert.
 type Result struct {
 	Contact *ent.Contact

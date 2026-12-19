@@ -9,8 +9,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// SampleDelivery records adapter outcomes without resolving identity or applying any live operation.
-func (*UseCase) SampleDelivery(ctx context.Context, s *ent.Scoped, d Delivery) error {
+// sampleDelivery records adapter outcomes without resolving identity or applying any live operation.
+func (*Module) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) error {
 	parsedOrIgnored := false
 	for item, decodeErr := range d.Items {
 		d.Attempt.Call = item.Call

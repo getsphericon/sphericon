@@ -31,7 +31,7 @@ import (
 // A message with both a userId and an anonymousId also binds the Event source's Visitor of that id
 // to the Contact and stitches its anonymous Events onto it, in the transaction of the upsert: a
 // claim leaves a Visitor of another Contact with that Contact, and a proven identify moves it.
-func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Module) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	seen, err := u.sources.Identified(ctx, s, in.SourceInput.ID, m.MessageID)
 	if err != nil {
@@ -65,7 +65,8 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		}
 		proven := eventsources.ServerOnly(current)
 		// A proven Identify may replace an address, except one another Contact already holds.
-		asserted.Claimed, asserted.ServerOnly, asserted.VouchedKeys = !proven, proven, proven
+		asserted = asserted.Proven(proven)
+		asserted.ServerOnly = proven
 		claimed, err := u.sources.ClaimIdentifyIn(ctx, ts, in.SourceInput.ID, m.MessageID)
 		if err != nil {
 			return err

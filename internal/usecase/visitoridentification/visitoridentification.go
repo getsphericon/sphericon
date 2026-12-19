@@ -133,6 +133,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 	}
 
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// The token's keys are the customer's server vouching for them (ADR 0265).
 		res, err := u.contacts.UpsertIn(ctx, ts, contact.SourceTracker, contacts.UpsertInput{
 			SubjectID:       input.SubjectID,
 			Email:           input.Email,
@@ -140,10 +141,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 			Traits:          input.Traits,
 			GuessedTimeZone: input.TimeZone,
 			GuessedLocale:   input.Locale,
-			Claimed:         !proven,
-			// The token's keys are the customer's server vouching for them (ADR 0265).
-			VouchedKeys: proven,
-		})
+		}.Proven(proven))
 		if err != nil {
 			return err
 		}
