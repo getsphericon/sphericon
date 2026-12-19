@@ -93,9 +93,10 @@ func (m *Module) configureSMSCallback(ctx context.Context, account connections.S
 
 // smsCallbackRefusal turns a Provider failure into a refusal of the write, naming the Provider by
 // its display name: credentials it does not accept at the Connection, a sender the account does
-// not have at the sender field, any other answer at the config with the Provider's error code when it gave one, and an unreachable Provider as
-// such. The adapter reports an issue and no words of its own, so the refusal says what the app
-// knows. What one Provider's field means is its documentation's to say.
+// not have at the sender field, any other answer at the config with the Provider's error code when
+// it gave one, and an unreachable Provider as such. The adapter reports an issue and no words of
+// its own, so the refusal says what the app knows. What one Provider's field means is its
+// documentation's to say.
 func smsCallbackRefusal(err error, account connections.SMSAccount, from string) error {
 	provider := map[string]any{providerKey: account.Setup.DisplayName}
 	switch {

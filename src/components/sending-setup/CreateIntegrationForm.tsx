@@ -21,7 +21,6 @@ import { AdvancedSettings } from './AdvancedSettings.tsx'
 import type { ConnectTile } from './providerSetup.ts'
 import { advancedSenderFields, blankSender, SENDER_FIELDS, SenderFields } from './SenderFields.tsx'
 import type { SenderValues } from './SenderFields.tsx'
-import { useProviderName } from './useProviderName.ts'
 
 // The form that adds a sender to a Connection: the fields it requires, then the rest under Advanced
 // settings (ADR 0299). The server names an Integration left unnamed after where it sends from, and
@@ -32,6 +31,7 @@ export function CreateIntegrationForm({
   tile,
   hasActive,
   connection,
+  provider,
   smsSendSchema,
   onBack,
   onDone,
@@ -42,6 +42,8 @@ export function CreateIntegrationForm({
   tile: ConnectTile
   hasActive: boolean
   connection: ConnectionResource
+  // The Provider's display name, which the texts of the setup name it by.
+  provider: string
   smsSendSchema: string
   onBack: () => void
   onDone: () => void
@@ -127,7 +129,6 @@ export function CreateIntegrationForm({
       }
     },
   })
-  const provider = useProviderName(workspaceId, connection.providerId)
   const pending = mutation.isPending || repair.isPending
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

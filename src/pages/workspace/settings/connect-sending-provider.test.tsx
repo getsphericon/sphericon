@@ -1305,7 +1305,7 @@ test('does not show a repair form when the saved account has no unresolved setup
     .element(screen.getByText('This account has no unresolved sender setup'))
     .toBeVisible()
   await expect
-    .element(screen.getByRole('button', { name: 'Repair Twilio sender setup' }))
+    .element(screen.getByRole('button', { name: /^Repair .* sender setup$/ }))
     .not.toBeInTheDocument()
 })
 

@@ -266,14 +266,14 @@ func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details := testhelper.FieldDetails(problem.Errors)
 	require.Contains(t, details, "/config")
-	assert.Equal(t, "Fixture SMS vonage refused the callback setup (error 20003).", details["/config"][0])
+	assert.Equal(t, "Fixture SMS vonage refused the callback setup (error 20003)", details["/config"][0])
 
 	capable.answer("PLAIN", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue(99)})
 	_, err = f.sender(capableAccount, "PLAIN")
 	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details = testhelper.FieldDetails(problem.Errors)
 	require.Contains(t, details, "/config")
-	assert.Equal(t, "Fixture SMS vonage refused the callback setup.", details["/config"][0])
+	assert.Equal(t, "Fixture SMS vonage refused the callback setup", details["/config"][0])
 }
 
 // test writes: sender setup and repair through the Site API on a Provider that declares Callback
