@@ -49,6 +49,7 @@ const store: ConnectionDetails = {
 }
 
 async function openStore(providerId = store.providerId) {
+  worker.use(handleSiteDataSourcesList({ body: [] }))
   return renderWithRouter(
     <ConnectStorePage />,
     withSearch(routeMount(Route, { workspaceId: '101', providerId }), {
@@ -291,7 +292,6 @@ test('a store the catalog declares by capabilities and setup gets the same scree
       ],
     }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteDataSourcesList({ body: [] }),
     handleSiteConnectionsList({ body: [example] }),
     handleSiteConnectionsGet({ body: example }),
     handleSiteConnectionsGetOrderImport({

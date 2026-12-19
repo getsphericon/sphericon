@@ -15,6 +15,7 @@ import {
   handleSiteConnectionsSetCustomerImport,
   handleSiteConnectionsSetPause,
   handleSiteConnectionsUpdate,
+  handleSiteDataSourcesList,
   handleSiteInstanceGetRelease,
   handleSiteIntegrationsList,
   handleSiteSendingSetupCreateAccount,
@@ -691,6 +692,7 @@ test('previews a store field selection before activating and running the custome
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteDataSourcesList({ body: [] }),
     handleSiteConnectionsList({ body: [store] }),
     handleSiteConnectionsGet({ body: store }),
     handleSiteConnectionsGetOrderImport({

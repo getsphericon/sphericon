@@ -147,6 +147,7 @@ func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigur
 			integrationv1.Capability_CAPABILITY_COMMERCE_SYNC,
 			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
 			integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
+			integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE,
 			integrationv1.Capability_CAPABILITY_SMS_CALLBACK_SETUP:
 			continue
 		case integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:
