@@ -110,7 +110,8 @@ set no row holds gets a row there.
 A scenario Workspace that sends email takes a verified Sending domain on `codebasics.dev`, and a
 fixture Telegram Integration takes its `integration_provider_state` row.
 A test that sends through Telegram or Twilio uses the fixture Integrations: `env.AcmeTelegram` and
-`env.AcmeTwilio` add their bot and account to the fakes (`env.AcmeTelegram` is Acme's default bot;
+`env.AcmeTwilio` add their bot and account to the fakes (the Twilio fixtures are SMS senders of a
+Connection) (`env.AcmeTelegram` is Acme's default bot;
 a test of a Workspace with no default bot uses `Nobot`), and `env.AcmeSecondTelegram` a second bot
 of Acme for a test that needs two. A Telegram scenario test of `internal/jobs` starts from `JtTelegram`, whose Contacts hold fixture
 Bindings on its bots (`env.JtTelegram` is bot A, its default; `env.JtTelegramB` the second bot): it does not bind a Contact itself. A test of an SMS or Telegram Broadcast sends one of Lacuna's

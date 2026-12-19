@@ -135,49 +135,6 @@ model SiteTelegramConfig {
   username: string;
 }
 
-/** A Workspace's own Twilio account on the `sms` channel, sending with an API key */
-model SiteTwilioApiKeyConfig {
-  kind: "twilioApiKey";
-
-  /** The Account SID (`AC…`) */
-  accountSid: string;
-
-  /** The API key's SID (`SK…`) it sends with */
-  apiKeySid: string;
-
-  /** Never read back: always `''` */
-  secret: string;
-
-  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
-  from: string;
-
-  /** What kind of sender `from` is */
-  fromKind: SmsFromKind;
-
-  /** Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback */
-  callbacksSet: boolean;
-}
-
-/** A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token */
-model SiteTwilioAuthTokenConfig {
-  kind: "twilioAuthToken";
-
-  /** The Account SID (`AC…`) */
-  accountSid: string;
-
-  /** Never read back: always `''` */
-  secret: string;
-
-  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
-  from: string;
-
-  /** What kind of sender `from` is */
-  fromKind: SmsFromKind;
-
-  /** Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback */
-  callbacksSet: boolean;
-}
-
 /** An Integration's config as the console reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfig {
@@ -188,8 +145,6 @@ union SiteIntegrationConfig {
   inbox: InboxConfig,
   telegram: SiteTelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,
-  twilioApiKey: SiteTwilioApiKeyConfig,
-  twilioAuthToken: SiteTwilioAuthTokenConfig,
   connectedSms: ConnectedSmsConfig,
   connectedSes: SiteConnectedSesConfig,
 }
@@ -287,20 +242,6 @@ model SiteMailgunInbound {
   secretsRetiring: MailgunSecret[];
 }
 
-/** Twilio's Inbound adapter as the console reads it */
-model SiteTwilioInbound {
-  adapter: "twilio";
-
-  /** Never read back: always `''` */
-  authToken: string;
-
-  /** The secret settings that have a stored value */
-  secretsSet: TwilioSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: TwilioSecret[];
-}
-
 /** Telegram's Inbound adapter as the console reads it: it has no setting */
 model SiteTelegramInbound {
   adapter: "telegram";
@@ -312,7 +253,6 @@ union SiteInbound {
   ses: SiteSesInbound,
   postmark: SitePostmarkInbound,
   mailgun: SiteMailgunInbound,
-  twilio: SiteTwilioInbound,
   telegram: SiteTelegramInbound,
 }
 
@@ -387,18 +327,6 @@ model SiteMailgunInboundInput is SiteMailgunInboundInputOf<KeptSecret>;
 /** Mailgun's Inbound adapter as a create writes it: its signing key is required */
 model SiteCreateMailgunInboundInput is SiteMailgunInboundInputOf<NewSecret>;
 
-/** Twilio's Inbound adapter as the console writes it */
-@takesTheRead(SiteTwilioInbound)
-model SiteTwilioInboundInputOf<Secret extends string> {
-  ...TwilioInboundInputOf<Secret>;
-}
-
-/** Twilio's Inbound adapter as an update writes it: a blank Auth Token keeps the saved one */
-model SiteTwilioInboundInput is SiteTwilioInboundInputOf<KeptSecret>;
-
-/** Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that sends with its Auth Token, which signs the callbacks too */
-model SiteCreateTwilioInboundInput is SiteTwilioInboundInputOf<KeptSecret>;
-
 /** Telegram's Inbound adapter as the console writes it */
 @takesTheRead(SiteTelegramInbound)
 model SiteTelegramInboundInput {
@@ -411,7 +339,6 @@ union SiteInboundInput {
   ses: SiteSesInboundInput,
   postmark: SitePostmarkInboundInput,
   mailgun: SiteMailgunInboundInput,
-  twilio: SiteTwilioInboundInput,
   telegram: SiteTelegramInboundInput,
 }
 
@@ -421,7 +348,6 @@ union SiteCreateInboundInput {
   ses: SiteCreateSesInboundInput,
   postmark: SiteCreatePostmarkInboundInput,
   mailgun: SiteCreateMailgunInboundInput,
-  twilio: SiteCreateTwilioInboundInput,
   telegram: SiteTelegramInboundInput,
 }
 
@@ -555,7 +481,7 @@ model SiteIntegrationResource {
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none */
   inbound: SiteInbound | null;
 
-  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox) */
+  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
   inboundAdapters: InboundAdapterName[];
 
   /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */

@@ -10,6 +10,7 @@ module Sphericon
         BusinessEvents: "businessEvents",
         SmsSend: "smsSend",
         DeliveryCallbacks: "deliveryCallbacks",
+        SmsCallbackSetup: "smsCallbackSetup",
         TelegramBot: "telegramBot",
         EmailSend: "emailSend"
       }.freeze

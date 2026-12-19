@@ -1880,30 +1880,18 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}
 	SiteSendingSetupOutcome(ctx context.Context, params SiteSendingSetupOutcomeParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupTelegramRepair invokes SiteSendingSetup_telegramRepair operation.
+	// SiteSendingSetupRepair invokes SiteSendingSetup_repair operation.
 	//
-	// Repair the webhook on this account without clearing updates, and save its sender.
+	// Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.
 	//
-	// POST /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
-	SiteSendingSetupTelegramRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupTelegramRepairParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupTelegramRepairStatus invokes SiteSendingSetup_telegramRepairStatus operation.
+	// POST /workspaces/{workspaceId}/connections/{id}/setup-repair
+	SiteSendingSetupRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupRepairParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupRepairStatus invokes SiteSendingSetup_repairStatus operation.
 	//
-	// Find an unresolved webhook setup on the exact saved Telegram account.
+	// Find an unresolved sender setup on the exact saved Connection.
 	//
-	// GET /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
-	SiteSendingSetupTelegramRepairStatus(ctx context.Context, params SiteSendingSetupTelegramRepairStatusParams) (*TelegramSetupRepairStatus, error)
-	// SiteSendingSetupTwilioRepair invokes SiteSendingSetup_twilioRepair operation.
-	//
-	// Reconcile a number's callback on the saved account and save the sender.
-	//
-	// POST /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
-	SiteSendingSetupTwilioRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupTwilioRepairParams) (*SendingSetupOutcome, error)
-	// SiteSendingSetupTwilioRepairStatus invokes SiteSendingSetup_twilioRepairStatus operation.
-	//
-	// Find an unresolved callback setup on the exact saved Twilio account.
-	//
-	// GET /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
-	SiteSendingSetupTwilioRepairStatus(ctx context.Context, params SiteSendingSetupTwilioRepairStatusParams) (*TwilioSetupRepairStatus, error)
+	// GET /workspaces/{workspaceId}/connections/{id}/setup-repair
+	SiteSendingSetupRepairStatus(ctx context.Context, params SiteSendingSetupRepairStatusParams) (*SendingSetupRepairStatus, error)
 	// SiteSetupChecklistDismiss invokes SiteSetupChecklist_dismiss operation.
 	//
 	// Dismiss the checklist for the calling Member.
@@ -41549,21 +41537,21 @@ func (c *Client) sendSiteSendingSetupOutcome(ctx context.Context, params SiteSen
 	return result, nil
 }
 
-// SiteSendingSetupTelegramRepair invokes SiteSendingSetup_telegramRepair operation.
+// SiteSendingSetupRepair invokes SiteSendingSetup_repair operation.
 //
-// Repair the webhook on this account without clearing updates, and save its sender.
+// Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.
 //
-// POST /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
-func (c *Client) SiteSendingSetupTelegramRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupTelegramRepairParams) (*SendingSetupOutcome, error) {
-	res, err := c.sendSiteSendingSetupTelegramRepair(ctx, request, params)
+// POST /workspaces/{workspaceId}/connections/{id}/setup-repair
+func (c *Client) SiteSendingSetupRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupRepairParams) (*SendingSetupOutcome, error) {
+	res, err := c.sendSiteSendingSetupRepair(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteSendingSetupTelegramRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupTelegramRepairParams) (res *SendingSetupOutcome, err error) {
+func (c *Client) sendSiteSendingSetupRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupRepairParams) (res *SendingSetupOutcome, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSendingSetup_telegramRepair"),
+		otelogen.OperationID("SiteSendingSetup_repair"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/setup-repair"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -41579,7 +41567,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepair(ctx context.Context, request
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSendingSetupTelegramRepairOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSendingSetupRepairOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -41641,7 +41629,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepair(ctx context.Context, request
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/telegram-setup-repair"
+	pathParts[4] = "/setup-repair"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -41649,7 +41637,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepair(ctx context.Context, request
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteSendingSetupTelegramRepairRequest(request, r); err != nil {
+	if err := encodeSiteSendingSetupRepairRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -41658,7 +41646,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepair(ctx context.Context, request
 		var satisfied bitset
 		{
 			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteSendingSetupTelegramRepairOperation, r); {
+			switch err := c.securityApiKeyAuth(ctx, SiteSendingSetupRepairOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -41701,7 +41689,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepair(ctx context.Context, request
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteSendingSetupTelegramRepairResponse(resp)
+	result, err := decodeSiteSendingSetupRepairResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -41709,21 +41697,21 @@ func (c *Client) sendSiteSendingSetupTelegramRepair(ctx context.Context, request
 	return result, nil
 }
 
-// SiteSendingSetupTelegramRepairStatus invokes SiteSendingSetup_telegramRepairStatus operation.
+// SiteSendingSetupRepairStatus invokes SiteSendingSetup_repairStatus operation.
 //
-// Find an unresolved webhook setup on the exact saved Telegram account.
+// Find an unresolved sender setup on the exact saved Connection.
 //
-// GET /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
-func (c *Client) SiteSendingSetupTelegramRepairStatus(ctx context.Context, params SiteSendingSetupTelegramRepairStatusParams) (*TelegramSetupRepairStatus, error) {
-	res, err := c.sendSiteSendingSetupTelegramRepairStatus(ctx, params)
+// GET /workspaces/{workspaceId}/connections/{id}/setup-repair
+func (c *Client) SiteSendingSetupRepairStatus(ctx context.Context, params SiteSendingSetupRepairStatusParams) (*SendingSetupRepairStatus, error) {
+	res, err := c.sendSiteSendingSetupRepairStatus(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteSendingSetupTelegramRepairStatus(ctx context.Context, params SiteSendingSetupTelegramRepairStatusParams) (res *TelegramSetupRepairStatus, err error) {
+func (c *Client) sendSiteSendingSetupRepairStatus(ctx context.Context, params SiteSendingSetupRepairStatusParams) (res *SendingSetupRepairStatus, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSendingSetup_telegramRepairStatus"),
+		otelogen.OperationID("SiteSendingSetup_repairStatus"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/setup-repair"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -41739,7 +41727,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepairStatus(ctx context.Context, p
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSendingSetupTelegramRepairStatusOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSendingSetupRepairStatusOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -41801,7 +41789,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepairStatus(ctx context.Context, p
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/telegram-setup-repair"
+	pathParts[4] = "/setup-repair"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -41815,7 +41803,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepairStatus(ctx context.Context, p
 		var satisfied bitset
 		{
 			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteSendingSetupTelegramRepairStatusOperation, r); {
+			switch err := c.securityApiKeyAuth(ctx, SiteSendingSetupRepairStatusOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -41858,324 +41846,7 @@ func (c *Client) sendSiteSendingSetupTelegramRepairStatus(ctx context.Context, p
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteSendingSetupTelegramRepairStatusResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteSendingSetupTwilioRepair invokes SiteSendingSetup_twilioRepair operation.
-//
-// Reconcile a number's callback on the saved account and save the sender.
-//
-// POST /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
-func (c *Client) SiteSendingSetupTwilioRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupTwilioRepairParams) (*SendingSetupOutcome, error) {
-	res, err := c.sendSiteSendingSetupTwilioRepair(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendSiteSendingSetupTwilioRepair(ctx context.Context, request *SiteCreateIntegrationInput, params SiteSendingSetupTwilioRepairParams) (res *SendingSetupOutcome, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSendingSetup_twilioRepair"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSendingSetupTwilioRepairOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/connections/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.ID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/twilio-setup-repair"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteSendingSetupTwilioRepairRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteSendingSetupTwilioRepairOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteSendingSetupTwilioRepairResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteSendingSetupTwilioRepairStatus invokes SiteSendingSetup_twilioRepairStatus operation.
-//
-// Find an unresolved callback setup on the exact saved Twilio account.
-//
-// GET /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
-func (c *Client) SiteSendingSetupTwilioRepairStatus(ctx context.Context, params SiteSendingSetupTwilioRepairStatusParams) (*TwilioSetupRepairStatus, error) {
-	res, err := c.sendSiteSendingSetupTwilioRepairStatus(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendSiteSendingSetupTwilioRepairStatus(ctx context.Context, params SiteSendingSetupTwilioRepairStatusParams) (res *TwilioSetupRepairStatus, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSendingSetup_twilioRepairStatus"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSendingSetupTwilioRepairStatusOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/connections/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.ID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/twilio-setup-repair"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteSendingSetupTwilioRepairStatusOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteSendingSetupTwilioRepairStatusResponse(resp)
+	result, err := decodeSiteSendingSetupRepairStatusResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

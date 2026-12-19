@@ -28,22 +28,6 @@ type TwilioAccount struct {
 	NumberSID string
 }
 
-// TwilioCreateInbound is the inbound adapter of a Twilio Integration create: the twilio adapter with
-// the Auth Token its callbacks are signed with.
-func TwilioCreateInbound(token string) siteapi.OptNilSiteCreateInboundInput {
-	return siteapi.NewOptNilSiteCreateInboundInput(siteapi.SiteCreateInboundInput{OneOf: siteapi.NewSiteCreateTwilioInboundInputSiteCreateInboundInputSum(siteapi.SiteCreateTwilioInboundInput{
-		Adapter: siteapi.SiteCreateTwilioInboundInputAdapterTwilio, AuthToken: siteapi.KeptSecret(token),
-	})})
-}
-
-// TwilioInbound is the inbound adapter of a Twilio Integration update: the twilio adapter with the
-// Auth Token its callbacks are signed with; blank keeps the saved one.
-func TwilioInbound(token string) siteapi.OptNilSiteInboundInput {
-	return siteapi.NewOptNilSiteInboundInput(siteapi.SiteInboundInput{OneOf: siteapi.NewSiteTwilioInboundInputSiteInboundInputSum(siteapi.SiteTwilioInboundInput{
-		Adapter: siteapi.SiteTwilioInboundInputAdapterTwilio, AuthToken: siteapi.KeptSecret(token),
-	})})
-}
-
 // The account of the fixture Integration IntegrationAcmeSms, as fixtures/integrations.yml stores
 // it: it calls Twilio with its Auth Token, and sends from TwilioNumber.
 const (
@@ -190,8 +174,6 @@ const (
 	JcSmsKeyNumber           = "+12025550192"
 	JcCapTwilioAccountSID    = "AC00000000000000000000000000928230"
 	JcCapTwilioAuthToken     = "fixturejccaptwilioauthtoken928230"
-	JcSmsAlphaAPIKeySID      = "SK00000000000000000000000000928024"
-	JcSmsAlphaAPIKeySecret   = "fixturejcsmskeysecret928024"
 )
 
 // JcSmsTwilio is AcmeTwilio for IntegrationJcSmsNumber: the SMS Integration of JcSms that sends
@@ -214,15 +196,6 @@ func (env *TestEnv) JcSmsServiceTwilio(t *testing.T) TwilioAccount {
 func (env *TestEnv) JcCapTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
 	return env.fixtureTwilio(t, fixtures.JcCapOwnerEmail, fixtures.JcCapID, fixtures.IntegrationJcCapNumberID, JcCapTwilioAccountSID, JcCapTwilioAuthToken)
-}
-
-// JcSmsAlphaTwilio is JcSmsTwilio for IntegrationJcSmsAlpha, which texts from the alphanumeric sender ID of its config through an
-// API key: it adds the key (JcSmsAlphaAPIKeySID, JcSmsAlphaAPIKeySecret) to the fake REST API and returns it as Key.
-func (env *TestEnv) JcSmsAlphaTwilio(t *testing.T) TwilioAccount {
-	t.Helper()
-	account := env.fixtureTwilio(t, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID, fixtures.IntegrationJcSmsAlphaID, JcSmsTwilioAccountSID, JcSmsTwilioAuthToken)
-	account.Key = env.Twilio.AddAPIKeyOf(account.Account, JcSmsAlphaAPIKeySID, JcSmsAlphaAPIKeySecret)
-	return account
 }
 
 // JcSmsKeyTwilio is JcSmsTwilio for IntegrationJcSmsKey, which texts from JcSmsKeyNumber through the

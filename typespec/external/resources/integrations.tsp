@@ -51,7 +51,7 @@ model IntegrationResource {
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none */
   inbound: InboundResource | null;
 
-  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox) */
+  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox) */
   inboundAdapters: InboundAdapterName[];
 
   /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */

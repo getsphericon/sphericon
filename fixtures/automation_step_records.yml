@@ -1351,13 +1351,6 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 913535
-  run_id: 913535
-  workspace_id: 928020
-  step_id: '80a68e1d-267f-48c2-b3b1-7a9bb6afe3e0'
-  reached_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 913536
   run_id: 913536
   workspace_id: 928020

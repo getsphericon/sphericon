@@ -71,7 +71,7 @@ func (f *FakeSES) providerCatalog(i do.Injector) (*messaging.Catalog, error) {
 	}
 	telegramExecutor, _ := executor.(providerexec.TelegramExecutor)
 	// SES's quota lookup is answered by the fake instead of the AWS API.
-	return catalogWith(f, telegramExecutor, executor), nil
+	return catalogWith(f, telegramExecutor), nil
 }
 
 const fixtureService = "fixture"

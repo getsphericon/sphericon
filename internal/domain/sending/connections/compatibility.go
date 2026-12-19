@@ -139,7 +139,7 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 			if routeSetup(use.Provider) != check.kind || from != check.setup.Version {
 				return providerexecutor.SettingsIncompatible
 			}
-		case providers.Inbox, providers.Twilio:
+		case providers.Inbox:
 			return providerexecutor.SettingsIncompatible
 		}
 	}
@@ -168,7 +168,7 @@ func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
 		return providercatalog.SetupSMTP
 	case providers.Telegram:
 		return providercatalog.SetupTelegram
-	case providers.SMS, providers.Inbox, providers.Twilio:
+	case providers.SMS, providers.Inbox:
 		return ""
 	}
 	return ""

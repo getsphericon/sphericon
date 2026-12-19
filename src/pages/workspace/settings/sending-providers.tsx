@@ -40,6 +40,7 @@ const SENDS: Record<ProviderCapability, boolean> = {
   commerceSync: false,
   businessEvents: false,
   deliveryCallbacks: false,
+  smsCallbackSetup: false,
 }
 
 export function SendingProvidersPage() {

@@ -32,7 +32,6 @@ const (
 	Attribute                                     = "attribute"
 	AttributionWindowDays                         = "attributionWindowDays"
 	Audience                                      = "audience"
-	AuthToken                                     = "authToken"
 	AuthoritativeOrderFeeds                       = "authoritativeOrderFeeds"
 	Authorization                                 = "authorization"
 	AuthorizationRefused                          = "authorizationRefused"

@@ -21,11 +21,10 @@ const (
 	Postmark Adapter = "postmark"
 	Mailgun  Adapter = "mailgun"
 	Telegram Adapter = "telegram"
-	Twilio   Adapter = "twilio"
 )
 
 var order = closedset.Order[Adapter]{
-	SES: 0, Postmark: 1, Mailgun: 2, Telegram: 3, Twilio: 4,
+	SES: 0, Postmark: 1, Mailgun: 2, Telegram: 3,
 }
 
 // Named is the Adapter of the provider the catalog names by id; false when no built-in adapter

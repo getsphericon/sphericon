@@ -34,6 +34,9 @@ type providerKind struct {
 	// hook points the provider at the Integration's hook, for a provider the app points itself;
 	// nil for one that is pointed by the customer or posts nothing.
 	hook *hookLink
+	// repoint points a stored Integration's provider at the hook of a new key, and returns the
+	// sealed config to store, nil when it is unchanged; nil: the provider is not pointed by the app.
+	repoint func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error)
 	// held lets go of what an Integration holds of its provider when it is deleted; nil: it holds
 	// nothing a deletion releases.
 	held *heldHook
@@ -43,14 +46,10 @@ type providerKind struct {
 // commits: a provider's refusal refuses the save.
 type hookLink struct {
 	// connect points the provider of a new Integration at the hook, and returns the config to
-	// store and what undoes the connection when the save then fails (nil: nothing). It is nil for
-	// Twilio: a new Twilio sender is a Connection's, stored as a Vonage Integration is.
+	// store and what undoes the connection when the save then fails (nil: nothing).
 	connect func(m *Module, ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error)
 	// edit validates an Update's config and connects the provider as the edit asks.
 	edit func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) (configEdit, error)
-	// repoint points a stored Integration's provider at the hook of a new key, and returns the
-	// sealed config to store, nil when it is unchanged.
-	repoint func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error)
 }
 
 // heldHook is what an Integration holds of its provider while it lives: holds reports whether a
@@ -113,23 +112,13 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			perSecond: new(telegramPerSecond),
 			redact:    redactTelegram,
 			hook: &hookLink{
-				connect: (*Module).connectTelegram, edit: (*Module).editTelegram, repoint: (*Module).repointTelegram,
+				connect: (*Module).connectTelegram, edit: (*Module).editTelegram,
 			},
-			held: &heldHook{holds: holdsTelegramWebhook, release: (*Module).releaseTelegramWebhook},
+			repoint: (*Module).repointTelegram,
+			held:    &heldHook{holds: holdsTelegramWebhook, release: (*Module).releaseTelegramWebhook},
 		}, nil
 	case providers.SMS:
-		return providerKind{redact: redactSMS}, nil
-	case providers.Twilio:
-		return providerKind{
-			// A Twilio Integration always reads its callbacks with the `twilio` adapter, its Auth Token
-			// the caller's setting (an account that sends with it signs with it too). No other
-			// Integration takes the `twilio` one.
-			adapters: adapterRule{takes: []inboundadapter.Adapter{inboundadapter.Twilio}, fixed: inboundadapter.Twilio},
-			redact:   redactTwilio,
-			hook: &hookLink{
-				edit: (*Module).editTwilio, repoint: (*Module).repointTwilio,
-			},
-		}, nil
+		return providerKind{redact: redactSMS, repoint: (*Module).repointSMSCallback}, nil
 	}
 	return providerKind{}, errUnknownProvider
 }
@@ -169,19 +158,17 @@ func sesLimitRequired(plaintext []byte) (bool, error) {
 }
 
 // ConfigKind names what a stored config is, finer than its provider: an SES config is Amazon SES or
-// an SES-compatible service, a Twilio config sends with an API key or with the Auth Token (ADR 0234).
+// an SES-compatible service (ADR 0234).
 type ConfigKind string
 
 // The kinds a config reads as, named as the contract names them.
 const (
-	KindSMTP            ConfigKind = "smtp"
-	KindSES             ConfigKind = "ses"
-	KindSESCompatible   ConfigKind = "sesCompatible"
-	KindInbox           ConfigKind = "inbox"
-	KindTelegram        ConfigKind = "telegram"
-	KindTwilioAPIKey    ConfigKind = "twilioApiKey"
-	KindTwilioAuthToken ConfigKind = "twilioAuthToken"
-	KindSMS             ConfigKind = "connectedSms"
+	KindSMTP          ConfigKind = "smtp"
+	KindSES           ConfigKind = "ses"
+	KindSESCompatible ConfigKind = "sesCompatible"
+	KindInbox         ConfigKind = "inbox"
+	KindTelegram      ConfigKind = "telegram"
+	KindSMS           ConfigKind = "connectedSms"
 )
 
 // Kind is the kind of the config a read returns; empty when it holds none.
@@ -197,8 +184,6 @@ func (c RedactedConfig) Kind() ConfigKind {
 		return KindTelegram
 	case c.SMS != nil:
 		return KindSMS
-	case c.Twilio != nil:
-		return twilioKind(c.Twilio.APIKeySID)
 	}
 	return ""
 }
@@ -215,12 +200,3 @@ func sesKind(endpoint string) ConfigKind {
 // Compatible reports whether the SES config is of an SES-compatible service rather than Amazon SES:
 // it names its own endpoint (ADR 0067).
 func (c RedactedSES) Compatible() bool { return sesKind(c.Endpoint) == KindSESCompatible }
-
-// twilioKind is the kind of a Twilio config with this API key SID: one with a key sends with it,
-// one without sends with the Auth Token.
-func twilioKind(apiKeySID string) ConfigKind {
-	if apiKeySID != "" {
-		return KindTwilioAPIKey
-	}
-	return KindTwilioAuthToken
-}

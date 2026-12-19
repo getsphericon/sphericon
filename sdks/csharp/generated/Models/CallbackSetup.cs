@@ -3,21 +3,21 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>What an SMS integration&apos;s messages go out from</summary>
+    /// <summary>How an SMS sender&apos;s callbacks reach the Integration&apos;s hook (ADR 0308).</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum SmsFromKind
+    public enum CallbackSetup
     {
-        [EnumMember(Value = "number")]
+        [EnumMember(Value = "registered")]
         #pragma warning disable CS1591
-        Number,
+        Registered,
         #pragma warning restore CS1591
-        [EnumMember(Value = "alphanumeric")]
+        [EnumMember(Value = "manual")]
         #pragma warning disable CS1591
-        Alphanumeric,
+        Manual,
         #pragma warning restore CS1591
-        [EnumMember(Value = "messagingService")]
+        [EnumMember(Value = "none")]
         #pragma warning disable CS1591
-        MessagingService,
+        None,
         #pragma warning restore CS1591
     }
 }

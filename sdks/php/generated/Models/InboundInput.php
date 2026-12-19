@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
 */
 class InboundInput implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -63,18 +63,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the authToken property value. The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-     * @return string|null
-    */
-    public function getAuthToken(): ?string {
-        $val = $this->getBackingStore()->get('authToken');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'authToken'");
-    }
-
-    /**
      * Gets the BackingStore property value. Stores model information.
      * @return BackingStore
     */
@@ -90,7 +78,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'adapter' => fn(ParseNode $n) => $o->setAdapter($n->getEnumValue(InboundInput_adapter::class)),
-            'authToken' => fn(ParseNode $n) => $o->setAuthToken($n->getStringValue()),
             'form' => fn(ParseNode $n) => $o->setForm($n->getObjectValue([SesFormInput::class, 'createFromDiscriminatorValue'])),
             'secret' => fn(ParseNode $n) => $o->setSecret($n->getStringValue()),
             'signingKey' => fn(ParseNode $n) => $o->setSigningKey($n->getStringValue()),
@@ -152,7 +139,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('adapter', $this->getAdapter());
-        $writer->writeStringValue('authToken', $this->getAuthToken());
         $writer->writeObjectValue('form', $this->getForm());
         $writer->writeStringValue('secret', $this->getSecret());
         $writer->writeStringValue('signingKey', $this->getSigningKey());
@@ -174,14 +160,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setAdditionalData(?array $value): void {
         $this->getBackingStore()->set('additionalData', $value);
-    }
-
-    /**
-     * Sets the authToken property value. The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out
-     * @param string|null $value Value to set for the authToken property.
-    */
-    public function setAuthToken(?string $value): void {
-        $this->getBackingStore()->set('authToken', $value);
     }
 
     /**

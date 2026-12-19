@@ -8,7 +8,7 @@ import {
   handleSiteConnectionsGet,
   handleSiteConnectionsUpdate,
   handleSiteSendingSetupCreateSender,
-  handleSiteSendingSetupTelegramRepairStatus,
+  handleSiteSendingSetupRepairStatus,
   handleSiteIntegrationsDelete,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
@@ -22,6 +22,7 @@ import {
   handleSiteWorkspacesStateConsent,
 } from '../../../generated/site/msw.gen.ts'
 import type {
+  CallbackSetup,
   ConnectionCheck,
   ConnectionResource,
   Permission,
@@ -115,10 +116,8 @@ async function mount(
     handleSiteAuditList(() => problem(402)),
     ...extra,
     catalog,
-    handleSiteSendingSetupTelegramRepairStatus(({ params }) =>
-      record.providerId === 'telegram' && params.id === record.id
-        ? HttpResponse.json({ required: false })
-        : problem(404),
+    handleSiteSendingSetupRepairStatus(({ params }) =>
+      params.id === record.id ? HttpResponse.json({ required: false }) : problem(404),
     ),
     handleSiteSetupChecklistGet({ body: checklist() }),
     handleSiteSendingDomainsList({ body: page([]) }),
@@ -599,7 +598,7 @@ function noticed(record: SiteIntegrationResource) {
 test('a finished section is one line, a verified domain is shared, and a part that does not apply is absent', async () => {
   const news = { ...noticed(sender(1, 'Newsletter', 'news@example.com')), isDefault: true }
   const updates = noticed(sender(2, 'Announcements', 'updates@example.com'))
-  // Its Provider takes no Inbound adapter and it sends SMS: no domain, no delivery notifications.
+  // Its Provider takes no Inbound adapter and it sends SMS: no domain, but its Callback setup is shown.
   const texts = emailIntegration(testId(3), 'Alerts', {
     channel: 'sms',
     inboundAdapters: [],
@@ -607,7 +606,7 @@ test('a finished section is one line, a verified domain is shared, and a part th
       kind: 'connectedSms',
       connectionId: account.id,
       settings: { from: '+15550100' },
-      callbacksSet: false,
+      callbackSetup: 'manual' as const,
     },
   })
   const requests: string[] = []
@@ -646,9 +645,9 @@ test('a finished section is one line, a verified domain is shared, and a part th
   await expect.element(domain.getByRole('button')).not.toBeInTheDocument()
   const notices = screen.getByRole('region', { name: 'Delivery notifications of Newsletter' })
   await expect.element(notices.getByText('Delivery notifications are set up.')).toBeVisible()
-  await expect
-    .element(screen.getByRole('region', { name: 'Delivery notifications of Alerts' }))
-    .not.toBeInTheDocument()
+  const callbacks = screen.getByRole('region', { name: 'Delivery notifications of Alerts' })
+  await expect.element(callbacks.getByText('Callbacks not configured')).toBeVisible()
+  await expect.element(callbacks.getByText(texts.hookUrl)).toBeVisible()
   const business = screen.getByRole('region', { name: 'Business details for marketing email' })
   await expect.element(business.getByText('Done', { exact: true })).toBeVisible()
   const readyNow = screen.getByRole('region', { name: 'Readiness' })
@@ -658,6 +657,71 @@ test('a finished section is one line, a verified domain is shared, and a part th
   await expect.element(readyNow.getByText('Test email sent from news@example.com')).toBeVisible()
   expect(requests).toEqual([news.id])
   await expectAccessible()
+})
+
+function smsTexter(setup: CallbackSetup) {
+  return emailIntegration(testId(3), 'Texter', {
+    channel: 'sms',
+    provider: 'vonage',
+    inboundAdapters: [],
+    config: {
+      kind: 'connectedSms',
+      connectionId: account.id,
+      settings: { from: 'Acme' },
+      callbackSetup: setup,
+    },
+  })
+}
+
+async function mountTexter(texter: SiteIntegrationResource) {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [texter] }),
+      handleSiteSetupChecklistGet({ body: checklist(readiness(texter, {})) }),
+    ],
+  )
+  return screen.getByRole('region', { name: 'Delivery notifications of Texter' })
+}
+
+test('an SMS sender whose callbacks could not be set shows the address to paste, whatever its Provider', async () => {
+  const texter = smsTexter('manual')
+  const section = await mountTexter(texter)
+  await expect.element(section.getByText('Callbacks not configured')).toBeVisible()
+  await expect.element(section.getByText(texter.hookUrl)).toBeVisible()
+  await expect.element(section.getByText('To do', { exact: true })).toBeVisible()
+})
+
+test.each([
+  {
+    setup: 'registered' as const,
+    text: 'Delivery callbacks registered with the provider',
+  },
+  {
+    setup: 'none' as const,
+    text: 'This sender has no callbacks: it receives no replies or delivery reports.',
+  },
+])('an SMS sender of any Provider with callbacks $setup is done', async ({ setup, text }) => {
+  const texter = smsTexter(setup)
+  const section = await mountTexter(texter)
+  await expect.element(section.getByText(text)).toBeVisible()
+  await expect.element(section.getByText('Done', { exact: true })).toBeVisible()
+  await expect.element(section.getByText('Callbacks not configured')).not.toBeInTheDocument()
+  await expect.element(section.getByText(texter.hookUrl)).not.toBeInTheDocument()
+})
+
+test('offers the one sender setup repair on an account of any Provider when a setup is unconfirmed', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [] }),
+      handleSiteSendingSetupRepairStatus({ body: { required: true } }),
+    ],
+  )
+  await expect.element(screen.getByText('Sender setup is unconfirmed')).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Repair sender setup' })).toBeVisible()
 })
 
 test('a domain whose verification was lost is to do again, and leaving delivery notifications keeps the warning', async () => {
@@ -693,7 +757,7 @@ test('the postal address and the Consent statement are asked for marketing email
       kind: 'connectedSms',
       connectionId: account.id,
       settings: { from: '+15550100' },
-      callbacksSet: true,
+      callbackSetup: 'registered' as const,
     },
   })
   const { screen } = await mount(

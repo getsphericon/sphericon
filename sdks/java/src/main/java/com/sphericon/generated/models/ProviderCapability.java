@@ -13,6 +13,7 @@ public enum ProviderCapability implements ValuedEnum {
     BusinessEvents("businessEvents"),
     SmsSend("smsSend"),
     DeliveryCallbacks("deliveryCallbacks"),
+    SmsCallbackSetup("smsCallbackSetup"),
     TelegramBot("telegramBot"),
     EmailSend("emailSend");
     public final String value;
@@ -30,6 +31,7 @@ public enum ProviderCapability implements ValuedEnum {
             case "businessEvents": return BusinessEvents;
             case "smsSend": return SmsSend;
             case "deliveryCallbacks": return DeliveryCallbacks;
+            case "smsCallbackSetup": return SmsCallbackSetup;
             case "telegramBot": return TelegramBot;
             case "emailSend": return EmailSend;
             default: return null;

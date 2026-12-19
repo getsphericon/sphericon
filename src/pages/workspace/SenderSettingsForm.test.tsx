@@ -108,7 +108,7 @@ const senders = {
       kind: 'connectedSms',
       connectionId: smsAccount.id,
       settings: { from: '+15017250604' },
-      callbacksSet: true,
+      callbackSetup: 'registered' as const,
     },
   }),
 }
@@ -267,7 +267,7 @@ test('saves an SMS sender with the choices its number depends on', async () => {
       kind: 'connectedSms',
       connectionId: smsAccount.id,
       settings: { from: '+15017250604', region: 'us1' },
-      callbacksSet: true,
+      callbackSetup: 'registered' as const,
     },
   })
   const { dialog } = await open(sms, handleSiteIntegrationsSaveCredentials(recording(bodies, sms)))

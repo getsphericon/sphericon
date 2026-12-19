@@ -42,27 +42,6 @@ func createTwilio(t *testing.T, c *siteapi.Client, workspace, connection siteapi
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 }
 
-func twilioInboundOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteTwilioInbound {
-	t.Helper()
-	require.False(t, row.Inbound.Null, "the Integration names an inbound adapter")
-	in, ok := row.Inbound.Value.OneOf.GetSiteTwilioInbound()
-	require.True(t, ok)
-	return in
-}
-
-func twilioConfigOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteTwilioApiKeyConfig {
-	t.Helper()
-	cfg, ok := row.Config.OneOf.GetSiteTwilioApiKeyConfig()
-	require.Truef(t, ok, "config is twilioApiKey, got %v", row.Config.OneOf.Type)
-	return cfg
-}
-
-func updateSqTwilio(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *siteapi.SiteUpdateIntegrationInput) (*siteapi.SiteIntegrationResource, error) {
-	t.Helper()
-	// test writes: the Twilio Integration update is the operation under test: the caller asserts that rotating the webhook secret leaves the send credential
-	return c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID), ID: id})
-}
-
 func TestSiteTwilioRegistersCallbacksThroughTheConnection(t *testing.T) {
 	for kind, sender := range map[string]func(*twiliotest.Server, twiliotest.Account) (string, string){
 		"number": func(fixture *twiliotest.Server, account twiliotest.Account) (string, string) {
@@ -88,7 +67,7 @@ func TestSiteTwilioRegistersCallbacksThroughTheConnection(t *testing.T) {
 			assert.Equal(t, "twilio", row.Provider)
 			assert.Equal(t, id, cfg.ConnectionId)
 			assert.Equal(t, from, cfg.Settings["from"])
-			assert.True(t, cfg.CallbacksSet)
+			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup)
 			assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(sid).Inbound)
 
 			_, err = createTwilio(t, c, workspace, id, kind, from)
@@ -111,7 +90,7 @@ func TestSiteTwilioLeavesTheAddressToCopyWhenTheKeyMayNotChangeTheNumber(t *test
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetConnectedSmsConfig()
 	require.True(t, ok)
-	assert.False(t, cfg.CallbacksSet)
+	assert.Equal(t, siteapi.CallbackSetupManual, cfg.CallbackSetup)
 	assert.NotEmpty(t, row.HookUrl)
 }
 
@@ -124,25 +103,6 @@ func TestSiteTwilioRefusesASenderTheConnectionDoesNotOwn(t *testing.T) {
 	_, err := createTwilio(t, c, workspace, id, "number", "+14155552671")
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/config/settings/from"}, webhookRefusalFields(refusal.Errors))
-}
-
-func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SqOwnerEmail)
-	sms := env.SqTwilio(t)
-
-	row, err := updateSqTwilio(t, c, sms.Integration.ID, &siteapi.SiteUpdateIntegrationInput{
-		Inbound: testhelper.TwilioInbound("rotatedauthtoken"),
-	})
-	require.NoError(t, err)
-
-	rotating := twilioInboundOf(t, row)
-	assert.Equal(t, []siteapi.TwilioSecret{siteapi.TwilioSecretAuthToken}, rotating.SecretsRetiring, "the old Auth Token stays accepted until retired")
-	before := twilioConfigOf(t, sms.Integration)
-	after := twilioConfigOf(t, row)
-	assert.Equal(t, before, after, "the send credential is untouched")
-	hooks := env.Twilio.Webhooks(sms.NumberSID)
-	assert.Equal(t, row.HookUrl, hooks.Inbound, "the number still reaches the same hook")
 }
 
 func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {
@@ -170,26 +130,9 @@ func TestSiteTwilioKeepsTheKeyWhenItsCredentialsAreRefused(t *testing.T) {
 	_, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: sms.Integration.ID})
 
 	refused := problemOf(t, err)
-	assert.Contains(t, refused, "/config/secret")
+	assert.Contains(t, refused, "/config/connectionId")
 	after := getIntegration(t, c, workspace, sms.Integration.ID)
 	assert.Equal(t, sms.Integration.HookUrl, after.HookUrl)
 	hooks := env.Twilio.Webhooks(sms.NumberSID)
 	assert.Equal(t, sms.Integration.HookUrl, hooks.Inbound, "the number still reaches the old hook")
-}
-
-func TestSiteTwilioAdapterBelongsToTwilioIntegrationsAlone(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	_, other := createSES(t, c, testhelper.TwilioCreateInbound("token"))
-	sms := env.AcmeTwilio(t)
-	_, ses := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: snsInboundUpdate(acmeTopic)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: sms.Integration.ID})
-	_, cleared := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: siteapi.OptNilSiteInboundInput{Set: true, Null: true}},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: sms.Integration.ID})
-
-	otherProblem, sesProblem := problemOf(t, other), problemOf(t, ses)
-	assert.Contains(t, otherProblem, "/inbound/adapter", "an SES Integration refuses the twilio adapter")
-	assert.Contains(t, sesProblem, "/inbound/adapter", "a Twilio Integration refuses another adapter")
-	assert.Error(t, cleared, "a Twilio Integration keeps its adapter")
 }

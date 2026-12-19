@@ -9,6 +9,5 @@ class IntegrationProvider extends Enum {
     public const SES = "ses";
     public const INBOX = "inbox";
     public const TELEGRAM = "telegram";
-    public const TWILIO = "twilio";
     public const SMS = "sms";
 }

@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .callback_setup import CallbackSetup
     from .connected_sms_config_kind import ConnectedSmsConfig_kind
     from .sms_sender_settings import SmsSenderSettings
 
@@ -19,8 +20,8 @@ class ConnectedSmsConfig(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The callbacksSet property
-    callbacks_set: Optional[bool] = None
+    # How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+    callback_setup: Optional[CallbackSetup] = None
     # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
     connection_id: Optional[str] = None
     # The kind property
@@ -44,14 +45,16 @@ class ConnectedSmsConfig(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .callback_setup import CallbackSetup
         from .connected_sms_config_kind import ConnectedSmsConfig_kind
         from .sms_sender_settings import SmsSenderSettings
 
+        from .callback_setup import CallbackSetup
         from .connected_sms_config_kind import ConnectedSmsConfig_kind
         from .sms_sender_settings import SmsSenderSettings
 
         fields: dict[str, Callable[[Any], None]] = {
-            "callbacksSet": lambda n : setattr(self, 'callbacks_set', n.get_bool_value()),
+            "callbackSetup": lambda n : setattr(self, 'callback_setup', n.get_enum_value(CallbackSetup)),
             "connectionId": lambda n : setattr(self, 'connection_id', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(ConnectedSmsConfig_kind)),
             "settings": lambda n : setattr(self, 'settings', n.get_object_value(SmsSenderSettings)),
@@ -66,7 +69,7 @@ class ConnectedSmsConfig(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_bool_value("callbacksSet", self.callbacks_set)
+        writer.write_enum_value("callbackSetup", self.callback_setup)
         writer.write_str_value("connectionId", self.connection_id)
         writer.write_enum_value("kind", self.kind)
         writer.write_object_value("settings", self.settings)

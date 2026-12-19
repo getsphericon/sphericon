@@ -3336,17 +3336,6 @@
   updated_at: '{{daysAgo 10}}'
   entry_policy: once
   cooldown_seconds: 3600
-- id: 928022 # fixture: AutomationJcSmsHelloAlphaVersion
-  automation_id: 928022
-  trigger_action: jc_sms_hello_alpha
-  version: 1
-  publication_state: live
-  steps: '{"id":"81ea6897-db32-48e2-b953-5df448404d12","steps":[{"id":"80a68e1d-267f-48c2-b3b1-7a9bb6afe3e0","type":"sms","integrationId":928024,"text":"Hello"}]}'
-  workspace_id: 928020
-  created_at: '{{daysAgo 10}}'
-  updated_at: '{{daysAgo 10}}'
-  entry_policy: once
-  cooldown_seconds: 3600
 - id: 928230 # fixture: AutomationJcCapHiThenTagVersion
   automation_id: 928230
   trigger_action: jc_cap_hi_then_tag

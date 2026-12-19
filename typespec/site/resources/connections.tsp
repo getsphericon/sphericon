@@ -474,49 +474,25 @@ namespace SiteSendingSetup {
   ): SendingSetupOutcome | Problem;
 }
 
-model TelegramSetupRepairStatus {
-  /** The account has an unresolved attempt to register its bot's webhook. */
+model SendingSetupRepairStatus {
+  /** The Connection has an unresolved sender setup attempt. */
   required: boolean;
 }
 
 namespace SiteSendingSetup {
-  /** Find an unresolved webhook setup on the exact saved Telegram account. */
-  @route("/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair")
+  /** Find an unresolved sender setup on the exact saved Connection. */
+  @route("/workspaces/{workspaceId}/connections/{id}/setup-repair")
   @get
   @requiresPermissions(#[Permission.integrationsManage])
-  op telegramRepairStatus(...ResourceParameters<ConnectionResource>):
-    | TelegramSetupRepairStatus
+  op repairStatus(...ResourceParameters<ConnectionResource>):
+    | SendingSetupRepairStatus
     | Problem;
 
-  /** Repair the webhook on this account without clearing updates, and save its sender. */
-  @route("/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair")
+  /** Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender. */
+  @route("/workspaces/{workspaceId}/connections/{id}/setup-repair")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
-  op telegramRepair(
-    ...ResourceParameters<ConnectionResource>,
-    @body body: SiteCreateIntegrationInput,
-  ): SendingSetupOutcome | Problem;
-}
-
-model TwilioSetupRepairStatus {
-  /** The account has an unresolved attempt to configure a sender's callback. */
-  required: boolean;
-}
-
-namespace SiteSendingSetup {
-  /** Find an unresolved callback setup on the exact saved Twilio account. */
-  @route("/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair")
-  @get
-  @requiresPermissions(#[Permission.integrationsManage])
-  op twilioRepairStatus(...ResourceParameters<ConnectionResource>):
-    | TwilioSetupRepairStatus
-    | Problem;
-
-  /** Reconcile a number's callback on the saved account and save the sender. */
-  @route("/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair")
-  @post
-  @requiresPermissions(#[Permission.integrationsManage])
-  op twilioRepair(
+  op repair(
     ...ResourceParameters<ConnectionResource>,
     @body body: SiteCreateIntegrationInput,
   ): SendingSetupOutcome | Problem;

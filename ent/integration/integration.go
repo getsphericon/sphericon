@@ -208,7 +208,7 @@ func ChannelValidator(c channels.Channel) error {
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
 func ProviderValidator(pr providers.Provider) error {
 	switch pr {
-	case "smtp", "ses", "inbox", "telegram", "twilio", "sms":
+	case "smtp", "ses", "inbox", "telegram", "sms":
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for provider field: %q", pr)
@@ -218,7 +218,7 @@ func ProviderValidator(pr providers.Provider) error {
 // InboundAdapterValidator is a validator for the "inbound_adapter" field enum values. It is called by the builders before save.
 func InboundAdapterValidator(ia inboundadapter.Adapter) error {
 	switch ia {
-	case "ses", "postmark", "mailgun", "telegram", "twilio":
+	case "ses", "postmark", "mailgun", "telegram":
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for inbound_adapter field: %q", ia)

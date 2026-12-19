@@ -1,4 +1,4 @@
-package twilio_test
+package messaging_test
 
 import (
 	"net/http"
@@ -15,11 +15,11 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
-func TestTwilioTracesARefusedSendWithItsCallerContext(t *testing.T) {
+func TestExecutorSMSSenderTracesARefusedSendWithItsCallerContext(t *testing.T) {
 	recorder := testhelper.RecordSpans(t)
 	ctx, parent := testhelper.TracedParent(t, "send SMS")
 
@@ -33,11 +33,13 @@ func TestTwilioTracesARefusedSendWithItsCallerContext(t *testing.T) {
 	t.Cleanup(srv.Close)
 	executor := providerexec.NewRegistry()
 	require.NoError(t, executor.Register(shared.New(httptelemetry.New(), srv.URL)))
-	sender := twilio.Config{
-		AccountSID: "AC00000000000000000000000000000000",
-		Secret:     "test",
-		From:       "+15017250604",
-	}.Sender(executor)
+	sender := messaging.ExecutorSMSSender{
+		Executor: executor, Settings: map[string]string{"from": "+15017250604", "senderKind": "number"},
+		Authorization: messaging.SMSAuthorization{
+			Provider: shared.ID, SettingsVersion: 1,
+			Credentials: map[string]string{"accountSid": "AC00000000000000000000000000000000", "authToken": "test"},
+		},
+	}
 	_, err := sender.Send(ctx, messaging.SMSMessage{To: "+15551234567", Body: "Hello"})
 	require.Error(t, err)
 
@@ -47,4 +49,8 @@ func TestTwilioTracesARefusedSendWithItsCallerContext(t *testing.T) {
 	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
 	assert.Equal(t, parent.SpanContext(), executorSpan.Parent())
 	assert.Equal(t, codes.Error, span.Status().Code)
+}
+
+func TestSMSLengthLimit(t *testing.T) {
+	assert.Equal(t, sms.Limit{GSM7: 1600, UCS2: 700}, messaging.SMSMaxLength)
 }

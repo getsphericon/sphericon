@@ -77,9 +77,6 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if row.InboundAdapter == nil {
 		return Answer{}, ErrNoHook
 	}
-	if row.Provider == providers.Twilio {
-		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
-	}
 	adapter, res, err := m.readByAdapter(ctx, row, in, receivedAt)
 	if err != nil {
 		return Answer{}, err

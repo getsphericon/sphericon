@@ -11452,10 +11452,10 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair": {
+    "/workspaces/{workspaceId}/connections/{id}/setup-repair": {
       "get": {
-        "operationId": "SiteSendingSetup_telegramRepairStatus",
-        "description": "Find an unresolved webhook setup on the exact saved Telegram account.",
+        "operationId": "SiteSendingSetup_repairStatus",
+        "description": "Find an unresolved sender setup on the exact saved Connection.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
@@ -11470,7 +11470,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TelegramSetupRepairStatus"
+                  "$ref": "#/components/schemas/SendingSetupRepairStatus"
                 }
               }
             }
@@ -11514,140 +11514,8 @@
         "x-required-permissions": ["integrations:manage"]
       },
       "post": {
-        "operationId": "SiteSendingSetup_telegramRepair",
-        "description": "Repair the webhook on this account without clearing updates, and save its sender.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SendingSetupOutcome"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteCreateIntegrationInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair": {
-      "get": {
-        "operationId": "SiteSendingSetup_twilioRepairStatus",
-        "description": "Find an unresolved callback setup on the exact saved Twilio account.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.id"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TwilioSetupRepairStatus"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Sending Setup"],
-        "x-required-permissions": ["integrations:manage"]
-      },
-      "post": {
-        "operationId": "SiteSendingSetup_twilioRepair",
-        "description": "Reconcile a number's callback on the saved account and save the sender.",
+        "operationId": "SiteSendingSetup_repair",
+        "description": "Repair an unconfirmed sender setup on this Connection, whatever its Channel, and save the sender.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
@@ -29972,6 +29840,11 @@
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
         "description": "Where a Broadcast is in its sending"
       },
+      "CallbackSetup": {
+        "type": "string",
+        "enum": ["registered", "manual", "none"],
+        "description": "How an SMS sender's callbacks reach the Integration's hook (ADR 0308)."
+      },
       "CapturedMessageSurface": {
         "type": "string",
         "enum": ["broadcast", "automation", "transactional", "confirmation", "test"],
@@ -30392,7 +30265,7 @@
       },
       "ConnectedSmsConfig": {
         "type": "object",
-        "required": ["kind", "connectionId", "settings", "callbacksSet"],
+        "required": ["kind", "connectionId", "settings", "callbackSetup"],
         "properties": {
           "kind": {
             "type": "string",
@@ -30404,8 +30277,8 @@
           "settings": {
             "$ref": "#/components/schemas/SmsSenderSettings"
           },
-          "callbacksSet": {
-            "type": "boolean"
+          "callbackSetup": {
+            "$ref": "#/components/schemas/CallbackSetup"
           }
         },
         "description": "The settings and callback setup outcome for a Connection-backed SMS sender."
@@ -34338,9 +34211,6 @@
             "$ref": "#/components/schemas/CreateMailgunInboundInput"
           },
           {
-            "$ref": "#/components/schemas/CreateTwilioInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/TelegramInboundInput"
           }
         ],
@@ -34350,7 +34220,6 @@
             "ses": "#/components/schemas/CreateSesInboundInput",
             "postmark": "#/components/schemas/CreatePostmarkInboundInput",
             "mailgun": "#/components/schemas/CreateMailgunInboundInput",
-            "twilio": "#/components/schemas/CreateTwilioInboundInput",
             "telegram": "#/components/schemas/TelegramInboundInput"
           }
         },
@@ -34746,21 +34615,6 @@
           }
         ],
         "additionalProperties": false
-      },
-      "CreateTwilioInboundInput": {
-        "type": "object",
-        "required": ["adapter", "authToken"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["twilio"]
-          },
-          "authToken": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out"
-          }
-        },
-        "description": "Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep"
       },
       "CreateWebhookInput": {
         "type": "object",
@@ -38581,7 +38435,7 @@
       },
       "InboundAdapterName": {
         "type": "string",
-        "enum": ["ses", "postmark", "mailgun", "twilio", "telegram"],
+        "enum": ["ses", "postmark", "mailgun", "telegram"],
         "description": "The Inbound adapter names, as an Integration's provider lists the ones it takes"
       },
       "InboundEventProperties": {
@@ -38610,9 +38464,6 @@
             "$ref": "#/components/schemas/MailgunInboundInput"
           },
           {
-            "$ref": "#/components/schemas/TwilioInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/TelegramInboundInput"
           }
         ],
@@ -38622,11 +38473,10 @@
             "ses": "#/components/schemas/SesInboundInput",
             "postmark": "#/components/schemas/PostmarkInboundInput",
             "mailgun": "#/components/schemas/MailgunInboundInput",
-            "twilio": "#/components/schemas/TwilioInboundInput",
             "telegram": "#/components/schemas/TelegramInboundInput"
           }
         },
-        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
+        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`"
       },
       "InboundResource": {
         "type": "object",
@@ -38641,9 +38491,6 @@
             "$ref": "#/components/schemas/MailgunInboundResource"
           },
           {
-            "$ref": "#/components/schemas/TwilioInboundResource"
-          },
-          {
             "$ref": "#/components/schemas/TelegramInboundResource"
           }
         ],
@@ -38653,7 +38500,6 @@
             "ses": "#/components/schemas/SesInboundResource",
             "postmark": "#/components/schemas/PostmarkInboundResource",
             "mailgun": "#/components/schemas/MailgunInboundResource",
-            "twilio": "#/components/schemas/TwilioInboundResource",
             "telegram": "#/components/schemas/TelegramInboundResource"
           }
         },
@@ -38785,12 +38631,6 @@
             "$ref": "#/components/schemas/ConnectedTelegramConfig"
           },
           {
-            "$ref": "#/components/schemas/TwilioApiKeyConfig"
-          },
-          {
-            "$ref": "#/components/schemas/TwilioAuthTokenConfig"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedSmsConfig"
           }
         ],
@@ -38805,8 +38645,6 @@
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/TelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
-            "twilioApiKey": "#/components/schemas/TwilioApiKeyConfig",
-            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig"
           }
         },
@@ -38852,7 +38690,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "twilio", "sms"],
+        "enum": ["smtp", "ses", "inbox", "telegram", "sms"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -42378,6 +42216,7 @@
           "businessEvents",
           "smsSend",
           "deliveryCallbacks",
+          "smsCallbackSetup",
           "telegramBot",
           "emailSend"
         ],
@@ -44437,6 +44276,16 @@
           "state": {
             "type": "string",
             "enum": ["rejected"]
+          }
+        }
+      },
+      "SendingSetupRepairStatus": {
+        "type": "object",
+        "required": ["required"],
+        "properties": {
+          "required": {
+            "type": "boolean",
+            "description": "The Connection has an unresolved sender setup attempt."
           }
         }
       },
@@ -49699,9 +49548,6 @@
             "$ref": "#/components/schemas/SiteCreateMailgunInboundInput"
           },
           {
-            "$ref": "#/components/schemas/SiteCreateTwilioInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramInboundInput"
           }
         ],
@@ -49711,7 +49557,6 @@
             "ses": "#/components/schemas/SiteCreateSesInboundInput",
             "postmark": "#/components/schemas/SiteCreatePostmarkInboundInput",
             "mailgun": "#/components/schemas/SiteCreateMailgunInboundInput",
-            "twilio": "#/components/schemas/SiteCreateTwilioInboundInput",
             "telegram": "#/components/schemas/SiteTelegramInboundInput"
           }
         },
@@ -50186,24 +50031,6 @@
           }
         },
         "description": "Token creation result — `token` is the full secret, shown only once"
-      },
-      "SiteCreateTwilioInboundInput": {
-        "type": "object",
-        "required": ["adapter", "authToken"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["twilio"]
-          },
-          "authToken": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that sends with its Auth Token, which signs the callbacks too",
-        "additionalProperties": false
       },
       "SiteCreateWorkspaceInput": {
         "type": "object",
@@ -51562,9 +51389,6 @@
             "$ref": "#/components/schemas/SiteMailgunInbound"
           },
           {
-            "$ref": "#/components/schemas/SiteTwilioInbound"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramInbound"
           }
         ],
@@ -51574,7 +51398,6 @@
             "ses": "#/components/schemas/SiteSesInbound",
             "postmark": "#/components/schemas/SitePostmarkInbound",
             "mailgun": "#/components/schemas/SiteMailgunInbound",
-            "twilio": "#/components/schemas/SiteTwilioInbound",
             "telegram": "#/components/schemas/SiteTelegramInbound"
           }
         },
@@ -51593,9 +51416,6 @@
             "$ref": "#/components/schemas/SiteMailgunInboundInput"
           },
           {
-            "$ref": "#/components/schemas/SiteTwilioInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramInboundInput"
           }
         ],
@@ -51605,7 +51425,6 @@
             "ses": "#/components/schemas/SiteSesInboundInput",
             "postmark": "#/components/schemas/SitePostmarkInboundInput",
             "mailgun": "#/components/schemas/SiteMailgunInboundInput",
-            "twilio": "#/components/schemas/SiteTwilioInboundInput",
             "telegram": "#/components/schemas/SiteTelegramInboundInput"
           }
         },
@@ -51646,12 +51465,6 @@
             "$ref": "#/components/schemas/ConnectedTelegramConfig"
           },
           {
-            "$ref": "#/components/schemas/SiteTwilioApiKeyConfig"
-          },
-          {
-            "$ref": "#/components/schemas/SiteTwilioAuthTokenConfig"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedSmsConfig"
           },
           {
@@ -51668,8 +51481,6 @@
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
-            "twilioApiKey": "#/components/schemas/SiteTwilioApiKeyConfig",
-            "twilioAuthToken": "#/components/schemas/SiteTwilioAuthTokenConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig",
             "connectedSes": "#/components/schemas/SiteConnectedSesConfig"
           }
@@ -51810,7 +51621,7 @@
             "items": {
               "$ref": "#/components/schemas/InboundAdapterName"
             },
-            "description": "The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)"
+            "description": "The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)"
           },
           "hookUrl": {
             "type": "string",
@@ -58120,127 +57931,6 @@
         },
         "description": "One transactional send: the durable, read-only trace of an `/api/emails` call"
       },
-      "SiteTwilioApiKeyConfig": {
-        "type": "object",
-        "required": [
-          "kind",
-          "accountSid",
-          "apiKeySid",
-          "secret",
-          "from",
-          "fromKind",
-          "callbacksSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioApiKey"]
-          },
-          "accountSid": {
-            "type": "string",
-            "description": "The Account SID (`AC…`)"
-          },
-          "apiKeySid": {
-            "type": "string",
-            "description": "The API key's SID (`SK…`) it sends with"
-          },
-          "secret": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "from": {
-            "type": "string",
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          },
-          "fromKind": {
-            "$ref": "#/components/schemas/SmsFromKind",
-            "description": "What kind of sender `from` is"
-          },
-          "callbacksSet": {
-            "type": "boolean",
-            "description": "Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback"
-          }
-        },
-        "description": "A Workspace's own Twilio account on the `sms` channel, sending with an API key"
-      },
-      "SiteTwilioAuthTokenConfig": {
-        "type": "object",
-        "required": ["kind", "accountSid", "secret", "from", "fromKind", "callbacksSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioAuthToken"]
-          },
-          "accountSid": {
-            "type": "string",
-            "description": "The Account SID (`AC…`)"
-          },
-          "secret": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "from": {
-            "type": "string",
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          },
-          "fromKind": {
-            "$ref": "#/components/schemas/SmsFromKind",
-            "description": "What kind of sender `from` is"
-          },
-          "callbacksSet": {
-            "type": "boolean",
-            "description": "Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback"
-          }
-        },
-        "description": "A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token"
-      },
-      "SiteTwilioInbound": {
-        "type": "object",
-        "required": ["adapter", "authToken", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["twilio"]
-          },
-          "authToken": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TwilioSecret"
-            },
-            "description": "The secret settings that have a stored value"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TwilioSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "Twilio's Inbound adapter as the console reads it"
-      },
-      "SiteTwilioInboundInput": {
-        "type": "object",
-        "required": ["adapter", "authToken"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["twilio"]
-          },
-          "authToken": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out"
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "Twilio's Inbound adapter as an update writes it: a blank Auth Token keeps the saved one",
-        "additionalProperties": false
-      },
       "SiteUndoEmailChangeInput": {
         "type": "object",
         "required": ["token"],
@@ -60453,11 +60143,6 @@
           ]
         }
       },
-      "SmsFromKind": {
-        "type": "string",
-        "enum": ["number", "alphanumeric", "messagingService"],
-        "description": "What an SMS integration's messages go out from"
-      },
       "SmsOptOut": {
         "type": "object",
         "required": ["via", "optedOutAt"],
@@ -62086,16 +61771,6 @@
           }
         }
       },
-      "TelegramSetupRepairStatus": {
-        "type": "object",
-        "required": ["required"],
-        "properties": {
-          "required": {
-            "type": "boolean",
-            "description": "The account has an unresolved attempt to register its bot's webhook."
-          }
-        }
-      },
       "TelegramStartLinkResource": {
         "type": "object",
         "required": ["url", "expiresAt"],
@@ -62608,119 +62283,6 @@
         },
         "description": "The Event that fired a Rule, whose properties a property test reads",
         "additionalProperties": false
-      },
-      "TwilioApiKeyConfig": {
-        "type": "object",
-        "required": ["kind", "accountSid", "apiKeySid", "from", "fromKind", "callbacksSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioApiKey"]
-          },
-          "accountSid": {
-            "type": "string",
-            "description": "The Account SID"
-          },
-          "apiKeySid": {
-            "type": "string",
-            "description": "The API key messages are sent with"
-          },
-          "from": {
-            "type": "string",
-            "description": "What messages go out from"
-          },
-          "fromKind": {
-            "$ref": "#/components/schemas/SmsFromKind",
-            "description": "What kind of sender `from` is"
-          },
-          "callbacksSet": {
-            "type": "boolean",
-            "description": "Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback"
-          }
-        },
-        "description": "A Twilio account that sends with an API key, without its secret"
-      },
-      "TwilioAuthTokenConfig": {
-        "type": "object",
-        "required": ["kind", "accountSid", "from", "fromKind", "callbacksSet"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioAuthToken"]
-          },
-          "accountSid": {
-            "type": "string",
-            "description": "The Account SID"
-          },
-          "from": {
-            "type": "string",
-            "description": "What messages go out from"
-          },
-          "fromKind": {
-            "$ref": "#/components/schemas/SmsFromKind",
-            "description": "What kind of sender `from` is"
-          },
-          "callbacksSet": {
-            "type": "boolean",
-            "description": "Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback"
-          }
-        },
-        "description": "A Twilio account that sends with its Auth Token, without it"
-      },
-      "TwilioInboundInput": {
-        "type": "object",
-        "required": ["adapter", "authToken"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["twilio"]
-          },
-          "authToken": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out"
-          }
-        },
-        "description": "Twilio's Inbound adapter as an update writes it"
-      },
-      "TwilioInboundResource": {
-        "type": "object",
-        "required": ["adapter", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["twilio"]
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TwilioSecret"
-            },
-            "description": "The secret settings that have a stored value, which no read shows"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TwilioSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "Twilio's Inbound adapter as saved"
-      },
-      "TwilioSecret": {
-        "type": "string",
-        "enum": ["authToken"],
-        "description": "The name of a secret setting of the Twilio adapter"
-      },
-      "TwilioSetupRepairStatus": {
-        "type": "object",
-        "required": ["required"],
-        "properties": {
-          "required": {
-            "type": "boolean",
-            "description": "The account has an unresolved attempt to configure a sender's callback."
-          }
-        }
       },
       "UpdateAutomationInput": {
         "type": "object",

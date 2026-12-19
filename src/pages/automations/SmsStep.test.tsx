@@ -49,12 +49,10 @@ const INTEGRATIONS = [
     channel: 'sms',
     provider: 'twilio',
     config: {
-      kind: 'twilioAuthToken',
-      accountSid: 'AC00000000000000000000000000000001',
-      secret: '',
-      from: '+15017250604',
-      fromKind: 'number',
-      callbacksSet: true,
+      kind: 'connectedSms',
+      connectionId: testId(5),
+      settings: { from: '+15017250604' },
+      callbackSetup: 'registered' as const,
     },
   }),
 ]

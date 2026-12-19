@@ -8,9 +8,9 @@ import { ButtonLink } from '../../../components/RouterLink.tsx'
 import {
   DeliveryNoticeStatus,
   InboundForm,
-  TwilioFeedbackDetails,
+  SmsCallbackDetails,
 } from '../../../components/sending-setup/InboundForm.tsx'
-import { deliveryFeedback, isTwilioSms } from '../../../components/sending-setup/senderSetup.ts'
+import { deliveryFeedback, isConnectedSms } from '../../../components/sending-setup/senderSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteIntegrationsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as providersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
@@ -69,8 +69,8 @@ function DeliveryNotifications({
             )}
           </>
         )
-        if (canManage && isTwilioSms(sender)) {
-          details = <TwilioFeedbackDetails sender={sender} />
+        if (canManage && isConnectedSms(sender)) {
+          details = <SmsCallbackDetails sender={sender} />
         } else if (canManage && configurable) {
           details = <InboundForm workspaceId={workspaceId} id={senderId} onClose={close} />
         }

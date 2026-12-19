@@ -59,15 +59,15 @@ class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the callbacksSet property value. The callbacksSet property
-     * @return bool|null
+     * Gets the callbackSetup property value. How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+     * @return CallbackSetup|null
     */
-    public function getCallbacksSet(): ?bool {
-        $val = $this->getBackingStore()->get('callbacksSet');
-        if (is_null($val) || is_bool($val)) {
+    public function getCallbackSetup(): ?CallbackSetup {
+        $val = $this->getBackingStore()->get('callbackSetup');
+        if (is_null($val) || $val instanceof CallbackSetup) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'callbacksSet'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'callbackSetup'");
     }
 
     /**
@@ -89,7 +89,7 @@ class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'callbacksSet' => fn(ParseNode $n) => $o->setCallbacksSet($n->getBooleanValue()),
+            'callbackSetup' => fn(ParseNode $n) => $o->setCallbackSetup($n->getEnumValue(CallbackSetup::class)),
             'connectionId' => fn(ParseNode $n) => $o->setConnectionId($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(ConnectedSmsConfig_kind::class)),
             'settings' => fn(ParseNode $n) => $o->setSettings($n->getObjectValue([SmsSenderSettings::class, 'createFromDiscriminatorValue'])),
@@ -125,7 +125,7 @@ class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeBooleanValue('callbacksSet', $this->getCallbacksSet());
+        $writer->writeEnumValue('callbackSetup', $this->getCallbackSetup());
         $writer->writeStringValue('connectionId', $this->getConnectionId());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeObjectValue('settings', $this->getSettings());
@@ -149,11 +149,11 @@ class ConnectedSmsConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the callbacksSet property value. The callbacksSet property
-     * @param bool|null $value Value to set for the callbacksSet property.
+     * Sets the callbackSetup property value. How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+     * @param CallbackSetup|null $value Value to set for the callbackSetup property.
     */
-    public function setCallbacksSet(?bool $value): void {
-        $this->getBackingStore()->set('callbacksSet', $value);
+    public function setCallbackSetup(?CallbackSetup $value): void {
+        $this->getBackingStore()->set('callbackSetup', $value);
     }
 
     /**

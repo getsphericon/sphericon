@@ -7246,6 +7246,19 @@ func (s *BroadcastsGetOKHeaders) Validate() error {
 	return nil
 }
 
+func (s CallbackSetup) Validate() error {
+	switch s {
+	case "registered":
+		return nil
+	case "manual":
+		return nil
+	case "none":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *CapturedMessageList) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -8360,6 +8373,17 @@ func (s *ConnectedSmsConfig) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.CallbackSetup.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "callbackSetup",
 			Error: err,
 		})
 	}
@@ -11888,11 +11912,6 @@ func (s CreateInboundInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case CreateTwilioInboundInputCreateInboundInputSum:
-		if err := s.CreateTwilioInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case TelegramInboundInputCreateInboundInputSum:
 		if err := s.TelegramInboundInput.Validate(); err != nil {
 			return err
@@ -12855,38 +12874,6 @@ func (s *CreateTopicInput) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *CreateTwilioInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s CreateTwilioInboundInputAdapter) Validate() error {
-	switch s {
-	case "twilio":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *CreateUnsubscribeInput) Validate() error {
@@ -18546,8 +18533,6 @@ func (s InboundAdapterName) Validate() error {
 		return nil
 	case "mailgun":
 		return nil
-	case "twilio":
-		return nil
 	case "telegram":
 		return nil
 	default:
@@ -18592,11 +18577,6 @@ func (s InboundInputSum) Validate() error {
 		return nil
 	case MailgunInboundInputInboundInputSum:
 		if err := s.MailgunInboundInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case TwilioInboundInputInboundInputSum:
-		if err := s.TwilioInboundInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -18647,11 +18627,6 @@ func (s InboundResourceSum) Validate() error {
 		return nil
 	case MailgunInboundResourceInboundResourceSum:
 		if err := s.MailgunInboundResource.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case TwilioInboundResourceInboundResourceSum:
-		if err := s.TwilioInboundResource.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -19057,16 +19032,6 @@ func (s IntegrationConfigSum) Validate() error {
 			return err
 		}
 		return nil
-	case TwilioApiKeyConfigIntegrationConfigSum:
-		if err := s.TwilioApiKeyConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case TwilioAuthTokenConfigIntegrationConfigSum:
-		if err := s.TwilioAuthTokenConfig.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case ConnectedSmsConfigIntegrationConfigSum:
 		if err := s.ConnectedSmsConfig.Validate(); err != nil {
 			return err
@@ -19126,8 +19091,6 @@ func (s IntegrationProvider) Validate() error {
 	case "inbox":
 		return nil
 	case "telegram":
-		return nil
-	case "twilio":
 		return nil
 	case "sms":
 		return nil
@@ -23988,6 +23951,8 @@ func (s ProviderCapability) Validate() error {
 	case "smsSend":
 		return nil
 	case "deliveryCallbacks":
+		return nil
+	case "smsCallbackSetup":
 		return nil
 	case "telegramBot":
 		return nil
@@ -29972,19 +29937,6 @@ func (s SmsBroadcastResourceChannel) Validate() error {
 	}
 }
 
-func (s SmsFromKind) Validate() error {
-	switch s {
-	case "number":
-		return nil
-	case "alphanumeric":
-		return nil
-	case "messagingService":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SmsStep) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -32962,221 +32914,6 @@ func (s TriggerSourceInputKind) Validate() error {
 func (s TriggerSourceKind) Validate() error {
 	switch s {
 	case "trigger":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *TwilioApiKeyConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.FromKind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "fromKind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TwilioApiKeyConfigKind) Validate() error {
-	switch s {
-	case "twilioApiKey":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *TwilioAuthTokenConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.FromKind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "fromKind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TwilioAuthTokenConfigKind) Validate() error {
-	switch s {
-	case "twilioAuthToken":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *TwilioInboundInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TwilioInboundInputAdapter) Validate() error {
-	switch s {
-	case "twilio":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *TwilioInboundResource) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Adapter.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "adapter",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsSet == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsSet {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsSet",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.SecretsRetiring == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.SecretsRetiring {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "secretsRetiring",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TwilioInboundResourceAdapter) Validate() error {
-	switch s {
-	case "twilio":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s TwilioSecret) Validate() error {
-	switch s {
-	case "authToken":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

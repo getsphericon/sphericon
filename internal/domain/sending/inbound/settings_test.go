@@ -41,7 +41,6 @@ func TestSettingsOfAnotherAdapterOrFormCarryNoSecretOver(t *testing.T) {
 func TestSettingsSayWhatTheSchemaCannotSee(t *testing.T) {
 	assert.Equal(t, []inbound.Issue{{Field: "secret", Kind: inbound.IssueRequired}}, inbound.PostmarkSettings{User: "u"}.Issues())
 	assert.Equal(t, []inbound.Issue{{Field: "signingKey", Kind: inbound.IssueRequired}}, inbound.MailgunSettings{}.Issues())
-	assert.Equal(t, []inbound.Issue{{Field: "authToken", Kind: inbound.IssueRequired}}, inbound.TwilioSettings{}.Issues())
 	assert.Equal(t, []inbound.Issue{{Field: "form.secret", Kind: inbound.IssueRequired}},
 		inbound.SESSettings{Form: inbound.SESEventPublishingForm{User: "u"}}.Issues())
 	assert.Empty(t, inbound.SESSettings{Form: inbound.SESSNSForm{Topic: "arn:aws:sns:eu-west-1:1:t"}}.Issues())

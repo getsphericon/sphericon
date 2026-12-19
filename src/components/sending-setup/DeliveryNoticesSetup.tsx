@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
-import { InboundForm, TwilioFeedbackDetails } from './InboundForm.tsx'
-import { deliveryNoticesSet, isTwilioSms } from './senderSetup.ts'
+import { InboundForm, SmsCallbackDetails } from './InboundForm.tsx'
+import { deliveryNoticesSet, isConnectedSms } from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
 
 // The delivery notifications of one sender: where its Provider reports bounces and complaints. They
@@ -23,11 +23,18 @@ export function DeliveryNoticesSetup({
   const { t } = useTranslation()
   const [left, setLeft] = useState(false)
   const done = deliveryNoticesSet(sender)
+  let doneText: string = t(($) => $.settings.sendingProviders.setup.noticesDone)
+  if (sender.config.kind === 'connectedSms') {
+    doneText =
+      sender.config.callbackSetup === 'none'
+        ? t(($) => $.settings.integrations.smsCallbacks.none)
+        : t(($) => $.settings.integrations.smsCallbacks.registered)
+  }
   let body
   if (!canManage) {
     body = <Alert>{t(($) => $.settings.sendingProviders.setup.noticesPermission)}</Alert>
-  } else if (isTwilioSms(sender)) {
-    body = <TwilioFeedbackDetails sender={sender} />
+  } else if (isConnectedSms(sender)) {
+    body = <SmsCallbackDetails sender={sender} />
   } else if (left) {
     body = (
       <Stack align="start" gap="xs">
@@ -57,11 +64,7 @@ export function DeliveryNoticesSetup({
     <SetupSection
       title={t(($) => $.settings.sendingProviders.setup.noticesTitle, { name: sender.name })}
       done={done}
-      doneText={
-        isTwilioSms(sender)
-          ? t(($) => $.settings.integrations.feedback.registered)
-          : t(($) => $.settings.sendingProviders.setup.noticesDone)
-      }
+      doneText={doneText}
     >
       {body}
     </SetupSection>

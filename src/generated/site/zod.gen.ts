@@ -767,6 +767,15 @@ export const zBroadcastSendState = z.enum([
 ]);
 
 /**
+ * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
+ */
+export const zCallbackSetup = z.enum([
+  'registered',
+  'manual',
+  'none'
+]);
+
+/**
  * The surface that asked for the send a Captured message belongs to
  */
 export const zCapturedMessageSurface = z.enum([
@@ -2584,7 +2593,6 @@ export const zInboundAdapterName = z.enum([
   'ses',
   'postmark',
   'mailgun',
-  'twilio',
   'telegram'
 ]);
 
@@ -2749,7 +2757,6 @@ export const zIntegrationProvider = z.enum([
   'ses',
   'inbox',
   'telegram',
-  'twilio',
   'sms'
 ]);
 
@@ -2791,14 +2798,6 @@ export const zKeptResponse = z.object({
  * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
  */
 export const zKeptSecret = z.string();
-
-/**
- * Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep
- */
-export const zCreateTwilioInboundInput = z.object({
-  adapter: z.enum(['twilio']),
-  authToken: zKeptSecret
-});
 
 /**
  * The label a Staff member gives a published Legal document version, unique per item
@@ -4005,6 +4004,7 @@ export const zProviderCapability = z.enum([
   'businessEvents',
   'smsSend',
   'deliveryCallbacks',
+  'smsCallbackSetup',
   'telegramBot',
   'emailSend'
 ]);
@@ -4485,6 +4485,10 @@ export const zSendingSetupPending = z.object({
 
 export const zSendingSetupRejected = z.object({
   state: z.enum(['rejected'])
+});
+
+export const zSendingSetupRepairStatus = z.object({
+  required: z.boolean()
 });
 
 export const zSendingSetupRetryable = z.object({
@@ -5625,16 +5629,6 @@ export const zSiteCreateSesEventPublishingFormInput = z.strictObject({
   form: z.enum(['eventPublishing']),
   user: zBasicAuthUser,
   secret: zNewSecret,
-  secretsSet: z.unknown().exactOptional(),
-  secretsRetiring: z.unknown().exactOptional()
-});
-
-/**
- * Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that sends with its Auth Token, which signs the callbacks too
- */
-export const zSiteCreateTwilioInboundInput = z.strictObject({
-  adapter: z.enum(['twilio']),
-  authToken: zKeptSecret,
   secretsSet: z.unknown().exactOptional(),
   secretsRetiring: z.unknown().exactOptional()
 });
@@ -7539,6 +7533,16 @@ export const zSiteTelegramInbound = z.object({
 });
 
 /**
+ * An Integration's Inbound adapter as the console reads it, discriminated by `adapter`
+ */
+export const zSiteInbound = z.discriminatedUnion('adapter', [
+  zSiteSesInbound.extend({ adapter: z.literal('ses') }),
+  zSitePostmarkInbound.extend({ adapter: z.literal('postmark') }),
+  zSiteMailgunInbound.extend({ adapter: z.literal('mailgun') }),
+  zSiteTelegramInbound.extend({ adapter: z.literal('telegram') })
+]);
+
+/**
  * Telegram's Inbound adapter as the console writes it
  */
 export const zSiteTelegramInboundInput = z.strictObject({
@@ -7611,16 +7615,6 @@ export const zSiteTransactionalEmailDeliveryState = z.enum([
   'failed',
   'unconfirmed'
 ]);
-
-/**
- * Twilio's Inbound adapter as an update writes it: a blank Auth Token keeps the saved one
- */
-export const zSiteTwilioInboundInput = z.strictObject({
-  adapter: z.enum(['twilio']),
-  authToken: zKeptSecret,
-  secretsSet: z.unknown().exactOptional(),
-  secretsRetiring: z.unknown().exactOptional()
-});
 
 /**
  * Restore the login address using the recovery link mailed to the former address.
@@ -7973,40 +7967,6 @@ export const zSmsConfirmedHistoryEvent = z.object({
   redacted: z.boolean().exactOptional()
 });
 
-/**
- * What an SMS integration's messages go out from
- */
-export const zSmsFromKind = z.enum([
-  'number',
-  'alphanumeric',
-  'messagingService'
-]);
-
-/**
- * A Workspace's own Twilio account on the `sms` channel, sending with an API key
- */
-export const zSiteTwilioApiKeyConfig = z.object({
-  kind: z.enum(['twilioApiKey']),
-  accountSid: z.string(),
-  apiKeySid: z.string(),
-  secret: z.string(),
-  from: z.string(),
-  fromKind: zSmsFromKind,
-  callbacksSet: z.boolean()
-});
-
-/**
- * A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token
- */
-export const zSiteTwilioAuthTokenConfig = z.object({
-  kind: z.enum(['twilioAuthToken']),
-  accountSid: z.string(),
-  secret: z.string(),
-  from: z.string(),
-  fromKind: zSmsFromKind,
-  callbacksSet: z.boolean()
-});
-
 export const zSmsOptOutEventProperties = z.object({
   broadcastId: z.int().exactOptional(),
   automationId: z.int().exactOptional(),
@@ -8035,7 +7995,7 @@ export const zConnectedSmsConfig = z.object({
   kind: z.enum(['connectedSms']),
   connectionId: zEntityId,
   settings: zSmsSenderSettings,
-  callbacksSet: z.boolean()
+  callbackSetup: zCallbackSetup
 });
 
 /**
@@ -8143,8 +8103,6 @@ export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
   zInboxConfig.extend({ kind: z.literal('inbox') }),
   zSiteTelegramConfig.extend({ kind: z.literal('telegram') }),
   zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
-  zSiteTwilioApiKeyConfig.extend({ kind: z.literal('twilioApiKey') }),
-  zSiteTwilioAuthTokenConfig.extend({ kind: z.literal('twilioAuthToken') }),
   zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') }),
   zSiteConnectedSesConfig.extend({ kind: z.literal('connectedSes') })
 ]);
@@ -8270,7 +8228,6 @@ export const zSiteCreateInboundInput = z.discriminatedUnion('adapter', [
   zSiteCreateSesInboundInput.extend({ adapter: z.literal('ses') }),
   zSiteCreatePostmarkInboundInput.extend({ adapter: z.literal('postmark') }),
   zSiteCreateMailgunInboundInput.extend({ adapter: z.literal('mailgun') }),
-  zSiteCreateTwilioInboundInput.extend({ adapter: z.literal('twilio') }),
   zSiteTelegramInboundInput.extend({ adapter: z.literal('telegram') })
 ]);
 
@@ -8315,7 +8272,6 @@ export const zSiteInboundInput = z.discriminatedUnion('adapter', [
   zSiteSesInboundInput.extend({ adapter: z.literal('ses') }),
   zSitePostmarkInboundInput.extend({ adapter: z.literal('postmark') }),
   zSiteMailgunInboundInput.extend({ adapter: z.literal('mailgun') }),
-  zSiteTwilioInboundInput.extend({ adapter: z.literal('twilio') }),
   zSiteTelegramInboundInput.extend({ adapter: z.literal('telegram') })
 ]);
 
@@ -9291,6 +9247,21 @@ export const zTelegramConfig = z.object({
 });
 
 /**
+ * Provider config as returned, discriminated by `kind`. Secrets are omitted.
+ */
+export const zIntegrationConfig = z.discriminatedUnion('kind', [
+  zConnectedSmtpConfig.extend({ kind: z.literal('connectedSmtp') }),
+  zConnectedSesConfig.extend({ kind: z.literal('connectedSes') }),
+  zSmtpConfig.extend({ kind: z.literal('smtp') }),
+  zSesConfig.extend({ kind: z.literal('ses') }),
+  zSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
+  zInboxConfig.extend({ kind: z.literal('inbox') }),
+  zTelegramConfig.extend({ kind: z.literal('telegram') }),
+  zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
+  zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') })
+]);
+
+/**
  * Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it
  */
 export const zTelegramInboundInput = z.object({
@@ -9304,7 +9275,6 @@ export const zCreateInboundInput = z.discriminatedUnion('adapter', [
   zCreateSesInboundInput.extend({ adapter: z.literal('ses') }),
   zCreatePostmarkInboundInput.extend({ adapter: z.literal('postmark') }),
   zCreateMailgunInboundInput.extend({ adapter: z.literal('mailgun') }),
-  zCreateTwilioInboundInput.extend({ adapter: z.literal('twilio') }),
   zTelegramInboundInput.extend({ adapter: z.literal('telegram') })
 ]);
 
@@ -9324,11 +9294,31 @@ export const zCreateIntegrationInput = z.object({
 });
 
 /**
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+ */
+export const zInboundInput = z.discriminatedUnion('adapter', [
+  zSesInboundInput.extend({ adapter: z.literal('ses') }),
+  zPostmarkInboundInput.extend({ adapter: z.literal('postmark') }),
+  zMailgunInboundInput.extend({ adapter: z.literal('mailgun') }),
+  zTelegramInboundInput.extend({ adapter: z.literal('telegram') })
+]);
+
+/**
  * Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown
  */
 export const zTelegramInboundResource = z.object({
   adapter: z.enum(['telegram'])
 });
+
+/**
+ * The Inbound adapter an Integration reads its callbacks with, as saved
+ */
+export const zInboundResource = z.discriminatedUnion('adapter', [
+  zSesInboundResource.extend({ adapter: z.literal('ses') }),
+  zPostmarkInboundResource.extend({ adapter: z.literal('postmark') }),
+  zMailgunInboundResource.extend({ adapter: z.literal('mailgun') }),
+  zTelegramInboundResource.extend({ adapter: z.literal('telegram') })
+]);
 
 export const zTelegramOptOutEventProperties = z.object({
   broadcastId: z.int().exactOptional(),
@@ -9366,10 +9356,6 @@ export const zTelegramResubscribedHistoryEvent = z.object({
   channel: z.enum(['telegram']),
   properties: zTelegramReturnEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
-});
-
-export const zTelegramSetupRepairStatus = z.object({
-  required: z.boolean()
 });
 
 /**
@@ -11069,6 +11055,33 @@ export const zSiteImage = z.object({
 });
 
 /**
+ * A workspace sending-provider integration
+ */
+export const zSiteIntegrationResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  channel: zIntegrationChannel,
+  provider: z.string(),
+  enabled: z.boolean(),
+  isDefault: z.boolean(),
+  maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  providerLimit: zProviderLimitStatus,
+  authorizationRefused: z.boolean().exactOptional(),
+  config: zSiteIntegrationConfig,
+  editableSettings: zEditableSenderSettings.exactOptional(),
+  attachmentSettings: zSenderAttachmentSettings.exactOptional(),
+  inbound: zSiteInbound.nullable(),
+  inboundAdapters: z.array(zInboundAdapterName),
+  hookUrl: z.string(),
+  lastDeliveryNoticeAt: zTimestamp.nullable(),
+  discardedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp
+});
+
+/**
  * A pending invitation of an email address to join the workspace
  */
 export const zSiteInvitationResource = z.object({
@@ -12092,142 +12105,6 @@ export const zSetFieldStepInput = z.strictObject({
   type: z.enum(['set_field']),
   field: z.string(),
   value: zSetFieldStepValueInput
-});
-
-/**
- * A Twilio account that sends with an API key, without its secret
- */
-export const zTwilioApiKeyConfig = z.object({
-  kind: z.enum(['twilioApiKey']),
-  accountSid: z.string(),
-  apiKeySid: z.string(),
-  from: z.string(),
-  fromKind: zSmsFromKind,
-  callbacksSet: z.boolean()
-});
-
-/**
- * A Twilio account that sends with its Auth Token, without it
- */
-export const zTwilioAuthTokenConfig = z.object({
-  kind: z.enum(['twilioAuthToken']),
-  accountSid: z.string(),
-  from: z.string(),
-  fromKind: zSmsFromKind,
-  callbacksSet: z.boolean()
-});
-
-/**
- * Provider config as returned, discriminated by `kind`. Secrets are omitted.
- */
-export const zIntegrationConfig = z.discriminatedUnion('kind', [
-  zConnectedSmtpConfig.extend({ kind: z.literal('connectedSmtp') }),
-  zConnectedSesConfig.extend({ kind: z.literal('connectedSes') }),
-  zSmtpConfig.extend({ kind: z.literal('smtp') }),
-  zSesConfig.extend({ kind: z.literal('ses') }),
-  zSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
-  zInboxConfig.extend({ kind: z.literal('inbox') }),
-  zTelegramConfig.extend({ kind: z.literal('telegram') }),
-  zConnectedTelegramConfig.extend({ kind: z.literal('connectedTelegram') }),
-  zTwilioApiKeyConfig.extend({ kind: z.literal('twilioApiKey') }),
-  zTwilioAuthTokenConfig.extend({ kind: z.literal('twilioAuthToken') }),
-  zConnectedSmsConfig.extend({ kind: z.literal('connectedSms') })
-]);
-
-/**
- * Twilio's Inbound adapter as an update writes it
- */
-export const zTwilioInboundInput = z.object({
-  adapter: z.enum(['twilio']),
-  authToken: zKeptSecret
-});
-
-/**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
- */
-export const zInboundInput = z.discriminatedUnion('adapter', [
-  zSesInboundInput.extend({ adapter: z.literal('ses') }),
-  zPostmarkInboundInput.extend({ adapter: z.literal('postmark') }),
-  zMailgunInboundInput.extend({ adapter: z.literal('mailgun') }),
-  zTwilioInboundInput.extend({ adapter: z.literal('twilio') }),
-  zTelegramInboundInput.extend({ adapter: z.literal('telegram') })
-]);
-
-/**
- * The name of a secret setting of the Twilio adapter
- */
-export const zTwilioSecret = z.enum(['authToken']);
-
-/**
- * Twilio's Inbound adapter as the console reads it
- */
-export const zSiteTwilioInbound = z.object({
-  adapter: z.enum(['twilio']),
-  authToken: z.string(),
-  secretsSet: z.array(zTwilioSecret),
-  secretsRetiring: z.array(zTwilioSecret)
-});
-
-/**
- * An Integration's Inbound adapter as the console reads it, discriminated by `adapter`
- */
-export const zSiteInbound = z.discriminatedUnion('adapter', [
-  zSiteSesInbound.extend({ adapter: z.literal('ses') }),
-  zSitePostmarkInbound.extend({ adapter: z.literal('postmark') }),
-  zSiteMailgunInbound.extend({ adapter: z.literal('mailgun') }),
-  zSiteTwilioInbound.extend({ adapter: z.literal('twilio') }),
-  zSiteTelegramInbound.extend({ adapter: z.literal('telegram') })
-]);
-
-/**
- * A workspace sending-provider integration
- */
-export const zSiteIntegrationResource = z.object({
-  id: zEntityId,
-  name: z.string(),
-  channel: zIntegrationChannel,
-  provider: z.string(),
-  enabled: z.boolean(),
-  isDefault: z.boolean(),
-  maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  providerLimit: zProviderLimitStatus,
-  authorizationRefused: z.boolean().exactOptional(),
-  config: zSiteIntegrationConfig,
-  editableSettings: zEditableSenderSettings.exactOptional(),
-  attachmentSettings: zSenderAttachmentSettings.exactOptional(),
-  inbound: zSiteInbound.nullable(),
-  inboundAdapters: z.array(zInboundAdapterName),
-  hookUrl: z.string(),
-  lastDeliveryNoticeAt: zTimestamp.nullable(),
-  discardedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp
-});
-
-/**
- * Twilio's Inbound adapter as saved
- */
-export const zTwilioInboundResource = z.object({
-  adapter: z.enum(['twilio']),
-  secretsSet: z.array(zTwilioSecret),
-  secretsRetiring: z.array(zTwilioSecret)
-});
-
-/**
- * The Inbound adapter an Integration reads its callbacks with, as saved
- */
-export const zInboundResource = z.discriminatedUnion('adapter', [
-  zSesInboundResource.extend({ adapter: z.literal('ses') }),
-  zPostmarkInboundResource.extend({ adapter: z.literal('postmark') }),
-  zMailgunInboundResource.extend({ adapter: z.literal('mailgun') }),
-  zTwilioInboundResource.extend({ adapter: z.literal('twilio') }),
-  zTelegramInboundResource.extend({ adapter: z.literal('telegram') })
-]);
-
-export const zTwilioSetupRepairStatus = z.object({
-  required: z.boolean()
 });
 
 /**
@@ -16641,7 +16518,7 @@ export const zSiteConnectionsSetPausePath = z.object({
  */
 export const zSiteConnectionsSetPauseResponse = zConnectionResource;
 
-export const zSiteSendingSetupTelegramRepairStatusPath = z.object({
+export const zSiteSendingSetupRepairStatusPath = z.object({
   workspaceId: zEntityId,
   id: zEntityId
 });
@@ -16649,11 +16526,11 @@ export const zSiteSendingSetupTelegramRepairStatusPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteSendingSetupTelegramRepairStatusResponse = zTelegramSetupRepairStatus;
+export const zSiteSendingSetupRepairStatusResponse = zSendingSetupRepairStatus;
 
-export const zSiteSendingSetupTelegramRepairBody = zSiteCreateIntegrationInput;
+export const zSiteSendingSetupRepairBody = zSiteCreateIntegrationInput;
 
-export const zSiteSendingSetupTelegramRepairPath = z.object({
+export const zSiteSendingSetupRepairPath = z.object({
   workspaceId: zEntityId,
   id: zEntityId
 });
@@ -16661,29 +16538,7 @@ export const zSiteSendingSetupTelegramRepairPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteSendingSetupTelegramRepairResponse = zSendingSetupOutcome;
-
-export const zSiteSendingSetupTwilioRepairStatusPath = z.object({
-  workspaceId: zEntityId,
-  id: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSendingSetupTwilioRepairStatusResponse = zTwilioSetupRepairStatus;
-
-export const zSiteSendingSetupTwilioRepairBody = zSiteCreateIntegrationInput;
-
-export const zSiteSendingSetupTwilioRepairPath = z.object({
-  workspaceId: zEntityId,
-  id: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSendingSetupTwilioRepairResponse = zSendingSetupOutcome;
+export const zSiteSendingSetupRepairResponse = zSendingSetupOutcome;
 
 export const zSiteWorkspacesStateConsentPath = z.object({
   workspaceId: zEntityId

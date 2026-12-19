@@ -184,7 +184,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+     * Gets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
      * @return array<InboundAdapterName>|null
     */
     public function getInboundAdapters(): ?array {
@@ -399,7 +399,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+     * Sets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
      * @param array<InboundAdapterName>|null $value Value to set for the inboundAdapters property.
     */
     public function setInboundAdapters(?array $value): void {

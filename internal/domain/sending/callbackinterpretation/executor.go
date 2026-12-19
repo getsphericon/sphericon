@@ -23,7 +23,7 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 		adapter = *row.InboundAdapter
 	}
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	setup, err := m.integ.SMSCallbackSetup(ctx, s, row)
+	setup, err := m.integ.SMSCallbackVerification(ctx, s, row)
 	if err != nil {
 		return Answer{}, m.refused(ctx, row, adapter, err)
 	}

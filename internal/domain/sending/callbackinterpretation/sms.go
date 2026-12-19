@@ -4,9 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 
-	sharedtwilio "github.com/getsphericon/integrations/providers/twilio"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -21,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -56,9 +53,6 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	}
 	code := lo.Ternary(result == outboundmessages.ResultUndelivered, safeDeliveryCode(n.ErrorCode), "")
 	refusal := n.SMSRefusal
-	if refusal == "" {
-		refusal = smsReportRefusal(tx.Integration.Provider, code)
-	}
 	observedAt := occurred(tx, n.ObservedAt)
 	ev := &sendingevents.MessageDelivery{
 		Action: action, Channel: channels.SMS, WorkspaceID: tx.Scoped.WorkspaceID(),
@@ -121,15 +115,6 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	}
 	ev.ContactID, ev.Email, ev.Destination = c.ID, lo.FromPtr(c.Email).String(), msg.Destination
 	return tx.Pub.Publish(ctx, ev)
-}
-
-// smsReportRefusal reads Twilio's error code the same way the adapter reads it at send time.
-func smsReportRefusal(provider providers.Provider, code string) messaging.SMSRefusal {
-	n, err := strconv.Atoi(code)
-	if err != nil || provider != providers.Twilio {
-		return ""
-	}
-	return reportRefusal(sharedtwilio.Failure(0, n))
 }
 
 // InboundMessage reads a text for what it means: a stop, a start, or a reply.

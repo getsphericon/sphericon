@@ -10,7 +10,7 @@ import type {
   ProviderLimitWarning,
   SiteIntegrationResource,
 } from '../../generated/site/types.gen.ts'
-import { isSes, isTwilio } from './configKinds.ts'
+import { isSes } from './configKinds.ts'
 
 interface Issue {
   title: string
@@ -52,18 +52,11 @@ function useProviderIssues(record: SiteIntegrationResource) {
     })
   }
   const feedback = deliveryFeedback(record)
-  if (feedback?.warning === 'twilioCallbacks') {
+  if (feedback?.warning === 'smsCallbacks') {
     issues.push({
-      title: t(($) => $.settings.integrations.twilioCallbacks.title),
-      body: t(($) => $.settings.integrations.twilioCallbacks.body),
+      title: t(($) => $.settings.integrations.smsCallbacks.title),
+      body: t(($) => $.settings.integrations.smsCallbacks.body),
       hookUrl: record.hookUrl,
-      color: 'yellow',
-    })
-  }
-  if (isTwilio(config)) {
-    issues.push({
-      title: t(($) => $.settings.integrations.twilioUpgrade.title),
-      body: t(($) => $.settings.integrations.twilioUpgrade.body),
       color: 'yellow',
     })
   }
@@ -77,7 +70,7 @@ function useProviderIssues(record: SiteIntegrationResource) {
     t(($) => $.settings.integrations.providerLimit.badge.probation),
     t(($) => $.settings.integrations.providerLimit.probationWarning),
   )
-  if (feedback && feedback.warning !== 'twilioCallbacks') {
+  if (feedback && feedback.warning !== 'smsCallbacks') {
     issues.push({
       title: t(($) => $.settings.integrations.feedback.missing),
       body:

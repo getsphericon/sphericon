@@ -24,7 +24,6 @@ import type {
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
   SiteTelegramConfig,
-  SiteTwilioApiKeyConfig,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
@@ -1085,16 +1084,6 @@ test('moves a Telegram sender to its bot Connection', async () => {
     .toEqual([{ config: { kind: 'connectedTelegram', connectionId: botConnection.id } }])
 })
 
-const twilioConfig: SiteTwilioApiKeyConfig = {
-  kind: 'twilioApiKey',
-  accountSid: 'AC-test-account',
-  apiKeySid: 'SK-test-key',
-  secret: '',
-  from: '+15017250604',
-  fromKind: 'number',
-  callbacksSet: true,
-}
-
 const twilioAccount: SiteIntegrationResource = {
   ...smtp,
   id: testId(8),
@@ -1102,34 +1091,17 @@ const twilioAccount: SiteIntegrationResource = {
   channel: 'sms',
   provider: 'twilio',
   isDefault: true,
-  config: twilioConfig,
-  inbound: { adapter: 'twilio', authToken: '', secretsSet: ['authToken'], secretsRetiring: [] },
+  config: {
+    kind: 'connectedSms',
+    connectionId: twilioConnection.id,
+    settings: { from: '+15017250604' },
+    callbackSetup: 'registered' as const,
+  },
+  inbound: null,
   lastDeliveryNoticeAt: null,
   inboundAdapters: [],
   hookUrl: 'https://app.test/hooks/omik_sms',
 }
-
-test("a Twilio account's Auth Token is rotated in the inbound settings, its adapter fixed", async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([twilioAccount]), updates(bodies))
-  const screen = await render()
-  await openInbound(screen)
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Inbound adapter' }))
-    .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Inbound adapter' }))
-    .not.toBeInTheDocument()
-  await screen.getByLabelText(/^Auth Token/).fill('rotatedauthtoken')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      { ...twilioAccount, inbound: { ...twilioAccount.inbound, authToken: 'rotatedauthtoken' } },
-    ])
-})
 
 // A Provider whose senders depend on the region chosen first.
 function regionCatalog() {
@@ -1190,7 +1162,7 @@ test('moving an SMS sender to another Connection clears its sender and region', 
           kind: 'connectedSms',
           connectionId: account.id,
           settings: { from: 'EastShop', region: 'East' },
-          callbacksSet: true,
+          callbackSetup: 'registered' as const,
         },
       },
     ]),
@@ -1258,7 +1230,7 @@ test.each([
         kind: 'connectedSms' as const,
         connectionId: twilioConnection.id,
         settings: { from: '+15017250604' },
-        callbacksSet: true,
+        callbackSetup: 'registered' as const,
       },
     },
     link: 'Connect an SMS account',
@@ -1278,18 +1250,19 @@ test.each([
   })
 })
 
-test('a Twilio sender whose callbacks sphericon could not set shows the address to copy', async () => {
+test('an SMS sender whose callbacks sphericon could not set shows the address to copy, whatever its Provider', async () => {
   const alphanumeric: SiteIntegrationResource = {
     ...twilioAccount,
     id: testId(9),
     name: 'Alphanumeric',
+    provider: 'vonage',
     isDefault: false,
     hookUrl: 'https://app.test/hooks/omik_alpha',
     config: {
       kind: 'connectedSms',
       connectionId: twilioConnection.id,
       settings: { from: 'Acme' },
-      callbacksSet: false,
+      callbackSetup: 'manual' as const,
     },
   }
   worker.use(...list([twilioAccount, alphanumeric]))
@@ -1303,19 +1276,6 @@ test('a Twilio sender whose callbacks sphericon could not set shows the address 
   await expect.element(dialog.getByText(twilioAccount.hookUrl)).not.toBeInTheDocument()
 })
 
-test("a Twilio account's inbound settings rotate its Auth Token with no adapter to choose", async () => {
-  worker.use(...list([twilioAccount]))
-  const screen = await render()
-
-  await openInbound(screen)
-
-  await expect.element(screen.getByText('https://app.test/hooks/omik_sms')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Inbound adapter' }))
-    .not.toBeInTheDocument()
-  await expect.element(screen.getByLabelText(/^Auth Token/)).toBeInTheDocument()
-})
-
 test('disables one Vonage sender without changing the other sender on its connection', async () => {
   const primary: SiteIntegrationResource = {
     ...smtp,
@@ -1324,7 +1284,7 @@ test('disables one Vonage sender without changing the other sender on its connec
     channel: 'sms',
     config: {
       kind: 'connectedSms',
-      callbacksSet: false,
+      callbackSetup: 'registered' as const,
       connectionId: testId(31),
       settings: { from: 'Shop' },
     },
@@ -1339,7 +1299,7 @@ test('disables one Vonage sender without changing the other sender on its connec
     isDefault: false,
     config: {
       kind: 'connectedSms',
-      callbacksSet: false,
+      callbackSetup: 'registered' as const,
       connectionId: testId(31),
       settings: { from: 'ShopSupport' },
     },
