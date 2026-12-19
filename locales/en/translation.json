@@ -4078,6 +4078,7 @@
       "enableError": "Failed to enable intake",
       "executorUnavailable": "Ask your instance operator to restore a compatible adapter.",
       "inputName": "Input name",
+      "inputTestAuthorization": "Use a Key issued for {{name}} in the Authorization header.",
       "issueError": "Failed to issue the Key",
       "issueNewKey": "Issue a Key",
       "keyExpires": "Key expires",

@@ -2,6 +2,7 @@ import {
   Alert,
   Box,
   Button,
+  Code,
   EmptyState,
   Group,
   Menu,
@@ -9,6 +10,7 @@ import {
   Stack,
   Switch,
   Text,
+  Title,
 } from '@mantine/core'
 import { IconEye, IconPencil, IconPlugOff } from '@tabler/icons-react'
 import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
@@ -16,6 +18,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -38,6 +41,7 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteEventSourceKeyResponse,
+  SiteEventSourcePaths,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
@@ -246,22 +250,12 @@ function PlatformOverview({
             header: t(($) => $.table.actions),
             meta: { type: 'actions' },
             cell: ({ row: { original } }) => (
-              <RowActionsMenu>
-                <Menu.Item
-                  leftSection={<IconPencil size={16} />}
-                  onClick={() => openInput(original)}
-                >
-                  {t(($) => $.settings.eventSources.connectionSettings)}
-                </Menu.Item>
-                <MenuItemLink
-                  leftSection={<IconEye size={16} />}
-                  to={liveEventsRoute.to}
-                  params={{ workspaceId }}
-                  search={{ inputId: original.inputId }}
-                >
-                  {t(($) => $.liveEvents.title)}
-                </MenuItemLink>
-              </RowActionsMenu>
+              <PlatformInputRowActions
+                path={{ workspaceId, platform, inputId: original.inputId }}
+                source={original}
+                canManage={canManage}
+                onEdit={() => openInput(original)}
+              />
             ),
           },
         ]}
@@ -321,6 +315,7 @@ function PlatformOverview({
             canManage={canManage}
             source={selected}
             available={available}
+            paths={entry?.eventSourcePaths}
           />
         ) : (
           <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
@@ -330,15 +325,71 @@ function PlatformOverview({
   )
 }
 
+function PlatformInputRowActions({
+  path,
+  source,
+  canManage,
+  onEdit,
+}: {
+  path: EventSourceInputPath
+  source: SiteEventSourceResource
+  canManage: boolean
+  onEdit: () => void
+}) {
+  const { t } = useTranslation()
+  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
+  return (
+    <>
+      <RowActionsMenu>
+        <MenuItemLink
+          leftSection={<IconEye size={16} />}
+          to={liveEventsRoute.to}
+          params={{ workspaceId: path.workspaceId }}
+          search={{ inputId: path.inputId }}
+        >
+          {t(($) => $.liveEvents.title)}
+        </MenuItemLink>
+        <Menu.Item
+          leftSection={canManage ? <IconPencil size={16} /> : <IconEye size={16} />}
+          onClick={onEdit}
+        >
+          {canManage
+            ? t(($) => $.actions.edit)
+            : t(($) => $.settings.eventSources.connectionSettings)}
+        </Menu.Item>
+        {canManage && (
+          <>
+            {source.keyPrefix !== null && !source.previousKey && (
+              <EventSourceRotationActions source={source} path={path} onKeyChange={setIssuedKey} />
+            )}
+            <EventSourceLifecycleActions path={path} source={source} />
+          </>
+        )}
+      </RowActionsMenu>
+      <Modal
+        opened={
+          canManage && issuedKey !== null && source.keyPrefix === issuedKey.resource.keyPrefix
+        }
+        onClose={() => setIssuedKey(null)}
+        title={source.inputName}
+      >
+        <CurrentInputSecret source={source} issued={issuedKey} />
+      </Modal>
+    </>
+  )
+}
+
 function PlatformInput({
   workspaceId,
   platform,
   canManage,
   source,
   available,
+  paths,
 }: Pick<PlatformProps, 'workspaceId' | 'platform' | 'canManage'> & {
   source: SiteEventSourceResource
   available: boolean
+  paths: SiteEventSourcePaths | undefined
 }) {
   const { t } = useTranslation()
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
@@ -377,6 +428,34 @@ function PlatformInput({
         source={source}
         canManage={canManage && !archived}
         onKeyChange={setIssuedKey}
+      />
+      {paths && source.enabled && source.keyPrefix && (
+        <PlatformInputDiagnostics paths={paths} name={source.inputName} />
+      )}
+    </Stack>
+  )
+}
+
+function PlatformInputDiagnostics({ paths, name }: { paths: SiteEventSourcePaths; name: string }) {
+  const { t } = useTranslation()
+  return (
+    <Stack gap="xs">
+      <Title order={2} size="h4">
+        {t(($) => $.settings.eventSources.testSetup)}
+      </Title>
+      <Text size="sm">{t(($) => $.settings.eventSources.inputTestAuthorization, { name })}</Text>
+      <Text size="sm">
+        <Code>{'Authorization: Bearer <key>'}</Code>
+      </Text>
+      <CopyField
+        label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
+        description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
+        value={new URL(paths.testAuth, window.location.origin).href}
+      />
+      <CopyField
+        label={t(($) => $.settings.eventSources.testDeliveryUrl)}
+        description={t(($) => $.settings.eventSources.testDeliveryDescription)}
+        value={new URL(paths.testDelivery, window.location.origin).href}
       />
     </Stack>
   )

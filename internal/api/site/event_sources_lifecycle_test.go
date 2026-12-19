@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -21,19 +22,32 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	issued := issueKey(t, admin, "segment")
 	ctx := t.Context()
 	workspaceID, inputID := acme(), issued.Resource.InputId
+	// test writes: a second feed must continue accepting deliveries while the first is disabled.
+	sibling, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Backend"},
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspaceID, Platform: "segment"})
+	require.NoError(t, err)
+	readInput := func() siteapi.SiteEventSourceResource {
+		t.Helper()
+		found, ok := lo.Find(listEventSources(t, member), func(input siteapi.SiteEventSourceResource) bool {
+			return input.InputId == inputID
+		})
+		require.True(t, ok)
+		return found
+	}
 	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: workspaceID, Platform: "segment", InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesDisable(ctx, disable))
-	live := siteapi.SiteLiveEventsListParams{WorkspaceId: workspaceID, Source: siteapi.NewOptString("segment")}
+	live := siteapi.SiteLiveEventsListParams{WorkspaceId: workspaceID, InputId: siteapi.NewOptEntityId(inputID)}
 	before, err := admin.SiteLiveEventsList(ctx, live)
 	require.NoError(t, err)
 	const message = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"pause"}`
 	postEventSourceInput(t, env, "invalid", message, http.StatusUnauthorized)
 	postEventSourceInput(t, env, issued.Key, message, http.StatusForbidden)
+	postEventSourceInput(t, env, sibling.Key, message, http.StatusOK)
 	after, err := admin.SiteLiveEventsList(ctx, live)
 	require.NoError(t, err)
 	assert.Equal(t, before.Items, after.Items)
-	disabled := segmentSource(t, member)
+	disabled := readInput()
 	assert.False(t, disabled.Enabled)
 	assert.Equal(t, issued.Resource.KeyPrefix, disabled.KeyPrefix)
 	assert.Equal(t, issued.Resource.KeyExpiresAt, disabled.KeyExpiresAt)
@@ -42,11 +56,11 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	enable := siteapi.SiteEventSourcesEnableParams{WorkspaceId: workspaceID, Platform: "segment", InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesEnable(ctx, enable), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesEnable(ctx, enable))
-	enabled := segmentSource(t, member)
+	enabled := readInput()
 	assert.True(t, enabled.Enabled)
 	assert.True(t, enabled.LastDeliveredAt.Null)
 	postEventSourceInput(t, env, issued.Key, message, http.StatusOK)
-	delivered := segmentSource(t, member)
+	delivered := readInput()
 	assert.False(t, delivered.LastDeliveredAt.Null)
 }
 
