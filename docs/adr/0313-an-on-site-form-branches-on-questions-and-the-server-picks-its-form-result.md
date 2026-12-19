@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3260, 3261, 3262, 3263, 3264, 3265, 3266]
 terms: [Form result, Quiz]
 ---
 
