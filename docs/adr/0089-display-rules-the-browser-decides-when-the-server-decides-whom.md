@@ -5,6 +5,8 @@ build: [3058, 3067, 3068]
 
 # Display rules: the browser decides when, the server decides whom
 
+> **Superseded in part by [[0314-an-on-site-form-shows-on-its-first-trigger-and-only-while-its-conditions-hold]]:** triggers are combined with OR, the page rules, audience and schedule with AND.
+
 An On-site form (ADR 0085) shows on the customer's site by its Display rules. The vendors read for
 the map (getsphericon/sphericon#948) all evaluate triggers in
 the browser and select the eligible audience on the server. A Segment's Condition tests one

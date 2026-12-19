@@ -2398,30 +2398,34 @@ content, without merge tags. An On-site form is outside the Channel model. Showi
 creates no Outbound message (ADR 0085).
 
 The browser can display a title, description, email and first-name fields and a permission
-checkbox. The editor design also covers a sequence of steps, an optional success step, a Teaser
-for popups and slide-ins, and per-device overrides (ADR 0094).
+checkbox. The editor design also covers a graph of **Form steps**, Questions and Form results
+(ADR 0313), a Teaser for popups and slide-ins, and per-device overrides (ADR 0094).
 _Avoid_: On-site message, site message, campaign, widget, popup (as the umbrella term)
 
 **Form submit**:
 A visitor sending the displayed version of an On-site form. Archive ends acceptance immediately.
-Replacement or deactivation allows an hour to finish. There is one `onsite_form.submitted` Event per filling, at the step that
-names the person (or at the last step of a form that names no one). Unlike Identify it is typed by
+Replacement or deactivation allows an hour to finish. There is one `onsite_form.submitted` Event per filling, at the Form step that
+names the person (or at the last step of a form that names no one); in a **Quiz** it carries the
+answers, the path and the Form result the server picked. Unlike Identify it is typed by
 anyone, so it binds only an anonymous Visitor to the Contact it names, never moves a Visitor that
 belongs to another Contact, and only fills a known Contact's empty attributes. A ticked tracking
 checkbox grants **Engagement tracking consent** for the email typed into it, with that email's
 consent: at once under single opt-in, on confirmation otherwise. It acts on nothing else: Tags, enrollments and calls are a Rule's, reacting to its Event. There is no submission record
 besides that Event. It records no consent for a phone typed into it (that comes from a message the
 person sends) and never lifts an `everything` Unsubscribe or a Suppression; returning through a
-form takes the email confirmation link.
+form takes the email confirmation link. An address at a domain that cannot receive mail is refused in
+the form, as at Contact intake (ADR 0117). A filling that fails a bot check (a honeypot, a minimum fill
+time) is shown success and is no Form submit: it records nothing but the form's spam count (ADR 0315).
 _Avoid_: Submission, lead, conversion (that is a figure)
 
 **Display rules**:
-What decides when, where and to whom an On-site form shows: its triggers (on load, a delay, a scroll
-depth, exit intent on a desktop, pages seen, an Event the tracker records on the page, or only a
-click or a call from the site), its page rules (URL, device, new or returning Visitor, the UTM and
-referrer the visit began with), its audience (everyone, anonymous Visitors, known ones, in or not in
-a Segment, whose Condition is copied when the form is published) and its schedule. The browser
-applies the triggers and page rules; the server decides the audience.
+What decides when, where and to whom an On-site form shows: its triggers, any one of which shows it
+(a delay, a scroll depth, exit intent on a desktop, an Event the tracker records on the page), or
+instead only a click or a call from the site; and its conditions, which must all hold: page rules
+(pages seen, URL, device, new or returning Visitor, the UTM and referrer the visit began with), its
+audience (everyone, anonymous Visitors, known ones, in or not in a Segment, whose Condition is copied
+when the form is published) and its schedule (ADR 0314). The browser applies the triggers and page
+rules; the server decides the audience.
 _Avoid_: Targeting rules, conditions (a Condition is the Segment grammar), triggers (only one part)
 
 **Form priority**:
@@ -2442,9 +2446,38 @@ Chosen when the form is created and never changed; a form in another Format is m
 **Duplicate**.
 _Avoid_: Type, layout, kind
 
+**Form step**:
+One screen of an On-site form. A form is a graph of them: a Form step with a Question leads to the
+next by the first condition on the answers that matches, or to its default step. One Form step names
+the person, on every path to a Form result; the step after a plain form's submit is its success step
+(ADR 0313).
+_Avoid_: Step (an Automation's), page, screen
+
+**Question**:
+A Form block offering one or several choices fixed at authoring, whose answer leads to the next Form
+step and the Form result. Its answer stays in the Form submit's Event and, when it is mapped, fills an
+empty Custom field.
+_Avoid_: Field (typed, not chosen), poll, survey item
+
+**Form result**:
+The last Form step of a Quiz, which the server picks from the answers against the version the visitor
+saw: the first condition that matches, else the default. It acts on nothing; a Rule acts on it
+(ADR 0313).
+_Avoid_: Outcome (an Outbound send's), ending
+
+**Quiz**:
+An On-site form whose Form steps branch on Questions to a Form result. Not a Format or a kind of
+form: any Format can hold one.
+_Avoid_: Survey, funnel
+
+**Hidden field**:
+A Form block the visitor never sees, filled from a URL parameter, a cookie or a value the site's code
+sets, and kept in the Form submit's Event; mapped, it fills an empty Custom field.
+_Avoid_: Hidden input, tracking parameter
+
 **Form block**:
 One piece of content in the On-site form editor design (ADR 0094). Blocks include headings,
-text, images, email fields, buttons and two columns of blocks. The design lets an author see
+text, images, email fields, Questions, Hidden fields, buttons and two columns of blocks. The design lets an author see
 what the site will show and change or hide a block on a phone. Planned opt-in blocks include
 a Telegram start button, a web push button and a prefilled START link for SMS or WhatsApp
 with a QR code on desktop (ADR 0088).
