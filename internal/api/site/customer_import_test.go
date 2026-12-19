@@ -102,8 +102,13 @@ func exerciseCustomerImport(t *testing.T, provider string) {
 		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: acme})
 		require.NoError(t, err)
 		for _, row := range rows {
-			if row.ProviderId == account.ProviderId {
-				return row.LastActivityAt
+			if row.ProviderId != account.ProviderId {
+				continue
+			}
+			for _, store := range row.StoreActivity {
+				if store.ConnectionId == account.ID {
+					return store.LastActivityAt
+				}
 			}
 		}
 		t.Fatal("store missing from Data sources")
