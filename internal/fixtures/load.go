@@ -78,7 +78,7 @@ func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 		return err
 	}
 	if rules {
-		if err := unlimitedByDefault(sqlDB); err != nil {
+		if err := unlimitedByDefault(ctx, sqlDB); err != nil {
 			return err
 		}
 	}

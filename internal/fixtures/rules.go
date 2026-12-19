@@ -1,9 +1,13 @@
 package fixtures
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
+	"strconv"
 	"strings"
+
+	"github.com/getsphericon/sphericon/ent/sendingwindow"
 )
 
 // ReadsDefaultRules are the Workspaces that hold no SMS Sending window or Frequency cap row on
@@ -19,34 +23,44 @@ var ReadsDefaultRules = []int{DomNoSendingRulesID}
 // runs at or by a cap it did not ask for. A row of a fixture file for the whole Channel (a country's row does
 // not count) takes the Workspace out of this, so the rules a test names stay its own. The ids are
 // 3000000 + the Workspace id, clear of every fixture file's.
-func unlimitedByDefault(sqlDB *sql.DB) error {
+func unlimitedByDefault(ctx context.Context, sqlDB *sql.DB) error {
 	skip := make([]string, len(ReadsDefaultRules))
 	for i, id := range ReadsDefaultRules {
-		skip[i] = fmt.Sprint(id)
+		skip[i] = strconv.Itoa(id)
 	}
 	// 0 keeps the list valid when it is empty.
 	notIn := "0," + strings.Join(skip, ",")
 
-	var cols, vals []string
-	for _, day := range []string{"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"} {
-		cols = append(cols, day+"_opens", day+"_closes")
+	cols := []string{
+		sendingwindow.FieldMondayOpens, sendingwindow.FieldMondayCloses,
+		sendingwindow.FieldTuesdayOpens, sendingwindow.FieldTuesdayCloses,
+		sendingwindow.FieldWednesdayOpens, sendingwindow.FieldWednesdayCloses,
+		sendingwindow.FieldThursdayOpens, sendingwindow.FieldThursdayCloses,
+		sendingwindow.FieldFridayOpens, sendingwindow.FieldFridayCloses,
+		sendingwindow.FieldSaturdayOpens, sendingwindow.FieldSaturdayCloses,
+		sendingwindow.FieldSundayOpens, sendingwindow.FieldSundayCloses,
+	}
+	// Each day opens at minute 0 and closes at 1440, its end.
+	vals := make([]string, 0, len(cols))
+	for range len(cols) / 2 {
 		vals = append(vals, "0", "1440")
 	}
 	// raw sql: the rows the fixture files leave out, derived from the Workspaces the same load wrote.
 	windows := fmt.Sprintf(`INSERT INTO sending_windows (id, workspace_id, channel, %s, created_at, updated_at)
-SELECT 3000000 + w.id, w.id, 'sms', %s, '2026-01-01 00:00:00', '2026-01-01 00:00:00'
+SELECT 3000000 + w.id AS id, w.id AS workspace_id, 'sms', %s, '2026-01-01 00:00:00', '2026-01-01 00:00:00'
 FROM workspaces w
 WHERE w.id NOT IN (%s)
 AND NOT EXISTS (SELECT 1 FROM sending_windows s WHERE s.workspace_id = w.id AND s.channel = 'sms' AND s.country IS NULL)`,
 		strings.Join(cols, ", "), strings.Join(vals, ", "), notIn)
 	// raw sql: as above; a row with no maximum removes the cap.
 	caps := fmt.Sprintf(`INSERT INTO frequency_caps (id, workspace_id, channel, created_at, updated_at)
-SELECT 3000000 + w.id, w.id, 'sms', '2026-01-01 00:00:00', '2026-01-01 00:00:00'
+SELECT 3000000 + w.id AS id, w.id AS workspace_id, 'sms', '2026-01-01 00:00:00', '2026-01-01 00:00:00'
 FROM workspaces w
 WHERE w.id NOT IN (%s)
 AND NOT EXISTS (SELECT 1 FROM frequency_caps c WHERE c.workspace_id = w.id AND c.channel = 'sms' AND c.country IS NULL)`, notIn)
 	for _, q := range []string{windows, caps} {
-		if _, err := sqlDB.Exec(q); err != nil {
+		// raw sql: the two INSERT ... SELECT statements above, which ent has no builder for.
+		if _, err := sqlDB.ExecContext(ctx, q); err != nil {
 			return err
 		}
 	}
