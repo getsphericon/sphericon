@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/emailcallback"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
 func TestNoticesReadsTheNoticesOfAnEmailCallback(t *testing.T) {
@@ -20,8 +20,8 @@ func TestNoticesReadsTheNoticesOfAnEmailCallback(t *testing.T) {
 	}}})
 
 	require.NoError(t, err)
-	assert.Equal(t, []inbound.DeliveryNotice{{
-		ID: "evt-1", MessageID: "m-1", Kind: inbound.Delivery, Channel: inbound.EmailChannel, Destination: "alice@example.com",
+	assert.Equal(t, []inboundfacts.DeliveryNotice{{
+		ID: "evt-1", MessageID: "m-1", Kind: inboundfacts.Delivery, Channel: inboundfacts.EmailChannel, Destination: "alice@example.com",
 	}}, res.Notices)
 }
 
@@ -45,7 +45,7 @@ func TestNoticesRefusesAResultOfAnotherKind(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			_, err := emailcallback.Notices(response)
 
-			require.ErrorIs(t, err, inbound.ErrUnreadable)
+			require.ErrorIs(t, err, inboundfacts.ErrUnreadable)
 		})
 	}
 }

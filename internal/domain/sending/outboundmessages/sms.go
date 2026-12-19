@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/liquid"
 	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
@@ -231,17 +232,17 @@ func (smsAdapter) classify(err error) error {
 		return err
 	}
 	switch e.Refusal {
-	case messaging.SMSRefusalAccount:
+	case smsrefusal.Account:
 		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
-	case messaging.SMSRefusalRate:
+	case smsrefusal.Rate:
 		return deferError{wait: DeferralBackoff, err: err}
-	case messaging.SMSRefusalOptedOut:
+	case smsrefusal.OptedOut:
 		return optedOutError{err}
-	case messaging.SMSRefusalDeadNumber:
+	case smsrefusal.DeadNumber:
 		return unreachableError{err}
-	case messaging.SMSRefusalContent:
+	case smsrefusal.Content:
 		return smsContentRefusalError{e}
-	case messaging.SMSRefusalDestination, messaging.SMSRefusalAmbiguous:
+	case smsrefusal.Destination, smsrefusal.Ambiguous:
 		return chatRefusedError{description: ReasonMessageRefused + ": " + e.Reason()}
 	default:
 		return err

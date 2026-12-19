@@ -13,7 +13,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/emailcallback"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliverynotice"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
 // Provider is what the executor verifies a callback with: the provider, its account's credentials and
@@ -33,7 +34,7 @@ type Handler struct {
 func New(executor providerexec.CallbackExecutor) *Handler { return &Handler{executor: executor} }
 
 // Handle has the executor verify the request and reads its reply.
-func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (inbound.Result, error) {
+func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (inboundfacts.Result, error) {
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: p.ID, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
 	}
@@ -52,44 +53,44 @@ func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (i
 	}
 	reply, err := emailcallback.New(h.executor).Verify(ctx, req)
 	if err != nil {
-		return inbound.Result{}, err
+		return inboundfacts.Result{}, err
 	}
 	return Read(reply)
 }
 
 // Read turns a verified reply into facts and the answer to the provider.
-func Read(reply *v1.VerifyCallbackResponse) (inbound.Result, error) {
-	var result inbound.Result
+func Read(reply *v1.VerifyCallbackResponse) (inboundfacts.Result, error) {
+	var result inboundfacts.Result
 	var err error
 	switch r := reply.GetResult().(type) {
 	case nil:
 	case *v1.VerifyCallbackResponse_Challenge:
 		if reply.GetAcknowledgement() != nil {
-			return inbound.Result{}, inbound.ErrUnreadable
+			return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 		}
 		answer, err := boundedAnswer(r.Challenge.GetBody(), r.Challenge.GetContentType(), "text/plain", "application/json", "application/octet-stream")
 		if err != nil {
-			return inbound.Result{}, err
+			return inboundfacts.Result{}, err
 		}
-		return inbound.Result{Answer: &answer}, nil
+		return inboundfacts.Result{Answer: &answer}, nil
 	case *v1.VerifyCallbackResponse_Notices:
 		result, err = notices(r.Notices.GetNotices())
 	case *v1.VerifyCallbackResponse_SmsUpdates:
 		result, err = messages(r.SmsUpdates.GetUpdates())
 	default:
-		return inbound.Result{}, inbound.ErrUnreadable
+		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
 	if err != nil {
-		return inbound.Result{}, err
+		return inboundfacts.Result{}, err
 	}
 	// The acknowledgement is the provider's reply to facts it handed over; none answers nothing.
 	if ack := reply.GetAcknowledgement(); ack != nil {
 		if !utf8.Valid(ack.GetBody()) {
-			return inbound.Result{}, inbound.ErrUnreadable
+			return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 		}
 		answer, err := boundedAnswer(ack.GetBody(), ack.GetContentType(), "text/plain", "text/xml", "application/json")
 		if err != nil {
-			return inbound.Result{}, err
+			return inboundfacts.Result{}, err
 		}
 		result.Answer = &answer
 	}
@@ -100,57 +101,57 @@ func Read(reply *v1.VerifyCallbackResponse) (inbound.Result, error) {
 const maxAnswerBytes = 4 << 10
 
 // boundedAnswer is the answer of a body within maxAnswerBytes and of one of the allowed content types.
-func boundedAnswer(body []byte, contentType string, allowedTypes ...string) (inbound.Answer, error) {
+func boundedAnswer(body []byte, contentType string, allowedTypes ...string) (inboundfacts.Answer, error) {
 	if len(body) > maxAnswerBytes || !slices.Contains(allowedTypes, contentType) {
-		return inbound.Answer{}, inbound.ErrUnreadable
+		return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
 	}
-	return inbound.Answer{Body: body, ContentType: contentType}, nil
+	return inboundfacts.Answer{Body: body, ContentType: contentType}, nil
 }
 
-func notices(in []*v1.DeliveryNotice) (inbound.Result, error) {
-	if len(in) > inbound.MaxFacts {
-		return inbound.Result{}, inbound.ErrUnreadable
+func notices(in []*v1.DeliveryNotice) (inboundfacts.Result, error) {
+	if len(in) > inboundfacts.MaxFacts {
+		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
-	result := inbound.Result{}
+	result := inboundfacts.Result{}
 	for _, notice := range in {
 		id, messageID := notice.GetEventId(), notice.GetMessageId()
 		if !validID(id) || !validID(messageID) {
-			return inbound.Result{}, inbound.ErrUnreadable
+			return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 		}
-		var kind inbound.Kind
+		var kind inboundfacts.Kind
 		switch notice.GetStatus() {
 		case v1.DeliveryStatus_DELIVERY_STATUS_DELIVERED:
-			kind = inbound.Delivery
+			kind = inboundfacts.Delivery
 		case v1.DeliveryStatus_DELIVERY_STATUS_UNDELIVERED:
-			kind = inbound.Undelivered
+			kind = inboundfacts.Undelivered
 		case v1.DeliveryStatus_DELIVERY_STATUS_UNSPECIFIED:
-			return inbound.Result{}, inbound.ErrUnreadable
+			return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 		default:
-			return inbound.Result{}, inbound.ErrUnreadable
+			return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 		}
-		result.Notices = append(result.Notices, inbound.DeliveryNotice{
-			ID: id, MessageID: messageID, Kind: kind, Channel: inbound.SMSChannel,
-			Destination: notice.GetDestination(), ErrorCode: safeCode(notice.GetCode()), SMSRefusal: refusal(notice.GetFailureKind()),
+		result.Notices = append(result.Notices, inboundfacts.DeliveryNotice{
+			ID: id, MessageID: messageID, Kind: kind, Channel: inboundfacts.SMSChannel,
+			Destination: notice.GetDestination(), ErrorCode: deliverynotice.SafeCode(notice.GetCode()), SMSRefusal: deliverynotice.Refusal(notice.GetFailureKind()),
 		})
 	}
 	return result, nil
 }
 
-func messages(in []*v1.SMSUpdate) (inbound.Result, error) {
-	if len(in) > inbound.MaxFacts {
-		return inbound.Result{}, inbound.ErrUnreadable
+func messages(in []*v1.SMSUpdate) (inboundfacts.Result, error) {
+	if len(in) > inboundfacts.MaxFacts {
+		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
-	result := inbound.Result{}
+	result := inboundfacts.Result{}
 	for _, message := range in {
 		if !validID(message.GetEventId()) || !validID(message.GetMessageId()) || len(message.GetDestination()) > 64 {
-			return inbound.Result{}, inbound.ErrUnreadable
+			return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 		}
-		var builder inbound.Builder
-		if err := builder.Message(inbound.InboundMessage{
-			ID: message.GetEventId(), MessageID: message.GetMessageId(), Channel: inbound.SMSChannel,
+		var builder inboundfacts.Builder
+		if err := builder.Message(inboundfacts.InboundMessage{
+			ID: message.GetEventId(), MessageID: message.GetMessageId(), Channel: inboundfacts.SMSChannel,
 			Destination: message.GetDestination(), Country: message.GetCountry(), Text: message.GetText(),
 		}); err != nil {
-			return inbound.Result{}, err
+			return inboundfacts.Result{}, err
 		}
 		result.InboundMessages = append(result.InboundMessages, builder.Result().InboundMessages...)
 	}
@@ -166,22 +167,4 @@ func allowedHeader(name string) bool {
 	name = strings.ToLower(name)
 	return name == "authorization" || name == "content-type" ||
 		(strings.HasPrefix(name, "x-") && (strings.Contains(name, "signature") || strings.HasSuffix(name, "-nonce")))
-}
-
-func safeCode(code string) string {
-	if len(code) <= 32 && !strings.ContainsFunc(code, func(r rune) bool { return r < '0' || r > '9' }) {
-		return code
-	}
-	return ""
-}
-
-func refusal(kind v1.FailureKind) messaging.SMSRefusal {
-	switch kind {
-	case v1.FailureKind_FAILURE_KIND_DEAD_NUMBER:
-		return messaging.SMSRefusalDeadNumber
-	case v1.FailureKind_FAILURE_KIND_CONTENT:
-		return messaging.SMSRefusalContent
-	default:
-		return ""
-	}
 }

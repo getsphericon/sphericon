@@ -1,19 +1,18 @@
-// Package inbound is the seam of the Inbound adapters (ADR 0254): the closed set of three facts
-// every adapter returns (Delivery notices, Inbound messages and Reachability changes), the limits
-// and validation they all go through, the Adapter interface and the registry of the built-in
-// adapters. An adapter parses and verifies one provider's callbacks and reads no meaning into a
-// fact: what a fact means is the core's, per Channel
-// (internal/domain/sending/callbackinterpretation). The package does no I/O.
-package inbound
+// Package inboundfacts is the stateless half of the Inbound adapters' seam (ADR 0254, ADR 0312): the
+// closed set of three facts every adapter returns (Delivery notices, Inbound messages and
+// Reachability changes), the limits and the validation they all go through, and the Result a
+// request yields. An adapter parses and verifies one provider's callbacks and reads no meaning into
+// a fact: what a fact means is the core's, per Channel
+// (internal/domain/sending/callbackinterpretation). The Adapter port and the registry stay in
+// internal/domain/sending/inbound.
+package inboundfacts
 
 import (
 	"errors"
-	"net/http"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
-
 	kernelchannels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
 )
 
 // Limits on what one request may make an adapter do.
@@ -95,7 +94,7 @@ type DeliveryNotice struct {
 	// ErrorCode is the provider's error code for a failure (Twilio's ErrorCode), "" when none.
 	ErrorCode string `json:"error_code,omitempty"`
 	// SMSRefusal is the normalized classification of an undelivered SMS report.
-	SMSRefusal messaging.SMSRefusal `json:"sms_refusal,omitempty"`
+	SMSRefusal smsrefusal.Refusal `json:"sms_refusal,omitempty"`
 }
 
 // Channel is the Channel an Inbound message came in on: one of the Channels of ADR 0074.
@@ -226,26 +225,3 @@ type Answer struct {
 func (r Result) Empty() bool {
 	return len(r.Notices) == 0 && len(r.InboundMessages) == 0 && len(r.ReachabilityChanges) == 0
 }
-
-// Request is what arrived at the hook.
-type Request struct {
-	// URL is the full URL the request was posted to (scheme, host, path and query), as the
-	// provider addressed it: a scheme that signs the URL (twilio) checks it.
-	URL    string
-	Method string
-	Header http.Header
-	// Body is the raw body, exactly as received.
-	Body []byte
-}
-
-// Reporting is what the source behind an Integration reports besides bounces (ADR 0232).
-type Reporting struct {
-	// Deliveries: it reports deliveries of email.
-	Deliveries bool
-	// Complaints: it reports complaints.
-	Complaints bool
-}
-
-// InComplaintRate says whether mail through the source counts in the Complaint rate: it reports
-// both sides, so a complaint is over the deliveries it could have come from.
-func (r Reporting) InComplaintRate() bool { return r.Deliveries && r.Complaints }

@@ -13,9 +13,9 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -76,7 +76,7 @@ func TestACallbackSignedForAnotherIntegrationIsNotAuthentic(t *testing.T) {
 
 	_, err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericBIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
-	require.ErrorIs(t, err, inbound.ErrUnauthentic)
+	require.ErrorIs(t, err, inboundfacts.ErrUnauthentic)
 	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
 	assert.Empty(t, bounces)
 }

@@ -23,9 +23,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -351,8 +351,8 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 	row := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(bot.Integration.ID))
 	// Telegram sends no update for a deleted account (a send learns it), so the fact is handed to the
 	// interpreter as an adapter would hand it.
-	res := inbound.Result{ReachabilityChanges: []inbound.ReachabilityChange{
-		{ID: "1", Destination: strconv.Itoa(optOutUser), Reachable: false, Reason: inbound.Deactivated},
+	res := inboundfacts.Result{ReachabilityChanges: []inboundfacts.ReachabilityChange{
+		{ID: "1", Destination: strconv.Itoa(optOutUser), Reachable: false, Reason: inboundfacts.Deactivated},
 	}}
 
 	// test writes: interpreting the deactivation is the transition whose effects the test checks.

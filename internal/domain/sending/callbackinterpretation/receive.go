@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -49,7 +50,7 @@ type Answer struct {
 // its payload into facts. Receive confirms a subscription the adapter asks to confirm and
 // interprets the facts in one transaction of the Integration's Workspace as the ingest actor.
 //
-// The refusals come back as the Inbound adapters' own (inbound.ErrUnauthentic, ErrUnavailable,
+// The refusals come back as the Inbound adapters' own (inboundfacts.ErrUnauthentic, ErrUnavailable,
 // ErrMalformed, ErrUnreadable), beside ErrNoHook and ErrUnconfirmed; any other error is our own
 // failure, and the provider retries. A valid request that carries nothing to record is no error.
 func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
@@ -87,7 +88,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	}
 
 	// The action is the adapter's request to its caller: confirm a subscription at a URL.
-	if res.Action != nil && res.Action.Kind == inbound.ActionConfirm {
+	if res.Action != nil && res.Action.Kind == inboundfacts.ActionConfirm {
 		if err := m.integ.ConfirmSubscription(ctx, res.Action.URL); err != nil {
 			slog.ErrorContext(ctx, "ingest hook: confirm subscription failed", "integration_id", row.ID, "err", err)
 			return Answer{}, fmt.Errorf("%w: %w", ErrUnconfirmed, err)
@@ -106,12 +107,12 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns that adapter with
 // the facts it read.
-func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (inboundadapter.Adapter, inbound.Result, error) {
+func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (inboundadapter.Adapter, inboundfacts.Result, error) {
 	adapter := *row.InboundAdapter
 	settings, err := m.integ.InboundSettings(row)
 	if err != nil {
 		slog.ErrorContext(ctx, "ingest hook: open the Integration's inbound settings failed", "integration_id", row.ID, "err", err)
-		return adapter, inbound.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
+		return adapter, inboundfacts.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
 	res, err := m.integ.Adapters().Handle(ctx, inbound.Input{
 		Request: inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body},
@@ -125,14 +126,14 @@ func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Cal
 func (m *Module) refused(ctx context.Context, row *ent.Integration, adapter inboundadapter.Adapter, err error) error {
 	switch {
 	case err == nil:
-	case errors.Is(err, inbound.ErrUnauthentic):
+	case errors.Is(err, inboundfacts.ErrUnauthentic):
 		// A forged callback (a STOP, a delivery report, a reply) is refused and left on record.
 		slog.WarnContext(ctx, "ingest hook: refused a request that is not authentic", "integration_id", row.ID, "adapter", adapter)
-	case errors.Is(err, inbound.ErrUnavailable):
+	case errors.Is(err, inboundfacts.ErrUnavailable):
 		// Our side failed (the signing certificate): the provider retries.
 		slog.ErrorContext(ctx, "ingest hook: verification unavailable", "integration_id", row.ID, "adapter", adapter, "err", err)
-	case errors.Is(err, inbound.ErrMalformed):
-	case errors.Is(err, inbound.ErrUnreadable):
+	case errors.Is(err, inboundfacts.ErrMalformed):
+	case errors.Is(err, inboundfacts.ErrUnreadable):
 		// The request was verified, so the fault is the adapter's: the provider retries.
 		slog.ErrorContext(ctx, "ingest hook: the request could not be read", "integration_id", row.ID, "adapter", adapter, "err", err)
 	default:

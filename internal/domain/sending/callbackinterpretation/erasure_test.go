@@ -13,7 +13,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -52,12 +52,12 @@ func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
 	testhelper.Receive(t, entered, "the Contact has been erased in the open transaction")
 
 	results := env.QueueBehind(t, unblock, testhelper.Writer{Name: "delivery", Run: func() error {
-		return u.Interpret(ctx, scope, callbackinterpretation.InterpretInput{Integration: email, Result: inbound.Result{
-			Notices: []inbound.DeliveryNotice{{Channel: "email", Kind: inbound.Delivery, Destination: fixtures.ContactTexterEmail, ID: "delivery"}},
+		return u.Interpret(ctx, scope, callbackinterpretation.InterpretInput{Integration: email, Result: inboundfacts.Result{
+			Notices: []inboundfacts.DeliveryNotice{{Channel: "email", Kind: inboundfacts.Delivery, Destination: fixtures.ContactTexterEmail, ID: "delivery"}},
 		}})
 	}}, testhelper.Writer{Name: "reply", Run: func() error {
-		return u.Interpret(ctx, scope, callbackinterpretation.InterpretInput{Integration: sms, Result: inbound.Result{
-			InboundMessages: []inbound.InboundMessage{{Channel: "sms", Destination: fixtures.ContactTexterPhone, ID: "reply", Text: "Hello"}},
+		return u.Interpret(ctx, scope, callbackinterpretation.InterpretInput{Integration: sms, Result: inboundfacts.Result{
+			InboundMessages: []inboundfacts.InboundMessage{{Channel: "sms", Destination: fixtures.ContactTexterPhone, ID: "reply", Text: "Hello"}},
 		}})
 	}})
 	erased := testhelper.Receive(t, done, "Erasure commits")

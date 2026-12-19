@@ -1,3 +1,9 @@
+// Package inbound is the seam of the Inbound adapters (ADR 0254): the Adapter interface every
+// adapter implements, its settings, and the registry of the built-in adapters. The facts an adapter
+// returns, their limits and their validation are the stateless package
+// internal/domain/sending/stateless/inboundfacts (ADR 0312). An adapter parses and verifies one
+// provider's callbacks and reads no meaning into a fact: what a fact means is the core's, per
+// Channel (internal/domain/sending/callbackinterpretation). The package does no I/O.
 package inbound
 
 import (
@@ -6,6 +12,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
@@ -25,7 +32,7 @@ type Adapter[S Settings] interface {
 	// Handle verifies the request and turns its payload into facts. Nothing is read from a body
 	// before it is verified. A refusal is one of the package's four errors; any other error is our
 	// own failure.
-	Handle(ctx context.Context, in Input, s S) (Result, error)
+	Handle(ctx context.Context, in Input, s S) (inboundfacts.Result, error)
 }
 
 // Input is what an adapter handles: the request, and the clock a scheme with a timestamp's
@@ -45,7 +52,7 @@ type Registered struct {
 // it decoded.
 type binding interface {
 	reporting(s Settings) (Reporting, error)
-	handle(ctx context.Context, in Input, s Settings) (Result, error)
+	handle(ctx context.Context, in Input, s Settings) (inboundfacts.Result, error)
 }
 
 // Bind registers an adapter under the name its settings type declares.
@@ -64,10 +71,10 @@ func (b bound[S]) reporting(s Settings) (Reporting, error) {
 	return b.adapter.Reporting(typed), nil
 }
 
-func (b bound[S]) handle(ctx context.Context, in Input, s Settings) (Result, error) {
+func (b bound[S]) handle(ctx context.Context, in Input, s Settings) (inboundfacts.Result, error) {
 	typed, ok := s.(S)
 	if !ok {
-		return Result{}, errSettingsOfAnother
+		return inboundfacts.Result{}, errSettingsOfAnother
 	}
 	return b.adapter.Handle(ctx, in, typed)
 }
@@ -109,10 +116,10 @@ func (r *Registry) Reporting(s Settings) (Reporting, error) {
 }
 
 // Handle hands the request to the adapter these settings are of.
-func (r *Registry) Handle(ctx context.Context, in Input, s Settings) (Result, error) {
+func (r *Registry) Handle(ctx context.Context, in Input, s Settings) (inboundfacts.Result, error) {
 	b, err := r.of(s.Adapter())
 	if err != nil {
-		return Result{}, err
+		return inboundfacts.Result{}, err
 	}
 	return b.handle(ctx, in, s)
 }
