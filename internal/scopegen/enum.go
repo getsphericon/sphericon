@@ -106,7 +106,7 @@ var AttentionWebhookKinds = Table{
 	),
 }
 
-// OperationEffects is the vocabulary used for MCP tool hints and the send lock (ADR 0182).
+// ErasureKinds are the kinds the contact.erased event and its webhook payload carry.
 var ErasureKinds = Table{
 	Spec: externalSpec, Out: "internal/infra/events/contactevents/erasure_kinds_gen.go", Package: "contactevents",
 	Decls: Enums(
@@ -115,6 +115,7 @@ var ErasureKinds = Table{
 	),
 }
 
+// OperationEffects is the vocabulary used for MCP tool hints and the send lock (ADR 0182).
 var OperationEffects = Table{
 	Spec:    externalSpec,
 	Out:     "internal/mcpserver/effect_gen.go",
