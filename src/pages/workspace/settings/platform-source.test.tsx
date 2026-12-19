@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteAttentionGet,
@@ -119,7 +120,7 @@ test('connects Segment and shows its URL and Key once', async () => {
     .element(screen.getByRole('link', { name: 'How to set up the webhook in Segment' }))
     .toHaveAttribute('href', docsLink('integration-segment'))
   await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Connect Segment' }).click()
+  await screen.getByRole('button', { name: 'Add connection' }).click()
 
   await expect.element(screen.getByText('Connected', { exact: true })).toBeInTheDocument()
 
@@ -129,7 +130,7 @@ test('connects Segment and shows its URL and Key once', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
     .toHaveValue(`${window.location.origin}/sources/segment`)
-  await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeInTheDocument()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -168,11 +169,14 @@ test('revoking access during overlap keeps the Event source and its declaration'
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
   await screen
-    .getByRole('dialog')
+    .getByRole('dialog', { name: 'Revoke access to this input?' })
     .getByRole('textbox', { name: /Type Default/ })
     .fill('Default')
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revoke access' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Revoke access to this input?' })
+    .getByRole('button', { name: 'Revoke access' })
+    .click()
 
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).toBeInTheDocument()
   expect(revoked).toBe(true)
@@ -209,11 +213,14 @@ test('confirms elevation and shows its replacement Key once', async () => {
     .toBeInTheDocument()
   await toggle.click()
   await screen
-    .getByRole('dialog')
+    .getByRole('dialog', { name: 'Declare this input server-only?' })
     .getByRole('textbox', { name: /Type Default/ })
     .fill('Default')
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Declare server-only' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Declare this input server-only?' })
+    .getByRole('button', { name: 'Declare server-only' })
+    .click()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_fresh')
@@ -234,11 +241,19 @@ test('says when the platform last delivered, and that a connected one never has'
   )
 
   const delivered = await renderPlatform('segment', segment.inputId)
-  await expect.element(delivered.screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
+  await expect
+    .element(
+      delivered.screen
+        .getByRole('dialog', { name: 'Default' })
+        .getByText(/^Last delivered .* ago$/),
+    )
+    .toBeVisible()
   await delivered.screen.unmount()
 
   const { screen } = await renderPlatform('rudderstack', segment.inputId)
-  await expect.element(screen.getByText('Waiting for events')).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Default' }).getByText('Waiting for events'))
+    .toBeVisible()
 })
 
 test('names the platform once, with the instructions of a discovered Event source', async () => {
@@ -259,8 +274,8 @@ test('names the platform once, with the instructions of a discovered Event sourc
   await expect.element(screen.getByRole('heading', { name: 'Example CDP', level: 1 })).toBeVisible()
   await expect.element(screen.getByText('Example CDP', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Set the destination to the URL below.')).toBeVisible()
-  await expect.element(screen.getByText('Not connected', { exact: true })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Connect Example CDP' })).toBeVisible()
+  await expect.element(screen.getByText('No connections')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Add connection' })).toBeVisible()
   await expectAccessible()
 })
 
@@ -273,8 +288,10 @@ test('a Member can inspect Default and activity without access to controls', asy
   const { screen } = await renderPlatform('segment', segment.inputId)
 
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
-  await expect.element(screen.getByText('Default', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText('Waiting for events')).toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'Default' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Default' }).getByText('Waiting for events'))
+    .toBeVisible()
   await expect.element(screen.getByText('Key has not been used')).toBeVisible()
   await expect
     .element(screen.getByRole('button', { name: 'Source actions' }))
@@ -305,7 +322,7 @@ test('a Member opening a manual-only platform directly can read how to authorize
     .element(screen.getByRole('tab', { name: 'Catalog destination' }))
     .not.toBeInTheDocument()
   await expect
-    .element(screen.getByRole('button', { name: 'Connect Segment' }))
+    .element(screen.getByRole('button', { name: 'Add connection' }))
     .not.toBeInTheDocument()
   await expectAccessible()
 })
@@ -324,7 +341,7 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
     }),
   )
 
-  const { screen } = await renderPlatform('segment', segment.inputId)
+  const { screen } = await renderPlatform('segment')
 
   await expect.element(screen.getByText('Create a webhook with the URL above.')).toBeVisible()
   await screen.getByRole('tab', { name: 'Catalog destination' }).click()
@@ -336,7 +353,6 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
   await expect
     .element(screen.getByText(/keep the same input and forward the original message IDs/i))
     .toBeVisible()
-  await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeVisible()
   await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
   await expect
     .element(
@@ -356,7 +372,6 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
     .toBeVisible()
   await screen.getByRole('tab', { name: 'Manual webhook' }).click()
   await expect.element(screen.getByText('Create a webhook with the URL above.')).toBeVisible()
-  await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeVisible()
   await expectAccessible()
 })
 
@@ -378,10 +393,16 @@ test('an unavailable executor preserves a connected Event source and its control
 
   const { screen } = await renderPlatform('segment', segment.inputId)
 
-  await expect.element(screen.getByText('Unavailable', { exact: true })).toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('dialog', { name: 'Default' }).getByText('Unavailable', { exact: true }),
+    )
+    .toBeVisible()
   await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeVisible()
-  await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Default' }).getByText(/^Last delivered .* ago$/))
+    .toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
     .toHaveValue(`${window.location.origin}/sources/segment`)
@@ -425,7 +446,11 @@ test('adds and renames inputs on one platform page', async () => {
   await expectAccessible()
   await rename.getByRole('textbox', { name: 'Input name' }).fill('Website')
   await rename.getByRole('button', { name: 'Rename input' }).click()
-  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'Website' })).toBeVisible()
+  await screen
+    .getByRole('dialog', { name: 'Website' })
+    .getByRole('button', { name: 'Close' })
+    .click()
 
   await screen.getByRole('button', { name: 'Add input' }).click()
   const add = screen.getByRole('dialog', { name: 'Add input' })
@@ -438,12 +463,14 @@ test('adds and renames inputs on one platform page', async () => {
     .toHaveValue('omes_backendkey12_secret')
   await expectAccessible()
   await add.getByRole('button', { name: 'Close' }).click()
-  await screen.getByRole('link', { name: 'Backend' }).click()
+  await screen.getByRole('button', { name: 'Backend' }).click()
   await expect.element(screen.getByText('Key starting omes_backendkey12')).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Website', includeHidden: true }))
+    .toBeVisible()
 })
 
 test('rotates a Key, shows its secret once, retires its predecessor and can revoke access', async () => {
@@ -488,12 +515,20 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     .toHaveValue('omes_klmnopqrst34_fresh')
 
   await expect.element(screen.getByText('Archived inputs', { exact: true })).toBeVisible()
-  await screen.getByRole('link', { name: 'Archived backend' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Default' })
+    .getByRole('button', { name: 'Close' })
+    .click()
+  await screen.getByRole('button', { name: 'Archived backend' }).click()
   await expect.element(screen.getByRole('button', { name: 'Restore input' })).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .not.toBeInTheDocument()
-  await screen.getByRole('link', { name: 'Default' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Archived backend' })
+    .getByRole('button', { name: 'Close' })
+    .click()
+  await screen.getByRole('button', { name: 'Default' }).click()
   await expect.element(screen.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -511,11 +546,14 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   await expect.element(screen.getByRole('menuitem', { name: 'Rotate Key' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Retire previous Key' }).click()
   await screen
-    .getByRole('dialog')
+    .getByRole('dialog', { name: 'Retire the previous Key?' })
     .getByRole('textbox', { name: /Type Default/ })
     .fill('Default')
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Retire previous Key' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Retire the previous Key?' })
+    .getByRole('button', { name: 'Retire previous Key' })
+    .click()
   await expect
     .element(screen.getByText('Previous Key starting omes_abcdefghij12'))
     .not.toBeInTheDocument()
@@ -524,11 +562,14 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
   await screen
-    .getByRole('dialog')
+    .getByRole('dialog', { name: 'Revoke access to this input?' })
     .getByRole('textbox', { name: /Type Default/ })
     .fill('Default')
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revoke access' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Revoke access to this input?' })
+    .getByRole('button', { name: 'Revoke access' })
+    .click()
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).toBeVisible()
 })
 
@@ -550,25 +591,35 @@ test('warns about lost deliveries, allows cancellation and preserves the Key dur
 
   const { screen } = await renderPlatform('segment', segment.inputId)
   const actions = screen.getByRole('button', { name: 'Source actions' })
-  const dialog = screen.getByRole('dialog')
+  const dialog = screen.getByRole('dialog', { name: 'Disable intake for this input?' })
   await actions.click()
   await screen.getByRole('menuitem', { name: 'Disable intake' }).click()
   await expect.element(dialog.getByText(/the platform may discard them/)).toBeVisible()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(screen.getByText('Connected', { exact: true })).toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('dialog', { name: 'Default' }).getByText('Connected', { exact: true }),
+    )
+    .toBeVisible()
   expect(disabledInput).toBeUndefined()
 
   await actions.click()
   await screen.getByRole('menuitem', { name: 'Disable intake' }).click()
   await dialog.getByRole('button', { name: 'Disable intake' }).click()
-  await expect.element(screen.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Default' }).getByText('Disabled', { exact: true }))
+    .toBeVisible()
   await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeVisible()
   expect(disabledInput).toBe(segment.inputId)
 
   await actions.click()
   await screen.getByRole('menuitem', { name: 'Enable intake' }).click()
-  await expect.element(screen.getByText('Connected', { exact: true })).toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('dialog', { name: 'Default' }).getByText('Connected', { exact: true }),
+    )
+    .toBeVisible()
   await expectAccessible()
 })
 
@@ -597,19 +648,30 @@ test('archives and restores the same input and then issues a fresh Key', async (
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive input' }).click()
   await screen
-    .getByRole('dialog')
+    .getByRole('dialog', { name: 'Archive this input?' })
     .getByRole('textbox', { name: /Type Default/ })
     .fill('Default')
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Archive input' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Archive this input?' })
+    .getByRole('button', { name: 'Archive input' })
+    .click()
 
   await expect.element(screen.getByText('Archived', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText(/^Last delivered/)).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Default' }).getByText(/^Last delivered/))
+    .toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Restore input' }).click()
-  await expect.element(screen.getByText('Not connected', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText('Default', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText(/^Last delivered/)).toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('dialog', { name: 'Default' }).getByText('Not connected', { exact: true }),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'Default' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Default' }).getByText(/^Last delivered/))
+    .toBeVisible()
   await screen.getByRole('button', { name: 'Issue a Key' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -617,17 +679,31 @@ test('archives and restores the same input and then issues a fresh Key', async (
   await expectAccessible()
 })
 
-test('the platform overview lists inputs without selecting one', async () => {
-  worker.use(handleSiteEventSourcesList({ body: [segment] }))
+test('opens table rows with keyboard and pointer and keeps the setup guide in place', async () => {
+  const backend = { ...segment, inputId: testId(71), inputName: 'Backend', enabled: false }
+  worker.use(handleSiteEventSourcesList({ body: [segment, backend] }))
   const { screen } = await renderPlatform('segment')
 
-  await expect.element(screen.getByRole('link', { name: 'Default' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('button', { name: 'Source actions' }))
-    .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Connect Segment' }))
-    .not.toBeInTheDocument()
+  const guide = screen.getByRole('heading', { name: 'Authentication' })
+  await expect.element(screen.getByText('Last activity', { exact: true })).toBeVisible()
+  await expect.element(guide).toBeVisible()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  const first = screen.getByRole('button', { name: 'Default' })
+  first.element().focus()
+  await userEvent.keyboard('{Enter}')
+  const firstDialog = screen.getByRole('dialog', { name: 'Default' })
+  await expect.element(firstDialog.getByText('Key starting omes_abcdefghij12')).toBeVisible()
+  await expectAccessible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(firstDialog).not.toBeInTheDocument()
+  await expect.element(guide).toBeVisible()
+
+  await screen.getByText('Disabled', { exact: true }).click()
+  const secondDialog = screen.getByRole('dialog', { name: 'Backend' })
+  await expect.element(secondDialog).toBeVisible()
+  await secondDialog.getByRole('button', { name: 'Close' }).click()
+  await expect.element(secondDialog).not.toBeInTheDocument()
+  await expect.element(guide).toBeVisible()
 })
 
 test.each([testId(99), testId(71)])(
@@ -652,9 +728,7 @@ test.each([testId(99), testId(71)])(
     await expect
       .element(screen.getByRole('button', { name: 'Source actions' }))
       .not.toBeInTheDocument()
-    await expect
-      .element(screen.getByRole('button', { name: 'Connect Segment' }))
-      .not.toBeInTheDocument()
+    await expect.element(screen.getByRole('dialog', { name: 'Connection settings' })).toBeVisible()
     expect(writes).toEqual([])
   },
 )
