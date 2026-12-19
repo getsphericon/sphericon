@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -16,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -46,7 +46,7 @@ func TestATransactionalSendReachesTheControlGroup(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, outboundmessage.DeliveryStateSent, res.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, res.DeliveryState)
 }
 
 func TestAConfirmationReachesTheControlGroup(t *testing.T) {

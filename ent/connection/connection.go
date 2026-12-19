@@ -8,6 +8,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 const (
@@ -169,49 +171,20 @@ var (
 	OrderImportProcessedValidator func(int64) error
 )
 
-// OrderSubscriptionState defines the type for the "order_subscription_state" enum field.
-type OrderSubscriptionState string
-
-// OrderSubscriptionState values.
-const (
-	OrderSubscriptionStateInactive    OrderSubscriptionState = "inactive"
-	OrderSubscriptionStateRegistering OrderSubscriptionState = "registering"
-	OrderSubscriptionStateActive      OrderSubscriptionState = "active"
-	OrderSubscriptionStateReleasing   OrderSubscriptionState = "releasing"
-)
-
-func (oss OrderSubscriptionState) String() string {
-	return string(oss)
-}
-
 // OrderSubscriptionStateValidator is a validator for the "order_subscription_state" field enum values. It is called by the builders before save.
-func OrderSubscriptionStateValidator(oss OrderSubscriptionState) error {
+func OrderSubscriptionStateValidator(oss ordersubscription.State) error {
 	switch oss {
-	case OrderSubscriptionStateInactive, OrderSubscriptionStateRegistering, OrderSubscriptionStateActive, OrderSubscriptionStateReleasing:
+	case "inactive", "registering", "active", "releasing":
 		return nil
 	default:
 		return fmt.Errorf("connection: invalid enum value for order_subscription_state field: %q", oss)
 	}
 }
 
-// CustomerImportMode defines the type for the "customer_import_mode" enum field.
-type CustomerImportMode string
-
-// CustomerImportMode values.
-const (
-	CustomerImportModeDisabled CustomerImportMode = "disabled"
-	CustomerImportModeAll      CustomerImportMode = "all"
-	CustomerImportModeManual   CustomerImportMode = "manual"
-)
-
-func (cim CustomerImportMode) String() string {
-	return string(cim)
-}
-
 // CustomerImportModeValidator is a validator for the "customer_import_mode" field enum values. It is called by the builders before save.
-func CustomerImportModeValidator(cim CustomerImportMode) error {
+func CustomerImportModeValidator(cim customerimportmode.Mode) error {
 	switch cim {
-	case CustomerImportModeDisabled, CustomerImportModeAll, CustomerImportModeManual:
+	case "disabled", "all", "manual":
 		return nil
 	default:
 		return fmt.Errorf("connection: invalid enum value for customer_import_mode field: %q", cim)
@@ -439,13 +412,3 @@ const (
 	ReadsOf_HasLimiterWith          = "ConnectionLimiter"
 	ReadsOf_ByLimiterField          = "ConnectionLimiter"
 )
-
-// Values is every value of the OrderSubscriptionState enum, in the schema's order.
-func (OrderSubscriptionState) Values() []string {
-	return []string{"inactive", "registering", "active", "releasing"}
-}
-
-// Values is every value of the CustomerImportMode enum, in the schema's order.
-func (CustomerImportMode) Values() []string {
-	return []string{"disabled", "all", "manual"}
-}

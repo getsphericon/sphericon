@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
-	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
@@ -28,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // PeriodLayout is how a Usage period is written on the wire: the calendar month, YYYY-MM.
@@ -253,7 +253,7 @@ type ServiceConverter interface {
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// goverter:enum:transform value
-	TrackingHostStateToResource(source trackinghostchange.State) serviceapi.ServiceTrackingHostState
+	TrackingHostStateToResource(source trackinghost.ChangeState) serviceapi.ServiceTrackingHostState
 	// goverter:enum:transform value
 	UsageMetricToResource(source usages.Metric) serviceapi.UsageMetric
 }

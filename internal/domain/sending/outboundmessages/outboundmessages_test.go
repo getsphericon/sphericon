@@ -28,8 +28,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -212,8 +214,8 @@ func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 	assert.NotContains(t, msgs[0].HTML, "unsubscribe")
 
 	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, row.DeliveryState)
-	assert.Equal(t, outboundmessage.KindTransactional, row.Kind)
+	assert.Equal(t, deliverystate.Sent, row.DeliveryState)
+	assert.Equal(t, messagekind.Transactional, row.Kind)
 	require.NotNil(t, row.SendingDomain)
 	assert.Equal(t, "codebasics.dev", *row.SendingDomain)
 	require.NotNil(t, row.ProviderMessageID)
@@ -250,7 +252,7 @@ func TestSuppressedDestinationIsSkippedEvenForTransactional(t *testing.T) {
 	assert.Equal(t, skipreason.Suppressed, res.SkippedReason)
 	assert.Empty(t, env.CustomerMail.Messages())
 	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, row.DeliveryState, "the skip is recorded")
+	assert.Equal(t, deliverystate.Skipped, row.DeliveryState, "the skip is recorded")
 	sent := sentEvents(t, env, res.MessageID)
 	assert.Empty(t, sent)
 }
@@ -312,7 +314,7 @@ func TestRenderErrorIsAPermanentFailureOfThatMessage(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)
 	assert.Empty(t, env.CustomerMail.Messages(), "the raw template is never sent")
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).DeliveryState)
+	assert.Equal(t, deliverystate.Failed, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).DeliveryState)
 }
 
 // DmSuspended is suspended by the system: its Request is held, and goes out once the production
@@ -464,7 +466,7 @@ func TestProviderErrorIsRetryableAndReleasesTheClaim(t *testing.T) {
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:retry", "a@example.com"))
 	require.Error(t, err)
 	row := byKey(t, env, "tx:retry")
-	assert.Equal(t, outboundmessage.DeliveryStatePending, row.DeliveryState)
+	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
 
 	env.CustomerMail.SetErr(nil)
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:retry", "a@example.com"))
@@ -542,7 +544,7 @@ func TestMarkFailedOnlyTouchesPendingClaims(t *testing.T) {
 	require.Error(t, err)
 	require.NoError(t, m.MarkFailed(ctx, env.DB.Scoped(fixtures.AcmeID), "tx:giveup", errors.New("retries exhausted")))
 	row := byKey(t, env, "tx:giveup")
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, row.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, row.DeliveryState)
 	require.NotNil(t, row.Failure)
 	assert.Equal(t, "retries exhausted", *row.Failure)
 }
@@ -627,7 +629,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	require.NoError(t, secondErr)
 	assert.Equal(t, outboundmessages.Unconfirmed, second.Outcome, "the claim was handed to the provider: it is not sent again")
 	row := byKey(t, env, "tx:fence")
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, row.DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, row.DeliveryState)
 	events := sentEvents(t, env, row.ID)
 	assert.Empty(t, events, "the slow attempt recorded no acceptance")
 	env.QueuedOne(t, systemevent.MessageUnconfirmed, map[string]any{"outboundMessageId": row.ID, "channel": "email", "reason": "lease_expired"})
@@ -687,7 +689,7 @@ func TestClaimedAtIsTheFirstClaimAfterAReleaseAndATakeover(t *testing.T) {
 	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.Error(t, err)
 	released := byKey(t, env, key)
-	require.Equal(t, outboundmessage.DeliveryStatePending, released.DeliveryState)
+	require.Equal(t, deliverystate.Pending, released.DeliveryState)
 	assert.Nil(t, released.LeaseEndsAt, "a release clears the lease end")
 	assert.Equal(t, 1, released.Attempt)
 
@@ -733,11 +735,11 @@ func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
 
 	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
 	live := byKey(t, env, "tx:lapse-live")
-	assert.Equal(t, outboundmessage.DeliveryStatePending, live.DeliveryState, "a live lease is not failed")
+	assert.Equal(t, deliverystate.Pending, live.DeliveryState, "a live lease is not failed")
 
 	// test writes: the lease ending (a release) is the state under test
 	env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:lapse-live")).ClearLeaseEndsAt().ExecX(ctx)
 	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
 	lapsed := byKey(t, env, "tx:lapse-live")
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, lapsed.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, lapsed.DeliveryState)
 }

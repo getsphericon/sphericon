@@ -15,6 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -158,7 +160,7 @@ func (_c *ConnectionCreate) SetNillableOrderSubscriptionURL(v *string) *Connecti
 }
 
 // SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (_c *ConnectionCreate) SetOrderSubscriptionState(v connection.OrderSubscriptionState) *ConnectionCreate {
+func (_c *ConnectionCreate) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionCreate {
 	_c.mutation.SetOrderSubscriptionState(v)
 	return _c
 }
@@ -198,7 +200,7 @@ func (_c *ConnectionCreate) SetAuthorizationEncrypted(v string) *ConnectionCreat
 }
 
 // SetCustomerImportMode sets the "customer_import_mode" field.
-func (_c *ConnectionCreate) SetCustomerImportMode(v connection.CustomerImportMode) *ConnectionCreate {
+func (_c *ConnectionCreate) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionCreate {
 	_c.mutation.SetCustomerImportMode(v)
 	return _c
 }

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // TrackingDomainCreate is the builder for creating a TrackingDomain entity.
@@ -68,13 +69,13 @@ func (_c *TrackingDomainCreate) SetOwnershipToken(v string) *TrackingDomainCreat
 }
 
 // SetRotationState sets the "rotation_state" field.
-func (_c *TrackingDomainCreate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainCreate {
+func (_c *TrackingDomainCreate) SetRotationState(v trackinghost.RotationState) *TrackingDomainCreate {
 	_c.mutation.SetRotationState(v)
 	return _c
 }
 
 // SetServingState sets the "serving_state" field.
-func (_c *TrackingDomainCreate) SetServingState(v trackingdomain.ServingState) *TrackingDomainCreate {
+func (_c *TrackingDomainCreate) SetServingState(v trackinghost.ServingState) *TrackingDomainCreate {
 	_c.mutation.SetServingState(v)
 	return _c
 }
@@ -108,13 +109,13 @@ func (_c *TrackingDomainCreate) SetNillableCheckedAt(v *time.Time) *TrackingDoma
 }
 
 // SetReason sets the "reason" field.
-func (_c *TrackingDomainCreate) SetReason(v trackingdomain.Reason) *TrackingDomainCreate {
+func (_c *TrackingDomainCreate) SetReason(v trackinghost.Reason) *TrackingDomainCreate {
 	_c.mutation.SetReason(v)
 	return _c
 }
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (_c *TrackingDomainCreate) SetNillableReason(v *trackingdomain.Reason) *TrackingDomainCreate {
+func (_c *TrackingDomainCreate) SetNillableReason(v *trackinghost.Reason) *TrackingDomainCreate {
 	if v != nil {
 		_c.SetReason(*v)
 	}

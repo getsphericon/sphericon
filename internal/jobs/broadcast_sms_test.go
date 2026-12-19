@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -76,7 +77,7 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 	sent := env.Twilio.Messages()
 	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactJcSmsDotPhone}, texted)
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).AllX(ctx)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).AllX(ctx)
 	reasons := lo.Associate(skipped, func(m *ent.OutboundMessage) (int64, skipreason.Reason) {
 		return lo.FromPtr(m.ContactID), lo.FromPtr(m.SkippedReason)
 	})
@@ -105,7 +106,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 
 	assert.Empty(t, env.Twilio.Messages(), "nothing is texted: the number is at its cap")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason))
 	figures := figuresOf(t, env, id)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.FrequencyCap: 1}}, figures)

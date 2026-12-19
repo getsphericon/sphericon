@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // Mutation represents an operation that mutates the TrackingDomain nodes in the graph.
@@ -20,11 +21,11 @@ type Mutation struct {
 	updated_at               *time.Time
 	host                     *string
 	ownership_token          *string
-	rotation_state           *RotationState
-	serving_state            *ServingState
+	rotation_state           *trackinghost.RotationState
+	serving_state            *trackinghost.ServingState
 	served_at                *time.Time
 	checked_at               *time.Time
-	reason                   *Reason
+	reason                   *trackinghost.Reason
 	serving_state_changed_at *time.Time
 	clearedFields            map[string]struct{}
 	workspace                *int64
@@ -142,12 +143,12 @@ func (m *Mutation) ResetOwnershipToken() {
 }
 
 // SetRotationState sets the "rotation_state" field.
-func (m *Mutation) SetRotationState(ts RotationState) {
+func (m *Mutation) SetRotationState(ts trackinghost.RotationState) {
 	m.rotation_state = &ts
 }
 
 // RotationState returns the value of the "rotation_state" field in the mutation.
-func (m *Mutation) RotationState() (r RotationState, exists bool) {
+func (m *Mutation) RotationState() (r trackinghost.RotationState, exists bool) {
 	v := m.rotation_state
 	if v == nil {
 		return
@@ -161,12 +162,12 @@ func (m *Mutation) ResetRotationState() {
 }
 
 // SetServingState sets the "serving_state" field.
-func (m *Mutation) SetServingState(ts ServingState) {
+func (m *Mutation) SetServingState(ts trackinghost.ServingState) {
 	m.serving_state = &ts
 }
 
 // ServingState returns the value of the "serving_state" field in the mutation.
-func (m *Mutation) ServingState() (r ServingState, exists bool) {
+func (m *Mutation) ServingState() (r trackinghost.ServingState, exists bool) {
 	v := m.serving_state
 	if v == nil {
 		return
@@ -244,12 +245,12 @@ func (m *Mutation) ResetCheckedAt() {
 }
 
 // SetReason sets the "reason" field.
-func (m *Mutation) SetReason(t Reason) {
+func (m *Mutation) SetReason(t trackinghost.Reason) {
 	m.reason = &t
 }
 
 // Reason returns the value of the "reason" field in the mutation.
-func (m *Mutation) Reason() (r Reason, exists bool) {
+func (m *Mutation) Reason() (r trackinghost.Reason, exists bool) {
 	v := m.reason
 	if v == nil {
 		return
@@ -484,14 +485,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOwnershipToken(v)
 		return nil
 	case FieldRotationState:
-		v, ok := value.(RotationState)
+		v, ok := value.(trackinghost.RotationState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRotationState(v)
 		return nil
 	case FieldServingState:
-		v, ok := value.(ServingState)
+		v, ok := value.(trackinghost.ServingState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -512,7 +513,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetCheckedAt(v)
 		return nil
 	case FieldReason:
-		v, ok := value.(Reason)
+		v, ok := value.(trackinghost.Reason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -245,7 +246,7 @@ func TestATwilioRefusalOfTheNumberFailsThatMessageAndTheRunGoesOn(t *testing.T) 
 			runSteps(t, env)
 
 			msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-			assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+			assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 			assert.Equal(t, tc.reason, lo.FromPtr(msg.Failure))
 			run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 			assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState, "the Enrollment goes on")
@@ -282,7 +283,7 @@ func TestANumberTwilioSaysIsNoMobileNumberIsSuppressed(t *testing.T) {
 	skipped := lo.Map(msgs, func(m *ent.OutboundMessage, _ int) string {
 		return string(m.DeliveryState) + ": " + string(lo.FromPtr(m.SkippedReason))
 	})
-	suppressedSkip := string(outboundmessage.DeliveryStateSkipped) + ": " + string(skipreason.Suppressed)
+	suppressedSkip := string(deliverystate.Skipped) + ": " + string(skipreason.Suppressed)
 	assert.Equal(t, []string{suppressedSkip, suppressedSkip}, skipped)
 	inbox := env.Twilio.Messages()
 	assert.Empty(t, inbox, "the second text never reached Twilio, though Twilio would accept it")

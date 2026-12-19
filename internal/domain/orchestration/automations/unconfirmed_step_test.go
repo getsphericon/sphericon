@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // An email Step whose provider never answered (ADR 0245) leaves an Unconfirmed message, which is final
@@ -29,5 +30,5 @@ func TestAnEnrollmentGoesOnAfterAnUnconfirmedEmail(t *testing.T) {
 	assert.Equal(t, automationrun.ProgressStateCompleted, status, "the Enrollment did not stall or fail on the unanswered call")
 	message, err := f.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(f.runID)).Only(t.Context())
 	require.NoError(t, err, "one message, never resent")
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, message.DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, message.DeliveryState)
 }

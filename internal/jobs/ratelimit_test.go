@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // driveRecipients works the recipient jobs the way river does: a snoozed job is not run again before
@@ -276,7 +277,7 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		assert.Nil(t, sent.DeferredSince, "the Enrollment no longer waits")
 		assert.Nil(t, sent.DeferralCause)
 		msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-		assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+		assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 		require.NotNil(t, msg.DeferredSince)
 		assert.WithinDuration(t, first, *msg.DeferredSince, time.Microsecond, "the message keeps since when it waited")
 		assert.Equal(t, deferralcause.SendCap, lo.FromPtr(msg.DeferralCause), "and why")
@@ -295,7 +296,7 @@ func TestAnAutomationSendThatNeverWaitedRecordsNoWait(t *testing.T) {
 	require.True(t, ran)
 
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Nil(t, msg.DeferredSince)
 	assert.Nil(t, msg.DeferralCause)
 }

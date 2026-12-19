@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 const linkHTML = `<p><a href="https://example.com/offer">Offer</a></p>`
@@ -134,7 +135,7 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 	require.ErrorContains(t, err, "tracking host", "it is the host lookup that failed")
 	assert.NotEqual(t, outboundmessages.Failed, res.Outcome)
 	row := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKeyContains("th:lookup")).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStatePending, row.DeliveryState, "the claim stays open for the retry")
+	assert.Equal(t, deliverystate.Pending, row.DeliveryState, "the claim stays open for the retry")
 
 	failAt = 0
 	retried, err := send("th:lookup")

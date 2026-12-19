@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // listAllTransactional reads every page of the Workspace's Transactional messages.
@@ -34,12 +34,12 @@ func TestListTransactionalPagesOnlyTransactionalMessagesNewestFirst(t *testing.T
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	all := listAllTransactional(t, m, s)
-	kinds := lo.Map(all, func(msg *ent.OutboundMessage, _ int) outboundmessage.Kind { return msg.Kind })
+	kinds := lo.Map(all, func(msg *ent.OutboundMessage, _ int) messagekind.Kind { return msg.Kind })
 	ids := lo.Map(all, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
 	named := []int64{fixtures.OutboundMessageStaleClaimID, fixtures.OutboundMessageFailedID, fixtures.OutboundMessageSkippedID, fixtures.OutboundMessageWelcomeID}
 	listedNamed := lo.Filter(ids, func(id int64, _ int) bool { return lo.Contains(named, id) })
 	require.Equal(t, named, listedNamed, "the Transactional messages of Acme, newest first")
-	assert.Equal(t, []outboundmessage.Kind{outboundmessage.KindTransactional}, lo.Uniq(kinds))
+	assert.Equal(t, []messagekind.Kind{messagekind.Transactional}, lo.Uniq(kinds))
 	assert.NotContains(t, ids, int64(fixtures.OutboundMessageGlobexID))
 	assert.IsDecreasing(t, ids)
 

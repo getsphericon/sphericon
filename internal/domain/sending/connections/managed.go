@@ -6,9 +6,10 @@ import (
 	"github.com/getsphericon/integrations/providers/vonage"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 // MemberControls grants Workspace managers actions on an operator-provisioned Connection.
@@ -57,7 +58,7 @@ type ManagedVonageInput struct {
 // InsertManagedVonage saves the prepared account in the same transaction as its initial sender.
 func (m *Module) InsertManagedVonage(ctx context.Context, l *ent.WorkspaceLocked, p *PreparedManagedVonage) (*ent.Connection, error) {
 	return l.Scope().Connection().Create().
-		SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).
+		SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).
 		SetName(p.name).SetProviderID(vonage.ID).
 		SetSettingsVersion(narrow.Int32(int64(p.version))).SetAuthorizationEncrypted(p.sealed).
 		SetManaged(true).SetCanChangeAuthorization(p.controls.ChangeAuthorization).

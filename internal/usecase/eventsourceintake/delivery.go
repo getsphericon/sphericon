@@ -7,17 +7,17 @@ import (
 	"log/slog"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // Item is a normalized operation and the data Live Events records for it.
 type Item struct {
 	Message Message
-	Call    trackingattempt.Call
+	Call    trackingcall.Call
 	Payload map[string]any
 }
 

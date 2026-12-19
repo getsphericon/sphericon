@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 // SyncsOrders tells whether the store Connection row takes its orders: a Shopify store whose order
@@ -16,7 +17,7 @@ import (
 // statement of the rule: the sweep lists the Connections it holds for (OrderSyncDue), and a
 // reconciliation that finds the row changed meanwhile reads nothing.
 func SyncsOrders(row *ent.Connection) bool {
-	return row.ProviderID == shopify.ID && row.OrderSubscriptionState == connection.OrderSubscriptionStateActive &&
+	return row.ProviderID == shopify.ID && row.OrderSubscriptionState == ordersubscription.Active &&
 		!row.Paused && row.AuthorizationEncrypted != ""
 }
 

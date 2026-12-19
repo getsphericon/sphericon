@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -105,7 +106,7 @@ func TestASendSkippedBeforeTheClaimWritesItsDecidedMessageFirst(t *testing.T) {
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason, first.MessageID}, []any{replay.Outcome, replay.SkippedReason, replay.MessageID})
 			row := byKey(t, env, req.Key)
 			assert.Equal(t, first.MessageID, row.ID)
-			assert.Equal(t, outboundmessage.DeliveryStateSkipped, row.DeliveryState)
+			assert.Equal(t, deliverystate.Skipped, row.DeliveryState)
 			assert.Equal(t, tc.reason, lo.FromPtr(row.SkippedReason))
 			assert.Empty(t, env.CustomerMail.Messages())
 		})
@@ -154,7 +155,7 @@ func TestASkippedDecisionAdoptsAPendingClaimFirst(t *testing.T) {
 	require.NoError(t, rerr)
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
-	assert.Equal(t, outboundmessage.DeliveryStatePending, live.DeliveryState, "a live claim is left alone")
+	assert.Equal(t, deliverystate.Pending, live.DeliveryState, "a live claim is left alone")
 	assert.True(t, claimedAt.Equal(live.ClaimedAt))
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.Suppressed, res.SkippedReason)

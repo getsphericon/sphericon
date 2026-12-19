@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // Rate is a figure as the (numerator, denominator, rate) triple of ADR 0011, with no floor: Rate
@@ -78,8 +79,8 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 				sql.As(sql.Count(sel.C(outboundmessage.FieldBouncedAt)), "bounced"),
 				sql.As(sql.Count(sel.C(outboundmessage.FieldComplainedAt)), "complained"),
 			).
-				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)), "sent").
-				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateUnconfirmed)), "unconfirmed").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(deliverystate.Sent)), "sent").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(deliverystate.Unconfirmed)), "unconfirmed").
 				GroupBy(provider)
 		}).
 		Scan(ctx, &stamps)
@@ -135,7 +136,7 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 func sentEmail() predicate.OutboundMessage {
 	return outboundmessage.And(
 		outboundmessage.ChannelEQ(channels.Email),
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent))
+		outboundmessage.DeliveryStateEQ(deliverystate.Sent))
 }
 
 // handedOverEmail selects the email messages handed to a provider, whether it answered or not: the

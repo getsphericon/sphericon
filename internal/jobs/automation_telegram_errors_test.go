@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -248,7 +249,7 @@ func TestATelegramContentRefusalFailsThatMessageWithTelegramsReason(t *testing.T
 
 	require.ErrorContains(t, err, "cannot_parse_entities")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 	assert.Contains(t, *msg.Failure, "cannot_parse_entities")
 	assert.Equal(t, automationrun.ProgressStateFailed, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	stays, err := env.Unscoped.Binding.Query().Where(binding.Destination("555011")).Only(ctx)
@@ -270,7 +271,7 @@ func TestATelegramForbiddenThatIsNeitherBlockNorDeactivationFailsTheMessage(t *t
 
 	require.ErrorContains(t, err, "provider_refused")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 	assert.Contains(t, *msg.Failure, "provider_refused")
 	stays, err := env.Unscoped.Binding.Query().Where(binding.Destination("555011")).Only(ctx)
 	require.NoError(t, err, "the Binding stays")
@@ -292,7 +293,7 @@ func TestATelegramForbiddenChatDoesNotKeepTheContactsOtherChatFromTheMessage(t *
 
 	require.NoError(t, err)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 	assert.Equal(t, []string{"555152"}, queuedField(sent, "destination"))
 	bindings := contactsBindings(t, env, fixtures.ContactJtTelegramTwoChatsID)
@@ -311,7 +312,7 @@ func TestATelegramMessageFailsWhenEveryChatForbidsIt(t *testing.T) {
 
 	require.ErrorContains(t, err, "provider_refused")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 	assert.Contains(t, *msg.Failure, "provider_refused")
 	chats := chatsSentTo(env)
 	assert.ElementsMatch(t, []string{"555151", "555152"}, chats, "each chat was tried")
@@ -351,7 +352,7 @@ func TestATelegramDeadChatLosesItsBinding(t *testing.T) {
 			unbound = env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
 			assert.Equal(t, []string{strconv.Itoa(fixtures.ContactJtTelegramTwoChatsID), strconv.Itoa(fixtures.ContactJtTelegramTwoChatsID)}, queuedField(unbound, "contactId"))
 			skipped := env.Unscoped.OutboundMessage.Query().
-				Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(ctx)
+				Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(ctx)
 			assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 			assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 		})

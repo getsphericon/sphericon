@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
@@ -22,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
@@ -156,7 +156,7 @@ func TestAMessageInFlightThatGoesThroughLeavesTheHoldInPlace(t *testing.T) {
 
 	require.NoError(t, r.del.SendRecipient(t.Context(), r.s, inFlight))
 
-	assert.Equal(t, outboundmessage.DeliveryStateSent, r.messageOf(inFlight).DeliveryState, "the message handed over before the hold goes")
+	assert.Equal(t, deliverystate.Sent, r.messageOf(inFlight).DeliveryState, "the message handed over before the hold goes")
 	require.NotNil(t, r.held())
 	assert.Equal(t, holdreason.HighBounces, *r.held(), "a send that goes through does not lift it")
 }
@@ -282,7 +282,7 @@ func TestWhileOneBroadcastIsHeldAnotherBroadcastAnAutomationAndATransactionalSen
 	// test writes: the Transactional send is the operation under test
 	tx, err := r.out.SendTransactional(ctx, r.s, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateBouncedReceiptID, Destination: "receipt@example.com"})
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, tx.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, tx.DeliveryState)
 }
 
 func TestBounceHoldDuringProviderResolutionStopsTheClaim(t *testing.T) {

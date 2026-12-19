@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // The reads of what in the Sending domains Needs attention (ADR 0102): a domain that lost its
@@ -44,7 +45,7 @@ type BrokenEnvelope struct {
 // of its MX or SPF record makes it broken.
 func (m *Module) BrokenEnvelopes(ctx context.Context, s *ent.Scoped) ([]BrokenEnvelope, error) {
 	envelopes, err := s.SendingDomainEnvelope().Query().
-		Where(sendingdomainenvelope.StateEQ(sendingdomainenvelope.StateCustom),
+		Where(sendingdomainenvelope.StateEQ(sendingenvelope.Custom),
 			sendingdomainenvelope.HasSendingDomainWith(sendingdomain.DiscardedAtIsNil()),
 			sendingdomainenvelope.HasIntegrationWith(integration.DiscardedAtIsNil()),
 			sendingdomainenvelope.Or(

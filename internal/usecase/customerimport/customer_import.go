@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 )
 
 var (
@@ -94,7 +95,7 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, id int64, settings co
 	if connection.CustomerImportModeValidator(settings.Mode) != nil || len(settings.Fields) > maxSelectedFields {
 		return errSettings
 	}
-	if settings.Mode != connection.CustomerImportModeManual {
+	if settings.Mode != customerimportmode.Manual {
 		settings.Fields = []string{}
 	}
 	for _, key := range settings.Fields {
@@ -115,7 +116,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 	if err != nil {
 		return Page{}, err
 	}
-	if settings.Mode == connection.CustomerImportModeDisabled {
+	if settings.Mode == customerimportmode.Disabled {
 		return Page{}, errDisabled
 	}
 	page, shop, err := u.read(ctx, s, id, cursor)
@@ -227,7 +228,7 @@ func fields(customer *v1.Customer) map[string]any {
 
 func intake(subject string, customer *v1.Customer, settings connections.CustomerImportSettings) contacts.IntakeInput {
 	values := fields(customer)
-	if settings.Mode == connection.CustomerImportModeManual {
+	if settings.Mode == customerimportmode.Manual {
 		for key := range values {
 			if _, selected := slices.BinarySearch(settings.Fields, key); !selected {
 				delete(values, key)

@@ -6,10 +6,10 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -62,7 +62,7 @@ func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, ac
 	return m.bus.PublishIn(ctx, s, outcome)
 }
 
-func (m *Module) moveToOutcome(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, state outboundmessage.DeliveryState, action, reason string, write func(*ent.Scoped, outboundmessage.DeliveryState) error) error {
+func (m *Module) moveToOutcome(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, state deliverystate.State, action, reason string, write func(*ent.Scoped, deliverystate.State) error) error {
 	return m.withinOutcome(ctx, s, func(ts *ent.Scoped) error {
 		if err := write(ts, state); err != nil {
 			return err

@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -195,7 +196,7 @@ func TestUnsubscribeBetweenPlanAndSendSkipsTheRecipient(t *testing.T) {
 	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactMutedUnaID) // unsubscribed from broadcasts in the fixtures
 
 	require.NoError(t, deliverRecipient(ctx, env, mod, id))
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).DeliveryState)
 	for _, m := range fs.sent {
 		assert.NotEqual(t, c.Email.String(), m.To, "an unsubscribed destination is never sent to")
 	}
@@ -405,7 +406,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	assert.Equal(t, broadcast.SendStateSent, settled.SendState)
 	assert.Nil(t, settled.HoldReason, "the save lifts the hold")
 	sent := env.Unscoped.OutboundMessage.Query().
-		Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)).AllX(ctx)
+		Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID), outboundmessage.DeliveryStateEQ(deliverystate.Sent)).AllX(ctx)
 	assert.ElementsMatch(t, audience, lo.Map(sent, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.BroadcastRecipientID) }),
 		"every recipient is sent once the hold lifts")
 }
@@ -432,7 +433,7 @@ func TestAnEmailProviderRefusalOfTheMessageFailsItAlone(t *testing.T) {
 	msgs := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID)).AllX(ctx)
 	require.NotEmpty(t, msgs)
 	for _, m := range msgs {
-		assert.Equal(t, outboundmessage.DeliveryStateFailed, m.DeliveryState)
+		assert.Equal(t, deliverystate.Failed, m.DeliveryState)
 		assert.True(t, strings.HasPrefix(lo.FromPtr(m.Failure), outboundmessages.ReasonMessageRefused+":"), "failed alone: %v", lo.FromPtr(m.Failure))
 	}
 	failedTo := messageDestinations(t, env, fixtures.BroadcastScheduledID)
@@ -487,7 +488,7 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	messaged := lo.Map(msgs, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.BroadcastRecipientID) })
 	assert.ElementsMatch(t, recipientIDs, messaged, "every recipient ends with one message, each failed with its cause")
 	for _, m := range msgs {
-		assert.Equal(t, outboundmessage.DeliveryStateFailed, m.DeliveryState)
+		assert.Equal(t, deliverystate.Failed, m.DeliveryState)
 		require.NotNil(t, m.Failure)
 	}
 

@@ -5,12 +5,12 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 func TestHandedOverAreTheSentAndTheUnconfirmed(t *testing.T) {
-	assert.Equal(t, []outboundmessage.DeliveryState{outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed}, handedover.States())
-	assert.Equal(t, []outboundmessage.DeliveryState{outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed, outboundmessage.DeliveryStateSkipped},
-		handedover.With(outboundmessage.DeliveryStateSkipped))
+	assert.Equal(t, []deliverystate.State{deliverystate.Sent, deliverystate.Unconfirmed}, handedover.States())
+	assert.Equal(t, []deliverystate.State{deliverystate.Sent, deliverystate.Unconfirmed, deliverystate.Skipped},
+		handedover.With(deliverystate.Skipped))
 }

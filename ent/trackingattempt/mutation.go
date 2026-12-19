@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // Mutation represents an operation that mutates the TrackingAttempt nodes in the graph.
@@ -21,7 +22,7 @@ type Mutation struct {
 	updated_at                *time.Time
 	request_id                *string
 	source                    *string
-	call                      *Call
+	call                      *trackingcall.Call
 	action                    *string
 	outcome                   *string
 	reason                    *string
@@ -187,12 +188,12 @@ func (m *Mutation) ResetSource() {
 }
 
 // SetCall sets the "call" field.
-func (m *Mutation) SetCall(t Call) {
+func (m *Mutation) SetCall(t trackingcall.Call) {
 	m.call = &t
 }
 
 // Call returns the value of the "call" field in the mutation.
-func (m *Mutation) Call() (r Call, exists bool) {
+func (m *Mutation) Call() (r trackingcall.Call, exists bool) {
 	v := m.call
 	if v == nil {
 		return
@@ -905,7 +906,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetSource(v)
 		return nil
 	case FieldCall:
-		v, ok := value.(Call)
+		v, ok := value.(trackingcall.Call)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

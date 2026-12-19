@@ -11,8 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // ID filters vertices based on their ID field.
@@ -376,23 +379,33 @@ func WorkspaceIDNotIn(vs ...int64) predicate.OutboundMessage {
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v Kind) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldKind, v))
+func KindEQ(v messagekind.Kind) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldEQ(FieldKind, vc))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v Kind) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNEQ(FieldKind, v))
+func KindNEQ(v messagekind.Kind) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldKind, vc))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...Kind) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldIn(FieldKind, vs...))
+func KindIn(vs ...messagekind.Kind) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldIn(FieldKind, v...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...Kind) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNotIn(FieldKind, vs...))
+func KindNotIn(vs ...messagekind.Kind) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldKind, v...))
 }
 
 // IdempotencyKeyEQ applies the EQ predicate on the "idempotency_key" field.
@@ -796,23 +809,33 @@ func ProviderMessageIDContainsFold(v string) predicate.OutboundMessage {
 }
 
 // DeliveryStateEQ applies the EQ predicate on the "delivery_state" field.
-func DeliveryStateEQ(v DeliveryState) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldDeliveryState, v))
+func DeliveryStateEQ(v deliverystate.State) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldEQ(FieldDeliveryState, vc))
 }
 
 // DeliveryStateNEQ applies the NEQ predicate on the "delivery_state" field.
-func DeliveryStateNEQ(v DeliveryState) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNEQ(FieldDeliveryState, v))
+func DeliveryStateNEQ(v deliverystate.State) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldDeliveryState, vc))
 }
 
 // DeliveryStateIn applies the In predicate on the "delivery_state" field.
-func DeliveryStateIn(vs ...DeliveryState) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldIn(FieldDeliveryState, vs...))
+func DeliveryStateIn(vs ...deliverystate.State) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldIn(FieldDeliveryState, v...))
 }
 
 // DeliveryStateNotIn applies the NotIn predicate on the "delivery_state" field.
-func DeliveryStateNotIn(vs ...DeliveryState) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNotIn(FieldDeliveryState, vs...))
+func DeliveryStateNotIn(vs ...deliverystate.State) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldDeliveryState, v...))
 }
 
 // SkippedReasonEQ applies the EQ predicate on the "skipped_reason" field.
@@ -1021,23 +1044,33 @@ func DeferralCauseNotNil() predicate.OutboundMessage {
 }
 
 // WindowZonesEQ applies the EQ predicate on the "window_zones" field.
-func WindowZonesEQ(v WindowZones) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldWindowZones, v))
+func WindowZonesEQ(v zonejudgment.Judgment) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldEQ(FieldWindowZones, vc))
 }
 
 // WindowZonesNEQ applies the NEQ predicate on the "window_zones" field.
-func WindowZonesNEQ(v WindowZones) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNEQ(FieldWindowZones, v))
+func WindowZonesNEQ(v zonejudgment.Judgment) predicate.OutboundMessage {
+	vc := v
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldWindowZones, vc))
 }
 
 // WindowZonesIn applies the In predicate on the "window_zones" field.
-func WindowZonesIn(vs ...WindowZones) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldIn(FieldWindowZones, vs...))
+func WindowZonesIn(vs ...zonejudgment.Judgment) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldIn(FieldWindowZones, v...))
 }
 
 // WindowZonesNotIn applies the NotIn predicate on the "window_zones" field.
-func WindowZonesNotIn(vs ...WindowZones) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNotIn(FieldWindowZones, vs...))
+func WindowZonesNotIn(vs ...zonejudgment.Judgment) predicate.OutboundMessage {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldWindowZones, v...))
 }
 
 // ClaimedAtEQ applies the EQ predicate on the "claimed_at" field.

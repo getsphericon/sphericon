@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
@@ -133,7 +134,7 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 // Transactional send made, is ErrMessageNotFound.
 func (m *Module) Message(ctx context.Context, s *ent.Scoped, id int64) (*ent.OutboundMessage, error) {
 	msg, err := s.OutboundMessage().Query().
-		Where(outboundmessage.ID(id), outboundmessage.KindEQ(outboundmessage.KindTransactional)).
+		Where(outboundmessage.ID(id), outboundmessage.KindEQ(messagekind.Transactional)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrMessageNotFound

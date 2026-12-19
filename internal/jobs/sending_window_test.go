@@ -20,7 +20,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // The Sending window (ADR 0134) on the surfaces that send: a Broadcast Recipient outside its window
@@ -145,7 +147,7 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(msg.DeferralCause), "the message keeps why it waited")
-	assert.Equal(t, outboundmessage.WindowZonesOneZone, msg.WindowZones)
+	assert.Equal(t, zonejudgment.OneZone, msg.WindowZones)
 }
 
 // JcWindow texts from 9:00 to 17:00 and its news Broadcast reaches Ada's Boston number at 6:00 in New
@@ -173,7 +175,7 @@ func TestABroadcastTextHeldByTheWindowKeepsItsWaitOnItsMessage(t *testing.T) {
 	require.NoError(t, opened)
 
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(ada.ID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	require.NotNil(t, msg.DeferredSince, "the message keeps since when it waited")
 	assert.WithinDuration(t, first, *msg.DeferredSince, time.Second, "since the first Deferral, not the latest")
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(msg.DeferralCause))

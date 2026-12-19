@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -158,7 +159,7 @@ func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in Sta
 	if err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		u := s.OutboundMessage().Update().
 			Where(
-				outboundmessage.ID(id), outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
+				outboundmessage.ID(id), outboundmessage.DeliveryStateIn(deliverystate.Sent, deliverystate.Unconfirmed),
 				outboundmessage.DeliveredAtIsNil(), outboundmessage.UndeliveredAtIsNil(),
 			)
 		if result == ResultDelivered {

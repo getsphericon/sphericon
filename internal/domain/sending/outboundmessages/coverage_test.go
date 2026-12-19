@@ -22,8 +22,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -401,9 +403,9 @@ func TestClaimErrors(t *testing.T) {
 				raced = true
 				// Another attempt records the same key as sent between our replay check and insert.
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(messagekind.Transactional).SetChannel(channels.Email).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).
-					SetDeliveryState(outboundmessage.DeliveryStateSent).ExecX(ctx)
+					SetDeliveryState(deliverystate.Sent).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
 			return next.Mutate(ctx, m)
@@ -422,8 +424,8 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpCreate) && !raced {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
-					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetDeliveryState(outboundmessage.DeliveryStatePending).SetClaimedAt(time.Now()).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(messagekind.Transactional).SetChannel(channels.Email).
+					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetDeliveryState(deliverystate.Pending).SetClaimedAt(time.Now()).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
 			return next.Mutate(ctx, m)
@@ -440,8 +442,8 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpCreate) && !raced {
 				raced = true
 				// test writes: a concurrent write simulated inside a hook is the race under test
-				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).SetChannel(channels.Email).
-					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetDeliveryState(outboundmessage.DeliveryStatePending).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(messagekind.Transactional).SetChannel(channels.Email).
+					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetDeliveryState(deliverystate.Pending).
 					SetClaimedAt(time.Now().Add(-time.Hour)).SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
@@ -549,7 +551,7 @@ func TestFinishErrors(t *testing.T) {
 	t.Run("recording a skip fails", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
-			if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateSkipped {
+			if st, ok := m.DeliveryState(); ok && st == deliverystate.Skipped {
 				return nil, errors.New("write refused")
 			}
 			return next.Mutate(ctx, m)
@@ -564,7 +566,7 @@ func TestFinishErrors(t *testing.T) {
 		// before the Skipped is written.
 		const key = "transactional:fixture-stale-claim"
 		onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
-			if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateSkipped {
+			if st, ok := m.DeliveryState(); ok && st == deliverystate.Skipped {
 				// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
 				testhelper.UnscopedOf(m.Client()).OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
 					AddAttempt(1).ExecX(ctx)
@@ -584,7 +586,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 	req := transactional("tx:stale-failed", "a@example.com")
 	req = withSubject(req, "{% if %}broken")
 	onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
-		if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateFailed {
+		if st, ok := m.DeliveryState(); ok && st == deliverystate.Failed {
 			// Another attempt takes the claim over just before this one writes.
 			// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
 			testhelper.UnscopedOf(m.Client()).OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
@@ -597,7 +599,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	claim := byKey(t, env, req.Key)
-	assert.Equal(t, outboundmessage.DeliveryStatePending, claim.DeliveryState)
+	assert.Equal(t, deliverystate.Pending, claim.DeliveryState)
 }
 
 // takeoverSender is a provider whose call outlives the lease: another attempt takes the claim
@@ -634,7 +636,7 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	claim := byKey(t, env, req.Key)
-	assert.Equal(t, outboundmessage.DeliveryStatePending, claim.DeliveryState)
+	assert.Equal(t, deliverystate.Pending, claim.DeliveryState)
 }
 
 func TestPreflightErrors(t *testing.T) {

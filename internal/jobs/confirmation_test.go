@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // A refusal of a module, which the job runner ends on any attempt (ADR 0107), fails the
@@ -34,8 +36,8 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 
 	require.True(t, validation.IsRefusal(out.Err), "the refusal ends the job")
 	msg := env.Unscoped.OutboundMessage.Query().
-		Where(outboundmessage.Destination(fixtures.ContactSqConfirmerAliceEmail), outboundmessage.KindEQ(outboundmessage.KindConfirmation)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+		Where(outboundmessage.Destination(fixtures.ContactSqConfirmerAliceEmail), outboundmessage.KindEQ(messagekind.Confirmation)).OnlyX(ctx)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 }
 
 // A provider that refuses the account holds the confirmation email instead of failing it (ADR
@@ -54,7 +56,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	assert.Positive(t, out.Wait, "the job waits on the hold")
 	require.NoError(t, out.Err)
 	failed := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactSqConfirmerAliceEmail),
-		outboundmessage.KindEQ(outboundmessage.KindConfirmation), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed)).ExistX(ctx)
+		outboundmessage.KindEQ(messagekind.Confirmation), outboundmessage.DeliveryStateEQ(deliverystate.Failed)).ExistX(ctx)
 	assert.False(t, failed)
 }
 

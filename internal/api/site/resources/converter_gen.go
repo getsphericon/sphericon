@@ -13,8 +13,6 @@ import (
 	automationsteprecord "github.com/getsphericon/sphericon/ent/automationsteprecord"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
-	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
-	connection "github.com/getsphericon/sphericon/ent/connection"
 	consentrecord "github.com/getsphericon/sphericon/ent/consentrecord"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
@@ -23,14 +21,11 @@ import (
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
-	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
-	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
-	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
 	webhookendpoint "github.com/getsphericon/sphericon/ent/webhookendpoint"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
@@ -101,12 +96,15 @@ import (
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	capturedheader "github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	capturedsurface "github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -114,6 +112,7 @@ import (
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	ordersubscription "github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -121,6 +120,8 @@ import (
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -1642,18 +1643,18 @@ func (c *ConverterImpl) CallbackSetupToResource(source smsroute.CallbackSetup) s
 	}
 	return siteapiCallbackSetup
 }
-func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedmessage.Surface) site.CapturedMessageSurface {
+func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) site.CapturedMessageSurface {
 	var siteapiCapturedMessageSurface site.CapturedMessageSurface
 	switch source {
-	case capturedmessage.SurfaceAutomation:
+	case capturedsurface.Automation:
 		siteapiCapturedMessageSurface = site.CapturedMessageSurfaceAutomation
-	case capturedmessage.SurfaceBroadcast:
+	case capturedsurface.Broadcast:
 		siteapiCapturedMessageSurface = site.CapturedMessageSurfaceBroadcast
-	case capturedmessage.SurfaceConfirmation:
+	case capturedsurface.Confirmation:
 		siteapiCapturedMessageSurface = site.CapturedMessageSurfaceConfirmation
-	case capturedmessage.SurfaceTest:
+	case capturedsurface.Test:
 		siteapiCapturedMessageSurface = site.CapturedMessageSurfaceTest
-	case capturedmessage.SurfaceTransactional:
+	case capturedsurface.Transactional:
 		siteapiCapturedMessageSurface = site.CapturedMessageSurfaceTransactional
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2090,12 +2091,12 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	if pBool5 != nil {
 		siteapiConnectionDetails.CanDelete = *pBool5
 	}
-	var pConnectionOrderSubscriptionState *connection.OrderSubscriptionState
+	var pOrdersubscriptionState *ordersubscription.State
 	if source.Connection != nil {
-		pConnectionOrderSubscriptionState = &source.Connection.OrderSubscriptionState
+		pOrdersubscriptionState = &source.Connection.OrderSubscriptionState
 	}
-	if pConnectionOrderSubscriptionState != nil {
-		siteapiConnectionDetails.OrderSubscriptionState = c.OrderSubscriptionStateToResource(*pConnectionOrderSubscriptionState)
+	if pOrdersubscriptionState != nil {
+		siteapiConnectionDetails.OrderSubscriptionState = c.OrderSubscriptionStateToResource(*pOrdersubscriptionState)
 	}
 	var pTimeTime *time.Time
 	if source.Connection != nil {
@@ -2897,14 +2898,14 @@ func (c *ConverterImpl) CustomFieldsToResources(source []*ent.CustomField) []sit
 	}
 	return siteapiSiteCustomFieldResourceList
 }
-func (c *ConverterImpl) CustomerImportModeToResource(source connection.CustomerImportMode) site.CustomerImportMode {
+func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.Mode) site.CustomerImportMode {
 	var siteapiCustomerImportMode site.CustomerImportMode
 	switch source {
-	case connection.CustomerImportModeAll:
+	case customerimportmode.All:
 		siteapiCustomerImportMode = site.CustomerImportModeAll
-	case connection.CustomerImportModeDisabled:
+	case customerimportmode.Disabled:
 		siteapiCustomerImportMode = site.CustomerImportModeDisabled
-	case connection.CustomerImportModeManual:
+	case customerimportmode.Manual:
 		siteapiCustomerImportMode = site.CustomerImportModeManual
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4925,16 +4926,16 @@ func (c *ConverterImpl) OrderImportProgressToResource(source orderimport.Progres
 	siteapiOrderImportProgress.Processed = source.Processed
 	return siteapiOrderImportProgress
 }
-func (c *ConverterImpl) OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) site.OrderSubscriptionState {
+func (c *ConverterImpl) OrderSubscriptionStateToResource(source ordersubscription.State) site.OrderSubscriptionState {
 	var siteapiOrderSubscriptionState site.OrderSubscriptionState
 	switch source {
-	case connection.OrderSubscriptionStateActive:
+	case ordersubscription.Active:
 		siteapiOrderSubscriptionState = site.OrderSubscriptionStateActive
-	case connection.OrderSubscriptionStateInactive:
+	case ordersubscription.Inactive:
 		siteapiOrderSubscriptionState = site.OrderSubscriptionStateInactive
-	case connection.OrderSubscriptionStateRegistering:
+	case ordersubscription.Registering:
 		siteapiOrderSubscriptionState = site.OrderSubscriptionStateRegistering
-	case connection.OrderSubscriptionStateReleasing:
+	case ordersubscription.Releasing:
 		siteapiOrderSubscriptionState = site.OrderSubscriptionStateReleasing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7211,18 +7212,18 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) site.
 	siteapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return siteapiTelegramStartLinkResource
 }
-func (c *ConverterImpl) StepMessageStateToResource(source outboundmessage.DeliveryState) site.StepMessageState {
+func (c *ConverterImpl) StepMessageStateToResource(source deliverystate.State) site.StepMessageState {
 	var siteapiStepMessageState site.StepMessageState
 	switch source {
-	case outboundmessage.DeliveryStateFailed:
+	case deliverystate.Failed:
 		siteapiStepMessageState = site.StepMessageStateFailed
-	case outboundmessage.DeliveryStatePending:
+	case deliverystate.Pending:
 		siteapiStepMessageState = site.StepMessageStatePending
-	case outboundmessage.DeliveryStateSent:
+	case deliverystate.Sent:
 		siteapiStepMessageState = site.StepMessageStateSent
-	case outboundmessage.DeliveryStateSkipped:
+	case deliverystate.Skipped:
 		siteapiStepMessageState = site.StepMessageStateSkipped
-	case outboundmessage.DeliveryStateUnconfirmed:
+	case deliverystate.Unconfirmed:
 		siteapiStepMessageState = site.StepMessageStateUnconfirmed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7842,44 +7843,44 @@ func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTr
 	}
 	return siteapiSiteTrackingAttempt
 }
-func (c *ConverterImpl) TrackingCallToResource(source trackingattempt.Call) site.SiteTrackingCall {
+func (c *ConverterImpl) TrackingCallToResource(source trackingcall.Call) site.SiteTrackingCall {
 	var siteapiSiteTrackingCall site.SiteTrackingCall
 	switch source {
-	case trackingattempt.CallAlias:
+	case trackingcall.Alias:
 		siteapiSiteTrackingCall = site.SiteTrackingCallAlias
-	case trackingattempt.CallEvent:
+	case trackingcall.Event:
 		siteapiSiteTrackingCall = site.SiteTrackingCallEvent
-	case trackingattempt.CallGroup:
+	case trackingcall.Group:
 		siteapiSiteTrackingCall = site.SiteTrackingCallGroup
-	case trackingattempt.CallIdentify:
+	case trackingcall.Identify:
 		siteapiSiteTrackingCall = site.SiteTrackingCallIdentify
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteTrackingCall
 }
-func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackingdomain.RotationState) site.TrackingDomainRotationState {
+func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackinghost.RotationState) site.TrackingDomainRotationState {
 	var siteapiTrackingDomainRotationState site.TrackingDomainRotationState
 	switch source {
-	case trackingdomain.RotationStateCurrent:
+	case trackinghost.Current:
 		siteapiTrackingDomainRotationState = site.TrackingDomainRotationStateCurrent
-	case trackingdomain.RotationStateReplacement:
+	case trackinghost.Replacement:
 		siteapiTrackingDomainRotationState = site.TrackingDomainRotationStateReplacement
-	case trackingdomain.RotationStateRetired:
+	case trackinghost.Retired:
 		siteapiTrackingDomainRotationState = site.TrackingDomainRotationStateRetired
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiTrackingDomainRotationState
 }
-func (c *ConverterImpl) TrackingDomainServingStateToResource(source trackingdomain.ServingState) site.TrackingDomainServingState {
+func (c *ConverterImpl) TrackingDomainServingStateToResource(source trackinghost.ServingState) site.TrackingDomainServingState {
 	var siteapiTrackingDomainServingState site.TrackingDomainServingState
 	switch source {
-	case trackingdomain.ServingStateDNSVerified:
+	case trackinghost.DNSVerified:
 		siteapiTrackingDomainServingState = site.TrackingDomainServingStateDNSVerified
-	case trackingdomain.ServingStatePending:
+	case trackinghost.Pending:
 		siteapiTrackingDomainServingState = site.TrackingDomainServingStatePending
-	case trackingdomain.ServingStateServing:
+	case trackinghost.Serving:
 		siteapiTrackingDomainServingState = site.TrackingDomainServingStateServing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7902,25 +7903,25 @@ func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) si
 	if pString != nil {
 		siteapiTrackingDomainResource.Host = *pString
 	}
-	var pTrackingdomainRotationState *trackingdomain.RotationState
+	var pTrackinghostRotationState *trackinghost.RotationState
 	if source.Domain != nil {
-		pTrackingdomainRotationState = &source.Domain.RotationState
+		pTrackinghostRotationState = &source.Domain.RotationState
 	}
-	if pTrackingdomainRotationState != nil {
-		siteapiTrackingDomainResource.RotationState = c.TrackingDomainRotationStateToResource(*pTrackingdomainRotationState)
+	if pTrackinghostRotationState != nil {
+		siteapiTrackingDomainResource.RotationState = c.TrackingDomainRotationStateToResource(*pTrackinghostRotationState)
 	}
-	var pTrackingdomainServingState *trackingdomain.ServingState
+	var pTrackinghostServingState *trackinghost.ServingState
 	if source.Domain != nil {
-		pTrackingdomainServingState = &source.Domain.ServingState
+		pTrackinghostServingState = &source.Domain.ServingState
 	}
-	if pTrackingdomainServingState != nil {
-		siteapiTrackingDomainResource.ServingState = c.TrackingDomainServingStateToResource(*pTrackingdomainServingState)
+	if pTrackinghostServingState != nil {
+		siteapiTrackingDomainResource.ServingState = c.TrackingDomainServingStateToResource(*pTrackinghostServingState)
 	}
-	var pTrackingdomainReason *trackingdomain.Reason
+	var pTrackinghostReason *trackinghost.Reason
 	if source.Domain != nil {
-		pTrackingdomainReason = source.Domain.Reason
+		pTrackinghostReason = source.Domain.Reason
 	}
-	siteapiTrackingDomainResource.Reason = optTrackingReason(c, pTrackingdomainReason)
+	siteapiTrackingDomainResource.Reason = optTrackingReason(c, pTrackinghostReason)
 	siteapiTrackingDomainResource.Record = c.CnameRecordToResource(source.Record)
 	siteapiTrackingDomainResource.OwnershipRecord = c.OwnershipRecordToResource(source.OwnershipRecord)
 	var pTimeTime *time.Time
@@ -7958,10 +7959,10 @@ func (c *ConverterImpl) TrackingDomainsToResources(source []trackingdomains.View
 	}
 	return siteapiTrackingDomainResourceList
 }
-func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) site.TrackingReason {
+func (c *ConverterImpl) TrackingReasonToResource(source trackinghost.Reason) site.TrackingReason {
 	var siteapiTrackingReason site.TrackingReason
 	switch source {
-	case trackingdomain.ReasonHostTaken:
+	case trackinghost.HostTaken:
 		siteapiTrackingReason = site.TrackingReasonHostTaken
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

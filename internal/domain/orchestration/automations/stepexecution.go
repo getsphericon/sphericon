@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -452,7 +453,7 @@ func messagesOf(ctx context.Context, s *ent.Scoped, runID int64, b automationste
 // click read it alike.
 func sentMessageOf(msg *ent.OutboundMessage) condition.SentMessage {
 	return condition.SentMessage{
-		Tracked: msg.DeliveryState == outboundmessage.DeliveryStateSent && outboundmessages.IsTracked(msg),
+		Tracked: msg.DeliveryState == deliverystate.Sent && outboundmessages.IsTracked(msg),
 		Opened:  msg.OpenedAt != nil,
 		Clicked: msg.ClickedAt != nil,
 	}

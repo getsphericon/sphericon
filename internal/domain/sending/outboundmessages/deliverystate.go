@@ -2,7 +2,7 @@ package outboundmessages
 
 import (
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // DeliveryState is where a message is in its delivery: what the send decided, and for a sent one
@@ -32,15 +32,15 @@ const (
 // report that came first.
 func DeliveryStateOf(m *ent.OutboundMessage) DeliveryState {
 	switch m.DeliveryState {
-	case outboundmessage.DeliveryStatePending:
+	case deliverystate.Pending:
 		return DeliveryPending
-	case outboundmessage.DeliveryStateSkipped:
+	case deliverystate.Skipped:
 		return DeliverySkipped
-	case outboundmessage.DeliveryStateFailed:
+	case deliverystate.Failed:
 		return DeliveryFailed
-	case outboundmessage.DeliveryStateUnconfirmed:
+	case deliverystate.Unconfirmed:
 		return DeliveryUnconfirmed
-	case outboundmessage.DeliveryStateSent:
+	case deliverystate.Sent:
 		// What the provider reported since the send.
 		switch {
 		case m.BouncedAt != nil:

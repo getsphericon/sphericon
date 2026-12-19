@@ -12,16 +12,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -75,16 +71,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -190,7 +190,8 @@ type Inputs interface {
 	// goverter:map . Definition | onsiteFormDraftDefinition
 	OnsiteFormDraft(source *siteapi.SiteOnsiteFormInput) onsiteforms.UpdateInput
 
-	CustomerImportMode(source siteapi.CustomerImportMode) connection.CustomerImportMode
+	// goverter:enum:transform value
+	CustomerImportMode(source siteapi.CustomerImportMode) customerimportmode.Mode
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	// goverter:map ProviderId ProviderID
@@ -209,7 +210,7 @@ type Inputs interface {
 	KnownSenderCreate(source siteapi.KnownSenderSetupInput) (integrations.CreateInput, error)
 
 	// goverter:enum:transform value
-	SendingSetupOperation(source siteapi.SendingSetupOperation) sendingsetupsubmission.Operation
+	SendingSetupOperation(source siteapi.SendingSetupOperation) sendingsetup.Operation
 
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
@@ -453,12 +454,13 @@ type Inputs interface {
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
 	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent DeliveryStateSent
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed DeliveryStateFailed
-	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending DeliveryStatePending
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateSuppressed DeliveryStateSkipped
-	// goverter:enum:map SiteTransactionalEmailDeliveryStateUnconfirmed DeliveryStateUnconfirmed
-	TransactionalStatus(source siteapi.SiteTransactionalEmailDeliveryState) outboundmessage.DeliveryState
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent Sent
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed Failed
+	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending Pending
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateSuppressed Skipped
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateUnconfirmed Unconfirmed
+	// goverter:enum:transform value
+	TransactionalStatus(source siteapi.SiteTransactionalEmailDeliveryState) deliverystate.State
 	// goverter:map DeliveryState DeliveryStates
 	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
 	// goverter:map State States
@@ -565,7 +567,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	EnrollmentProgressState(source siteapi.EnrollmentProgressState) automationrun.ProgressState
 	// goverter:enum:transform value
-	TrackingCall(source siteapi.SiteTrackingCall) trackingattempt.Call
+	TrackingCall(source siteapi.SiteTrackingCall) trackingcall.Call
 
 	IntegrationCreate(source *siteapi.SiteCreateIntegrationInput) (integrations.CreateInput, error)
 	// The credentials are saved apart (IntegrationCredentials): an update keeps them.
@@ -1723,7 +1725,7 @@ func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
 func trackingSourceIn(o siteapi.OptString) string { return o.Or("") }
 
 // trackingCallIn is the call the live event list is narrowed to: empty for every one.
-func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingattempt.Call {
+func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingcall.Call {
 	v, ok := o.Get()
 	if !ok {
 		return ""

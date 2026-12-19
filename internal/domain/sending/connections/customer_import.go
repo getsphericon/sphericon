@@ -8,11 +8,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 )
 
 // CustomerImportSettings is the saved policy for a store's customer fields.
 type CustomerImportSettings struct {
-	Mode   connection.CustomerImportMode
+	Mode   customerimportmode.Mode
 	Fields []string
 }
 

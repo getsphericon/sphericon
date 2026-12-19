@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 )
 
 var _ = db.Declare(
@@ -45,7 +46,7 @@ const (
 
 type SetupSubmission struct {
 	CallerID  int64
-	Operation sendingsetupsubmission.Operation
+	Operation sendingsetup.Operation
 	Key       uuid.UUID
 }
 
@@ -54,7 +55,7 @@ type SetupCaller struct {
 	Key      uuid.UUID
 }
 
-func (c SetupCaller) Submission(operation sendingsetupsubmission.Operation) SetupSubmission {
+func (c SetupCaller) Submission(operation sendingsetup.Operation) SetupSubmission {
 	return SetupSubmission{CallerID: c.CallerID, Key: c.Key, Operation: operation}
 }
 
@@ -89,15 +90,15 @@ func outcomeOf(row *ent.SendingSetupSubmission, now time.Time) SetupOutcome {
 	case !now.Before(row.CreatedAt.Add(idempotencykeys.Lifetime)):
 		// Keep the identity after expiry so an old ID cannot start a new submission.
 		return SetupOutcome{State: SetupExpired}
-	case row.SetupState == sendingsetupsubmission.SetupStateConnected:
+	case row.SetupState == sendingsetup.Connected:
 		return SetupOutcome{State: SetupConnected, ConnectionID: row.ConnectionID, SenderID: row.SenderID}
-	case row.SetupState == sendingsetupsubmission.SetupStateRejected && row.ConnectionID != nil:
+	case row.SetupState == sendingsetup.Rejected && row.ConnectionID != nil:
 		return SetupOutcome{State: SetupSenderRequired, ConnectionID: row.ConnectionID, Errors: row.SenderErrors}
-	case row.SetupState == sendingsetupsubmission.SetupStateRemotePlanned:
+	case row.SetupState == sendingsetup.RemotePlanned:
 		return SetupOutcome{State: SetupUnconfirmed, ConnectionID: row.ConnectionID}
-	case row.Operation == sendingsetupsubmission.OperationAccount && row.SetupState == sendingsetupsubmission.SetupStateAccountSaved:
+	case row.Operation == sendingsetup.Account && row.SetupState == sendingsetup.AccountSaved:
 		return SetupOutcome{State: SetupSaved, ConnectionID: row.ConnectionID}
-	case row.SetupState == sendingsetupsubmission.SetupStateRejected:
+	case row.SetupState == sendingsetup.Rejected:
 		return SetupOutcome{State: SetupRejected}
 	case !now.Before(row.LeasedAt.Add(idempotencykeys.Lease)):
 		return SetupOutcome{State: SetupRetryable, ConnectionID: row.ConnectionID}
@@ -147,7 +148,7 @@ func (m *Module) openSetupFingerprint(s *ent.Scoped, row *ent.SendingSetupSubmis
 
 func (m *Module) CreateAccountSetup(ctx context.Context, s *ent.Scoped, caller SetupCaller, input CreateInput) (SetupOutcome, error) {
 	claim, err := m.ClaimSetup(ctx, s, SetupClaimInput{
-		Submission: caller.Submission(sendingsetupsubmission.OperationAccount),
+		Submission: caller.Submission(sendingsetup.Account),
 		Input:      input,
 	})
 	if err != nil || claim.Outcome.State != "" {
@@ -221,7 +222,7 @@ func (m *Module) ClaimSetup(ctx context.Context, s *ent.Scoped, in SetupClaimInp
 	}
 	id, err := s.SendingSetupSubmission().Create().
 		SetCallerID(identity.CallerID).SetOperation(identity.Operation).SetSubmissionKey(identity.databaseKey()).
-		SetNillableConnectionID(in.ConnectionID).SetSetupState(sendingsetupsubmission.SetupStateClaimed).
+		SetNillableConnectionID(in.ConnectionID).SetSetupState(sendingsetup.Claimed).
 		SetSealedFingerprint(sealed).SetGeneration(1).SetLeasedAt(now).SetCreatedAt(now).
 		OnConflictColumns(sendingsetupsubmission.FieldWorkspaceID, sendingsetupsubmission.FieldCallerID,
 			sendingsetupsubmission.FieldOperation, sendingsetupsubmission.FieldSubmissionKey).
@@ -278,8 +279,8 @@ func (a SetupAttempt) update(s *ent.Scoped, now time.Time) *ent.SendingSetupSubm
 func (a SetupAttempt) owned(now time.Time) []predicate.SendingSetupSubmission {
 	owned := []predicate.SendingSetupSubmission{
 		sendingsetupsubmission.ID(a.id), sendingsetupsubmission.Generation(a.generation),
-		sendingsetupsubmission.SetupStateNotIn(sendingsetupsubmission.SetupStateConnected, sendingsetupsubmission.SetupStateRejected),
-		sendingsetupsubmission.Or(sendingsetupsubmission.OperationNEQ(sendingsetupsubmission.OperationAccount), sendingsetupsubmission.ConnectionIDIsNil()),
+		sendingsetupsubmission.SetupStateNotIn(sendingsetup.Connected, sendingsetup.Rejected),
+		sendingsetupsubmission.Or(sendingsetupsubmission.OperationNEQ(sendingsetup.Account), sendingsetupsubmission.ConnectionIDIsNil()),
 	}
 	if !a.repair {
 		owned = append(owned, sendingsetupsubmission.CreatedAtGT(now.Add(-idempotencykeys.Lifetime)))

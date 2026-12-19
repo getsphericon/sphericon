@@ -7,7 +7,6 @@ import (
 	"fmt"
 	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
-	connection "github.com/getsphericon/sphericon/ent/connection"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	external "github.com/getsphericon/sphericon/gen/external"
@@ -36,6 +35,7 @@ import (
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -452,19 +452,19 @@ func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput, 
 	}
 	return contactsCustomFieldUpdateInput, nil
 }
-func (c *InputsImpl) CustomerImportMode(source external.CustomerImportMode) connection.CustomerImportMode {
-	var connectionCustomerImportMode connection.CustomerImportMode
+func (c *InputsImpl) CustomerImportMode(source external.CustomerImportMode) customerimportmode.Mode {
+	var customerimportmodeMode customerimportmode.Mode
 	switch source {
 	case external.CustomerImportModeAll:
-		connectionCustomerImportMode = connection.CustomerImportModeAll
+		customerimportmodeMode = customerimportmode.All
 	case external.CustomerImportModeDisabled:
-		connectionCustomerImportMode = connection.CustomerImportModeDisabled
+		customerimportmodeMode = customerimportmode.Disabled
 	case external.CustomerImportModeManual:
-		connectionCustomerImportMode = connection.CustomerImportModeManual
+		customerimportmodeMode = customerimportmode.Manual
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return connectionCustomerImportMode
+	return customerimportmodeMode
 }
 func (c *InputsImpl) CustomerImportSettings(source *external.SetCustomerImportInput) connections.CustomerImportSettings {
 	var connectionsCustomerImportSettings connections.CustomerImportSettings

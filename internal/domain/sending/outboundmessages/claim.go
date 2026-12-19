@@ -19,8 +19,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // The unique constraints of the Outbound messages and their tracked links (ADR 0106): no client can
@@ -79,7 +82,7 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, req Request, dest str
 		}
 		existing = n.holder
 	}
-	if existing.DeliveryState != outboundmessage.DeliveryStatePending {
+	if existing.DeliveryState != deliverystate.Pending {
 		r := replayResult(existing)
 		return claimed{}, &r, nil
 	}
@@ -222,10 +225,10 @@ type capOutcome struct {
 // the cap does to it.
 func overCap(req Request, sts frequencycap.Standings, targets []target, now time.Time) (capOutcome, error) {
 	switch kind := req.Kind(); kind {
-	case outboundmessage.KindBroadcast:
+	case messagekind.Broadcast:
 		// A Broadcast Recipient over the cap is Skipped, so a Broadcast is not delivered days late.
 		return capOutcome{skip: skipreason.FrequencyCap}, nil
-	case outboundmessage.KindAutomation:
+	case messagekind.Automation:
 		// An Automation send waits at its step until a place frees, so the sequence keeps its
 		// order; for one period at most from when its wait there began, then it is Skipped and the
 		// Enrollment moves on.
@@ -233,7 +236,7 @@ func overCap(req Request, sts frequencycap.Standings, targets []target, now time
 			return capOutcome{until: until}, nil
 		}
 		return capOutcome{skip: skipreason.FrequencyCap}, nil
-	case outboundmessage.KindTransactional, outboundmessage.KindConfirmation, outboundmessage.KindPreference:
+	case messagekind.Transactional, messagekind.Confirmation, messagekind.Preference:
 		// Neither counts, so neither is ever over a cap (kindPolicy.counts).
 		return capOutcome{}, fmt.Errorf("outbound: a message of kind %q is never over a Frequency cap", kind)
 	}
@@ -302,7 +305,7 @@ func (m *Module) skipUnclaimed(ctx context.Context, s *ent.Scoped, req Request, 
 		}
 		existing = holder
 	}
-	if existing.DeliveryState != outboundmessage.DeliveryStatePending {
+	if existing.DeliveryState != deliverystate.Pending {
 		return replayResult(existing), nil
 	}
 	msg, replay, err := m.adopt(ctx, s, req, existing)
@@ -339,7 +342,7 @@ func (m *Module) beforePendingOutcome(ctx context.Context, s *ent.Scoped, req Re
 // decidedSkipped is the Result of a Skipped row written before any claim, once written: the source's
 // stop is asked (Request.Stopped), and a stopped source has the row withdrawn.
 func (m *Module) decidedSkipped(ctx context.Context, s *ent.Scoped, req Request, id int64, reason skipreason.Reason) (Result, error) {
-	withdrawn, err := withdrawIfStopped(ctx, s, req.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped))
+	withdrawn, err := withdrawIfStopped(ctx, s, req.Stopped, id, outboundmessage.DeliveryStateEQ(deliverystate.Skipped))
 	if err != nil || withdrawn {
 		return lo.FromPtr(withdrawnResult(withdrawn)), err
 	}
@@ -351,7 +354,7 @@ func (m *Module) decidedSkipped(ctx context.Context, s *ent.Scoped, req Request,
 
 // skippedMessage is the new Outbound message of req decided Skipped with reason before any claim.
 func (m *Module) skippedMessage(s *ent.Scoped, req Request, dest string, g gateResult, reason skipreason.Reason) *ent.OutboundMessageScopedCreate {
-	return m.newMessage(s, req, dest, g).SetDeliveryState(outboundmessage.DeliveryStateSkipped).SetSkippedReason(reason)
+	return m.newMessage(s, req, dest, g).SetDeliveryState(deliverystate.Skipped).SetSkippedReason(reason)
 }
 
 // newMessage is the new Outbound message of req under its key, as a claim and a Skipped decided
@@ -361,7 +364,7 @@ func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResul
 	create := s.OutboundMessage().Create().
 		SetIdempotencyKey(req.Key).
 		SetChannel(req.Channel()).
-		SetDeliveryState(outboundmessage.DeliveryStatePending).
+		SetDeliveryState(deliverystate.Pending).
 		SetClaimedAt(m.claimTime()).
 		SetLeaseEndsAt(m.leaseEnd())
 	if dest != "" {
@@ -451,7 +454,7 @@ func (m *Module) takeUnconfirmed(ctx context.Context, s *ent.Scoped, claim *ent.
 // Unconfirmed, fenced by its attempt and its lapsed lease. The message counts from when it was handed
 // over.
 func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.OutboundMessage) error {
-	return m.moveToOutcome(ctx, s, claim, outboundmessage.DeliveryStateUnconfirmed, systemevent.MessageUnconfirmed, outcomeLeaseExpired, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+	return m.moveToOutcome(ctx, s, claim, deliverystate.Unconfirmed, systemevent.MessageUnconfirmed, outcomeLeaseExpired, func(ts *ent.Scoped, state deliverystate.State) error {
 		return move(ctx, ts, claim, []predicate.OutboundMessage{
 			outboundmessage.Attempt(claim.Attempt),
 			outboundmessage.HandedOverAtNotNil(),
@@ -547,7 +550,7 @@ func (m *Module) unmark(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMes
 // unconfirm records the claimed message Unconfirmed: the provider's answer never came, at, the time
 // it was handed over, is when it counts from.
 func (m *Module) unconfirm(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, at time.Time) (Result, error) {
-	if err := m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateUnconfirmed, systemevent.MessageUnconfirmed, outcomeAnswerUnknown, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+	if err := m.moveToOutcome(ctx, s, msg, deliverystate.Unconfirmed, systemevent.MessageUnconfirmed, outcomeAnswerUnknown, func(ts *ent.Scoped, state deliverystate.State) error {
 		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetSentAt(at) })
 	}); err != nil {
 		return Result{}, err
@@ -690,7 +693,7 @@ func (m *Module) leaseEnd() time.Time { return m.claimTime().Add(m.lease) }
 func ownsClaim(msg *ent.OutboundMessage) []predicate.OutboundMessage {
 	return append([]predicate.OutboundMessage{
 		outboundmessage.ID(msg.ID),
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending),
+		outboundmessage.DeliveryStateEQ(deliverystate.Pending),
 	}, claimFence(msg)...)
 }
 
@@ -744,7 +747,7 @@ func (m *Module) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 // skip records the claimed message Skipped with its reason.
 func (m *Module) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, reason skipreason.Reason) (Result, error) {
 	// A lost fence means the claim was taken over while we worked.
-	if err := m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateSkipped, systemevent.MessageSkipped, string(reason), func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+	if err := m.moveToOutcome(ctx, s, msg, deliverystate.Skipped, systemevent.MessageSkipped, string(reason), func(ts *ent.Scoped, state deliverystate.State) error {
 		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) })
 	}); err != nil {
 		return Result{}, err
@@ -754,7 +757,7 @@ func (m *Module) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessa
 
 // fail records the claimed message Failed with what it failed with.
 func (m *Module) fail(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure, kind string) (Result, error) {
-	if err := m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateFailed, systemevent.MessageFailed, kind, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+	if err := m.moveToOutcome(ctx, s, msg, deliverystate.Failed, systemevent.MessageFailed, kind, func(ts *ent.Scoped, state deliverystate.State) error {
 		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
 	}); err != nil {
 		return Result{}, err
@@ -764,14 +767,14 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessa
 
 // windowZones is how the Sending window judged a send, as its message keeps it (ADR 0134): by no
 // window, in no zone, in one, or in several.
-func windowZones(j sendingwindow.Judgement) outboundmessage.WindowZones {
+func windowZones(j sendingwindow.Judgement) zonejudgment.Judgment {
 	switch {
 	case !j.Windowed:
-		return outboundmessage.WindowZonesUnjudged
+		return zonejudgment.Unjudged
 	case j.Zones == 0:
-		return outboundmessage.WindowZonesNoZone
+		return zonejudgment.NoZone
 	case j.Zones == 1:
-		return outboundmessage.WindowZonesOneZone
+		return zonejudgment.OneZone
 	}
-	return outboundmessage.WindowZonesSeveralZones
+	return zonejudgment.SeveralZones
 }

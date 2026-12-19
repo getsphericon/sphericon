@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -83,7 +84,7 @@ func (_c *CapturedMessageCreate) SetNillableOutboundMessageID(v *int64) *Capture
 }
 
 // SetSurface sets the "surface" field.
-func (_c *CapturedMessageCreate) SetSurface(v capturedmessage.Surface) *CapturedMessageCreate {
+func (_c *CapturedMessageCreate) SetSurface(v capturedsurface.Surface) *CapturedMessageCreate {
 	_c.mutation.SetSurface(v)
 	return _c
 }

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -37,7 +38,7 @@ type CapturedMessage struct {
 	// OutboundMessageID holds the value of the "outbound_message_id" field.
 	OutboundMessageID *int64 `json:"outbound_message_id,omitempty"`
 	// Surface holds the value of the "surface" field.
-	Surface capturedmessage.Surface `json:"surface,omitempty"`
+	Surface capturedsurface.Surface `json:"surface,omitempty"`
 	// SendingSource holds the value of the "sending_source" field.
 	SendingSource *sendingsource.Kind `json:"sending_source,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
@@ -211,7 +212,7 @@ func (_m *CapturedMessage) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field surface", values[i])
 			} else if value.Valid {
-				_m.Surface = capturedmessage.Surface(value.String)
+				_m.Surface = capturedsurface.Surface(value.String)
 			}
 		case capturedmessage.FieldSendingSource:
 			if value, ok := values[i].(*sql.NullString); !ok {

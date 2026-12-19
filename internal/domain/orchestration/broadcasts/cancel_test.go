@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -213,7 +214,7 @@ func TestAMessageClaimedBeforeCancelGoesOn(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, bob))
 
 	assert.Zero(t, cancelled.Unsent)
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(bob).DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, d.messageOf(bob).DeliveryState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.UnsubscribedSource: 1}}, d.stats())
 }
 

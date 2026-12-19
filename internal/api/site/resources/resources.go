@@ -22,8 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactimport"
@@ -32,14 +30,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
-	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -116,12 +111,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -129,6 +127,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -139,6 +138,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -519,7 +520,7 @@ type Converter interface {
 
 	// The two enums hold the same calls (ADR 0236, 0171).
 	// goverter:enum:transform value
-	TrackingCallToResource(source trackingattempt.Call) siteapi.SiteTrackingCall
+	TrackingCallToResource(source trackingcall.Call) siteapi.SiteTrackingCall
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map Payload Payload | jsonObject
 	// goverter:map EventSourceInputID InputId | optEntityID
@@ -934,7 +935,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) siteapi.CustomerImportSettings
 	// goverter:enum:transform value
-	CustomerImportModeToResource(source connection.CustomerImportMode) siteapi.CustomerImportMode
+	CustomerImportModeToResource(source customerimportmode.Mode) siteapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
 	CustomerImportPageToResource(source customerimport.Page) siteapi.CustomerImportPage
 	OrderImportProgressToResource(source orderimport.Progress) siteapi.OrderImportProgress
@@ -953,7 +954,7 @@ type Converter interface {
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.SiteConnectionDependencies
 	// goverter:enum:transform value
-	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) siteapi.OrderSubscriptionState
+	OrderSubscriptionStateToResource(source ordersubscription.State) siteapi.OrderSubscriptionState
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
@@ -1326,7 +1327,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	StepOutcomeToResource(source automationsteprecord.Outcome) siteapi.StepOutcome
 	// goverter:enum:transform value
-	StepMessageStateToResource(source outboundmessage.DeliveryState) siteapi.StepMessageState
+	StepMessageStateToResource(source deliverystate.State) siteapi.StepMessageState
 	// goverter:map ImageURL ImageUrl
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
@@ -1684,7 +1685,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	PreferenceChannelToResource(source channels.Channel) siteapi.SitePreferenceChannel
 	// goverter:enum:transform value
-	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
+	CapturedMessageSurfaceToResource(source capturedsurface.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
@@ -1750,7 +1751,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	SuppressionReasonToResource(source suppression.Reason) siteapi.SuppressionReason
 	// goverter:enum:transform value
-	TrackingReasonToResource(source trackingdomain.Reason) siteapi.TrackingReason
+	TrackingReasonToResource(source trackinghost.Reason) siteapi.TrackingReason
 	// goverter:enum:transform value
 	SkippedReasonToResource(source skipreason.Reason) siteapi.SkippedReason
 	// goverter:enum:transform value
@@ -1762,9 +1763,9 @@ type Converter interface {
 	// goverter:map Member Cause
 	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) siteapi.DeferralCauseCount
 	// goverter:enum:transform value
-	TrackingDomainServingStateToResource(source trackingdomain.ServingState) siteapi.TrackingDomainServingState
+	TrackingDomainServingStateToResource(source trackinghost.ServingState) siteapi.TrackingDomainServingState
 	// goverter:enum:transform value
-	TrackingDomainRotationStateToResource(source trackingdomain.RotationState) siteapi.TrackingDomainRotationState
+	TrackingDomainRotationStateToResource(source trackinghost.RotationState) siteapi.TrackingDomainRotationState
 	// goverter:enum:transform value
 	WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) siteapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
@@ -2111,15 +2112,15 @@ func transactionalChannel(channels.Channel) siteapi.SiteTransactionalEmailChanne
 // send status enum.
 func transactionalDeliveryState(m *ent.OutboundMessage) siteapi.SiteTransactionalEmailDeliveryState {
 	switch m.DeliveryState {
-	case outboundmessage.DeliveryStateSent:
+	case deliverystate.Sent:
 		return siteapi.SiteTransactionalEmailDeliveryStateSent
-	case outboundmessage.DeliveryStateSkipped:
+	case deliverystate.Skipped:
 		return siteapi.SiteTransactionalEmailDeliveryStateSuppressed
-	case outboundmessage.DeliveryStateFailed:
+	case deliverystate.Failed:
 		return siteapi.SiteTransactionalEmailDeliveryStateFailed
-	case outboundmessage.DeliveryStateUnconfirmed:
+	case deliverystate.Unconfirmed:
 		return siteapi.SiteTransactionalEmailDeliveryStateUnconfirmed
-	case outboundmessage.DeliveryStatePending:
+	case deliverystate.Pending:
 		return siteapi.SiteTransactionalEmailDeliveryStatePending
 	}
 	return siteapi.SiteTransactionalEmailDeliveryStatePending
@@ -2127,7 +2128,7 @@ func transactionalDeliveryState(m *ent.OutboundMessage) siteapi.SiteTransactiona
 
 // transactionalError exposes the failure text only for a failed send.
 func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
-	if m.DeliveryState != outboundmessage.DeliveryStateFailed || m.Failure == nil {
+	if m.DeliveryState != deliverystate.Failed || m.Failure == nil {
 		return siteapi.NilString{Null: true}
 	}
 	return siteapi.NewNilString(*m.Failure)
@@ -2656,7 +2657,7 @@ func optConsentDecision(c Converter, v *consentrecord.Decision) siteapi.OptSiteO
 	return convert.OptVia[siteapi.OptSiteOptionalConsentDecision](v, c.OptionalConsentDecisionToResource)
 }
 
-func optTrackingReason(c Converter, v *trackingdomain.Reason) siteapi.OptTrackingReason {
+func optTrackingReason(c Converter, v *trackinghost.Reason) siteapi.OptTrackingReason {
 	return convert.OptVia[siteapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
@@ -3714,7 +3715,7 @@ func optStepOutcome(c Converter, v *automationsteprecord.Outcome) siteapi.OptSte
 	return convert.OptVia[siteapi.OptStepOutcome](v, c.StepOutcomeToResource)
 }
 
-func optStepMessageState(c Converter, v *outboundmessage.DeliveryState) siteapi.OptStepMessageState {
+func optStepMessageState(c Converter, v *deliverystate.State) siteapi.OptStepMessageState {
 	return convert.OptVia[siteapi.OptStepMessageState](v, c.StepMessageStateToResource)
 }
 

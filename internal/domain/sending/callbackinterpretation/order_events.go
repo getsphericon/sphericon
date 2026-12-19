@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 const orderEventAttempts = 5
@@ -76,7 +77,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 		if current.Paused {
 			return nil
 		}
-		if current.OrderSubscriptionState != connection.OrderSubscriptionStateActive {
+		if current.OrderSubscriptionState != ordersubscription.Active {
 			return inbound.ErrUnavailable
 		}
 		id, err := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).

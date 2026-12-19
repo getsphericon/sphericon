@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -239,7 +240,7 @@ func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.NotNil(t, msg.SentAt)
 	sentTo := d.box.recipients()
 	assert.Equal(t, []string{fixtures.ContactBcRelayAliceEmail}, sentTo)
@@ -270,7 +271,7 @@ func TestRecipientWithoutEmailIsSkippedNoDestination(t *testing.T) {
 	assert.Empty(t, d.box.sent)
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState, "every recipient ends with exactly one message")
+	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState, "every recipient ends with exactly one message")
 	assert.Equal(t, skipreason.NoDestination, *msg.SkippedReason)
 	assert.Equal(t, d.broadcastID, *msg.BroadcastID)
 }
@@ -281,7 +282,7 @@ func TestSuppressedRecipientIsSkippedNotFailed(t *testing.T) {
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, d.messageOf(id).DeliveryState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.Suppressed: 1}}, d.stats())
 	assert.Empty(t, d.box.sent)
 }
@@ -295,7 +296,7 @@ func TestRecipientInTheControlGroupIsSkipped(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), s, fixtures.BroadcastRecipientControlledMemberID))
 
 	msg := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(fixtures.BroadcastRecipientControlledMemberID)).OnlyX(d.t.Context())
-	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.ControlGroup, *msg.SkippedReason)
 	figures, err := d.broadcasts().StatsOf(d.t.Context(), s, fixtures.BroadcastControlledSendingID)
 	require.NoError(t, err)
@@ -310,7 +311,7 @@ func TestRecipientThatCannotRenderFails(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 	assert.NotNil(t, msg.Failure)
 }
 
@@ -390,7 +391,7 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 	clock.Advance(time.Minute)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
-	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Sent, d.messageOf(id).DeliveryState)
 	rec := d.recipientRow(id)
 	assert.Nil(t, rec.DeferredUntil)
 	assert.Nil(t, rec.DeferralCause)

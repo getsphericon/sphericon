@@ -8,12 +8,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // AttemptFilter narrows the tracking attempts ListAttempts returns; a zero field does not filter.
 type AttemptFilter struct {
 	Source, Outcome, Action, Identifier string
-	Call                                trackingattempt.Call
+	Call                                trackingcall.Call
 	InputID                             int64
 }
 

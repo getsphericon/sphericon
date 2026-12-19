@@ -27,6 +27,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -98,7 +100,7 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 
 func (p preparedCreate) save(ctx context.Context, s *ent.Scoped) (*ent.Connection, error) {
 	return s.Connection().Create().
-		SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).SetName(p.name).SetProviderID(p.provider).
+		SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).SetName(p.name).SetProviderID(p.provider).
 		SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
 		SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).Save(ctx)
 }
@@ -441,7 +443,7 @@ func deleteBlocker(current *ent.Connection, hasSenders bool) DeleteBlocker {
 }
 
 func orderSubscriptionInUse(current *ent.Connection) bool {
-	return current.OrderSubscriptionState != connection.OrderSubscriptionStateInactive
+	return current.OrderSubscriptionState != ordersubscription.Inactive
 }
 
 func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {

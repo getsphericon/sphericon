@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -65,7 +66,7 @@ func (_c *SendingSetupSubmissionCreate) SetCallerID(v int64) *SendingSetupSubmis
 }
 
 // SetOperation sets the "operation" field.
-func (_c *SendingSetupSubmissionCreate) SetOperation(v sendingsetupsubmission.Operation) *SendingSetupSubmissionCreate {
+func (_c *SendingSetupSubmissionCreate) SetOperation(v sendingsetup.Operation) *SendingSetupSubmissionCreate {
 	_c.mutation.SetOperation(v)
 	return _c
 }
@@ -157,7 +158,7 @@ func (_c *SendingSetupSubmissionCreate) SetSenderErrors(v map[string][]string) *
 }
 
 // SetSetupState sets the "setup_state" field.
-func (_c *SendingSetupSubmissionCreate) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionCreate {
+func (_c *SendingSetupSubmissionCreate) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionCreate {
 	_c.mutation.SetSetupState(v)
 	return _c
 }
@@ -577,7 +578,7 @@ func (u *SendingSetupSubmissionUpsert) ClearSenderErrors() *SendingSetupSubmissi
 }
 
 // SetSetupState sets the "setup_state" field.
-func (u *SendingSetupSubmissionUpsert) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionUpsert {
+func (u *SendingSetupSubmissionUpsert) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionUpsert {
 	u.Set(sendingsetupsubmission.FieldSetupState, v)
 	return u
 }
@@ -830,7 +831,7 @@ func (u *SendingSetupSubmissionUpsertOne) ClearSenderErrors() *SendingSetupSubmi
 }
 
 // SetSetupState sets the "setup_state" field.
-func (u *SendingSetupSubmissionUpsertOne) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionUpsertOne {
+func (u *SendingSetupSubmissionUpsertOne) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionUpsertOne {
 	return u.Update(func(s *SendingSetupSubmissionUpsert) {
 		s.SetSetupState(v)
 	})
@@ -1251,7 +1252,7 @@ func (u *SendingSetupSubmissionUpsertBulk) ClearSenderErrors() *SendingSetupSubm
 }
 
 // SetSetupState sets the "setup_state" field.
-func (u *SendingSetupSubmissionUpsertBulk) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionUpsertBulk {
+func (u *SendingSetupSubmissionUpsertBulk) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionUpsertBulk {
 	return u.Update(func(s *SendingSetupSubmissionUpsert) {
 		s.SetSetupState(v)
 	})

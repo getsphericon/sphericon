@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // A Transactional send references only transactional Templates (ADR 0255): a marketing one is
@@ -69,9 +71,9 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 
 	msg, err := env.Unscoped.OutboundMessage.Get(ctx, res.ID)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, res.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, res.DeliveryState)
 	assert.Equal(t, "receipt@example.com", res.Destination)
-	assert.Equal(t, outboundmessage.KindTransactional, msg.Kind)
+	assert.Equal(t, messagekind.Transactional, msg.Kind)
 	assert.Equal(t, "receipt@example.com", msg.Destination)
 }
 
@@ -107,7 +109,7 @@ func TestSendTransactionalOfAnOperationFindsTheMessageItsFirstAttemptMade(t *tes
 	require.NoError(t, err)
 
 	assert.Equal(t, first.ID, again.ID)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, again.DeliveryState)
+	assert.Equal(t, deliverystate.Sent, again.DeliveryState)
 	assert.Equal(t, []string{"a@example.com"}, sentTo(env), "one provider call in all")
 	assert.Equal(t, "transactional:41", first.IdempotencyKey)
 }

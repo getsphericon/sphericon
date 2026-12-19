@@ -115,27 +115,37 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -24620,7 +24630,7 @@ func (x *CapturedMessageScopedCreate) SetNillableOutboundMessageID(v *int64) *Ca
 const RoleOf_CapturedMessageScopedCreate_SetNillableOutboundMessageID = RoleStep
 
 // SetSurface sets the "surface" field.
-func (x *CapturedMessageScopedCreate) SetSurface(v capturedmessage.Surface) *CapturedMessageScopedCreate {
+func (x *CapturedMessageScopedCreate) SetSurface(v capturedsurface.Surface) *CapturedMessageScopedCreate {
 	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetSurface(v) })
 	return x
 }
@@ -26755,7 +26765,7 @@ func (x *ConnectionScopedCreate) SetNillableOrderSubscriptionURL(v *string) *Con
 const RoleOf_ConnectionScopedCreate_SetNillableOrderSubscriptionURL = RoleStep
 
 // SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (x *ConnectionScopedCreate) SetOrderSubscriptionState(v connection.OrderSubscriptionState) *ConnectionScopedCreate {
+func (x *ConnectionScopedCreate) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderSubscriptionState(v) })
 	return x
 }
@@ -26807,7 +26817,7 @@ func (x *ConnectionScopedCreate) SetAuthorizationEncrypted(v string) *Connection
 const RoleOf_ConnectionScopedCreate_SetAuthorizationEncrypted = RoleStep
 
 // SetCustomerImportMode sets the "customer_import_mode" field.
-func (x *ConnectionScopedCreate) SetCustomerImportMode(v connection.CustomerImportMode) *ConnectionScopedCreate {
+func (x *ConnectionScopedCreate) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetCustomerImportMode(v) })
 	return x
 }
@@ -27231,7 +27241,7 @@ func (x *ConnectionScopedUpdateOne) ClearOrderSubscriptionURL() *ConnectionScope
 const RoleOf_ConnectionScopedUpdateOne_ClearOrderSubscriptionURL = RoleStep
 
 // SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (x *ConnectionScopedUpdateOne) SetOrderSubscriptionState(v connection.OrderSubscriptionState) *ConnectionScopedUpdateOne {
+func (x *ConnectionScopedUpdateOne) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderSubscriptionState(v) })
 	return x
 }
@@ -27241,7 +27251,7 @@ const RoleOf_ConnectionScopedUpdateOne_SetOrderSubscriptionState = RoleStep
 const SetsState_ConnectionScopedUpdateOne_SetOrderSubscriptionState = "OrderSubscriptionState"
 
 // SetNillableOrderSubscriptionState sets the "order_subscription_state" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderSubscriptionState(v *connection.OrderSubscriptionState) *ConnectionScopedUpdateOne {
+func (x *ConnectionScopedUpdateOne) SetNillableOrderSubscriptionState(v *ordersubscription.State) *ConnectionScopedUpdateOne {
 	if v != nil {
 		x.SetOrderSubscriptionState(*v)
 	}
@@ -27323,7 +27333,7 @@ func (x *ConnectionScopedUpdateOne) SetNillableAuthorizationEncrypted(v *string)
 const RoleOf_ConnectionScopedUpdateOne_SetNillableAuthorizationEncrypted = RoleStep
 
 // SetCustomerImportMode sets the "customer_import_mode" field.
-func (x *ConnectionScopedUpdateOne) SetCustomerImportMode(v connection.CustomerImportMode) *ConnectionScopedUpdateOne {
+func (x *ConnectionScopedUpdateOne) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetCustomerImportMode(v) })
 	return x
 }
@@ -27331,7 +27341,7 @@ func (x *ConnectionScopedUpdateOne) SetCustomerImportMode(v connection.CustomerI
 const RoleOf_ConnectionScopedUpdateOne_SetCustomerImportMode = RoleStep
 
 // SetNillableCustomerImportMode sets the "customer_import_mode" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableCustomerImportMode(v *connection.CustomerImportMode) *ConnectionScopedUpdateOne {
+func (x *ConnectionScopedUpdateOne) SetNillableCustomerImportMode(v *customerimportmode.Mode) *ConnectionScopedUpdateOne {
 	if v != nil {
 		x.SetCustomerImportMode(*v)
 	}
@@ -27845,7 +27855,7 @@ func (x *ConnectionScopedUpdate) ClearOrderSubscriptionURL() *ConnectionScopedUp
 const RoleOf_ConnectionScopedUpdate_ClearOrderSubscriptionURL = RoleStep
 
 // SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (x *ConnectionScopedUpdate) SetOrderSubscriptionState(v connection.OrderSubscriptionState) *ConnectionScopedUpdate {
+func (x *ConnectionScopedUpdate) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderSubscriptionState(v) })
 	return x
 }
@@ -27855,7 +27865,7 @@ const RoleOf_ConnectionScopedUpdate_SetOrderSubscriptionState = RoleStep
 const SetsState_ConnectionScopedUpdate_SetOrderSubscriptionState = "OrderSubscriptionState"
 
 // SetNillableOrderSubscriptionState sets the "order_subscription_state" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderSubscriptionState(v *connection.OrderSubscriptionState) *ConnectionScopedUpdate {
+func (x *ConnectionScopedUpdate) SetNillableOrderSubscriptionState(v *ordersubscription.State) *ConnectionScopedUpdate {
 	if v != nil {
 		x.SetOrderSubscriptionState(*v)
 	}
@@ -27937,7 +27947,7 @@ func (x *ConnectionScopedUpdate) SetNillableAuthorizationEncrypted(v *string) *C
 const RoleOf_ConnectionScopedUpdate_SetNillableAuthorizationEncrypted = RoleStep
 
 // SetCustomerImportMode sets the "customer_import_mode" field.
-func (x *ConnectionScopedUpdate) SetCustomerImportMode(v connection.CustomerImportMode) *ConnectionScopedUpdate {
+func (x *ConnectionScopedUpdate) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetCustomerImportMode(v) })
 	return x
 }
@@ -27945,7 +27955,7 @@ func (x *ConnectionScopedUpdate) SetCustomerImportMode(v connection.CustomerImpo
 const RoleOf_ConnectionScopedUpdate_SetCustomerImportMode = RoleStep
 
 // SetNillableCustomerImportMode sets the "customer_import_mode" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableCustomerImportMode(v *connection.CustomerImportMode) *ConnectionScopedUpdate {
+func (x *ConnectionScopedUpdate) SetNillableCustomerImportMode(v *customerimportmode.Mode) *ConnectionScopedUpdate {
 	if v != nil {
 		x.SetCustomerImportMode(*v)
 	}
@@ -71824,7 +71834,7 @@ func (x *OutboundMessageScopedCreate) SetNillableUpdatedAt(v *time.Time) *Outbou
 const RoleOf_OutboundMessageScopedCreate_SetNillableUpdatedAt = RoleStep
 
 // SetKind sets the "kind" field.
-func (x *OutboundMessageScopedCreate) SetKind(v outboundmessage.Kind) *OutboundMessageScopedCreate {
+func (x *OutboundMessageScopedCreate) SetKind(v messagekind.Kind) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetKind(v) })
 	return x
 }
@@ -71946,7 +71956,7 @@ func (x *OutboundMessageScopedCreate) SetNillableProviderMessageID(v *string) *O
 const RoleOf_OutboundMessageScopedCreate_SetNillableProviderMessageID = RoleStep
 
 // SetDeliveryState sets the "delivery_state" field.
-func (x *OutboundMessageScopedCreate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedCreate {
+func (x *OutboundMessageScopedCreate) SetDeliveryState(v deliverystate.State) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetDeliveryState(v) })
 	return x
 }
@@ -72026,7 +72036,7 @@ func (x *OutboundMessageScopedCreate) SetNillableDeferralCause(v *deferralcause.
 const RoleOf_OutboundMessageScopedCreate_SetNillableDeferralCause = RoleStep
 
 // SetWindowZones sets the "window_zones" field.
-func (x *OutboundMessageScopedCreate) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageScopedCreate {
+func (x *OutboundMessageScopedCreate) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetWindowZones(v) })
 	return x
 }
@@ -72034,7 +72044,7 @@ func (x *OutboundMessageScopedCreate) SetWindowZones(v outboundmessage.WindowZon
 const RoleOf_OutboundMessageScopedCreate_SetWindowZones = RoleStep
 
 // SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (x *OutboundMessageScopedCreate) SetNillableWindowZones(v *outboundmessage.WindowZones) *OutboundMessageScopedCreate {
+func (x *OutboundMessageScopedCreate) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageScopedCreate {
 	if v != nil {
 		x.SetWindowZones(*v)
 	}
@@ -73015,7 +73025,7 @@ func (u *OutboundMessageScopedUpsert) ClearProviderMessageID() *OutboundMessageS
 const RoleOf_OutboundMessageScopedUpsert_ClearProviderMessageID = RoleStep
 
 // SetDeliveryState sets the "delivery_state" field.
-func (u *OutboundMessageScopedUpsert) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedUpsert {
+func (u *OutboundMessageScopedUpsert) SetDeliveryState(v deliverystate.State) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldDeliveryState, v)
 	return u
 }
@@ -73131,7 +73141,7 @@ func (u *OutboundMessageScopedUpsert) ClearDeferralCause() *OutboundMessageScope
 const RoleOf_OutboundMessageScopedUpsert_ClearDeferralCause = RoleStep
 
 // SetWindowZones sets the "window_zones" field.
-func (u *OutboundMessageScopedUpsert) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageScopedUpsert {
+func (u *OutboundMessageScopedUpsert) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldWindowZones, v)
 	return u
 }
@@ -74118,7 +74128,7 @@ func (x *OutboundMessageScopedUpdateOne) ClearProviderMessageID() *OutboundMessa
 const RoleOf_OutboundMessageScopedUpdateOne_ClearProviderMessageID = RoleStep
 
 // SetDeliveryState sets the "delivery_state" field.
-func (x *OutboundMessageScopedUpdateOne) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedUpdateOne {
+func (x *OutboundMessageScopedUpdateOne) SetDeliveryState(v deliverystate.State) *OutboundMessageScopedUpdateOne {
 	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetDeliveryState(v) })
 	return x
 }
@@ -74128,7 +74138,7 @@ const RoleOf_OutboundMessageScopedUpdateOne_SetDeliveryState = RoleStep
 const SetsState_OutboundMessageScopedUpdateOne_SetDeliveryState = "DeliveryState"
 
 // SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageScopedUpdateOne {
+func (x *OutboundMessageScopedUpdateOne) SetNillableDeliveryState(v *deliverystate.State) *OutboundMessageScopedUpdateOne {
 	if v != nil {
 		x.SetDeliveryState(*v)
 	}
@@ -74244,7 +74254,7 @@ func (x *OutboundMessageScopedUpdateOne) ClearDeferralCause() *OutboundMessageSc
 const RoleOf_OutboundMessageScopedUpdateOne_ClearDeferralCause = RoleStep
 
 // SetWindowZones sets the "window_zones" field.
-func (x *OutboundMessageScopedUpdateOne) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageScopedUpdateOne {
+func (x *OutboundMessageScopedUpdateOne) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageScopedUpdateOne {
 	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetWindowZones(v) })
 	return x
 }
@@ -74252,7 +74262,7 @@ func (x *OutboundMessageScopedUpdateOne) SetWindowZones(v outboundmessage.Window
 const RoleOf_OutboundMessageScopedUpdateOne_SetWindowZones = RoleStep
 
 // SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableWindowZones(v *outboundmessage.WindowZones) *OutboundMessageScopedUpdateOne {
+func (x *OutboundMessageScopedUpdateOne) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageScopedUpdateOne {
 	if v != nil {
 		x.SetWindowZones(*v)
 	}
@@ -75410,7 +75420,7 @@ func (x *OutboundMessageScopedUpdate) ClearProviderMessageID() *OutboundMessageS
 const RoleOf_OutboundMessageScopedUpdate_ClearProviderMessageID = RoleStep
 
 // SetDeliveryState sets the "delivery_state" field.
-func (x *OutboundMessageScopedUpdate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageScopedUpdate {
+func (x *OutboundMessageScopedUpdate) SetDeliveryState(v deliverystate.State) *OutboundMessageScopedUpdate {
 	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetDeliveryState(v) })
 	return x
 }
@@ -75420,7 +75430,7 @@ const RoleOf_OutboundMessageScopedUpdate_SetDeliveryState = RoleStep
 const SetsState_OutboundMessageScopedUpdate_SetDeliveryState = "DeliveryState"
 
 // SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageScopedUpdate {
+func (x *OutboundMessageScopedUpdate) SetNillableDeliveryState(v *deliverystate.State) *OutboundMessageScopedUpdate {
 	if v != nil {
 		x.SetDeliveryState(*v)
 	}
@@ -75536,7 +75546,7 @@ func (x *OutboundMessageScopedUpdate) ClearDeferralCause() *OutboundMessageScope
 const RoleOf_OutboundMessageScopedUpdate_ClearDeferralCause = RoleStep
 
 // SetWindowZones sets the "window_zones" field.
-func (x *OutboundMessageScopedUpdate) SetWindowZones(v outboundmessage.WindowZones) *OutboundMessageScopedUpdate {
+func (x *OutboundMessageScopedUpdate) SetWindowZones(v zonejudgment.Judgment) *OutboundMessageScopedUpdate {
 	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetWindowZones(v) })
 	return x
 }
@@ -75544,7 +75554,7 @@ func (x *OutboundMessageScopedUpdate) SetWindowZones(v outboundmessage.WindowZon
 const RoleOf_OutboundMessageScopedUpdate_SetWindowZones = RoleStep
 
 // SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableWindowZones(v *outboundmessage.WindowZones) *OutboundMessageScopedUpdate {
+func (x *OutboundMessageScopedUpdate) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageScopedUpdate {
 	if v != nil {
 		x.SetWindowZones(*v)
 	}
@@ -89471,7 +89481,7 @@ func (x *SendingDomainEnvelopeScopedCreate) SetIntegrationID(v int64) *SendingDo
 const RoleOf_SendingDomainEnvelopeScopedCreate_SetIntegrationID = RoleStep
 
 // SetState sets the "state" field.
-func (x *SendingDomainEnvelopeScopedCreate) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeScopedCreate {
+func (x *SendingDomainEnvelopeScopedCreate) SetState(v sendingenvelope.State) *SendingDomainEnvelopeScopedCreate {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetState(v) })
 	return x
 }
@@ -89750,7 +89760,7 @@ func (u *SendingDomainEnvelopeScopedUpsert) UpdateUpdatedAt() *SendingDomainEnve
 const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateUpdatedAt = RoleStep
 
 // SetState sets the "state" field.
-func (u *SendingDomainEnvelopeScopedUpsert) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeScopedUpsert {
+func (u *SendingDomainEnvelopeScopedUpsert) SetState(v sendingenvelope.State) *SendingDomainEnvelopeScopedUpsert {
 	u.u.Set(sendingdomainenvelope.FieldState, v)
 	return u
 }
@@ -90117,7 +90127,7 @@ func (x *SendingDomainEnvelopeScopedUpdateOne) SetUpdatedAt(v time.Time) *Sendin
 const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetState sets the "state" field.
-func (x *SendingDomainEnvelopeScopedUpdateOne) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeScopedUpdateOne {
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetState(v sendingenvelope.State) *SendingDomainEnvelopeScopedUpdateOne {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetState(v) })
 	return x
 }
@@ -90125,7 +90135,7 @@ func (x *SendingDomainEnvelopeScopedUpdateOne) SetState(v sendingdomainenvelope.
 const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetState = RoleStep
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableState(v *sendingdomainenvelope.State) *SendingDomainEnvelopeScopedUpdateOne {
+func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableState(v *sendingenvelope.State) *SendingDomainEnvelopeScopedUpdateOne {
 	if v != nil {
 		x.SetState(*v)
 	}
@@ -90409,7 +90419,7 @@ func (x *SendingDomainEnvelopeScopedUpdate) SetUpdatedAt(v time.Time) *SendingDo
 const RoleOf_SendingDomainEnvelopeScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetState sets the "state" field.
-func (x *SendingDomainEnvelopeScopedUpdate) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeScopedUpdate {
+func (x *SendingDomainEnvelopeScopedUpdate) SetState(v sendingenvelope.State) *SendingDomainEnvelopeScopedUpdate {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetState(v) })
 	return x
 }
@@ -90417,7 +90427,7 @@ func (x *SendingDomainEnvelopeScopedUpdate) SetState(v sendingdomainenvelope.Sta
 const RoleOf_SendingDomainEnvelopeScopedUpdate_SetState = RoleStep
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (x *SendingDomainEnvelopeScopedUpdate) SetNillableState(v *sendingdomainenvelope.State) *SendingDomainEnvelopeScopedUpdate {
+func (x *SendingDomainEnvelopeScopedUpdate) SetNillableState(v *sendingenvelope.State) *SendingDomainEnvelopeScopedUpdate {
 	if v != nil {
 		x.SetState(*v)
 	}
@@ -90861,7 +90871,7 @@ func (x *SendingSetupSubmissionScopedCreate) SetCallerID(v int64) *SendingSetupS
 const RoleOf_SendingSetupSubmissionScopedCreate_SetCallerID = RoleStep
 
 // SetOperation sets the "operation" field.
-func (x *SendingSetupSubmissionScopedCreate) SetOperation(v sendingsetupsubmission.Operation) *SendingSetupSubmissionScopedCreate {
+func (x *SendingSetupSubmissionScopedCreate) SetOperation(v sendingsetup.Operation) *SendingSetupSubmissionScopedCreate {
 	x.set = append(x.set, func(b *SendingSetupSubmissionCreate) { b.SetOperation(v) })
 	return x
 }
@@ -90981,7 +90991,7 @@ func (x *SendingSetupSubmissionScopedCreate) SetSenderErrors(v map[string][]stri
 const RoleOf_SendingSetupSubmissionScopedCreate_SetSenderErrors = RoleStep
 
 // SetSetupState sets the "setup_state" field.
-func (x *SendingSetupSubmissionScopedCreate) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionScopedCreate {
+func (x *SendingSetupSubmissionScopedCreate) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionScopedCreate {
 	x.set = append(x.set, func(b *SendingSetupSubmissionCreate) { b.SetSetupState(v) })
 	return x
 }
@@ -91294,7 +91304,7 @@ func (u *SendingSetupSubmissionScopedUpsert) ClearSenderErrors() *SendingSetupSu
 const RoleOf_SendingSetupSubmissionScopedUpsert_ClearSenderErrors = RoleStep
 
 // SetSetupState sets the "setup_state" field.
-func (u *SendingSetupSubmissionScopedUpsert) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionScopedUpsert {
+func (u *SendingSetupSubmissionScopedUpsert) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionScopedUpsert {
 	u.u.Set(sendingsetupsubmission.FieldSetupState, v)
 	return u
 }
@@ -91685,7 +91695,7 @@ func (x *SendingSetupSubmissionScopedUpdateOne) ClearSenderErrors() *SendingSetu
 const RoleOf_SendingSetupSubmissionScopedUpdateOne_ClearSenderErrors = RoleStep
 
 // SetSetupState sets the "setup_state" field.
-func (x *SendingSetupSubmissionScopedUpdateOne) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionScopedUpdateOne {
+func (x *SendingSetupSubmissionScopedUpdateOne) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionScopedUpdateOne {
 	x.set = append(x.set, func(b *SendingSetupSubmissionUpdateOne) { b.SetSetupState(v) })
 	return x
 }
@@ -91695,7 +91705,7 @@ const RoleOf_SendingSetupSubmissionScopedUpdateOne_SetSetupState = RoleStep
 const SetsState_SendingSetupSubmissionScopedUpdateOne_SetSetupState = "SetupState"
 
 // SetNillableSetupState sets the "setup_state" field if the given value is not nil.
-func (x *SendingSetupSubmissionScopedUpdateOne) SetNillableSetupState(v *sendingsetupsubmission.SetupState) *SendingSetupSubmissionScopedUpdateOne {
+func (x *SendingSetupSubmissionScopedUpdateOne) SetNillableSetupState(v *sendingsetup.State) *SendingSetupSubmissionScopedUpdateOne {
 	if v != nil {
 		x.SetSetupState(*v)
 	}
@@ -91985,7 +91995,7 @@ func (x *SendingSetupSubmissionScopedUpdate) ClearSenderErrors() *SendingSetupSu
 const RoleOf_SendingSetupSubmissionScopedUpdate_ClearSenderErrors = RoleStep
 
 // SetSetupState sets the "setup_state" field.
-func (x *SendingSetupSubmissionScopedUpdate) SetSetupState(v sendingsetupsubmission.SetupState) *SendingSetupSubmissionScopedUpdate {
+func (x *SendingSetupSubmissionScopedUpdate) SetSetupState(v sendingsetup.State) *SendingSetupSubmissionScopedUpdate {
 	x.set = append(x.set, func(b *SendingSetupSubmissionUpdate) { b.SetSetupState(v) })
 	return x
 }
@@ -91995,7 +92005,7 @@ const RoleOf_SendingSetupSubmissionScopedUpdate_SetSetupState = RoleStep
 const SetsState_SendingSetupSubmissionScopedUpdate_SetSetupState = "SetupState"
 
 // SetNillableSetupState sets the "setup_state" field if the given value is not nil.
-func (x *SendingSetupSubmissionScopedUpdate) SetNillableSetupState(v *sendingsetupsubmission.SetupState) *SendingSetupSubmissionScopedUpdate {
+func (x *SendingSetupSubmissionScopedUpdate) SetNillableSetupState(v *sendingsetup.State) *SendingSetupSubmissionScopedUpdate {
 	if v != nil {
 		x.SetSetupState(*v)
 	}
@@ -99256,7 +99266,7 @@ func (x *TrackingAttemptScopedCreate) SetSource(v string) *TrackingAttemptScoped
 const RoleOf_TrackingAttemptScopedCreate_SetSource = RoleStep
 
 // SetCall sets the "call" field.
-func (x *TrackingAttemptScopedCreate) SetCall(v trackingattempt.Call) *TrackingAttemptScopedCreate {
+func (x *TrackingAttemptScopedCreate) SetCall(v trackingcall.Call) *TrackingAttemptScopedCreate {
 	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetCall(v) })
 	return x
 }
@@ -100714,7 +100724,7 @@ func (x *TrackingDomainScopedCreate) SetOwnershipToken(v string) *TrackingDomain
 const RoleOf_TrackingDomainScopedCreate_SetOwnershipToken = RoleStep
 
 // SetRotationState sets the "rotation_state" field.
-func (x *TrackingDomainScopedCreate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainScopedCreate {
+func (x *TrackingDomainScopedCreate) SetRotationState(v trackinghost.RotationState) *TrackingDomainScopedCreate {
 	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetRotationState(v) })
 	return x
 }
@@ -100722,7 +100732,7 @@ func (x *TrackingDomainScopedCreate) SetRotationState(v trackingdomain.RotationS
 const RoleOf_TrackingDomainScopedCreate_SetRotationState = RoleStep
 
 // SetServingState sets the "serving_state" field.
-func (x *TrackingDomainScopedCreate) SetServingState(v trackingdomain.ServingState) *TrackingDomainScopedCreate {
+func (x *TrackingDomainScopedCreate) SetServingState(v trackinghost.ServingState) *TrackingDomainScopedCreate {
 	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetServingState(v) })
 	return x
 }
@@ -100766,7 +100776,7 @@ func (x *TrackingDomainScopedCreate) SetNillableCheckedAt(v *time.Time) *Trackin
 const RoleOf_TrackingDomainScopedCreate_SetNillableCheckedAt = RoleStep
 
 // SetReason sets the "reason" field.
-func (x *TrackingDomainScopedCreate) SetReason(v trackingdomain.Reason) *TrackingDomainScopedCreate {
+func (x *TrackingDomainScopedCreate) SetReason(v trackinghost.Reason) *TrackingDomainScopedCreate {
 	x.set = append(x.set, func(b *TrackingDomainCreate) { b.SetReason(v) })
 	return x
 }
@@ -100774,7 +100784,7 @@ func (x *TrackingDomainScopedCreate) SetReason(v trackingdomain.Reason) *Trackin
 const RoleOf_TrackingDomainScopedCreate_SetReason = RoleStep
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (x *TrackingDomainScopedCreate) SetNillableReason(v *trackingdomain.Reason) *TrackingDomainScopedCreate {
+func (x *TrackingDomainScopedCreate) SetNillableReason(v *trackinghost.Reason) *TrackingDomainScopedCreate {
 	if v != nil {
 		x.SetReason(*v)
 	}
@@ -100928,7 +100938,7 @@ func (x *TrackingDomainScopedUpdateOne) SetUpdatedAt(v time.Time) *TrackingDomai
 const RoleOf_TrackingDomainScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetRotationState sets the "rotation_state" field.
-func (x *TrackingDomainScopedUpdateOne) SetRotationState(v trackingdomain.RotationState) *TrackingDomainScopedUpdateOne {
+func (x *TrackingDomainScopedUpdateOne) SetRotationState(v trackinghost.RotationState) *TrackingDomainScopedUpdateOne {
 	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetRotationState(v) })
 	return x
 }
@@ -100938,7 +100948,7 @@ const RoleOf_TrackingDomainScopedUpdateOne_SetRotationState = RoleStep
 const SetsState_TrackingDomainScopedUpdateOne_SetRotationState = "RotationState"
 
 // SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdateOne) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainScopedUpdateOne {
+func (x *TrackingDomainScopedUpdateOne) SetNillableRotationState(v *trackinghost.RotationState) *TrackingDomainScopedUpdateOne {
 	if v != nil {
 		x.SetRotationState(*v)
 	}
@@ -100950,7 +100960,7 @@ const RoleOf_TrackingDomainScopedUpdateOne_SetNillableRotationState = RoleStep
 const SetsState_TrackingDomainScopedUpdateOne_SetNillableRotationState = "RotationState"
 
 // SetServingState sets the "serving_state" field.
-func (x *TrackingDomainScopedUpdateOne) SetServingState(v trackingdomain.ServingState) *TrackingDomainScopedUpdateOne {
+func (x *TrackingDomainScopedUpdateOne) SetServingState(v trackinghost.ServingState) *TrackingDomainScopedUpdateOne {
 	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetServingState(v) })
 	return x
 }
@@ -100960,7 +100970,7 @@ const RoleOf_TrackingDomainScopedUpdateOne_SetServingState = RoleStep
 const SetsState_TrackingDomainScopedUpdateOne_SetServingState = "ServingState"
 
 // SetNillableServingState sets the "serving_state" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdateOne) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainScopedUpdateOne {
+func (x *TrackingDomainScopedUpdateOne) SetNillableServingState(v *trackinghost.ServingState) *TrackingDomainScopedUpdateOne {
 	if v != nil {
 		x.SetServingState(*v)
 	}
@@ -101024,7 +101034,7 @@ func (x *TrackingDomainScopedUpdateOne) ClearCheckedAt() *TrackingDomainScopedUp
 const RoleOf_TrackingDomainScopedUpdateOne_ClearCheckedAt = RoleStep
 
 // SetReason sets the "reason" field.
-func (x *TrackingDomainScopedUpdateOne) SetReason(v trackingdomain.Reason) *TrackingDomainScopedUpdateOne {
+func (x *TrackingDomainScopedUpdateOne) SetReason(v trackinghost.Reason) *TrackingDomainScopedUpdateOne {
 	x.set = append(x.set, func(b *TrackingDomainUpdateOne) { b.SetReason(v) })
 	return x
 }
@@ -101032,7 +101042,7 @@ func (x *TrackingDomainScopedUpdateOne) SetReason(v trackingdomain.Reason) *Trac
 const RoleOf_TrackingDomainScopedUpdateOne_SetReason = RoleStep
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdateOne) SetNillableReason(v *trackingdomain.Reason) *TrackingDomainScopedUpdateOne {
+func (x *TrackingDomainScopedUpdateOne) SetNillableReason(v *trackinghost.Reason) *TrackingDomainScopedUpdateOne {
 	if v != nil {
 		x.SetReason(*v)
 	}
@@ -101166,7 +101176,7 @@ func (x *TrackingDomainScopedUpdate) SetUpdatedAt(v time.Time) *TrackingDomainSc
 const RoleOf_TrackingDomainScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetRotationState sets the "rotation_state" field.
-func (x *TrackingDomainScopedUpdate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainScopedUpdate {
+func (x *TrackingDomainScopedUpdate) SetRotationState(v trackinghost.RotationState) *TrackingDomainScopedUpdate {
 	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetRotationState(v) })
 	return x
 }
@@ -101176,7 +101186,7 @@ const RoleOf_TrackingDomainScopedUpdate_SetRotationState = RoleStep
 const SetsState_TrackingDomainScopedUpdate_SetRotationState = "RotationState"
 
 // SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdate) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainScopedUpdate {
+func (x *TrackingDomainScopedUpdate) SetNillableRotationState(v *trackinghost.RotationState) *TrackingDomainScopedUpdate {
 	if v != nil {
 		x.SetRotationState(*v)
 	}
@@ -101188,7 +101198,7 @@ const RoleOf_TrackingDomainScopedUpdate_SetNillableRotationState = RoleStep
 const SetsState_TrackingDomainScopedUpdate_SetNillableRotationState = "RotationState"
 
 // SetServingState sets the "serving_state" field.
-func (x *TrackingDomainScopedUpdate) SetServingState(v trackingdomain.ServingState) *TrackingDomainScopedUpdate {
+func (x *TrackingDomainScopedUpdate) SetServingState(v trackinghost.ServingState) *TrackingDomainScopedUpdate {
 	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetServingState(v) })
 	return x
 }
@@ -101198,7 +101208,7 @@ const RoleOf_TrackingDomainScopedUpdate_SetServingState = RoleStep
 const SetsState_TrackingDomainScopedUpdate_SetServingState = "ServingState"
 
 // SetNillableServingState sets the "serving_state" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainScopedUpdate {
+func (x *TrackingDomainScopedUpdate) SetNillableServingState(v *trackinghost.ServingState) *TrackingDomainScopedUpdate {
 	if v != nil {
 		x.SetServingState(*v)
 	}
@@ -101262,7 +101272,7 @@ func (x *TrackingDomainScopedUpdate) ClearCheckedAt() *TrackingDomainScopedUpdat
 const RoleOf_TrackingDomainScopedUpdate_ClearCheckedAt = RoleStep
 
 // SetReason sets the "reason" field.
-func (x *TrackingDomainScopedUpdate) SetReason(v trackingdomain.Reason) *TrackingDomainScopedUpdate {
+func (x *TrackingDomainScopedUpdate) SetReason(v trackinghost.Reason) *TrackingDomainScopedUpdate {
 	x.set = append(x.set, func(b *TrackingDomainUpdate) { b.SetReason(v) })
 	return x
 }
@@ -101270,7 +101280,7 @@ func (x *TrackingDomainScopedUpdate) SetReason(v trackingdomain.Reason) *Trackin
 const RoleOf_TrackingDomainScopedUpdate_SetReason = RoleStep
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (x *TrackingDomainScopedUpdate) SetNillableReason(v *trackingdomain.Reason) *TrackingDomainScopedUpdate {
+func (x *TrackingDomainScopedUpdate) SetNillableReason(v *trackinghost.Reason) *TrackingDomainScopedUpdate {
 	if v != nil {
 		x.SetReason(*v)
 	}

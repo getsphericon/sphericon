@@ -16,7 +16,6 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 func trackingScope(ctx context.Context, op string) (scope *ent.Scoped, source string) {
@@ -90,7 +90,7 @@ func (o intakeObserver) request(source, operation string, raw []byte, req *http.
 	authValue := strings.TrimPrefix(req.Header.Get("Authorization"), "Bearer ")
 	identity, _ := body["identityToken"].(string)
 	r.OmitCredentials(authValue, req.Header.Get("X-Collect-Key"), identity)
-	if r.Call == trackingattempt.CallIdentify {
+	if r.Call == trackingcall.Identify {
 		return r, []map[string]any{body}
 	}
 	if backfill, _ := body["backfill"].(bool); backfill && operation == externalapi.EventsCreateOperation {
@@ -168,9 +168,9 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 }
 
 // callOfOperation is the call an attempt records for a collect or external operation.
-func callOfOperation(operation string) trackingattempt.Call {
+func callOfOperation(operation string) trackingcall.Call {
 	if operation == collectapi.CollectIdentifyCreateOperation {
-		return trackingattempt.CallIdentify
+		return trackingcall.Identify
 	}
-	return trackingattempt.CallEvent
+	return trackingcall.Event
 }

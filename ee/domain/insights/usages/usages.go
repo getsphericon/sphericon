@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 // Interval is how often the Edition's job closes elapsed periods and refreshes Live usage in every
@@ -96,7 +97,7 @@ func metricOf(name string) (Metric, bool) {
 // still in flight are never in it: they are the separate InFlightSends figure.
 func measureEmailsSent(ctx context.Context, s *ent.Scoped, p Period, _ bool, _ *ent.Usage) (int64, error) {
 	n, err := s.OutboundMessage().Query().Where(
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 		outboundmessage.ChannelEQ(channels.Email), outboundmessage.Captured(false),
 		outboundmessage.SentAtGTE(p.Start), outboundmessage.SentAtLT(p.End),
 	).Count(ctx)
@@ -111,7 +112,7 @@ func measureInFlightSends(ctx context.Context, s *ent.Scoped, _ Period, open boo
 		return 0, nil
 	}
 	n, err := s.OutboundMessage().Query().Where(
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending),
+		outboundmessage.DeliveryStateEQ(deliverystate.Pending),
 		outboundmessage.ChannelEQ(channels.Email),
 	).Count(ctx)
 	return int64(n), err

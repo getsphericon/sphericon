@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 // ConnectionUpdate is the builder for updating Connection entities.
@@ -129,13 +131,13 @@ func (_u *ConnectionUpdate) ClearOrderSubscriptionURL() *ConnectionUpdate {
 }
 
 // SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (_u *ConnectionUpdate) SetOrderSubscriptionState(v connection.OrderSubscriptionState) *ConnectionUpdate {
+func (_u *ConnectionUpdate) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionUpdate {
 	_u.mutation.SetOrderSubscriptionState(v)
 	return _u
 }
 
 // SetNillableOrderSubscriptionState sets the "order_subscription_state" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableOrderSubscriptionState(v *connection.OrderSubscriptionState) *ConnectionUpdate {
+func (_u *ConnectionUpdate) SetNillableOrderSubscriptionState(v *ordersubscription.State) *ConnectionUpdate {
 	if v != nil {
 		_u.SetOrderSubscriptionState(*v)
 	}
@@ -197,13 +199,13 @@ func (_u *ConnectionUpdate) SetNillableAuthorizationEncrypted(v *string) *Connec
 }
 
 // SetCustomerImportMode sets the "customer_import_mode" field.
-func (_u *ConnectionUpdate) SetCustomerImportMode(v connection.CustomerImportMode) *ConnectionUpdate {
+func (_u *ConnectionUpdate) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionUpdate {
 	_u.mutation.SetCustomerImportMode(v)
 	return _u
 }
 
 // SetNillableCustomerImportMode sets the "customer_import_mode" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableCustomerImportMode(v *connection.CustomerImportMode) *ConnectionUpdate {
+func (_u *ConnectionUpdate) SetNillableCustomerImportMode(v *customerimportmode.Mode) *ConnectionUpdate {
 	if v != nil {
 		_u.SetCustomerImportMode(*v)
 	}
@@ -873,13 +875,13 @@ func (_u *ConnectionUpdateOne) ClearOrderSubscriptionURL() *ConnectionUpdateOne 
 }
 
 // SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (_u *ConnectionUpdateOne) SetOrderSubscriptionState(v connection.OrderSubscriptionState) *ConnectionUpdateOne {
+func (_u *ConnectionUpdateOne) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionUpdateOne {
 	_u.mutation.SetOrderSubscriptionState(v)
 	return _u
 }
 
 // SetNillableOrderSubscriptionState sets the "order_subscription_state" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableOrderSubscriptionState(v *connection.OrderSubscriptionState) *ConnectionUpdateOne {
+func (_u *ConnectionUpdateOne) SetNillableOrderSubscriptionState(v *ordersubscription.State) *ConnectionUpdateOne {
 	if v != nil {
 		_u.SetOrderSubscriptionState(*v)
 	}
@@ -941,13 +943,13 @@ func (_u *ConnectionUpdateOne) SetNillableAuthorizationEncrypted(v *string) *Con
 }
 
 // SetCustomerImportMode sets the "customer_import_mode" field.
-func (_u *ConnectionUpdateOne) SetCustomerImportMode(v connection.CustomerImportMode) *ConnectionUpdateOne {
+func (_u *ConnectionUpdateOne) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionUpdateOne {
 	_u.mutation.SetCustomerImportMode(v)
 	return _u
 }
 
 // SetNillableCustomerImportMode sets the "customer_import_mode" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableCustomerImportMode(v *connection.CustomerImportMode) *ConnectionUpdateOne {
+func (_u *ConnectionUpdateOne) SetNillableCustomerImportMode(v *customerimportmode.Mode) *ConnectionUpdateOne {
 	if v != nil {
 		_u.SetCustomerImportMode(*v)
 	}

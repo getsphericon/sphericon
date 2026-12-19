@@ -10,11 +10,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -147,5 +147,5 @@ func TestAnUnconfirmedMessageIsItsOwnFigureAndEndsTheRecipientsSend(t *testing.T
 
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Unconfirmed: 1, Pending: 1}, d.stats())
 	assert.False(t, d.pending(id))
-	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Unconfirmed, d.messageOf(id).DeliveryState)
 }

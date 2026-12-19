@@ -26,7 +26,6 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
@@ -36,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -98,7 +98,7 @@ func (h *handler) serve(platform eventsources.Platform, mode deliveryMode, w htt
 	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: h.now(),
 		EventSourceID: &authed.Source.ID, EventSourceInputID: &authed.Input.ID,
 		// A body that is no message names no call: it is recorded as an Event until it is read.
-		Call: trackingattempt.CallEvent}
+		Call: trackingcall.Event}
 	attempt.OmitCredentials(auth.Bearer(authorization))
 	recordRejection := func(payload map[string]any, reason string) {
 		outcome := events.TrackingRejected

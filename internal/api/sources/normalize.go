@@ -7,12 +7,12 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 var errNormalization = validation.Unavailable("event source normalization unavailable", i18n.ErrorsEventSourceAdapterUnavailable)
@@ -97,16 +97,16 @@ func decodeObject(body []byte) (map[string]any, error) {
 }
 
 // callOf records Identify, Group and Alias separately from the Event action.
-func callOf(result *v1.EventSourceResult) trackingattempt.Call {
+func callOf(result *v1.EventSourceResult) trackingcall.Call {
 	switch result.GetCall() {
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_UNSPECIFIED, v1.EventSourceCall_EVENT_SOURCE_CALL_TRACK:
-		return trackingattempt.CallEvent
+		return trackingcall.Event
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_IDENTIFY:
-		return trackingattempt.CallIdentify
+		return trackingcall.Identify
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_GROUP:
-		return trackingattempt.CallGroup
+		return trackingcall.Group
 	case v1.EventSourceCall_EVENT_SOURCE_CALL_ALIAS:
-		return trackingattempt.CallAlias
+		return trackingcall.Alias
 	}
-	return trackingattempt.CallEvent
+	return trackingcall.Event
 }

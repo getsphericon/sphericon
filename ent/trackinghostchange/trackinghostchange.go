@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 const (
@@ -59,24 +60,10 @@ var (
 	HostValidator func(string) error
 )
 
-// State defines the type for the "state" enum field.
-type State string
-
-// State values.
-const (
-	StateDNSVerified State = "dns_verified"
-	StateServing     State = "serving"
-	StateRemoved     State = "removed"
-)
-
-func (s State) String() string {
-	return string(s)
-}
-
 // StateValidator is a validator for the "state" field enum values. It is called by the builders before save.
-func StateValidator(s State) error {
+func StateValidator(s trackinghost.ChangeState) error {
 	switch s {
-	case StateDNSVerified, StateServing, StateRemoved:
+	case "dns_verified", "serving", "removed":
 		return nil
 	default:
 		return fmt.Errorf("trackinghostchange: invalid enum value for state field: %q", s)
@@ -114,9 +101,4 @@ func ByHost(opts ...sql.OrderTermOption) OrderOption {
 // ByState orders the results by the state field.
 func ByState(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldState, opts...).ToFunc()
-}
-
-// Values is every value of the State enum, in the schema's order.
-func (State) Values() []string {
-	return []string{"dns_verified", "serving", "removed"}
 }

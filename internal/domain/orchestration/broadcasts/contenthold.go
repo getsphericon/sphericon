@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -62,7 +63,7 @@ func holdOnContentRefusal(ctx context.Context, s *ent.Scoped, id int64, at time.
 		return nil
 	}
 	sent, err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)).Count(ctx)
+		Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(deliverystate.Sent)).Count(ctx)
 	if err != nil {
 		return fmt.Errorf("count messages sent by broadcast %d: %w", id, err)
 	}
@@ -88,7 +89,7 @@ func notHandedOver() func(*sql.Selector) {
 		m := sql.Table(outboundmessage.Table).As("in_flight")
 		sel.Where(sql.NotExists(sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
 			sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID)),
-			sql.EQ(m.C(outboundmessage.FieldDeliveryState), outboundmessage.DeliveryStatePending),
+			sql.EQ(m.C(outboundmessage.FieldDeliveryState), deliverystate.Pending),
 			sql.NotNull(m.C(outboundmessage.FieldHandedOverAt)),
 		))))
 	}

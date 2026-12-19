@@ -4,9 +4,9 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 // Ref is the surface record a message is sent for, and through it the message's kind and its mode
@@ -15,7 +15,7 @@ import (
 // another's. Nor is the mode:
 // a new kind of message names its own, or it does not compile (ADR 0013).
 type Ref interface {
-	Kind() outboundmessage.Kind
+	Kind() messagekind.Kind
 	// mode is what Send-eligibility checks the message for; its Sending source, a marketing one's, is
 	// the one its unsubscribe link scopes.
 	mode() eligibility.Mode
@@ -56,7 +56,7 @@ type BroadcastRef struct {
 	TopicID int64
 }
 
-func (BroadcastRef) Kind() outboundmessage.Kind { return outboundmessage.KindBroadcast }
+func (BroadcastRef) Kind() messagekind.Kind { return messagekind.Broadcast }
 
 func (r BroadcastRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetBroadcastID(r.BroadcastID)
@@ -102,7 +102,7 @@ type AutomationRef struct {
 	RunID   int64
 }
 
-func (AutomationRef) Kind() outboundmessage.Kind { return outboundmessage.KindAutomation }
+func (AutomationRef) Kind() messagekind.Kind { return messagekind.Automation }
 
 func (r AutomationRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetAutomationID(r.AutomationID).SetAutomationVersionID(r.Step.VersionID).
@@ -138,7 +138,7 @@ func (AutomationRef) policy() kindPolicy {
 // them, and nil for any other message: AutomationRef stamps all of them on an Automation message
 // and none on another.
 func SentStep(msg *ent.OutboundMessage) *automationstep.Sent {
-	if msg.Kind != outboundmessage.KindAutomation || msg.AutomationVersionID == nil ||
+	if msg.Kind != messagekind.Automation || msg.AutomationVersionID == nil ||
 		msg.AutomationVersionNumber == nil || msg.AutomationStepID == nil {
 		return nil
 	}
@@ -154,7 +154,7 @@ type TransactionalRef struct {
 	TemplateID int64
 }
 
-func (TransactionalRef) Kind() outboundmessage.Kind { return outboundmessage.KindTransactional }
+func (TransactionalRef) Kind() messagekind.Kind { return messagekind.Transactional }
 
 func (r TransactionalRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	if r.TemplateID != 0 {

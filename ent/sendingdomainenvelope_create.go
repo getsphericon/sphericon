@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 )
 
 // SendingDomainEnvelopeCreate is the builder for creating a SendingDomainEnvelope entity.
@@ -74,7 +75,7 @@ func (_c *SendingDomainEnvelopeCreate) SetIntegrationID(v int64) *SendingDomainE
 }
 
 // SetState sets the "state" field.
-func (_c *SendingDomainEnvelopeCreate) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeCreate {
+func (_c *SendingDomainEnvelopeCreate) SetState(v sendingenvelope.State) *SendingDomainEnvelopeCreate {
 	_c.mutation.SetState(v)
 	return _c
 }
@@ -513,7 +514,7 @@ func (u *SendingDomainEnvelopeUpsert) UpdateUpdatedAt() *SendingDomainEnvelopeUp
 }
 
 // SetState sets the "state" field.
-func (u *SendingDomainEnvelopeUpsert) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeUpsert {
+func (u *SendingDomainEnvelopeUpsert) SetState(v sendingenvelope.State) *SendingDomainEnvelopeUpsert {
 	u.Set(sendingdomainenvelope.FieldState, v)
 	return u
 }
@@ -725,7 +726,7 @@ func (u *SendingDomainEnvelopeUpsertOne) UpdateUpdatedAt() *SendingDomainEnvelop
 }
 
 // SetState sets the "state" field.
-func (u *SendingDomainEnvelopeUpsertOne) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeUpsertOne {
+func (u *SendingDomainEnvelopeUpsertOne) SetState(v sendingenvelope.State) *SendingDomainEnvelopeUpsertOne {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.SetState(v)
 	})
@@ -1126,7 +1127,7 @@ func (u *SendingDomainEnvelopeUpsertBulk) UpdateUpdatedAt() *SendingDomainEnvelo
 }
 
 // SetState sets the "state" field.
-func (u *SendingDomainEnvelopeUpsertBulk) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeUpsertBulk {
+func (u *SendingDomainEnvelopeUpsertBulk) SetState(v sendingenvelope.State) *SendingDomainEnvelopeUpsertBulk {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.SetState(v)
 	})

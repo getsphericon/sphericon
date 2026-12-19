@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -22,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -198,12 +198,12 @@ func emailContentOf(content Content) (EmailContent, error) {
 // error is not the message's and is returned to be retried. From and To are the adapter's.
 func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (messaging.EmailMessage, error) {
 	switch req.Kind() {
-	case outboundmessage.KindPreference:
+	case messagekind.Preference:
 		return m.renderPreferenceEmail(ctx, s, req, dest)
-	case outboundmessage.KindConfirmation:
+	case messagekind.Confirmation:
 		// A confirmation email is its own frame around the Workspace's text, never a template.
 		return m.renderConfirmation(ctx, s, req, dest, ws)
-	case outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional:
+	case messagekind.Broadcast, messagekind.Automation, messagekind.Transactional:
 	}
 	content, err := emailContentOf(req.Content)
 	if err != nil {

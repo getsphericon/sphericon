@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -88,7 +89,7 @@ func (m *Module) SilentIngestHooks(ctx context.Context, s *ent.Scoped) ([]*ent.I
 	err = s.OutboundMessage().Query().Where(
 		outboundmessage.IntegrationIDIn(ids...),
 		outboundmessage.ChannelEQ(channels.Email),
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 		outboundmessage.Captured(false),
 		outboundmessage.SentAtGTE(start),
 		outboundmessage.SentAtLTE(now.Add(-24*time.Hour)),

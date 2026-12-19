@@ -12,8 +12,11 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
@@ -46,7 +49,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// Which surface asked for the send.
 		field.Enum("kind").
-			Values("broadcast", "automation", "transactional", "confirmation", "preference").
+			GoType(messagekind.Kind("")).
 			Immutable(),
 		// Unique per (workspace, logical send): the surface builds it from its own
 		// identity (broadcast recipient, automation run + Step id, client key). The
@@ -102,7 +105,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		// resent, counted by every cap as sent is.
 		field.Enum("delivery_state").
 			Annotations(Machine()).
-			Values("pending", "sent", "skipped", "failed", "unconfirmed"),
+			GoType(deliverystate.State("")),
 		// Why a skipped message was skipped: set on every skipped message and on no other.
 		// The reasons are skipreason's, the one closed list
 		// (ADR 0178).
@@ -135,8 +138,8 @@ func (OutboundMessage) Fields() []ent.Field {
 		// had to be open in more than one. Written with the claim, or with a Skipped for no local
 		// time.
 		field.Enum("window_zones").
-			Values("unjudged", "no_zone", "one_zone", "several_zones").
-			Default("unjudged"),
+			GoType(zonejudgment.Judgment("")).
+			Default(string(zonejudgment.Unjudged)),
 		// When the message was first claimed (ADR 0245): set once, never moved by a takeover or a
 		// release. It is the Message's public createdAt.
 		field.Time("claimed_at").

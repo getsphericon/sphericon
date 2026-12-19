@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
 // ID filters vertices based on their ID field.
@@ -408,23 +409,33 @@ func SourceContainsFold(v string) predicate.TrackingAttempt {
 }
 
 // CallEQ applies the EQ predicate on the "call" field.
-func CallEQ(v Call) predicate.TrackingAttempt {
-	return predicate.TrackingAttempt(sql.FieldEQ(FieldCall, v))
+func CallEQ(v trackingcall.Call) predicate.TrackingAttempt {
+	vc := v
+	return predicate.TrackingAttempt(sql.FieldEQ(FieldCall, vc))
 }
 
 // CallNEQ applies the NEQ predicate on the "call" field.
-func CallNEQ(v Call) predicate.TrackingAttempt {
-	return predicate.TrackingAttempt(sql.FieldNEQ(FieldCall, v))
+func CallNEQ(v trackingcall.Call) predicate.TrackingAttempt {
+	vc := v
+	return predicate.TrackingAttempt(sql.FieldNEQ(FieldCall, vc))
 }
 
 // CallIn applies the In predicate on the "call" field.
-func CallIn(vs ...Call) predicate.TrackingAttempt {
-	return predicate.TrackingAttempt(sql.FieldIn(FieldCall, vs...))
+func CallIn(vs ...trackingcall.Call) predicate.TrackingAttempt {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingAttempt(sql.FieldIn(FieldCall, v...))
 }
 
 // CallNotIn applies the NotIn predicate on the "call" field.
-func CallNotIn(vs ...Call) predicate.TrackingAttempt {
-	return predicate.TrackingAttempt(sql.FieldNotIn(FieldCall, vs...))
+func CallNotIn(vs ...trackingcall.Call) predicate.TrackingAttempt {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrackingAttempt(sql.FieldNotIn(FieldCall, v...))
 }
 
 // ActionEQ applies the EQ predicate on the "action" field.

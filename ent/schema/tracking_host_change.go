@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // TrackingHostChange is one entry of the change log behind the service read of Tracking
@@ -46,7 +48,7 @@ func (TrackingHostChange) Fields() []ent.Field {
 		// The state the host entered, or removed when it left dns_verified and serving.
 		field.Enum("state").
 			Annotations(Attribute(reasonFact)).
-			Values("dns_verified", "serving", "removed").
+			GoType(trackinghost.ChangeState("")).
 			Immutable(),
 	}
 }

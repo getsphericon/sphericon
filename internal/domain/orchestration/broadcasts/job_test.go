@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	"github.com/stretchr/testify/assert"
@@ -181,7 +182,7 @@ func TestAFailedLastAttemptGivesTheRecipientUpAndSettlesTheBroadcast(t *testing.
 	assert.Equal(t, broadcast.SendStateSent, d.broadcastRow().SendState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Failed: 1}, d.stats())
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
+	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
 	require.NotNil(t, msg.Failure)
 	assert.Contains(t, *msg.Failure, "smtp unavailable")
 }
@@ -199,7 +200,7 @@ func TestARecipientWithALiveClaimWaits(t *testing.T) {
 	require.ErrorIs(t, out.Err, outboundmessages.ErrInProgress)
 	assert.Positive(t, out.Wait)
 	assert.True(t, d.pending(id))
-	assert.Equal(t, outboundmessage.DeliveryStatePending, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Pending, d.messageOf(id).DeliveryState)
 	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState)
 	assert.Empty(t, d.box.sent)
 }
@@ -217,7 +218,7 @@ var _ messaging.DefaultFromer = (*takeover)(nil)
 func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging.Receipt, error) {
 	// test writes: another attempt taking over the claim while this send is in flight is the race this test simulates.
 	testhelper.UnscopedOf(s.db).OutboundMessage.Update().
-		Where(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending)).
+		Where(outboundmessage.DeliveryStateEQ(deliverystate.Pending)).
 		AddAttempt(1).SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 	return messaging.Receipt{}, errors.New("smtp unavailable")
 }
@@ -235,7 +236,7 @@ func TestALastAttemptWaitsInsteadOfGivingUpOnALiveClaim(t *testing.T) {
 	require.ErrorIs(t, out.Err, outboundmessages.ErrInProgress)
 	assert.Positive(t, out.Wait)
 	assert.True(t, d.pending(id), "nothing is failed while the claim is live")
-	assert.Equal(t, outboundmessage.DeliveryStatePending, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Pending, d.messageOf(id).DeliveryState)
 	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState)
 }
 
@@ -254,7 +255,7 @@ func TestALastAttemptGivesUpOverAnExpiredClaim(t *testing.T) {
 
 	require.Error(t, out.Err, "the give-up still ends the job with its failure")
 	assert.False(t, d.pending(id))
-	assert.Equal(t, outboundmessage.DeliveryStateFailed, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Failed, d.messageOf(id).DeliveryState)
 }
 
 // A send that reached the provider but whose job did not finish is sent, whatever the attempts
@@ -269,7 +270,7 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 
 	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.False(t, d.pending(id))
-	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Sent, d.messageOf(id).DeliveryState)
 	assert.Empty(t, d.box.recipients(), "no mail goes out again")
 }
 
@@ -285,7 +286,7 @@ func TestALateLastAttemptAfterTheSendKeepsItsOutcome(t *testing.T) {
 	out := d.deliver(id, lastAttempt)
 
 	assert.Equal(t, jobrun.Outcome{}, out)
-	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
+	assert.Equal(t, deliverystate.Sent, d.messageOf(id).DeliveryState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Sent: 1}, d.stats())
 }
 

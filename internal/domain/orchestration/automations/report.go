@@ -24,7 +24,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
 
 // Report is an Automation's engagement figures and its Results over a period. Every open and
@@ -579,22 +581,22 @@ func countsOf(sent map[automationstep.VersionStep]*sentSkipped, k automationstep
 // Step id that sent them, on every Channel, the skipped ones by their Skipped reason too.
 func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationstep.VersionStep]*sentSkipped, error) {
 	var rows []struct {
-		Channel       channels.Channel              `json:"channel"`
-		VersionID     int64                         `json:"automation_version_id"`
-		StepID        automationstep.ID             `json:"automation_step_id"`
-		DeliveryState outboundmessage.DeliveryState `json:"delivery_state"`
-		Reason        *skipreason.Reason            `json:"skipped_reason"`
-		Count         int                           `json:"count"`
-		Single        int                           `json:"single_zone"`
+		Channel       channels.Channel    `json:"channel"`
+		VersionID     int64               `json:"automation_version_id"`
+		StepID        automationstep.ID   `json:"automation_step_id"`
+		DeliveryState deliverystate.State `json:"delivery_state"`
+		Reason        *skipreason.Reason  `json:"skipped_reason"`
+		Count         int                 `json:"count"`
+		Single        int                 `json:"single_zone"`
 	}
 	err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.AutomationID(id),
 			outboundmessage.AutomationVersionIDNotNil(), outboundmessage.AutomationStepIDNotNil(),
-			outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStateSkipped)...),
+			outboundmessage.DeliveryStateIn(handedover.With(deliverystate.Skipped)...),
 		).
 		GroupBy(outboundmessage.FieldChannel, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
-		Aggregate(ent.Count(), aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone")).
+		Aggregate(ent.Count(), aggregates.CountEQ(outboundmessage.FieldWindowZones, string(zonejudgment.OneZone), "single_zone")).
 		Scan(ctx, &rows)
 	if err != nil {
 		return nil, err
@@ -604,16 +606,16 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 		c := countsOf(sent, automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID})
 		c.deliveryEngagement.Channel = r.Channel
 		switch r.DeliveryState {
-		case outboundmessage.DeliveryStateSent:
+		case deliverystate.Sent:
 			c.sent += r.Count
 			c.singleZone += r.Single
-		case outboundmessage.DeliveryStateUnconfirmed:
+		case deliverystate.Unconfirmed:
 			c.unconfirmed += r.Count
-		case outboundmessage.DeliveryStateSkipped:
+		case deliverystate.Skipped:
 			c.skipped += r.Count
 			// The outcome check sets a reason on every skipped message.
 			c.skip(lo.FromPtr(r.Reason), r.Count)
-		case outboundmessage.DeliveryStatePending, outboundmessage.DeliveryStateFailed:
+		case deliverystate.Pending, deliverystate.Failed:
 			// The read matches neither.
 		}
 	}

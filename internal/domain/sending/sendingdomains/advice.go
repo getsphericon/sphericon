@@ -7,6 +7,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
 const (
@@ -38,12 +40,12 @@ func (m *Module) GetDetail(ctx context.Context, s *ent.Scoped, id int64) (Detail
 func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Scoped, domain string) (bool, error) {
 	now := m.now()
 	var counts []struct {
-		Kind  outboundmessage.Kind `json:"kind"`
-		Count int                  `json:"count"`
+		Kind  messagekind.Kind `json:"kind"`
+		Count int              `json:"count"`
 	}
 	err := s.OutboundMessage().Query().
 		Where(outboundmessage.SendingDomainEQ(domain), outboundmessage.ChannelEQ(channels.Email),
-			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent), outboundmessage.Captured(false),
+			outboundmessage.DeliveryStateEQ(deliverystate.Sent), outboundmessage.Captured(false),
 			outboundmessage.SentAtGTE(now.Add(-mailstreamAdviceWindow)), outboundmessage.SentAtLTE(now)).
 		GroupBy(outboundmessage.FieldKind).
 		Aggregate(ent.Count()).
@@ -57,11 +59,11 @@ func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Sc
 	for _, row := range counts {
 		total += row.Count
 		switch row.Kind {
-		case outboundmessage.KindBroadcast, outboundmessage.KindAutomation:
+		case messagekind.Broadcast, messagekind.Automation:
 			marketing = true
-		case outboundmessage.KindTransactional:
+		case messagekind.Transactional:
 			transactional = true
-		case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
+		case messagekind.Confirmation, messagekind.Preference:
 			// Confirmation and Preference emails add to total volume and establish neither stream.
 		}
 	}
