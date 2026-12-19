@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from .connected_sms_config import ConnectedSmsConfig
     from .connected_smtp_config import ConnectedSmtpConfig
     from .connected_telegram_config import ConnectedTelegramConfig
-    from .inbox_config import InboxConfig
+    from .generic_config import GenericConfig
     from .ses_compatible_config import SesCompatibleConfig
     from .ses_config import SesConfig
     from .smtp_config import SmtpConfig
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 @dataclass
 class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ConnectedSesConfig, ConnectedSmsConfig, ConnectedSmtpConfig, ConnectedTelegramConfig, InboxConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig
+    Composed type wrapper for classes ConnectedSesConfig, ConnectedSmsConfig, ConnectedSmtpConfig, ConnectedTelegramConfig, GenericConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -32,8 +32,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
     connected_smtp_config: Optional[ConnectedSmtpConfig] = None
     # Composed type representation for type ConnectedTelegramConfig
     connected_telegram_config: Optional[ConnectedTelegramConfig] = None
-    # Composed type representation for type InboxConfig
-    inbox_config: Optional[InboxConfig] = None
+    # Composed type representation for type GenericConfig
+    generic_config: Optional[GenericConfig] = None
     # Composed type representation for type SesCompatibleConfig
     ses_compatible_config: Optional[SesCompatibleConfig] = None
     # Composed type representation for type SesConfig
@@ -74,10 +74,10 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             from .connected_telegram_config import ConnectedTelegramConfig
 
             result.connected_telegram_config = ConnectedTelegramConfig()
-        elif mapping_value and mapping_value.casefold() == "inbox".casefold():
-            from .inbox_config import InboxConfig
+        elif mapping_value and mapping_value.casefold() == "generic".casefold():
+            from .generic_config import GenericConfig
 
-            result.inbox_config = InboxConfig()
+            result.generic_config = GenericConfig()
         elif mapping_value and mapping_value.casefold() == "sesCompatible".casefold():
             from .ses_compatible_config import SesCompatibleConfig
 
@@ -105,7 +105,7 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         from .connected_sms_config import ConnectedSmsConfig
         from .connected_smtp_config import ConnectedSmtpConfig
         from .connected_telegram_config import ConnectedTelegramConfig
-        from .inbox_config import InboxConfig
+        from .generic_config import GenericConfig
         from .ses_compatible_config import SesCompatibleConfig
         from .ses_config import SesConfig
         from .smtp_config import SmtpConfig
@@ -119,8 +119,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             return self.connected_smtp_config.get_field_deserializers()
         if self.connected_telegram_config:
             return self.connected_telegram_config.get_field_deserializers()
-        if self.inbox_config:
-            return self.inbox_config.get_field_deserializers()
+        if self.generic_config:
+            return self.generic_config.get_field_deserializers()
         if self.ses_compatible_config:
             return self.ses_compatible_config.get_field_deserializers()
         if self.ses_config:
@@ -147,8 +147,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.connected_smtp_config)
         elif self.connected_telegram_config is not None:
             writer.write_object_value(None, self.connected_telegram_config)
-        elif self.inbox_config is not None:
-            writer.write_object_value(None, self.inbox_config)
+        elif self.generic_config is not None:
+            writer.write_object_value(None, self.generic_config)
         elif self.ses_compatible_config is not None:
             writer.write_object_value(None, self.ses_compatible_config)
         elif self.ses_config is not None:

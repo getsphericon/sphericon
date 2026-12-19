@@ -1,6 +1,7 @@
 package messaging
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 
@@ -17,6 +18,10 @@ import (
 // (e.g. EmailSender).
 type ProviderDescriptor struct {
 	Provider providers.Provider
+
+	// Channel is the Channel the provider sends on when it is no member of the closed provider
+	// enum (providers.Provider.Channel names none for it): a Built-in provider's sender.
+	Channel channels.Channel
 
 	// Validate runs semantic checks on a decrypted, structurally-valid config
 	// blob (the typed API union already enforces shape and required fields).
@@ -111,7 +116,7 @@ func (c *Catalog) Build(provider providers.Provider, config []byte, deps Deps) (
 	if !ok {
 		return nil, fmt.Errorf("unknown provider %q", provider)
 	}
-	channel := provider.Channel()
+	channel := cmp.Or(d.Channel, provider.Channel())
 	instrument, ok := instruments[channel]
 	if !ok {
 		return nil, fmt.Errorf("no sender of channel %q is built", channel)

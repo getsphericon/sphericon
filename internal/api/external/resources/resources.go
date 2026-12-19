@@ -2798,8 +2798,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
 	case integrations.KindSES:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
-	case integrations.KindInbox:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}, nil
+	case integrations.KindGeneric:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(genericConfigResource(*cfg.Generic))}, nil
 	case integrations.KindTelegram:
 		if cfg.Telegram.ConnectionID != 0 {
 			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
@@ -2809,6 +2809,18 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	}
 	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
+}
+
+// genericConfigResource is a generic sender as the external API reads it.
+func genericConfigResource(cfg integrations.RedactedGeneric) externalapi.GenericConfig {
+	out := externalapi.GenericConfig{
+		Kind: externalapi.GenericConfigKindGeneric, ProviderId: string(cfg.ProviderID),
+		Channel: externalapi.IntegrationChannel(cfg.Channel), Values: externalapi.SenderValues(cfg.Values), Address: cfg.Address,
+	}
+	if cfg.ConnectionID != nil {
+		out.ConnectionId = externalapi.NewOptEntityId(EntityID(*cfg.ConnectionID))
+	}
+	return out
 }
 
 // broadcastFigures are the figures every Channel reports of a Broadcast.

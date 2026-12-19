@@ -14,7 +14,7 @@ import (
 )
 
 // Integration is a workspace-scoped connection to an external sending provider.
-// It is channel-agnostic on purpose: "email" (smtp/ses/inbox), "telegram" (a bot) and "sms" (Twilio);
+// It is channel-agnostic on purpose: "email" (smtp/ses, a Built-in provider's sender), "telegram" (a bot) and "sms" (Twilio);
 // another Channel plugs in the same way by adding enum values + a catalog descriptor, with
 // no schema reshape. Provider-specific credentials live encrypted in
 // config_encrypted (the cleartext JSON shape is owned by the messaging catalog).
@@ -136,12 +136,6 @@ func (Integration) Indexes() []ent.Index {
 		// only kept is_default rows are constrained (an archived Integration holds no default).
 		index.Fields("workspace_id", "channel").
 			Annotations(entsql.IndexWhere("is_default AND discarded_at IS NULL")).
-			Unique(),
-		// At most one Test inbox per Workspace (ADR 0058); an archived one frees the place,
-		// so restoring it while another is kept trips this index.
-		index.Fields("workspace_id", "provider").
-			StorageKey("integrations_one_inbox_per_workspace").
-			Annotations(entsql.IndexWhere("provider = 'inbox' AND discarded_at IS NULL")).
 			Unique(),
 	}
 }

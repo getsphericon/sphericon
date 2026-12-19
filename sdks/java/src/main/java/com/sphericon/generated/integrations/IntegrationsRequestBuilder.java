@@ -75,7 +75,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -85,7 +85,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -120,7 +120,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -129,7 +129,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

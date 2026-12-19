@@ -1477,8 +1477,6 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 	case siteapi.SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.SiteConnectedSmtpConfigInput
 		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
-	case siteapi.InboxConfigInputSiteCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil

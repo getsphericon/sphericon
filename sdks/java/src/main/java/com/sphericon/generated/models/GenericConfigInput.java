@@ -1,0 +1,155 @@
+package com.sphericon.generated.models;
+
+import com.microsoft.kiota.serialization.Parsable;
+import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.SerializationWriter;
+import com.microsoft.kiota.store.BackedModel;
+import com.microsoft.kiota.store.BackingStore;
+import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+/**
+ * A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider&apos;s use schema for the Channel&apos;s Capability. A refused value is reported at `config.values.&lt;property&gt;`.
+ */
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public class GenericConfigInput implements BackedModel, Parsable {
+    /**
+     * Stores model information.
+     */
+    @jakarta.annotation.Nonnull
+    protected BackingStore backingStore;
+    /**
+     * Instantiates a new {@link GenericConfigInput} and sets the default values.
+     */
+    public GenericConfigInput() {
+        this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+    }
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param parseNode The parse node to use to read the discriminator value and create the object
+     * @return a {@link GenericConfigInput}
+     */
+    @jakarta.annotation.Nonnull
+    public static GenericConfigInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+        Objects.requireNonNull(parseNode);
+        return new GenericConfigInput();
+    }
+    /**
+     * Gets the backingStore property value. Stores model information.
+     * @return a {@link BackingStore}
+     */
+    @jakarta.annotation.Nonnull
+    public BackingStore getBackingStore() {
+        return this.backingStore;
+    }
+    /**
+     * Gets the channel property value. The Channel the sender sends on.
+     * @return a {@link IntegrationChannel}
+     */
+    @jakarta.annotation.Nullable
+    public IntegrationChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
+     * Gets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getConnectionId() {
+        return this.backingStore.get("connectionId");
+    }
+    /**
+     * The deserialization information for the current model
+     * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
+        deserializerMap.put("connectionId", (n) -> { this.setConnectionId(n.getStringValue()); });
+        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(GenericConfigInputKind::forValue)); });
+        deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
+        deserializerMap.put("values", (n) -> { this.setValues(n.getObjectValue(SenderValues::createFromDiscriminatorValue)); });
+        return deserializerMap;
+    }
+    /**
+     * Gets the kind property value. The kind property
+     * @return a {@link GenericConfigInputKind}
+     */
+    @jakarta.annotation.Nullable
+    public GenericConfigInputKind getKind() {
+        return this.backingStore.get("kind");
+    }
+    /**
+     * Gets the providerId property value. The Provider&apos;s id, as the provider catalog names it.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getProviderId() {
+        return this.backingStore.get("providerId");
+    }
+    /**
+     * Gets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them.
+     * @return a {@link SenderValues}
+     */
+    @jakarta.annotation.Nullable
+    public SenderValues getValues() {
+        return this.backingStore.get("values");
+    }
+    /**
+     * Serializes information the current object
+     * @param writer Serialization writer to use to serialize this model
+     */
+    public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+        Objects.requireNonNull(writer);
+        writer.writeEnumValue("channel", this.getChannel());
+        writer.writeStringValue("connectionId", this.getConnectionId());
+        writer.writeEnumValue("kind", this.getKind());
+        writer.writeStringValue("providerId", this.getProviderId());
+        writer.writeObjectValue("values", this.getValues());
+    }
+    /**
+     * Sets the backingStore property value. Stores model information.
+     * @param value Value to set for the backingStore property.
+     */
+    public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+        Objects.requireNonNull(value);
+        this.backingStore = value;
+    }
+    /**
+     * Sets the channel property value. The Channel the sender sends on.
+     * @param value Value to set for the channel property.
+     */
+    public void setChannel(@jakarta.annotation.Nullable final IntegrationChannel value) {
+        this.backingStore.set("channel", value);
+    }
+    /**
+     * Sets the connectionId property value. The Connection the sender sends through; omitted for a Built-in provider.
+     * @param value Value to set for the connectionId property.
+     */
+    public void setConnectionId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("connectionId", value);
+    }
+    /**
+     * Sets the kind property value. The kind property
+     * @param value Value to set for the kind property.
+     */
+    public void setKind(@jakarta.annotation.Nullable final GenericConfigInputKind value) {
+        this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the providerId property value. The Provider&apos;s id, as the provider catalog names it.
+     * @param value Value to set for the providerId property.
+     */
+    public void setProviderId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("providerId", value);
+    }
+    /**
+     * Sets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them.
+     * @param value Value to set for the values property.
+     */
+    public void setValues(@jakarta.annotation.Nullable final SenderValues value) {
+        this.backingStore.set("values", value);
+    }
+}

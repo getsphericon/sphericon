@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmtpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmtpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.GenericConfigInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IntegrationConfigInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -80,20 +80,20 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("ConnectedTelegramConfigInput", value); }
         }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.GenericConfigInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.InboxConfigInput? InboxConfigInput
+        public global::Sphericon.Generated.Models.GenericConfigInput? GenericConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboxConfigInput?>("InboxConfigInput"); }
-            set { BackingStore?.Set("InboxConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.GenericConfigInput?>("GenericConfigInput"); }
+            set { BackingStore?.Set("GenericConfigInput", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.InboxConfigInput InboxConfigInput
+        public global::Sphericon.Generated.Models.GenericConfigInput GenericConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboxConfigInput>("InboxConfigInput"); }
-            set { BackingStore?.Set("InboxConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.GenericConfigInput>("GenericConfigInput"); }
+            set { BackingStore?.Set("GenericConfigInput", value); }
         }
 #endif
         /// <summary>
@@ -129,9 +129,9 @@ namespace Sphericon.Generated.Models
             {
                 result.ConnectedTelegramConfigInput = new global::Sphericon.Generated.Models.ConnectedTelegramConfigInput();
             }
-            else if("inbox".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            else if("generic".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.InboxConfigInput = new global::Sphericon.Generated.Models.InboxConfigInput();
+                result.GenericConfigInput = new global::Sphericon.Generated.Models.GenericConfigInput();
             }
             return result;
         }
@@ -157,9 +157,9 @@ namespace Sphericon.Generated.Models
             {
                 return ConnectedTelegramConfigInput.GetFieldDeserializers();
             }
-            else if(InboxConfigInput != null)
+            else if(GenericConfigInput != null)
             {
-                return InboxConfigInput.GetFieldDeserializers();
+                return GenericConfigInput.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -186,9 +186,9 @@ namespace Sphericon.Generated.Models
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedTelegramConfigInput>(null, ConnectedTelegramConfigInput);
             }
-            else if(InboxConfigInput != null)
+            else if(GenericConfigInput != null)
             {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.InboxConfigInput>(null, InboxConfigInput);
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.GenericConfigInput>(null, GenericConfigInput);
             }
         }
     }

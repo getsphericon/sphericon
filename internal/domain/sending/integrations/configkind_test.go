@@ -17,7 +17,7 @@ func TestRedactedConfigKind(t *testing.T) {
 		"an SMTP server":            {integrations.RedactedConfig{SMTP: &integrations.RedactedSMTP{}}, integrations.KindSMTP},
 		"Amazon SES":                {integrations.RedactedConfig{SES: &integrations.RedactedSES{}}, integrations.KindSES},
 		"an SES-compatible service": {integrations.RedactedConfig{SES: &integrations.RedactedSES{Endpoint: "https://ses.example.com"}}, integrations.KindSESCompatible},
-		"an inbox":                  {integrations.RedactedConfig{Inbox: &integrations.RedactedInbox{}}, integrations.KindInbox},
+		"a generic sender":          {integrations.RedactedConfig{Generic: &integrations.RedactedGeneric{}}, integrations.KindGeneric},
 		"a Telegram bot":            {integrations.RedactedConfig{Telegram: &integrations.RedactedTelegram{}}, integrations.KindTelegram},
 	}
 	for name, c := range cases {

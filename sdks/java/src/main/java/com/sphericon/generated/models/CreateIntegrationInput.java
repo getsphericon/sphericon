@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CreateIntegrationInput implements BackedModel, Parsable {
@@ -84,7 +84,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         return this.backingStore.get("inbound");
     }
     /**
-     * Gets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Gets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Built-in provider&apos;s sender such as the Test inbox
      * @return a {@link Boolean}
      */
     @jakarta.annotation.Nullable
@@ -159,7 +159,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         this.backingStore.set("inbound", value);
     }
     /**
-     * Sets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+     * Sets the isDefault property value. Whether it becomes its Channel&apos;s default. The first Integration of a Channel is its default whatever this says, except a Built-in provider&apos;s sender such as the Test inbox
      * @param value Value to set for the isDefault property.
      */
     public void setIsDefault(@jakarta.annotation.Nullable final Boolean value) {

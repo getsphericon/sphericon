@@ -51,9 +51,33 @@ model ConnectedSesConfig {
 @maxLength(2048)
 scalar SesEndpoint extends string;
 
-/** The Test inbox takes no credentials: a Workspace has at most one */
-model InboxConfigInput {
-  kind: "inbox";
+/** The values of a sender's fields, by the property names of the Provider's use schema. */
+@openMap
+model SenderValues is Record<string>;
+
+/** A sender of any Provider: the Channel, the Connection (absent for a Built-in provider such as the Test inbox) and string values checked against the Provider's use schema for the Channel's Capability. A refused value is reported at `config.values.<property>`. */
+model GenericConfigInput {
+  kind: "generic";
+
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+
+  /** The Connection the sender sends through; omitted for a Built-in provider. */
+  connectionId?: EntityId;
+
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. */
+  values: SenderValues;
+}
+
+/** A sender of any Provider as returned. */
+model GenericConfig {
+  ...GenericConfigInput;
+
+  /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
+  address: string;
 }
 
 /** Attach a Telegram Connection to a sending route. */
@@ -74,7 +98,7 @@ model ConnectedTelegramConfig {
 union IntegrationConfigInput {
   connectedSmtp: ConnectedSmtpConfigInput,
   connectedSes: ConnectedSesConfigInput,
-  inbox: InboxConfigInput,
+  generic: GenericConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
 }
@@ -84,7 +108,7 @@ union IntegrationConfigInput {
 union CreateIntegrationConfigInput {
   connectedSmtp: ConnectedSmtpConfigInput,
   connectedSes: ConnectedSesConfigInput,
-  inbox: InboxConfigInput,
+  generic: GenericConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
 }
@@ -92,7 +116,7 @@ union CreateIntegrationConfigInput {
 /**
  * Create a Sending integration. Authorize the Provider in a Connection first when the sender
  * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
- * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ * A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
  */
 @example(#{
   name: "Primary SMTP",
@@ -112,7 +136,7 @@ model CreateIntegrationInput {
 
   enabled?: boolean;
 
-  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
+  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox */
   isDefault?: boolean;
 
   /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
@@ -162,9 +186,6 @@ enum IntegrationChannel {
 enum IntegrationProvider {
   smtp,
   ses,
-
-  /** The Test inbox: sends nothing outside and keeps each message as a Captured message */
-  inbox,
 
   /** A Telegram bot, through the Bot API */
   telegram,
@@ -269,11 +290,6 @@ model SesCompatibleConfig {
   configurationSet: SesConfigurationSetName | null;
 }
 
-/** The Test inbox has no settings */
-model InboxConfig {
-  kind: "inbox";
-}
-
 /** A Telegram bot without its token: who it is, as Telegram said when it was connected */
 model TelegramConfig {
   kind: "telegram";
@@ -293,7 +309,7 @@ union IntegrationConfig {
   smtp: SmtpConfig,
   ses: SesConfig,
   sesCompatible: SesCompatibleConfig,
-  inbox: InboxConfig,
+  generic: GenericConfig,
   telegram: TelegramConfig,
   connectedTelegram: ConnectedTelegramConfig,
   connectedSms: ConnectedSmsConfig,

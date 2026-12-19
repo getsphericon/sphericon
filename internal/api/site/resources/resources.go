@@ -3510,8 +3510,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
 	case integrations.KindSES:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
-	case integrations.KindInbox:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
 		if cfg.Telegram.ConnectionID != 0 {
 			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedTelegramConfigSiteIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil

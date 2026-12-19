@@ -11985,8 +11985,8 @@ func (s CreateIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case InboxConfigInputCreateIntegrationConfigInputSum:
-		if err := s.InboxConfigInput.Validate(); err != nil {
+	case GenericConfigInputCreateIntegrationConfigInputSum:
+		if err := s.GenericConfigInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -18038,6 +18038,128 @@ func (s FrequencyCapPeriodMinutes) Validate() error {
 	return nil
 }
 
+func (s *GenericConfig) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *GenericConfigInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s GenericConfigInputKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s GenericConfigKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s HasOperator) Validate() error {
 	switch s {
 	case "has":
@@ -18650,70 +18772,6 @@ func (s InboundResourceSum) Validate() error {
 	}
 }
 
-func (s *InboxConfig) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *InboxConfigInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s InboxConfigInputKind) Validate() error {
-	switch s {
-	case "inbox":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s InboxConfigKind) Validate() error {
-	switch s {
-	case "inbox":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s InstanceActivityAction) Validate() error {
 	switch s {
 	case "instance_activity.signup_started":
@@ -18980,8 +19038,8 @@ func (s IntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case InboxConfigInputIntegrationConfigInputSum:
-		if err := s.InboxConfigInput.Validate(); err != nil {
+	case GenericConfigInputIntegrationConfigInputSum:
+		if err := s.GenericConfigInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -19027,8 +19085,8 @@ func (s IntegrationConfigSum) Validate() error {
 			return err
 		}
 		return nil
-	case InboxConfigIntegrationConfigSum:
-		if err := s.InboxConfig.Validate(); err != nil {
+	case GenericConfigIntegrationConfigSum:
+		if err := s.GenericConfig.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -19097,8 +19155,6 @@ func (s IntegrationProvider) Validate() error {
 	case "smtp":
 		return nil
 	case "ses":
-		return nil
-	case "inbox":
 		return nil
 	case "telegram":
 		return nil

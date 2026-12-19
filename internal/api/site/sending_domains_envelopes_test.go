@@ -107,7 +107,7 @@ func TestSiteSendingDomainShowsAnSMTPRelayAsSetAtItsProviderAndNoTestInbox(t *te
 	assert.True(t, smtp.MailFrom.Null, "no record for an SMTP relay")
 	assert.True(t, smtp.CheckedAt.Null, "an SMTP relay is asked nothing")
 	for i := range res.Envelopes {
-		assert.NotEqual(t, siteapi.IntegrationProviderInbox, res.Envelopes[i].Provider, "the Test inbox has no envelope")
+		assert.NotEqual(t, siteapi.IntegrationProviderGeneric, res.Envelopes[i].Provider, "the Test inbox has no envelope")
 	}
 }
 

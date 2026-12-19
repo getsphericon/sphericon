@@ -75,12 +75,14 @@ func TestEffectiveOfReportsTheAccountStanding(t *testing.T) {
 	assert.True(t, eff.Sandbox)
 }
 
-func TestEffectiveOfWarnsOfNoCeilingExceptOnATestInbox(t *testing.T) {
+func TestEffectiveOfWarnsOfNoCeilingExceptOnABuiltInProvidersSender(t *testing.T) {
 	smtp := providerlimit.EffectiveOf(integ(ent.Integration{Provider: providers.SMTP}, ent.IntegrationProviderState{}))
-	inbox := providerlimit.EffectiveOf(integ(ent.Integration{Provider: providers.Inbox}, ent.IntegrationProviderState{}))
+	builtIn := providerlimit.EffectiveOf(integ(ent.Integration{Provider: providers.Generic}, ent.IntegrationProviderState{}))
+	generic := providerlimit.EffectiveOf(integ(ent.Integration{Provider: providers.Generic, ConnectionID: new(int64(1))}, ent.IntegrationProviderState{}))
 
 	assert.Equal(t, []providerlimit.Warning{providerlimit.WarningUnlimited}, smtp.Warnings())
-	assert.Empty(t, inbox.Warnings())
+	assert.Empty(t, builtIn.Warnings(), "a generic sender with no Connection is a Built-in provider's")
+	assert.Equal(t, []providerlimit.Warning{providerlimit.WarningUnlimited}, generic.Warnings())
 }
 
 func TestStoppedIsTheShutdownAlone(t *testing.T) {
@@ -112,7 +114,7 @@ func TestWarningsListsWhatIsWorthFlaggedInAStableOrder(t *testing.T) {
 	}{
 		{"nothing to flag", providerlimit.Effective{PerSecond: limited}, []providerlimit.Warning{}},
 		{"no ceiling at all", providerlimit.Effective{}, []providerlimit.Warning{providerlimit.WarningUnlimited}},
-		{"no ceiling on a Test inbox", providerlimit.Effective{Inbox: true}, []providerlimit.Warning{}},
+		{"no ceiling on a Built-in provider's sender", providerlimit.Effective{BuiltIn: true}, []providerlimit.Warning{}},
 		{"provider quota unreadable", providerlimit.Effective{PerDay: limited, ProviderQuotaUnavailable: true}, []providerlimit.Warning{providerlimit.WarningProviderQuotaUnavailable}},
 		{"both", providerlimit.Effective{ProviderQuotaUnavailable: true}, []providerlimit.Warning{providerlimit.WarningUnlimited, providerlimit.WarningProviderQuotaUnavailable}},
 		{"account stopped", providerlimit.Effective{PerSecond: limited, Enforcement: providers.EnforcementShutdown}, []providerlimit.Warning{providerlimit.WarningProviderStopped}},

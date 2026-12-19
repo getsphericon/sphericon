@@ -28,6 +28,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
@@ -91,6 +92,9 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		if err := embedded.Register(provider); err != nil {
 			return nil, err
 		}
+	}
+	if err := embedded.Register(inbox.Adapter()); err != nil {
+		return nil, err
 	}
 	if err := embedded.Register(segment.New()); err != nil {
 		return nil, err
