@@ -183,7 +183,7 @@ func (s *sender) check(ctx context.Context, req *v1.CheckConnectionRequest) (*v1
 		return nil, fmt.Errorf("provider check: %w", err)
 	}
 	if out.GetAccess() != v1.CheckState_CHECK_STATE_AVAILABLE || out.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		return nil, fmt.Errorf("provider check unavailable: access %s, issue %s", out.GetAccess(), out.GetIssue())
+		return nil, fmt.Errorf("provider check: %w: access %s, issue %s", messaging.ErrAccountUnavailable, out.GetAccess(), out.GetIssue())
 	}
 	return out, nil
 }

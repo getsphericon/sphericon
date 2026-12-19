@@ -2,6 +2,7 @@ package sendingdomains
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"time"
 
@@ -174,8 +175,12 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 		state := sendingdomainenvelope.StateProviderDefault
 		switch {
 		case err != nil:
-			slog.WarnContext(ctx, "sending domain envelope unknown",
-				"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.ID, "err", err)
+			// A provider that answers the account is unavailable is the account's standing, which
+			// the Connection's check reports; any other failure to read is the application's.
+			if !errors.Is(err, messaging.ErrAccountUnavailable) {
+				slog.WarnContext(ctx, "sending domain envelope unknown",
+					"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.ID, "err", err)
+			}
 			state, mailFrom = sendingdomainenvelope.StateUnknown, messaging.MailFrom{}
 		case mailFrom.Domain != "":
 			state = sendingdomainenvelope.StateCustom
