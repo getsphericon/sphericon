@@ -1975,12 +1975,21 @@ _Avoid_: Allowed domain, trusted domain, SSO domain
 **Domain join**:
 A Membership created because its member proved an address on a Workspace's verified Join domain
 (ADR 0051): Role `member`, source `domain`. A Workspace has one switch for it, off by default, that
-only an Owner changes. It happens at the moment an address becomes a Proven email and never later
+an Owner or an Admin changes. It happens at the moment an address becomes a Proven email and never later
 (accepting an Invitation proves no address, ADR 0158):
 an address proven before the switch was turned on joins nobody, and turning it on adds and invites
-no one. It ignores a suspended Workspace or one in its deletion window, and sends no mail. It is audited as `membership.domain_join`
+no one. It ignores a suspended Workspace or one in its deletion window. The joiner is not mailed;
+the members who manage the team get a Notice (ADR 0317). It is audited as `membership.domain_join`
 with the system as the actor.
 _Avoid_: Auto-join, domain capture, domain-based signup
+
+**Join link**:
+One shared link of a Workspace that admits anyone who follows it as a `member` (ADR 0317), unlike
+an Invitation, which names one address. A Workspace has none until a member who manages the team
+creates it, and at most one at a time; it ends 30 days after it is created, or sooner when it is
+revoked or replaced. A person joins once their address is a Verified email, and the Membership's
+source is `link`. It opens a closed sign-up, behind the bot check, and proves no address.
+_Avoid_: Invite link, invitation link (the link of one Invitation), share link, team link
 
 **Sign-in provider**:
 An external service that proves a person's email address so they can sign up or log in without a
