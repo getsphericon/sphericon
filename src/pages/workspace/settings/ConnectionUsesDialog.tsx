@@ -10,13 +10,14 @@ import {
   siteConnectionsRevokeOAuthMutation,
   siteConnectionsSetPauseMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { ProviderCapability } from '../../../generated/site/types.gen.ts'
 import type {
   SiteConnectionDependencies,
   ConnectionResource,
 } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
+import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { SHOPIFY_PROVIDER_ID } from '../../../utils/providerIds.ts'
 
 export type ConnectionUseAction = 'review' | 'pause' | 'resume' | 'revoke'
 
@@ -92,7 +93,7 @@ function ConnectionUses({
 
   return (
     <Stack>
-      <AffectedUses connection={connection} data={data} action={action} />
+      <AffectedUses workspaceId={workspaceId} connection={connection} data={data} action={action} />
       {isRefetchError && <Alert color="red">{t(($) => $.settings.connections.usesError)}</Alert>}
       {action === 'review' && data.deleteBlockedBy === null && canManage && (
         <Button
@@ -134,10 +135,12 @@ function ConnectionUses({
 }
 
 function AffectedUses({
+  workspaceId,
   connection,
   data,
   action,
 }: {
+  workspaceId: string
   connection: ConnectionResource
   data: SiteConnectionDependencies
   action: ConnectionUseAction
@@ -148,7 +151,8 @@ function AffectedUses({
     orderSubscription: t(($) => $.settings.connections.deleteBlockedOrders),
     senders: t(($) => $.settings.connections.deleteBlockedSenders),
   }
-  const storeSync = connection.providerId === SHOPIFY_PROVIDER_ID
+  const entry = useProviderEntry(workspaceId, connection.providerId)
+  const storeSync = entry?.capabilities.includes(ProviderCapability.COMMERCE_SYNC) === true
   const hasDependencies = data.senders.length > 0 || data.orderSubscription
   const noUses =
     data.deleteBlockedBy === 'senders'
@@ -163,7 +167,13 @@ function AffectedUses({
         </Alert>
       )}
       {action === 'pause' && <Text>{t(($) => $.settings.connections.pauseDescription)}</Text>}
-      {action === 'revoke' && <Text>{t(($) => $.settings.connectionOAuth.revokeDescription)}</Text>}
+      {action === 'revoke' && (
+        <Text>
+          {t(($) => $.settings.connectionOAuth.revokeDescription, {
+            provider: entry?.displayName ?? connection.providerId,
+          })}
+        </Text>
+      )}
       {hasDependencies || storeSync ? (
         <List>
           {storeSync && <List.Item>{t(($) => $.settings.connections.useDataSync)}</List.Item>}
