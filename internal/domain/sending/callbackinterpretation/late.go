@@ -7,7 +7,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
@@ -28,9 +28,9 @@ var LateNoticeDelays = []time.Duration{5 * time.Second, 30 * time.Second, 2 * ti
 type LateNoticeArgs struct {
 	jobkind.Workspace
 
-	IntegrationID int64                  `json:"integrationId"`
-	Adapter       inboundadapter.Adapter `json:"adapter"`
-	Notice        inbound.DeliveryNotice `json:"notice"`
+	IntegrationID int64                       `json:"integrationId"`
+	Adapter       inboundadapter.Adapter      `json:"adapter"`
+	Notice        inboundfacts.DeliveryNotice `json:"notice"`
 	// Attempt is how many times the notice has been read: 1 after the hook's reading.
 	Attempt int `json:"attempt"`
 }
@@ -44,7 +44,7 @@ func (LateNoticeArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Ma
 
 // deferNotice queues n to be read again after the wait of the next attempt, in the request's
 // transaction, so a rolled-back request queues nothing.
-func (tx Tx) deferNotice(ctx context.Context, n inbound.DeliveryNotice) error {
+func (tx Tx) deferNotice(ctx context.Context, n inboundfacts.DeliveryNotice) error {
 	n.Destination, n.Reason = "", ""
 	return tx.queue.Enqueue(ctx, LateNoticeArgs{
 		WorkspaceID:   tx.Integration.WorkspaceID,
@@ -56,5 +56,5 @@ func (tx Tx) deferNotice(ctx context.Context, n inbound.DeliveryNotice) error {
 // Workspace of row, its Integration. One that still matches no message is deferred again, until the
 // attempts are spent.
 func (m *Module) InterpretLate(ctx context.Context, s *ent.Scoped, row *ent.Integration, args LateNoticeArgs) error {
-	return m.interpret(ctx, s, row, args.Adapter, inbound.Result{Notices: []inbound.DeliveryNotice{args.Notice}}, m.now(), args.Attempt)
+	return m.interpret(ctx, s, row, args.Adapter, inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{args.Notice}}, m.now(), args.Attempt)
 }

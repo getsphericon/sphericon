@@ -4,12 +4,14 @@ How a provider's callbacks (bounces, complaints, deliveries, an SMS reply, a Tel
 read (ADR 0254). The glossary's **Inbound adapter**, **Ingest hook** and **Callback interpretation**
 are the words to use.
 
-- **The seam is `internal/domain/sending/inbound`.** It holds the closed set of three facts
-  (`DeliveryNotice`, `InboundMessage`, `ReachabilityChange`), their limits and `Normalize*`
-  validation, the `Builder` an adapter returns its facts through, the `Settings` types, the
-  `Adapter[S]` interface, the `Registry`, the four typed errors (`ErrUnauthentic` 403,
-  `ErrUnavailable` 502, `ErrMalformed` 400, `ErrUnreadable` 500) and the test certificates of the
-  SNS verification (`sns.go`). An adapter verifies before it parses and reads no meaning into a fact.
+- **The seam is `internal/domain/sending/inbound`, and the facts are the stateless package
+  `internal/domain/sending/stateless/inboundfacts`** (ADR 0312). The seam holds the `Settings` types,
+  the `Adapter[S]` interface, the `Registry` and the test certificates of the SNS verification
+  (`sns.go`). `inboundfacts` holds the closed set of three facts (`DeliveryNotice`, `InboundMessage`,
+  `ReachabilityChange`), their limits and `Normalize*` validation, the `Builder` an adapter returns
+  its facts through and the four typed errors (`ErrUnauthentic` 403, `ErrUnavailable` 502,
+  `ErrMalformed` 400, `ErrUnreadable` 500). An adapter verifies before it parses and reads no meaning
+  into a fact; what a Delivery notice means is `internal/domain/sending/stateless/deliverynotice`.
 - **Settings are typed, one struct per adapter** (`SESSettings`, `PostmarkSettings`,
   `MailgunSettings`, `TelegramSettings`), with json tags that
   are the contract's names; `SESSettings` holds the settings of its form (`SESSNSForm` or

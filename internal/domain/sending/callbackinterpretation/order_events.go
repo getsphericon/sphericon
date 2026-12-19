@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -53,7 +53,7 @@ func (ProcessStoreOrderArgs) InsertOpts() river.InsertOpts {
 func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID string, order *v1.Order) error {
 	body, err := proto.MarshalOptions{Deterministic: true}.Marshal(order)
 	if err != nil {
-		return inbound.ErrUnreadable
+		return inboundfacts.ErrUnreadable
 	}
 	// The header is not covered by Shopify's body signature. Without it the normalized
 	// fact identifies a redelivery, and with it a changed fact still reaches conflict detection.
@@ -77,7 +77,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 			return nil
 		}
 		if current.OrderSubscriptionState != connection.OrderSubscriptionStateActive {
-			return inbound.ErrUnavailable
+			return inboundfacts.ErrUnavailable
 		}
 		id, err := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
 			SetNormalizedOrder(body).SetProcessingState(storeorderevent.ProcessingStatePending).

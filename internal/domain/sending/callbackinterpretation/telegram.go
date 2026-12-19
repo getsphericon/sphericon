@@ -14,9 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -37,7 +37,7 @@ type telegram struct {
 }
 
 // InboundMessage reads a pressed button or a written message for what it means.
-func (t telegram) InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMessage) error {
+func (t telegram) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
 	if m.CallbackID != "" {
 		return t.pressed(ctx, tx, m)
 	}
@@ -64,7 +64,7 @@ func (t telegram) InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMe
 // pressed reads a button press. The unsubscribe button is the opt-out, attributed to the Broadcast
 // or Automation of the message it was pressed on when that resolves to an Outbound message; any
 // press is answered once the facts are written, so the person's client stops waiting.
-func (t telegram) pressed(ctx context.Context, tx Tx, m inbound.InboundMessage) error {
+func (t telegram) pressed(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
 	if m.Payload == messaging.TelegramUnsubscribePayload {
 		msg, err := t.out.FindTelegramMessage(ctx, tx.Scoped, outboundmessages.FindTelegramMessageInput{
 			IntegrationID: tx.Integration.ID, Destination: m.Destination, ProviderMessageID: m.MessageID,
@@ -89,7 +89,7 @@ func (t telegram) pressed(ctx context.Context, tx Tx, m inbound.InboundMessage) 
 	return nil
 }
 
-func (telegram) stop(ctx context.Context, tx Tx, m inbound.InboundMessage, via string, msg *ent.OutboundMessage) error {
+func (telegram) stop(ctx context.Context, tx Tx, m inboundfacts.InboundMessage, via string, msg *ent.OutboundMessage) error {
 	seq, err := sequence(m.ID)
 	if err != nil {
 		return err
@@ -112,11 +112,11 @@ func (telegram) stop(ctx context.Context, tx Tx, m inbound.InboundMessage, via s
 
 // ReachabilityChange reads Telegram saying the person blocked the bot (their Channel-wide
 // opt-out), unblocked it (which lifts it) or deleted their account (the Binding goes, no opt-out).
-func (t telegram) ReachabilityChange(ctx context.Context, tx Tx, c inbound.ReachabilityChange) error {
+func (t telegram) ReachabilityChange(ctx context.Context, tx Tx, c inboundfacts.ReachabilityChange) error {
 	switch {
 	case c.Reachable:
 		return t.resume(ctx, tx, resumption{destination: c.Destination, id: c.ID, at: c.OccurredAt, by: sendingevents.ResumedByUnblock})
-	case c.Reason == inbound.Deactivated:
+	case c.Reason == inboundfacts.Deactivated:
 		return t.chats.Remove(ctx, tx.Scoped, tx.Integration.ID, bindings.Removal{Destination: c.Destination, DedupKey: tx.DedupKey(c.ID)})
 	default:
 		seq, err := sequence(c.ID)

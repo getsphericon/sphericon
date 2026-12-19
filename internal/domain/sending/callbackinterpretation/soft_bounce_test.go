@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -48,16 +48,16 @@ func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *boun
 	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, source: inboundadapter.SES, workspaceID: fixtures.AcmeID, domain: "news.acme.com"}
 }
 
-func (r *bounceRun) report(t *testing.T, id string, kind inbound.Kind, code, providerID string) error {
+func (r *bounceRun) report(t *testing.T, id string, kind inboundfacts.Kind, code, providerID string) error {
 	t.Helper()
-	notice := inbound.DeliveryNotice{ID: id, Channel: "email", Destination: r.address, Kind: kind, StatusCode: code, MessageID: providerID}
+	notice := inboundfacts.DeliveryNotice{ID: id, Channel: "email", Destination: r.address, Kind: kind, StatusCode: code, MessageID: providerID}
 	// test writes: the test checks how interpreting this notice changes the bounce run.
-	return r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}}})
+	return r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}}})
 }
 
 func (r *bounceRun) mailbox(t *testing.T, id string) {
 	t.Helper()
-	err := r.report(t, id, inbound.Bounce, "4.2.2", "")
+	err := r.report(t, id, inboundfacts.Bounce, "4.2.2", "")
 	require.NoError(t, err)
 }
 
@@ -117,7 +117,7 @@ func TestOnlyRecipientBouncesFromASourceReportingDeliveryCount(t *testing.T) {
 			start := r.clock.Now()
 			for i := range 5 {
 				r.clock.Set(start.Add(time.Duration(i) * 2 * day))
-				bounced := r.report(t, strconv.Itoa(i), inbound.Bounce, tc.code, "")
+				bounced := r.report(t, strconv.Itoa(i), inboundfacts.Bounce, tc.code, "")
 				require.NoError(t, bounced)
 			}
 			entry := r.entry(t)
@@ -137,7 +137,7 @@ func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.
 		r.mailbox(t, strconv.Itoa(i))
 	}
 	r.clock.Set(sent.Add(9 * day))
-	delivered := r.report(t, "late-delivery", inbound.Delivery, "", *message.ProviderMessageID)
+	delivered := r.report(t, "late-delivery", inboundfacts.Delivery, "", *message.ProviderMessageID)
 	require.NoError(t, delivered)
 	r.mailbox(t, "third")
 	r.mailbox(t, "fourth")
@@ -147,7 +147,7 @@ func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.
 	r.mailbox(t, "fifth")
 	suppressed := r.entry(t)
 	require.NotNil(t, suppressed)
-	redelivered := r.report(t, "later-delivery", inbound.Delivery, "", "")
+	redelivered := r.report(t, "later-delivery", inboundfacts.Delivery, "", "")
 	require.NoError(t, redelivered)
 	after := r.entry(t)
 	require.NotNil(t, after)
@@ -167,7 +167,7 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	// test writes: the lift of the suppression is the operation under test: the run starts after its own time
 	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: entry.ID}))
 	r.clock.Advance(day)
-	bounced := r.report(t, "late-bounce", inbound.Bounce, "4.1.1", *msg.ProviderMessageID)
+	bounced := r.report(t, "late-bounce", inboundfacts.Bounce, "4.1.1", *msg.ProviderMessageID)
 	require.NoError(t, bounced)
 	for i := range 4 {
 		r.mailbox(t, "new-"+strconv.Itoa(i))
@@ -187,7 +187,7 @@ func TestConcurrentMailboxReportsCrossTheThresholdTogether(t *testing.T) {
 	}
 	r.clock.Advance(7 * day)
 	writer := func(name, id string) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error { return r.report(t, id, inbound.Bounce, "4.2.2", "") }}
+		return testhelper.Writer{Name: name, Run: func() error { return r.report(t, id, inboundfacts.Bounce, "4.2.2", "") }}
 	}
 	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address), writer("fourth", "fourth"), writer("fifth", "fifth"), writer("retry", "fifth"))
 	for _, err := range results {
@@ -210,7 +210,7 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address),
 		// test writes: the lift is the write under test: it must serialize with the concurrent bounces
 		testhelper.Writer{Name: "lift", Run: func() error { return registry.Remove(t.Context(), r.scope, testhelper.Key(entry.ID)) }},
-		testhelper.Writer{Name: "bounce", Run: func() error { return r.report(t, "after-lift", inbound.Bounce, "4.2.2", "") }},
+		testhelper.Writer{Name: "bounce", Run: func() error { return r.report(t, "after-lift", inboundfacts.Bounce, "4.2.2", "") }},
 	)
 	require.NoError(t, results["lift"])
 	require.NoError(t, results["bounce"])

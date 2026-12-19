@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/mailgun"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
 const key = "mailgun-test-signing-" + "key-0123456789"
@@ -26,7 +27,7 @@ func signed(signingKey, eventData string) string {
 	return `{"signature":{"timestamp":"` + ts + `","token":"` + token + `","signature":"` + sig + `"},"event-data":` + eventData + `}`
 }
 
-func handle(t *testing.T, body string) (inbound.Result, error) {
+func handle(t *testing.T, body string) (inboundfacts.Result, error) {
 	t.Helper()
 	return mailgun.New().Handle(t.Context(), inbound.Input{Request: inbound.Request{Body: []byte(body)}},
 		inbound.MailgunSettings{SigningKey: inbound.NewSecret(key)})
@@ -36,57 +37,57 @@ func TestHandleMapsEvents(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		data string
-		want []inbound.DeliveryNotice
+		want []inboundfacts.DeliveryNotice
 	}{
 		{
 			name: "a permanent failure is a hard bounce",
 			data: `{"event":"failed","id":"e1","recipient":"Bad@Sample.Mailgun.com","reason":"bounce","severity":"permanent","message":{"headers":{"from":"Sample Sender <sender@Sample.Mailgun.com>","message-id":"mg-1@sample.mailgun.com"}},"delivery-status":{"code":550,"description":"No such mailbox"},"domain":{"name":"other.mailgun.com"}}`,
-			want: []inbound.DeliveryNotice{{
-				ID: "e1", Channel: "email", Destination: "bad@sample.mailgun.com", Kind: inbound.Bounce, Hard: true,
+			want: []inboundfacts.DeliveryNotice{{
+				ID: "e1", Channel: "email", Destination: "bad@sample.mailgun.com", Kind: inboundfacts.Bounce, Hard: true,
 				SendingDomain: "sample.mailgun.com", MessageID: "<mg-1@sample.mailgun.com>", Reason: "No such mailbox",
 			}},
 		},
 		{
 			name: "a temporary failure is a delay",
 			data: `{"event":"failed","id":"e2","recipient":"t@sample.mailgun.com","severity":"temporary","message":{"headers":{"from":"sender@sample.mailgun.com"}},"delivery-status":{"description":"try again later"},"domain":{"name":"sample.mailgun.com"}}`,
-			want: []inbound.DeliveryNotice{{
-				ID: "e2", Channel: "email", Destination: "t@sample.mailgun.com", Kind: inbound.Delay, SendingDomain: "sample.mailgun.com", Reason: "try again later",
+			want: []inboundfacts.DeliveryNotice{{
+				ID: "e2", Channel: "email", Destination: "t@sample.mailgun.com", Kind: inboundfacts.Delay, SendingDomain: "sample.mailgun.com", Reason: "try again later",
 			}},
 		},
 		{
 			name: "a complaint is a complaint",
 			data: `{"event":"complained","id":"e3","recipient":"r@sample.mailgun.com","message":{"headers":{"from":"Sample Sender <sender@sample.mailgun.com>"}},"domain":{"name":"sample.mailgun.com"}}`,
-			want: []inbound.DeliveryNotice{{
-				ID: "e3", Channel: "email", Destination: "r@sample.mailgun.com", Kind: inbound.Complaint, SendingDomain: "sample.mailgun.com",
+			want: []inboundfacts.DeliveryNotice{{
+				ID: "e3", Channel: "email", Destination: "r@sample.mailgun.com", Kind: inboundfacts.Complaint, SendingDomain: "sample.mailgun.com",
 			}},
 		},
 		{
 			name: "a delivered event is a delivery with the message id",
 			data: `{"event":"delivered","id":"e4","recipient":"Alice@Sample.Mailgun.com","message":{"headers":{"from":"sender@sample.mailgun.com","message-id":"mg-1@sample.mailgun.com"}},"delivery-status":{"message":"OK"},"domain":{"name":"sample.mailgun.com"}}`,
-			want: []inbound.DeliveryNotice{{
-				ID: "e4", Channel: "email", Destination: "alice@sample.mailgun.com", Kind: inbound.Delivery,
+			want: []inboundfacts.DeliveryNotice{{
+				ID: "e4", Channel: "email", Destination: "alice@sample.mailgun.com", Kind: inboundfacts.Delivery,
 				SendingDomain: "sample.mailgun.com", MessageID: "<mg-1@sample.mailgun.com>",
 			}},
 		},
 		{
 			name: "a rejected event is a drop with its reason",
 			data: `{"event":"rejected","id":"e5","recipient":"a@sample.mailgun.com","reject":{"reason":"Sandbox only"},"message":{"headers":{"from":"sender@sample.mailgun.com"}},"domain":{"name":"sample.mailgun.com"}}`,
-			want: []inbound.DeliveryNotice{{
-				ID: "e5", Channel: "email", Destination: "a@sample.mailgun.com", Kind: inbound.Drop, SendingDomain: "sample.mailgun.com", Reason: "Sandbox only",
+			want: []inboundfacts.DeliveryNotice{{
+				ID: "e5", Channel: "email", Destination: "a@sample.mailgun.com", Kind: inboundfacts.Drop, SendingDomain: "sample.mailgun.com", Reason: "Sandbox only",
 			}},
 		},
 		{
 			name: "a failure refused because of a suppression list is a drop",
 			data: `{"event":"failed","id":"e6","severity":"permanent","reason":"suppress-bounce","recipient":"a@sample.mailgun.com","message":{"headers":{"from":"sender@sample.mailgun.com"}},"delivery-status":{"description":"Not delivering"},"domain":{"name":"sample.mailgun.com"}}`,
-			want: []inbound.DeliveryNotice{{
-				ID: "e6", Channel: "email", Destination: "a@sample.mailgun.com", Kind: inbound.Drop, SendingDomain: "sample.mailgun.com", Reason: "suppress-bounce",
+			want: []inboundfacts.DeliveryNotice{{
+				ID: "e6", Channel: "email", Destination: "a@sample.mailgun.com", Kind: inboundfacts.Drop, SendingDomain: "sample.mailgun.com", Reason: "suppress-bounce",
 			}},
 		},
 		{
 			name: "the user variable of a test send marks the notice",
 			data: `{"event":"delivered","id":"e7","recipient":"a@sample.mailgun.com","user-variables":{"sphericon-origin":"test"},"domain":{"name":"sample.mailgun.com"}}`,
-			want: []inbound.DeliveryNotice{{
-				ID: "e7", Channel: "email", Destination: "a@sample.mailgun.com", Kind: inbound.Delivery, SendingDomain: "sample.mailgun.com", TestSend: true,
+			want: []inboundfacts.DeliveryNotice{{
+				ID: "e7", Channel: "email", Destination: "a@sample.mailgun.com", Kind: inboundfacts.Delivery, SendingDomain: "sample.mailgun.com", TestSend: true,
 			}},
 		},
 		{name: "an opened event yields no notice", data: `{"event":"opened","id":"e8","recipient":"a@sample.mailgun.com"}`},
@@ -116,17 +117,17 @@ func TestHandleRefusesBadSignatures(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := handle(t, body)
-			require.ErrorIs(t, err, inbound.ErrUnauthentic)
+			require.ErrorIs(t, err, inboundfacts.ErrUnauthentic)
 		})
 	}
 }
 
 func TestHandleRefusesABodyThatIsNoJSON(t *testing.T) {
 	_, err := handle(t, "not json")
-	require.ErrorIs(t, err, inbound.ErrMalformed)
+	require.ErrorIs(t, err, inboundfacts.ErrMalformed)
 }
 
 func TestHandleRefusesABodyOverTheLimit(t *testing.T) {
-	_, err := handle(t, strings.Repeat(" ", inbound.MaxBodyBytes+1))
-	require.ErrorIs(t, err, inbound.ErrMalformed)
+	_, err := handle(t, strings.Repeat(" ", inboundfacts.MaxBodyBytes+1))
+	require.ErrorIs(t, err, inboundfacts.ErrMalformed)
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/emailcallback"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
 type Adapter struct {
@@ -28,7 +29,7 @@ func (*Adapter) Reporting(inbound.SESSettings) inbound.Reporting {
 	return inbound.Reporting{Deliveries: true, Complaints: true}
 }
 
-func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.SESSettings) (inbound.Result, error) {
+func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.SESSettings) (inboundfacts.Result, error) {
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: shared.ID, Url: in.Request.URL, Method: in.Request.Method, Body: in.Request.Body,
 	}
@@ -46,17 +47,17 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.SESSet
 	}
 	out, err := emailcallback.New(a.executor).Verify(ctx, req)
 	if err != nil {
-		return inbound.Result{}, err
+		return inboundfacts.Result{}, err
 	}
 	// An SES callback is acknowledged by its status code alone.
 	if out.GetAcknowledgement() != nil {
-		return inbound.Result{}, inbound.ErrUnreadable
+		return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 	}
 	if confirmation, ok := out.GetResult().(*v1.VerifyCallbackResponse_ConfirmationUrl); ok {
 		if shared.CheckAWSURL(confirmation.ConfirmationUrl) != nil {
-			return inbound.Result{}, inbound.ErrUnreadable
+			return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 		}
-		return inbound.Result{Action: &inbound.Action{Kind: inbound.ActionConfirm, URL: confirmation.ConfirmationUrl}}, nil
+		return inboundfacts.Result{Action: &inboundfacts.Action{Kind: inboundfacts.ActionConfirm, URL: confirmation.ConfirmationUrl}}, nil
 	}
 	return emailcallback.Notices(out)
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
 )
 
 func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
@@ -45,7 +46,7 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 			_, err = sender.Send(t.Context(), messaging.SMSMessage{To: "+12025550123", Body: "Hello"})
 			var refusal *messaging.SMSError
 			require.ErrorAs(t, err, &refusal)
-			assert.Equal(t, messaging.SMSRefusalAccount, refusal.Refusal)
+			assert.Equal(t, smsrefusal.Account, refusal.Refusal)
 		})
 	}
 }

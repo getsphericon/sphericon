@@ -11,14 +11,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliverynotice"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -39,19 +40,19 @@ type sms struct {
 
 // DeliveryNotice records a carrier's final observation. Only the first valid final
 // report can change the Outbound message or its Suppression and Hold state.
-func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice) error {
+func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error {
 	if n.TestSend {
 		return nil
 	}
 	result, action := outboundmessages.ResultDelivered, systemevent.MessageDelivered
 	switch n.Kind {
-	case inbound.Delivery:
-	case inbound.Undelivered:
+	case inboundfacts.Delivery:
+	case inboundfacts.Undelivered:
 		result, action = outboundmessages.ResultUndelivered, systemevent.MessageUndelivered
 	default:
 		return nil
 	}
-	code := lo.Ternary(result == outboundmessages.ResultUndelivered, safeDeliveryCode(n.ErrorCode), "")
+	code := lo.Ternary(result == outboundmessages.ResultUndelivered, deliverynotice.SafeCode(n.ErrorCode), "")
 	refusal := n.SMSRefusal
 	observedAt := occurred(tx, n.ObservedAt)
 	ev := &sendingevents.MessageDelivery{
@@ -60,7 +61,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	}
 	if result == outboundmessages.ResultUndelivered {
 		switch refusal {
-		case messaging.SMSRefusalContent, messaging.SMSRefusalDeadNumber:
+		case smsrefusal.Content, smsrefusal.DeadNumber:
 			ev.Reason = string(refusal)
 		default:
 			ev.Reason = "unknown"
@@ -79,13 +80,13 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 		return tx.Pub.Publish(ctx, ev)
 	}
 	err = t.out.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{
-		Result: result, Code: code, At: observedAt, ContentRefused: refusal == messaging.SMSRefusalContent,
+		Result: result, Code: code, At: observedAt, ContentRefused: refusal == smsrefusal.Content,
 	})
 	won := err == nil
 	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return err
 	}
-	if won && refusal == messaging.SMSRefusalContent && msg.BroadcastID != nil {
+	if won && refusal == smsrefusal.Content && msg.BroadcastID != nil {
 		if err := tx.Pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: tx.Scoped.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: observedAt}); err != nil {
 			return err
 		}
@@ -100,7 +101,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	if msg.ContactID == nil {
 		return tx.Pub.Publish(ctx, ev)
 	}
-	if won && refusal == messaging.SMSRefusalDeadNumber {
+	if won && refusal == smsrefusal.DeadNumber {
 		err := tx.Pub.Publish(ctx, &sendingevents.SmsDestinationUnreachable{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: msg.Destination, ContactID: *msg.ContactID,
 			DedupID: tx.DedupKey(n.ID), ObservedAt: observedAt,
@@ -118,7 +119,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 }
 
 // InboundMessage reads a text for what it means: a stop, a start, or a reply.
-func (sms) InboundMessage(ctx context.Context, tx Tx, m inbound.InboundMessage) error {
+func (sms) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
 	number, ok := senderNumber(m.Destination, m.Country)
 	if !ok {
 		return nil

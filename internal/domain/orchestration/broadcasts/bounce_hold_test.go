@@ -16,8 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -63,13 +63,13 @@ func (r *bounceRun) bounce(i int, hard bool, code string) {
 	msg := r.messageOf(r.recipients[i])
 	integration, err := r.s.Integration().Get(r.t.Context(), *msg.IntegrationID)
 	require.NoError(r.t, err)
-	notice := inbound.DeliveryNotice{
-		ID: fmt.Sprintf("notice-%d-%s", i, code), Channel: "email", Destination: r.addresses[i], Kind: inbound.Bounce,
+	notice := inboundfacts.DeliveryNotice{
+		ID: fmt.Sprintf("notice-%d-%s", i, code), Channel: "email", Destination: r.addresses[i], Kind: inboundfacts.Bounce,
 		Hard: hard, StatusCode: code, MessageID: *msg.ProviderMessageID,
 	}
 	// test writes: the Broadcast hold is the consequence of accepting this bounce.
 	err = testhelper.Module[*callbackinterpretation.Module](r.env).Interpret(r.t.Context(), r.s, callbackinterpretation.InterpretInput{
-		Integration: integration, Adapter: inboundadapter.SES, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}},
+		Integration: integration, Adapter: inboundadapter.SES, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{notice}},
 	})
 	require.NoError(r.t, err)
 	r.env.PerformEnqueuedJobs(r.t, jobs.MessageObservationArgs{})

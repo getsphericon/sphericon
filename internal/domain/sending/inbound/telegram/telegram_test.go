@@ -19,6 +19,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/telegram"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
 const secret = "telegram-test-secret-0123456789"
@@ -28,7 +29,7 @@ const secret = "telegram-test-secret-0123456789"
 func handle(t interface {
 	Helper()
 	Context() context.Context
-}, token, body string) (inbound.Result, error) {
+}, token, body string) (inboundfacts.Result, error) {
 	t.Helper()
 	header := http.Header{}
 	if token != "" {
@@ -55,7 +56,7 @@ func TestAPrivateMessageBecomesAnInboundMessage(t *testing.T) {
 	res, err := handle(t, secret, `{"update_id":10000,"message":{"message_id":1,"date":1767225600,"chat":{"id":4242,"type":"private","first_name":"Alice"},"from":{"id":42,"is_bot":false,"first_name":"Alice"},"text":"/start abc_DEF-1"}}`)
 
 	require.NoError(t, err)
-	assert.Equal(t, []inbound.InboundMessage{{
+	assert.Equal(t, []inboundfacts.InboundMessage{{
 		ID: "10000", Channel: "telegram", Destination: "42", ChatID: "4242", MessageID: "1",
 		Text: "/start abc_DEF-1", OccurredAt: at("2026-01-01T00:00:00Z"),
 	}}, res.InboundMessages)
@@ -67,7 +68,7 @@ func TestAPressedButtonBecomesAnInboundMessageWithItsPayloadAndCallbackID(t *tes
 	res, err := handle(t, secret, `{"update_id":10004,"callback_query":{"id":"7771","from":{"id":42,"is_bot":false},"message":{"message_id":9,"date":1767225600,"chat":{"id":4242,"type":"private"}},"chat_instance":"1","data":"unsubscribe"}}`)
 
 	require.NoError(t, err)
-	assert.Equal(t, []inbound.InboundMessage{{
+	assert.Equal(t, []inboundfacts.InboundMessage{{
 		ID: "10004", Channel: "telegram", Destination: "42", ChatID: "4242", MessageID: "9",
 		Payload: "unsubscribe", CallbackID: "7771",
 	}}, res.InboundMessages)
@@ -81,9 +82,9 @@ func TestBlockingAndUnblockingTheBotAreReachabilityChanges(t *testing.T) {
 	left, err := handle(t, secret, `{"update_id":10009,"my_chat_member":{"chat":{"id":42,"type":"private"},"from":{"id":42},"date":1767225600,"new_chat_member":{"status":"left"}}}`)
 	require.NoError(t, err)
 
-	assert.Equal(t, []inbound.ReachabilityChange{{ID: "10006", Destination: "42", Reason: inbound.Blocked, OccurredAt: at("2026-01-01T00:00:00Z")}}, blocked.ReachabilityChanges)
-	assert.Equal(t, []inbound.ReachabilityChange{{ID: "10007", Destination: "42", Reachable: true, OccurredAt: at("2026-01-01T00:00:00Z")}}, unblocked.ReachabilityChanges)
-	assert.Equal(t, inbound.Blocked, left.ReachabilityChanges[0].Reason)
+	assert.Equal(t, []inboundfacts.ReachabilityChange{{ID: "10006", Destination: "42", Reason: inboundfacts.Blocked, OccurredAt: at("2026-01-01T00:00:00Z")}}, blocked.ReachabilityChanges)
+	assert.Equal(t, []inboundfacts.ReachabilityChange{{ID: "10007", Destination: "42", Reachable: true, OccurredAt: at("2026-01-01T00:00:00Z")}}, unblocked.ReachabilityChanges)
+	assert.Equal(t, inboundfacts.Blocked, left.ReachabilityChanges[0].Reason)
 }
 
 func TestWhatIsNotAPrivateMessageButtonOrMembershipYieldsNothing(t *testing.T) {
@@ -111,9 +112,9 @@ func TestAnUpdateWithoutTheSecretOrWithAnotherOneIsRefusedBeforeItIsRead(t *test
 	_, other := handle(t, "not-the-secret", body)
 	_, unreadable := handle(t, "not-the-secret", `not json`)
 
-	require.ErrorIs(t, missing, inbound.ErrUnauthentic)
-	require.ErrorIs(t, other, inbound.ErrUnauthentic)
-	require.ErrorIs(t, unreadable, inbound.ErrUnauthentic)
+	require.ErrorIs(t, missing, inboundfacts.ErrUnauthentic)
+	require.ErrorIs(t, other, inboundfacts.ErrUnauthentic)
+	require.ErrorIs(t, unreadable, inboundfacts.ErrUnauthentic)
 }
 
 func TestAnIntegrationWithoutASecretReadsNothingAsAuthentic(t *testing.T) {
@@ -124,7 +125,7 @@ func TestAnIntegrationWithoutASecretReadsNothingAsAuthentic(t *testing.T) {
 		Request: inbound.Request{Header: header, Body: []byte(`{"update_id":1}`)},
 	}, inbound.TelegramSettings{})
 
-	assert.ErrorIs(t, err, inbound.ErrUnauthentic)
+	assert.ErrorIs(t, err, inboundfacts.ErrUnauthentic)
 }
 
 func TestAnUpdateWithoutAnIdentityIsMalformed(t *testing.T) {
@@ -141,15 +142,15 @@ func TestAnUpdateWithoutAnIdentityIsMalformed(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			_, err := handle(t, secret, body)
 
-			assert.ErrorIs(t, err, inbound.ErrMalformed)
+			assert.ErrorIs(t, err, inboundfacts.ErrMalformed)
 		})
 	}
 }
 
 func TestABodyOverTheLimitIsMalformed(t *testing.T) {
-	_, err := handle(t, secret, `{"update_id":1,"x":"`+string(make([]byte, inbound.MaxBodyBytes))+`"}`)
+	_, err := handle(t, secret, `{"update_id":1,"x":"`+string(make([]byte, inboundfacts.MaxBodyBytes))+`"}`)
 
-	assert.ErrorIs(t, err, inbound.ErrMalformed)
+	assert.ErrorIs(t, err, inboundfacts.ErrMalformed)
 }
 
 func TestTheIdentityOfAnUpdateSurvivesWithoutLoss(t *testing.T) {
@@ -160,7 +161,7 @@ func TestTheIdentityOfAnUpdateSurvivesWithoutLoss(t *testing.T) {
 		res, err := handle(t, secret, body)
 
 		require.NoError(t, err)
-		ids := lo.Map(res.InboundMessages, func(m inbound.InboundMessage, _ int) string { return m.ID })
+		ids := lo.Map(res.InboundMessages, func(m inboundfacts.InboundMessage, _ int) string { return m.ID })
 		assert.Equal(t, []string{strconv.FormatInt(id, 10)}, ids)
 	})
 }
@@ -174,14 +175,14 @@ func FuzzAnUpdateBecomesValidFactsOrARefusal(f *testing.F) {
 
 		require.True(t, err == nil || res.Empty(), "a refused request carries no fact")
 		for i := range res.InboundMessages {
-			_, err := inbound.NormalizeMessage(res.InboundMessages[i])
+			_, err := inboundfacts.NormalizeMessage(res.InboundMessages[i])
 			require.NoError(t, err)
 		}
 		for i := range res.ReachabilityChanges {
-			_, err := inbound.NormalizeReachability(res.ReachabilityChanges[i])
+			_, err := inboundfacts.NormalizeReachability(res.ReachabilityChanges[i])
 			require.NoError(t, err)
 		}
-		assert.LessOrEqual(t, len(res.InboundMessages)+len(res.ReachabilityChanges), inbound.MaxFacts)
+		assert.LessOrEqual(t, len(res.InboundMessages)+len(res.ReachabilityChanges), inboundfacts.MaxFacts)
 	})
 }
 
@@ -212,7 +213,7 @@ func TestAResultOfAnotherKindIsUnreadable(t *testing.T) {
 				Request: inbound.Request{Method: http.MethodPost, Body: []byte("{}")},
 			}, inbound.TelegramSettings{Secret: inbound.NewSecret(secret)})
 
-			require.ErrorIs(t, err, inbound.ErrUnreadable)
+			require.ErrorIs(t, err, inboundfacts.ErrUnreadable)
 		})
 	}
 }
@@ -232,5 +233,5 @@ func TestTelegramRefusesAnAcknowledgementItCannotReturn(t *testing.T) {
 		Request: inbound.Request{Method: http.MethodPost, Header: http.Header{}, Body: []byte(`{}`)},
 	}, inbound.TelegramSettings{Secret: inbound.NewSecret(secret)})
 
-	require.ErrorIs(t, err, inbound.ErrUnreadable)
+	require.ErrorIs(t, err, inboundfacts.ErrUnreadable)
 }
