@@ -253,8 +253,11 @@ func predicates(f events.AuditFilter) []predicate.AuditEntry {
 		ps = append(ps, auditentry.ActorKindIn(auditentry.ActorKindStaff, auditentry.ActorKindService))
 	} else if f.ActorKind != "" {
 		// A kind outside the enum names no entry.
-		kind, _ := closedset.ParseValid(f.ActorKind, auditentry.ActorKindValidator)
-		ps = append(ps, auditentry.ActorKindIn(lo.Ternary(kind == "", nil, []auditentry.ActorKind{kind})...))
+		var kinds []auditentry.ActorKind
+		if kind, ok := closedset.ParseValid(f.ActorKind, auditentry.ActorKindValidator); ok {
+			kinds = append(kinds, kind)
+		}
+		ps = append(ps, auditentry.ActorKindIn(kinds...))
 	}
 	// A staff id is never exposed, so it must not be probeable either: with the
 	// staff member kind the id filter is ignored, and without a kind an id filter never
