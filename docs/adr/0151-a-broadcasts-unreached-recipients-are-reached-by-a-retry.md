@@ -5,9 +5,6 @@ build: [1439, 1440]
 
 # A Broadcast's unreached Recipients are reached by a Retry
 
-> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** a Retry reaches the audience of
-> its Broadcast's pinned Segment version.
-
 > **Superseded by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry; the Recipients a finished
 > Broadcast did not reach are reached by a new Broadcast to a Segment.
 

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3279]
 terms: [Segment version]
 ---
 
@@ -9,15 +9,14 @@ terms: [Segment version]
 Amends [[0065-a-live-automation-or-rule-changes-only-by-publish]],
 [[0089-display-rules-the-browser-decides-when-the-server-decides-whom]],
 [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]],
-[[0151-a-broadcasts-unreached-recipients-are-reached-by-a-retry]],
 [[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]],
 [[0283-the-contacts-of-a-segment-are-erased-by-hand]] and
 [[0303-an-automation-can-start-when-a-contact-enters-a-segment]].
 
 ADR 0065 closed a hole: editing a Segment changed who a scheduled Broadcast reached, with only a
-write scope. It did so by copying the Segment's Condition into each use when the use is armed. Six
-uses copy today (a Broadcast at Schedule, a Broadcast series, a Segment entry Trigger and an On-site
-form at Publish, the erasure of a Segment's Contacts, and a Retry through its Broadcast). Each copy
+write scope. It did so by copying the Segment's Condition into each use when the use is armed: a
+Broadcast at Schedule, a Segment entry Trigger and an On-site form at Publish, the erasure of a
+Segment's Contacts at its start, and, once built, a Broadcast series at Publish. Each copy
 can drift from its Segment, so a Segment entry Trigger needs a refresh action and a "differs from
 source" mark, and it recorded the Segment's Revision to tell, a number a rename moves too. A sent
 Broadcast's report names the live Segment, whose Condition may no longer be the one that sent.
@@ -37,8 +36,7 @@ The rule this ADR sets: **a Condition a use has pinned never changes; a name is 
   now included) and drops the pin at Unschedule. A Broadcast series, a Segment entry Trigger and an
   On-site form pin it at Publish, in their live version; each issue of a series inherits its
   series' pin. The erasure of a Segment's Contacts pins the version at its start, and its Audit log
-  entry names that version instead of copying the Condition. A Retry reaches the audience of its
-  Broadcast's pin. A draft follows the latest version: its preview and its count read it.
+  entry names that version instead of copying the Condition. A draft follows the latest version: its preview and its count read it.
 - **No copy remains.** A use holds the Segment id and the version number, null while it follows the
   latest. A copied Condition, the Segment entry Trigger's recorded name and Revision, and its refresh
   action are removed. The Condition of a version is read through its Segment.
