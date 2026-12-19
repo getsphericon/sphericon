@@ -1,4 +1,3 @@
-import { Select, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,10 +7,9 @@ import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
-import { senderFieldRequired, setupChoices, setupText } from './providerSetup.ts'
-import type { ConnectTile } from './providerSetup.ts'
+import { senderFieldRequired } from './providerSetup.ts'
+import type { ConnectTile, SmsSenderSetup } from './providerSetup.ts'
 import { SenderConnections } from './SenderConnections.tsx'
-import { SenderResourceChoices } from './SenderResourceChoices.tsx'
 import { SenderGuideLink } from './SetupGuideLink.tsx'
 
 // An Integration's sender configuration as the form holds it.
@@ -34,12 +32,11 @@ function inSection(section: SenderSection, kind: ConnectTile, name: string) {
   )
 }
 
-const connectionProps: Pick<
-  ComponentProps<typeof SenderConnections>,
-  'workspaceId' | 'smsFieldsFor'
-> = {
+const connectionProps: Pick<ComponentProps<typeof SenderConnections>, 'workspaceId'> & {
+  smsSetup: SmsSenderSetup | undefined
+} = {
   workspaceId: '',
-  smsFieldsFor: undefined,
+  smsSetup: undefined,
 }
 
 // Shared sender settings for creation and editing. Account authorization lives in Connections.
@@ -50,8 +47,8 @@ export const ConfigFields = withFieldGroup({
     ...startingProps,
     fixedConnection: false,
   },
-  render: function Render({ group, workspaceId, section, fixedConnection, smsFieldsFor }) {
-    const { i18n, t } = useTranslation()
+  render: function Render({ group, workspaceId, section, fixedConnection, smsSetup }) {
+    const { t } = useTranslation()
     const currentConfig = useSelector(group.store, (state) => state.values.config)
     const { kind } = currentConfig
     if (kind === 'inbox') {
@@ -68,7 +65,11 @@ export const ConfigFields = withFieldGroup({
             fallback={<BlockSkeleton />}
             errorTitle={t(($) => $.settings.connections.loadError)}
           >
-            <SenderConnections workspaceId={workspaceId} kind={kind} smsFieldsFor={smsFieldsFor}>
+            <SenderConnections
+              workspaceId={workspaceId}
+              kind={kind}
+              smsSchemaFor={smsSetup?.schemaFor}
+            >
               {(options) => (
                 <group.AppField name="config.connectionId" listeners={listeners}>
                   {(field) => (
@@ -91,96 +92,24 @@ export const ConfigFields = withFieldGroup({
       case 'connectedTelegram':
         return connection()
       case 'connectedSms': {
-        const config = currentConfig
-        const fields = smsFieldsFor?.(config.connectionId)
-        const senderFrom = fields?.from
-        const optionSource = senderFrom?.['x-options']
-        const dependencies = config.dependencies ?? {}
-        const sender = senderFrom ? setupText(senderFrom, i18n.language) : undefined
-        if (!shows('from')) {
+        // The sender's settings are the fields of the Provider's SMS use schema, drawn as one form
+        // (ADR 0307); they start over with another Connection, whose Provider has its own.
+        const schema = smsSetup?.schemaFor(currentConfig.connectionId)
+        if (!shows('settings')) {
           return null
         }
         return (
           <>
-            {connection({
-              onChange: () => {
-                group.setFieldValue('config.from', '')
-                group.setFieldValue('config.dependencies', {})
-              },
-            })}
-            {optionSource?.dependsOn.map((name) => {
-              const upstream = fields?.[name]
-              if (!upstream) {
-                return null
-              }
-              const wording = setupText(upstream, i18n.language)
-              const common = {
-                label: wording.title ?? name,
-                description: wording.description,
-                value: dependencies[name] ?? '',
-                required: true,
-              }
-              const change = (value: string) =>
-                group.setFieldValue('config', {
-                  ...config,
-                  dependencies: { ...dependencies, [name]: value },
-                  from: '',
-                })
-              return upstream.enum?.length ? (
-                <Select
-                  key={name}
-                  {...common}
-                  // Mantine's Select clears the text it shows on null, and keeps it on ''.
-                  value={dependencies[name] || null}
-                  data={setupChoices(upstream)}
-                  onChange={(value) => change(value ?? '')}
-                />
-              ) : (
-                <TextInput
-                  key={name}
-                  {...common}
-                  onChange={(event) => change(event.currentTarget.value)}
-                />
-              )
-            })}
-            {optionSource ? (
-              <group.AppField name="config.from">
+            {connection({ onChange: () => group.setFieldValue('config.settings', {}) })}
+            {smsSetup && schema && (
+              <group.AppField name="config.settings" validators={smsSetup.validators}>
                 {(field) => (
-                  <SenderResourceChoices
-                    key={JSON.stringify([config.connectionId, dependencies])}
-                    workspaceId={workspaceId}
-                    connectionId={config.connectionId}
-                    dependencies={dependencies}
-                    ready={optionSource.dependsOn.every((name) =>
-                      Boolean(dependencies[name]?.trim()),
-                    )}
-                    value={config.from}
-                    label={sender?.title ?? t(($) => $.settings.integrations.fields.smsFrom)}
-                    description={sender?.description}
-                    render={(props) => <field.SelectField {...props} />}
+                  <field.SchemaField
+                    schema={schema}
+                    parts={smsSetup.parts}
+                    connection={{ workspaceId, connectionId: currentConfig.connectionId }}
                   />
                 )}
-              </group.AppField>
-            ) : (
-              <group.AppField name="config.from">
-                {(field) =>
-                  senderFrom?.enum?.length ? (
-                    <field.SelectField
-                      label={sender?.title ?? t(($) => $.settings.integrations.fields.smsFrom)}
-                      description={sender?.description}
-                      data={setupChoices(senderFrom)}
-                      allowDeselect={false}
-                      required
-                    />
-                  ) : (
-                    <field.TextField
-                      label={sender?.title ?? t(($) => $.settings.integrations.fields.smsFrom)}
-                      description={sender?.description}
-                      disabled={!senderFrom}
-                      required
-                    />
-                  )
-                }
               </group.AppField>
             )}
           </>

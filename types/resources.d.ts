@@ -3725,7 +3725,6 @@ export default interface Resources {
         "deleteDescription": "The connection and its saved credentials will be removed.",
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
-        "invalidSetting": "Check this setting",
         "lastOrderConflict": "An incoming order conflicted with a saved purchase",
         "liveOrdersError": "Could not update live order delivery",
         "loadError": "Failed to load connections",
@@ -4067,8 +4066,7 @@ export default interface Resources {
           "fromHint": "The address people see as the sender. Use one on a domain your provider has verified.",
           "fromName": "From name",
           "fromNameHint": "The name shown beside the address, such as your company or product.",
-          "secretKeep": "Leave blank to keep the stored one.",
-          "smsFrom": "Send from"
+          "secretKeep": "Leave blank to keep the stored one."
         },
         "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
         "inbound": {

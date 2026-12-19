@@ -81,7 +81,7 @@ const senders = {
     config: {
       kind: 'connectedSms',
       connectionId: smsAccount.id,
-      from: '+15017250604',
+      settings: { from: '+15017250604' },
       callbacksSet: true,
     },
   }),
@@ -110,7 +110,10 @@ async function open(integration: SiteIntegrationResource, bodies: unknown[]) {
           accountSchema: '',
           smsSendSchema: JSON.stringify({
             type: 'object',
-            properties: { from: { type: 'string' } },
+            properties: {
+              from: { type: 'string', title: 'Send from' },
+              region: { type: 'string', title: 'Region' },
+            },
             required: ['from'],
           }),
         },
@@ -197,7 +200,11 @@ test('saves an SMS sender without the callbacks flag the API only reads', async 
     .poll(() => bodies)
     .toEqual([
       {
-        config: { kind: 'connectedSms', connectionId: smsAccount.id, from: '+15017250605' },
+        config: {
+          kind: 'connectedSms',
+          connectionId: smsAccount.id,
+          settings: { from: '+15017250605' },
+        },
       },
     ])
 })
@@ -211,8 +218,7 @@ test('saves an SMS sender with the choices its number depends on', async () => {
       config: {
         kind: 'connectedSms',
         connectionId: smsAccount.id,
-        from: '+15017250604',
-        dependencies: { region: 'us1' },
+        settings: { from: '+15017250604', region: 'us1' },
         callbacksSet: true,
       },
     }),
@@ -229,8 +235,7 @@ test('saves an SMS sender with the choices its number depends on', async () => {
         config: {
           kind: 'connectedSms',
           connectionId: smsAccount.id,
-          from: '+15017250605',
-          dependencies: { region: 'us1' },
+          settings: { from: '+15017250605', region: 'us1' },
         },
       },
     ])

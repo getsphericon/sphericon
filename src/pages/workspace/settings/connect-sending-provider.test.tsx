@@ -536,7 +536,7 @@ test("asks for a sender picked from the Provider's own list only once the accoun
   await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.poll(() => senders).toMatchObject([{ config: { connectionId: text.id } }])
   expect(senders).toMatchObject([
-    { config: { kind: 'connectedSms', connectionId: text.id, from: number } },
+    { config: { kind: 'connectedSms', connectionId: text.id, settings: { from: number } } },
   ])
   await expect.poll(() => router.state.location.pathname).toBe(accountPage)
 })
@@ -585,7 +585,14 @@ const regional: SiteProviderCatalogEntry = {
     type: 'object',
     required: ['region', 'from'],
     properties: {
-      region: { type: 'string', title: 'Region', enum: ['East', 'West'] },
+      region: {
+        type: 'string',
+        title: 'Region',
+        oneOf: [
+          { const: 'East', title: 'East' },
+          { const: 'West', title: 'West' },
+        ],
+      },
       from: {
         type: 'string',
         title: 'Approved sender',
@@ -853,8 +860,29 @@ test('adds a Twilio sender using the account and no credentials', async () => {
   await expect
     .poll(() => bodies)
     .toMatchObject([
-      { config: { kind: 'connectedSms', connectionId: account.id, from: '+15017250604' } },
+      {
+        config: {
+          kind: 'connectedSms',
+          connectionId: account.id,
+          settings: { from: '+15017250604' },
+        },
+      },
     ])
+})
+
+test("shows the server's refusal of a sender's setting under that field", async () => {
+  const { screen } = await addSenderTo(twilio, [
+    handleSiteIntegrationsCreate(() =>
+      problem(400, {
+        errors: { 'config.settings.from': ['has the wrong format'] },
+      }),
+    ),
+  ])
+
+  await screen.getByLabelText(/^Send from/).fill('not a number')
+  await screen.getByRole('button', { name: 'Add sender' }).click()
+
+  await expect.element(screen.getByText('has the wrong format')).toBeVisible()
 })
 
 test('replaces the available sender choices when the region changes', async () => {

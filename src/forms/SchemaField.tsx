@@ -2,18 +2,22 @@ import { Alert } from '@mantine/core'
 import type { FormRef } from '@rjsf/core'
 import { Form } from '@rjsf/mantine'
 import { useSelector } from '@tanstack/react-form'
-import { omit, omitBy, pick } from 'es-toolkit'
-import { useEffect, useRef, useState } from 'react'
+import { omit, pick } from 'es-toolkit'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
+import { OptionsWidget } from './OptionsWidget.tsx'
 import {
   extraErrorsOf,
+  OPTIONS_WIDGET,
   parseSchema,
   partSchema,
   stringsOf,
   uiSchemaOf,
   validator,
+  withoutBlank,
+  withoutStaleChoices,
 } from './schemaForm.ts'
 import type { Data, Editing, SchemaParts, Values } from './schemaForm.ts'
 import { useBoundField } from './useBoundField.ts'
@@ -26,7 +30,12 @@ interface SchemaFieldProps {
   // Whether a refusal of the object as a whole is shown under this part.
   whole?: boolean
   editing?: Editing | undefined
+  // The saved Connection a field with `x-options` lists its values of (the options widget).
+  connection?: { workspaceId: string; connectionId: string } | undefined
 }
+
+// Our widgets, by the key `uiSchemaOf` gives a field. Hoisted: RJSF compares its props shallowly.
+const widgets = { [OPTIONS_WIDGET]: OptionsWidget }
 
 // SchemaField draws a Provider's fields from the manifest's JSON Schema with react-jsonschema-form
 // (ADR 0307), as the value of the field of the enclosing `form.AppField`: that value is the object
@@ -35,7 +44,14 @@ interface SchemaFieldProps {
 // (`useSchemaParts`) makes RJSF validate and show its errors; after the step's first submit each
 // change validates (ADR 0228); the server's refusals come in as `extraErrors`, which the field's
 // next change takes off.
-export function SchemaField({ schema, parts, names, whole = true, editing }: SchemaFieldProps) {
+export function SchemaField({
+  schema,
+  parts,
+  names,
+  whole = true,
+  editing,
+  connection,
+}: SchemaFieldProps) {
   const { t } = useTranslation()
   return (
     <ErrorBoundary
@@ -44,12 +60,19 @@ export function SchemaField({ schema, parts, names, whole = true, editing }: Sch
       fallback={<Alert color="red">{t(($) => $.settings.providerCatalog.setupFailed)}</Alert>}
     >
       {/* RJSF reads a schema once per object, so the part's is made once per manifest text. */}
-      <SchemaPart key={schema} {...{ schema, parts, names, whole, editing }} />
+      <SchemaPart key={schema} {...{ schema, parts, names, whole, editing, connection }} />
     </ErrorBoundary>
   )
 }
 
-function SchemaPart({ schema: manifest, parts, names, whole = true, editing }: SchemaFieldProps) {
+function SchemaPart({
+  schema: manifest,
+  parts,
+  names,
+  whole = true,
+  editing,
+  connection,
+}: SchemaFieldProps) {
   const { field } = useBoundField<Values>()
   const refusals = useRefusals()
   const attempts = useSelector(field.form.store, (state) => state.submissionAttempts)
@@ -69,6 +92,12 @@ function SchemaPart({ schema: manifest, parts, names, whole = true, editing }: S
   }, [attempts])
   const value = field.state.value
   const shown: Data = names ? pick(value, [...names]) : value
+  // What the options widget reads: the Connection and the other fields' values (RJSF's `formContext`).
+  const { workspaceId = '', connectionId = '' } = connection ?? {}
+  const formContext = useMemo(
+    () => ({ workspaceId, connectionId, values: value }),
+    [workspaceId, connectionId, value],
+  )
   return (
     <Form
       ref={(form) => {
@@ -85,13 +114,15 @@ function SchemaPart({ schema: manifest, parts, names, whole = true, editing }: S
       tagName="div"
       schema={drawn.schema}
       uiSchema={drawn.uiSchema}
+      widgets={widgets}
+      formContext={formContext}
       validator={validator}
       formData={shown}
       // A blank value is no value: the key is dropped, as a field never filled is absent.
       onChange={({ formData }) =>
         field.handleChange({
           ...(names ? omit(value, [...names]) : {}),
-          ...omitBy(stringsOf(formData), (text) => text === ''),
+          ...withoutStaleChoices(drawn.schema, value, withoutBlank(stringsOf(formData))),
         })
       }
       liveValidate={attempts > 0 ? 'onChange' : undefined}

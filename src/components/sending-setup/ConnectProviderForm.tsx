@@ -8,7 +8,7 @@ import * as z from 'zod'
 import { placeRefusals, refusalsAt } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
+import { optionsOf, parseSchema, schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteConnectionsCreateMutation,
@@ -28,13 +28,8 @@ import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
-import {
-  accountFieldSections,
-  readSetup,
-  unsavedAccountConfig,
-  validSetupValue,
-} from './providerSetup.ts'
-import type { ConnectTile, SetupField } from './providerSetup.ts'
+import { accountFieldSections, unsavedAccountConfig } from './providerSetup.ts'
+import type { ConnectTile } from './providerSetup.ts'
 import {
   advancedSenderFields,
   blankSender,
@@ -62,8 +57,12 @@ function accountNameFor(providerName: string, taken: readonly string[]) {
 
 // A Provider whose senders its own list offers (SMS numbers) has the sender chosen once the account
 // is saved and checked, since the list is read through the account.
-function senderChosenAfterAccount(tile: ConnectTile, senderFields: SetupField | undefined) {
-  return tile === 'connectedSms' && (senderFields === undefined || 'x-options' in senderFields)
+function senderChosenAfterAccount(tile: ConnectTile, senderSchema: string) {
+  if (tile !== 'connectedSms') {
+    return false
+  }
+  const from = parseSchema(senderSchema).properties?.from
+  return typeof from !== 'object' || optionsOf(from) !== undefined
 }
 
 // The form of a Provider's page before any account: the account and its first sender, written one
@@ -97,10 +96,8 @@ export function ConnectProviderForm({
   const notify = useNotify()
   const setup = useSchemaParts()
   const sections = accountFieldSections(provider.accountSchema)
-  const smsFields =
-    tile === 'connectedSms' ? readSetup(provider.smsSendSchema)?.properties : undefined
   const bot = tile === 'connectedTelegram'
-  const deferred = senderChosenAfterAccount(tile, smsFields?.from)
+  const deferred = senderChosenAfterAccount(tile, provider.smsSendSchema)
   const sender = zSiteCreateIntegrationInput.shape
 
   const defaultValues: ConnectValues = {
@@ -145,14 +142,6 @@ export function ConnectProviderForm({
                 }),
               })
             }
-          }
-          const from = smsFields?.from
-          if (!deferred && from && !validSetupValue(from, senderFrom(value.config), true)) {
-            ctx.addIssue({
-              code: 'custom',
-              path: ['config', 'from'],
-              message: t(($) => $.settings.connections.invalidSetting),
-            })
           }
         }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> => connect(value, formApi),
@@ -227,7 +216,7 @@ export function ConnectProviderForm({
     workspaceId,
     tile,
     hasActive,
-    smsFieldsFor: smsFields ? () => smsFields : undefined,
+    smsSetup: { schemaFor: () => provider.smsSendSchema || undefined, ...setup },
   }
   const advancedNames = [
     ...(bot ? [] : ['name']),
@@ -300,11 +289,6 @@ export function ConnectProviderForm({
       <LeaveDialog dirty={changed && !submitting} message={t(($) => $.leave.message)} />
     </>
   )
-}
-
-// What an SMS sender sends from, as typed.
-function senderFrom(config: SenderValues['config']) {
-  return 'from' in config ? config.from.trim() : ''
 }
 
 // The values the form holds: the account's, and the sender's under their own names.

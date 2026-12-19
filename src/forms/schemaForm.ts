@@ -20,6 +20,11 @@ export type Data = Record<string, unknown>
 // fails every validation on it. One for every form, since RJSF compares its props shallowly.
 export { validator }
 
+// The values with a blank one dropped: a blank value is no value, as a field never filled is absent.
+export function withoutBlank(values: Values): Values {
+  return Object.fromEntries(Object.entries(values).filter(([, text]) => text !== ''))
+}
+
 // The strings of what RJSF holds as data.
 export function stringsOf(data: unknown): Values {
   return typeof data === 'object' && data !== null
@@ -119,17 +124,47 @@ export function partSchema({
   }
 }
 
+// The key `uiSchemaOf` gives a field with `x-options`, under which `SchemaField` registers its widget.
+export const OPTIONS_WIDGET = 'options'
+
 // The look of the form is made from the schema, never written per Provider: RJSF does not read
 // `writeOnly`, so a secret is asked for as a password, and the form's own button is not drawn (the
 // step's Save is).
 export function uiSchemaOf(schema: RJSFSchema): UiSchema<Data> {
   const ui: UiSchema<Data> = { 'ui:submitButtonOptions': { norender: true } }
   for (const [name, property] of Object.entries(schema.properties ?? {})) {
-    if (typeof property !== 'boolean' && property.writeOnly) {
+    if (typeof property === 'boolean') {
+      continue
+    }
+    if (property.writeOnly) {
       ui[name] = { 'ui:widget': 'password' }
+    } else if (optionsOf(property)) {
+      // Our own widget (OptionsWidget): the options come from the Connection, not from the schema.
+      ui[name] = { 'ui:widget': OPTIONS_WIDGET }
     }
   }
   return ui
+}
+
+// The `x-options` of a property: where a Provider lists its values (`source`) and the fields of the
+// same object the list depends on (`dependsOn`).
+export function optionsOf(property: unknown) {
+  return z
+    .object({
+      'x-options': z.object({ source: z.string(), dependsOn: z.array(z.string()).default([]) }),
+    })
+    .safeParse(property).data?.['x-options']
+}
+
+// The data after an edit, without a field whose options depend on a field that the edit changed: a
+// choice made from another list no longer fits (the server refuses it as well).
+export function withoutStaleChoices(schema: RJSFSchema, before: Values, after: Values): Values {
+  const stale = Object.entries(schema.properties ?? {})
+    .filter(([, property]) =>
+      optionsOf(property)?.dependsOn.some((name) => before[name] !== after[name]),
+    )
+    .map(([name]) => name)
+  return omit(after, stale)
 }
 
 // The server's refusals as RJSF takes them: a field's under it, and one of the object as a whole

@@ -7,7 +7,7 @@ import type { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.t
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
 import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 import { advancedConfigFields } from './providerSetup.ts'
-import type { ConnectTile, SetupField } from './providerSetup.ts'
+import type { ConnectTile, SmsSenderSetup } from './providerSetup.ts'
 
 // The new sender as a form holds it.
 export type SenderValues = z.input<typeof zSiteCreateIntegrationInput>
@@ -24,7 +24,7 @@ const BLANK_CONFIG: Record<
     configurationSet: '',
   },
   connectedSmtp: { kind: 'connectedSmtp', connectionId: '', from: '', fromName: '' },
-  connectedSms: { kind: 'connectedSms', connectionId: '', from: '' },
+  connectedSms: { kind: 'connectedSms', connectionId: '', settings: {} },
   connectedTelegram: { kind: 'connectedTelegram', connectionId: '' },
 }
 
@@ -75,13 +75,13 @@ const startingProps: {
   section: 'required' | 'advanced'
   tile: ConnectTile
   hasActive: boolean
-  smsFieldsFor: ((connectionId: string) => Record<string, SetupField> | undefined) | undefined
+  smsSetup: SmsSenderSetup | undefined
 } = {
   workspaceId: '',
   section: 'required',
   tile: 'connectedSmtp',
   hasActive: false,
-  smsFieldsFor: undefined,
+  smsSetup: undefined,
 }
 
 // The sender's fields of a setup form: its required ones up front (`section="required"`) and the
@@ -89,7 +89,7 @@ const startingProps: {
 export const SenderFields = withFieldGroup({
   defaultValues: blankSender('connectedSmtp', ''),
   props: startingProps,
-  render: function Render({ group, workspaceId, section, tile, hasActive, smsFieldsFor }) {
+  render: function Render({ group, workspaceId, section, tile, hasActive, smsSetup }) {
     const { t } = useTranslation()
     if (section === 'required') {
       return (
@@ -109,7 +109,7 @@ export const SenderFields = withFieldGroup({
             workspaceId={workspaceId}
             section="required"
             fixedConnection
-            smsFieldsFor={smsFieldsFor}
+            smsSetup={smsSetup}
           />
           <FromNameField form={group} fields={{ config: 'config' }} section="required" />
         </>
@@ -123,7 +123,7 @@ export const SenderFields = withFieldGroup({
           workspaceId={workspaceId}
           section="advanced"
           fixedConnection
-          smsFieldsFor={smsFieldsFor}
+          smsSetup={smsSetup}
         />
         <FromNameField form={group} fields={{ config: 'config' }} section="advanced" />
         {tile !== 'connectedTelegram' && (

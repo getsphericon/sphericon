@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { omit } from 'es-toolkit'
-import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { parseSchema, useSchemaParts } from '../../forms/schemaForm.ts'
+import type { SchemaParts } from '../../forms/schemaForm.ts'
 import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
@@ -20,40 +21,6 @@ import {
   zSiteConnectedSmtpConfigInput,
 } from '../../generated/site/zod.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
-
-const text = z.object({ title: z.string().optional(), description: z.string().optional() })
-const localized = text.extend({ 'x-i18n': z.record(z.string(), text).optional() })
-const property = localized.extend({
-  type: z.literal('string'),
-  writeOnly: z.boolean().optional(),
-  minLength: z.number().optional(),
-  maxLength: z.number().optional(),
-  pattern: z
-    .string()
-    .transform((pattern, ctx) => {
-      try {
-        return RegExp(pattern, 'u')
-      } catch {
-        ctx.addIssue({ code: 'custom', message: 'Invalid schema pattern' })
-        return z.NEVER
-      }
-    })
-    .optional(),
-  default: z.string().optional(),
-  enum: z.array(z.string()).optional(),
-  // Known values of a field that takes any other too.
-  examples: z.array(z.string()).optional(),
-  'x-labels': z.record(z.string(), z.string()).optional(),
-  'x-options': z
-    .object({ source: z.string(), dependsOn: z.array(z.string()).default([]) })
-    .optional(),
-})
-
-const objectSchema = localized.extend({
-  type: z.literal('object'),
-  properties: z.record(z.string(), property),
-  required: z.array(z.string()).default([]),
-})
 
 export type ConnectTile = 'connectedSes' | 'connectedSmtp' | 'connectedSms' | 'connectedTelegram'
 
@@ -87,7 +54,7 @@ export function senderFieldRequired(kind: ConnectTile, name: string) {
 }
 
 // The config keys that are not a field a person fills in.
-const NOT_FIELDS = new Set(['kind', 'connectionId', 'dependencies'])
+const NOT_FIELDS = new Set(['kind', 'connectionId', 'settings'])
 
 // The paths, as a form that holds the sender names them, of the config fields that sit under
 // Advanced settings: the ones senderFieldRequired does not ask for up front.
@@ -127,20 +94,13 @@ export function sendingProviderTile(provider: SiteProviderCatalogEntry) {
 }
 
 // The account fields up front and the ones under Advanced settings, by the one rule for every
-// Provider: required with no default is up front. Only `required` and `default` are read: what the
-// fields are is for the schema's form (ADR 0307).
-const accountManifest = z.object({
-  required: z.array(z.string()).default([]),
-  properties: z
-    .record(z.string(), z.object({ default: z.unknown().optional() }).loose())
-    .default({}),
-})
-
+// Provider: required with no default is up front. What the fields are is for the schema's form
+// (ADR 0307).
 export function accountFieldSections(raw: string) {
-  const { required, properties } = accountManifest.parse(raw === '' ? {} : JSON.parse(raw))
+  const { required = [], properties = {} } = parseSchema(raw)
   const names = Object.entries(properties)
   const isMain = ([name, field]: (typeof names)[number]) =>
-    required.includes(name) && field.default === undefined
+    required.includes(name) && (typeof field === 'boolean' || field.default === undefined)
   return {
     main: names.filter((entry) => isMain(entry)).map(([name]) => name),
     advanced: names.filter((entry) => !isMain(entry)).map(([name]) => name),
@@ -150,48 +110,12 @@ export function accountFieldSections(raw: string) {
 // A field's description from the manifest, for a form that asks for the value by a field of its
 // own (a store's address is the `account` of the write, not a key of an `authorization`).
 export function fieldDescription(raw: string, name: string) {
-  const described = z.object({
-    properties: z.record(z.string(), z.object({ description: z.string().optional() }).loose()),
-  })
   try {
-    return described.safeParse(JSON.parse(raw)).data?.properties[name]?.description
+    const field = parseSchema(raw).properties?.[name]
+    return typeof field === 'object' ? field.description : undefined
   } catch {
     return undefined
   }
-}
-
-export type SetupField = z.output<typeof property>
-
-export function readSetup(raw: string | undefined) {
-  if (!raw) {
-    return undefined
-  }
-  try {
-    const decoded: unknown = JSON.parse(raw)
-    return objectSchema.safeParse(decoded).data
-  } catch {
-    return undefined
-  }
-}
-
-export function setupText(item: z.output<typeof localized>, language: string) {
-  const translations = item['x-i18n']
-  const full = translations?.[language]
-  const base = translations?.[language.split('-')[0] ?? language]
-  return {
-    title: full?.title ?? base?.title ?? translations?.en?.title ?? item.title,
-    description:
-      full?.description ?? base?.description ?? translations?.en?.description ?? item.description,
-  }
-}
-
-// setupChoice is the name a person reads for a value the manifest lists.
-function setupChoice(field: SetupField, value: string) {
-  return field['x-labels']?.[value] ?? value
-}
-
-export function setupChoices(field: SetupField) {
-  return (field.enum ?? []).map((value) => ({ value, label: setupChoice(field, value) }))
 }
 
 const setupGuides = new Map([
@@ -211,24 +135,15 @@ export function setupGuide(entry: { providerId: string; documentationUrl: string
   return setupGuides.get(entry.providerId) ?? entry.documentationUrl
 }
 
-export function validSetupValue(field: SetupField, value: string, required: boolean) {
-  if (!value.trim() && required) {
-    return false
-  }
-  if (value.length === 0) {
-    return true
-  }
-  const length = value.match(/./gsu)?.length ?? 0
-  return (
-    length >= (field.minLength ?? 0) &&
-    length <= (field.maxLength ?? Number.POSITIVE_INFINITY) &&
-    (!field.enum || field.enum.includes(value)) &&
-    (!field.pattern || field.pattern.test(value))
-  )
+// What a sender's SMS use schema form needs: the schema of a Connection's Provider, and the parts
+// that hold its RJSF forms (ADR 0307).
+export interface SmsSenderSetup {
+  schemaFor: (connectionId: string) => string | undefined
+  parts: SchemaParts
+  validators: ReturnType<typeof useSchemaParts>['validators']
 }
 
-export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
-  const { t } = useTranslation()
+export function useSmsSenderSetup(workspaceId: string, enabled: boolean): SmsSenderSetup {
   const query = useQuery({
     ...siteConnectionsCatalogOptions({ path: { workspaceId } }),
     enabled,
@@ -237,26 +152,13 @@ export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
     ...siteConnectionsListOptions({ path: { workspaceId } }),
     enabled,
   })
-  function fieldsFor(connectionId: string) {
-    const connection = connections.data?.find((item) => item.id === connectionId)
-    const provider = query.data?.find((entry) => entry.providerId === connection?.providerId)
-    return readSetup(provider?.smsSendSchema)?.properties
-  }
-
+  const schemas = useSchemaParts()
   return {
-    fieldsFor,
-    refine(config: { kind: string; from?: string; connectionId?: string }, ctx: z.RefinementCtx) {
-      if (config.kind !== 'connectedSms') {
-        return
-      }
-      const field = fieldsFor(config.connectionId ?? '')?.from
-      if (!field || !validSetupValue(field, config.from?.trim() ?? '', true)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['config', 'from'],
-          message: t(($) => $.settings.connections.invalidSetting),
-        })
-      }
+    ...schemas,
+    schemaFor(connectionId) {
+      const connection = connections.data?.find((item) => item.id === connectionId)
+      const provider = query.data?.find((entry) => entry.providerId === connection?.providerId)
+      return provider?.smsSendSchema || undefined
     },
   }
 }

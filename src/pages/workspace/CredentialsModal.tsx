@@ -56,9 +56,8 @@ function senderSettings(config: SiteIntegrationResource['config']): CredentialsV
       return { kind: 'connectedSes', connectionId, from, fromName, configurationSet }
     }
     case 'connectedSms': {
-      const { connectionId, from, dependencies } = config
-      // The input's `dependencies` is exact-optional: an absent one is left out, not set to undefined.
-      return { kind: 'connectedSms', connectionId, from, ...(dependencies && { dependencies }) }
+      const { connectionId, settings } = config
+      return { kind: 'connectedSms', connectionId, settings }
     }
     case 'connectedTelegram': {
       const { connectionId } = config
@@ -86,9 +85,7 @@ function CredentialsForm({
   const form = useAppForm({
     defaultValues: values,
     validators: {
-      onDynamic: zSiteSaveIntegrationCredentialsInput.superRefine((value, ctx) =>
-        senderSetup.refine(value.config, ctx),
-      ),
+      onDynamic: zSiteSaveIntegrationCredentialsInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -136,7 +133,7 @@ function CredentialsForm({
             workspaceId={workspaceId}
             section="all"
             fixedConnection={false}
-            smsFieldsFor={senderSetup.fieldsFor}
+            smsSetup={senderSetup}
           />
           <FromNameField form={form} fields={{ config: 'config' }} section="all" />
           <Group justify="flex-end">

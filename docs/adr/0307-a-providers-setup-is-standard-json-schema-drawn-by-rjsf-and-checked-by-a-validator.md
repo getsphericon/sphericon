@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3146, 3147]
+build: [3146, 3147, 3149]
 ---
 
 # A Provider's setup is standard JSON Schema, drawn by RJSF and checked by a validator
@@ -69,14 +69,14 @@ other way: a ready-made library draws a dynamic schema.
   same schema over the same field.
 - **The uiSchema is generated from the schema, never written per Provider**: `writeOnly` gives the
   password widget (RJSF does not read `writeOnly`), `examples` gives our known-values widget,
-  `x-options` gives our options widget, and RJSF's submit button is hidden. Until those two widgets
-  are built, RJSF draws `examples` as a browser `datalist` and the SMS sender's fields still use the
-  console's own reader of the use schema.
+  `x-options` gives our options widget, and RJSF's submit button is hidden. Until the
+  known-values widget is built, RJSF draws `examples` as a browser `datalist`.
 - **Two widgets of our own, each for what RJSF cannot meet.** Known values: a Mantine `Autocomplete`
   over `examples`, named by `x-labels`, taking any other value; RJSF's theme draws `examples` as a
   browser `datalist` without names. Options: the searchable, paged list loaded from the saved
-  account's sender options, keyed by the fields in `dependsOn` read through `formContext`; RJSF has no
-  pattern for options loaded from a server.
+  account's sender options, keyed by the fields in `dependsOn` read through `formContext` (the form's
+  own values, with the saved Connection); RJSF has no pattern for options loaded from a server. A
+  choice is dropped when a field it depends on changes, and the server refuses one that no longer fits.
 - **An SMS sender's settings are one object** of string settings as the Provider's SMS use schema
   describes it (`from` and the fields it depends on), replacing `from` plus `dependencies` in
   `ConnectedSmsConfigInput` and `ConnectedSmsConfig`; the form holds it as it is (ADR 0206).
@@ -93,8 +93,6 @@ other way: a ready-made library draws a dynamic schema.
 - The Provider's text is English, the manifest's; translating it is out of scope.
 - Fields of a type other than string, nested objects and arrays stay unsupported: storage and the
   executors take strings.
-- The console's reader of the use schema, which still draws an SMS sender's fields, ignores `oneOf`
-  until the sender moves to the schema's form.
 
 ## Considered options
 

@@ -48,9 +48,7 @@ export function CreateIntegrationForm({
   const form = useAppForm({
     defaultValues,
     validators: {
-      onDynamic: zSiteCreateIntegrationInput.superRefine((value, ctx) =>
-        senderSetup.refine(value.config, ctx),
-      ),
+      onDynamic: zSiteCreateIntegrationInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -80,7 +78,7 @@ export function CreateIntegrationForm({
             workspaceId={workspaceId}
             tile={tile}
             hasActive={hasActive}
-            smsFieldsFor={senderSetup.fieldsFor}
+            smsSetup={senderSetup}
             section="required"
           />
           <AdvancedSettings form={form} fields={advancedSenderFields(tile, hasActive)}>
@@ -90,7 +88,7 @@ export function CreateIntegrationForm({
               workspaceId={workspaceId}
               tile={tile}
               hasActive={hasActive}
-              smsFieldsFor={senderSetup.fieldsFor}
+              smsSetup={senderSetup}
               section="advanced"
             />
           </AdvancedSettings>
