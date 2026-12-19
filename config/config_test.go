@@ -155,6 +155,23 @@ func TestConfigLoadSigninProvidersReadTheirPrefixes(t *testing.T) {
 	}, cfg.Signin)
 }
 
+func TestProviderOAuthSecretsAreScopedAndRedacted(t *testing.T) {
+	const name = "SPHERICON_PROVIDER_OAUTH_SECRETS"
+	const apps = `{"a":{"clientId":"first","clientSecret":"secret-one"},"b":{"clientId":"second","clientSecret":"secret-two"}}`
+	t.Setenv(name, apps)
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, "first", cfg.ProviderOAuthApps["a"].ClientID)
+	require.Equal(t, "secret-two", cfg.ProviderOAuthApps["b"].ClientSecret)
+	require.Subset(t, config.SecretValues(), []string{apps, "secret-one", "secret-two"})
+
+	for _, raw := range []string{`null`, `{"a":{"clientId":"first"}}`, `{}{}`, `{"":{"clientId":"first","clientSecret":"secret-one"}}`} {
+		t.Setenv(name, raw)
+		_, err = config.Load(config.EnvTest)
+		require.ErrorContains(t, err, "ProviderOAuthApps")
+	}
+}
+
 func TestConfigLoadReadsTheOriginsAsOrigins(t *testing.T) {
 	t.Setenv("SPHERICON_APP_URL", "https://App.Example/")
 	unset(t, "SPHERICON_MCP_URL")

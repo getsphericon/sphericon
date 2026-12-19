@@ -17,7 +17,7 @@ type ProviderOAuthApp struct {
 type ProviderOAuthApps map[providers.ID]ProviderOAuthApp
 
 func (a *ProviderOAuthApps) UnmarshalText(raw []byte) error {
-	var apps ProviderOAuthApps
+	var apps map[providers.ID]ProviderOAuthApp
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&apps); err != nil || apps == nil || decoder.Decode(new(any)) != io.EOF {

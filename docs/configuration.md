@@ -305,7 +305,7 @@ The server certificate must match the host. Route Telegram through SPHERICON_PRO
 "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
 Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
- - `SPHERICON_PROVIDER_OAUTH_APPS` - JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
+ - `SPHERICON_PROVIDER_OAUTH_SECRETS` - JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
 "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
  - `SPHERICON_PROVIDER_CATALOG_CACHE` - Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
 when configuring remote services. Give each app replica its own file.
