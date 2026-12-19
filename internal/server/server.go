@@ -97,7 +97,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	siteHandlers := apisite.NewHandlers(site)
 	siteSrv, err := siteapi.NewServer(
 		siteHandlers,
-		apiauth.NewSiteSecurityHandler(cfg.JWTSecret, client, site.Clock, cfg.JWTVerifySecrets()...),
+		apiauth.NewSiteSecurityHandler(cfg.JWTSecret, site.Users, site.Clock, cfg.JWTVerifySecrets()...),
 		siteapi.WithPathPrefix(paths.Site),
 		siteapi.WithMiddleware(siteHandlers.Access),
 		siteapi.WithErrorHandler(problem.ErrorHandler),

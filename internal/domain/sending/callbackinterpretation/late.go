@@ -2,12 +2,14 @@ package callbackinterpretation
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
@@ -53,8 +55,15 @@ func (tx Tx) deferNotice(ctx context.Context, n inbound.DeliveryNotice) error {
 }
 
 // InterpretLate reads a deferred notice again, as Interpret read it when it came, in s, the
-// Workspace of row, its Integration. One that still matches no message is deferred again, until the
-// attempts are spent.
-func (m *Module) InterpretLate(ctx context.Context, s *ent.Scoped, row *ent.Integration, args LateNoticeArgs) error {
+// Workspace of the Integration the args name; one erased since ends it quietly. A notice that still
+// matches no message is deferred again, until the attempts are spent.
+func (m *Module) InterpretLate(ctx context.Context, s *ent.Scoped, args LateNoticeArgs) error {
+	row, err := m.integ.Get(ctx, s, args.IntegrationID)
+	if errors.Is(err, integrations.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
 	return m.interpret(ctx, s, row, args.Adapter, inbound.Result{Notices: []inbound.DeliveryNotice{args.Notice}}, m.now(), args.Attempt)
 }

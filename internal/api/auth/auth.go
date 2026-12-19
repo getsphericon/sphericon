@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -400,17 +401,17 @@ func GetSiteAuth(ctx context.Context) *SiteAuth {
 // must equal the User's session_epoch: a bump ends every earlier session.
 type SiteSecurityHandler struct {
 	parser sessionParser
-	ent    *ent.Client
+	users  *users.Module
 }
 
 // NewSiteSecurityHandler builds the cookie handler. now is the Instance clock the token's
 // expiry is checked against, which is required. A token verifies against jwtSecret and then
 // against each of verifyWith, the secondary key of a JWT secret rotation.
-func NewSiteSecurityHandler(jwtSecret string, client *ent.Client, now func() time.Time, verifyWith ...string) *SiteSecurityHandler {
+func NewSiteSecurityHandler(jwtSecret string, users *users.Module, now func() time.Time, verifyWith ...string) *SiteSecurityHandler {
 	if now == nil {
 		panic("auth: the site security handler needs the Instance clock")
 	}
-	return &SiteSecurityHandler{parser: newSessionParser(jwtSecret, verifyWith, now), ent: client}
+	return &SiteSecurityHandler{parser: newSessionParser(jwtSecret, verifyWith, now), users: users}
 }
 
 var _ siteapi.SecurityHandler = (*SiteSecurityHandler)(nil)
@@ -441,7 +442,7 @@ func (h *SiteSecurityHandler) verify(ctx context.Context, raw string) (*ent.User
 	if err != nil {
 		return nil, nil, ErrUnauthorized
 	}
-	u, err := h.ent.User.Get(ctx, claims.UserID)
+	u, err := h.users.User(ctx, claims.UserID)
 	if ent.IsNotFound(err) {
 		return nil, nil, ErrUnauthorized
 	}
