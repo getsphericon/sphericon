@@ -24,7 +24,7 @@
 		@backendDown expression {err.status_code} in [502, 503, 504]
 		header @backendDown Content-Type application/problem+json
 		respond @backendDown <<JSON
-			\{"status":502,"title":"Bad Gateway","detail":"The backend is not answering on port {$BACKEND_PORT}. It may have refused to start (a bad config) or still be building: run `mise daemons logs backend` to see why."\}
+			\{"code":"unavailable","status":502,"title":"Bad Gateway","detail":"The backend is not answering on port {$BACKEND_PORT}. It may have refused to start (a bad config) or still be building: run `mise daemons logs backend` to see why."\}
 			JSON 502
 	}
 }

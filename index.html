@@ -20,10 +20,31 @@
       // DSN of the browser error reporter, empty (reporting off) unless the Instance sets
       // SPHERICON_SENTRY_DSN; substituted the same way (see src/sentry.ts).
       window.__SENTRY_DSN__ = '{{SENTRY_DSN}}'
+      // A module of the app that fails to load (a dev server that answers 502 while it restarts, a
+      // chunk a deploy replaced) leaves the whole module graph unrun: React never mounts and the
+      // page stays blank, with no error the app itself could show. The browser fires `error` on
+      // the entry's <script> then; it does not bubble, so it is caught in the capture phase, and
+      // the static notice below the root is shown while the root is still empty. A build moves the
+      // entry's tag and drops its attributes, so the handler cannot sit on the tag itself.
+      addEventListener(
+        'error',
+        (event) => {
+          const root = document.getElementById('root')
+          if (event.target instanceof HTMLScriptElement && root && !root.hasChildNodes()) {
+            document.getElementById('load-failed').hidden = false
+          }
+        },
+        true,
+      )
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <div id="load-failed" role="alert" hidden>
+      <h1>Something went wrong</h1>
+      <p>The page could not be loaded.</p>
+      <button type="button" onclick="location.reload()">Reload</button>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
