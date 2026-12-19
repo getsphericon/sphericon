@@ -1,5 +1,6 @@
 import { Menu, Stack, Text } from '@mantine/core'
 import { useInterval } from '@mantine/hooks'
+import { IconKey, IconKeyOff } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -43,6 +44,7 @@ export function EventSourceRotationActions({
   if (source.previousKey) {
     return (
       <Menu.Item
+        leftSection={<IconKeyOff size={16} />}
         disabled={retire.isPending}
         onClick={() =>
           confirm({
@@ -60,7 +62,11 @@ export function EventSourceRotationActions({
   }
 
   return (
-    <Menu.Item disabled={rotate.isPending} onClick={() => rotate.mutate({ path })}>
+    <Menu.Item
+      leftSection={<IconKey size={16} />}
+      disabled={rotate.isPending}
+      onClick={() => rotate.mutate({ path })}
+    >
       {t(($) => $.settings.eventSources.rotateKey)}
     </Menu.Item>
   )
