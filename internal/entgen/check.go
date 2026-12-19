@@ -80,6 +80,9 @@ const (
 	// Workspace-owned entities, names another edge field of the same entity as the owner, and the
 	// child has exactly one edge field to the owner's entity.
 	RuleOwnerKeyField Rule = "ownerkey-field"
+	// RuleEnumVocabulary: a field.Enum takes its Go type from internal/vocabulary, so the closed set
+	// is stated once and ent generates no enum type for it (ADR 0311).
+	RuleEnumVocabulary Rule = "enum-vocabulary"
 )
 
 // Problem is one rule the schema breaks: where, which rule and what to do.
@@ -197,6 +200,10 @@ func (c *checker) checkField(n *gen.Type, e *entity, f *gen.Field) {
 			"with DiscardMixin: take the mixin or drop the annotation")
 	}
 	c.checkRef(f, a, problem)
+	if f.IsEnum() && !inVocabulary(f) {
+		problem(RuleEnumVocabulary, "an enum column takes a GoType declared under internal/vocabulary (ADR 0311): "+
+			"use the vocabulary type that owns the set, or add one")
+	}
 	if e.kind.PutAside() && f.Unique && (a.unique == nil || strings.TrimSpace(a.unique.Reason) == "") {
 		problem(RuleUniqueNotPartial, "a unique field of an archivable or discardable entity holds the value of a row put aside for ever: "+
 			"make it a partial unique index, or say why it holds over every row with schema.UniqueOverAll{Reason: ...}")
@@ -286,4 +293,12 @@ func (c *checker) checkRef(f *gen.Field, a *fieldAnnotations, problem func(Rule,
 	}
 	problem(RuleRefWithoutKey, "a reference with no foreign key: add an edge, or annotate it with "+
 		"schema.NoKey{Reason: ...} (tombstone or snapshot)")
+}
+
+// vocabularyPath is the import path of the packages that declare the closed sets a table stores.
+const vocabularyPath = "github.com/getsphericon/sphericon/internal/vocabulary/"
+
+// inVocabulary reports whether a field's Go type is declared under internal/vocabulary.
+func inVocabulary(f *gen.Field) bool {
+	return f.HasGoType() && strings.HasPrefix(f.Type.RType.PkgPath, vocabularyPath)
 }
