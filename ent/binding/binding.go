@@ -8,7 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 )
 
 const (
@@ -115,9 +115,9 @@ var (
 )
 
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
-func ChannelValidator(c channels.Channel) error {
+func ChannelValidator(c bindingchannel.Channel) error {
 	switch c {
-	case "email", "telegram", "sms":
+	case "telegram":
 		return nil
 	default:
 		return fmt.Errorf("binding: invalid enum value for channel field: %q", c)

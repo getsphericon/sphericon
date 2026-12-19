@@ -141,6 +141,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -5352,7 +5353,7 @@ func (m *BindingMutation) OldIntegrationID(ctx context.Context) (v int64, err er
 // OldChannel returns the old "channel" field's value of the Binding entity.
 // If the Binding object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BindingMutation) OldChannel(ctx context.Context) (v channels.Channel, err error) {
+func (m *BindingMutation) OldChannel(ctx context.Context) (v bindingchannel.Channel, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldChannel is only allowed on UpdateOne operations")
 	}

@@ -29,7 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -230,7 +230,7 @@ func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, 
 func createBinding(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) (bool, error) {
 	c := s.Binding().Create().
 		SetIntegrationID(integrationID).
-		SetChannel(channels.Telegram).
+		SetChannel(bindingchannel.Telegram).
 		SetDestination(r.Destination).
 		SetChatID(r.ChatID).
 		SetBoundAt(now).
@@ -250,7 +250,7 @@ func createBinding(ctx context.Context, s *ent.Scoped, integrationID int64, now 
 func (c *Chats) DestinationsOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
 	ids, err := s.Binding().Query().
 		Where(
-			binding.ChannelEQ(channels.Telegram),
+			binding.ChannelEQ(bindingchannel.Telegram),
 			binding.Or(binding.ContactID(contactID), binding.HasVisitorWith(visitor.ContactID(contactID))),
 		).
 		Unique(true).

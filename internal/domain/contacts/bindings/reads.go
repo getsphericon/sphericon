@@ -7,7 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 )
 
 // Reads are the reads of a Contact's own Telegram Bindings, which the Contact's sends, Conditions,
@@ -23,7 +23,7 @@ func NewReads() *Reads { return &Reads{} }
 // Workspace, its Destinations on Telegram, ascending.
 func (r *Reads) OwnTelegramUsers(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
 	return s.Binding().Query().
-		Where(binding.ChannelEQ(channels.Telegram), binding.ContactID(contactID)).
+		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.ContactID(contactID)).
 		Unique(true).
 		Order(binding.ByDestination()).
 		Select(binding.FieldDestination).
@@ -34,7 +34,7 @@ func (r *Reads) OwnTelegramUsers(ctx context.Context, s *ent.Scoped, contactID i
 // order the Bindings were made.
 func (r *Reads) OwnTelegramUsersInOrder(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
 	users, err := s.Binding().Query().
-		Where(binding.ChannelEQ(channels.Telegram), binding.ContactID(contactID)).
+		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.ContactID(contactID)).
 		Order(binding.ByID()).
 		Select(binding.FieldDestination).
 		Strings(ctx)
@@ -55,7 +55,7 @@ func (r *Reads) OwnTelegramUsersOf(ctx context.Context, s *ent.Scoped, contactID
 		Destination string `sql:"destination"`
 	}
 	err := s.Binding().Query().
-		Where(binding.ChannelEQ(channels.Telegram), binding.ContactIDIn(contactIDs...)).
+		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.ContactIDIn(contactIDs...)).
 		Unique(true).
 		Order(binding.ByContactID(), binding.ByDestination()).
 		Select(binding.FieldContactID, binding.FieldDestination).
@@ -75,7 +75,7 @@ func (r *Reads) OwnTelegramUsersOf(ctx context.Context, s *ent.Scoped, contactID
 // the user names.
 func (r *Reads) TelegramUserContacts(ctx context.Context, s *ent.Scoped, user string) ([]int64, error) {
 	rows, err := s.Binding().Query().
-		Where(binding.ChannelEQ(channels.Telegram), binding.Destination(user), binding.ContactIDNotNil()).
+		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.Destination(user), binding.ContactIDNotNil()).
 		Order(binding.ByBoundAt(), binding.ByID()).
 		All(ctx)
 	if err != nil {
@@ -88,7 +88,7 @@ func (r *Reads) TelegramUserContacts(ctx context.Context, s *ent.Scoped, user st
 // It returns nil if the Destination has no Contact on the selected bots.
 func (r *Reads) TelegramRecipient(ctx context.Context, s *ent.Scoped, user string, integrationID int64) (*ent.Binding, error) {
 	q := s.Binding().Query().
-		Where(binding.ChannelEQ(channels.Telegram), binding.Destination(user), binding.ContactIDNotNil())
+		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.Destination(user), binding.ContactIDNotNil())
 	if integrationID != 0 {
 		q.Where(binding.IntegrationID(integrationID))
 	}

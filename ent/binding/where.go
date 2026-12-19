@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 )
 
 // ID filters vertices based on their ID field.
@@ -222,19 +222,19 @@ func IntegrationIDNotIn(vs ...int64) predicate.Binding {
 }
 
 // ChannelEQ applies the EQ predicate on the "channel" field.
-func ChannelEQ(v channels.Channel) predicate.Binding {
+func ChannelEQ(v bindingchannel.Channel) predicate.Binding {
 	vc := v
 	return predicate.Binding(sql.FieldEQ(FieldChannel, vc))
 }
 
 // ChannelNEQ applies the NEQ predicate on the "channel" field.
-func ChannelNEQ(v channels.Channel) predicate.Binding {
+func ChannelNEQ(v bindingchannel.Channel) predicate.Binding {
 	vc := v
 	return predicate.Binding(sql.FieldNEQ(FieldChannel, vc))
 }
 
 // ChannelIn applies the In predicate on the "channel" field.
-func ChannelIn(vs ...channels.Channel) predicate.Binding {
+func ChannelIn(vs ...bindingchannel.Channel) predicate.Binding {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -243,7 +243,7 @@ func ChannelIn(vs ...channels.Channel) predicate.Binding {
 }
 
 // ChannelNotIn applies the NotIn predicate on the "channel" field.
-func ChannelNotIn(vs ...channels.Channel) predicate.Binding {
+func ChannelNotIn(vs ...bindingchannel.Channel) predicate.Binding {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

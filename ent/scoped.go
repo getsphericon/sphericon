@@ -114,6 +114,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -14818,7 +14819,7 @@ func (x *BindingScopedCreate) SetIntegrationID(v int64) *BindingScopedCreate {
 const RoleOf_BindingScopedCreate_SetIntegrationID = RoleStep
 
 // SetChannel sets the "channel" field.
-func (x *BindingScopedCreate) SetChannel(v channels.Channel) *BindingScopedCreate {
+func (x *BindingScopedCreate) SetChannel(v bindingchannel.Channel) *BindingScopedCreate {
 	x.set = append(x.set, func(b *BindingCreate) { b.SetChannel(v) })
 	return x
 }
