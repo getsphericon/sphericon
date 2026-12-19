@@ -175,3 +175,19 @@ func TestALinkOfAnAutomationMessageUnderATopicStillNamesTheAutomationOnTheEvent(
 		"automationId": fixtures.AutomationWelcomeSeriesID,
 	})
 }
+
+func TestLinkRefusesInvalidDestination(t *testing.T) {
+	for name, target := range map[string]linktarget.Unsubscribe{
+		"sms":       {Channel: channels.SMS, Destination: "not-a-phone"},
+		"sms local": {Channel: channels.SMS, Destination: "5551234"},
+		"telegram":  {Channel: channels.Telegram, Destination: "not-a-user-id"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			u := testhelper.Module[*unsubscriberecording.UseCase](env)
+			target.Source, target.WorkspaceID = sendingsource.Everything(), fixtures.AcmeID
+			err := u.RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), target)
+			require.ErrorIs(t, err, unsubscribes.ErrDestinationInvalid)
+		})
+	}
+}
