@@ -1,9 +1,9 @@
 package bad
 
 import (
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/medium"
+		"github.com/getsphericon/sphericon/internal/medium"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
 func withDefault(c channels.Channel) string {
@@ -85,11 +85,11 @@ func comparedPredicate(c channels.Channel, enabled bool) bool {
 	return false
 }
 
-func deliveryWithDefault(s outboundmessage.DeliveryState) string {
+func deliveryWithDefault(s deliverystate.State) string {
 	switch s {
-	case outboundmessage.DeliveryStateSent:
+	case deliverystate.Sent:
 		return "sent"
-	default: // want `rule 19: the switch on outboundmessage.DeliveryState has a default clause`
+	default: // want `rule 19: the switch on deliverystate.State has a default clause`
 		return "other"
 	}
 }
