@@ -112,9 +112,9 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Membership it reads there; the webhooks
    consumer (`jobs.WebhookEventWorker`), which builds the scope it hands to `Dispatch` from the
    event envelope: an event job is the raw-client entry, an envelope carries only a Workspace
-   id; and the orders consumer (`events.RecordOrder`, ADR 0064), which opens a transaction on the raw
-   client and scopes it to the financial job's Workspace to build the Orders, handing the scope to
-   `orders.Module.Record`), and
+   id; and the orders consumer (`jobs.OrderEventWorker`, ADR 0064), which scopes the raw client to the financial job's Workspace and hands the scope to
+   `orderrecording.UseCase.RecordFromEvent`: the use case opens the transaction through `Bus.WithinScopedEnqueueTx`, takes the order-facts lock with `Bus.LockIn`, reads the source Event with `FOR SHARE` for its Contact and builds the Orders through
+   `orders.Module.Record`, so the bus knows no consumer), and
    `secondfactors.Module.RemindDeadlines` (the deadline reminder job: it lists the Memberships of every
    Workspace with an `*ent.Unscoped` and scopes each claim, `memberships.Module.ClaimSecondFactorReminder`,
    to the Workspace of the Membership it loaded), and `workspacedeletion.UseCase.EraseDue` (`internal/usecase/workspacedeletion`), which has the due Workspaces listed by their owner (`workspaces.Module.DueForErase`) and
