@@ -3,32 +3,32 @@
 // Package emailblocksrenderbounds is the bounds of the contract that its owner checks (ADR 0264).
 package emailblocksrenderbounds
 
-// HexColor is a color written #rrggbb, a message style's and a Brand kit's.
+// HexColor is a color written #rrggbb, a message style's value.
 // From site HexColor.
 const (
 	HexColorPattern = `^#[0-9a-fA-F]{6}$`
 )
 
-// FontFamily is a CSS font-family list of web-safe families, a message style's and a Brand kit's.
+// FontFamily is a CSS font-family list of web-safe families, a message style's value.
 // From site FontFamily.
 const (
 	FontFamilyMaxLength = 200
 	FontFamilyPattern   = `^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$`
 )
 
-// BrandKitButtonRadius is the corner radius of a Brand kit's buttons, in pixels.
+// MessageStyleButtonRadius is the corner radius of a message's buttons, in pixels.
 // From site SiteSaveBrandKitInput.buttonRadius, site MessageStyleInput.buttonRadius.
 const (
-	BrandKitButtonRadiusMin = 0
-	BrandKitButtonRadiusMax = 32
+	MessageStyleButtonRadiusMin = 0
+	MessageStyleButtonRadiusMax = 32
 )
 
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"HexColorPattern":         {"libs/email-editor/emailblocksrender"},
-	"FontFamilyMaxLength":     {"libs/email-editor/emailblocksrender"},
-	"FontFamilyPattern":       {"libs/email-editor/emailblocksrender"},
-	"BrandKitButtonRadiusMin": {"libs/email-editor/emailblocksrender"},
-	"BrandKitButtonRadiusMax": {"libs/email-editor/emailblocksrender"},
+	"HexColorPattern":             {"libs/email-editor/emailblocksrender"},
+	"FontFamilyMaxLength":         {"libs/email-editor/emailblocksrender"},
+	"FontFamilyPattern":           {"libs/email-editor/emailblocksrender"},
+	"MessageStyleButtonRadiusMin": {"libs/email-editor/emailblocksrender"},
+	"MessageStyleButtonRadiusMax": {"libs/email-editor/emailblocksrender"},
 }

@@ -272,8 +272,8 @@ func discriminated(def string, types []string) *jsonschema.Schema {
 	return s
 }
 
-// styleSchema is the JSON Schema of a message's style: the Brand kit's message fields, held to the
-// contract's bounds of a Brand kit's values.
+// styleSchema is the JSON Schema of a message's style: the caller's default style fields, held to the
+// contract's bounds of their values.
 func styleSchema() *jsonschema.Schema {
 	color := func(what string) *jsonschema.Schema {
 		return &jsonschema.Schema{Type: jsonString, Pattern: emailblocksrenderbounds.HexColorPattern, Description: what + ", #rrggbb."}
@@ -284,7 +284,7 @@ func styleSchema() *jsonschema.Schema {
 			Description: what + `: a CSS font-family list of web-safe families, such as "Arial, Helvetica, sans-serif".`,
 		}
 	}
-	radius := between(jsonInteger, emailblocksrenderbounds.BrandKitButtonRadiusMin, emailblocksrenderbounds.BrandKitButtonRadiusMax)
+	radius := between(jsonInteger, emailblocksrenderbounds.MessageStyleButtonRadiusMin, emailblocksrenderbounds.MessageStyleButtonRadiusMax)
 	radius.Description = "The corner radius of a button, in pixels."
 	properties := []property{
 		{"backgroundColor", color("The color behind the message")},

@@ -261,10 +261,10 @@ func TestCheckReturnsEveryViolation(t *testing.T) {
 	}, namesOf(got))
 }
 
-// A style is held to the rules of the Brand kit's values it is copied from, whether it comes with
-// a document (Check, its fields under "style.") or alone (CheckStyle, as the Brand kit holds its
-// message fields: each under its own name).
-func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
+// A style is held to the rules of the default values it is copied from, whether it comes with
+// a document (Check, its fields under "style.") or alone (CheckStyle, as a default style holds its
+// fields: each under its own name).
+func TestCheckRefusesAStyleOutsideTheDefaultStylesRules(t *testing.T) {
 	for name, check := range map[string]struct {
 		prefix string
 		call   func(emailblocks.Style) error
@@ -286,7 +286,7 @@ func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
 	}
 }
 
-func TestCheckStyleTakesTheBrandKitsStyle(t *testing.T) {
+func TestCheckStyleTakesTheDefaultStyle(t *testing.T) {
 	err := emailblocksrender.CheckStyle(style, "")
 
 	require.NoError(t, err)

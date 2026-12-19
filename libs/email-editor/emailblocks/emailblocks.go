@@ -2,8 +2,8 @@
 // and its rendering are in the separate emailblocksrender package (ADR 0304).
 package emailblocks
 
-// Style is a message's style: the Brand kit's message fields, copied when the message is authored.
-// Its values go into style attributes, so Check holds each to the Brand kit's own rules.
+// Style is a message's style: the caller's default style fields, copied when the message is authored.
+// Its values go into style attributes, so Check holds each to the rules of those defaults.
 type Style struct {
 	// BackgroundColor is the color behind the message, #rrggbb.
 	BackgroundColor string `json:"backgroundColor"`
