@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -186,9 +188,9 @@ func TestAConfirmationRecordedThroughAnAgentConnectionStartsASendOnlyWithMCPSend
 // mcp:send still ends an active Enrollment as its goal or as an exit. Fixture: Ida's Enrollment
 // in Halcyon's course, whose exit is halcyon_left and whose goal is halcyon_paid.
 func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendStillEndsAnEnrollment(t *testing.T) {
-	for action, want := range map[string]automationrun.ProgressState{
-		"halcyon_paid": automationrun.ProgressStateGoalReached,
-		"halcyon_left": automationrun.ProgressStateExited,
+	for action, want := range map[string]runstate.ProgressState{
+		"halcyon_paid": runstate.ProgressStateGoalReached,
+		"halcyon_left": runstate.ProgressStateExited,
 	} {
 		t.Run(action, func(t *testing.T) {
 			env := testhelper.Setup(t)

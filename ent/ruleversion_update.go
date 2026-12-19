@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -56,13 +57,13 @@ func (_u *RuleVersionUpdate) SetNillableRuleID(v *int64) *RuleVersionUpdate {
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_u *RuleVersionUpdate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionUpdate {
+func (_u *RuleVersionUpdate) SetPublicationState(v definitionstate.PublicationState) *RuleVersionUpdate {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *RuleVersionUpdate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionUpdate {
+func (_u *RuleVersionUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *RuleVersionUpdate {
 	if v != nil {
 		_u.SetPublicationState(*v)
 	}
@@ -432,13 +433,13 @@ func (_u *RuleVersionUpdateOne) SetNillableRuleID(v *int64) *RuleVersionUpdateOn
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (_u *RuleVersionUpdateOne) SetPublicationState(v ruleversion.PublicationState) *RuleVersionUpdateOne {
+func (_u *RuleVersionUpdateOne) SetPublicationState(v definitionstate.PublicationState) *RuleVersionUpdateOne {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
 // SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *RuleVersionUpdateOne) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionUpdateOne {
+func (_u *RuleVersionUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *RuleVersionUpdateOne {
 	if v != nil {
 		_u.SetPublicationState(*v)
 	}

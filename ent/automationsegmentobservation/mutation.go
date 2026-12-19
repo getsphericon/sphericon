@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 )
 
 // Mutation represents an operation that mutates the AutomationSegmentObservation nodes in the graph.
@@ -18,7 +19,7 @@ type Mutation struct {
 	typ                string
 	created_at         *time.Time
 	updated_at         *time.Time
-	verdict            *Verdict
+	verdict            *segmentverdict.Verdict
 	observed_at        *time.Time
 	event_watermark    *int64
 	addevent_watermark *int64
@@ -142,12 +143,12 @@ func (m *Mutation) ResetContactID() {
 }
 
 // SetVerdict sets the "verdict" field.
-func (m *Mutation) SetVerdict(a Verdict) {
-	m.verdict = &a
+func (m *Mutation) SetVerdict(s segmentverdict.Verdict) {
+	m.verdict = &s
 }
 
 // Verdict returns the value of the "verdict" field in the mutation.
-func (m *Mutation) Verdict() (r Verdict, exists bool) {
+func (m *Mutation) Verdict() (r segmentverdict.Verdict, exists bool) {
 	v := m.verdict
 	if v == nil {
 		return
@@ -434,7 +435,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetContactID(v)
 		return nil
 	case FieldVerdict:
-		v, ok := value.(Verdict)
+		v, ok := value.(segmentverdict.Verdict)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

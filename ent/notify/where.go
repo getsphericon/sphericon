@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 )
 
 // ID filters vertices based on their ID field.
@@ -397,43 +398,63 @@ func StepIDNotNil() predicate.Notify {
 }
 
 // OutcomeEQ applies the EQ predicate on the "outcome" field.
-func OutcomeEQ(v Outcome) predicate.Notify {
-	return predicate.Notify(sql.FieldEQ(FieldOutcome, v))
+func OutcomeEQ(v notifyoutcome.Outcome) predicate.Notify {
+	vc := v
+	return predicate.Notify(sql.FieldEQ(FieldOutcome, vc))
 }
 
 // OutcomeNEQ applies the NEQ predicate on the "outcome" field.
-func OutcomeNEQ(v Outcome) predicate.Notify {
-	return predicate.Notify(sql.FieldNEQ(FieldOutcome, v))
+func OutcomeNEQ(v notifyoutcome.Outcome) predicate.Notify {
+	vc := v
+	return predicate.Notify(sql.FieldNEQ(FieldOutcome, vc))
 }
 
 // OutcomeIn applies the In predicate on the "outcome" field.
-func OutcomeIn(vs ...Outcome) predicate.Notify {
-	return predicate.Notify(sql.FieldIn(FieldOutcome, vs...))
+func OutcomeIn(vs ...notifyoutcome.Outcome) predicate.Notify {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Notify(sql.FieldIn(FieldOutcome, v...))
 }
 
 // OutcomeNotIn applies the NotIn predicate on the "outcome" field.
-func OutcomeNotIn(vs ...Outcome) predicate.Notify {
-	return predicate.Notify(sql.FieldNotIn(FieldOutcome, vs...))
+func OutcomeNotIn(vs ...notifyoutcome.Outcome) predicate.Notify {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Notify(sql.FieldNotIn(FieldOutcome, v...))
 }
 
 // SkipReasonEQ applies the EQ predicate on the "skip_reason" field.
-func SkipReasonEQ(v SkipReason) predicate.Notify {
-	return predicate.Notify(sql.FieldEQ(FieldSkipReason, v))
+func SkipReasonEQ(v automationstep.SkipReason) predicate.Notify {
+	vc := v
+	return predicate.Notify(sql.FieldEQ(FieldSkipReason, vc))
 }
 
 // SkipReasonNEQ applies the NEQ predicate on the "skip_reason" field.
-func SkipReasonNEQ(v SkipReason) predicate.Notify {
-	return predicate.Notify(sql.FieldNEQ(FieldSkipReason, v))
+func SkipReasonNEQ(v automationstep.SkipReason) predicate.Notify {
+	vc := v
+	return predicate.Notify(sql.FieldNEQ(FieldSkipReason, vc))
 }
 
 // SkipReasonIn applies the In predicate on the "skip_reason" field.
-func SkipReasonIn(vs ...SkipReason) predicate.Notify {
-	return predicate.Notify(sql.FieldIn(FieldSkipReason, vs...))
+func SkipReasonIn(vs ...automationstep.SkipReason) predicate.Notify {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Notify(sql.FieldIn(FieldSkipReason, v...))
 }
 
 // SkipReasonNotIn applies the NotIn predicate on the "skip_reason" field.
-func SkipReasonNotIn(vs ...SkipReason) predicate.Notify {
-	return predicate.Notify(sql.FieldNotIn(FieldSkipReason, vs...))
+func SkipReasonNotIn(vs ...automationstep.SkipReason) predicate.Notify {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Notify(sql.FieldNotIn(FieldSkipReason, v...))
 }
 
 // SkipReasonIsNil applies the IsNil predicate on the "skip_reason" field.

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // Mutation represents an operation that mutates the OnsiteFormDailyFigures nodes in the graph.
@@ -19,7 +20,7 @@ type Mutation struct {
 	created_at             *time.Time
 	updated_at             *time.Time
 	day                    *string
-	device                 *Device
+	device                 *onsiteformdef.FigureDevice
 	views                  *int64
 	addviews               *int64
 	closes                 *int64
@@ -171,12 +172,12 @@ func (m *Mutation) ResetDay() {
 }
 
 // SetDevice sets the "device" field.
-func (m *Mutation) SetDevice(o Device) {
-	m.device = &o
+func (m *Mutation) SetDevice(od onsiteformdef.FigureDevice) {
+	m.device = &od
 }
 
 // Device returns the value of the "device" field in the mutation.
-func (m *Mutation) Device() (r Device, exists bool) {
+func (m *Mutation) Device() (r onsiteformdef.FigureDevice, exists bool) {
 	v := m.device
 	if v == nil {
 		return
@@ -671,7 +672,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetDay(v)
 		return nil
 	case FieldDevice:
-		v, ok := value.(Device)
+		v, ok := value.(onsiteformdef.FigureDevice)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

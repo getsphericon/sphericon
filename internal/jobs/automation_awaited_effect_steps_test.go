@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -80,8 +80,8 @@ func TestASetFieldAndANotifyAfterAWaitForEventReadTheEventItArrivedOn(t *testing
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	outcome := lo.FromPtr(recordOfStep(t, env, runID, 1).Outcome)
 	assert.Equal(t, "Lamp", plan)
-	assert.Equal(t, automationsteprecord.OutcomeDone, outcome)
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, automationstep.OutcomeDone, outcome)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNotifyNoticeArgs{})
 	got := env.SystemMail.To(ownerAddress)
 	require.NotEmpty(t, got)
@@ -100,11 +100,11 @@ func TestASetFieldAndANotifyAfterAWaitThatTimedOutFindNoCopy(t *testing.T) {
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	record := recordOfStep(t, env, runID, 1)
-	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.OutcomeSkipped, lo.FromPtr(record.Outcome))
 	assert.Equal(t, automationstep.SkipNoProperty, lo.FromPtr(record.SkipReason))
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Nil(t, plan)
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNotifyNoticeArgs{})
 	got := env.SystemMail.To(ownerAddress)
 	require.NotEmpty(t, got)

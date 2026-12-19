@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
@@ -41,7 +43,7 @@ type Report struct {
 }
 
 // recordFiguresIn increments the non-personal bucket in the transaction of the accepted interaction.
-func recordFiguresIn(ctx context.Context, s *ent.Scoped, form, version int64, device onsiteformdailyfigures.Device, at time.Time, figures Figures) error {
+func recordFiguresIn(ctx context.Context, s *ent.Scoped, form, version int64, device onsiteformdef.FigureDevice, at time.Time, figures Figures) error {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return err
@@ -159,10 +161,10 @@ func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 
 // deviceOf is the figures' device of the one a form was filled on: a value outside the enum is
 // counted as unknown, since the report keeps no row it cannot name.
-func deviceOf(text string) onsiteformdailyfigures.Device {
+func deviceOf(text string) onsiteformdef.FigureDevice {
 	device, ok := closedset.ParseValid(text, onsiteformdailyfigures.DeviceValidator)
 	if !ok {
-		return onsiteformdailyfigures.DeviceUnknown
+		return onsiteformdef.FigureDeviceUnknown
 	}
 	return device
 }

@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -46,9 +48,9 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 	for name, c := range map[string]struct {
 		scopes   []apitokens.Scope
 		contacts []int
-		skipped  []automationskippedentry.Reason
+		skipped  []automationstep.SkipReason
 	}{
-		"without mcp:send": {scopes: writerScopes, skipped: []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}},
+		"without mcp:send": {scopes: writerScopes, skipped: []automationstep.SkipReason{automationstep.SkipSendLocked}},
 		"with mcp:send":    {scopes: withSend, contacts: []int{fixtures.ContactAliceID}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -75,7 +77,7 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			require.NoError(t, err)
 
 			assert.ElementsMatch(t, c.contacts, enrollments)
-			assert.ElementsMatch(t, lo.Map(c.skipped, func(r automationskippedentry.Reason, _ int) string { return string(r) }), skipped)
+			assert.ElementsMatch(t, lo.Map(c.skipped, func(r automationstep.SkipReason, _ int) string { return string(r) }), skipped)
 		})
 	}
 }

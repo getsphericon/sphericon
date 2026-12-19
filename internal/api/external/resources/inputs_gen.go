@@ -5,9 +5,6 @@ package resources
 
 import (
 	"fmt"
-
-	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
-	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	external "github.com/getsphericon/sphericon/gen/external"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -35,13 +32,15 @@ import (
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
+	customfieldtype "github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
-	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -425,20 +424,20 @@ func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.P
 	return contactsPageInput
 }
 func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {
-	var customfieldType customfieldtype.Type
+	var customfieldtypeType customfieldtype.Type
 	switch source {
 	case external.CustomFieldTypeBool:
-		customfieldType = customfieldtype.Bool
+		customfieldtypeType = customfieldtype.Bool
 	case external.CustomFieldTypeDatetime:
-		customfieldType = customfieldtype.Datetime
+		customfieldtypeType = customfieldtype.Datetime
 	case external.CustomFieldTypeNumber:
-		customfieldType = customfieldtype.Number
+		customfieldtypeType = customfieldtype.Number
 	case external.CustomFieldTypeString:
-		customfieldType = customfieldtype.String
+		customfieldtypeType = customfieldtype.String
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return customfieldType
+	return customfieldtypeType
 }
 func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput, context string) (contacts.CustomFieldUpdateInput, error) {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
@@ -605,39 +604,39 @@ func (c *InputsImpl) EngagementTrackingObservation(source external.EngagementTra
 	return engagementtrackingObservation
 }
 func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingState) trackingconsent.State {
-	var engagementtrackingconsentState trackingconsent.State
+	var trackingconsentState trackingconsent.State
 	switch source {
 	case external.EngagementTrackingStateDenied:
-		engagementtrackingconsentState = trackingconsent.Denied
+		trackingconsentState = trackingconsent.Denied
 	case external.EngagementTrackingStateGranted:
-		engagementtrackingconsentState = trackingconsent.Granted
+		trackingconsentState = trackingconsent.Granted
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return engagementtrackingconsentState
+	return trackingconsentState
 }
 func (c *InputsImpl) EnrollStepIn(source external.EnrollStepInput) automationstep.Enroll {
 	var automationstepEnroll automationstep.Enroll
 	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
 	return automationstepEnroll
 }
-func (c *InputsImpl) EnrollmentProgressState(source external.EnrollmentProgressState) automationrun.ProgressState {
-	var automationrunProgressState automationrun.ProgressState
+func (c *InputsImpl) EnrollmentProgressState(source external.EnrollmentProgressState) runstate.ProgressState {
+	var runstateProgressState runstate.ProgressState
 	switch source {
 	case external.EnrollmentProgressStateActive:
-		automationrunProgressState = automationrun.ProgressStateActive
+		runstateProgressState = runstate.ProgressStateActive
 	case external.EnrollmentProgressStateCompleted:
-		automationrunProgressState = automationrun.ProgressStateCompleted
+		runstateProgressState = runstate.ProgressStateCompleted
 	case external.EnrollmentProgressStateExited:
-		automationrunProgressState = automationrun.ProgressStateExited
+		runstateProgressState = runstate.ProgressStateExited
 	case external.EnrollmentProgressStateFailed:
-		automationrunProgressState = automationrun.ProgressStateFailed
+		runstateProgressState = runstate.ProgressStateFailed
 	case external.EnrollmentProgressStateGoalReached:
-		automationrunProgressState = automationrun.ProgressStateGoalReached
+		runstateProgressState = runstate.ProgressStateGoalReached
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return automationrunProgressState
+	return runstateProgressState
 }
 func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
@@ -647,17 +646,17 @@ func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) au
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
 }
-func (c *InputsImpl) EntryPolicy(source external.EntryPolicy) automationversion.EntryPolicy {
-	var automationversionEntryPolicy automationversion.EntryPolicy
+func (c *InputsImpl) EntryPolicy(source external.EntryPolicy) entrypolicy.EntryPolicy {
+	var entrypolicyEntryPolicy entrypolicy.EntryPolicy
 	switch source {
 	case external.EntryPolicyAgain:
-		automationversionEntryPolicy = automationversion.EntryPolicyAgain
+		entrypolicyEntryPolicy = entrypolicy.EntryPolicyAgain
 	case external.EntryPolicyOnce:
-		automationversionEntryPolicy = automationversion.EntryPolicyOnce
+		entrypolicyEntryPolicy = entrypolicy.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return automationversionEntryPolicy
+	return entrypolicyEntryPolicy
 }
 func (c *InputsImpl) Event(source external.EventInput, context bool) (eventrecording.Input, error) {
 	var eventrecordingInput eventrecording.Input

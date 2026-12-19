@@ -59,13 +59,13 @@ func (_u *AutomationStepRecordUpdate) ClearLeftAt() *AutomationStepRecordUpdate 
 }
 
 // SetOutcome sets the "outcome" field.
-func (_u *AutomationStepRecordUpdate) SetOutcome(v automationsteprecord.Outcome) *AutomationStepRecordUpdate {
+func (_u *AutomationStepRecordUpdate) SetOutcome(v automationstep.Outcome) *AutomationStepRecordUpdate {
 	_u.mutation.SetOutcome(v)
 	return _u
 }
 
 // SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableOutcome(v *automationsteprecord.Outcome) *AutomationStepRecordUpdate {
+func (_u *AutomationStepRecordUpdate) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordUpdate {
 	if v != nil {
 		_u.SetOutcome(*v)
 	}
@@ -513,13 +513,13 @@ func (_u *AutomationStepRecordUpdateOne) ClearLeftAt() *AutomationStepRecordUpda
 }
 
 // SetOutcome sets the "outcome" field.
-func (_u *AutomationStepRecordUpdateOne) SetOutcome(v automationsteprecord.Outcome) *AutomationStepRecordUpdateOne {
+func (_u *AutomationStepRecordUpdateOne) SetOutcome(v automationstep.Outcome) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetOutcome(v)
 	return _u
 }
 
 // SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableOutcome(v *automationsteprecord.Outcome) *AutomationStepRecordUpdateOne {
+func (_u *AutomationStepRecordUpdateOne) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordUpdateOne {
 	if v != nil {
 		_u.SetOutcome(*v)
 	}

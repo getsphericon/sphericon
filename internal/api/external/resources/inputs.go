@@ -6,11 +6,12 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/connection"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -140,7 +141,7 @@ import (
 // goverter:extend enrollmentProgressStateIn
 type Inputs interface {
 	// goverter:enum:transform value
-	EnrollmentProgressState(source externalapi.EnrollmentProgressState) automationrun.ProgressState
+	EnrollmentProgressState(source externalapi.EnrollmentProgressState) runstate.ProgressState
 
 	// goverter:enum:transform value
 	PreviewWaitOutcome(source externalapi.PreviewWaitOutcome) automations.WaitOutcome
@@ -306,10 +307,10 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput, ifMatch string) (contacts.CustomFieldUpdateInput, error)
-	// goverter:enum:map CustomFieldTypeString TypeString
-	// goverter:enum:map CustomFieldTypeNumber TypeNumber
-	// goverter:enum:map CustomFieldTypeBool TypeBool
-	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
+	// goverter:enum:map CustomFieldTypeString String
+	// goverter:enum:map CustomFieldTypeNumber Number
+	// goverter:enum:map CustomFieldTypeBool Bool
+	// goverter:enum:map CustomFieldTypeDatetime Datetime
 	CustomFieldType(source externalapi.CustomFieldType) customfieldtype.Type
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171). The customer's server vouches for the keys
@@ -434,7 +435,7 @@ type Inputs interface {
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
 	// The contract's members are named as ent's: goverter matches them by name (ent's Default
 	// constant beside EntryPolicyOnce keeps the value transform from telling them apart).
-	EntryPolicy(source externalapi.EntryPolicy) automationversion.EntryPolicy
+	EntryPolicy(source externalapi.EntryPolicy) entrypolicy.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrence(source externalapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).
@@ -583,7 +584,7 @@ func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64 {
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
-func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressState) automationrun.ProgressState {
+func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressState) runstate.ProgressState {
 	v, ok := o.Get()
 	if !ok {
 		return ""

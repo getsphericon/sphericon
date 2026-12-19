@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // WebhookEndpoint is a workspace-scoped HTTP destination that receives domain
@@ -69,7 +70,7 @@ func (WebhookEndpoint) Fields() []ent.Field {
 		// Why the endpoint is off (ADR 0039): an owner turned it off, the receiver answered 410,
 		// or deliveries failed for longer than the window. Set exactly when disabled_at is.
 		field.Enum("disabled_reason").
-			Values("owner", "gone", "persistent_failure").
+			GoType(webhookdisabled.Reason("")).
 			Optional().
 			Nillable(),
 	}

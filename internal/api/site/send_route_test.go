@@ -5,10 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -56,5 +57,5 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Or(""), "cannot send")
 	status := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState
-	assert.Equal(t, broadcast.SendStateDraft, status)
+	assert.Equal(t, sendstate.SendStateDraft, status)
 }

@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
@@ -24,7 +26,7 @@ const (
 type PublicForm struct {
 	ID          string
 	Version     string
-	Format      onsiteform.Format
+	Format      onsiteformdef.Format
 	PublishedAt time.Time
 	Audience    PublicAudience
 	Rules       onsiteformdef.Rules
@@ -85,9 +87,9 @@ func (*Module) PublicVersion(ctx context.Context, s *ent.Scoped, id, version int
 
 func liveVersions(s *ent.Scoped) *ent.OnsiteFormVersionQuery {
 	return s.OnsiteFormVersion().Query().Where(
-		onsiteformversion.PublicationStateEQ(onsiteformversion.PublicationStateLive),
+		onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateLive),
 		onsiteformversion.PublishedAtNotNil(),
-		onsiteformversion.HasOnsiteFormWith(onsiteform.ActivityStateEQ(onsiteform.ActivityStateActive), onsiteform.ArchivedAtIsNil()),
+		onsiteformversion.HasOnsiteFormWith(onsiteform.ActivityStateEQ(definitionstate.ActivityStateActive), onsiteform.ArchivedAtIsNil()),
 	)
 }
 

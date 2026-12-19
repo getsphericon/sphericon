@@ -129,7 +129,13 @@ its readers). Its raw-client holders are named package by package in the `allow_
 `easement.yml` states the order once, from the drivers through the use cases and the contexts
 down to the infrastructure and the kernel (ADR 0111): a component imports those below it and
 none above, so an import against the order fails `check:arch` with the
-context's reason. Every module of the core is in its context. Identity, the bottom context: the Workspaces and the
+context's reason. A domain rule that decides from its inputs alone is a stateless package (ADR 0312, review rule 23), and its place is what
+makes it one: `internal/domain/<context>/stateless/<rule>`, named for the rule with no suffix
+(`identity/stateless/signinjoin`). easement holds every such package as the component `domain-stateless`,
+below all the contexts in `layers`: it imports the vocabulary, the kernel, the libraries and other stateless
+packages, and `check:arch` fails its import of `context`, the generated `ent`, `internal/infra`, the bus,
+`gen` or river. A new rule package put in that directory is fenced with no change to `easement.yml`;
+the clock is the `time.Now` rule of `.golangci.yml`. Every module of the core is in its context. Identity, the bottom context: the Workspaces and the
 Memberships (`domain-identity-base`, which imports no other domain module: every module may read a
 Workspace, ask a Permission or tell the Owners something), the raw-client holders `apitokens`, `consentrecords`,
 `invitations`, `joindomains`, `noticedelivery` (Notice delivery, which has no table: the Notices

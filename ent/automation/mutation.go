@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // Mutation represents an operation that mutates the Automation nodes in the graph.
@@ -19,7 +20,7 @@ type Mutation struct {
 	created_at               *time.Time
 	updated_at               *time.Time
 	archived_at              *time.Time
-	activity_state           *ActivityState
+	activity_state           *definitionstate.ActivityState
 	activated_at             *time.Time
 	revision                 *int64
 	addrevision              *int64
@@ -145,12 +146,12 @@ func (m *Mutation) ResetArchivedAt() {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (m *Mutation) SetActivityState(as ActivityState) {
-	m.activity_state = &as
+func (m *Mutation) SetActivityState(ds definitionstate.ActivityState) {
+	m.activity_state = &ds
 }
 
 // ActivityState returns the value of the "activity_state" field in the mutation.
-func (m *Mutation) ActivityState() (r ActivityState, exists bool) {
+func (m *Mutation) ActivityState() (r definitionstate.ActivityState, exists bool) {
 	v := m.activity_state
 	if v == nil {
 		return
@@ -656,7 +657,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetArchivedAt(v)
 		return nil
 	case FieldActivityState:
-		v, ok := value.(ActivityState)
+		v, ok := value.(definitionstate.ActivityState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

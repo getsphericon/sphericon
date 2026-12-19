@@ -4,6 +4,9 @@ import (
 	"context"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
@@ -15,9 +18,9 @@ import (
 type ListItem struct {
 	ID            int64
 	Name          string
-	Format        onsiteform.Format
+	Format        onsiteformdef.Format
 	Revision      int64
-	ActivityState onsiteform.ActivityState
+	ActivityState definitionstate.ActivityState
 	ArchivedAt    *time.Time
 	LiveVersion   *ent.OnsiteFormVersion
 	DraftVersion  *ent.OnsiteFormVersion

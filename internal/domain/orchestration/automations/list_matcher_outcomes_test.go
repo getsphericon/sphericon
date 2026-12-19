@@ -4,9 +4,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -14,10 +15,10 @@ import (
 func TestExitAndGoalEventsMatchOneQualifyingProduct(t *testing.T) {
 	for _, tc := range []struct {
 		sku     string
-		outcome automationrun.ProgressState
+		outcome runstate.ProgressState
 	}{
-		{"X", automationrun.ProgressStateExited},
-		{"Y", automationrun.ProgressStateGoalReached},
+		{"X", runstate.ProgressStateExited},
+		{"Y", runstate.ProgressStateGoalReached},
 	} {
 		t.Run(string(tc.outcome), func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -30,7 +31,7 @@ func TestExitAndGoalEventsMatchOneQualifyingProduct(t *testing.T) {
 			// test writes: each purchase's effect on the existing Enrollment is under test.
 			handStored(t, env, run.ContactID, endingClosingClosed, collected(run.ContactID, endingClosingClosed, now, split))
 			afterSplit := onlyRunOf(t, env, automationID, run.ContactID)
-			assert.Equal(t, automationrun.ProgressStateActive, afterSplit)
+			assert.Equal(t, runstate.ProgressStateActive, afterSplit)
 			handStored(t, env, run.ContactID, endingClosingClosed, collected(run.ContactID, endingClosingClosed, now.Add(time.Second), match))
 			afterMatch := onlyRunOf(t, env, automationID, run.ContactID)
 			assert.Equal(t, tc.outcome, afterMatch)

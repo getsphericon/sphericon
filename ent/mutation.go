@@ -149,22 +149,28 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
@@ -173,6 +179,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -2048,7 +2055,7 @@ func (m *AutomationMutation) OldArchivedAt(ctx context.Context) (v *time.Time, e
 // OldActivityState returns the old "activity_state" field's value of the Automation entity.
 // If the Automation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationMutation) OldActivityState(ctx context.Context) (v automation.ActivityState, err error) {
+func (m *AutomationMutation) OldActivityState(ctx context.Context) (v definitionstate.ActivityState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldActivityState is only allowed on UpdateOne operations")
 	}
@@ -3067,7 +3074,7 @@ func (m *AutomationRunMutation) OldVersionID(ctx context.Context) (v int64, err 
 // OldProgressState returns the old "progress_state" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationRunMutation) OldProgressState(ctx context.Context) (v automationrun.ProgressState, err error) {
+func (m *AutomationRunMutation) OldProgressState(ctx context.Context) (v runstate.ProgressState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProgressState is only allowed on UpdateOne operations")
 	}
@@ -3084,7 +3091,7 @@ func (m *AutomationRunMutation) OldProgressState(ctx context.Context) (v automat
 // OldExitReason returns the old "exit_reason" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationRunMutation) OldExitReason(ctx context.Context) (v *automationrun.ExitReason, err error) {
+func (m *AutomationRunMutation) OldExitReason(ctx context.Context) (v *runstate.ExitReason, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldExitReason is only allowed on UpdateOne operations")
 	}
@@ -3390,7 +3397,7 @@ func (m *AutomationRunMutation) OldDeferralCause(ctx context.Context) (v *deferr
 // OldFailureKind returns the old "failure_kind" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationRunMutation) OldFailureKind(ctx context.Context) (v *automationrun.FailureKind, err error) {
+func (m *AutomationRunMutation) OldFailureKind(ctx context.Context) (v *runstate.FailureKind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldFailureKind is only allowed on UpdateOne operations")
 	}
@@ -3704,7 +3711,7 @@ func (m *AutomationSegmentObservationMutation) OldContactID(ctx context.Context)
 // OldVerdict returns the old "verdict" field's value of the AutomationSegmentObservation entity.
 // If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationSegmentObservationMutation) OldVerdict(ctx context.Context) (v automationsegmentobservation.Verdict, err error) {
+func (m *AutomationSegmentObservationMutation) OldVerdict(ctx context.Context) (v segmentverdict.Verdict, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldVerdict is only allowed on UpdateOne operations")
 	}
@@ -4095,7 +4102,7 @@ func (m *AutomationSkippedEntryMutation) OldOccurrence(ctx context.Context) (v *
 // OldReason returns the old "reason" field's value of the AutomationSkippedEntry entity.
 // If the AutomationSkippedEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationSkippedEntryMutation) OldReason(ctx context.Context) (v automationskippedentry.Reason, err error) {
+func (m *AutomationSkippedEntryMutation) OldReason(ctx context.Context) (v automationstep.SkipReason, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldReason is only allowed on UpdateOne operations")
 	}
@@ -4396,7 +4403,7 @@ func (m *AutomationStepRecordMutation) OldLeftAt(ctx context.Context) (v *time.T
 // OldOutcome returns the old "outcome" field's value of the AutomationStepRecord entity.
 // If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationStepRecordMutation) OldOutcome(ctx context.Context) (v *automationsteprecord.Outcome, err error) {
+func (m *AutomationStepRecordMutation) OldOutcome(ctx context.Context) (v *automationstep.Outcome, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldOutcome is only allowed on UpdateOne operations")
 	}
@@ -4900,7 +4907,7 @@ func (m *AutomationVersionMutation) OldVersion(ctx context.Context) (v int, err 
 // OldPublicationState returns the old "publication_state" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationVersionMutation) OldPublicationState(ctx context.Context) (v automationversion.PublicationState, err error) {
+func (m *AutomationVersionMutation) OldPublicationState(ctx context.Context) (v definitionstate.PublicationState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldPublicationState is only allowed on UpdateOne operations")
 	}
@@ -5070,7 +5077,7 @@ func (m *AutomationVersionMutation) OldGoal(ctx context.Context) (v *eventmatche
 // OldEntryPolicy returns the old "entry_policy" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationVersionMutation) OldEntryPolicy(ctx context.Context) (v automationversion.EntryPolicy, err error) {
+func (m *AutomationVersionMutation) OldEntryPolicy(ctx context.Context) (v entrypolicy.EntryPolicy, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldEntryPolicy is only allowed on UpdateOne operations")
 	}
@@ -6381,7 +6388,7 @@ func (m *BroadcastMutation) OldIntegrationID(ctx context.Context) (v *int64, err
 // OldSendState returns the old "send_state" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldSendState(ctx context.Context) (v broadcast.SendState, err error) {
+func (m *BroadcastMutation) OldSendState(ctx context.Context) (v sendstate.SendState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSendState is only allowed on UpdateOne operations")
 	}
@@ -21148,7 +21155,7 @@ func (m *NotifyMutation) OldStepID(ctx context.Context) (v *automationstep.ID, e
 // OldOutcome returns the old "outcome" field's value of the Notify entity.
 // If the Notify object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *NotifyMutation) OldOutcome(ctx context.Context) (v notify.Outcome, err error) {
+func (m *NotifyMutation) OldOutcome(ctx context.Context) (v notifyoutcome.Outcome, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldOutcome is only allowed on UpdateOne operations")
 	}
@@ -21165,7 +21172,7 @@ func (m *NotifyMutation) OldOutcome(ctx context.Context) (v notify.Outcome, err 
 // OldSkipReason returns the old "skip_reason" field's value of the Notify entity.
 // If the Notify object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *NotifyMutation) OldSkipReason(ctx context.Context) (v *notify.SkipReason, err error) {
+func (m *NotifyMutation) OldSkipReason(ctx context.Context) (v *automationstep.SkipReason, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSkipReason is only allowed on UpdateOne operations")
 	}
@@ -22204,7 +22211,7 @@ func (m *OnsiteFormMutation) OldRevision(ctx context.Context) (v int64, err erro
 // OldActivityState returns the old "activity_state" field's value of the OnsiteForm entity.
 // If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OnsiteFormMutation) OldActivityState(ctx context.Context) (v onsiteform.ActivityState, err error) {
+func (m *OnsiteFormMutation) OldActivityState(ctx context.Context) (v definitionstate.ActivityState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldActivityState is only allowed on UpdateOne operations")
 	}
@@ -22255,7 +22262,7 @@ func (m *OnsiteFormMutation) OldName(ctx context.Context) (v string, err error) 
 // OldFormat returns the old "format" field's value of the OnsiteForm entity.
 // If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OnsiteFormMutation) OldFormat(ctx context.Context) (v onsiteform.Format, err error) {
+func (m *OnsiteFormMutation) OldFormat(ctx context.Context) (v onsiteformdef.Format, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldFormat is only allowed on UpdateOne operations")
 	}
@@ -22860,7 +22867,7 @@ func (m *OnsiteFormDailyFiguresMutation) OldDay(ctx context.Context) (v string, 
 // OldDevice returns the old "device" field's value of the OnsiteFormDailyFigures entity.
 // If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OnsiteFormDailyFiguresMutation) OldDevice(ctx context.Context) (v onsiteformdailyfigures.Device, err error) {
+func (m *OnsiteFormDailyFiguresMutation) OldDevice(ctx context.Context) (v onsiteformdef.FigureDevice, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldDevice is only allowed on UpdateOne operations")
 	}
@@ -23210,7 +23217,7 @@ func (m *OnsiteFormVersionMutation) OldVersion(ctx context.Context) (v int, err 
 // OldPublicationState returns the old "publication_state" field's value of the OnsiteFormVersion entity.
 // If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OnsiteFormVersionMutation) OldPublicationState(ctx context.Context) (v onsiteformversion.PublicationState, err error) {
+func (m *OnsiteFormVersionMutation) OldPublicationState(ctx context.Context) (v definitionstate.PublicationState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldPublicationState is only allowed on UpdateOne operations")
 	}
@@ -27913,7 +27920,7 @@ func (m *RuleMutation) OldDiscardedAt(ctx context.Context) (v *time.Time, err er
 // OldActivityState returns the old "activity_state" field's value of the Rule entity.
 // If the Rule object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleMutation) OldActivityState(ctx context.Context) (v rule.ActivityState, err error) {
+func (m *RuleMutation) OldActivityState(ctx context.Context) (v definitionstate.ActivityState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldActivityState is only allowed on UpdateOne operations")
 	}
@@ -28879,7 +28886,7 @@ func (m *RuleVersionMutation) OldVersion(ctx context.Context) (v int, err error)
 // OldPublicationState returns the old "publication_state" field's value of the RuleVersion entity.
 // If the RuleVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleVersionMutation) OldPublicationState(ctx context.Context) (v ruleversion.PublicationState, err error) {
+func (m *RuleVersionMutation) OldPublicationState(ctx context.Context) (v definitionstate.PublicationState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldPublicationState is only allowed on UpdateOne operations")
 	}
@@ -39440,7 +39447,7 @@ func (m *WebhookEndpointMutation) OldHealthGeneration(ctx context.Context) (v *i
 // OldDisabledReason returns the old "disabled_reason" field's value of the WebhookEndpoint entity.
 // If the WebhookEndpoint object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WebhookEndpointMutation) OldDisabledReason(ctx context.Context) (v *webhookendpoint.DisabledReason, err error) {
+func (m *WebhookEndpointMutation) OldDisabledReason(ctx context.Context) (v *webhookdisabled.Reason, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldDisabledReason is only allowed on UpdateOne operations")
 	}

@@ -15,6 +15,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
@@ -29,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -538,7 +541,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	e := h.endpoint()
 	assert.NotNil(t, e.DisabledAt)
 	require.NotNil(t, e.DisabledReason)
-	assert.Equal(t, webhookendpoint.DisabledReasonGone, *e.DisabledReason)
+	assert.Equal(t, webhookdisabled.ReasonGone, *e.DisabledReason)
 
 	// One mail to each owner, through the platform sender; the notice names the endpoint's origin only.
 	msgs := h.env.SystemMail.Messages()
@@ -656,7 +659,7 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: last})))
 	sent = e.sender.recipients()
 	assert.Equal(t, []string{lo.FromPtr(c.Email).String(), lo.FromPtr(c.Email).String()}, sent)
-	assert.Equal(t, automationrun.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState)
 	steps = queuedRunSteps(t, e.TestEnv)
 	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps, "a finished run queues nothing")
 
@@ -736,7 +739,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	audienceEmails := lo.Map(audience, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email).String() })
 	sent := e.sender.recipients()
 	assert.ElementsMatch(t, audienceEmails, sent)
-	assert.Equal(t, broadcast.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID).SendState)
+	assert.Equal(t, sendstate.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID).SendState)
 
 	// An empty audience finalizes in the plan phase and queues nothing more.
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastPacedEmptyID})))

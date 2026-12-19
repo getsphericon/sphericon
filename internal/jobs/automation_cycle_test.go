@@ -5,13 +5,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -37,12 +38,12 @@ func tagIn(ctx context.Context, t *testing.T, env *testhelper.TestEnv, ws, conta
 }
 
 // skipsOf is why each of the Contact's entries into the Automation was skipped, newest first.
-func skipsOf(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID int64) []automationskippedentry.Reason {
+func skipsOf(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID int64) []automationstep.SkipReason {
 	t.Helper()
 	page, err := testhelper.Module[*automations.Module](env).SkippedEntries(t.Context(), env.DB.Scoped(ws),
 		pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: automationID, ContactID: contactID})
 	require.NoError(t, err)
-	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationskippedentry.Reason { return e.Reason })
+	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationstep.SkipReason { return e.Reason })
 }
 
 // A removes the Tag whose application starts it and B applies it back: B's Tag, caused by A's
@@ -61,7 +62,7 @@ func TestAChainThatComesBackToAnAutomationIsSkippedAsACycle(t *testing.T) {
 	umaSkips := skipsOf(t, env, fixtures.OuroborosID, a, fixtures.ContactOuroborosUmaID)
 	enrollmentOf(t, env, a, fixtures.ContactOuroborosUmaID, "Uma's own Tag enrolled her in A")
 	enrollmentOf(t, env, b, fixtures.ContactOuroborosUmaID, "A's Step enrolled Uma in B")
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, umaSkips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCycle}, umaSkips)
 	enrollmentOf(t, env, a, fixtures.ContactOuroborosOttoID, "an Event no Automation caused enrolls, whatever request it shares")
 }
 
@@ -78,8 +79,8 @@ func TestAnAutomationsOwnTagIsSkippedAsACycleRatherThanAnActiveEnrollment(t *tes
 	enrolled := enrollmentOf(t, env, selfTagger, fixtures.ContactJcSelfUmaID)
 	skips := skipsOf(t, env, fixtures.JcSelfID, selfTagger, fixtures.ContactJcSelfUmaID)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), enrolled)
-	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState, "the Enrollment waits after its Tag")
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState, "the Enrollment waits after its Tag")
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCycle}, skips)
 }
 
 // An Automation on `automation.completed`: Starter completes at once and enrolls Uma in it, which
@@ -94,7 +95,7 @@ func TestAnAutomationsOwnCompletionIsSkippedAsACycle(t *testing.T) {
 
 	skips := skipsOf(t, env, fixtures.JcStarterID, onCompleted, fixtures.ContactJcStarterUmaID)
 	enrollmentOf(t, env, onCompleted, fixtures.ContactJcStarterUmaID, "Starter's completion enrolls her")
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCycle}, skips)
 }
 
 // A waits an hour before it removes the Tag, and B applies it back: the chain survives the wait,
@@ -112,7 +113,7 @@ func TestAChainThroughAWaitIsStillSkippedAsACycle(t *testing.T) {
 	require.True(t, ran, "the wait was queued")
 	skips := skipsOf(t, env, fixtures.JcRingWaitID, a, fixtures.ContactJcRingWaitUmaID)
 	enrollmentOf(t, env, b, fixtures.ContactJcRingWaitUmaID, "A's Step after the wait enrolled Uma in B")
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCycle}, skips)
 }
 
 // Uma reaches Goal's goal, and a Rule on `automation.goal_reached` enrolls her in Goal: the Rule's
@@ -130,10 +131,10 @@ func TestARulesEnrollBackIntoTheAutomationItsEventCameFromIsSkippedAsACycle(t *t
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), enrolled)
 	skips := skipsOf(t, env, fixtures.JcGoalID, goal, fixtures.ContactJcGoalUmaID)
 	firing, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleOuroborosEnrollOnGoalID)).Only(t.Context())
-	assert.Equal(t, automationrun.ProgressStateGoalReached, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateGoalReached, run.ProgressState)
 	require.NoError(t, err, "the Rule fired on the goal")
 	assert.Equal(t, int64(fixtures.ContactJcGoalUmaID), firing.ContactID)
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCycle}, skips)
 }
 
 // A click of the Automation's own email carries no chain, so the guard does not see it: it runs the
@@ -161,6 +162,6 @@ func TestAClickOnTheAutomationsOwnEmailIsBoundedByTheEntryChecks(t *testing.T) {
 	afterEnd := skipsOf(t, env, fixtures.JcClickID, onClick, fixtures.ContactJcClickUmaID)
 	enrollmentOf(t, env, onClick, fixtures.ContactJcClickUmaID, "Uma has her one Enrollment")
 	assert.True(t, exited)
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, whileActive)
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonOnce, automationskippedentry.ReasonActiveEnrollment}, afterEnd)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipActiveEnrollment}, whileActive)
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipOnce, automationstep.SkipActiveEnrollment}, afterEnd)
 }

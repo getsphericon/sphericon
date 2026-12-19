@@ -3,6 +3,8 @@ package site_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -73,8 +75,8 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 	got := lo.Map(auditedEntries(t, env, "automation", fixtures.AutomationWelcomeSeriesID), func(e *events.AuditEntry, _ int) string { return e.Action })
 	assert.Equal(t, []string{"automation.revert", "automation.update", "automation.publish"}, got, "Revert, the next draft, Publish")
 	newID := versionIDOf(t, env, fixtures.AutomationWelcomeSeriesID, int(draft.Number))
-	assert.Equal(t, automationversion.PublicationStateLive, env.Unscoped.AutomationVersion.GetX(ctx, newID).PublicationState)
-	assert.Equal(t, automationversion.PublicationStateSuperseded, env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID).PublicationState)
+	assert.Equal(t, definitionstate.PublicationStateLive, env.Unscoped.AutomationVersion.GetX(ctx, newID).PublicationState)
+	assert.Equal(t, definitionstate.PublicationStateSuperseded, env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID).PublicationState)
 }
 
 // An edit of an existing draft rewrites the draft in place and changes no column of the

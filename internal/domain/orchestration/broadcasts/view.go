@@ -3,10 +3,11 @@ package broadcasts
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -112,7 +113,7 @@ func (v *Views) CreateRead(ctx context.Context, s *ent.Scoped, f CreateInput) (V
 // read builds the view of the one Broadcast b as its own read shows it: its figures, its Progress,
 // its machine opens, what it earned, its split by Mailbox provider and, on a draft, its lint.
 func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
-	if b.SendState == broadcast.SendStateDraft {
+	if b.SendState == sendstate.SendStateDraft {
 		return v.draft(ctx, s, b)
 	}
 	view, err := v.detailed(ctx, s, b)

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // RuleUpdate is the builder for updating Rule entities.
@@ -58,13 +59,13 @@ func (_u *RuleUpdate) ClearDiscardedAt() *RuleUpdate {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_u *RuleUpdate) SetActivityState(v rule.ActivityState) *RuleUpdate {
+func (_u *RuleUpdate) SetActivityState(v definitionstate.ActivityState) *RuleUpdate {
 	_u.mutation.SetActivityState(v)
 	return _u
 }
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableActivityState(v *rule.ActivityState) *RuleUpdate {
+func (_u *RuleUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *RuleUpdate {
 	if v != nil {
 		_u.SetActivityState(*v)
 	}
@@ -446,13 +447,13 @@ func (_u *RuleUpdateOne) ClearDiscardedAt() *RuleUpdateOne {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_u *RuleUpdateOne) SetActivityState(v rule.ActivityState) *RuleUpdateOne {
+func (_u *RuleUpdateOne) SetActivityState(v definitionstate.ActivityState) *RuleUpdateOne {
 	_u.mutation.SetActivityState(v)
 	return _u
 }
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableActivityState(v *rule.ActivityState) *RuleUpdateOne {
+func (_u *RuleUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *RuleUpdateOne {
 	if v != nil {
 		_u.SetActivityState(*v)
 	}

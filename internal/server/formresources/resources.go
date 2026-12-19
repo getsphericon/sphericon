@@ -8,8 +8,6 @@ import (
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/onsiteform"
-	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -38,9 +36,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	PublishedForms(source []onsiteforms.PublicForm) []formsapi.PublishedForm
 	// goverter:enum:transform value
-	Format(source onsiteform.Format) formsapi.SiteOnsiteFormFormat
+	Format(source onsiteformdef.Format) formsapi.SiteOnsiteFormFormat
 	// goverter:enum:transform value
-	Device(source formsapi.SiteOnsiteFormDevice) onsiteformdailyfigures.Device
+	Device(source formsapi.SiteOnsiteFormDevice) onsiteformdef.FigureDevice
 	// goverter:enum:transform value
 	RuleDevice(source onsiteformdef.Device) formsapi.SiteOnsiteFormDevice
 	// goverter:enum:transform value

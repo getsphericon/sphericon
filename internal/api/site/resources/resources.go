@@ -12,29 +12,26 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -288,14 +285,14 @@ type Converter interface {
 	PublicationDecisionToResource(source versioneddefinition.PublicationDecision) siteapi.SitePublicationDecision
 
 	// goverter:enum:transform value
-	OnsiteFormFormat(source onsiteform.Format) siteapi.SiteOnsiteFormFormat
+	OnsiteFormFormat(source onsiteformdef.Format) siteapi.SiteOnsiteFormFormat
 
 	// goverter:map ID ID | EntityID
 	// goverter:map Revision Revision | revision
 	OnsiteFormToResource(source *ent.OnsiteForm) siteapi.SiteOnsiteFormResource
 
 	// goverter:enum:transform value
-	OnsiteFormActivityState(source onsiteform.ActivityState) siteapi.SiteOnsiteFormActivityState
+	OnsiteFormActivityState(source definitionstate.ActivityState) siteapi.SiteOnsiteFormActivityState
 
 	// goverter:map ID ID | EntityID
 	// goverter:map Revision Revision | revision
@@ -1012,7 +1009,7 @@ type Converter interface {
 	// goverter:map BotID BotId
 	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) siteapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
-	EntryPolicyToResource(source automationversion.EntryPolicy) siteapi.EntryPolicy
+	EntryPolicyToResource(source entrypolicy.EntryPolicy) siteapi.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrenceToResource(source localcalendar.Recurrence) siteapi.DateRecurrence
 	// A date Trigger and a Wait until on a date show the same occurrence of a date (ADR 0126).
@@ -1313,6 +1310,8 @@ type Converter interface {
 	// goverter:map EntryVerdict | optEntryVerdict
 	PreviewStepToResource(source automations.PathPreviewStep) siteapi.PathPreviewStep
 	// goverter:enum:transform value
+	// goverter:enum:map SkipMissed @panic
+	// goverter:enum:map SkipSendLocked @panic
 	StepSkipReasonToResource(source automationstep.SkipReason) siteapi.StepSkipReason
 	// goverter:enum:transform value
 	AutomationStepKindToResource(source automationstep.Kind) siteapi.AutomationStepKind
@@ -1323,7 +1322,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	EntryVerdictToResource(source automations.EntryVerdict) siteapi.EntryVerdict
 	// goverter:enum:transform value
-	StepOutcomeToResource(source automationsteprecord.Outcome) siteapi.StepOutcome
+	StepOutcomeToResource(source automationstep.Outcome) siteapi.StepOutcome
 	// goverter:enum:transform value
 	StepMessageStateToResource(source outboundmessage.DeliveryState) siteapi.StepMessageState
 	// goverter:map ImageURL ImageUrl
@@ -1673,9 +1672,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) siteapi.AttentionSeverity
 	// goverter:enum:transform value
-	AutomationActivityStateToResource(source automation.ActivityState) siteapi.AutomationActivityState
+	AutomationActivityStateToResource(source definitionstate.ActivityState) siteapi.AutomationActivityState
 	// goverter:enum:transform value
-	BroadcastSendStateToResource(source broadcast.SendState) siteapi.BroadcastSendState
+	BroadcastSendStateToResource(source sendstate.SendState) siteapi.BroadcastSendState
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) siteapi.BroadcastChannel
 	// goverter:enum:transform value
@@ -1691,13 +1690,32 @@ type Converter interface {
 	// goverter:enum:transform value
 	CustomFieldTypeToResource(source customfieldtype.Type) siteapi.CustomFieldType
 	// goverter:enum:transform value
-	EnrollmentFailureKindToResource(source automationrun.FailureKind) siteapi.EnrollmentFailureKind
+	EnrollmentFailureKindToResource(source runstate.FailureKind) siteapi.EnrollmentFailureKind
 	// goverter:enum:transform value
-	EnrollmentExitReasonToResource(source automationrun.ExitReason) siteapi.EnrollmentExitReason
+	EnrollmentExitReasonToResource(source runstate.ExitReason) siteapi.EnrollmentExitReason
 	// goverter:enum:transform value
-	EnrollmentProgressStateToResource(source automationrun.ProgressState) siteapi.EnrollmentProgressState
+	EnrollmentProgressStateToResource(source runstate.ProgressState) siteapi.EnrollmentProgressState
+	// A skipped entry has the reasons of an entry only: the Steps' own reasons never reach it.
 	// goverter:enum:transform value
-	SkippedEntryReasonToResource(source automationskippedentry.Reason) siteapi.SkippedEntryReason
+	// goverter:enum:map SkipSuppressed @panic
+	// goverter:enum:map SkipUnsubscribedEverything @panic
+	// goverter:enum:map SkipUnsubscribedSource @panic
+	// goverter:enum:map SkipControlGroup @panic
+	// goverter:enum:map SkipUnconfirmed @panic
+	// goverter:enum:map SkipNoDestination @panic
+	// goverter:enum:map SkipContactErased @panic
+	// goverter:enum:map SkipNoLocalTime @panic
+	// goverter:enum:map SkipFrequencyCap @panic
+	// goverter:enum:map SkipInactiveTarget @panic
+	// goverter:enum:map SkipDateTrigger @panic
+	// goverter:enum:map SkipNoProperty @panic
+	// goverter:enum:map SkipTypeMismatch @panic
+	// goverter:enum:map SkipNoField @panic
+	// goverter:enum:map SkipNoMembers @panic
+	// goverter:enum:map SkipNoSystemSender @panic
+	// goverter:enum:map SkipNotifyCap @panic
+	// goverter:enum:map SkipRenderFailed @panic
+	SkippedEntryReasonToResource(source automationstep.SkipReason) siteapi.SkippedEntryReason
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) siteapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -1737,7 +1755,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	RuleDryRunOutcomeToResource(source rules.DryRunOutcome) siteapi.RuleDryRunOutcome
 	// goverter:enum:transform value
-	RuleActivityStateToResource(source rule.ActivityState) siteapi.RuleActivityState
+	RuleActivityStateToResource(source definitionstate.ActivityState) siteapi.RuleActivityState
 	// goverter:map RouteHold | nilHoldReason
 	SetupSenderToResource(source outboundmessages.SetupSender) siteapi.SiteSetupSender
 	// goverter:enum:transform value
@@ -1765,7 +1783,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	TrackingDomainRotationStateToResource(source trackingdomain.RotationState) siteapi.TrackingDomainRotationState
 	// goverter:enum:transform value
-	WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) siteapi.WebhookDisabledReason
+	WebhookDisabledReasonToResource(source webhookdisabled.Reason) siteapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
 	WebhookErrorKindToResource(source webhookerror.Kind) siteapi.WebhookErrorKind
@@ -2674,7 +2692,7 @@ func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReaso
 	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
 }
 
-func optEnrollmentExitReason(c Converter, v *automationrun.ExitReason) siteapi.OptEnrollmentExitReason {
+func optEnrollmentExitReason(c Converter, v *runstate.ExitReason) siteapi.OptEnrollmentExitReason {
 	return convert.OptVia[siteapi.OptEnrollmentExitReason](v, c.EnrollmentExitReasonToResource)
 }
 
@@ -2846,7 +2864,7 @@ func optWebhookErrorKind(c Converter, v *webhookerror.Kind) siteapi.OptWebhookEr
 }
 
 // optWebhookDisabledReason is why the endpoint turned itself off; absent otherwise.
-func optWebhookDisabledReason(c Converter, v *webhookendpoint.DisabledReason) siteapi.OptWebhookDisabledReason {
+func optWebhookDisabledReason(c Converter, v *webhookdisabled.Reason) siteapi.OptWebhookDisabledReason {
 	return convert.OptVia[siteapi.OptWebhookDisabledReason](v, c.WebhookDisabledReasonToResource)
 }
 
@@ -3709,7 +3727,7 @@ func optEntryVerdict(c Converter, v *automations.EntryVerdict) siteapi.OptEntryV
 	return convert.OptVia[siteapi.OptEntryVerdict](v, c.EntryVerdictToResource)
 }
 
-func optStepOutcome(c Converter, v *automationsteprecord.Outcome) siteapi.OptStepOutcome {
+func optStepOutcome(c Converter, v *automationstep.Outcome) siteapi.OptStepOutcome {
 	return convert.OptVia[siteapi.OptStepOutcome](v, c.StepOutcomeToResource)
 }
 
@@ -3717,7 +3735,7 @@ func optStepMessageState(c Converter, v *outboundmessage.DeliveryState) siteapi.
 	return convert.OptVia[siteapi.OptStepMessageState](v, c.StepMessageStateToResource)
 }
 
-func optHTTPFailure(c Converter, v *automationrun.FailureKind) siteapi.OptEnrollmentFailureKind {
+func optHTTPFailure(c Converter, v *runstate.FailureKind) siteapi.OptEnrollmentFailureKind {
 	return convert.OptVia[siteapi.OptEnrollmentFailureKind](v, c.EnrollmentFailureKindToResource)
 }
 

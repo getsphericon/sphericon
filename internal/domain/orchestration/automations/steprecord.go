@@ -268,13 +268,13 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 				automationsteprecord.OutcomeIsNil(),
 			).
 			SetLeftAt(now).
-			SetOutcome(automationsteprecord.OutcomeDone)
+			SetOutcome(automationstep.OutcomeDone)
 		if how.effect != nil {
 			u.SetEffect(how.effect)
 		}
 		switch {
 		case how.skipped != "":
-			u.SetOutcome(automationsteprecord.OutcomeSkipped).SetSkipReason(how.skipped)
+			u.SetOutcome(automationstep.OutcomeSkipped).SetSkipReason(how.skipped)
 		case how.response != nil:
 			r := how.response
 			u.SetNillableHTTPDropped(r.dropped).SetNillableHTTPStatus(r.status)
@@ -282,7 +282,7 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 				u.SetHTTPBody(r.body)
 			}
 		case how.path != nil:
-			u.SetOutcome(automationsteprecord.OutcomePath).SetPathID(how.path.id)
+			u.SetOutcome(automationstep.OutcomePath).SetPathID(how.path.id)
 			if how.path.outcomes != nil {
 				u.SetPathOutcomes(how.path.outcomes)
 			}

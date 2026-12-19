@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -411,13 +412,13 @@ func (_u *BroadcastUpdate) ClearIntegrationID() *BroadcastUpdate {
 }
 
 // SetSendState sets the "send_state" field.
-func (_u *BroadcastUpdate) SetSendState(v broadcast.SendState) *BroadcastUpdate {
+func (_u *BroadcastUpdate) SetSendState(v sendstate.SendState) *BroadcastUpdate {
 	_u.mutation.SetSendState(v)
 	return _u
 }
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableSendState(v *broadcast.SendState) *BroadcastUpdate {
+func (_u *BroadcastUpdate) SetNillableSendState(v *sendstate.SendState) *BroadcastUpdate {
 	if v != nil {
 		_u.SetSendState(*v)
 	}
@@ -1682,13 +1683,13 @@ func (_u *BroadcastUpdateOne) ClearIntegrationID() *BroadcastUpdateOne {
 }
 
 // SetSendState sets the "send_state" field.
-func (_u *BroadcastUpdateOne) SetSendState(v broadcast.SendState) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) SetSendState(v sendstate.SendState) *BroadcastUpdateOne {
 	_u.mutation.SetSendState(v)
 	return _u
 }
 
 // SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableSendState(v *broadcast.SendState) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) SetNillableSendState(v *sendstate.SendState) *BroadcastUpdateOne {
 	if v != nil {
 		_u.SetSendState(*v)
 	}

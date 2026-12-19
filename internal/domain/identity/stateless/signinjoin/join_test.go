@@ -1,4 +1,4 @@
-package users_test
+package signinjoin_test
 
 import (
 	"testing"
@@ -7,77 +7,77 @@ import (
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 )
 
 // everythingAllows is the one set of facts that joins; each branch test breaks one fact.
-func everythingAllows() users.JoinFacts {
-	return users.JoinFacts{SwitchOn: true}
+func everythingAllows() signinjoin.JoinFacts {
+	return signinjoin.JoinFacts{SwitchOn: true}
 }
 
 func TestDecideJoinAWorkspaceWithTheSwitchOnJoins(t *testing.T) {
-	got := users.DecideJoin(everythingAllows())
+	got := signinjoin.DecideJoin(everythingAllows())
 
-	assert.Equal(t, users.JoinDecision{Outcome: users.JoinAsMember}, got)
+	assert.Equal(t, signinjoin.JoinDecision{Outcome: signinjoin.JoinAsMember}, got)
 }
 
 func TestDecideJoinASwitchedOffWorkspaceAdmitsNobody(t *testing.T) {
 	facts := everythingAllows()
 	facts.SwitchOn = false
 
-	got := users.DecideJoin(facts)
+	got := signinjoin.DecideJoin(facts)
 
-	assert.Equal(t, users.JoinDecision{Reason: users.JoinReasonSwitchOff}, got)
+	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonSwitchOff}, got)
 }
 
 func TestDecideJoinASuspendedWorkspaceAdmitsNobody(t *testing.T) {
 	facts := everythingAllows()
 	facts.Suspended = true
 
-	got := users.DecideJoin(facts)
+	got := signinjoin.DecideJoin(facts)
 
-	assert.Equal(t, users.JoinDecision{Reason: users.JoinReasonWorkspaceFrozen}, got)
+	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonWorkspaceFrozen}, got)
 }
 
 func TestDecideJoinAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
 	facts := everythingAllows()
 	facts.InDeletion = true
 
-	got := users.DecideJoin(facts)
+	got := signinjoin.DecideJoin(facts)
 
-	assert.Equal(t, users.JoinDecision{Reason: users.JoinReasonWorkspaceFrozen}, got)
+	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonWorkspaceFrozen}, got)
 }
 
 func TestDecideJoinAMemberOfAnyRoleIsNotJoinedAgain(t *testing.T) {
 	facts := everythingAllows()
 	facts.HasMembership = true
 
-	got := users.DecideJoin(facts)
+	got := signinjoin.DecideJoin(facts)
 
-	assert.Equal(t, users.JoinDecision{Reason: users.JoinReasonAlreadyMember}, got)
+	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonAlreadyMember}, got)
 }
 
 func TestDecideJoinJoinsExactlyWhenEveryFactAllows(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		facts := drawJoinFacts(t)
 
-		got := users.DecideJoin(facts)
+		got := signinjoin.DecideJoin(facts)
 
 		allows := facts.SwitchOn && !facts.Suspended && !facts.InDeletion && !facts.HasMembership
-		require.Equal(t, allows, got.Outcome == users.JoinAsMember)
+		require.Equal(t, allows, got.Outcome == signinjoin.JoinAsMember)
 	})
 }
 
 func TestDecideJoinNamesAReasonExactlyWhenItJoinsNothing(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
-		got := users.DecideJoin(drawJoinFacts(t))
+		got := signinjoin.DecideJoin(drawJoinFacts(t))
 
-		require.Equal(t, got.Outcome == users.JoinNothing, got.Reason != "")
+		require.Equal(t, got.Outcome == signinjoin.JoinNothing, got.Reason != "")
 	})
 }
 
-func drawJoinFacts(t *rapid.T) users.JoinFacts {
-	return users.JoinFacts{
+func drawJoinFacts(t *rapid.T) signinjoin.JoinFacts {
+	return signinjoin.JoinFacts{
 		SwitchOn:      rapid.Bool().Draw(t, "switchOn"),
 		Suspended:     rapid.Bool().Draw(t, "suspended"),
 		InDeletion:    rapid.Bool().Draw(t, "inDeletion"),

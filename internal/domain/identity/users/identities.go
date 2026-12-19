@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // ProviderLogin is a provider's answer, ready for the sign-in decision (ADR 0048).
@@ -29,7 +30,7 @@ type ProviderLogin struct {
 	Email emailaddress.Address
 	Name  string
 	// TrustFailure is why the provider's proof of Email is not accepted ("" when it is).
-	TrustFailure signinprovider.Reason
+	TrustFailure signinreason.Reason
 	// Invitation is the pending Invitation the sign-in is to accept, nil for a plain sign-in.
 	// It needs the provider's trusted email to be the invited address.
 	Invitation *ent.Invitation
@@ -42,7 +43,7 @@ type ProviderLogin struct {
 }
 
 // SigninRefusedError is a sign-in the decision refused; Reason is what the person is told.
-type SigninRefusedError struct{ Reason signinprovider.Reason }
+type SigninRefusedError struct{ Reason signinreason.Reason }
 
 func (e *SigninRefusedError) Error() string {
 	return "users: provider sign-in refused: " + string(e.Reason)
@@ -67,7 +68,7 @@ type ProviderSignin struct {
 
 // DecidedSignin is the one decision on a provider's answer and the Users it rests on.
 type DecidedSignin struct {
-	Decision SigninDecision
+	Decision signinjoin.SigninDecision
 	// Known is the User of the Linked identity, nil for none.
 	Known *ent.User
 	// Holder is the User that holds the provider's trusted email, nil for none.
@@ -83,7 +84,7 @@ func (a *Module) DecideSigninFor(ctx context.Context, in ProviderLogin) (Decided
 	if err != nil {
 		return DecidedSignin{}, err
 	}
-	return DecidedSignin{Decision: DecideSignin(facts), Known: known, Holder: holder}, nil
+	return DecidedSignin{Decision: signinjoin.DecideSignin(facts), Known: known, Holder: holder}, nil
 }
 
 // signinFacts loads, through c, the User whose Linked identity is the provider's subject, and the
@@ -91,8 +92,8 @@ func (a *Module) DecideSigninFor(ctx context.Context, in ProviderLogin) (Decided
 // address finds its holder).
 // The email is read only when the provider's proof of it is accepted, and the sign-up switch and the
 // Join domain only when the address is nobody's, the one case they weigh in (admitsNewUser).
-func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogin) (known, holder *ent.User, facts SigninFacts, err error) {
-	facts = SigninFacts{TrustFailure: in.TrustFailure, SignupItemsInEffect: in.SignupItemsInEffect}
+func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogin) (known, holder *ent.User, facts signinjoin.SigninFacts, err error) {
+	facts = signinjoin.SigninFacts{TrustFailure: in.TrustFailure, SignupItemsInEffect: in.SignupItemsInEffect}
 	identity, err := c.UserIdentity.Query().
 		Where(useridentity.Provider(in.Provider), useridentity.Subject(in.Subject)).
 		WithUser().
@@ -110,7 +111,7 @@ func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogi
 	holder, err = c.User.Query().Where(user.Email(in.Email)).Only(ctx)
 	switch {
 	case err == nil:
-		facts.EmailHolder = &EmailHolder{Verified: holder.EmailVerifiedAt != nil, Proven: holder.EmailProvenAt != nil}
+		facts.EmailHolder = &signinjoin.EmailHolder{Verified: holder.EmailVerifiedAt != nil, Proven: holder.EmailProvenAt != nil}
 		return nil, holder, facts, nil
 	case !ent.IsNotFound(err):
 		return nil, nil, facts, err
@@ -163,8 +164,8 @@ func (a *Module) joinDomainAdmits(ctx context.Context, c *ent.Client, email emai
 		return false, err
 	}
 	// A new User has no Membership yet.
-	joins := DecideJoin(JoinFacts{SwitchOn: ws.DomainJoinEnabled, Suspended: suspension.Is(ws), InDeletion: ws.DiscardedAt != nil})
-	return joins.Outcome == JoinAsMember, nil
+	joins := signinjoin.DecideJoin(signinjoin.JoinFacts{SwitchOn: ws.DomainJoinEnabled, Suspended: suspension.Is(ws), InDeletion: ws.DiscardedAt != nil})
+	return joins.Outcome == signinjoin.JoinAsMember, nil
 }
 
 // providerName is the provider's trimmed name, or empty when it gives none or one a User
@@ -183,14 +184,14 @@ func providerName(in ProviderLogin) string {
 // and records `user.email_verify` on the same transaction (internal/domain/identity/signup). The
 // switch and the Join domain are read again in tx, the transaction that creates the User, so a
 // sign-up closed since the decision is refused with a *SigninRefusedError of
-// signinprovider.ReasonSignupClosed (ADR 0237).
+// signinreason.SignupClosed (ADR 0237).
 func (a *Module) CreateProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin) (*ent.User, error) {
 	open, joins, err := a.admitsNewUser(ctx, tx, in)
 	if err != nil {
 		return nil, err
 	}
 	if !open && !joins {
-		return nil, &SigninRefusedError{Reason: signinprovider.ReasonSignupClosed}
+		return nil, &SigninRefusedError{Reason: signinreason.SignupClosed}
 	}
 	return createProviderUserIn(ctx, tx, in, a.now())
 }
