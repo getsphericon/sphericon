@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -31,98 +32,6 @@ var _ = db.Declare(
 	db.Fault("automation_step_records_workspace_id_run_id_step_id",
 		"a Step record is written by the move that puts the Enrollment on the Step, which its cursor's compare-and-set lets happen once, and a version's Steps have no cycles"),
 )
-
-// arrival is what a Step reads, on demand, of the Enrollment that reaches it: its Contact's
-// calendar, which a Wait until reads, and the message a send Step sent it, which a Wait for event on
-// an open or a click reads (heardOf).
-type arrival struct {
-	contact func() (automationstep.Contact, error)
-	message func(automationstep.AwaitedMessage) (heard, error)
-}
-
-// arrive is what the Step st decides for an Enrollment that reaches it at now, computed once, then
-// kept on its Step record (ADR 0124, ADR 0126): a wait's delay after now; a Wait for event's
-// deadline, its timeout after now, or, on an open or a click, the path it already knows of
-// (reachedPath); and a Wait until's moment for its Contact, in the Contact's zone or else the
-// Workspace's, or why it goes on at once (automationstep.Reach). Any other Step decides nothing
-// (nil) and runs at once.
-func arrive(st *automationstep.Step, now time.Time, a arrival) (automationstep.Due, error) {
-	switch p := st.Payload.(type) {
-	case automationstep.Wait:
-		return automationstep.WaitsUntil{At: now.Add(time.Duration(p.Seconds) * time.Second)}, nil
-	case automationstep.WaitForEvent:
-		// Its deadline, kept as its due moment: the job that runs then takes the timeout.
-		deadline := now.Add(time.Duration(p.TimeoutSeconds) * time.Second)
-		if awaited, onMessage := p.Message(); onMessage {
-			h, err := a.message(awaited)
-			if err != nil {
-				return nil, err
-			}
-			if path, decided := reachedPath(p, h); decided {
-				return automationstep.GoesDown{Path: path, Deadline: deadline}, nil
-			}
-		}
-		return automationstep.WaitsUntil{At: deadline}, nil
-	case automationstep.WaitUntil:
-		c, err := a.contact()
-		if err != nil {
-			return nil, err
-		}
-		reached, err := automationstep.Reach(p.Until, c, now)
-		if err != nil {
-			return nil, fmt.Errorf("wait until step %s: %w", st.ID, err)
-		}
-		return reached, nil
-	default:
-		return nil, nil
-	}
-}
-
-// dueAt is the moment a wait holds the Enrollment until, nil for a Step it does not hold (one that
-// decided nothing on arrival, nil, a Wait until that went on at once, or a Wait for event that knew
-// its path at once): when its job runs.
-func dueAt(d automationstep.Due) *time.Time {
-	switch d := d.(type) {
-	case automationstep.WaitsUntil:
-		return &d.At
-	case automationstep.GoesOn, automationstep.GoesDown, nil:
-	}
-	return nil
-}
-
-// recordedDue is the due moment the Step record keeps: a wait's, and a Wait for event's deadline,
-// whether it waits for it or knew its path at once (ADR 0124); nil for any other arrival.
-func recordedDue(d automationstep.Due) *time.Time {
-	switch d := d.(type) {
-	case automationstep.WaitsUntil:
-		return &d.At
-	case automationstep.GoesDown:
-		return &d.Deadline
-	case automationstep.GoesOn, nil:
-	}
-	return nil
-}
-
-// wentOn is why a Wait until let the Enrollment go on at once, nil for any other arrival.
-func wentOn(d automationstep.Due) *automationstep.WentOn {
-	switch d := d.(type) {
-	case automationstep.GoesOn:
-		return &d.Reason
-	case automationstep.WaitsUntil, automationstep.GoesDown, nil:
-	}
-	return nil
-}
-
-// decidedPath is the path a Wait for event on an open or a click decided on arrival, nil for any
-// other arrival.
-func decidedPath(d automationstep.Due) *automationstep.ID {
-	switch d := d.(type) {
-	case automationstep.GoesDown:
-		return &d.Path
-	case automationstep.WaitsUntil, automationstep.GoesOn, nil:
-	}
-	return nil
-}
 
 // calendarOf is what a Wait until reads of the Contact c in its Workspace (contactCalendar).
 func calendarOf(ctx context.Context, s *ent.Scoped, c *ent.Contact) (automationstep.Contact, error) {
@@ -168,9 +77,9 @@ func reach(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 		SetRunID(runID).
 		SetStepID(stepID).
 		SetReachedAt(now).
-		SetNillableDueAt(recordedDue(d)).
-		SetNillableWentOn(wentOn(d)).
-		SetNillableDecidedPathID(decidedPath(d)).
+		SetNillableDueAt(arrival.RecordedDue(d)).
+		SetNillableWentOn(arrival.WentOn(d)).
+		SetNillableDecidedPathID(arrival.DecidedPath(d)).
 		Exec(ctx)
 }
 
