@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/libs/liquid"
 	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
@@ -224,15 +225,13 @@ func Read(raw string, use Use) (Ref, bool) {
 	return Ref{Use: use, Host: host}, true
 }
 
-// firstTag is the index of the first merge tag's opening in s, or len(s) when it has none.
+// firstTag is the index of the first merge tag's opening in s, or len(s) when it has none. A tag
+// never closed is text (libs/liquid).
 func firstTag(s string) int {
-	at := len(s)
-	for _, open := range []string{"{{", "{%"} {
-		if i := strings.Index(s, open); i >= 0 && i < at {
-			at = i
-		}
+	if spans := liquid.Spans(s); len(spans) > 0 {
+		return spans[0][0]
 	}
-	return at
+	return len(s)
 }
 
 // Normalize is the one form of a host (ADR 0132), so two spellings of one host compare equal and a
