@@ -1239,7 +1239,7 @@ var orchestrationPackage = do.Package(
 	// The creation and the edit of an endpoint, which drop the Needs attention observation of a Workspace
 	// nobody subscribes to before they may begin a subscription (ADR 0187).
 	do.Lazy(func(i do.Injector) (*webhookendpointediting.UseCase, error) {
-		return webhookendpointediting.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i)), nil
+		return webhookendpointediting.New(do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
 		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
