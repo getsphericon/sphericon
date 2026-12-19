@@ -29,7 +29,7 @@ func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *te
 	require.Error(t, err, "the provider failed: the send is retried")
 	env.CustomerMail.SetErr(nil)
 
-	setAcmeDefault(t, env, workspace.EngagementTrackingDefaultDontTrack)
+	setDefault(t, env, fixtures.AcmeID, workspace.EngagementTrackingDefaultDontTrack)
 	// test writes: the withdrawal of the failed message's tracking is what its retry is asserted against: it renders untracked
 	_, err = outboundmessagesunchecked.New(mod, time.Now).WithdrawUngrantedIn(ctx, s, outboundmessagesunchecked.UngrantedPage{Before: time.Now(), Limit: 1000})
 	require.NoError(t, err)

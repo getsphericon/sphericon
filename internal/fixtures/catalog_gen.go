@@ -4103,6 +4103,12 @@ const (
 	BroadcastJcCapNewsID = 928230
 	// BroadcastJcCapNewsName is from fixtures/broadcasts.
 	BroadcastJcCapNewsName = "Jc cap news"
+	// BroadcastJcNoTrackID is from fixtures/broadcasts.
+	BroadcastJcNoTrackID = 928210
+	// BroadcastJcNoTrackName is from fixtures/broadcasts.
+	BroadcastJcNoTrackName = "JcNoTrack news"
+	// BroadcastJcNoTrackSubject is from fixtures/broadcasts.
+	BroadcastJcNoTrackSubject = "Hello from JcNoTrack"
 	// BroadcastJcSmsNewsID is from fixtures/broadcasts.
 	BroadcastJcSmsNewsID = 928020
 	// BroadcastJcSmsNewsName is from fixtures/broadcasts.

@@ -14,12 +14,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// setAcmeDefault sets Acme's Engagement tracking default.
-func setAcmeDefault(t *testing.T, env *testhelper.TestEnv, d workspace.EngagementTrackingDefault) {
+// setDefault sets the Engagement tracking default of the Workspace ws.
+func setDefault(t *testing.T, env *testhelper.TestEnv, ws int64, d workspace.EngagementTrackingDefault) {
 	t.Helper()
-	// test writes: the default turned dont_track then back to track is the setting the retry is asserted against: it keeps its untracked render rather than following the default
-	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), d)
+	// test writes: the default changed between a message's attempts is the change its retry is asserted against
+	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), env.DB.Scoped(ws),
+		new(env.WorkspaceRevision(t.Context(), t, ws)), d)
 	require.NoError(t, err)
 }
 
@@ -29,16 +29,16 @@ func setAcmeDefault(t *testing.T, env *testhelper.TestEnv, d workspace.Engagemen
 func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 	env := testhelper.Setup(t)
 	mod := newModule(env)
-	req := marketing(t, env, "retry-untracked", fixtures.ContactAliceID)
+	// JcNoTrack's default is dont_track, and its Alice granted nothing.
+	req := marketing(t, env, "retry-untracked", fixtures.ContactJcNoTrackAliceID)
 	req.Track = true
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.JcNoTrackID)
 
-	setAcmeDefault(t, env, workspace.EngagementTrackingDefaultDontTrack)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := mod.Send(t.Context(), s, req)
 	require.Error(t, err, "the provider failed: the send is retried")
 	env.CustomerMail.SetErr(nil)
-	setAcmeDefault(t, env, workspace.EngagementTrackingDefaultTrack)
+	setDefault(t, env, fixtures.JcNoTrackID, workspace.EngagementTrackingDefaultTrack)
 	res, err := mod.Send(t.Context(), s, req)
 
 	require.NoError(t, err)
