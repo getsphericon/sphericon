@@ -36,6 +36,7 @@ import {
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
+  siteProvider,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -69,7 +70,7 @@ function sender(id: number, name: string, from: string) {
 
 const catalog = handleSiteConnectionsCatalog({
   body: [
-    {
+    siteProvider({
       providerId: 'smtp',
       displayName: 'SMTP',
       description: '',
@@ -83,15 +84,8 @@ const catalog = handleSiteConnectionsCatalog({
         properties: { host: { type: 'string', title: 'Server host' } },
       }),
       smsSendSchema: '',
-      setupKind: 'accountSchema',
-      useSchemas: {},
-      sendersPerAccount: 'many',
-      accountNoun: 'account',
-      accountNounPlural: 'accounts',
-      builtIn: false,
-      inboundAdapters: [],
       logoHash: '',
-    },
+    }),
   ],
 })
 
@@ -525,7 +519,7 @@ test('opens and submits a Telegram repair from the affected account', async () =
     }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'telegram',
           displayName: 'Telegram',
           description: '',
@@ -540,15 +534,8 @@ test('opens and submits a Telegram repair from the affected account', async () =
             properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
           }),
           smsSendSchema: '',
-          setupKind: 'accountSchema',
-          useSchemas: {},
-          sendersPerAccount: 'many',
-          accountNoun: 'account',
-          accountNounPlural: 'accounts',
-          builtIn: false,
-          inboundAdapters: [],
           logoHash: '',
-        },
+        }),
       ],
     }),
   )

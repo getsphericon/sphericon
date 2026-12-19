@@ -25,6 +25,7 @@ import {
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
+  siteProvider,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -233,7 +234,7 @@ test('repair uses the owning Connection and updates the destination when the sen
     }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'telegram',
           displayName: 'Telegram',
           description: '',
@@ -249,14 +250,7 @@ test('repair uses the owning Connection and updates the destination when the sen
             properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
           }),
           smsSendSchema: '',
-          setupKind: 'accountSchema',
-          useSchemas: {},
-          sendersPerAccount: 'many',
-          accountNoun: 'account',
-          accountNounPlural: 'accounts',
-          builtIn: false,
-          inboundAdapters: [],
-        },
+        }),
       ],
     }),
   )

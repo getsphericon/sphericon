@@ -36,6 +36,7 @@ import {
   SHOPIFY_SETUP_PROVIDER,
   testId,
   workspace,
+  siteProvider,
 } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -48,7 +49,7 @@ import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 import { WebsiteSourcePage } from './website-source.tsx'
 import { WorkflowGuidePage } from './workflow-guide.tsx'
 
-const segment: SiteProviderCatalogEntry = {
+const segment: SiteProviderCatalogEntry = siteProvider({
   providerId: 'segment',
   displayName: 'Segment',
   categories: ['eventSources'],
@@ -58,13 +59,6 @@ const segment: SiteProviderCatalogEntry = {
   documentationUrl: docsLink('integration-segment'),
   accountSchema: '',
   smsSendSchema: '',
-  setupKind: 'eventSource',
-  useSchemas: {},
-  sendersPerAccount: 'many',
-  accountNoun: 'account',
-  accountNounPlural: 'accounts',
-  builtIn: false,
-  inboundAdapters: [],
   maturity: 'stable',
   setup: 'eventSource',
   eventSourceAvailable: true,
@@ -73,28 +67,21 @@ const segment: SiteProviderCatalogEntry = {
     testAuth: '/sources/segment/test-auth',
     testDelivery: '/sources/segment/test',
   },
-}
+})
 
-const workflow: SiteProviderCatalogEntry = {
+const workflow: SiteProviderCatalogEntry = siteProvider({
   providerId: 'workflow-guide',
   displayName: 'Workflow guide',
   categories: ['eventSources'],
   capabilities: ['httpApiGuide'],
   accountSchema: '',
   smsSendSchema: '',
-  setupKind: 'guideOnly',
-  useSchemas: {},
-  sendersPerAccount: 'many',
-  accountNoun: 'account',
-  accountNounPlural: 'accounts',
-  builtIn: false,
-  inboundAdapters: [],
   logoHash: '',
   description: '',
   documentationUrl: '',
   setup: 'guideOnly',
   setupSections: [{ title: 'Forward an event', body: 'Send the JSON body from your workflow.' }],
-}
+})
 
 beforeEach(() => {
   worker.use(handleSiteEventSourcesList({ body: [] }), handleSiteDataSourcesList({ body: [] }))

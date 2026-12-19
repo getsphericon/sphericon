@@ -44,7 +44,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, "Remote Vonage", catalog[0].DisplayName)
 	assert.Equal(t, siteapi.ProviderSetupExecutorUnavailable, catalog[0].Setup)
 	assert.NotEmpty(t, catalog[0].AccountSchema)

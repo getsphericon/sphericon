@@ -26,7 +26,7 @@ import type {
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, TIMESTAMPS, workspace } from '../../../test/payloads.ts'
+import { testId, TIMESTAMPS, workspace, siteProvider } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -38,7 +38,7 @@ function sourceEntry(
   displayName: string,
   documentationUrl: string,
 ): SiteProviderCatalogEntry {
-  return {
+  return siteProvider({
     providerId,
     logoHash: '',
     displayName,
@@ -48,13 +48,6 @@ function sourceEntry(
     capabilities: ['eventSource'],
     accountSchema: '',
     smsSendSchema: '',
-    setupKind: 'eventSource',
-    useSchemas: {},
-    sendersPerAccount: 'many',
-    accountNoun: 'account',
-    accountNounPlural: 'accounts',
-    builtIn: false,
-    inboundAdapters: [],
     maturity: 'stable',
     setup: 'eventSource',
     eventSourceAvailable: true,
@@ -65,7 +58,7 @@ function sourceEntry(
       testAuth: `/sources/${providerId}/test-auth`,
       testDelivery: `/sources/${providerId}/test`,
     },
-  }
+  })
 }
 
 const renderPlatform = async (platform: string, inputId?: string) => {

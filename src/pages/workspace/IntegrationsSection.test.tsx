@@ -36,6 +36,7 @@ import {
   page,
   testId,
   workspace as workspacePayload,
+  siteProvider,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -145,23 +146,18 @@ beforeEach(() => {
   worker.use(
     handleSiteAuditList(() => problem(402)),
     handleSiteConnectionsCatalog({
-      body: PROVIDER_SETUPS.map((setup) => ({
-        ...setup,
-        displayName: setup.providerId.toUpperCase(),
-        description: '',
-        documentationUrl: '',
-        maturity: 'stable',
-        categories: [],
-        accountSchema: '',
-        logoHash: '',
-        setupKind: 'accountSchema',
-        useSchemas: {},
-        sendersPerAccount: 'many',
-        accountNoun: 'account',
-        accountNounPlural: 'accounts',
-        builtIn: false,
-        inboundAdapters: [],
-      })),
+      body: PROVIDER_SETUPS.map((setup) =>
+        siteProvider({
+          ...setup,
+          displayName: setup.providerId.toUpperCase(),
+          description: '',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: [],
+          accountSchema: '',
+          logoHash: '',
+        }),
+      ),
     }),
     handleSiteConnectionsList({
       body: [relayConnection, sesConnection, botConnection, twilioConnection],
@@ -1133,7 +1129,7 @@ function regionCatalog() {
   })
   return handleSiteConnectionsCatalog({
     body: [
-      {
+      siteProvider({
         providerId: 'vonage',
         displayName: 'VONAGE',
         description: '',
@@ -1145,14 +1141,7 @@ function regionCatalog() {
         logoHash: '',
         accountSchema: '',
         smsSendSchema,
-        setupKind: 'accountSchema',
-        useSchemas: {},
-        sendersPerAccount: 'many',
-        accountNoun: 'account',
-        accountNounPlural: 'accounts',
-        builtIn: false,
-        inboundAdapters: [],
-      },
+      }),
     ],
   })
 }

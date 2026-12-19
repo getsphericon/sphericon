@@ -35,6 +35,7 @@ import {
   SHOPIFY_SETUP_PROVIDER,
   testId,
   workspace as workspacePayload,
+  siteProvider,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -45,7 +46,7 @@ import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
 import { ConnectStorePage } from './connect-store.tsx'
 import { SendingProvidersPage } from './sending-providers.tsx'
 
-const vonage: SiteProviderCatalogEntry = {
+const vonage: SiteProviderCatalogEntry = siteProvider({
   providerId: 'vonage',
   displayName: 'Vonage',
   description: '',
@@ -57,15 +58,8 @@ const vonage: SiteProviderCatalogEntry = {
   senderSetupMode: 'afterAccount',
   accountSchema: '',
   smsSendSchema: '',
-  setupKind: 'accountSchema',
-  useSchemas: {},
-  sendersPerAccount: 'many',
-  accountNoun: 'account',
-  accountNounPlural: 'accounts',
-  builtIn: false,
-  inboundAdapters: [],
   logoHash: '',
-}
+})
 
 beforeEach(() => {
   worker.use(
@@ -84,7 +78,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
     handleSiteConnectionsList(() => HttpResponse.json(records)),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'vonage',
           displayName: 'Vonage',
           description: 'Send SMS with your Vonage account.',
@@ -114,14 +108,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
             },
           }),
           smsSendSchema: '',
-          setupKind: 'accountSchema',
-          useSchemas: {},
-          sendersPerAccount: 'many',
-          accountNoun: 'account',
-          accountNounPlural: 'accounts',
-          builtIn: false,
-          inboundAdapters: [],
-        },
+        }),
       ],
     }),
     handleSiteSendingSetupCreateAccount(async ({ request }) => {
@@ -330,7 +317,7 @@ test('offers known values by name, takes another one and links to the setup guid
     handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'ses',
           displayName: 'Amazon SES',
           description: 'Send email through Amazon SES.',
@@ -361,15 +348,8 @@ test('offers known values by name, takes another one and links to the setup guid
             },
           }),
           smsSendSchema: '',
-          setupKind: 'accountSchema',
-          useSchemas: {},
-          sendersPerAccount: 'many',
-          accountNoun: 'account',
-          accountNounPlural: 'accounts',
-          builtIn: false,
-          inboundAdapters: [],
           senderSetupMode: 'known',
-        },
+        }),
       ],
     }),
     handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
