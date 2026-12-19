@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
+import { ExamplesWidget } from './ExamplesWidget.tsx'
 import { OptionsWidget } from './OptionsWidget.tsx'
 import {
   extraErrorsOf,
@@ -35,7 +36,7 @@ interface SchemaFieldProps {
 }
 
 // Our widgets, by the key `uiSchemaOf` gives a field. Hoisted: RJSF compares its props shallowly.
-const widgets = { [OPTIONS_WIDGET]: OptionsWidget }
+const widgets = { examples: ExamplesWidget, [OPTIONS_WIDGET]: OptionsWidget }
 
 // SchemaField draws a Provider's fields from the manifest's JSON Schema with react-jsonschema-form
 // (ADR 0307), as the value of the field of the enclosing `form.AppField`: that value is the object

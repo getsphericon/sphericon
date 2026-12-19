@@ -277,6 +277,71 @@ test('shows a description on a text field, a closed list and a secret, and sends
     ])
 })
 
+// Known values offered by name, and any other value taken (ADR 0307).
+const known: SiteProviderCatalogEntry = {
+  ...smtp,
+  accountSchema: JSON.stringify({
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    type: 'object',
+    required: ['host', 'region'],
+    properties: {
+      host: { type: 'string', title: 'Server host' },
+      region: {
+        type: 'string',
+        title: 'Region',
+        examples: ['eu-central-1', 'us-east-1'],
+        'x-labels': { 'eu-central-1': 'Frankfurt', 'us-east-1': 'N. Virginia' },
+      },
+    },
+  }),
+}
+
+async function connectKnown(accounts: unknown[]) {
+  const mounted = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({ body: [known] }),
+      handleSiteConnectionsCreate(async ({ request }) => {
+        accounts.push(await request.json())
+        return HttpResponse.json(relay, { status: 201 })
+      }),
+      handleSiteIntegrationsCreate({ body: sender, status: 201 }),
+    ],
+  )
+  await mounted.screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await mounted.screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  return mounted.screen
+}
+
+test('offers a known value by its name and sends its code', async () => {
+  const accounts: unknown[] = []
+  const screen = await connectKnown(accounts)
+  await screen.getByRole('combobox', { name: 'Region' }).fill('frank')
+  await expect.element(screen.getByRole('option', { name: /Frankfurt/ })).toBeVisible()
+  await expect.element(screen.getByRole('option', { name: /N\. Virginia/ })).not.toBeInTheDocument()
+  await screen.getByRole('option', { name: /Frankfurt/ }).click()
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect.poll(() => accounts).toMatchObject([{ authorization: { region: 'eu-central-1' } }])
+})
+
+test('takes a value that is not among the known ones as typed', async () => {
+  const accounts: unknown[] = []
+  const screen = await connectKnown(accounts)
+  await screen.getByRole('combobox', { name: 'Region' }).fill('eu-compatible-1')
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  await expect
+    .poll(() => accounts)
+    .toMatchObject([{ authorization: { region: 'eu-compatible-1' } }])
+})
+
+test('draws a field without known values as a plain text field', async () => {
+  const screen = await connectKnown([])
+  await expect.element(screen.getByRole('textbox', { name: 'Server host' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Server host' }))
+    .not.toBeInTheDocument()
+})
+
 test('shows no error before the first submit, then one that clears as the value is fixed', async () => {
   const { screen } = await mount(
     ['integrations:manage'],
