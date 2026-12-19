@@ -169,21 +169,37 @@ every daemon's warnings and errors (`dev-panes.sh errors`). A second `dev` keeps
 all three when one was closed; `dev:down` and `worktrees:rm` close them. Anywhere else, CI
 included, nothing changes. `SPHERICON_DEV_PANES=0` turns it off inside Rex.
 
+**Reading the stack's errors.** `dev` empties the logs of a stack that is not running, so they hold
+the current run only. An agent reads the warnings and errors of every daemon with
+`sh mise/scripts/dev-panes.sh errors --once` (it prints and exits; the pane's own command follows
+them and never exits). `dev` returns once Vite transforms `/src/main.tsx` (`ready_cmd`), so the
+first page opened after `dev` or `dev:restart` renders.
+
+**Which stack wrote a line.** Log lines name no checkout, and every worktree has its own database in
+the one Postgres (`sphericon_<worktree>`). A job id from a pasted line is found with
+`for d in $(psql -Atc "select datname from pg_database where datname ~ '^sphericon' and datname !~ '_(test|e2e|diff)$'"); do psql -d "$d" -Atc "select current_database(), kind, state from river_job where id = <id>"; done`;
+the one database that answers is the stack.
+
 **Signing in.** Every seeded user's password is `password`; the demo Workspace (`/workspaces/20`) is
 `maya@brightpath.example`'s. Maya is also the admin of Lakeside (`/workspaces/21`), a member of
 Orbit (`/workspaces/22`) and the owner of Sandbox (`/workspaces/23`), a Workspace as its creation
-leaves it. `mise run db:seed` reloads `fixtures/` into the running stack.
+leaves it. `mise run db:seed` reloads `fixtures/` into the running stack; a new worktree's database
+holds no users until it runs (`dev` migrates only), and sign-in answers 401.
 
 A screen the user names is looked at in the browser before its code is searched. An agent signs in
 with `agent-browser` on this checkout's origin (`SPHERICON_APP_URL`, from inside the checkout). The
 console is a single-page app: `open` returns before it renders, so a `wait` follows every `open`, or
 the snapshot is blank and the fields are not found. The session stays signed in across later calls.
+On `/login` the page starts a Passkey autofill ceremony, and in agent-browser's Chrome a mouse click
+on the page does nothing there (not on "Sign in", nor on any other control): the form is submitted
+with the Enter key in the password field.
 
 ```sh
 agent-browser open "$SPHERICON_APP_URL/login" && agent-browser wait --load networkidle
 agent-browser find label Email fill maya@brightpath.example
 agent-browser find label Password fill password
-agent-browser find role button click --name "Sign in" --exact
+agent-browser press Enter
+agent-browser wait --url "**/workspaces/**"
 agent-browser open "$SPHERICON_APP_URL/workspaces/23/settings/sending-providers" && agent-browser wait --load networkidle
 agent-browser screenshot
 ```
