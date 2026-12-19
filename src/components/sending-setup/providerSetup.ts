@@ -16,6 +16,7 @@ import type {
 import {
   zConnectedSmsConfigInput,
   zConnectedTelegramConfigInput,
+  zIntegrationChannel,
   zSiteConnectedSesConfigInput,
   zSiteConnectedSmtpConfigInput,
 } from '../../generated/site/zod.gen.ts'
@@ -63,7 +64,7 @@ export function advancedConfigFields(tile: ConnectTile) {
     .map((name) => `config.${name}`)
 }
 
-const SENDER_CHANNELS: IntegrationChannel[] = ['email', 'sms', 'telegram']
+const SENDER_CHANNELS = zIntegrationChannel.options
 
 const CAPABILITY_OF_CHANNEL: Record<IntegrationChannel, ProviderCapability> = {
   email: 'emailSend',
