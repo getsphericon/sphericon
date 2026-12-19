@@ -187,7 +187,7 @@ export function labelsOf(property: unknown): Record<string, string> {
 
 // What a message about a failed field is worded with: the field's title and, where the failure has
 // one, the limit it broke or the format it asked for.
-export interface ErrorArgs {
+interface ErrorArgs {
   field: string
   limit: number
   format: string
