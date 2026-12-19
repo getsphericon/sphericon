@@ -40,7 +40,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
-	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -94,8 +93,6 @@ type Shared struct {
 	TopicArchiving *topicarchiving.UseCase
 	// TopicReading reads a Topic with the Automations that belong to it (a use case, ADR 0276).
 	TopicReading *topicreading.UseCase
-	// EmailPreview renders an email's editor Preview as a send shows it (ADR 0256).
-	EmailPreview *emailpreview.UseCase
 	Tags         *tags.Module
 	TagDeletion  *tagdeletion.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).

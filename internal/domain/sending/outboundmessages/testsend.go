@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
@@ -394,4 +395,20 @@ func testSendAdapter(integ *ent.Integration) inboundadapter.Adapter {
 		return ""
 	}
 	return *integ.InboundAdapter
+}
+
+// PreviewEmail renders an unsaved email for its editor's Preview: the content a save would store, in
+// the Brand kit's style when it names none, shown as a marketing send renders it (ADR 0256): the
+// footer and its fallback lines, the wrapped links and the pixel, every token inert. A document or
+// style the Email blocks refuse is the save's refusal. It writes nothing.
+func (m *Module) PreviewEmail(ctx context.Context, s *ent.Scoped, in brandkits.PreviewInput) (string, error) {
+	body, err := brandkits.New().Preview(ctx, s, in)
+	if err != nil {
+		return "", err
+	}
+	shown, err := m.RenderForShow(ctx, s, EmailContent{Body: body})
+	if err != nil {
+		return "", err
+	}
+	return shown.HTML, nil
 }
