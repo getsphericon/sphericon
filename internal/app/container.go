@@ -859,6 +859,7 @@ var identityPackage = do.Package(
 			Throttle:            do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin),
 			Passwords:           do.MustInvoke[*credentials.Hasher](i),
 			Challenges:          do.MustInvoke[*authtoken.Signer](i),
+			Now:                 do.MustInvoke[Clock](i),
 			RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 		}), nil
 	}),

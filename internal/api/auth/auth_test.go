@@ -2,6 +2,7 @@ package auth_test
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"testing"
 	"time"
 
@@ -237,7 +238,7 @@ func TestSiteAuthAcceptsASessionSignedWithTheSecondarySecretOnlyWhileItIsConfigu
 	require.ErrorIs(t, err, auth.ErrUnauthorized)
 
 	// New sessions are signed with the primary secret and verify without the secondary one.
-	cookie, err := auth.NewSessions(rotated, time.Hour, false, time.Now, cfg.JWTSecret).Issue(&ent.User{ID: fixtures.OwnerJohnID}, auth.Session{Method: auth.MethodPassword})
+	cookie, err := auth.NewSessions(rotated, time.Hour, false, time.Now, cfg.JWTSecret).Issue(&ent.User{ID: fixtures.OwnerJohnID}, sessions.Session{Method: sessions.MethodPassword})
 	require.NoError(t, err)
 	_, err = after.Verify(t.Context(), cookie.Value)
 	require.NoError(t, err)
@@ -245,7 +246,7 @@ func TestSiteAuthAcceptsASessionSignedWithTheSecondarySecretOnlyWhileItIsConfigu
 
 func TestSessionsHolderAcceptsTheSecondarySecret(t *testing.T) {
 	user := &ent.User{ID: 7, SessionEpoch: 3}
-	cookie, err := auth.NewSessions("old-secret-old-secret-old-secret-0", time.Hour, false, time.Now).Issue(user, auth.Session{Method: auth.MethodPassword})
+	cookie, err := auth.NewSessions("old-secret-old-secret-old-secret-0", time.Hour, false, time.Now).Issue(user, sessions.Session{Method: sessions.MethodPassword})
 	require.NoError(t, err)
 
 	id, epoch, ok := auth.NewSessions("new-secret-new-secret-new-secret-0", time.Hour, false, time.Now, "old-secret-old-secret-old-secret-0").Holder(cookie.Value)

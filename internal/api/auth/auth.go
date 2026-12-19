@@ -18,6 +18,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -375,7 +376,7 @@ func (h *CollectSecurityHandler) workspaceByKey(ctx context.Context, key string)
 type SiteAuth struct {
 	// Session is how the session began: its Method and, for a Sign-in provider login (ADR 0048),
 	// the time of that login.
-	Session
+	sessions.Session
 
 	// User is the session's User as the security handler loaded it: the actor of the request,
 	// which a handler reads here rather than loading it again (ADR 0111).
@@ -453,7 +454,7 @@ func (h *SiteSecurityHandler) verify(ctx context.Context, raw string) (*ent.User
 	if err != nil {
 		return nil, nil, err
 	}
-	if u.SessionEpoch != *claims.Epoch {
+	if !sessions.Current(u, *claims.Epoch) {
 		return nil, nil, ErrUnauthorized
 	}
 	return u, claims, nil

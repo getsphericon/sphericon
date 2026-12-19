@@ -41,6 +41,7 @@ func newRig(t *testing.T) rig {
 		Throttle:            throttle.NewAttempts(env.DB, time.Now).For(throttle.KindLogin),
 		Passwords:           testhelper.Passwords(),
 		Challenges:          authtoken.New("secret", time.Now),
+		Now:                 time.Now,
 		RequireVerification: true,
 	})
 	return rig{env: env, module: module, users: acc}

@@ -6,7 +6,6 @@ import (
 	"net/http"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 )
 
@@ -35,7 +34,7 @@ func (h *Handlers) SiteAuthLogin(ctx context.Context, req *siteapi.SiteLoginInpu
 			Challenge: siteapi.NewOptString(res.Challenge),
 		}}, nil
 	case login.Authenticated:
-		cookie, err := h.Sessions.Issue(res.Principal, auth.Session{Method: auth.MethodPassword})
+		cookie, err := h.Sessions.Issue(res.Principal, res.Session)
 		if err != nil {
 			return nil, err
 		}

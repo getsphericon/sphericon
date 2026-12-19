@@ -3,6 +3,7 @@ package testhelper
 import (
 	"context"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"net/http"
 	"slices"
 	"strconv"
@@ -370,7 +371,7 @@ func (env *TestEnv) mintSiteToken(ctx context.Context, email string, edit func(*
 		return "", err
 	}
 	cfg := Module[*config.Config](env)
-	claims := apiauth.NewSessionClaims(u, apiauth.Session{Method: apiauth.MethodPassword}, Module[app.Clock](env)(), cfg.SessionTTL)
+	claims := apiauth.NewSessionClaims(u, sessions.Session{Method: sessions.MethodPassword}, Module[app.Clock](env)(), cfg.SessionTTL)
 	if edit != nil {
 		edit(&claims)
 	}
