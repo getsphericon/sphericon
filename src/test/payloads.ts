@@ -380,19 +380,12 @@ export const SMTP_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   categories: ['email'],
   capabilities: ['emailSend'],
   setup: 'smtp',
-  accountForm: {
-    fields: [
-      {
-        name: 'host',
-        title: 'Server host',
-        required: true,
-        writeOnly: false,
-        minLength: 0,
-        choices: [],
-        suggestions: [],
-      },
-    ],
-  },
+  accountSchema: JSON.stringify({
+    type: 'object',
+    required: ['host'],
+    properties: { host: { type: 'string', title: 'Server host' } },
+  }),
+  smsSendSchema: '',
   logoHash: '',
 }
 
@@ -897,6 +890,8 @@ export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   setup: 'oauth',
   description: '',
   documentationUrl: '',
+  accountSchema: '',
+  smsSendSchema: '',
   logoHash: '',
   maturity: 'stable',
 }

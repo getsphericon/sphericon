@@ -44,6 +44,8 @@ const segment: SiteProviderCatalogEntry = {
   logoHash: '',
   description: '',
   documentationUrl: docsLink('integration-segment'),
+  accountSchema: '',
+  smsSendSchema: '',
   maturity: 'stable',
   setup: 'eventSource',
   eventSourceAvailable: true,

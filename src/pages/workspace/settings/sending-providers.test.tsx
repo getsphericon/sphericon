@@ -529,6 +529,12 @@ test('opens and submits a Telegram repair from the affected account', async () =
           capabilities: ['telegramBot'],
           setup: 'telegram',
           senderSetupMode: 'known',
+          accountSchema: JSON.stringify({
+            type: 'object',
+            required: ['token'],
+            properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
+          }),
+          smsSendSchema: '',
           logoHash: '',
         },
       ],

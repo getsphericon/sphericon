@@ -547,6 +547,8 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
           categories: ['email'],
           capabilities: ['emailSend'],
           setup: 'smtp',
+          accountSchema: '',
+          smsSendSchema: '',
           logoHash: '',
         },
       ],
