@@ -178,15 +178,17 @@ func TestRefreshQuotaClearsAProviderValueTheProviderStoppedReporting(t *testing.
 
 func TestRefreshQuotaReturnsAnErrorWhenTheStoredConfigCannotBeRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomUnreadableConfigID)
+	s := env.DB.Scoped(fixtures.AcmeID)
 	ses := env.SES
 	ses.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
+	// test writes: a stored config that is no ciphertext is the case under test; as a fixture row it would break every test that reads all stored secrets (re-encryption)
+	require.NoError(t, env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetConfigEncrypted("not a ciphertext").Exec(t.Context()))
 
-	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, fixtures.IntegrationUnreadableConfigSesID)
+	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, fixtures.IntegrationAcmeSesID)
 
 	require.ErrorContains(t, err, "decrypt integration")
 	require.ErrorIs(t, err, secrets.ErrCiphertext)
-	row := reload(t, s, fixtures.IntegrationUnreadableConfigSesID)
+	row := reload(t, s, fixtures.IntegrationAcmeSesID)
 	assert.Nil(t, row.Edges.ProviderState.ProviderMaxPerSecond, "no provider value is stored from a config that could not be read")
 	assert.Nil(t, row.Edges.ProviderState.ProviderQuotaCheckedAt)
 }

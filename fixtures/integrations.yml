@@ -3618,19 +3618,6 @@
   workspace_id: 1150000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# DomUnreadableConfig: an SES Integration whose stored config is no ciphertext, so no sender can be built from it.
-- id: 1130004 # fixture: IntegrationUnreadableConfigSes
-  revision: 1
-  ingest_key: omik_test_integrationunreadableconfigses
-  name: Amazon SES (unreadable config)
-  channel: email
-  provider: ses
-  config_encrypted: not a ciphertext
-  enabled: true
-  is_default: true
-  workspace_id: 1130004
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # BcZoned: the default, unlimited, and one limited to 1 a second.
 - id: 920700 # fixture: IntegrationBcZonedDefault
   revision: 1

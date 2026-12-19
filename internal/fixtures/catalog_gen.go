@@ -8243,12 +8243,6 @@ const (
 	DomUnpluggedID = 950045
 	// DomUnpluggedName is from fixtures/workspaces.
 	DomUnpluggedName = "DomUnplugged"
-	// DomUnreadableConfigCollectKey is from fixtures/workspaces.
-	DomUnreadableConfigCollectKey = "omck_test_unreadableconfig_collect_key"
-	// DomUnreadableConfigID is from fixtures/workspaces.
-	DomUnreadableConfigID = 1130004
-	// DomUnreadableConfigName is from fixtures/workspaces.
-	DomUnreadableConfigName = "DomUnreadableConfig"
 	// DomWarnedCollectKey is from fixtures/workspaces.
 	DomWarnedCollectKey = "omck_test_warned_collect_key"
 	// DomWarnedID is from fixtures/workspaces.
@@ -12431,14 +12425,6 @@ const (
 	IntegrationUnpluggedTelegramName = "Unplugged bot"
 	// IntegrationUnpluggedTelegramProvider is from fixtures/integrations.
 	IntegrationUnpluggedTelegramProvider = "telegram"
-	// IntegrationUnreadableConfigSesID is from fixtures/integrations.
-	IntegrationUnreadableConfigSesID = 1130004
-	// IntegrationUnreadableConfigSesIngestKey is from fixtures/integrations.
-	IntegrationUnreadableConfigSesIngestKey = "omik_test_integrationunreadableconfigses"
-	// IntegrationUnreadableConfigSesName is from fixtures/integrations.
-	IntegrationUnreadableConfigSesName = "Amazon SES (unreadable config)"
-	// IntegrationUnreadableConfigSesProvider is from fixtures/integrations.
-	IntegrationUnreadableConfigSesProvider = "ses"
 	// IntegrationUnstatedConfirmingDefaultID is from fixtures/integrations.
 	IntegrationUnstatedConfirmingDefaultID = 900600
 	// IntegrationUnstatedConfirmingDefaultIngestKey is from fixtures/integrations.
