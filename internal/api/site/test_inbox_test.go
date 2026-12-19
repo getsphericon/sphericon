@@ -174,8 +174,12 @@ func TestSiteFirstSenderOfAWorkspaceIsNotTheDefaultWhenItIsABuiltInProviders(t *
 		provider string
 		env      func(t *testing.T) *testhelper.TestEnv
 	}{
-		"the Test inbox": {string(inbox.ID), func(t *testing.T) *testhelper.TestEnv { return testhelper.Setup(t) }},
+		"the Test inbox": {string(inbox.ID), func(t *testing.T) *testhelper.TestEnv {
+			t.Helper()
+			return testhelper.Setup(t)
+		}},
 		"a made-up Built-in provider": {testhelper.FixtureBuiltInProviderID, func(t *testing.T) *testhelper.TestEnv {
+			t.Helper()
 			return testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureBuiltInExecutor(t)))
 		}},
 	} {
