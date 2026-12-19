@@ -108,7 +108,7 @@ func TestARefusedEventOfABatchReleasesItsFinancialIdentitiesAndKeepsTheAcceptedO
 		err := testhelper.RecordEvents(t.Context(), api, &externalapi.RecordEventsInput{Events: inputs})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	}
-	shop.send(externalFact("ordinary", "page_view", nil))
+	// The external API took Acme's ordinary Event with client event id "ordinary" (fixtures/event_receipts.yml).
 	original := externalFact("purchase", "Order Completed", orderProps("checkout", "35"))
 	alias := externalFact("ordinary", "Order Completed", orderProps("checkout", "35"))
 	// test writes: the batch with the alias is the operation under test: the refused event keeps its identity

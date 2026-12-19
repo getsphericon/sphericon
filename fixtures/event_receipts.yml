@@ -8,3 +8,10 @@
   receipt_key: fixture-receipt-recent
   created_at: '{{daysAgo 29}}'
   updated_at: '{{daysAgo 29}}'
+# Acme's ordinary Event that the external API took with client event id "ordinary": an Order
+# fact under that id is refused (internal/api/site/order_retries_test.go). The key is the digest
+# of [1, "event.collected", "api:1:ordinary"].
+- id: 3
+  receipt_key: 41f19adf6f2a3dbcc51ebfe7ac273319c44a28b203f8027f4e317baee68dc7c3
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

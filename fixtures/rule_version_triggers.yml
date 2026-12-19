@@ -55,7 +55,7 @@
   updated_at: '{{daysAgo 40}}'
 - id: 109
   version_id: 108
-  action: rule_enroll_single
+  action: rule_enroll_archived
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'

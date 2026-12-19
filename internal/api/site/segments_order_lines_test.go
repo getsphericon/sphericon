@@ -22,7 +22,7 @@ import (
 // Order keeps their lines, and a Segment matches the Contacts with an Order that has a matching
 // line. Alice's fixture Order has no lines, as an Order stored before they existed. Most tests read
 // a Workspace of their own (SegLines... in workspaces.yml); the tests of how the Events change the
-// lines send their own.
+// lines send their own Orders, and the refund test refunds SegLinesSku's live one.
 
 // lineText is a property test of a line's key by a text test.
 func lineText(key, operator, value string) string {
@@ -170,13 +170,17 @@ func TestALineFollowsTheLatestUpdateAndALaterArrivingOlderOneLeavesIt(t *testing
 }
 
 func TestARefundLeavesTheLinesOfAnOrder(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "RF-1", "100", 5, "products", `[{"sku":"Y"}]`)
-	s.at(noonDaysAgo(2), "Order Refunded", map[string]string{"order_id": `"RF-1"`, "refund_id": `"rf-1"`, "total": "100"})
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SegLinesSkuMemberEmail)
+	s := shop{t: t, api: env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegLinesSkuID, apitokens.ScopeEventsWrite))}
+	// Alice's live Order LN-1 holds X and Y.
+	refund := orderInput("alice", "Order Refunded", map[string]string{"order_id": `"LN-1"`, "refund_id": `"rf-1"`, "total": "100"})
+	refund.Email = externalapi.NewOptNilEmailAddress(fixtures.ContactSegLinesSkuAliceEmail)
+	refund.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(1)))
+	s.backfill(refund)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	bought := skuCount(t, c, "Y")
+	bought := skuCountIn(t, c, fixtures.SegLinesSkuID, "Y")
 
 	assert.Equal(t, int32(1), bought, "bought Y stays true after a refund")
 }

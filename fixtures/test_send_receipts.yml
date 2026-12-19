@@ -13,6 +13,23 @@
   provider_id_digest: 10b85278860713e6a62bc4586e1e2f99ee43ae6c9b15e50483f20f0b2d6118f3
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Accepted Test sends of Acme's live SES Integration whose receipts the SNS hook tests read: the
+# receiver's first id (<test-1@sphericon.test>) for preview@example.com, which has no Contact, and
+# for Alice. Only the SNS and soft bounce hook tests post callbacks to this Integration.
+- id: 3
+  integration_id: 946601
+  workspace_id: 1
+  destination_digest: b8fa014eb570fe8bfc1726e35cf89c114de6c9be9ed11d5fe20030dbdc341896
+  provider_id_digest: c2e59a89f78396baa2995866990f727cc77b1634b7b23fda22e1657536981970
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4
+  integration_id: 946601
+  workspace_id: 1
+  destination_digest: e99b077f0bd0c582d776ae352e73af8d543769fc11c081fa0bed45c0f8834cd6
+  provider_id_digest: c2e59a89f78396baa2995866990f727cc77b1634b7b23fda22e1657536981970
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 # InRazedAll: its test send receipts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 1}}'

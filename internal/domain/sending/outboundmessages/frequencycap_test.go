@@ -193,24 +193,24 @@ func (s capScenario) counted(t *testing.T, env *testhelper.TestEnv) int {
 	return counted(t, env, s.ws, channels.Email, s.readerEmail)
 }
 
-// CapEmail1 caps email at one a day: the reader's address is at its cap after one Broadcast message. A
+// CapEmail1 caps email at one a day, and its Capped reader's address holds that place already. A
 // Transactional email still goes and takes no place; another Broadcast message is Skipped.
 func TestATransactionalEmailIsNeitherCountedNorCapped(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := capEmail1
 	m := testhelper.Module[*outboundmessages.Module](env)
-	_, err := m.Send(t.Context(), s.scope(env), s.marketing(t, env, "cap:email:1"))
-	require.NoError(t, err)
 
-	receipt, err := m.Send(t.Context(), s.scope(env), transactional("cap:email:receipt", s.readerEmail))
+	// test writes: the Transactional send is the operation under test: it goes out at the cap and takes no place
+	receipt, err := m.Send(t.Context(), s.scope(env), transactional("cap:email:receipt", fixtures.ContactCapEmail1CappedEmail))
 	require.NoError(t, err)
-	next, err := m.Send(t.Context(), s.scope(env), s.marketing(t, env, "cap:email:2"))
+	// test writes: the Broadcast send is the operation under test: the cap skips it
+	next, err := m.Send(t.Context(), s.scope(env), marketing(t, env, "cap:email:2", fixtures.ContactCapEmail1CappedID))
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, receipt.Outcome)
 	assert.Equal(t, outboundmessages.Skipped, next.Outcome)
 	assert.Equal(t, skipreason.FrequencyCap, next.SkippedReason)
-	n := s.counted(t, env)
+	n := counted(t, env, s.ws, channels.Email, fixtures.ContactCapEmail1CappedEmail)
 	assert.Equal(t, 1, n)
 }
 

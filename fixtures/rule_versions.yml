@@ -108,7 +108,7 @@
   rule_id: 108
   version: 1
   publication_state: live
-  actions: '[{"type":"enroll","automationId":5561}]'
+  actions: '[{"type":"enroll","automationId":5569}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'

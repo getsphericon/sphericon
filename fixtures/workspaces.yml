@@ -3377,7 +3377,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# JcNoTrack: a Workspace whose Engagement tracking default is dont_track, so no address that granted nothing is tracked (ADR 0120); TestABranchOnAMessage... and TestAWaitForAnOpen... read it.
+# JcNoTrack: a Workspace whose Engagement tracking default is dont_track, so no address that granted nothing is tracked (ADR 0120); TestABranchOnAMessage... and TestAWaitForAnOpen... read it, and the outbound messages test of a retry sends its Broadcast to Alice.
 - id: 928210 # fixture: JcNoTrack
   revision: 1
   name: Jc no track
@@ -4551,7 +4551,8 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 
-# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z, and a refund of the live one leaves its
+# lines (internal/api/site/segments_order_lines_test.go).
 - id: 1000680 # fixture: SegLinesSku
   revision: 1
   name: SegLinesSku

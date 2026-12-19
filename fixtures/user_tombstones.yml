@@ -4,3 +4,10 @@
   feed_position: 1
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# The service feed of Users pages from this deletion on to the change after it: past every fixture
+# User's position and the deletion above, so the feed ends with it and UserFeedChangedLast.
+- id: 2 # fixture: UserFeedTombstone
+  user_id: 25002
+  feed_position: 2
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
