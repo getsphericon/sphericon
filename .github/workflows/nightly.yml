@@ -263,7 +263,7 @@ jobs:
           mise run check:vulns > "$RUNNER_TEMP/govulncheck.txt" 2>&1 || status=$?
           cat "$RUNNER_TEMP/govulncheck.txt"
           if [ "$status" -eq 3 ]; then
-            echo "::warning title=govulncheck::The code calls a dependency or a Go release with a known vulnerability: an upgrade is recommended (the job summary has the list)"
+            echo "::warning title=govulncheck::The sphericon binary links a dependency or a Go release with a known vulnerability: an upgrade is recommended (the job summary has the list)"
             {
               echo "## govulncheck: an upgrade is recommended"
               echo '```'
