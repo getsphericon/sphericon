@@ -21,8 +21,8 @@ type Item struct {
 	Payload map[string]any
 }
 
-// Delivery is one authenticated Event source request.
-type Delivery struct {
+// delivery is one authenticated Event source request.
+type delivery struct {
 	Source  *ent.EventSource
 	Input   *ent.EventSourceInput
 	KeyID   int64
@@ -30,21 +30,16 @@ type Delivery struct {
 	Items   iter.Seq2[Item, error]
 }
 
-// DeliveryResult reports the first permanent refusal if every item was refused.
-type DeliveryResult struct {
-	Refusal error
-}
-
-// ReceiveDelivery settles each item in input order. A temporary failure stops
+// receiveDelivery settles each item in input order. A temporary failure stops
 // the delivery, leaving prior effects committed and available for replay.
-func (u *UseCase) ReceiveDelivery(ctx context.Context, s *ent.Scoped, d Delivery) (DeliveryResult, error) {
+func (u *Module) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery) (Answer, error) {
 	var firstRefusal error
 	accepted := false
 	for item, decodeErr := range d.Items {
 		in := Input{Platform: d.Source.Platform, SourceInput: d.Input, KeyID: d.KeyID, Message: item.Message}
 		if decodeErr != nil || item.Message.Kind == Ignore || item.Message.Kind == Refusal {
 			if err := u.checkAdmission(ctx, s, in); err != nil {
-				return DeliveryResult{}, err
+				return Answer{}, err
 			}
 		}
 		d.Attempt.Call = item.Call
@@ -54,22 +49,22 @@ func (u *UseCase) ReceiveDelivery(ctx context.Context, s *ent.Scoped, d Delivery
 			continue
 		}
 		if eventsources.IsAdmissionRefusal(err) || !validation.IsRefusal(err) {
-			return DeliveryResult{}, err
+			return Answer{}, err
 		}
 		if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Kind() == validation.KindUnavailable {
-			return DeliveryResult{}, err
+			return Answer{}, err
 		}
 		if firstRefusal == nil {
 			firstRefusal = err
 		}
 	}
 	if accepted {
-		return DeliveryResult{}, nil
+		return Answer{}, nil
 	}
-	return DeliveryResult{Refusal: firstRefusal}, nil
+	return Answer{Refusal: firstRefusal}, nil
 }
 
-func (u *UseCase) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *events.TrackingRequest, payload map[string]any, decodeErr error) error {
+func (u *Module) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *events.TrackingRequest, payload map[string]any, decodeErr error) error {
 	rows, err := attempt.BeginAttempts(ctx, s, []map[string]any{payload}, events.AttemptResult{Outcome: events.TrackingPending})
 	if err != nil {
 		slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)

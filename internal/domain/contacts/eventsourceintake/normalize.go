@@ -1,4 +1,4 @@
-package sources
+package eventsourceintake
 
 import (
 	"bytes"
@@ -10,19 +10,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 )
 
-var errNormalization = validation.Unavailable("event source normalization unavailable", i18n.ErrorsEventSourceAdapterUnavailable)
-
-func (h *handler) normalize(ctx context.Context, platform eventsources.Platform, body []byte) ([]*v1.EventSourceResult, error) {
-	if h.normalizer == nil {
+func (m *Module) normalized(ctx context.Context, platform eventsources.Platform, body []byte) ([]*v1.EventSourceResult, error) {
+	if m.normalize == nil {
 		return nil, errNormalization
 	}
 	req := &v1.NormalizeEventSourceRequest{ProviderId: platform, SettingsVersion: providerexecutor.EventSourceSettingsVersion, Body: body}
-	res, err := h.normalizer.NormalizeEventSource(ctx, req)
+	res, err := m.normalize.NormalizeEventSource(ctx, req)
 	if err != nil {
 		return nil, errNormalization
 	}
@@ -33,8 +28,8 @@ func (h *handler) normalize(ctx context.Context, platform eventsources.Platform,
 	return results, nil
 }
 
-func toMessage(item *v1.EventSourceResult) (eventsourceintake.Message, error) {
-	message := eventsourceintake.Message{
+func toMessage(item *v1.EventSourceResult) (Message, error) {
+	message := Message{
 		MessageID: item.GetMessageId(), UserID: item.GetUserId(), AnonymousID: item.GetAnonymousId(),
 		Email: item.GetEmail(), Phone: item.GetPhone(),
 	}
@@ -49,7 +44,7 @@ func toMessage(item *v1.EventSourceResult) (eventsourceintake.Message, error) {
 		if operation == nil || operation.Track == nil {
 			return message, errNormalization
 		}
-		message.Kind = eventsourceintake.Track
+		message.Kind = Track
 		message.Action = operation.Track.GetAction()
 		var err error
 		message.Properties, err = decodeObject(operation.Track.GetPropertiesJson())
@@ -58,7 +53,7 @@ func toMessage(item *v1.EventSourceResult) (eventsourceintake.Message, error) {
 		if operation == nil || operation.Identify == nil {
 			return message, errNormalization
 		}
-		message.Kind = eventsourceintake.Identify
+		message.Kind = Identify
 		var err error
 		message.Traits, err = decodeObject(operation.Identify.GetTraitsJson())
 		return message, err
@@ -66,13 +61,13 @@ func toMessage(item *v1.EventSourceResult) (eventsourceintake.Message, error) {
 		if operation == nil || operation.Ignore == nil {
 			return message, errNormalization
 		}
-		message.Kind = eventsourceintake.Ignore
+		message.Kind = Ignore
 		message.Reason = operation.Ignore.GetReason()
 	case *v1.EventSourceResult_Refusal:
 		if operation == nil || operation.Refusal == nil {
 			return message, errNormalization
 		}
-		message.Kind = eventsourceintake.Refusal
+		message.Kind = Refusal
 		message.Reason = operation.Refusal.GetReason()
 	default:
 		return message, errNormalization

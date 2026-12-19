@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -164,7 +165,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
-	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -1419,8 +1419,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*eventsourceintake.UseCase, error) {
-		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i)), nil
+	do.Lazy(func(i do.Injector) (*eventsourceintake.Module, error) {
+		normalizer, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.EventSourceNormalizer)
+		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i), normalizer, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
@@ -1643,9 +1644,7 @@ func linksSurface(i do.Injector) http.Handler {
 // eventSourcesSurface serves the Event sources' intake (`/sources/`, internal/api/sources).
 func eventSourcesSurface(i do.Injector) http.Handler {
 	keys := apiauth.NewEventSourceSecurity(do.MustInvoke[*ent.Client](i), do.MustInvoke[*eventsources.Module](i))
-	executor := do.MustInvoke[providerexec.Executor](i)
-	normalizer, _ := executor.(providerexec.EventSourceNormalizer)
-	return apisources.New(keys, do.MustInvoke[*eventsourceintake.UseCase](i), normalizer, do.MustInvoke[Clock](i))
+	return apisources.New(keys, do.MustInvoke[*eventsourceintake.Module](i))
 }
 
 // sharedDeps is what the /api and the /site handlers are both built from.

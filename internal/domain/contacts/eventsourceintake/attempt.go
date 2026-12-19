@@ -1,9 +1,7 @@
-package sources
+package eventsourceintake
 
-import "github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
-
-// item is the normalized facts and, for a single result, the original body Live Events reads.
-func item(m eventsourceintake.Message, body []byte) map[string]any {
+// payloadOf is the normalized facts and, for a single result, the original body Live Events reads.
+func payloadOf(m Message, body []byte) map[string]any {
 	payload, err := decodeObject(body)
 	if err != nil || payload == nil {
 		if m.Kind == 0 {
