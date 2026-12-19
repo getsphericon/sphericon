@@ -12,12 +12,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // PendingSignupTTL is how long a Sign-in provider's sign-up waits for the Sign-up items to be
@@ -156,21 +157,21 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 // Verified User, one an Unverified User holds takes that User over. Anything else (the provider
 // account linked meanwhile, the address verified by the person who signed up with it) is
 // ErrPendingSignupGone. A sign-up closed meanwhile, whose address no Join domain admits, is
-// refused with a *SigninRefusedError of signinprovider.ReasonSignupClosed (ADR 0237).
+// refused with a *SigninRefusedError of signinreason.SignupClosed (ADR 0237).
 func (a *Module) completeProviderSignup(ctx context.Context, tx *ent.Client, in ProviderLogin, now time.Time) (*ent.User, error) {
 	_, holder, facts, err := a.signinFacts(ctx, tx, in)
 	if err != nil {
 		return nil, err
 	}
-	switch decided := DecideSignin(facts); decided.Outcome {
-	case SigninRefuse:
-		if decided.Reason == signinprovider.ReasonSignupClosed {
+	switch decided := signinjoin.DecideSignin(facts); decided.Outcome {
+	case signinjoin.SigninRefuse:
+		if decided.Reason == signinreason.SignupClosed {
 			return nil, &SigninRefusedError{Reason: decided.Reason}
 		}
 		return nil, ErrPendingSignupGone
-	case SigninCreate:
+	case signinjoin.SigninCreate:
 		return createProviderUserIn(ctx, tx, in, now)
-	case SigninTakeOver:
+	case signinjoin.SigninTakeOver:
 		u, err := takeOverIn(ctx, tx, holder.ID, in, now)
 		if errors.Is(err, ErrAlreadyVerified) {
 			return nil, ErrPendingSignupGone

@@ -6,12 +6,13 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -97,7 +98,7 @@ func TestATelegramMessageOfAnAutomationWhoseTopicWasLeftIsSkippedAndTheEnrollmen
 	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, deliverystate.Skipped, skipped.DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedSource, *skipped.SkippedReason)
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState,
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState,
 		"a Telegram Topic opt-out skips the covered Step and the Enrollment goes on, as an email one does (exits are explicit)")
 }
 

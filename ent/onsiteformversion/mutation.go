@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -22,7 +23,7 @@ type Mutation struct {
 	updated_at          *time.Time
 	version             *int
 	addversion          *int
-	publication_state   *PublicationState
+	publication_state   *definitionstate.PublicationState
 	content             *onsiteformdef.Content
 	display_rules       *onsiteformdef.Rules
 	published_at        *time.Time
@@ -169,12 +170,12 @@ func (m *Mutation) ResetVersion() {
 }
 
 // SetPublicationState sets the "publication_state" field.
-func (m *Mutation) SetPublicationState(os PublicationState) {
-	m.publication_state = &os
+func (m *Mutation) SetPublicationState(ds definitionstate.PublicationState) {
+	m.publication_state = &ds
 }
 
 // PublicationState returns the value of the "publication_state" field in the mutation.
-func (m *Mutation) PublicationState() (r PublicationState, exists bool) {
+func (m *Mutation) PublicationState() (r definitionstate.PublicationState, exists bool) {
 	v := m.publication_state
 	if v == nil {
 		return
@@ -607,7 +608,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetVersion(v)
 		return nil
 	case FieldPublicationState:
-		v, ok := value.(PublicationState)
+		v, ok := value.(definitionstate.PublicationState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

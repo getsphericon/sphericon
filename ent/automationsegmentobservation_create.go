@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 )
 
 // AutomationSegmentObservationCreate is the builder for creating a AutomationSegmentObservation entity.
@@ -70,7 +71,7 @@ func (_c *AutomationSegmentObservationCreate) SetContactID(v int64) *AutomationS
 }
 
 // SetVerdict sets the "verdict" field.
-func (_c *AutomationSegmentObservationCreate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationCreate {
+func (_c *AutomationSegmentObservationCreate) SetVerdict(v segmentverdict.Verdict) *AutomationSegmentObservationCreate {
 	_c.mutation.SetVerdict(v)
 	return _c
 }

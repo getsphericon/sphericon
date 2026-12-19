@@ -10,7 +10,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -191,7 +190,7 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 // Firing run again whose Enrollment is there already.
 type EnrollOnRuleResult struct {
 	Enrolled bool
-	Skipped  automationskippedentry.Reason
+	Skipped  automationstep.SkipReason
 }
 
 // SkipDetail says why the Action made no Enrollment, as the Rule's Firing records it: the reason the
@@ -496,11 +495,10 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 			return leaving{skipped: reason}, nil
 		}
 		if e.skipped != "" {
-			reason, ok := entrySkip(e.skipped)
-			if !ok {
-				return leaving{}, errNoStepEntrySkip(e.skipped)
+			if err := checkEnrollStepSkip(e.skipped); err != nil {
+				return leaving{}, err
 			}
-			return leaving{skipped: reason}, nil
+			return leaving{skipped: e.skipped}, nil
 		}
 		if e.stepping {
 			err := q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
@@ -578,7 +576,7 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 			return leaving{}, err
 		}
 		if !out.Queued() {
-			return leaving{skipped: out.StepReason()}, nil
+			return leaving{skipped: out.Skipped}, nil
 		}
 		return leaving{effect: &automationstep.RecordedEffect{RecipientIDs: out.RecipientIDs, Notification: out.Text}}, nil
 	}})

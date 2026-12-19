@@ -27,38 +27,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
-
-// Reason is why a provider sign-in did not start a session. Its values are the
-// SiteSigninError enum of the /site contract: the callback redirects to the login page
-// with one as the `error` query parameter.
-type Reason string
-
-const (
-	ReasonDenied              Reason = "denied"
-	ReasonProviderError       Reason = "provider_error"
-	ReasonInvalidState        Reason = "invalid_state"
-	ReasonProviderUnavailable Reason = "provider_unavailable"
-	ReasonEmailUnverified     Reason = "email_unverified"
-	ReasonEmailNotTrusted     Reason = "email_not_trusted"
-	ReasonIdentityInUse       Reason = "identity_in_use"
-	// ReasonInvitationEmailMismatch: accepting an Invitation needs the provider's trusted
-	// email to be the invited address. ReasonInvitationInvalid: the Invitation is not pending.
-	ReasonInvitationEmailMismatch Reason = "invitation_email_mismatch"
-	ReasonInvitationInvalid       Reason = "invitation_invalid"
-	// ReasonSignupClosed: the Instance's sign-up is closed and the address is on no Join domain
-	// that admits it (ADR 0237).
-	ReasonSignupClosed Reason = "signup_closed"
-)
-
-// Reasons lists every Reason, for the test that keeps them equal to the contract's enum.
-func Reasons() []Reason {
-	return []Reason{
-		ReasonDenied, ReasonProviderError, ReasonInvalidState, ReasonProviderUnavailable,
-		ReasonEmailUnverified, ReasonEmailNotTrusted, ReasonIdentityInUse,
-		ReasonInvitationEmailMismatch, ReasonInvitationInvalid, ReasonSignupClosed,
-	}
-}
 
 // Profile is what a provider says about the person who signed in. Subject is the
 // provider's immutable identifier of the account: the only key a Linked identity is found by.
@@ -116,8 +86,8 @@ type Entry struct {
 	// Profile reads the person from the provider's answer.
 	Profile func(ctx context.Context, x Exchange) (Profile, error)
 	// Trust says whether the provider's proof of the email is accepted: "" for yes, else
-	// the Reason it is refused.
-	Trust func(Profile) Reason
+	// the signinreason.Reason it is refused.
+	Trust func(Profile) signinreason.Reason
 }
 
 // catalog is every provider this build knows. Adding a provider is one entry here (and the
@@ -261,7 +231,7 @@ func (p *Providers) Start(name, returnTo string) (authURL string, flow Flow, err
 }
 
 // ErrProvider is a failure of the provider's answer: a code it refused, a token that did not
-// verify, a profile that could not be read. The caller shows it as ReasonProviderError.
+// verify, a profile that could not be read. The caller shows it as signinreason.ProviderError.
 var ErrProvider = errors.New("signin: the provider's answer could not be used")
 
 // Complete trades the callback's code for the person's Profile.
@@ -284,11 +254,11 @@ func (p *Providers) Complete(ctx context.Context, flow Flow, code string) (Profi
 }
 
 // Trust says whether the provider's proof of the Profile's email is accepted: "" for yes,
-// else the Reason it is refused. An unknown provider trusts nothing.
-func (p *Providers) Trust(name string, profile Profile) Reason {
+// else the signinreason.Reason it is refused. An unknown provider trusts nothing.
+func (p *Providers) Trust(name string, profile Profile) signinreason.Reason {
 	l := p.find(name)
 	if l == nil {
-		return ReasonProviderUnavailable
+		return signinreason.ProviderUnavailable
 	}
 	return l.entry.Trust(profile)
 }

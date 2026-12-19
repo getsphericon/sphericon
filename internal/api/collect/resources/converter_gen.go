@@ -5,7 +5,6 @@ package resources
 
 import (
 	"fmt"
-	onsiteformdailyfigures "github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	collect "github.com/getsphericon/sphericon/gen/collect"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -13,19 +12,19 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) ObservationDevice(source collect.OnsiteFormObservationDevice) onsiteformdailyfigures.Device {
-	var onsiteformdailyfiguresDevice onsiteformdailyfigures.Device
+func (c *ConverterImpl) ObservationDevice(source collect.OnsiteFormObservationDevice) onsiteformdef.FigureDevice {
+	var onsiteformdefFigureDevice onsiteformdef.FigureDevice
 	switch source {
 	case collect.OnsiteFormObservationDeviceDesktop:
-		onsiteformdailyfiguresDevice = onsiteformdailyfigures.DeviceDesktop
+		onsiteformdefFigureDevice = onsiteformdef.FigureDeviceDesktop
 	case collect.OnsiteFormObservationDeviceMobile:
-		onsiteformdailyfiguresDevice = onsiteformdailyfigures.DeviceMobile
+		onsiteformdefFigureDevice = onsiteformdef.FigureDeviceMobile
 	case collect.OnsiteFormObservationDeviceUnknown:
-		onsiteformdailyfiguresDevice = onsiteformdailyfigures.DeviceUnknown
+		onsiteformdefFigureDevice = onsiteformdef.FigureDeviceUnknown
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return onsiteformdailyfiguresDevice
+	return onsiteformdefFigureDevice
 }
 func (c *ConverterImpl) ObservationKind(source collect.OnsiteFormObservationKind) onsiteformdef.ObservationKind {
 	var onsiteformdefObservationKind onsiteformdef.ObservationKind

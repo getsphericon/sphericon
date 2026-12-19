@@ -4,6 +4,8 @@ import (
 	"context"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -15,7 +17,7 @@ import (
 type EnrollmentsFilter struct {
 	WithFailure   bool
 	AutomationID  int64
-	ProgressState automationrun.ProgressState
+	ProgressState runstate.ProgressState
 	Search        string
 }
 

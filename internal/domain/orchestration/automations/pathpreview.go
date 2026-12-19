@@ -280,7 +280,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		}
 		out.RecipientIDs, out.Notification = notify.RecipientIDs, notify.Text
 		if !notify.Queued() {
-			out.EffectReason = new(notify.StepReason())
+			out.EffectReason = new(notify.Skipped)
 		}
 	case automationstep.End:
 	}
@@ -370,11 +370,10 @@ func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewW
 	if err != nil || !entry.skipped {
 		return nil, err
 	}
-	skip, ok := entrySkip(entry.reason)
-	if !ok {
-		return nil, errNoStepEntrySkip(entry.reason)
+	if err := checkEnrollStepSkip(entry.reason); err != nil {
+		return nil, err
 	}
-	return &skip, nil
+	return &entry.reason, nil
 }
 
 func previewOccurrence(d datetrigger.Date, cal automationstep.Contact, now time.Time) (*localcalendar.Occurrence, error) {

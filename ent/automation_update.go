@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/topic"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // AutomationUpdate is the builder for updating Automation entities.
@@ -60,13 +61,13 @@ func (_u *AutomationUpdate) ClearArchivedAt() *AutomationUpdate {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_u *AutomationUpdate) SetActivityState(v automation.ActivityState) *AutomationUpdate {
+func (_u *AutomationUpdate) SetActivityState(v definitionstate.ActivityState) *AutomationUpdate {
 	_u.mutation.SetActivityState(v)
 	return _u
 }
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableActivityState(v *automation.ActivityState) *AutomationUpdate {
+func (_u *AutomationUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *AutomationUpdate {
 	if v != nil {
 		_u.SetActivityState(*v)
 	}
@@ -588,13 +589,13 @@ func (_u *AutomationUpdateOne) ClearArchivedAt() *AutomationUpdateOne {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_u *AutomationUpdateOne) SetActivityState(v automation.ActivityState) *AutomationUpdateOne {
+func (_u *AutomationUpdateOne) SetActivityState(v definitionstate.ActivityState) *AutomationUpdateOne {
 	_u.mutation.SetActivityState(v)
 	return _u
 }
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableActivityState(v *automation.ActivityState) *AutomationUpdateOne {
+func (_u *AutomationUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *AutomationUpdateOne {
 	if v != nil {
 		_u.SetActivityState(*v)
 	}

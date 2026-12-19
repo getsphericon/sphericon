@@ -6,17 +6,17 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -168,7 +168,7 @@ type Inputs interface {
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
 
 	// goverter:enum:transform value
-	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteform.Format
+	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteformdef.Format
 
 	// goverter:enum:transform value
 	OnsiteFormAudience(source siteapi.SiteOnsiteFormAudience) onsiteformdef.Audience
@@ -565,7 +565,7 @@ type Inputs interface {
 	CustomFieldType(source siteapi.CustomFieldType) customfield.Type
 
 	// goverter:enum:transform value
-	EnrollmentProgressState(source siteapi.EnrollmentProgressState) automationrun.ProgressState
+	EnrollmentProgressState(source siteapi.EnrollmentProgressState) runstate.ProgressState
 	// goverter:enum:transform value
 	TrackingCall(source siteapi.SiteTrackingCall) trackingcall.Call
 
@@ -717,7 +717,7 @@ type Inputs interface {
 	// goverter:enum:map SiteAnalyticsRange30d Window30Days
 	// goverter:enum:map SiteAnalyticsRange90d Window90Days
 	AnalyticsWindow(source siteapi.SiteAnalyticsRange) analyticsreport.Window
-	EntryPolicy(source siteapi.EntryPolicy) automationversion.EntryPolicy
+	EntryPolicy(source siteapi.EntryPolicy) entrypolicy.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrence(source siteapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).
@@ -742,8 +742,8 @@ type Inputs interface {
 	// goverter:enum:map BroadcastSendStateSent SendStateSent
 	// goverter:enum:map BroadcastSendStateFailed SendStateFailed
 	// goverter:enum:map BroadcastSendStateCancelled SendStateCancelled
-	BroadcastSendState(source siteapi.BroadcastSendState) broadcast.SendState
-	BroadcastSendStates(source []siteapi.BroadcastSendState) []broadcast.SendState
+	BroadcastSendState(source siteapi.BroadcastSendState) sendstate.SendState
+	BroadcastSendStates(source []siteapi.BroadcastSendState) []sendstate.SendState
 	// goverter:enum:transform value
 	BroadcastsOrder(source siteapi.SiteBroadcastsOrder) broadcasts.Order
 	// goverter:enum:transform value
@@ -1653,7 +1653,7 @@ func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Ch
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
-func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) automationrun.ProgressState {
+func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) runstate.ProgressState {
 	v, ok := o.Get()
 	if !ok {
 		return ""
@@ -1783,7 +1783,7 @@ func oauthConnectionID(id siteapi.OptEntityId) int64 {
 	return 0
 }
 
-func onsiteFormFormatIn(c Inputs, input siteapi.OptSiteOnsiteFormFormat) onsiteform.Format {
+func onsiteFormFormatIn(c Inputs, input siteapi.OptSiteOnsiteFormFormat) onsiteformdef.Format {
 	return c.OnsiteFormFormat(input.Or(siteapi.SiteOnsiteFormFormatPopup))
 }
 

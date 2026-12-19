@@ -5,10 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	contactorigin "github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -80,7 +81,7 @@ func TestAnEnrollmentThatStandsAtAnEmailAfterTheTopicWasLeftMovesOn(t *testing.T
 
 	sendEnrollment(t, env, fixtures.AutomationRunBcTopicAliceID)
 
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunBcTopicAliceID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunBcTopicAliceID).ProgressState)
 }
 
 // A Topic refusal carried to a changed address applies to the next email Step.
@@ -99,5 +100,5 @@ func TestATopicOptOutCarriedToAChangedAddressSkipsTheEmailAndContinues(t *testin
 
 	assert.Empty(t, fs.sent)
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunBcTopicAliceID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 }

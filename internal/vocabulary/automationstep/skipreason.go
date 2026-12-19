@@ -3,7 +3,8 @@ package automationstep
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // SkipReason is why an Enrollment moved on from a Step without doing it, kept on the Step's record
-// beside the outcome `skipped` (ADR 0124): the one column of every skipped Step. A send Step gives
+// beside the outcome `skipped` (ADR 0124): the one column of every skipped Step. A skipped entry
+// of an Automation keeps its reason under the same type (ADR 0311). A send Step gives
 // its send's reason (the first nine, skipreason.Reason's, which the Outbound message keeps too), an
 // Enroll step the reason of the entry into its target (ADR 0125), and a Set field or a Notify step
 // the reason it did nothing.
@@ -39,6 +40,16 @@ const (
 	SkipDateTrigger SkipReason = "date_trigger"
 )
 
+// The reasons an occurrence of a date Trigger is skipped as an entry: it is not decided, and a later
+// write may still enroll it (ADR 0132). Only a skipped entry keeps them; no Step is skipped for one.
+const (
+	// SkipMissed: the scheduler reached the occurrence 24 hours late or more while its date was
+	// written by its moment.
+	SkipMissed SkipReason = "missed"
+	// SkipSendLocked: its date was written through an Agent connection without mcp:send.
+	SkipSendLocked SkipReason = "send_locked"
+)
+
 // The reasons a Set field step is skipped.
 const (
 	// SkipNoProperty: the copied source lacks the property.
@@ -70,7 +81,30 @@ var skipOrder = closedset.Order[SkipReason]{
 	SkipEnrollmentCeiling: 14, SkipInactiveTarget: 15, SkipDateTrigger: 16,
 	SkipNoProperty: 17, SkipTypeMismatch: 18, SkipNoField: 19,
 	SkipNoMembers: 20, SkipNoSystemSender: 21, SkipNotifyCap: 22, SkipRenderFailed: 23,
+	SkipMissed: 24, SkipSendLocked: 25,
 }
 
 // Values is every reason, as an ent enum column takes them.
 func (SkipReason) Values() []string { return skipOrder.Values() }
+
+// Outcome is how an Enrollment left a Step, kept on the Step's record (ADR 0124): done, the Step did
+// its work (a send's own result is its Outbound message's; a Wait until that went on at once is done
+// too, WentOn saying why); skipped, the Enrollment moved on without it, for a SkipReason; path, a fork
+// sent the Enrollment down one of its paths.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new outcome is added by adding
+// its constant, then following the lint errors, which name outcomeOrder below among the tables and
+// switches that do not list it.
+type Outcome string
+
+const (
+	OutcomeDone    Outcome = "done"
+	OutcomeSkipped Outcome = "skipped"
+	OutcomePath    Outcome = "path"
+)
+
+// outcomeOrder is every outcome, in the order its column lists them.
+var outcomeOrder = closedset.Order[Outcome]{OutcomeDone: 0, OutcomeSkipped: 1, OutcomePath: 2}
+
+// Values is every outcome, as an ent enum column takes them.
+func (Outcome) Values() []string { return outcomeOrder.Values() }

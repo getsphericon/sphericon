@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -100,7 +101,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 
 	texted = lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactJcWindowAdaPhone, fixtures.ContactJcWindowDotPhone}, texted, "Dot is texted when her window opens")
-	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
+	assert.Equal(t, sendstate.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 	after := figuresOf(t, env, id)
 	assert.Equal(t, 2, after.Sent)
 	assert.Equal(t, 2, after.SingleZone)
@@ -131,7 +132,7 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	assert.True(t, readsAt(due, losAngeles, 8), "queued for 8:00 in Los Angeles: %s", due.In(losAngeles))
 	assert.Less(t, due.Sub(c.Now()), 12*time.Hour, "the next morning")
 	waiting := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.ProgressStateActive, waiting.ProgressState)
+	assert.Equal(t, runstate.ProgressStateActive, waiting.ProgressState)
 	textStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, textStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(waiting.DeferralCause))
@@ -144,7 +145,7 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.ContactJcWindowAutoTessPhone}, textedTo)
 	assert.Contains(t, texts[0].Body, "Hi")
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(msg.DeferralCause), "the message keeps why it waited")
 	assert.Equal(t, zonejudgment.OneZone, msg.WindowZones)

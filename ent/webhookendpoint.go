@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // WebhookEndpoint is the model entity for the WebhookEndpoint schema.
@@ -42,7 +43,7 @@ type WebhookEndpoint struct {
 	// HealthGeneration holds the value of the "health_generation" field.
 	HealthGeneration *int64 `json:"health_generation,omitempty"`
 	// DisabledReason holds the value of the "disabled_reason" field.
-	DisabledReason *webhookendpoint.DisabledReason `json:"disabled_reason,omitempty"`
+	DisabledReason *webhookdisabled.Reason `json:"disabled_reason,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WebhookEndpointQuery when eager-loading is set.
 	Edges        WebhookEndpointEdges `json:"edges"`
@@ -195,8 +196,8 @@ func (_m *WebhookEndpoint) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field disabled_reason", values[i])
 			} else if value.Valid {
-				_m.DisabledReason = new(webhookendpoint.DisabledReason)
-				*_m.DisabledReason = webhookendpoint.DisabledReason(value.String)
+				_m.DisabledReason = new(webhookdisabled.Reason)
+				*_m.DisabledReason = webhookdisabled.Reason(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

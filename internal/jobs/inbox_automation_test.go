@@ -3,10 +3,11 @@ package jobs_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -26,7 +27,7 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 
 	env.RunQueuedSteps(t, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)))
 
-	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	kept := env.Unscoped.CapturedMessage.Query().
 		Where(capturedmessage.Recipient(lena.Email.String()), capturedmessage.SurfaceEQ(capturedsurface.Automation)).
 		OnlyX(ctx)

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -44,7 +46,7 @@ func ContentHoldSubscriber() events.Subscriber {
 
 func holdOnContentRefusal(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
 	_, err := s.Broadcast().Query().
-		Where(broadcast.ID(id), broadcast.ChannelEQ(channels.SMS), broadcast.SendStateEQ(broadcast.SendStateSending),
+		Where(broadcast.ID(id), broadcast.ChannelEQ(channels.SMS), broadcast.SendStateEQ(sendstate.SendStateSending),
 			broadcast.ContentAcceptedAtIsNil(), noReviewHold()).
 		ForUpdate(func(opts *sql.LockOptions) { opts.Strength = sql.LockNoKeyUpdate }).
 		OnlyID(ctx)
@@ -113,7 +115,7 @@ func reviewHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Sco
 		}
 		// A claim could have reached this fence after Cancel lifted the Hold. It was
 		// still pending at Cancel, so it cannot go out.
-		if (b.ContentHeldAt != nil || b.BounceHeldAt != nil) && b.SendState == broadcast.SendStateCancelled {
+		if (b.ContentHeldAt != nil || b.BounceHeldAt != nil) && b.SendState == sendstate.SendStateCancelled {
 			return &outboundmessages.Result{Outcome: outboundmessages.Withdrawn}, nil
 		}
 		return nil, nil

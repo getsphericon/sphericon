@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // OnsiteFormUpdate is the builder for updating OnsiteForm entities.
@@ -78,13 +79,13 @@ func (_u *OnsiteFormUpdate) AddRevision(v int64) *OnsiteFormUpdate {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_u *OnsiteFormUpdate) SetActivityState(v onsiteform.ActivityState) *OnsiteFormUpdate {
+func (_u *OnsiteFormUpdate) SetActivityState(v definitionstate.ActivityState) *OnsiteFormUpdate {
 	_u.mutation.SetActivityState(v)
 	return _u
 }
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *OnsiteFormUpdate) SetNillableActivityState(v *onsiteform.ActivityState) *OnsiteFormUpdate {
+func (_u *OnsiteFormUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *OnsiteFormUpdate {
 	if v != nil {
 		_u.SetActivityState(*v)
 	}
@@ -385,13 +386,13 @@ func (_u *OnsiteFormUpdateOne) AddRevision(v int64) *OnsiteFormUpdateOne {
 }
 
 // SetActivityState sets the "activity_state" field.
-func (_u *OnsiteFormUpdateOne) SetActivityState(v onsiteform.ActivityState) *OnsiteFormUpdateOne {
+func (_u *OnsiteFormUpdateOne) SetActivityState(v definitionstate.ActivityState) *OnsiteFormUpdateOne {
 	_u.mutation.SetActivityState(v)
 	return _u
 }
 
 // SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *OnsiteFormUpdateOne) SetNillableActivityState(v *onsiteform.ActivityState) *OnsiteFormUpdateOne {
+func (_u *OnsiteFormUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *OnsiteFormUpdateOne {
 	if v != nil {
 		_u.SetActivityState(*v)
 	}

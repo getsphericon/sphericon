@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -202,7 +204,7 @@ func Pending() predicate.BroadcastRecipient {
 // have to send: what they draw from the Send cap bucket before a Broadcast that has yet to start.
 func (m *Module) pendingOfSending(ctx context.Context, s *ent.Scoped) (int, error) {
 	return s.BroadcastRecipient().Query().
-		Where(Pending(), broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(broadcast.SendStateSending), broadcast.HoldReasonIsNil())).
+		Where(Pending(), broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(sendstate.SendStateSending), broadcast.HoldReasonIsNil())).
 		Count(ctx)
 }
 
@@ -350,7 +352,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	if err := s.BroadcastRecipient().Query().
 		Where(
 			broadcastrecipient.BroadcastIDIn(ids...),
-			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(broadcast.SendStateCancelled)),
+			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(sendstate.SendStateCancelled)),
 			leftUnsent(),
 		).
 		GroupBy(broadcastrecipient.FieldBroadcastID).
@@ -407,7 +409,7 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*S
 		Where(
 			broadcastrecipient.BroadcastIDIn(ids...),
 			broadcastrecipient.DeferralCauseNotNil(),
-			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(broadcast.SendStateSending)),
+			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(sendstate.SendStateSending)),
 			Pending(),
 		).
 		GroupBy(broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldDeferralCause).

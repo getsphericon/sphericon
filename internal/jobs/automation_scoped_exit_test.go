@@ -4,13 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -47,13 +47,13 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		source func(int64) sendingsource.Source
-		want   automationrun.ProgressState
+		want   runstate.ProgressState
 	}{
-		{"this automation", sendingsource.Automation, automationrun.ProgressStateExited},
-		{"its topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicScopedEmailExitID) }, automationrun.ProgressStateExited},
-		{"another automation", func(int64) sendingsource.Source { return sendingsource.Automation(fixtures.AutomationWelcomeSeriesID) }, automationrun.ProgressStateCompleted},
-		{"another topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicScopedEmailExitOtherID) }, automationrun.ProgressStateCompleted},
-		{"broadcasts", func(int64) sendingsource.Source { return sendingsource.Broadcasts() }, automationrun.ProgressStateCompleted},
+		{"this automation", sendingsource.Automation, runstate.ProgressStateExited},
+		{"its topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicScopedEmailExitID) }, runstate.ProgressStateExited},
+		{"another automation", func(int64) sendingsource.Source { return sendingsource.Automation(fixtures.AutomationWelcomeSeriesID) }, runstate.ProgressStateCompleted},
+		{"another topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicScopedEmailExitOtherID) }, runstate.ProgressStateCompleted},
+		{"broadcasts", func(int64) sendingsource.Source { return sendingsource.Broadcasts() }, runstate.ProgressStateCompleted},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
@@ -90,23 +90,23 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 		name    string
 		id      int64
 		action  string
-		state   automationrun.ProgressState
+		state   runstate.ProgressState
 		texts   []string
 		reached []int
 		skipped *automationstep.SkipReason
 	}{
 		{
 			name: "with a matching exit", id: fixtures.AutomationScopedExitStopsQueuedID, action: "scoped_exit_queued",
-			state: automationrun.ProgressStateExited, reached: []int{0},
+			state: runstate.ProgressStateExited, reached: []int{0},
 		},
 		{
 			name: "without an exit", id: fixtures.AutomationScopedExitContinuesQueuedID, action: "scoped_exit_unconfigured",
-			state: automationrun.ProgressStateCompleted, reached: []int{0, 1, 2},
+			state: runstate.ProgressStateCompleted, reached: []int{0, 1, 2},
 			texts: []string{fixtures.ContactJcSmsTessPhone}, skipped: new(automationstep.SkipUnsubscribedEverything),
 		},
 		{
 			name: "with a filter that misses the opt-out", id: fixtures.AutomationScopedExitContinuesFilteredID, action: "scoped_exit_filtered",
-			state: automationrun.ProgressStateCompleted, reached: []int{0, 1, 2},
+			state: runstate.ProgressStateCompleted, reached: []int{0, 1, 2},
 			texts: []string{fixtures.ContactJcSmsTessPhone}, skipped: new(automationstep.SkipUnsubscribedEverything),
 		},
 	} {
@@ -178,7 +178,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 				runID := enrollmentOf(t, env, id, fixtures.ContactAliceID)
 				run, err := m.Enrollment(t.Context(), s, id, runID)
 				require.NoError(t, err)
-				assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
+				assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 				records := run.Edges.StepRecords
 				require.NotEmpty(t, records)
 				assert.Equal(t, reason, records[0].SkipReason)
@@ -241,7 +241,7 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	require.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason)
 	exited, err := m.Enrollment(ctx, s, exiting, endedID)
 	require.NoError(t, err)
-	require.Equal(t, automationrun.ProgressStateExited, exited.ProgressState)
+	require.Equal(t, runstate.ProgressStateExited, exited.ProgressState)
 
 	now = now.Add(time.Minute)
 	// test writes: lift precisely the Topic opt-out before the next email is due.
@@ -270,8 +270,8 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	env.RunQueuedSteps(t, env.Steps())
 	for id, want := range map[int64]struct {
 		runID int64
-		state automationrun.ProgressState
-	}{exiting: {endedID, automationrun.ProgressStateExited}, continuing: {runningID, automationrun.ProgressStateCompleted}} {
+		state runstate.ProgressState
+	}{exiting: {endedID, runstate.ProgressStateExited}, continuing: {runningID, runstate.ProgressStateCompleted}} {
 		page, err := m.Enrollments(ctx, s, pagination.Params{}, automations.EnrollmentsFilter{AutomationID: id})
 		require.NoError(t, err)
 		ids := lo.Map(page.Items, func(run *ent.AutomationRun, _ int) int64 { return run.ID })
@@ -281,8 +281,8 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 			AutomationID: id, ContactID: fixtures.ContactAliceID,
 		})
 		require.NoError(t, err)
-		reasons := lo.Map(skipped.Items, func(entry *ent.AutomationSkippedEntry, _ int) automationskippedentry.Reason { return entry.Reason })
-		assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonOnce}, reasons)
+		reasons := lo.Map(skipped.Items, func(entry *ent.AutomationSkippedEntry, _ int) automationstep.SkipReason { return entry.Reason })
+		assert.Equal(t, []automationstep.SkipReason{automationstep.SkipOnce}, reasons)
 	}
 	sent = mailSubjects(env)
 	assert.Equal(t, []string{"Later email"}, sent)

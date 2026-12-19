@@ -167,7 +167,7 @@ func (_c *AutomationSkippedEntryCreate) SetNillableOccurrence(v *datetrigger.Sto
 }
 
 // SetReason sets the "reason" field.
-func (_c *AutomationSkippedEntryCreate) SetReason(v automationskippedentry.Reason) *AutomationSkippedEntryCreate {
+func (_c *AutomationSkippedEntryCreate) SetReason(v automationstep.SkipReason) *AutomationSkippedEntryCreate {
 	_c.mutation.SetReason(v)
 	return _c
 }

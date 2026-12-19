@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertest"
@@ -166,7 +168,7 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	require.NoError(t, got.err)
 	assert.True(t, got.afterTheSend, "the exit returned only after the send had finished")
 	assert.True(t, got.ended)
-	assert.Equal(t, automationrun.ProgressStateExited, e.env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, e.env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	recipients := bs.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "exactly one mail for the step")
 
@@ -220,7 +222,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	require.NoError(t, workErr)
 	exitErr := testhelper.Receive(t, exited, "the exit finishes")
 	require.NoError(t, exitErr)
-	assert.Equal(t, automationrun.ProgressStateExited, e.env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
+	assert.Equal(t, runstate.ProgressStateExited, e.env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	bodies := callBodies(rcv.received())
 	assert.Equal(t, []string{`{"ok":true}`}, bodies, "exactly one call for the step")
 }

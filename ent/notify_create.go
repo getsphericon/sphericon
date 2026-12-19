@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 )
 
 // NotifyCreate is the builder for creating a Notify entity.
@@ -123,19 +124,19 @@ func (_c *NotifyCreate) SetNillableStepID(v *automationstep.ID) *NotifyCreate {
 }
 
 // SetOutcome sets the "outcome" field.
-func (_c *NotifyCreate) SetOutcome(v notify.Outcome) *NotifyCreate {
+func (_c *NotifyCreate) SetOutcome(v notifyoutcome.Outcome) *NotifyCreate {
 	_c.mutation.SetOutcome(v)
 	return _c
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (_c *NotifyCreate) SetSkipReason(v notify.SkipReason) *NotifyCreate {
+func (_c *NotifyCreate) SetSkipReason(v automationstep.SkipReason) *NotifyCreate {
 	_c.mutation.SetSkipReason(v)
 	return _c
 }
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_c *NotifyCreate) SetNillableSkipReason(v *notify.SkipReason) *NotifyCreate {
+func (_c *NotifyCreate) SetNillableSkipReason(v *automationstep.SkipReason) *NotifyCreate {
 	if v != nil {
 		_c.SetSkipReason(*v)
 	}

@@ -6,12 +6,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -117,7 +118,7 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 			assert.Contains(t, sent[0].Text, c.prints)
 			status := statusOf(t, f.env, runID)
 			assert.Equal(t, c.dropped, record.HTTPDropped)
-			assert.Equal(t, automationrun.ProgressStateCompleted, status, "a dropped body moves the Enrollment on all the same")
+			assert.Equal(t, runstate.ProgressStateCompleted, status, "a dropped body moves the Enrollment on all the same")
 		})
 	}
 }
@@ -195,7 +196,7 @@ func TestTheKeptResponseIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 
 			afterTheEnd := f.record(t, runID, f.call)
 			status := statusOf(t, f.env, runID)
-			assert.Equal(t, automationrun.ProgressStateCompleted, status)
+			assert.Equal(t, runstate.ProgressStateCompleted, status)
 			assert.Equal(t, int32(http.StatusOK), lo.FromPtr(whileRunning.HTTPStatus), "kept while it runs")
 			assert.Equal(t, whileRunning.HTTPStatus, afterTheEnd.HTTPStatus, "the status remains available on the timeline")
 			assert.Nil(t, afterTheEnd.HTTPBody, "the body is cleared when it ends")
@@ -213,7 +214,7 @@ func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
 
 	record := f.record(t, runID, f.call)
 	status := statusOf(t, f.env, runID)
-	assert.Equal(t, automationrun.ProgressStateCompleted, status)
+	assert.Equal(t, runstate.ProgressStateCompleted, status)
 	assert.EqualValues(t, http.StatusOK, lo.FromPtr(record.HTTPStatus))
 	assert.Nil(t, record.HTTPBody)
 }

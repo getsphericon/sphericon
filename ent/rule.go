@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // Rule is the model entity for the Rule schema.
@@ -27,7 +28,7 @@ type Rule struct {
 	// DiscardedAt holds the value of the "discarded_at" field.
 	DiscardedAt *time.Time `json:"discarded_at,omitempty"`
 	// ActivityState holds the value of the "activity_state" field.
-	ActivityState rule.ActivityState `json:"activity_state,omitempty"`
+	ActivityState definitionstate.ActivityState `json:"activity_state,omitempty"`
 	// ActivatedAt holds the value of the "activated_at" field.
 	ActivatedAt *time.Time `json:"activated_at,omitempty"`
 	// Revision holds the value of the "revision" field.
@@ -143,7 +144,7 @@ func (_m *Rule) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field activity_state", values[i])
 			} else if value.Valid {
-				_m.ActivityState = rule.ActivityState(value.String)
+				_m.ActivityState = definitionstate.ActivityState(value.String)
 			}
 		case rule.FieldActivatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

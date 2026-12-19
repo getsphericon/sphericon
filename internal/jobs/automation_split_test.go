@@ -4,13 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -77,7 +77,7 @@ func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 
 	aliceSplit := recordOf(t, env, alice, pinnedSplitID)
 	bobSplit := recordOf(t, env, bob, pinnedSplitID)
-	assert.Equal(t, automationsteprecord.OutcomePath, lo.FromPtr(bobSplit.Outcome))
+	assert.Equal(t, automationstep.OutcomePath, lo.FromPtr(bobSplit.Outcome))
 	assert.Equal(t, variantPathID, tookPath(aliceSplit))
 	assert.Equal(t, holdoutPathID, tookPath(bobSplit))
 	assert.Nil(t, bobSplit.PathOutcomes, "a Split tests no Condition")
@@ -90,7 +90,7 @@ func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 	bobAfter := recordOf(t, env, bob, after.ID)
 	assert.NotNil(t, bobAfter.LeftAt, "the holdout goes on to the Step after the Split")
 	bobRun := env.Unscoped.AutomationRun.GetX(t.Context(), bob)
-	assert.Equal(t, automationrun.ProgressStateCompleted, bobRun.ProgressState)
+	assert.Equal(t, runstate.ProgressStateCompleted, bobRun.ProgressState)
 }
 
 // The path is a draw of the Contact, the Split and the Enrollment's ordinal, with no random state:

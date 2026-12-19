@@ -4,10 +4,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -146,7 +147,7 @@ func TestPublishSendsAnSMSStepThroughItsTwilioIntegration(t *testing.T) {
 	published, err := m.Publish(t.Context(), s, fixtures.AutomationOrSmsDraftID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationOrSmsDraftID))
 
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, published.ActivityState)
 	live, draft := versioneddefinition.LiveAndDraft(published)
 	require.NotNil(t, live)
 	assert.Equal(t, int64(fixtures.AutomationOrSmsDraftVersionID), live.ID, "the draft went live")

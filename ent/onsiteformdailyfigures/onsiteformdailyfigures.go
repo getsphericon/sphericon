@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 const (
@@ -131,24 +132,10 @@ var (
 	EmailConfirmationsValidator func(int64) error
 )
 
-// Device defines the type for the "device" enum field.
-type Device string
-
-// Device values.
-const (
-	DeviceDesktop Device = "desktop"
-	DeviceMobile  Device = "mobile"
-	DeviceUnknown Device = "unknown"
-)
-
-func (d Device) String() string {
-	return string(d)
-}
-
 // DeviceValidator is a validator for the "device" field enum values. It is called by the builders before save.
-func DeviceValidator(d Device) error {
+func DeviceValidator(d onsiteformdef.FigureDevice) error {
 	switch d {
-	case DeviceDesktop, DeviceMobile, DeviceUnknown:
+	case "desktop", "mobile", "unknown":
 		return nil
 	default:
 		return fmt.Errorf("onsiteformdailyfigures: invalid enum value for device field: %q", d)
@@ -283,8 +270,3 @@ const (
 	ReadsOf_HasVersionWith    = "OnsiteFormVersion"
 	ReadsOf_ByVersionField    = "OnsiteFormVersion"
 )
-
-// Values is every value of the Device enum, in the schema's order.
-func (Device) Values() []string {
-	return []string{"desktop", "mobile", "unknown"}
-}

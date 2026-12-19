@@ -6,6 +6,8 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -284,17 +286,17 @@ type stepOutcome struct {
 // counts for neither.
 func outcomesByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, steps map[automationstep.VersionStep]automationstep.Kind) (map[effectStep]*stepOutcome, error) {
 	var rows []struct {
-		VersionID int64                        `sql:"version_id"`
-		StepID    automationstep.ID            `sql:"step_id"`
-		Outcome   automationsteprecord.Outcome `sql:"outcome"`
-		Reason    *automationstep.SkipReason   `sql:"skip_reason"`
-		N         int                          `sql:"n"`
+		VersionID int64                      `sql:"version_id"`
+		StepID    automationstep.ID          `sql:"step_id"`
+		Outcome   automationstep.Outcome     `sql:"outcome"`
+		Reason    *automationstep.SkipReason `sql:"skip_reason"`
+		N         int                        `sql:"n"`
 	}
 	ids := lo.Uniq(lo.Map(lo.Keys(steps), func(k automationstep.VersionStep, _ int) automationstep.ID { return k.StepID }))
 	err := s.AutomationStepRecord().Query().
 		Where(
 			automationsteprecord.StepIDIn(ids...),
-			automationsteprecord.OutcomeIn(automationsteprecord.OutcomeDone, automationsteprecord.OutcomeSkipped),
+			automationsteprecord.OutcomeIn(automationstep.OutcomeDone, automationstep.OutcomeSkipped),
 			automationsteprecord.LeftAtGTE(w.Since), automationsteprecord.LeftAtLT(w.Until),
 		).
 		Modify(func(sel *sql.Selector) {
@@ -322,11 +324,11 @@ func outcomesByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wi
 			out[key] = o
 		}
 		switch r.Outcome {
-		case automationsteprecord.OutcomeDone:
+		case automationstep.OutcomeDone:
 			o.done += r.N
-		case automationsteprecord.OutcomeSkipped:
+		case automationstep.OutcomeSkipped:
 			o.skipped[lo.FromPtr(r.Reason)] += r.N
-		case automationsteprecord.OutcomePath:
+		case automationstep.OutcomePath:
 			// a fork's record: no effect Step takes it
 		}
 	}
@@ -411,8 +413,9 @@ func enrollSkipped(by map[automationstep.SkipReason]int) EnrollSkipped {
 			automationstep.SkipControlGroup, automationstep.SkipUnconfirmed, automationstep.SkipNoDestination,
 			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
 			automationstep.SkipNoProperty, automationstep.SkipTypeMismatch, automationstep.SkipNoField,
-			automationstep.SkipNoMembers, automationstep.SkipNoSystemSender, automationstep.SkipNotifyCap, automationstep.SkipRenderFailed:
-			// a send's, a Set field's or a Notify's reason, which no Enroll step records
+			automationstep.SkipNoMembers, automationstep.SkipNoSystemSender, automationstep.SkipNotifyCap, automationstep.SkipRenderFailed,
+			automationstep.SkipMissed, automationstep.SkipSendLocked:
+			// a send's, a Set field's or a Notify's reason, or an occurrence's, which no Enroll step records
 		}
 	}
 	return out
@@ -433,7 +436,7 @@ func setFieldSkipped(by map[automationstep.SkipReason]int) SetFieldSkipped {
 			automationstep.SkipControlGroup, automationstep.SkipUnconfirmed, automationstep.SkipNoDestination,
 			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
 			automationstep.SkipNoEnrollmentKey, automationstep.SkipCycle, automationstep.SkipActiveEnrollment, automationstep.SkipOnce,
-			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger,
+			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger, automationstep.SkipMissed, automationstep.SkipSendLocked,
 			automationstep.SkipNoMembers, automationstep.SkipNoSystemSender, automationstep.SkipNotifyCap, automationstep.SkipRenderFailed:
 			// a send's, an Enroll step's or a Notify's reason, which no Set field step records
 		}
@@ -458,7 +461,7 @@ func notifySkipped(by map[automationstep.SkipReason]int) NotifySkipped {
 			automationstep.SkipControlGroup, automationstep.SkipUnconfirmed, automationstep.SkipNoDestination,
 			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
 			automationstep.SkipNoEnrollmentKey, automationstep.SkipCycle, automationstep.SkipActiveEnrollment, automationstep.SkipOnce,
-			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger,
+			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger, automationstep.SkipMissed, automationstep.SkipSendLocked,
 			automationstep.SkipNoProperty, automationstep.SkipTypeMismatch, automationstep.SkipNoField:
 			// a send's, an Enroll step's or a Set field's reason, which no Notify step records
 		}
@@ -479,7 +482,7 @@ func wentOnByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wind
 	err := s.AutomationStepRecord().Query().
 		Where(
 			automationsteprecord.WentOnNotNil(),
-			automationsteprecord.OutcomeEQ(automationsteprecord.OutcomeDone),
+			automationsteprecord.OutcomeEQ(automationstep.OutcomeDone),
 			automationsteprecord.LeftAtGTE(w.Since), automationsteprecord.LeftAtLT(w.Until),
 		).
 		Modify(func(sel *sql.Selector) {
@@ -635,7 +638,7 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 	err := s.AutomationRun().Query().
 		Where(
 			automationrun.AutomationID(id),
-			automationrun.ProgressStateEQ(automationrun.ProgressStateActive),
+			automationrun.ProgressStateEQ(runstate.ProgressStateActive),
 			automationrun.DeferralCauseNotNil(),
 			automationrun.CurrentStepIDNotNil(),
 		).
@@ -739,14 +742,14 @@ type tookAndGoal struct{ took, goal int }
 // goal.
 func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]tookAndGoal, error) {
 	var rows []struct {
-		VersionID     int64                       `sql:"version_id"`
-		StepID        automationstep.ID           `sql:"step_id"`
-		PathID        automationstep.ID           `sql:"path_id"`
-		ProgressState automationrun.ProgressState `sql:"progress_state"`
-		N             int                         `sql:"n"`
+		VersionID     int64                  `sql:"version_id"`
+		StepID        automationstep.ID      `sql:"step_id"`
+		PathID        automationstep.ID      `sql:"path_id"`
+		ProgressState runstate.ProgressState `sql:"progress_state"`
+		N             int                    `sql:"n"`
 	}
 	err := s.AutomationStepRecord().Query().
-		Where(automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath)).
+		Where(automationsteprecord.OutcomeEQ(automationstep.OutcomePath)).
 		Modify(func(sel *sql.Selector) {
 			run := joinRunsOf(sel, id)
 			sel.Select(
@@ -768,7 +771,7 @@ func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]t
 		k := versionPath{versionID: r.VersionID, stepID: r.StepID, pathID: r.PathID}
 		c := taken[k]
 		c.took += r.N
-		if r.ProgressState == automationrun.ProgressStateGoalReached {
+		if r.ProgressState == runstate.ProgressStateGoalReached {
 			c.goal += r.N
 		}
 		taken[k] = c

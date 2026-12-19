@@ -6,13 +6,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	altcha "github.com/altcha-org/altcha-lib-go"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
-	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -56,7 +57,7 @@ type Submission struct {
 	ReviewedEmail string
 	FirstName     *string
 	Permission    *bool
-	Device        onsiteformdailyfigures.Device
+	Device        onsiteformdef.FigureDevice
 	Context       ResponseContext
 }
 
@@ -78,7 +79,7 @@ func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visi
 func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) error {
 	in.FillingID = strings.TrimSpace(in.FillingID)
 	if in.Device == "" {
-		in.Device = onsiteformdailyfigures.DeviceUnknown
+		in.Device = onsiteformdef.FigureDeviceUnknown
 	}
 	if !m.verifyProof(s, in.Filling, in.Proof) {
 		return ErrProof
@@ -232,7 +233,7 @@ func submissionVersion(ctx context.Context, s *ent.Scoped, id, version int64, no
 	if form.ArchivedAt != nil {
 		return nil, nil, ErrSubmissionClosed
 	}
-	if row.PublicationState == onsiteformversion.PublicationStateLive && form.ActivityState == onsiteform.ActivityStateActive {
+	if row.PublicationState == definitionstate.PublicationStateLive && form.ActivityState == definitionstate.ActivityStateActive {
 		return form, row, nil
 	}
 	if row.CompletionDeadline != nil && now.Before(*row.CompletionDeadline) {

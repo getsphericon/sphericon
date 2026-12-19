@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmentverdict"
 )
 
 // ID filters vertices based on their ID field.
@@ -231,23 +232,33 @@ func ContactIDNotIn(vs ...int64) predicate.AutomationSegmentObservation {
 }
 
 // VerdictEQ applies the EQ predicate on the "verdict" field.
-func VerdictEQ(v Verdict) predicate.AutomationSegmentObservation {
-	return predicate.AutomationSegmentObservation(sql.FieldEQ(FieldVerdict, v))
+func VerdictEQ(v segmentverdict.Verdict) predicate.AutomationSegmentObservation {
+	vc := v
+	return predicate.AutomationSegmentObservation(sql.FieldEQ(FieldVerdict, vc))
 }
 
 // VerdictNEQ applies the NEQ predicate on the "verdict" field.
-func VerdictNEQ(v Verdict) predicate.AutomationSegmentObservation {
-	return predicate.AutomationSegmentObservation(sql.FieldNEQ(FieldVerdict, v))
+func VerdictNEQ(v segmentverdict.Verdict) predicate.AutomationSegmentObservation {
+	vc := v
+	return predicate.AutomationSegmentObservation(sql.FieldNEQ(FieldVerdict, vc))
 }
 
 // VerdictIn applies the In predicate on the "verdict" field.
-func VerdictIn(vs ...Verdict) predicate.AutomationSegmentObservation {
-	return predicate.AutomationSegmentObservation(sql.FieldIn(FieldVerdict, vs...))
+func VerdictIn(vs ...segmentverdict.Verdict) predicate.AutomationSegmentObservation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationSegmentObservation(sql.FieldIn(FieldVerdict, v...))
 }
 
 // VerdictNotIn applies the NotIn predicate on the "verdict" field.
-func VerdictNotIn(vs ...Verdict) predicate.AutomationSegmentObservation {
-	return predicate.AutomationSegmentObservation(sql.FieldNotIn(FieldVerdict, vs...))
+func VerdictNotIn(vs ...segmentverdict.Verdict) predicate.AutomationSegmentObservation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationSegmentObservation(sql.FieldNotIn(FieldVerdict, v...))
 }
 
 // ObservedAtEQ applies the EQ predicate on the "observed_at" field.

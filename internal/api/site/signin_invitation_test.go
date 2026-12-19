@@ -14,11 +14,11 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // inviteAdminToAcme invites email to Acme as an Admin and returns the raw link token.
@@ -125,7 +125,7 @@ func TestSigninAnInvitationForAnotherAddressIsRefusedAndCreatesNothing(t *testin
 	u, err := url.Parse(resp.Header.Get("Location"))
 	require.NoError(t, err)
 	assert.Equal(t, "/invitations/"+token, u.Path, "the person lands back on the Invitation")
-	assert.Equal(t, string(signinprovider.ReasonInvitationEmailMismatch), u.Query().Get("error"))
+	assert.Equal(t, string(signinreason.InvitationEmailMismatch), u.Query().Get("error"))
 	status := meStatus(t, b)
 	assert.NotEqual(t, http.StatusOK, status, "no session")
 	newcomers := userIDsWithEmail(t, env, newcomer.Email)
@@ -145,7 +145,7 @@ func TestSigninAnInvitationIsRefusedForALinkedIdentityOfAnotherAccount(t *testin
 	resp := signInToAccept(t, fake, b, mary, token)
 
 	require.Equal(t, http.StatusFound, resp.StatusCode)
-	assert.Contains(t, resp.Header.Get("Location"), "error="+string(signinprovider.ReasonInvitationEmailMismatch))
+	assert.Contains(t, resp.Header.Get("Location"), "error="+string(signinreason.InvitationEmailMismatch))
 	status := meStatus(t, b)
 	assert.NotEqual(t, http.StatusOK, status, "Mary's account is not Oscar's")
 	joined, err := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())

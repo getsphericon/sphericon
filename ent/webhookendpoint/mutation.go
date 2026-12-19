@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // Mutation represents an operation that mutates the WebhookEndpoint nodes in the graph.
@@ -29,7 +30,7 @@ type Mutation struct {
 	disabled_at          *time.Time
 	health_generation    *int64
 	addhealth_generation *int64
-	disabled_reason      *DisabledReason
+	disabled_reason      *webhookdisabled.Reason
 	clearedFields        map[string]struct{}
 	workspace            *int64
 	clearedworkspace     bool
@@ -342,12 +343,12 @@ func (m *Mutation) ResetHealthGeneration() {
 }
 
 // SetDisabledReason sets the "disabled_reason" field.
-func (m *Mutation) SetDisabledReason(wr DisabledReason) {
-	m.disabled_reason = &wr
+func (m *Mutation) SetDisabledReason(w webhookdisabled.Reason) {
+	m.disabled_reason = &w
 }
 
 // DisabledReason returns the value of the "disabled_reason" field in the mutation.
-func (m *Mutation) DisabledReason() (r DisabledReason, exists bool) {
+func (m *Mutation) DisabledReason() (r webhookdisabled.Reason, exists bool) {
 	v := m.disabled_reason
 	if v == nil {
 		return
@@ -678,7 +679,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetHealthGeneration(v)
 		return nil
 	case FieldDisabledReason:
-		v, ok := value.(DisabledReason)
+		v, ok := value.(webhookdisabled.Reason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

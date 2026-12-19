@@ -5,6 +5,9 @@ import (
 	"context"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -73,8 +76,8 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	f.EmailsSent = q.count(m.countEmail(ctx, deliverystate.Sent, since, now))
 	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, deliverystate.Unconfirmed, since, now))
 	f.UsedBroadcasts = q.exists(client.Broadcast.Query().
-		Where(broadcast.SendStateEQ(broadcast.SendStateSent), broadcast.SentAtGTE(since)).Exist(ctx))
-	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(automation.ActivityStateActive)).Exist(ctx))
+		Where(broadcast.SendStateEQ(sendstate.SendStateSent), broadcast.SentAtGTE(since)).Exist(ctx))
+	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive)).Exist(ctx))
 	f.UsedTracker = q.exists(client.Visitor.Query().Where(visitor.LastSeenAtGTE(since)).Exist(ctx))
 	f.UsedExternalAPI = q.exists(client.ApiToken.Query().Where(apitoken.LastUsedAtGTE(since)).Exist(ctx))
 	f.WebhooksConfigured = q.exists(client.WebhookEndpoint.Query().Exist(ctx))

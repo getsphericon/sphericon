@@ -372,23 +372,33 @@ func LeftAtNotNil() predicate.AutomationStepRecord {
 }
 
 // OutcomeEQ applies the EQ predicate on the "outcome" field.
-func OutcomeEQ(v Outcome) predicate.AutomationStepRecord {
-	return predicate.AutomationStepRecord(sql.FieldEQ(FieldOutcome, v))
+func OutcomeEQ(v automationstep.Outcome) predicate.AutomationStepRecord {
+	vc := v
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldOutcome, vc))
 }
 
 // OutcomeNEQ applies the NEQ predicate on the "outcome" field.
-func OutcomeNEQ(v Outcome) predicate.AutomationStepRecord {
-	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldOutcome, v))
+func OutcomeNEQ(v automationstep.Outcome) predicate.AutomationStepRecord {
+	vc := v
+	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldOutcome, vc))
 }
 
 // OutcomeIn applies the In predicate on the "outcome" field.
-func OutcomeIn(vs ...Outcome) predicate.AutomationStepRecord {
-	return predicate.AutomationStepRecord(sql.FieldIn(FieldOutcome, vs...))
+func OutcomeIn(vs ...automationstep.Outcome) predicate.AutomationStepRecord {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationStepRecord(sql.FieldIn(FieldOutcome, v...))
 }
 
 // OutcomeNotIn applies the NotIn predicate on the "outcome" field.
-func OutcomeNotIn(vs ...Outcome) predicate.AutomationStepRecord {
-	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldOutcome, vs...))
+func OutcomeNotIn(vs ...automationstep.Outcome) predicate.AutomationStepRecord {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldOutcome, v...))
 }
 
 // OutcomeIsNil applies the IsNil predicate on the "outcome" field.

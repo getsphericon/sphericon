@@ -7,12 +7,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -103,7 +104,7 @@ func telegramBroadcastReachesBindings(t *testing.T, opts ...testhelper.Option) {
 		lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
 		"only the Contacts bound on this bot (not Sid, who stopped, nor Cal, on the other bot), once each however many Bindings")
 	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, chatsSentTo(env), "one message per Binding")
-	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
+	assert.Equal(t, sendstate.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).AllX(ctx)
 	messaged := lo.Map(messages, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.ContactID) })
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
@@ -281,7 +282,7 @@ func TestATelegramBroadcastSendsItsImageButtonsAndUnsubscribeButton(t *testing.T
 	require.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, textChats, "the text-only Broadcast's message per Binding")
 	sends := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
 	assert.JSONEq(t, `{"is_disabled":true}`, sends[0].String("link_preview_options"))
-	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
+	assert.Equal(t, sendstate.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 }
 
 // A caption over 1024 once rendered fails that message alone, as it does in a step: Lacuna's draft

@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // google is Google's OpenID Connect sign-in. The id_token carries the profile, so the
@@ -66,14 +67,14 @@ func oidcProfile(ctx context.Context, x Exchange) (Profile, error) {
 // other address (a Google account created over someone else's mailbox) the claim is weak
 // evidence, so the address is refused and the person signs up by email instead. This is
 // Google's own guidance for relying on the claim.
-func googleTrust(p Profile) Reason {
+func googleTrust(p Profile) signinreason.Reason {
 	if p.Email == "" || !p.EmailVerified {
-		return ReasonEmailUnverified
+		return signinreason.EmailUnverified
 	}
 	if p.HostedDomain != "" || isGmail(p.Email) {
 		return ""
 	}
-	return ReasonEmailNotTrusted
+	return signinreason.EmailNotTrusted
 }
 
 func isGmail(email emailaddress.Address) bool {

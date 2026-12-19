@@ -1,4 +1,4 @@
-package users
+package signinjoin
 
 // JoinFacts is what the domain-join decision rests on about the Workspace whose verified Join
 // domain equals the address's domain, read before it is made (ADR 0051). Only an address proven in

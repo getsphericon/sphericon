@@ -13,6 +13,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // githubAPI is where GitHub's account and emails are read.
@@ -99,9 +100,9 @@ func githubGet(ctx context.Context, x Exchange, path string, into any) error {
 
 // githubTrust accepts the primary email when GitHub verified it, whatever its domain: GitHub
 // verifies every address it lists by mail, so it is authoritative for them all.
-func githubTrust(p Profile) Reason {
+func githubTrust(p Profile) signinreason.Reason {
 	if p.Email == "" || !p.EmailVerified {
-		return ReasonEmailUnverified
+		return signinreason.EmailUnverified
 	}
 	return ""
 }

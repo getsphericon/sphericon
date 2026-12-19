@@ -7,12 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
-	automation "github.com/getsphericon/sphericon/ent/automation"
-	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
-	automationskippedentry "github.com/getsphericon/sphericon/ent/automationskippedentry"
-	automationsteprecord "github.com/getsphericon/sphericon/ent/automationsteprecord"
-	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
-	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	consentrecord "github.com/getsphericon/sphericon/ent/consentrecord"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
@@ -20,14 +14,11 @@ import (
 	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
-	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
-	rule "github.com/getsphericon/sphericon/ent/rule"
 	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
-	webhookendpoint "github.com/getsphericon/sphericon/ent/webhookendpoint"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -104,8 +95,10 @@ import (
 	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	definitionstate "github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -116,12 +109,15 @@ import (
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
+	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -747,12 +743,12 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []site.Aut
 	}
 	return siteapiAuthorList
 }
-func (c *ConverterImpl) AutomationActivityStateToResource(source automation.ActivityState) site.AutomationActivityState {
+func (c *ConverterImpl) AutomationActivityStateToResource(source definitionstate.ActivityState) site.AutomationActivityState {
 	var siteapiAutomationActivityState site.AutomationActivityState
 	switch source {
-	case automation.ActivityStateActive:
+	case definitionstate.ActivityStateActive:
 		siteapiAutomationActivityState = site.AutomationActivityStateActive
-	case automation.ActivityStateInactive:
+	case definitionstate.ActivityStateInactive:
 		siteapiAutomationActivityState = site.AutomationActivityStateInactive
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -785,12 +781,12 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		pString2 = source.Automation.PublicName
 	}
 	siteapiSiteAutomationResource.PublicName = automationPublicName(pString2)
-	var pAutomationActivityState *automation.ActivityState
+	var pDefinitionstateActivityState *definitionstate.ActivityState
 	if source.Automation != nil {
-		pAutomationActivityState = &source.Automation.ActivityState
+		pDefinitionstateActivityState = &source.Automation.ActivityState
 	}
-	if pAutomationActivityState != nil {
-		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pDefinitionstateActivityState)
 	}
 	siteapiSiteAutomationResource.PublicationDecision = automationPublicationDecision(c, source.Automation)
 	var pEntAutomationVersion *ent.AutomationVersion
@@ -924,12 +920,12 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 		pString2 = source.Automation.PublicName
 	}
 	siteapiSiteAutomationResource.PublicName = automationPublicName(pString2)
-	var pAutomationActivityState *automation.ActivityState
+	var pDefinitionstateActivityState *definitionstate.ActivityState
 	if source.Automation != nil {
-		pAutomationActivityState = &source.Automation.ActivityState
+		pDefinitionstateActivityState = &source.Automation.ActivityState
 	}
-	if pAutomationActivityState != nil {
-		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pDefinitionstateActivityState)
 	}
 	siteapiSiteAutomationResource.PublicationDecision = automationPublicationDecision(c, source.Automation)
 	var pEntAutomationVersion *ent.AutomationVersion
@@ -1517,20 +1513,20 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	}
 	return siteapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState) site.BroadcastSendState {
+func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.SendState) site.BroadcastSendState {
 	var siteapiBroadcastSendState site.BroadcastSendState
 	switch source {
-	case broadcast.SendStateCancelled:
+	case sendstate.SendStateCancelled:
 		siteapiBroadcastSendState = site.BroadcastSendStateCancelled
-	case broadcast.SendStateDraft:
+	case sendstate.SendStateDraft:
 		siteapiBroadcastSendState = site.BroadcastSendStateDraft
-	case broadcast.SendStateFailed:
+	case sendstate.SendStateFailed:
 		siteapiBroadcastSendState = site.BroadcastSendStateFailed
-	case broadcast.SendStateScheduled:
+	case sendstate.SendStateScheduled:
 		siteapiBroadcastSendState = site.BroadcastSendStateScheduled
-	case broadcast.SendStateSending:
+	case sendstate.SendStateSending:
 		siteapiBroadcastSendState = site.BroadcastSendStateSending
-	case broadcast.SendStateSent:
+	case sendstate.SendStateSent:
 		siteapiBroadcastSendState = site.BroadcastSendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1570,12 +1566,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pInt643 = source.Broadcast.TopicID
 	}
 	siteapiSiteBroadcastSummary.TopicId = nilEntityID(pInt643)
-	var pBroadcastSendState *broadcast.SendState
+	var pSendstateSendState *sendstate.SendState
 	if source.Broadcast != nil {
-		pBroadcastSendState = &source.Broadcast.SendState
+		pSendstateSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastSendState != nil {
-		siteapiSiteBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
+	if pSendstateSendState != nil {
+		siteapiSiteBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -3108,12 +3104,12 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		pString2 = source.Automation.PublicName
 	}
 	siteapiSiteAutomationResource.PublicName = automationPublicName(pString2)
-	var pAutomationActivityState *automation.ActivityState
+	var pDefinitionstateActivityState *definitionstate.ActivityState
 	if source.Automation != nil {
-		pAutomationActivityState = &source.Automation.ActivityState
+		pDefinitionstateActivityState = &source.Automation.ActivityState
 	}
-	if pAutomationActivityState != nil {
-		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pDefinitionstateActivityState)
 	}
 	siteapiSiteAutomationResource.PublicationDecision = automationPublicationDecision(c, source.Automation)
 	var pEntAutomationVersion *ent.AutomationVersion
@@ -3258,12 +3254,12 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	if pInt64 != nil {
 		siteapiSiteEmailBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pBroadcastSendState *broadcast.SendState
+	var pSendstateSendState *sendstate.SendState
 	if source.Broadcast != nil {
-		pBroadcastSendState = &source.Broadcast.SendState
+		pSendstateSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastSendState != nil {
-		siteapiSiteEmailBroadcastResource.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
+	if pSendstateSendState != nil {
+		siteapiSiteEmailBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -3479,58 +3475,58 @@ func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) site
 	siteapiEnrollStep.AutomationId = EntityID(source.AutomationID)
 	return siteapiEnrollStep
 }
-func (c *ConverterImpl) EnrollmentExitReasonToResource(source automationrun.ExitReason) site.EnrollmentExitReason {
+func (c *ConverterImpl) EnrollmentExitReasonToResource(source runstate.ExitReason) site.EnrollmentExitReason {
 	var siteapiEnrollmentExitReason site.EnrollmentExitReason
 	switch source {
-	case automationrun.ExitReasonConfigured:
+	case runstate.ExitReasonConfigured:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonConfigured
-	case automationrun.ExitReasonDeactivated:
+	case runstate.ExitReasonDeactivated:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonDeactivated
-	case automationrun.ExitReasonDirect:
+	case runstate.ExitReasonDirect:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonDirect
-	case automationrun.ExitReasonMerged:
+	case runstate.ExitReasonMerged:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonMerged
-	case automationrun.ExitReasonReply:
+	case runstate.ExitReasonReply:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonReply
-	case automationrun.ExitReasonTelegramLink:
+	case runstate.ExitReasonTelegramLink:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonTelegramLink
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiEnrollmentExitReason
 }
-func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.FailureKind) site.EnrollmentFailureKind {
+func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureKind) site.EnrollmentFailureKind {
 	var siteapiEnrollmentFailureKind site.EnrollmentFailureKind
 	switch source {
-	case automationrun.FailureKindBlockedAddress:
+	case runstate.FailureKindBlockedAddress:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindBlockedAddress
-	case automationrun.FailureKindExecution:
+	case runstate.FailureKindExecution:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindExecution
-	case automationrun.FailureKindHTTPStatus:
+	case runstate.FailureKindHTTPStatus:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindHTTPStatus
-	case automationrun.FailureKindInvalidBody:
+	case runstate.FailureKindInvalidBody:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindInvalidBody
-	case automationrun.FailureKindNetwork:
+	case runstate.FailureKindNetwork:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindNetwork
-	case automationrun.FailureKindTimeout:
+	case runstate.FailureKindTimeout:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindTimeout
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiEnrollmentFailureKind
 }
-func (c *ConverterImpl) EnrollmentProgressStateToResource(source automationrun.ProgressState) site.EnrollmentProgressState {
+func (c *ConverterImpl) EnrollmentProgressStateToResource(source runstate.ProgressState) site.EnrollmentProgressState {
 	var siteapiEnrollmentProgressState site.EnrollmentProgressState
 	switch source {
-	case automationrun.ProgressStateActive:
+	case runstate.ProgressStateActive:
 		siteapiEnrollmentProgressState = site.EnrollmentProgressStateActive
-	case automationrun.ProgressStateCompleted:
+	case runstate.ProgressStateCompleted:
 		siteapiEnrollmentProgressState = site.EnrollmentProgressStateCompleted
-	case automationrun.ProgressStateExited:
+	case runstate.ProgressStateExited:
 		siteapiEnrollmentProgressState = site.EnrollmentProgressStateExited
-	case automationrun.ProgressStateFailed:
+	case runstate.ProgressStateFailed:
 		siteapiEnrollmentProgressState = site.EnrollmentProgressStateFailed
-	case automationrun.ProgressStateGoalReached:
+	case runstate.ProgressStateGoalReached:
 		siteapiEnrollmentProgressState = site.EnrollmentProgressStateGoalReached
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -3617,12 +3613,12 @@ func (c *ConverterImpl) EnrollmentsToResources(source []*ent.AutomationRun) []si
 	}
 	return siteapiEnrollmentResourceList
 }
-func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPolicy) site.EntryPolicy {
+func (c *ConverterImpl) EntryPolicyToResource(source entrypolicy.EntryPolicy) site.EntryPolicy {
 	var siteapiEntryPolicy site.EntryPolicy
 	switch source {
-	case automationversion.EntryPolicyAgain:
+	case entrypolicy.EntryPolicyAgain:
 		siteapiEntryPolicy = site.EntryPolicyAgain
-	case automationversion.EntryPolicyOnce:
+	case entrypolicy.EntryPolicyOnce:
 		siteapiEntryPolicy = site.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4618,12 +4614,12 @@ func (c *ConverterImpl) OAuthRequestToResource(source *oauthclients.Request) sit
 	}
 	return siteapiSiteOAuthAuthorizationRequest
 }
-func (c *ConverterImpl) OnsiteFormActivityState(source onsiteform.ActivityState) site.SiteOnsiteFormActivityState {
+func (c *ConverterImpl) OnsiteFormActivityState(source definitionstate.ActivityState) site.SiteOnsiteFormActivityState {
 	var siteapiSiteOnsiteFormActivityState site.SiteOnsiteFormActivityState
 	switch source {
-	case onsiteform.ActivityStateActive:
+	case definitionstate.ActivityStateActive:
 		siteapiSiteOnsiteFormActivityState = site.SiteOnsiteFormActivityStateActive
-	case onsiteform.ActivityStateInactive:
+	case definitionstate.ActivityStateInactive:
 		siteapiSiteOnsiteFormActivityState = site.SiteOnsiteFormActivityStateInactive
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4691,16 +4687,16 @@ func (c *ConverterImpl) OnsiteFormDevice(source onsiteformdef.Device) site.SiteO
 	}
 	return siteapiSiteOnsiteFormDevice
 }
-func (c *ConverterImpl) OnsiteFormFormat(source onsiteform.Format) site.SiteOnsiteFormFormat {
+func (c *ConverterImpl) OnsiteFormFormat(source onsiteformdef.Format) site.SiteOnsiteFormFormat {
 	var siteapiSiteOnsiteFormFormat site.SiteOnsiteFormFormat
 	switch source {
-	case onsiteform.FormatBar:
+	case onsiteformdef.FormatBar:
 		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatBar
-	case onsiteform.FormatEmbedded:
+	case onsiteformdef.FormatEmbedded:
 		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatEmbedded
-	case onsiteform.FormatPopup:
+	case onsiteformdef.FormatPopup:
 		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatPopup
-	case onsiteform.FormatSlideIn:
+	case onsiteformdef.FormatSlideIn:
 		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatSlideIn
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -5987,12 +5983,12 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 	}
 	return siteapiRuleActionType
 }
-func (c *ConverterImpl) RuleActivityStateToResource(source rule.ActivityState) site.RuleActivityState {
+func (c *ConverterImpl) RuleActivityStateToResource(source definitionstate.ActivityState) site.RuleActivityState {
 	var siteapiRuleActivityState site.RuleActivityState
 	switch source {
-	case rule.ActivityStateActive:
+	case definitionstate.ActivityStateActive:
 		siteapiRuleActivityState = site.RuleActivityStateActive
-	case rule.ActivityStateInactive:
+	case definitionstate.ActivityStateInactive:
 		siteapiRuleActivityState = site.RuleActivityStateInactive
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -6104,12 +6100,12 @@ func (c *ConverterImpl) RuleListedToResource(source rules.Listed) (site.SiteRule
 	}
 	siteapiSiteRuleResource.Condition = siteapiRuleCondition
 	siteapiSiteRuleResource.Actions = ruleEditedActions(c, source.Rule)
-	var pRuleActivityState *rule.ActivityState
+	var pDefinitionstateActivityState *definitionstate.ActivityState
 	if source.Rule != nil {
-		pRuleActivityState = &source.Rule.ActivityState
+		pDefinitionstateActivityState = &source.Rule.ActivityState
 	}
-	if pRuleActivityState != nil {
-		siteapiSiteRuleResource.ActivityState = c.RuleActivityStateToResource(*pRuleActivityState)
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteRuleResource.ActivityState = c.RuleActivityStateToResource(*pDefinitionstateActivityState)
 	}
 	siteapiSiteRuleResource.PublicationDecision = rulePublicationDecision(c, source.Rule)
 	var pEntRuleVersion *ent.RuleVersion
@@ -6835,25 +6831,61 @@ func (c *ConverterImpl) SkippedEntriesListPage(source pagination.Page[*ent.Autom
 	siteapiSiteSkippedEntriesListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteSkippedEntriesListOK
 }
-func (c *ConverterImpl) SkippedEntryReasonToResource(source automationskippedentry.Reason) site.SkippedEntryReason {
+func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipReason) site.SkippedEntryReason {
 	var siteapiSkippedEntryReason site.SkippedEntryReason
 	switch source {
-	case automationskippedentry.ReasonActiveEnrollment:
+	case automationstep.SkipActiveEnrollment:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonActiveEnrollment
-	case automationskippedentry.ReasonCooldown:
+	case automationstep.SkipContactErased:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipControlGroup:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipCooldown:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonCooldown
-	case automationskippedentry.ReasonCycle:
+	case automationstep.SkipCycle:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonCycle
-	case automationskippedentry.ReasonEnrollmentCeiling:
+	case automationstep.SkipDateTrigger:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipEnrollmentCeiling:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonEnrollmentCeiling
-	case automationskippedentry.ReasonMissed:
+	case automationstep.SkipFrequencyCap:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipInactiveTarget:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipMissed:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonMissed
-	case automationskippedentry.ReasonNoEnrollmentKey:
+	case automationstep.SkipNoDestination:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoEnrollmentKey:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonNoEnrollmentKey
-	case automationskippedentry.ReasonOnce:
+	case automationstep.SkipNoField:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoLocalTime:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoMembers:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoProperty:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoSystemSender:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNotifyCap:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipOnce:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonOnce
-	case automationskippedentry.ReasonSendLocked:
+	case automationstep.SkipRenderFailed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipSendLocked:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonSendLocked
+	case automationstep.SkipSuppressed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipTypeMismatch:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipUnconfirmed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipUnsubscribedEverything:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipUnsubscribedSource:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -6974,12 +7006,12 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	if pInt64 != nil {
 		siteapiSiteSmsBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pBroadcastSendState *broadcast.SendState
+	var pSendstateSendState *sendstate.SendState
 	if source.Broadcast != nil {
-		pBroadcastSendState = &source.Broadcast.SendState
+		pSendstateSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastSendState != nil {
-		siteapiSiteSmsBroadcastResource.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
+	if pSendstateSendState != nil {
+		siteapiSiteSmsBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -7230,14 +7262,14 @@ func (c *ConverterImpl) StepMessageStateToResource(source deliverystate.State) s
 	}
 	return siteapiStepMessageState
 }
-func (c *ConverterImpl) StepOutcomeToResource(source automationsteprecord.Outcome) site.StepOutcome {
+func (c *ConverterImpl) StepOutcomeToResource(source automationstep.Outcome) site.StepOutcome {
 	var siteapiStepOutcome site.StepOutcome
 	switch source {
-	case automationsteprecord.OutcomeDone:
+	case automationstep.OutcomeDone:
 		siteapiStepOutcome = site.StepOutcomeDone
-	case automationsteprecord.OutcomePath:
+	case automationstep.OutcomePath:
 		siteapiStepOutcome = site.StepOutcomePath
-	case automationsteprecord.OutcomeSkipped:
+	case automationstep.OutcomeSkipped:
 		siteapiStepOutcome = site.StepOutcomeSkipped
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7265,6 +7297,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		siteapiStepSkipReason = site.StepSkipReasonFrequencyCap
 	case automationstep.SkipInactiveTarget:
 		siteapiStepSkipReason = site.StepSkipReasonInactiveTarget
+	case automationstep.SkipMissed:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipNoDestination:
 		siteapiStepSkipReason = site.StepSkipReasonNoDestination
 	case automationstep.SkipNoEnrollmentKey:
@@ -7285,6 +7319,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		siteapiStepSkipReason = site.StepSkipReasonOnce
 	case automationstep.SkipRenderFailed:
 		siteapiStepSkipReason = site.StepSkipReasonRenderFailed
+	case automationstep.SkipSendLocked:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipSuppressed:
 		siteapiStepSkipReason = site.StepSkipReasonSuppressed
 	case automationstep.SkipTypeMismatch:
@@ -7521,12 +7557,12 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	if pInt64 != nil {
 		siteapiSiteTelegramBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pBroadcastSendState *broadcast.SendState
+	var pSendstateSendState *sendstate.SendState
 	if source.Broadcast != nil {
-		pBroadcastSendState = &source.Broadcast.SendState
+		pSendstateSendState = &source.Broadcast.SendState
 	}
-	if pBroadcastSendState != nil {
-		siteapiSiteTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
+	if pSendstateSendState != nil {
+		siteapiSiteTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -8146,14 +8182,14 @@ func (c *ConverterImpl) WebhookAttemptsToResources(source []*ent.WebhookAttempt)
 	}
 	return siteapiSiteWebhookAttemptList
 }
-func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) site.WebhookDisabledReason {
+func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookdisabled.Reason) site.WebhookDisabledReason {
 	var siteapiWebhookDisabledReason site.WebhookDisabledReason
 	switch source {
-	case webhookendpoint.DisabledReasonGone:
+	case webhookdisabled.ReasonGone:
 		siteapiWebhookDisabledReason = site.WebhookDisabledReasonGone
-	case webhookendpoint.DisabledReasonOwner:
+	case webhookdisabled.ReasonOwner:
 		siteapiWebhookDisabledReason = site.WebhookDisabledReasonOwner
-	case webhookendpoint.DisabledReasonPersistentFailure:
+	case webhookdisabled.ReasonPersistentFailure:
 		siteapiWebhookDisabledReason = site.WebhookDisabledReasonPersistentFailure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -8188,11 +8224,11 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		pTimeTime = source.WebhookEndpoint.DisabledAt
 	}
 	siteapiSiteWebhookEndpointResource.DisabledAt = optTimestamp(pTimeTime)
-	var pWebhookendpointDisabledReason *webhookendpoint.DisabledReason
+	var pWebhookdisabledReason *webhookdisabled.Reason
 	if source.WebhookEndpoint != nil {
-		pWebhookendpointDisabledReason = source.WebhookEndpoint.DisabledReason
+		pWebhookdisabledReason = source.WebhookEndpoint.DisabledReason
 	}
-	siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, pWebhookendpointDisabledReason)
+	siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, pWebhookdisabledReason)
 	siteapiSiteWebhookEndpointResource.Failure = webhookFailure(c, source.WebhookEndpoint)
 	var pInt642 *int64
 	if source.WebhookEndpoint != nil {

@@ -4,11 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -164,7 +165,7 @@ func TestPublishMakesTheDraftLiveAndInFlightEnrollmentsKeepTheirVersion(t *testi
 
 	published, err := m.Publish(ctx, acme, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID))
 	require.NoError(t, err)
-	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
+	assert.Equal(t, definitionstate.ActivityStateActive, published.ActivityState)
 	liveAfter := liveSteps(t, published)
 	assert.Equal(t, edited, liveAfter)
 	_, draft := versioneddefinition.LiveAndDraft(published)

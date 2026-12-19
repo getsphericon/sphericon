@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -46,7 +49,7 @@ const candidatePage = 500
 func (m *Module) DateDue(ctx context.Context, client *ent.Unscoped) ([]*ent.Automation, error) {
 	return client.Automation.Query().
 		Where(
-			automation.ActivityStateEQ(automation.ActivityStateActive),
+			automation.ActivityStateEQ(definitionstate.ActivityStateActive),
 			automation.ArchivedAtIsNil(),
 			automation.HasLiveVersionWith(automationversion.Or(
 				automationversion.TriggerDateNotNil(), automationversion.TriggerSegmentNotNil(),
@@ -305,7 +308,7 @@ func (m *StepExecution) decideOccurrence(ctx context.Context, s *ent.Scoped, c o
 				return false, err
 			}
 			if written.SendLocked {
-				return false, recordSkip(ctx, ts, a.ID, held.ID, *o, automationskippedentry.ReasonSendLocked)
+				return false, recordSkip(ctx, ts, a.ID, held.ID, *o, automationstep.SkipSendLocked)
 			}
 			if c.late || c.now.Sub(at) < lateBound {
 				return true, nil
@@ -316,7 +319,7 @@ func (m *StepExecution) decideOccurrence(ctx context.Context, s *ent.Scoped, c o
 				// nothing.
 				return false, nil
 			}
-			return false, recordSkip(ctx, ts, a.ID, held.ID, *o, automationskippedentry.ReasonMissed)
+			return false, recordSkip(ctx, ts, a.ID, held.ID, *o, automationstep.SkipMissed)
 		})
 	})
 	return err
@@ -348,7 +351,7 @@ func occurrenceDecided(ctx context.Context, s *ent.Scoped, automationID, contact
 			automationskippedentry.AutomationID(automationID),
 			automationskippedentry.ContactID(contactID),
 			automationskippedentry.Occurrence(stored),
-			automationskippedentry.ReasonNEQ(automationskippedentry.ReasonSendLocked),
+			automationskippedentry.ReasonNEQ(automationstep.SkipSendLocked),
 		).
 		Exist(ctx)
 }
