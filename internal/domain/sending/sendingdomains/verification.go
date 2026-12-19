@@ -59,20 +59,9 @@ func (m *Module) checkDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingD
 	if err != nil {
 		return err
 	}
-	var lost bool
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		var err error
-		lost, err = m.recordDKIM(ctx, ts, pub, dom, verified, m.now())
-		return err
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		return m.recordDKIM(ctx, ts, pub, dom, verified, m.now())
 	})
-	if err != nil {
-		return err
-	}
-	if lost {
-		slog.WarnContext(ctx, "sending domain DKIM verification lost",
-			"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "domain", dom.Domain)
-	}
-	return nil
 }
 
 // checkDMARC looks the domain's DMARC record up and stores the answer (recordDMARC). A failed
@@ -95,11 +84,11 @@ func (m *Module) checkDMARC(ctx context.Context, s *ent.Scoped, dom *ent.Sending
 // the kept domain as the check read it before its lookup. The write is a compare-and-swap on the
 // state the check read and lands only while the domain is still kept: a check that lost to another
 // one, or a domain deleted during the lookup, stores nothing, and the stored state is the answer.
-// It returns lost, whether this write took the verification away; a loss publishes
-// sendingevents.SendingDomainVerificationLost on pub, so the Owners are told once per loss (ADR 0046,
-// ADR 0105): s and pub are the transaction's. A check's outcome is not an edit by whoever asked
+// A loss publishes sendingevents.SendingDomainVerificationLost on pub, so the Owners are told once per
+// loss (ADR 0046, ADR 0105), and is no error of the application's to log: s and pub are the
+// transaction's. A check's outcome is not an edit by whoever asked
 // for it: the write is left out of the Audit log (events.Unaudited), as is recordDMARC's.
-func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publisher, dom *ent.SendingDomain, verified bool, now time.Time) (lost bool, err error) {
+func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publisher, dom *ent.SendingDomain, verified bool, now time.Time) error {
 	actor := s.Actor()
 	s = events.Unaudited(s)
 	trigger := DKIMMissing
@@ -110,27 +99,27 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		// Lost the swap: another check moved the domain, its selector or key moved, or it is
 		// deleted or gone. The stored state is the answer.
-		return false, nil
+		return nil
 	}
 	if err != nil {
-		return false, err
+		return err
 	}
 	if !moved {
 		// The check found what the state says: only the check time moves, while the domain is
 		// still the one the check judged.
 		_, err := s.SendingDomain().Update().Where(asJudged(dom)...).SetLastCheckedAt(now).Save(ctx)
-		return false, err
+		return err
 	}
 	if verified {
 		userID, err := events.UserOf(actor)
 		if err != nil {
-			return false, err
+			return err
 		}
-		return false, pub.Publish(ctx, &sendingevents.SendingDomainVerified{
+		return pub.Publish(ctx, &sendingevents.SendingDomainVerified{
 			WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, UserID: userID, OccurredAt: now,
 		})
 	}
-	return true, pub.Publish(ctx, &sendingevents.SendingDomainVerificationLost{
+	return pub.Publish(ctx, &sendingevents.SendingDomainVerificationLost{
 		WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, Domain: dom.Domain,
 		Record: dom.DkimSelector + "._domainkey." + dom.Domain,
 	})
