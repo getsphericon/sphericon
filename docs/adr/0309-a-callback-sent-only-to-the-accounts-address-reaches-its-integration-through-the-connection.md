@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3192]
 ---
 
 # A callback sent only to the account's address reaches its Integration through the Connection

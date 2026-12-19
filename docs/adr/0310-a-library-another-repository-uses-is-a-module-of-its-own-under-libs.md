@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3186]
 ---
 
 # A library another repository uses is a module of its own under libs
