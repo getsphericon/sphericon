@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // SiteAuthSigninProviders lists the Sign-in providers the Instance enabled, for the buttons
@@ -58,17 +59,17 @@ func (h *Handlers) SiteAuthSigninStart(_ context.Context, params siteapi.SiteAut
 // did becomes the cookie or the redirect here.
 func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.SiteAuthSigninCallbackParams) (*siteapi.SiteAuthSigninCallbackFound, error) {
 	if !h.Signin.Has(params.Provider) {
-		return h.signinRefused(signinprovider.Flow{}, signinprovider.ReasonProviderUnavailable), nil
+		return h.signinRefused(signinprovider.Flow{}, signinreason.ProviderUnavailable), nil
 	}
 	flow, err := h.Signin.OpenFlow(params.SIGNIN.Or(""), params.Provider)
 	if err != nil || !flow.StateMatches(params.State.Or("")) {
-		return h.signinRefused(signinprovider.Flow{}, signinprovider.ReasonInvalidState), nil
+		return h.signinRefused(signinprovider.Flow{}, signinreason.InvalidState), nil
 	}
 	if params.Error.Set {
 		return h.signinRefused(flow, providerErrorReason(params.Error.Value)), nil
 	}
 	if params.Code.Or("") == "" {
-		return h.signinRefused(flow, signinprovider.ReasonProviderError), nil
+		return h.signinRefused(flow, signinreason.ProviderError), nil
 	}
 
 	session := params.JWT.Or("")
@@ -142,7 +143,7 @@ func flowPage(flow signinprovider.Flow, refused bool) applink.Link {
 // signinRefused is the redirect of a flow that did not succeed: the login page with the
 // Reason (the settings page for a link), and the flow cookie cleared so a finished flow
 // leaves nothing behind. A refusal before any flow was opened passes the zero Flow.
-func (h *Handlers) signinRefused(flow signinprovider.Flow, reason signinprovider.Reason) *siteapi.SiteAuthSigninCallbackFound {
+func (h *Handlers) signinRefused(flow signinprovider.Flow, reason signinreason.Reason) *siteapi.SiteAuthSigninCallbackFound {
 	return &siteapi.SiteAuthSigninCallbackFound{
 		Location:  flowPage(flow, true).With(url.Values{"error": {string(reason)}}).String(),
 		SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
@@ -151,9 +152,9 @@ func (h *Handlers) signinRefused(flow signinprovider.Flow, reason signinprovider
 
 // providerErrorReason maps the `error` a provider sent back (RFC 6749 section 4.1.2.1) to the
 // Reason shown: a person who said no is told so, anything else is the provider's failure.
-func providerErrorReason(code string) signinprovider.Reason {
+func providerErrorReason(code string) signinreason.Reason {
 	if code == "access_denied" {
-		return signinprovider.ReasonDenied
+		return signinreason.Denied
 	}
-	return signinprovider.ReasonProviderError
+	return signinreason.ProviderError
 }

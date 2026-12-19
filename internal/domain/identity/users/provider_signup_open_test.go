@@ -9,12 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // usersOnClosedSignUp is the Users module over an Instance whose sign-up is closed: a switch of the
@@ -37,7 +37,7 @@ func TestAProviderUserIsNotCreatedOnceSignUpIsClosed(t *testing.T) {
 
 	refused, ok := errors.AsType[*users.SigninRefusedError](err)
 	require.True(t, ok, "got %v", err)
-	assert.Equal(t, signinprovider.ReasonSignupClosed, refused.Reason)
+	assert.Equal(t, signinreason.SignupClosed, refused.Reason)
 }
 
 // An Invitation never reads the switch: its sign-in creates its User on a closed Instance.

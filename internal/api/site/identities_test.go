@@ -11,10 +11,10 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 const (
@@ -258,7 +258,7 @@ func TestIdentitiesLinkingASubjectOfAnotherUserIsRefused(t *testing.T) {
 	resp := link(t, fake, b, sams, fixtures.MemberMaryPassword)
 
 	reason := refusalCode(t, resp, settingsPath)
-	assert.Equal(t, signinprovider.ReasonIdentityInUse, reason)
+	assert.Equal(t, signinreason.IdentityInUse, reason)
 	after := listIdentities(t, b)
 	assert.Equal(t, before.Items, after.Items)
 	owner, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(fixtures.SamGoogleIdentitySubject)).QueryUser().Only(t.Context())
@@ -274,7 +274,7 @@ func TestIdentitiesLinkingADeniedConsentReportsItOnTheSettingsPage(t *testing.T)
 	resp := b.Get(t, fake.Deny(t, providerURL(t, started)))
 
 	reason := refusalCode(t, resp, settingsPath)
-	assert.Equal(t, signinprovider.ReasonDenied, reason)
+	assert.Equal(t, signinreason.Denied, reason)
 }
 
 func TestIdentitiesALinkFlowOfASessionThatEndedIsRefused(t *testing.T) {
@@ -289,7 +289,7 @@ func TestIdentitiesALinkFlowOfASessionThatEndedIsRefused(t *testing.T) {
 	resp := b.Get(t, callback)
 
 	reason := refusalCode(t, resp, settingsPath)
-	assert.Equal(t, signinprovider.ReasonInvalidState, reason)
+	assert.Equal(t, signinreason.InvalidState, reason)
 	linked, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(maryAtWork.Subject)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, linked)
