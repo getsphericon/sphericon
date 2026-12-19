@@ -31,7 +31,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	// only in the app, never through /api.
 	in := inputs.WebhookCreate(req)
 	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
-	e, err := h.Webhooks.Create(ctx, auth.TokenScoped(ctx), in)
+	e, err := h.WebhookEditing.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 		return nil, err
 	}
 	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
-	e, err := h.Webhooks.Update(ctx, auth.TokenScoped(ctx), id, in)
+	e, err := h.WebhookEditing.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
 	}

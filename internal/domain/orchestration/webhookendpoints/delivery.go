@@ -125,10 +125,7 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 			return err
 		}
 		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
-			if err := record(l.Scope(), pub, true); err != nil {
-				return err
-			}
-			return m.forgetUnsubscribed(ctx, l)
+			return record(l.Scope(), pub, true)
 		})
 	})
 }

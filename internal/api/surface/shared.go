@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -116,7 +117,9 @@ type Shared struct {
 	// Transactional send used it (a use case, ADR 0132).
 	TemplateEditing *templateediting.UseCase
 	Webhooks        *webhookendpoints.Module
-	Outbound        *outboundmessages.Module
+	// WebhookEditing creates and edits a Webhook endpoint (a use case, ADR 0187).
+	WebhookEditing *webhookendpointediting.UseCase
+	Outbound       *outboundmessages.Module
 
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or

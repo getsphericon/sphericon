@@ -18,23 +18,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // observing observes AttentionLoss: its first endpoint is subscribed to the resolved event and the
-// Workspace has observed the fixture's lost Sending domain (fixtures/attention_items.yml). Its
-// endpoints module is the container's, which hands the observation the end of a subscription.
+// Workspace has observed the fixture's lost Sending domain (fixtures/attention_items.yml).
 type observing struct {
 	t         *testing.T
 	env       *testhelper.TestEnv
 	endpoints *webhookendpoints.Module
+	editing   *webhookendpointediting.UseCase
 	module    *attentionobservation.Module
 }
 
 func newObserving(t *testing.T) *observing {
 	t.Helper()
 	env := testhelper.Setup(t)
-	return &observing{t: t, env: env, endpoints: testhelper.Module[*webhookendpoints.Module](env), module: testhelper.Module[*attentionobservation.Module](env)}
+	return &observing{t: t, env: env, endpoints: testhelper.Module[*webhookendpoints.Module](env), editing: testhelper.Module[*webhookendpointediting.UseCase](env), module: testhelper.Module[*attentionobservation.Module](env)}
 }
 
 func (o *observing) scope() *ent.Scoped { return o.env.DB.Scoped(fixtures.AttentionLossID) }
@@ -53,7 +54,7 @@ func (o *observing) subscribed() *ent.WebhookEndpoint {
 func (o *observing) subscribeToAttention() {
 	o.t.Helper()
 	e := o.endpoint(fixtures.WebhookAttentionLossSecondID)
-	_, err := o.endpoints.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
+	_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 		Revision: new(e.Revision), EventTypes: patch.Set([]string{orchestrationevents.NameAttentionResolved}),
 	})
 	require.NoError(o.t, err)
@@ -86,14 +87,14 @@ func TestObservationAfterLosingTheLastSubscriber(t *testing.T) {
 	}{
 		{"filter replaced", func(o *observing) error {
 			e := o.subscribed()
-			_, err := o.endpoints.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
+			_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 				Revision: new(e.Revision), EventTypes: patch.Set([]string{"contact.created"}),
 			})
 			return err
 		}},
 		{"disabled by owner", func(o *observing) error {
 			e := o.subscribed()
-			_, err := o.endpoints.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
+			_, err := o.editing.Update(o.t.Context(), o.scope(), e.ID, webhookendpoints.UpdateInput{
 				Revision: new(e.Revision), Enabled: patch.Set(false),
 			})
 			return err
@@ -112,14 +113,14 @@ func TestObservationAfterLosingTheLastSubscriber(t *testing.T) {
 			require.NotZero(t, items)
 
 			require.NoError(t, tc.lose(o))
-			items, baseline = o.stored()
-			assert.Zero(t, items, "the items go with the last subscriber")
-			assert.False(t, baseline, "the baseline goes with the last subscriber")
-
 			o.subscribeToAttention()
 			o.observe()
+
 			resolutions := testhelper.Queued[*orchestrationevents.AttentionChange](t, o.env, orchestrationevents.NameAttentionResolved)
-			assert.Empty(t, resolutions)
+			assert.Empty(t, resolutions, "a subscription that began after the observation does not report what it saw")
+			items, baseline = o.stored()
+			assert.Zero(t, items)
+			assert.True(t, baseline, "the observation after the gap is a first one")
 		})
 	}
 }

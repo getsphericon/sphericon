@@ -41,7 +41,7 @@ type license bool
 func (l license) Licensed() bool { return bool(l) }
 
 func module(env *testhelper.TestEnv, lic webhookendpoints.Licensing) *webhookendpoints.Module {
-	return webhookendpoints.New(env.Bus, env.Cipher, lic, webhook.NewClient(2*time.Second), nil, time.Now)
+	return webhookendpoints.New(env.Bus, env.Cipher, lic, webhook.NewClient(2*time.Second), time.Now)
 }
 
 // aimedAtHeader is the header on which redirecting names the URL the delivery was aimed at, which the
@@ -69,7 +69,7 @@ func moduleAllowing(t *testing.T, env *testhelper.TestEnv, rcv *receiver) *webho
 	t.Helper()
 	u, err := url.Parse(rcv.srv.URL)
 	require.NoError(t, err)
-	return webhookendpoints.New(env.Bus, env.Cipher, nil, redirecting{to: u}, nil, time.Now)
+	return webhookendpoints.New(env.Bus, env.Cipher, nil, redirecting{to: u}, time.Now)
 }
 
 // Fixtures (workspace 1): endpoint 100 (codebasics, filtered, secret whsec_Mf...)
@@ -506,7 +506,7 @@ func newRecordingOf(t *testing.T, workspace, endpointID int64) *recording {
 	t.Helper()
 	env := testhelper.Setup(t)
 	r := &recording{t: t, env: env, workspace: workspace, endpointID: endpointID, now: env.FixturesNow()}
-	r.mod = webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), nil, func() time.Time { return r.now })
+	r.mod = webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), func() time.Time { return r.now })
 	return r
 }
 
@@ -679,7 +679,7 @@ func TestRecordDeliveryDisablesWhenTheRunReachedTheCountAndTheWindow(t *testing.
 // Without a System sender the endpoint still disables.
 func TestRecordDeliveryDisablesWithoutASystemSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
-	mod := webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), nil, time.Now)
+	mod := webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), time.Now)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	e, err := acme.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(t.Context())
 	require.NoError(t, err)

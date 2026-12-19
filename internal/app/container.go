@@ -182,6 +182,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
+	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -1230,15 +1231,19 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*removalcheck.Module, error) {
 		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i)), nil
 	}),
-	// The Needs attention observation: the items the webhooks diff, forgotten when the last
-	// subscriber goes.
+	// The Needs attention observation: the items the webhooks diff.
 	do.Lazy(func(i do.Injector) (*attentionobservation.Module, error) {
 		return attentionobservation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// Webhooks, the one module of the test sends and of the delivery worker: the audit.entry rule
 	// asks the Edition whether the license is active.
+	// The creation and the edit of an endpoint, which drop the Needs attention observation of a Workspace
+	// nobody subscribes to before they may begin a subscription (ADR 0187).
+	do.Lazy(func(i do.Injector) (*webhookendpointediting.UseCase, error) {
+		return webhookendpointediting.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
-		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[Clock](i)), nil
+		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host, when
 	// the operator set one.
@@ -1675,6 +1680,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
 		TemplateEditing:      do.MustInvoke[*templateediting.UseCase](i),
 		Webhooks:             do.MustInvoke[*webhookendpoints.Module](i),
+		WebhookEditing:       do.MustInvoke[*webhookendpointediting.UseCase](i),
 		Outbound:             do.MustInvoke[*outboundmessages.Module](i),
 
 		Integrations:          do.MustInvoke[*integrations.Module](i),

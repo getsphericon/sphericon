@@ -98,17 +98,15 @@ type Module struct {
 	cipher *secrets.Cipher
 	lic    Licensing
 	client webhook.Doer
-	// observation forgets the Needs attention observation when the last subscriber goes; nil when nothing observes.
-	observation AttentionForgetter
 	// now is the Instance clock a test event and a disabled endpoint are dated by.
 	now func() time.Time
 }
 
 // New builds the module. lic may be nil (unlicensed). client is the one hardened
 // outbound client, which a queued delivery (Deliver) and a test delivery (TestSend) both send
-// through. observation may be nil (nothing observes). now is the Instance clock.
-func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, observation AttentionForgetter, now func() time.Time) *Module {
-	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, observation: observation, now: now}
+// through. now is the Instance clock.
+func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, now func() time.Time) *Module {
+	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, now: now}
 }
 
 // TestResult is the outcome of one test delivery: Delivered with the receiver's Status
@@ -346,7 +344,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 		in.URL = patch.Set(u)
 	}
-	types, retypes := in.EventTypes.Get()
+	types, _ := in.EventTypes.Get()
 	if err := m.checkTypes(types); err != nil {
 		return Endpoint{}, err
 	}
@@ -368,9 +366,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			}
 			if err := authorizeSuppressionSubscription(e.EventTypes, in.AuthorizeSuppressions); err != nil {
 				return err
-			}
-			if toggles || retypes {
-				return m.forgetUnsubscribed(ctx, l)
 			}
 			return nil
 		})
@@ -398,7 +393,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err := l.WebhookEndpoint().DeleteOneID(id).Exec(ctx); err != nil {
 			return db.NotFoundAs(err, ErrNotFound)
 		}
-		return m.forgetUnsubscribed(ctx, l)
+		return nil
 	})
 }
 

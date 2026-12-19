@@ -34,7 +34,7 @@ func lowestDraw() float64 { return 0 }
 // deliverWebhookWorker is the delivery worker over a webhooks module of the test's own, which
 // sends through doer on the clock now and holds no license; its retries draw lowestDraw.
 func deliverWebhookWorker(env *testhelper.TestEnv, doer webhook.Doer, now func() time.Time) *jobs.DeliverWebhookWorker {
-	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, doer, nil, now)
+	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, doer, now)
 	return jobs.NewDeliverWebhookWorker(env.Unscoped, endpoints, lowestDraw)
 }
 

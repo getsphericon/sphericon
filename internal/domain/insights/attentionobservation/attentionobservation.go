@@ -46,9 +46,9 @@ type Module struct {
 // New builds the module. now is the Instance clock, which dates a start the source does not record.
 func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
 
-// Forget drops the previous observation, so that the next one is a silent baseline again. It runs
-// in the transaction that ends the last subscription: even a gap entirely between two observations
-// must start the next subscription with a silent baseline.
+// Forget drops the previous observation, so that the next one is a silent baseline again. A use
+// case runs it while no endpoint subscribes: an observation made by an earlier subscription is none
+// for a later one, even if the gap fell between two observations.
 func (*Module) Forget(ctx context.Context, l *ent.WorkspaceLocked) error {
 	if _, err := l.AttentionItem().Delete().Exec(ctx); err != nil {
 		return err
