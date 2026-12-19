@@ -490,6 +490,9 @@ type Converter interface {
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) externalapi.ConnectionCheckState
+	SenderWarningToResource(source connections.CheckWarning) externalapi.SenderWarning
+	// goverter:enum:transform value
+	SenderWarningCodeToResource(source connections.WarningCode) externalapi.SenderWarningCode
 	// goverter:enum:transform value
 	ConnectionCheckIssueToResource(source connections.CheckIssue) externalapi.ConnectionCheckIssue
 	// goverter:enum:transform value

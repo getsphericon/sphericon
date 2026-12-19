@@ -1590,7 +1590,6 @@ func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.Redacte
 	externalapiConnectedSesConfig.From = external.EmailAddress(source.From)
 	externalapiConnectedSesConfig.FromName = source.FromName
 	externalapiConnectedSesConfig.ConfigurationSet = connectedSesConfigurationSet(source.ConfigurationSet)
-	externalapiConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	externalapiConnectedSesConfig.Compatible = source.Compatible()
 	return externalapiConnectedSesConfig
 }
@@ -1642,6 +1641,12 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 		externalapiConnectionCheck.Features = make([]external.ConnectionFeatureCheck, len(source.Features))
 		for j := 0; j < len(source.Features); j++ {
 			externalapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
+		}
+	}
+	if source.Warnings != nil {
+		externalapiConnectionCheck.Warnings = make([]external.SenderWarning, len(source.Warnings))
+		for k := 0; k < len(source.Warnings); k++ {
+			externalapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 		}
 	}
 	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
@@ -2823,11 +2828,17 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 		return externalapiIntegrationResource, err
 	}
 	externalapiIntegrationResource.Config = externalapiIntegrationConfig
+	if source.Warnings != nil {
+		externalapiIntegrationResource.Warnings = make([]external.SenderWarning, len(source.Warnings))
+		for i := 0; i < len(source.Warnings); i++ {
+			externalapiIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
+		}
+	}
 	externalapiIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	if source.InboundAdapters != nil {
 		externalapiIntegrationResource.InboundAdapters = make([]external.InboundAdapterName, len(source.InboundAdapters))
-		for i := 0; i < len(source.InboundAdapters); i++ {
-			externalapiIntegrationResource.InboundAdapters[i] = c.InboundAdapterNameToResource(source.InboundAdapters[i])
+		for j := 0; j < len(source.InboundAdapters); j++ {
+			externalapiIntegrationResource.InboundAdapters[j] = c.InboundAdapterNameToResource(source.InboundAdapters[j])
 		}
 	}
 	externalapiIntegrationResource.HookUrl = source.HookURL
@@ -3985,6 +3996,22 @@ func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) ex
 	externalapiSendCap.SentLast24h = count(source.Sent24h)
 	return externalapiSendCap
 }
+func (c *ConverterImpl) SenderWarningCodeToResource(source connections.WarningCode) external.SenderWarningCode {
+	var externalapiSenderWarningCode external.SenderWarningCode
+	switch source {
+	case connections.WarningSettingNotFound:
+		externalapiSenderWarningCode = external.SenderWarningCodeSettingNotFound
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSenderWarningCode
+}
+func (c *ConverterImpl) SenderWarningToResource(source connections.CheckWarning) external.SenderWarning {
+	var externalapiSenderWarning external.SenderWarning
+	externalapiSenderWarning.Code = c.SenderWarningCodeToResource(source.Code)
+	externalapiSenderWarning.Property = source.Property
+	return externalapiSenderWarning
+}
 func (c *ConverterImpl) SendingDomainCreated(source external.SendingDomainResource) external.SendingDomainResourceHeaders {
 	var externalapiSendingDomainResourceHeaders external.SendingDomainResourceHeaders
 	externalapiSendingDomainResourceHeaders.Location = sendingDomainLocation(source.ID)
@@ -4213,7 +4240,6 @@ func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.Redact
 	externalapiSesCompatibleConfig.FromName = omitEmpty(source.FromName)
 	externalapiSesCompatibleConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
 	externalapiSesCompatibleConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
-	externalapiSesCompatibleConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	return externalapiSesCompatibleConfig
 }
 func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) external.SesConfig {
@@ -4224,7 +4250,6 @@ func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) ext
 	externalapiSesConfig.FromName = omitEmpty(source.FromName)
 	externalapiSesConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
 	externalapiSesConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
-	externalapiSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	return externalapiSesConfig
 }
 func (c *ConverterImpl) SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *external.SkippedEntryList {

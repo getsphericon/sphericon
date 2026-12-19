@@ -20,8 +20,6 @@ class ConnectedSesConfig(AdditionalDataHolder, BackedModel, Parsable):
     compatible: Optional[bool] = None
     # The configurationSet property
     configuration_set: Optional[SesConfigurationSetName] = None
-    # The configurationSetMissing property
-    configuration_set_missing: Optional[bool] = None
     # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
     connection_id: Optional[str] = None
     # The from property
@@ -56,7 +54,6 @@ class ConnectedSesConfig(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "compatible": lambda n : setattr(self, 'compatible', n.get_bool_value()),
             "configurationSet": lambda n : setattr(self, 'configuration_set', n.get_object_value(SesConfigurationSetName)),
-            "configurationSetMissing": lambda n : setattr(self, 'configuration_set_missing', n.get_bool_value()),
             "connectionId": lambda n : setattr(self, 'connection_id', n.get_str_value()),
             "from": lambda n : setattr(self, 'from_', n.get_str_value()),
             "fromName": lambda n : setattr(self, 'from_name', n.get_str_value()),
@@ -74,7 +71,6 @@ class ConnectedSesConfig(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_bool_value("compatible", self.compatible)
         writer.write_object_value("configurationSet", self.configuration_set)
-        writer.write_bool_value("configurationSetMissing", self.configuration_set_missing)
         writer.write_str_value("connectionId", self.connection_id)
         writer.write_str_value("from", self.from_)
         writer.write_str_value("fromName", self.from_name)

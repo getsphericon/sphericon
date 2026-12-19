@@ -68,6 +68,7 @@ const telegramBot: SiteIntegrationResource = {
   config: { kind: 'telegram', token: '', botId: 7000000001, username: 'acme_news_bot' },
   inbound: { adapter: 'telegram' },
   lastDeliveryNoticeAt: null,
+  warnings: [],
   inboundAdapters: [],
   revision: 1,
   hookUrl: 'https://app.test/hooks/omik_bot',

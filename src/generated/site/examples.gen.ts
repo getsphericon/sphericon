@@ -276,7 +276,8 @@ export function connectionCheckExample() {
   return {
     access: 'available',
     permissions: [],
-    features: []
+    features: [],
+    warnings: []
   };
 }
 

@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from .integration_resource_max_per_day import IntegrationResource_maxPerDay
     from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
     from .provider_limit_status import ProviderLimitStatus
+    from .sender_warning import SenderWarning
     from .timestamp import Timestamp
 
 @dataclass
@@ -60,6 +61,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
+    # What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+    warnings: Optional[list[SenderWarning]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IntegrationResource:
@@ -84,6 +87,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .integration_resource_max_per_day import IntegrationResource_maxPerDay
         from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
         from .provider_limit_status import ProviderLimitStatus
+        from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
         from .inbound_adapter_name import InboundAdapterName
@@ -93,6 +97,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .integration_resource_max_per_day import IntegrationResource_maxPerDay
         from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
         from .provider_limit_status import ProviderLimitStatus
+        from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -113,6 +118,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
+            "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(SenderWarning)),
         }
         return fields
     
@@ -141,6 +147,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("providerLimit", self.provider_limit)
         writer.write_int_value("revision", self.revision)
         writer.write_datetime_value("updatedAt", self.updated_at)
+        writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     
 

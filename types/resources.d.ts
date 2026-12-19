@@ -4056,10 +4056,6 @@ export default interface Resources {
           "sms": "SMS",
           "telegram": "Telegram"
         },
-        "configurationSetMissing": {
-          "body": "SES refuses messages until the configuration set “{{set}}” exists. Create the set in SES or correct its name in the provider credentials. Messages already refused are not retried.",
-          "title": "Missing configuration set"
-        },
         "create": "Connect provider",
         "createError": "Failed to save provider",
         "credentials": {
@@ -4221,6 +4217,12 @@ export default interface Resources {
           "statusOn": "On",
           "statusOnDetail": "Captures email instead of delivering it",
           "turnOn": "Turn on"
+        },
+        "warnings": {
+          "settingNotFound": {
+            "body": "The provider has nothing that matches the “{{field}}” setting. Create it at the provider or correct the setting. Messages already refused are not retried.",
+            "title": "{{field}} not found"
+          }
         }
       },
       "linkIdentity": {

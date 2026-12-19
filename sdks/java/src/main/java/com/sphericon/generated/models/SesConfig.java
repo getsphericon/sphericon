@@ -77,23 +77,14 @@ public class SesConfig implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("configurationSet");
     }
     /**
-     * Gets the configurationSetMissing property value. True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getConfigurationSetMissing() {
-        return this.backingStore.get("configurationSetMissing");
-    }
-    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("accessKeyIdLast4", (n) -> { this.setAccessKeyIdLast4(n.getObjectValue(SesConfigAccessKeyIdLast4::createFromDiscriminatorValue)); });
         deserializerMap.put("configurationSet", (n) -> { this.setConfigurationSet(n.getObjectValue(SesConfigurationSetName::createFromDiscriminatorValue)); });
-        deserializerMap.put("configurationSetMissing", (n) -> { this.setConfigurationSetMissing(n.getBooleanValue()); });
         deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
         deserializerMap.put("fromName", (n) -> { this.setFromName(n.getObjectValue(SesConfigFromName::createFromDiscriminatorValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(SesConfigKind::forValue)); });
@@ -140,7 +131,6 @@ public class SesConfig implements AdditionalDataHolder, BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeObjectValue("accessKeyIdLast4", this.getAccessKeyIdLast4());
         writer.writeObjectValue("configurationSet", this.getConfigurationSet());
-        writer.writeBooleanValue("configurationSetMissing", this.getConfigurationSetMissing());
         writer.writeStringValue("from", this.getFrom());
         writer.writeObjectValue("fromName", this.getFromName());
         writer.writeEnumValue("kind", this.getKind());
@@ -175,13 +165,6 @@ public class SesConfig implements AdditionalDataHolder, BackedModel, Parsable {
      */
     public void setConfigurationSet(@jakarta.annotation.Nullable final SesConfigurationSetName value) {
         this.backingStore.set("configurationSet", value);
-    }
-    /**
-     * Sets the configurationSetMissing property value. True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-     * @param value Value to set for the configurationSetMissing property.
-     */
-    public void setConfigurationSetMissing(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("configurationSetMissing", value);
     }
     /**
      * Sets the from property value. The from property

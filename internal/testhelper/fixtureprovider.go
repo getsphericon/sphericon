@@ -1,6 +1,7 @@
 package testhelper
 
 import (
+	"context"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -11,7 +12,26 @@ import (
 // FixtureSendingProviderID is the id of the made-up sending Provider, one the app has never heard of.
 const FixtureSendingProviderID = "fixture-sender"
 
+// FixtureWarningAPIKey is the API key of the made-up sending Provider whose check finds the key
+// itself wanting: a warning on the `apiKey` property.
+const FixtureWarningAPIKey = "key-with-warning"
+
 type fixtureSendingProvider struct{}
+
+// CheckConnection accepts every account, and warns of the property `apiKey` for FixtureWarningAPIKey.
+func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	report := &integrationv1.CheckConnectionResponse{
+		Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE,
+		Features: []*integrationv1.FeatureCheck{
+			{Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND, Availability: integrationv1.CheckState_CHECK_STATE_AVAILABLE},
+			{Capability: integrationv1.Capability_CAPABILITY_SMS_SEND, Availability: integrationv1.CheckState_CHECK_STATE_AVAILABLE},
+		},
+	}
+	if req.GetCredentials()["apiKey"] == FixtureWarningAPIKey {
+		report.Warnings = []*integrationv1.CheckWarning{{Code: integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND, Property: "apiKey"}}
+	}
+	return report, nil
+}
 
 func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 	const (

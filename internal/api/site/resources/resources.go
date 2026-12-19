@@ -914,6 +914,9 @@ type Converter interface {
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) siteapi.ConnectionCheckState
+	SenderWarningToResource(source connections.CheckWarning) siteapi.SenderWarning
+	// goverter:enum:transform value
+	SenderWarningCodeToResource(source connections.WarningCode) siteapi.SenderWarningCode
 	// goverter:enum:transform value
 	ConnectionCheckIssueToResource(source connections.CheckIssue) siteapi.ConnectionCheckIssue
 	// goverter:enum:transform value
