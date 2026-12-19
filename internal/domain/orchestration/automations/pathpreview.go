@@ -367,14 +367,14 @@ func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewW
 	o := origin{
 		Cause: noCause{}, OccurredAt: walk.at, Chain: []int64{walk.automation.ID}, KeyValue: key,
 	}
-	entry, err := judgeEntry(ctx, s, v, walk.contact.ID, o)
-	if err != nil || !entry.skipped {
+	verdict, err := judgeEntry(ctx, s, v, walk.contact.ID, o)
+	if err != nil || !verdict.skipped {
 		return nil, err
 	}
-	if err := checkEnrollStepSkip(entry.reason); err != nil {
+	if err := checkEnrollStepSkip(verdict.reason); err != nil {
 		return nil, err
 	}
-	return &entry.reason, nil
+	return &verdict.reason, nil
 }
 
 func previewOccurrence(d datetrigger.Date, cal automationstep.Contact, now time.Time) (*localcalendar.Occurrence, error) {
