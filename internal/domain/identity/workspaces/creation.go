@@ -4,12 +4,12 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // The unique constraints of the Workspaces (ADR 0106): no client can break them.
@@ -35,7 +35,7 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 	ws, err := tx.Workspace.Create().
 		SetName(name).
 		SetCollectKey(credentials.GenerateCollectKey()).
-		SetEngagementTrackingDefault(workspace.EngagementTrackingDefaultTrack).
+		SetEngagementTrackingDefault(trackingdecision.Track).
 		SetAttributionWindowDays(workspacebounds.NewAttributionWindowDaysDefault).
 		SetNillableSendCap(sendCap).
 		Save(ctx)

@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupitembounds"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 // SignupItem is one thing the Instance asks or tells a person at sign-up (ADR 0062): a required
@@ -47,7 +48,7 @@ func (SignupItem) Fields() []ent.Field {
 			MaxLen(signupitembounds.TitleMaxLength).
 			SchemaType(varchar(signupitembounds.TitleMaxLength)),
 		field.Enum("kind").
-			Values("required_acceptance", "optional_consent", "notice").
+			GoType(signupitemkind.Kind("")).
 			Immutable(),
 		// Where the item stands in the sign-up form, smallest first.
 		field.Int("position"),

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -83,7 +84,7 @@ func (_c *StaffInvitationCreate) SetNillableActivationURLEncrypted(v *string) *S
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (_c *StaffInvitationCreate) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationCreate {
+func (_c *StaffInvitationCreate) SetDeliveryState(v staffinvitationdelivery.State) *StaffInvitationCreate {
 	_c.mutation.SetDeliveryState(v)
 	return _c
 }

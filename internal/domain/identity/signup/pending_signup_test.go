@@ -8,7 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -29,7 +29,7 @@ func (r rig) openReference(t *testing.T) string {
 func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T) {
 	r := newRig(t, 5)
 
-	done, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{termsAccepted, newsUnticked})
+	done, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{termsAccepted, newsUnticked})
 
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.PendingSignupOpenEmail, done.User.Email.String())
@@ -51,12 +51,12 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 func TestAPendingSignupWithoutTheRequiredAcceptanceIsRefusedAndStaysOpen(t *testing.T) {
 	r := newRig(t, 5)
 
-	_, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{newsUnticked})
+	_, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{newsUnticked})
 
 	fields := refusedFields(t, err)
 	assert.Equal(t, []string{"signupItems"}, fields)
 	assert.False(t, r.db.User.Query().Where(user.Email(fixtures.PendingSignupOpenEmail)).ExistX(t.Context()))
-	_, err = r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{termsAccepted})
+	_, err = r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{termsAccepted})
 	require.NoError(t, err, "the corrected answers complete it")
 }
 

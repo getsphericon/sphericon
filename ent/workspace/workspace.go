@@ -8,6 +8,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 const (
@@ -1100,47 +1102,20 @@ var (
 	DefaultAbuseExempt bool
 )
 
-// EngagementTrackingDefault defines the type for the "engagement_tracking_default" enum field.
-type EngagementTrackingDefault string
-
-// EngagementTrackingDefault values.
-const (
-	EngagementTrackingDefaultTrack     EngagementTrackingDefault = "track"
-	EngagementTrackingDefaultDontTrack EngagementTrackingDefault = "dont_track"
-)
-
-func (etd EngagementTrackingDefault) String() string {
-	return string(etd)
-}
-
 // EngagementTrackingDefaultValidator is a validator for the "engagement_tracking_default" field enum values. It is called by the builders before save.
-func EngagementTrackingDefaultValidator(etd EngagementTrackingDefault) error {
+func EngagementTrackingDefaultValidator(etd trackingdecision.Decision) error {
 	switch etd {
-	case EngagementTrackingDefaultTrack, EngagementTrackingDefaultDontTrack:
+	case "track", "dont_track":
 		return nil
 	default:
 		return fmt.Errorf("workspace: invalid enum value for engagement_tracking_default field: %q", etd)
 	}
 }
 
-// SuspendedByKind defines the type for the "suspended_by_kind" enum field.
-type SuspendedByKind string
-
-// SuspendedByKind values.
-const (
-	SuspendedByKindSystem SuspendedByKind = "system"
-	SuspendedByKindCli    SuspendedByKind = "cli"
-	SuspendedByKindStaff  SuspendedByKind = "staff"
-)
-
-func (sbk SuspendedByKind) String() string {
-	return string(sbk)
-}
-
 // SuspendedByKindValidator is a validator for the "suspended_by_kind" field enum values. It is called by the builders before save.
-func SuspendedByKindValidator(sbk SuspendedByKind) error {
+func SuspendedByKindValidator(sbk suspensionactor.Kind) error {
 	switch sbk {
-	case SuspendedByKindSystem, SuspendedByKindCli, SuspendedByKindStaff:
+	case "system", "cli", "staff":
 		return nil
 	default:
 		return fmt.Errorf("workspace: invalid enum value for suspended_by_kind field: %q", sbk)
@@ -3788,13 +3763,3 @@ const (
 	ReadsOf_HasConsentStaterWith                  = "User"
 	ReadsOf_ByConsentStaterField                  = "User"
 )
-
-// Values is every value of the EngagementTrackingDefault enum, in the schema's order.
-func (EngagementTrackingDefault) Values() []string {
-	return []string{"track", "dont_track"}
-}
-
-// Values is every value of the SuspendedByKind enum, in the schema's order.
-func (SuspendedByKind) Values() []string {
-	return []string{"system", "cli", "staff"}
-}

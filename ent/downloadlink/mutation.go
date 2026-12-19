@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 )
 
 // Mutation represents an operation that mutates the DownloadLink nodes in the graph.
@@ -19,7 +20,7 @@ type Mutation struct {
 	typ              string
 	created_at       *time.Time
 	updated_at       *time.Time
-	purpose          *Purpose
+	purpose          *downloadpurpose.Purpose
 	token_hash       *string
 	session_hash     *string
 	payload          *json.RawMessage
@@ -103,12 +104,12 @@ func (m *Mutation) ResetWorkspaceID() {
 }
 
 // SetPurpose sets the "purpose" field.
-func (m *Mutation) SetPurpose(d Purpose) {
+func (m *Mutation) SetPurpose(d downloadpurpose.Purpose) {
 	m.purpose = &d
 }
 
 // Purpose returns the value of the "purpose" field in the mutation.
-func (m *Mutation) Purpose() (r Purpose, exists bool) {
+func (m *Mutation) Purpose() (r downloadpurpose.Purpose, exists bool) {
 	v := m.purpose
 	if v == nil {
 		return
@@ -360,7 +361,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetWorkspaceID(v)
 		return nil
 	case FieldPurpose:
-		v, ok := value.(Purpose)
+		v, ok := value.(downloadpurpose.Purpose)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

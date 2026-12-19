@@ -10,20 +10,21 @@ import (
 	"reflect"
 	"strconv"
 
-	"github.com/getsphericon/sphericon/ent/auditentry"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 // Actor kinds of an Audit entry: the values of its actor_kind enum, which the database checks. A
 // scope built from a secret rather than a login carries ActorIngest, which is never audited and so
 // is no value of the enum.
 const (
-	ActorUser     = string(auditentry.ActorKindUser)
-	ActorAPIToken = string(auditentry.ActorKindAPIToken)
-	ActorStaff    = string(auditentry.ActorKindStaff)
+	ActorUser     = string(auditactor.User)
+	ActorAPIToken = string(auditactor.APIToken)
+	ActorStaff    = string(auditactor.Staff)
 	// ActorService is a Service credential (ADR 0026): a machine identity of the platform,
 	// named in the log, which every customer-facing read shows as ActorStaff.
-	ActorService = string(auditentry.ActorKindService)
-	ActorSystem  = string(auditentry.ActorKindSystem)
+	ActorService = string(auditactor.Service)
+	ActorSystem  = string(auditactor.System)
 	ActorIngest  = "ingest"
 )
 
@@ -31,10 +32,10 @@ const (
 // with (ADR 0132). A User acts in their own session, or through a Personal token or an Agent connection of
 // theirs; the Workspace's API token acts as itself.
 const (
-	CredentialSession         = auditentry.CredentialKindSession
-	CredentialPersonalToken   = auditentry.CredentialKindPersonalToken
-	CredentialAgentConnection = auditentry.CredentialKindAgentConnection
-	CredentialAPIToken        = auditentry.CredentialKindAPIToken
+	CredentialSession         = auditcredential.Session
+	CredentialPersonalToken   = auditcredential.PersonalToken
+	CredentialAgentConnection = auditcredential.AgentConnection
+	CredentialAPIToken        = auditcredential.APIToken
 )
 
 // Actor is who performs the writes of a scope. Name is a display snapshot (a User's
@@ -52,11 +53,11 @@ type Actor struct {
 // name; an Agent connection also carries its client's self-declared name and the host of its client id,
 // known only when that id is the URL of a Client ID Metadata Document.
 type ActorCredential struct {
-	Kind       auditentry.CredentialKind `json:"kind"`
-	TokenID    string                    `json:"tokenId,omitempty"`
-	TokenName  string                    `json:"tokenName,omitempty"`
-	ClientName string                    `json:"clientName,omitempty"`
-	ClientHost string                    `json:"clientHost,omitempty"`
+	Kind       auditcredential.Kind `json:"kind"`
+	TokenID    string               `json:"tokenId,omitempty"`
+	TokenName  string               `json:"tokenName,omitempty"`
+	ClientName string               `json:"clientName,omitempty"`
+	ClientHost string               `json:"clientHost,omitempty"`
 }
 
 // RowID is the row id of what the actor is, a User or the Workspace's API token.

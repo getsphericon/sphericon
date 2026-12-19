@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -15,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Umbrella requires a Second factor since 2026-03-01, and Rita's grace there ended on 2026-03-08.
@@ -31,7 +31,7 @@ func TestAMemberIsAdmittedToTheirWorkspaceWithItsScopeAndTheirMembership(t *test
 	assert.EqualValues(t, fixtures.AcmeMemberMembershipID, got.Caller.Membership.ID)
 	assert.EqualValues(t, fixtures.AcmeID, got.Caller.Membership.Edges.Workspace.ID, "the Workspace is loaded")
 	assert.EqualValues(t, fixtures.MemberMaryID, got.Caller.User().ID, "and the User")
-	assert.Equal(t, membership.RoleMember, got.Caller.Role())
+	assert.Equal(t, memberrole.Member, got.Caller.Role())
 	assert.Equal(t, maryActor, got.Caller.Actor, "the actor the request names")
 	assert.False(t, got.Caller.StrongSession)
 	require.NotNil(t, got.Scoped)

@@ -6,10 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // A position taken outside a transaction would be a second statement: a crash between the two
@@ -36,7 +36,7 @@ func TestPlainClientRefusesAChangeToTheUserFeed(t *testing.T) {
 	// test writes: the plain client's consent record create is the write the user feed hook refuses outside a transaction
 	_, err = client.ConsentRecord.Create().
 		SetUserID(fixtures.OutsiderOscarID).SetVersionID(fixtures.ServiceTermsCurrentID).
-		SetDecision(consentrecord.DecisionAccepted).SetSource(consentrecord.SourceAccountSettings).
+		SetDecision(consentdecision.Accepted).SetSource(consentdecision.AccountSettings).
 		Save(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 

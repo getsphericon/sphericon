@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/hook"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // restoreEnv is the test's Instance on a clock that stands ago after the deletion of Razed, the
@@ -55,7 +55,7 @@ func TestRestoreInsideTheWindowBringsTheWorkspaceBack(t *testing.T) {
 	assert.Nil(t, stored.DiscardedAt)
 	assert.Equal(t, int64(fixtures.RazedID), v.Summary.Workspace.ID, "the View is of the restored Workspace")
 	assert.Nil(t, v.Summary.Workspace.DiscardedAt)
-	assert.Equal(t, membership.RoleOwner, v.Membership.Role, "as its Owner reads it")
+	assert.Equal(t, memberrole.Owner, v.Membership.Role, "as its Owner reads it")
 }
 
 func TestRestoreAfterTheWindowIsRefused(t *testing.T) {

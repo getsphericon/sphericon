@@ -9,6 +9,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // ID filters vertices based on their ID field.
@@ -1677,23 +1679,33 @@ func TimezoneContainsFold(v string) predicate.Workspace {
 }
 
 // EngagementTrackingDefaultEQ applies the EQ predicate on the "engagement_tracking_default" field.
-func EngagementTrackingDefaultEQ(v EngagementTrackingDefault) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEQ(FieldEngagementTrackingDefault, v))
+func EngagementTrackingDefaultEQ(v trackingdecision.Decision) predicate.Workspace {
+	vc := v
+	return predicate.Workspace(sql.FieldEQ(FieldEngagementTrackingDefault, vc))
 }
 
 // EngagementTrackingDefaultNEQ applies the NEQ predicate on the "engagement_tracking_default" field.
-func EngagementTrackingDefaultNEQ(v EngagementTrackingDefault) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNEQ(FieldEngagementTrackingDefault, v))
+func EngagementTrackingDefaultNEQ(v trackingdecision.Decision) predicate.Workspace {
+	vc := v
+	return predicate.Workspace(sql.FieldNEQ(FieldEngagementTrackingDefault, vc))
 }
 
 // EngagementTrackingDefaultIn applies the In predicate on the "engagement_tracking_default" field.
-func EngagementTrackingDefaultIn(vs ...EngagementTrackingDefault) predicate.Workspace {
-	return predicate.Workspace(sql.FieldIn(FieldEngagementTrackingDefault, vs...))
+func EngagementTrackingDefaultIn(vs ...trackingdecision.Decision) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Workspace(sql.FieldIn(FieldEngagementTrackingDefault, v...))
 }
 
 // EngagementTrackingDefaultNotIn applies the NotIn predicate on the "engagement_tracking_default" field.
-func EngagementTrackingDefaultNotIn(vs ...EngagementTrackingDefault) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNotIn(FieldEngagementTrackingDefault, vs...))
+func EngagementTrackingDefaultNotIn(vs ...trackingdecision.Decision) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Workspace(sql.FieldNotIn(FieldEngagementTrackingDefault, v...))
 }
 
 // AuthoritativeOrderFeedsIsNil applies the IsNil predicate on the "authoritative_order_feeds" field.
@@ -2102,23 +2114,33 @@ func SuspendedAtNotNil() predicate.Workspace {
 }
 
 // SuspendedByKindEQ applies the EQ predicate on the "suspended_by_kind" field.
-func SuspendedByKindEQ(v SuspendedByKind) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEQ(FieldSuspendedByKind, v))
+func SuspendedByKindEQ(v suspensionactor.Kind) predicate.Workspace {
+	vc := v
+	return predicate.Workspace(sql.FieldEQ(FieldSuspendedByKind, vc))
 }
 
 // SuspendedByKindNEQ applies the NEQ predicate on the "suspended_by_kind" field.
-func SuspendedByKindNEQ(v SuspendedByKind) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNEQ(FieldSuspendedByKind, v))
+func SuspendedByKindNEQ(v suspensionactor.Kind) predicate.Workspace {
+	vc := v
+	return predicate.Workspace(sql.FieldNEQ(FieldSuspendedByKind, vc))
 }
 
 // SuspendedByKindIn applies the In predicate on the "suspended_by_kind" field.
-func SuspendedByKindIn(vs ...SuspendedByKind) predicate.Workspace {
-	return predicate.Workspace(sql.FieldIn(FieldSuspendedByKind, vs...))
+func SuspendedByKindIn(vs ...suspensionactor.Kind) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Workspace(sql.FieldIn(FieldSuspendedByKind, v...))
 }
 
 // SuspendedByKindNotIn applies the NotIn predicate on the "suspended_by_kind" field.
-func SuspendedByKindNotIn(vs ...SuspendedByKind) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNotIn(FieldSuspendedByKind, vs...))
+func SuspendedByKindNotIn(vs ...suspensionactor.Kind) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Workspace(sql.FieldNotIn(FieldSuspendedByKind, v...))
 }
 
 // SuspendedByKindIsNil applies the IsNil predicate on the "suspended_by_kind" field.

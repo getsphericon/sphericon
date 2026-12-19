@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
 const (
@@ -64,29 +65,10 @@ var (
 	DefaultFailures int
 )
 
-// Kind defines the type for the "kind" enum field.
-type Kind string
-
-// Kind values.
-const (
-	KindLogin             Kind = "login"
-	KindStaffLogin        Kind = "staff_login"
-	KindPasswordReset     Kind = "password_reset"
-	KindSignUp            Kind = "sign_up"
-	KindEmailChange       Kind = "email_change"
-	KindTestSendUser      Kind = "test_send_user"
-	KindTestSendWorkspace Kind = "test_send_workspace"
-	KindConfirmation      Kind = "confirmation"
-)
-
-func (k Kind) String() string {
-	return string(k)
-}
-
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
-func KindValidator(k Kind) error {
+func KindValidator(k attemptkind.Kind) error {
 	switch k {
-	case KindLogin, KindStaffLogin, KindPasswordReset, KindSignUp, KindEmailChange, KindTestSendUser, KindTestSendWorkspace, KindConfirmation:
+	case "login", "staff_login", "password_reset", "sign_up", "email_change", "test_send_user", "test_send_workspace", "confirmation":
 		return nil
 	default:
 		return fmt.Errorf("authattempt: invalid enum value for kind field: %q", k)
@@ -129,9 +111,4 @@ func ByFailures(opts ...sql.OrderTermOption) OrderOption {
 // ByLastAttemptAt orders the results by the last_attempt_at field.
 func ByLastAttemptAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastAttemptAt, opts...).ToFunc()
-}
-
-// Values is every value of the Kind enum, in the schema's order.
-func (Kind) Values() []string {
-	return []string{"login", "staff_login", "password_reset", "sign_up", "email_change", "test_send_user", "test_send_workspace", "confirmation"}
 }

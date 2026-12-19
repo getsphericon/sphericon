@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 )
 
 const (
@@ -85,24 +86,10 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Type defines the type for the "type" enum field.
-type Type string
-
-// Type values.
-const (
-	TypePng  Type = "png"
-	TypeJpeg Type = "jpeg"
-	TypeGif  Type = "gif"
-)
-
-func (_type Type) String() string {
-	return string(_type)
-}
-
 // TypeValidator is a validator for the "type" field enum values. It is called by the builders before save.
-func TypeValidator(_type Type) error {
+func TypeValidator(_type imagetype.Type) error {
 	switch _type {
-	case TypePng, TypeJpeg, TypeGif:
+	case "png", "jpeg", "gif":
 		return nil
 	default:
 		return fmt.Errorf("image: invalid enum value for type field: %q", _type)
@@ -195,8 +182,3 @@ const (
 	ReadsOf_HasMembershipWith = "Membership"
 	ReadsOf_ByMembershipField = "Membership"
 )
-
-// Values is every value of the Type enum, in the schema's order.
-func (Type) Values() []string {
-	return []string{"png", "jpeg", "gif"}
-}

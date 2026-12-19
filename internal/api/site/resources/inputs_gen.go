@@ -8,13 +8,9 @@ import (
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	invitation "github.com/getsphericon/sphericon/ent/invitation"
-	membership "github.com/getsphericon/sphericon/ent/membership"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	sendingsetupsubmission "github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
-	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
-	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -36,6 +32,7 @@ import (
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	signup "github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	signupsurveyresponses "github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
+	consentanswers "github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	users "github.com/getsphericon/sphericon/internal/domain/identity/users"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -69,14 +66,17 @@ import (
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	signupsurvey "github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -959,17 +959,17 @@ func (c *InputsImpl) EngagementTrackingChannel(source site.EngagementTrackingCha
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) EngagementTrackingDefaultIn(source site.EngagementTrackingDecision) workspace.EngagementTrackingDefault {
-	var workspaceEngagementTrackingDefault workspace.EngagementTrackingDefault
+func (c *InputsImpl) EngagementTrackingDefaultIn(source site.EngagementTrackingDecision) trackingdecision.Decision {
+	var trackingdecisionDecision trackingdecision.Decision
 	switch source {
 	case site.EngagementTrackingDecisionDontTrack:
-		workspaceEngagementTrackingDefault = workspace.EngagementTrackingDefaultDontTrack
+		trackingdecisionDecision = trackingdecision.DontTrack
 	case site.EngagementTrackingDecisionTrack:
-		workspaceEngagementTrackingDefault = workspace.EngagementTrackingDefaultTrack
+		trackingdecisionDecision = trackingdecision.Track
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return workspaceEngagementTrackingDefault
+	return trackingdecisionDecision
 }
 func (c *InputsImpl) EngagementTrackingDefaultSet(source *site.SiteSetEngagementTrackingDefaultInput) workspaceview.SetEngagementTrackingDefaultInput {
 	var workspaceviewSetEngagementTrackingDefaultInput workspaceview.SetEngagementTrackingDefaultInput
@@ -1159,17 +1159,17 @@ func (c *InputsImpl) IntegrationUpdate(source *site.SiteUpdateIntegrationInput) 
 	}
 	return integrationsUpdateInput, nil
 }
-func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) invitation.Role {
-	var invitationRole invitation.Role
+func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) memberrole.Invited {
+	var memberroleInvited memberrole.Invited
 	switch source {
 	case site.SiteInvitableRoleAdmin:
-		invitationRole = invitation.RoleAdmin
+		memberroleInvited = memberrole.InvitedAdmin
 	case site.SiteInvitableRoleMember:
-		invitationRole = invitation.RoleMember
+		memberroleInvited = memberrole.InvitedMember
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return invitationRole
+	return memberroleInvited
 }
 func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) invitations.InviteInput {
 	var invitationsInviteInput invitations.InviteInput
@@ -1238,19 +1238,19 @@ func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) even
 	eventlogpageAttemptFilter.InputID = entityIDIn(source.InputId)
 	return eventlogpageAttemptFilter
 }
-func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) membership.Role {
-	var membershipRole membership.Role
+func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) memberrole.Role {
+	var memberroleRole memberrole.Role
 	switch source {
 	case site.SiteMembershipRoleAdmin:
-		membershipRole = membership.RoleAdmin
+		memberroleRole = memberrole.Admin
 	case site.SiteMembershipRoleMember:
-		membershipRole = membership.RoleMember
+		memberroleRole = memberrole.Member
 	case site.SiteMembershipRoleOwner:
-		membershipRole = membership.RoleOwner
+		memberroleRole = memberrole.Owner
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return membershipRole
+	return memberroleRole
 }
 func (c *InputsImpl) MembershipRoleChange(source *site.SiteUpdateMembershipInput) memberships.ChangeRoleInput {
 	var membershipsChangeRoleInput memberships.ChangeRoleInput
@@ -1999,93 +1999,93 @@ func (c *InputsImpl) SigninCallback(source site.SiteAuthSigninCallbackParams) si
 	// signupProviderSignInInput.Session: ignore
 	return signupProviderSignInInput
 }
-func (c *InputsImpl) SignupAnswers(source []site.SiteSignupItemAnswer) []consentrecords.Answer {
-	var consentrecordsAnswerList []consentrecords.Answer
+func (c *InputsImpl) SignupAnswers(source []site.SiteSignupItemAnswer) []consentanswers.Answer {
+	var consentanswersAnswerList []consentanswers.Answer
 	if source != nil {
-		consentrecordsAnswerList = make([]consentrecords.Answer, len(source))
+		consentanswersAnswerList = make([]consentanswers.Answer, len(source))
 		for i := 0; i < len(source); i++ {
-			consentrecordsAnswerList[i] = c.siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source[i])
+			consentanswersAnswerList[i] = c.siteapiSiteSignupItemAnswerToConsentanswersAnswer(source[i])
 		}
 	}
-	return consentrecordsAnswerList
+	return consentanswersAnswerList
 }
-func (c *InputsImpl) SignupCompanySize(source site.SignupCompanySize) signupsurveyresponse.CompanySize {
-	var signupsurveyresponseCompanySize signupsurveyresponse.CompanySize
+func (c *InputsImpl) SignupCompanySize(source site.SignupCompanySize) signupsurvey.CompanySize {
+	var signupsurveyCompanySize signupsurvey.CompanySize
 	switch source {
 	case site.SignupCompanySize1:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize1
+		signupsurveyCompanySize = signupsurvey.Size1
 	case site.SignupCompanySize1000Plus:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize1000Plus
+		signupsurveyCompanySize = signupsurvey.Size1000Plus
 	case site.SignupCompanySize1150:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize1150
+		signupsurveyCompanySize = signupsurvey.Size11To50
 	case site.SignupCompanySize2011000:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize2011000
+		signupsurveyCompanySize = signupsurvey.Size201To1000
 	case site.SignupCompanySize210:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize210
+		signupsurveyCompanySize = signupsurvey.Size2To10
 	case site.SignupCompanySize51200:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySize51200
+		signupsurveyCompanySize = signupsurvey.Size51To200
 	case site.SignupCompanySizeOther:
-		signupsurveyresponseCompanySize = signupsurveyresponse.CompanySizeOther
+		signupsurveyCompanySize = signupsurvey.OtherSize
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseCompanySize
+	return signupsurveyCompanySize
 }
-func (c *InputsImpl) SignupGoal(source site.SignupGoal) signupsurveyresponse.MainGoal {
-	var signupsurveyresponseMainGoal signupsurveyresponse.MainGoal
+func (c *InputsImpl) SignupGoal(source site.SignupGoal) signupsurvey.MainGoal {
+	var signupsurveyMainGoal signupsurvey.MainGoal
 	switch source {
 	case site.SignupGoalAutomations:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalAutomations
+		signupsurveyMainGoal = signupsurvey.Automations
 	case site.SignupGoalBroadcasts:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalBroadcasts
+		signupsurveyMainGoal = signupsurvey.Broadcasts
 	case site.SignupGoalContacts:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalContacts
+		signupsurveyMainGoal = signupsurvey.Contacts
 	case site.SignupGoalExploring:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalExploring
+		signupsurveyMainGoal = signupsurvey.Exploring
 	case site.SignupGoalOther:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalOther
+		signupsurveyMainGoal = signupsurvey.OtherGoal
 	case site.SignupGoalTracking:
-		signupsurveyresponseMainGoal = signupsurveyresponse.MainGoalTracking
+		signupsurveyMainGoal = signupsurvey.Tracking
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseMainGoal
+	return signupsurveyMainGoal
 }
-func (c *InputsImpl) SignupRole(source site.SignupRole) signupsurveyresponse.Role {
-	var signupsurveyresponseRole signupsurveyresponse.Role
+func (c *InputsImpl) SignupRole(source site.SignupRole) signupsurvey.Role {
+	var signupsurveyRole signupsurvey.Role
 	switch source {
 	case site.SignupRoleDeveloper:
-		signupsurveyresponseRole = signupsurveyresponse.RoleDeveloper
+		signupsurveyRole = signupsurvey.Developer
 	case site.SignupRoleFounder:
-		signupsurveyresponseRole = signupsurveyresponse.RoleFounder
+		signupsurveyRole = signupsurvey.Founder
 	case site.SignupRoleMarketer:
-		signupsurveyresponseRole = signupsurveyresponse.RoleMarketer
+		signupsurveyRole = signupsurvey.Marketer
 	case site.SignupRoleOther:
-		signupsurveyresponseRole = signupsurveyresponse.RoleOther
+		signupsurveyRole = signupsurvey.OtherRole
 	case site.SignupRoleProduct:
-		signupsurveyresponseRole = signupsurveyresponse.RoleProduct
+		signupsurveyRole = signupsurvey.Product
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseRole
+	return signupsurveyRole
 }
-func (c *InputsImpl) SignupSource(source site.SignupSource) signupsurveyresponse.HeardFrom {
-	var signupsurveyresponseHeardFrom signupsurveyresponse.HeardFrom
+func (c *InputsImpl) SignupSource(source site.SignupSource) signupsurvey.HeardFrom {
+	var signupsurveyHeardFrom signupsurvey.HeardFrom
 	switch source {
 	case site.SignupSourceGithub:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromGithub
+		signupsurveyHeardFrom = signupsurvey.Github
 	case site.SignupSourceOther:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromOther
+		signupsurveyHeardFrom = signupsurvey.OtherSource
 	case site.SignupSourceRecommendation:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromRecommendation
+		signupsurveyHeardFrom = signupsurvey.Recommendation
 	case site.SignupSourceSearch:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromSearch
+		signupsurveyHeardFrom = signupsurvey.Search
 	case site.SignupSourceSocial:
-		signupsurveyresponseHeardFrom = signupsurveyresponse.HeardFromSocial
+		signupsurveyHeardFrom = signupsurvey.Social
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return signupsurveyresponseHeardFrom
+	return signupsurveyHeardFrom
 }
 func (c *InputsImpl) SignupSurvey(source *site.SiteSignupSurveyInput) signupsurveyresponses.Answers {
 	var signupsurveyresponsesAnswers signupsurveyresponses.Answers
@@ -2689,10 +2689,10 @@ func (c *InputsImpl) siteapiSiteRuleHttpHeaderInputToHttpspecHeader(source site.
 	httpspecHeader.Value = source.Value
 	return httpspecHeader
 }
-func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source site.SiteSignupItemAnswer) consentrecords.Answer {
-	var consentrecordsAnswer consentrecords.Answer
-	consentrecordsAnswer.Key = string(source.Key)
-	consentrecordsAnswer.Version = string(source.Version)
-	consentrecordsAnswer.Accepted = boolIn(source.Accepted)
-	return consentrecordsAnswer
+func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentanswersAnswer(source site.SiteSignupItemAnswer) consentanswers.Answer {
+	var consentanswersAnswer consentanswers.Answer
+	consentanswersAnswer.Key = string(source.Key)
+	consentanswersAnswer.Version = string(source.Version)
+	consentanswersAnswer.Accepted = boolIn(source.Accepted)
+	return consentanswersAnswer
 }

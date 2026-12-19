@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 // ID filters vertices based on their ID field.
@@ -145,23 +146,33 @@ func UpdatedAtLTE(v time.Time) predicate.SignUpSetting {
 }
 
 // ChoiceEQ applies the EQ predicate on the "choice" field.
-func ChoiceEQ(v Choice) predicate.SignUpSetting {
-	return predicate.SignUpSetting(sql.FieldEQ(FieldChoice, v))
+func ChoiceEQ(v signupchoice.Choice) predicate.SignUpSetting {
+	vc := v
+	return predicate.SignUpSetting(sql.FieldEQ(FieldChoice, vc))
 }
 
 // ChoiceNEQ applies the NEQ predicate on the "choice" field.
-func ChoiceNEQ(v Choice) predicate.SignUpSetting {
-	return predicate.SignUpSetting(sql.FieldNEQ(FieldChoice, v))
+func ChoiceNEQ(v signupchoice.Choice) predicate.SignUpSetting {
+	vc := v
+	return predicate.SignUpSetting(sql.FieldNEQ(FieldChoice, vc))
 }
 
 // ChoiceIn applies the In predicate on the "choice" field.
-func ChoiceIn(vs ...Choice) predicate.SignUpSetting {
-	return predicate.SignUpSetting(sql.FieldIn(FieldChoice, vs...))
+func ChoiceIn(vs ...signupchoice.Choice) predicate.SignUpSetting {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignUpSetting(sql.FieldIn(FieldChoice, v...))
 }
 
 // ChoiceNotIn applies the NotIn predicate on the "choice" field.
-func ChoiceNotIn(vs ...Choice) predicate.SignUpSetting {
-	return predicate.SignUpSetting(sql.FieldNotIn(FieldChoice, vs...))
+func ChoiceNotIn(vs ...signupchoice.Choice) predicate.SignUpSetting {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignUpSetting(sql.FieldNotIn(FieldChoice, v...))
 }
 
 // And groups predicates with the AND operator between them.

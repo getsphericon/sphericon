@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -104,7 +105,7 @@ func (m *Module) IssueInvitation(ctx context.Context, session *AuthenticatedSess
 				SetEmail(email).
 				SetPermissions(permissions).
 				SetTokenHash(invitationTokenHash(token)).
-				SetDeliveryState(staffinvitation.DeliveryStateCopy).
+				SetDeliveryState(staffinvitationdelivery.Copy).
 				SetExpiresAt(now.Add(invitationTTL)).
 				Save(ctx)
 			return err

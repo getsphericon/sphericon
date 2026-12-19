@@ -9,22 +9,16 @@ import (
 	ent "github.com/getsphericon/sphericon/ent"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
 	connection "github.com/getsphericon/sphericon/ent/connection"
-	consentrecord "github.com/getsphericon/sphericon/ent/consentrecord"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	image "github.com/getsphericon/sphericon/ent/image"
-	invitation "github.com/getsphericon/sphericon/ent/invitation"
-	membership "github.com/getsphericon/sphericon/ent/membership"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
-	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
-	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -97,6 +91,7 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	consentdecision "github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -105,8 +100,11 @@ import (
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	membershipsource "github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -115,9 +113,11 @@ import (
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -3409,12 +3409,12 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 	siteapiEngagementTrackingConsent.UpdatedAt = nilTimestamp(source.UpdatedAt)
 	return siteapiEngagementTrackingConsent
 }
-func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) site.EngagementTrackingDecision {
+func (c *ConverterImpl) EngagementTrackingDecisionToResource(source trackingdecision.Decision) site.EngagementTrackingDecision {
 	var siteapiEngagementTrackingDecision site.EngagementTrackingDecision
 	switch source {
-	case workspace.EngagementTrackingDefaultDontTrack:
+	case trackingdecision.DontTrack:
 		siteapiEngagementTrackingDecision = site.EngagementTrackingDecisionDontTrack
-	case workspace.EngagementTrackingDefaultTrack:
+	case trackingdecision.Track:
 		siteapiEngagementTrackingDecision = site.EngagementTrackingDecisionTrack
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4004,14 +4004,14 @@ func (c *ConverterImpl) ImageToResource(source *ent.Image) site.SiteImage {
 	}
 	return siteapiSiteImage
 }
-func (c *ConverterImpl) ImageType(source image.Type) site.ImageType {
+func (c *ConverterImpl) ImageType(source imagetype.Type) site.ImageType {
 	var siteapiImageType site.ImageType
 	switch source {
-	case image.TypeGif:
+	case imagetype.GIF:
 		siteapiImageType = site.ImageTypeGIF
-	case image.TypeJpeg:
+	case imagetype.JPEG:
 		siteapiImageType = site.ImageTypeJpeg
-	case image.TypePng:
+	case imagetype.PNG:
 		siteapiImageType = site.ImageTypePNG
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4187,12 +4187,12 @@ func (c *ConverterImpl) IntegrationsToResources(source []integrations.View, cont
 	}
 	return siteapiSiteIntegrationResourceList, nil
 }
-func (c *ConverterImpl) InvitableRoleToResource(source invitation.Role) site.SiteInvitableRole {
+func (c *ConverterImpl) InvitableRoleToResource(source memberrole.Invited) site.SiteInvitableRole {
 	var siteapiSiteInvitableRole site.SiteInvitableRole
 	switch source {
-	case invitation.RoleAdmin:
+	case memberrole.InvitedAdmin:
 		siteapiSiteInvitableRole = site.SiteInvitableRoleAdmin
-	case invitation.RoleMember:
+	case memberrole.InvitedMember:
 		siteapiSiteInvitableRole = site.SiteInvitableRoleMember
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4455,28 +4455,28 @@ func (c *ConverterImpl) MaskedDestinationToResource(source unsubscriberecording.
 	siteapiSiteMaskedDestination.Label = source.Label
 	return siteapiSiteMaskedDestination
 }
-func (c *ConverterImpl) MembershipRoleToResource(source membership.Role) site.SiteMembershipRole {
+func (c *ConverterImpl) MembershipRoleToResource(source memberrole.Role) site.SiteMembershipRole {
 	var siteapiSiteMembershipRole site.SiteMembershipRole
 	switch source {
-	case membership.RoleAdmin:
+	case memberrole.Admin:
 		siteapiSiteMembershipRole = site.SiteMembershipRoleAdmin
-	case membership.RoleMember:
+	case memberrole.Member:
 		siteapiSiteMembershipRole = site.SiteMembershipRoleMember
-	case membership.RoleOwner:
+	case memberrole.Owner:
 		siteapiSiteMembershipRole = site.SiteMembershipRoleOwner
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteMembershipRole
 }
-func (c *ConverterImpl) MembershipSourceToResource(source membership.Source) site.SiteMembershipSource {
+func (c *ConverterImpl) MembershipSourceToResource(source membershipsource.Source) site.SiteMembershipSource {
 	var siteapiSiteMembershipSource site.SiteMembershipSource
 	switch source {
-	case membership.SourceCreator:
+	case membershipsource.Creator:
 		siteapiSiteMembershipSource = site.SiteMembershipSourceCreator
-	case membership.SourceDomain:
+	case membershipsource.Domain:
 		siteapiSiteMembershipSource = site.SiteMembershipSourceDomain
-	case membership.SourceInvitation:
+	case membershipsource.Invitation:
 		siteapiSiteMembershipSource = site.SiteMembershipSourceInvitation
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4869,16 +4869,16 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 	siteapiConnectionOption.Label = source.Label
 	return siteapiConnectionOption
 }
-func (c *ConverterImpl) OptionalConsentDecisionToResource(source consentrecord.Decision) site.SiteOptionalConsentDecision {
+func (c *ConverterImpl) OptionalConsentDecisionToResource(source consentdecision.Decision) site.SiteOptionalConsentDecision {
 	var siteapiSiteOptionalConsentDecision site.SiteOptionalConsentDecision
 	switch source {
-	case consentrecord.DecisionAccepted:
+	case consentdecision.Accepted:
 		siteapiSiteOptionalConsentDecision = site.SiteOptionalConsentDecisionAccepted
-	case consentrecord.DecisionDeclined:
+	case consentdecision.Declined:
 		siteapiSiteOptionalConsentDecision = site.SiteOptionalConsentDecisionDeclined
-	case consentrecord.DecisionShown:
+	case consentdecision.Shown:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	case consentrecord.DecisionWithdrawn:
+	case consentdecision.Withdrawn:
 		siteapiSiteOptionalConsentDecision = site.SiteOptionalConsentDecisionWithdrawn
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -6788,14 +6788,14 @@ func (c *ConverterImpl) SigninProvidersToResources(source []signinprovider.Info)
 	}
 	return siteapiSiteSigninProviderList
 }
-func (c *ConverterImpl) SignupItemKindToResource(source signupitem.Kind) site.SignupItemKind {
+func (c *ConverterImpl) SignupItemKindToResource(source signupitemkind.Kind) site.SignupItemKind {
 	var siteapiSignupItemKind site.SignupItemKind
 	switch source {
-	case signupitem.KindNotice:
+	case signupitemkind.Notice:
 		siteapiSignupItemKind = site.SignupItemKindNotice
-	case signupitem.KindOptionalConsent:
+	case signupitemkind.OptionalConsent:
 		siteapiSignupItemKind = site.SignupItemKindOptionalConsent
-	case signupitem.KindRequiredAcceptance:
+	case signupitemkind.RequiredAcceptance:
 		siteapiSignupItemKind = site.SignupItemKindRequiredAcceptance
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -8344,12 +8344,12 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	if pBool != nil {
 		siteapiSiteWorkspaceResource.RequireConfirmedOptIn = *pBool
 	}
-	var pWorkspaceEngagementTrackingDefault *workspace.EngagementTrackingDefault
+	var pTrackingdecisionDecision *trackingdecision.Decision
 	if source.Summary.Workspace != nil {
-		pWorkspaceEngagementTrackingDefault = &source.Summary.Workspace.EngagementTrackingDefault
+		pTrackingdecisionDecision = &source.Summary.Workspace.EngagementTrackingDefault
 	}
-	if pWorkspaceEngagementTrackingDefault != nil {
-		siteapiSiteWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pWorkspaceEngagementTrackingDefault)
+	if pTrackingdecisionDecision != nil {
+		siteapiSiteWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pTrackingdecisionDecision)
 	}
 	var pBool2 *bool
 	if source.Summary.Workspace != nil {

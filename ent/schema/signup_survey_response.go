@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupsurveyresponsebounds"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 // SignupSurveyResponse is one User's answers to the Sign-up survey: one row per User, created
@@ -36,7 +37,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Immutable().
 			Unique(),
 		field.Enum("role").
-			Values("founder", "marketer", "developer", "product", "other").
+			GoType(signupsurvey.Role("")).
 			Immutable(),
 		field.String("role_other_text").
 			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
@@ -45,7 +46,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.Enum("company_size").
-			Values("1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other").
+			GoType(signupsurvey.CompanySize("")).
 			Immutable(),
 		field.String("company_size_other_text").
 			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
@@ -54,7 +55,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.Enum("main_goal").
-			Values("broadcasts", "automations", "tracking", "contacts", "exploring", "other").
+			GoType(signupsurvey.MainGoal("")).
 			Immutable(),
 		field.String("main_goal_other_text").
 			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
@@ -63,7 +64,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.Enum("heard_from").
-			Values("search", "github", "social", "recommendation", "other").
+			GoType(signupsurvey.HeardFrom("")).
 			Optional().
 			Nillable().
 			Immutable(),

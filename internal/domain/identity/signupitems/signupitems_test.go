@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 func setup(t *testing.T) (*testhelper.TestEnv, *signupitems.Module) {
@@ -29,7 +30,7 @@ func setup(t *testing.T) (*testhelper.TestEnv, *signupitems.Module) {
 func TestAddRefusesATakenKey(t *testing.T) {
 	env, m := setup(t)
 
-	_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: signupitem.KindNotice})
+	_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: signupitemkind.Notice})
 
 	require.ErrorIs(t, err, signupitems.ErrKeyTaken)
 	added, err := env.DB.SignupItem.Query().Where(signupitem.Title("Other terms")).Exist(t.Context())
@@ -42,7 +43,7 @@ func TestAddRefusesATakenKey(t *testing.T) {
 func TestASecondMailingsConsentIsRefused(t *testing.T) {
 	_, m := setup(t)
 
-	_, added := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "events", Title: "Events", Kind: signupitem.KindOptionalConsent, MailingsConsent: true})
+	_, added := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "events", Title: "Events", Kind: signupitemkind.OptionalConsent, MailingsConsent: true})
 	_, marked := m.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.PartnerOffersID, MailingsConsent: new(true)})
 
 	require.ErrorIs(t, added, signupitems.ErrMailingsTaken)
@@ -73,7 +74,7 @@ func TestPositionWritesQueueBehindTheItemsLock(t *testing.T) {
 	// A Reorder names every item in effect: the fixture ones and the two added.
 	ids := append(make([]int64, 0, 4+len(keys)), fixtures.ServiceTermsID, fixtures.OperatorNewsID, fixtures.DataNoticeID, fixtures.PartnerOffersID)
 	for _, key := range keys {
-		added, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: key, Title: key, Kind: signupitem.KindNotice})
+		added, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: key, Title: key, Kind: signupitemkind.Notice})
 		require.NoError(t, err)
 		ids = append(ids, added.ID)
 	}
@@ -84,11 +85,11 @@ func TestPositionWritesQueueBehindTheItemsLock(t *testing.T) {
 		testhelper.Writer{Name: "in order", Run: func() error { _, err := m.Reorder(t.Context(), fixtures.StaffEnrolledID, ids); return err }},
 		testhelper.Writer{Name: "reversed", Run: func() error { _, err := m.Reorder(t.Context(), fixtures.StaffEnrolledID, reversed); return err }},
 		testhelper.Writer{Name: "first add", Run: func() error {
-			_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "first", Title: "First", Kind: signupitem.KindNotice})
+			_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "first", Title: "First", Kind: signupitemkind.Notice})
 			return err
 		}},
 		testhelper.Writer{Name: "second add", Run: func() error {
-			_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "second", Title: "Second", Kind: signupitem.KindNotice})
+			_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "second", Title: "Second", Kind: signupitemkind.Notice})
 			return err
 		}},
 	)
@@ -109,7 +110,7 @@ func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 	ctx := t.Context()
 	staff := int64(fixtures.StaffEnrolledID)
 
-	added, err := m.Add(ctx, staff, signupitems.Input{Key: "events", Title: "Events", Kind: signupitem.KindNotice})
+	added, err := m.Add(ctx, staff, signupitems.Input{Key: "events", Title: "Events", Kind: signupitemkind.Notice})
 	require.NoError(t, err)
 	_, err = m.Update(ctx, staff, signupitems.UpdateInput{ID: added.ID, Title: new("Events")})
 	require.NoError(t, err, "the same title changes nothing")

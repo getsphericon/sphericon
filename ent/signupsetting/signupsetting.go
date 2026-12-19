@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 const (
@@ -51,27 +52,12 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Choice defines the type for the "choice" enum field.
-type Choice string
-
-// ChoiceModeDefault is the default value of the Choice enum.
-const DefaultChoice = ChoiceModeDefault
-
-// Choice values.
-const (
-	ChoiceModeDefault Choice = "mode_default"
-	ChoiceOpen        Choice = "open"
-	ChoiceClosed      Choice = "closed"
-)
-
-func (c Choice) String() string {
-	return string(c)
-}
+const DefaultChoice signupchoice.Choice = "mode_default"
 
 // ChoiceValidator is a validator for the "choice" field enum values. It is called by the builders before save.
-func ChoiceValidator(c Choice) error {
+func ChoiceValidator(c signupchoice.Choice) error {
 	switch c {
-	case ChoiceModeDefault, ChoiceOpen, ChoiceClosed:
+	case "mode_default", "open", "closed":
 		return nil
 	default:
 		return fmt.Errorf("signupsetting: invalid enum value for choice field: %q", c)
@@ -99,9 +85,4 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByChoice orders the results by the choice field.
 func ByChoice(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChoice, opts...).ToFunc()
-}
-
-// Values is every value of the Choice enum, in the schema's order.
-func (Choice) Values() []string {
-	return []string{"mode_default", "open", "closed"}
 }

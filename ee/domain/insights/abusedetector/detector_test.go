@@ -14,13 +14,14 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent/auditentry"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
 
 // support is the Instance's support contact the notices give an owner to appeal to.
@@ -120,7 +121,7 @@ func TestAWorkspaceOverTheFreezeLimitIsFrozenAndItsOwnersTold(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.VandelayID}, summary.Frozen)
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
 	require.NotNil(t, ws.SuspendedAt)
-	assert.Equal(t, workspace.SuspendedByKindSystem, *ws.SuspendedByKind)
+	assert.Equal(t, suspensionactor.System, *ws.SuspendedByKind)
 	assert.Contains(t, *ws.SuspensionReason, "complaint rate 15% (6 of 40 deliveries to providers that report complaints)")
 	assert.Contains(t, *ws.SuspensionReason, "mail.vandelay.test")
 	assert.ElementsMatch(t, []string{fixtures.VandelayOwnerArtEmail, fixtures.VandelayOwnerCosmoEmail}, recipients(env), "both owners are told")
@@ -285,7 +286,7 @@ func TestAFreezeIsAuditedAsTheSystem(t *testing.T) {
 	entry, err := env.DB.Scoped(fixtures.VandelayID).AuditEntry().Query().
 		Where(auditentry.Action(events.ActionWorkspaceSuspend)).Only(t.Context())
 	require.NoError(t, err, "exactly one suspension is audited")
-	assert.Equal(t, auditentry.ActorKindSystem, entry.ActorKind)
+	assert.Equal(t, auditactor.System, entry.ActorKind)
 	for _, m := range env.SystemMail.Messages() {
 		assert.Contains(t, m.Subject, "suspended", "a direct freeze mails the freeze notice only")
 	}
@@ -311,7 +312,7 @@ func TestASuspendedWorkspaceIsSkippedAndKeepsItsFirstActorAndReason(t *testing.T
 	require.NoError(t, err)
 	assert.Equal(t, outcomes{}, summary)
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.MonarchID)
-	assert.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
+	assert.Equal(t, suspensionactor.Staff, *ws.SuspendedByKind)
 	assert.Equal(t, "chargeback", *ws.SuspensionReason)
 	assert.Empty(t, env.SystemMail.Messages())
 }

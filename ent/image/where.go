@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 )
 
 // ID filters vertices based on their ID field.
@@ -221,23 +222,33 @@ func MembershipIDNotNil() predicate.Image {
 }
 
 // TypeEQ applies the EQ predicate on the "type" field.
-func TypeEQ(v Type) predicate.Image {
-	return predicate.Image(sql.FieldEQ(FieldType, v))
+func TypeEQ(v imagetype.Type) predicate.Image {
+	vc := v
+	return predicate.Image(sql.FieldEQ(FieldType, vc))
 }
 
 // TypeNEQ applies the NEQ predicate on the "type" field.
-func TypeNEQ(v Type) predicate.Image {
-	return predicate.Image(sql.FieldNEQ(FieldType, v))
+func TypeNEQ(v imagetype.Type) predicate.Image {
+	vc := v
+	return predicate.Image(sql.FieldNEQ(FieldType, vc))
 }
 
 // TypeIn applies the In predicate on the "type" field.
-func TypeIn(vs ...Type) predicate.Image {
-	return predicate.Image(sql.FieldIn(FieldType, vs...))
+func TypeIn(vs ...imagetype.Type) predicate.Image {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Image(sql.FieldIn(FieldType, v...))
 }
 
 // TypeNotIn applies the NotIn predicate on the "type" field.
-func TypeNotIn(vs ...Type) predicate.Image {
-	return predicate.Image(sql.FieldNotIn(FieldType, vs...))
+func TypeNotIn(vs ...imagetype.Type) predicate.Image {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Image(sql.FieldNotIn(FieldType, v...))
 }
 
 // SizeEQ applies the EQ predicate on the "size" field.

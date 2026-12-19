@@ -7,15 +7,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // setDefault sets the Engagement tracking default of the Workspace ws.
-func setDefault(t *testing.T, env *testhelper.TestEnv, ws int64, d workspace.EngagementTrackingDefault) {
+func setDefault(t *testing.T, env *testhelper.TestEnv, ws int64, d trackingdecision.Decision) {
 	t.Helper()
 	// test writes: the default changed between a message's attempts is the change its retry is asserted against
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), env.DB.Scoped(ws),
@@ -40,7 +40,7 @@ func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 	require.Error(t, err, "the provider failed: the send is retried")
 	env.CustomerMail.SetErr(nil)
 	// test writes: the default turned back to track is what the retry is asserted to ignore
-	setDefault(t, env, fixtures.JcNoTrackID, workspace.EngagementTrackingDefaultTrack)
+	setDefault(t, env, fixtures.JcNoTrackID, trackingdecision.Track)
 	res, err := mod.Send(t.Context(), s, req)
 
 	require.NoError(t, err)

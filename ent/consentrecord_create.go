@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // ConsentRecordCreate is the builder for creating a ConsentRecord entity.
@@ -63,13 +64,13 @@ func (_c *ConsentRecordCreate) SetVersionID(v int64) *ConsentRecordCreate {
 }
 
 // SetDecision sets the "decision" field.
-func (_c *ConsentRecordCreate) SetDecision(v consentrecord.Decision) *ConsentRecordCreate {
+func (_c *ConsentRecordCreate) SetDecision(v consentdecision.Decision) *ConsentRecordCreate {
 	_c.mutation.SetDecision(v)
 	return _c
 }
 
 // SetSource sets the "source" field.
-func (_c *ConsentRecordCreate) SetSource(v consentrecord.Source) *ConsentRecordCreate {
+func (_c *ConsentRecordCreate) SetSource(v consentdecision.Source) *ConsentRecordCreate {
 	_c.mutation.SetSource(v)
 	return _c
 }

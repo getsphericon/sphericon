@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // ConsentRecord is the model entity for the ConsentRecord schema.
@@ -28,9 +29,9 @@ type ConsentRecord struct {
 	// VersionID holds the value of the "version_id" field.
 	VersionID int64 `json:"version_id,omitempty"`
 	// Decision holds the value of the "decision" field.
-	Decision consentrecord.Decision `json:"decision,omitempty"`
+	Decision consentdecision.Decision `json:"decision,omitempty"`
 	// Source holds the value of the "source" field.
-	Source consentrecord.Source `json:"source,omitempty"`
+	Source consentdecision.Source `json:"source,omitempty"`
 	// IP holds the value of the "ip" field.
 	IP *string `json:"ip,omitempty"`
 	// UserAgent holds the value of the "user_agent" field.
@@ -134,13 +135,13 @@ func (_m *ConsentRecord) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field decision", values[i])
 			} else if value.Valid {
-				_m.Decision = consentrecord.Decision(value.String)
+				_m.Decision = consentdecision.Decision(value.String)
 			}
 		case consentrecord.FieldSource:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
-				_m.Source = consentrecord.Source(value.String)
+				_m.Source = consentdecision.Source(value.String)
 			}
 		case consentrecord.FieldIP:
 			if value, ok := values[i].(*sql.NullString); !ok {

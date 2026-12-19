@@ -8,6 +8,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 const (
@@ -121,48 +123,20 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// Role defines the type for the "role" enum field.
-type Role string
-
-// Role values.
-const (
-	RoleOwner  Role = "owner"
-	RoleAdmin  Role = "admin"
-	RoleMember Role = "member"
-)
-
-func (r Role) String() string {
-	return string(r)
-}
-
 // RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
-func RoleValidator(r Role) error {
+func RoleValidator(r memberrole.Role) error {
 	switch r {
-	case RoleOwner, RoleAdmin, RoleMember:
+	case "owner", "admin", "member":
 		return nil
 	default:
 		return fmt.Errorf("membership: invalid enum value for role field: %q", r)
 	}
 }
 
-// Source defines the type for the "source" enum field.
-type Source string
-
-// Source values.
-const (
-	SourceCreator    Source = "creator"
-	SourceInvitation Source = "invitation"
-	SourceDomain     Source = "domain"
-)
-
-func (s Source) String() string {
-	return string(s)
-}
-
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
-func SourceValidator(s Source) error {
+func SourceValidator(s membershipsource.Source) error {
 	switch s {
-	case SourceCreator, SourceInvitation, SourceDomain:
+	case "creator", "invitation", "domain":
 		return nil
 	default:
 		return fmt.Errorf("membership: invalid enum value for source field: %q", s)
@@ -355,13 +329,3 @@ const (
 	ReadsOf_ByImagesCount           = "Image"
 	ReadsOf_ByImages                = "Image"
 )
-
-// Values is every value of the Role enum, in the schema's order.
-func (Role) Values() []string {
-	return []string{"owner", "admin", "member"}
-}
-
-// Values is every value of the Source enum, in the schema's order.
-func (Source) Values() []string {
-	return []string{"creator", "invitation", "domain"}
-}

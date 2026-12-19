@@ -9,10 +9,9 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -22,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -45,7 +45,7 @@ type SignUpInput struct {
 	Email    string
 	Password string
 	// SignupItems is the answers to the Sign-up items the form showed (ADR 0062).
-	SignupItems []consentrecords.Answer
+	SignupItems []consentanswers.Answer
 	// BotToken is the token of the page's bot-check widget (ADR 0237), checked only while the
 	// Instance has the operator's keys.
 	BotToken string
@@ -126,7 +126,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		return SignUpResult{}, err
 	}
 	form, formErr := users.CheckForm(in.Name, in.Email, in.Password)
-	consents, err := m.consents.Check(ctx, in.SignupItems, consentrecord.SourceSignUpForm)
+	consents, err := m.consents.Check(ctx, in.SignupItems, consentdecision.SignUpForm)
 	if err := validation.Fields(formErr, err); err != nil {
 		return SignUpResult{}, err
 	}

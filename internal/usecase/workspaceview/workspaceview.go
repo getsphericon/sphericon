@@ -26,7 +26,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -44,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/libs/sms"
 )
 
@@ -112,7 +112,7 @@ type SetTimezoneInput struct {
 // 0120), made on Revision (ADR 0119).
 type SetEngagementTrackingDefaultInput struct {
 	Revision *int64
-	Default  workspace.EngagementTrackingDefault
+	Default  trackingdecision.Decision
 }
 
 // SetTrackerConsentInput changes the Workspace's browser tracking policy (ADR 0296).
@@ -294,7 +294,7 @@ func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scope
 		if ws, err = u.workspaces.SetEngagementTrackingDefault(ctx, ts, in.Revision, in.Default); err != nil {
 			return err
 		}
-		if was.EngagementTrackingDefault == ws.EngagementTrackingDefault || ws.EngagementTrackingDefault != workspace.EngagementTrackingDefaultDontTrack {
+		if was.EngagementTrackingDefault == ws.EngagementTrackingDefault || ws.EngagementTrackingDefault != trackingdecision.DontTrack {
 			return nil
 		}
 		return q.Enqueue(ctx, outboundmessages.WithdrawUngrantedArgs{WorkspaceID: ws.ID, Before: u.now()}, nil)

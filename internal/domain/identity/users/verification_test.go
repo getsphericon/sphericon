@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/hook"
-	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
@@ -19,6 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // A Verified User is attached only with their own session, decided inside the
@@ -42,7 +43,7 @@ func firstInsertMember(next ent.Mutator) ent.Mutator {
 			return next.Mutate(ctx, mutation)
 		}
 		source, _ := m.Source()
-		if source != membership.SourceInvitation {
+		if source != membershipsource.Invitation {
 			return next.Mutate(ctx, m)
 		}
 		userID, _ := m.UserID()
@@ -51,8 +52,8 @@ func firstInsertMember(next ent.Mutator) ent.Mutator {
 		err := testhelper.UnscopedOf(m.Client()).Membership.Create().
 			SetUserID(userID).
 			SetWorkspaceID(workspaceID).
-			SetRole(membership.RoleMember).
-			SetSource(membership.SourceDomain).
+			SetRole(memberrole.Member).
+			SetSource(membershipsource.Domain).
 			Exec(ctx)
 		if err != nil {
 			return nil, err
@@ -75,7 +76,7 @@ func TestAcceptInvitationToleratesAMembershipInsertedFirst(t *testing.T) {
 	oscar := env.DB.User.Query().Where(user.EmailEqualFold(fixtures.OutsiderOscarEmail)).OnlyX(t.Context())
 	joined, err := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.UserID(oscar.ID)).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, membership.RoleAdmin, joined.Role)
+	assert.Equal(t, memberrole.Admin, joined.Role)
 }
 
 // An Invitation's link is accepted by its token: a token that names no pending Invitation is
@@ -105,7 +106,7 @@ func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 	acc := testhelper.Module[*users.Module](env)
 	// test writes: the offer's own Audit entry is asserted to name no address, and its acceptance to keep none
 	issued, err := testhelper.Module[*invitations.Module](env).Invite(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser},
-		invitations.InviteInput{Email: fixtures.OutsiderOscarEmail, Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID})
+		invitations.InviteInput{Email: fixtures.OutsiderOscarEmail, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
 	inv := issued.Invitation
 

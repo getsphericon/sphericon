@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Refusals of a mapping. A refusal of a column names the field of it refused, by the column's
@@ -64,7 +64,7 @@ type MappingInput struct {
 	AsNewSignUps bool
 	// Role is the saving Member's: a new Custom field needs custom_fields:manage, a Suppression
 	// suppressions:manage (ADR 0138).
-	Role membership.Role
+	Role memberrole.Role
 }
 
 // SaveMapping saves how the import id reads its file and makes it `ready`. A column per column of

@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 // AuditEntry is the model entity for the AuditEntry schema.
@@ -30,13 +32,13 @@ type AuditEntry struct {
 	// OccurredAt holds the value of the "occurred_at" field.
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
 	// ActorKind holds the value of the "actor_kind" field.
-	ActorKind auditentry.ActorKind `json:"actor_kind,omitempty"`
+	ActorKind auditactor.Kind `json:"actor_kind,omitempty"`
 	// ActorID holds the value of the "actor_id" field.
 	ActorID *string `json:"actor_id,omitempty"`
 	// ActorName holds the value of the "actor_name" field.
 	ActorName *string `json:"actor_name,omitempty"`
 	// CredentialKind holds the value of the "credential_kind" field.
-	CredentialKind *auditentry.CredentialKind `json:"credential_kind,omitempty"`
+	CredentialKind *auditcredential.Kind `json:"credential_kind,omitempty"`
 	// CredentialTokenID holds the value of the "credential_token_id" field.
 	CredentialTokenID *string `json:"credential_token_id,omitempty"`
 	// CredentialTokenName holds the value of the "credential_token_name" field.
@@ -155,7 +157,7 @@ func (_m *AuditEntry) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field actor_kind", values[i])
 			} else if value.Valid {
-				_m.ActorKind = auditentry.ActorKind(value.String)
+				_m.ActorKind = auditactor.Kind(value.String)
 			}
 		case auditentry.FieldActorID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -175,8 +177,8 @@ func (_m *AuditEntry) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field credential_kind", values[i])
 			} else if value.Valid {
-				_m.CredentialKind = new(auditentry.CredentialKind)
-				*_m.CredentialKind = auditentry.CredentialKind(value.String)
+				_m.CredentialKind = new(auditcredential.Kind)
+				*_m.CredentialKind = auditcredential.Kind(value.String)
 			}
 		case auditentry.FieldCredentialTokenID:
 			if value, ok := values[i].(*sql.NullString); !ok {

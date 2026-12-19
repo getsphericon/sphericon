@@ -10,6 +10,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // Mutation represents an operation that mutates the Membership nodes in the graph.
@@ -19,8 +21,8 @@ type Mutation struct {
 	created_at                *time.Time
 	updated_at                *time.Time
 	setup_dismissed_at        *time.Time
-	role                      *Role
-	source                    *Source
+	role                      *memberrole.Role
+	source                    *membershipsource.Source
 	second_factor_reminded_at *time.Time
 	clearedFields             map[string]struct{}
 	workspace                 *int64
@@ -165,12 +167,12 @@ func (m *Mutation) ResetSetupDismissedAt() {
 }
 
 // SetRole sets the "role" field.
-func (m *Mutation) SetRole(value Role) {
+func (m *Mutation) SetRole(value memberrole.Role) {
 	m.role = &value
 }
 
 // Role returns the value of the "role" field in the mutation.
-func (m *Mutation) Role() (r Role, exists bool) {
+func (m *Mutation) Role() (r memberrole.Role, exists bool) {
 	v := m.role
 	if v == nil {
 		return
@@ -184,12 +186,12 @@ func (m *Mutation) ResetRole() {
 }
 
 // SetSource sets the "source" field.
-func (m *Mutation) SetSource(value Source) {
+func (m *Mutation) SetSource(value membershipsource.Source) {
 	m.source = &value
 }
 
 // Source returns the value of the "source" field in the mutation.
-func (m *Mutation) Source() (r Source, exists bool) {
+func (m *Mutation) Source() (r membershipsource.Source, exists bool) {
 	v := m.source
 	if v == nil {
 		return
@@ -639,14 +641,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetSetupDismissedAt(v)
 		return nil
 	case FieldRole:
-		v, ok := value.(Role)
+		v, ok := value.(memberrole.Role)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRole(v)
 		return nil
 	case FieldSource:
-		v, ok := value.(Source)
+		v, ok := value.(membershipsource.Source)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

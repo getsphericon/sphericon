@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 const (
@@ -93,107 +94,40 @@ var (
 	HeardFromOtherTextValidator func(string) error
 )
 
-// Role defines the type for the "role" enum field.
-type Role string
-
-// Role values.
-const (
-	RoleFounder   Role = "founder"
-	RoleMarketer  Role = "marketer"
-	RoleDeveloper Role = "developer"
-	RoleProduct   Role = "product"
-	RoleOther     Role = "other"
-)
-
-func (r Role) String() string {
-	return string(r)
-}
-
 // RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
-func RoleValidator(r Role) error {
+func RoleValidator(r signupsurvey.Role) error {
 	switch r {
-	case RoleFounder, RoleMarketer, RoleDeveloper, RoleProduct, RoleOther:
+	case "founder", "marketer", "developer", "product", "other":
 		return nil
 	default:
 		return fmt.Errorf("signupsurveyresponse: invalid enum value for role field: %q", r)
 	}
 }
 
-// CompanySize defines the type for the "company_size" enum field.
-type CompanySize string
-
-// CompanySize values.
-const (
-	CompanySize1        CompanySize = "1"
-	CompanySize210      CompanySize = "2_10"
-	CompanySize1150     CompanySize = "11_50"
-	CompanySize51200    CompanySize = "51_200"
-	CompanySize2011000  CompanySize = "201_1000"
-	CompanySize1000Plus CompanySize = "1000_plus"
-	CompanySizeOther    CompanySize = "other"
-)
-
-func (cs CompanySize) String() string {
-	return string(cs)
-}
-
 // CompanySizeValidator is a validator for the "company_size" field enum values. It is called by the builders before save.
-func CompanySizeValidator(cs CompanySize) error {
+func CompanySizeValidator(cs signupsurvey.CompanySize) error {
 	switch cs {
-	case CompanySize1, CompanySize210, CompanySize1150, CompanySize51200, CompanySize2011000, CompanySize1000Plus, CompanySizeOther:
+	case "1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other":
 		return nil
 	default:
 		return fmt.Errorf("signupsurveyresponse: invalid enum value for company_size field: %q", cs)
 	}
 }
 
-// MainGoal defines the type for the "main_goal" enum field.
-type MainGoal string
-
-// MainGoal values.
-const (
-	MainGoalBroadcasts  MainGoal = "broadcasts"
-	MainGoalAutomations MainGoal = "automations"
-	MainGoalTracking    MainGoal = "tracking"
-	MainGoalContacts    MainGoal = "contacts"
-	MainGoalExploring   MainGoal = "exploring"
-	MainGoalOther       MainGoal = "other"
-)
-
-func (mg MainGoal) String() string {
-	return string(mg)
-}
-
 // MainGoalValidator is a validator for the "main_goal" field enum values. It is called by the builders before save.
-func MainGoalValidator(mg MainGoal) error {
+func MainGoalValidator(mg signupsurvey.MainGoal) error {
 	switch mg {
-	case MainGoalBroadcasts, MainGoalAutomations, MainGoalTracking, MainGoalContacts, MainGoalExploring, MainGoalOther:
+	case "broadcasts", "automations", "tracking", "contacts", "exploring", "other":
 		return nil
 	default:
 		return fmt.Errorf("signupsurveyresponse: invalid enum value for main_goal field: %q", mg)
 	}
 }
 
-// HeardFrom defines the type for the "heard_from" enum field.
-type HeardFrom string
-
-// HeardFrom values.
-const (
-	HeardFromSearch         HeardFrom = "search"
-	HeardFromGithub         HeardFrom = "github"
-	HeardFromSocial         HeardFrom = "social"
-	HeardFromRecommendation HeardFrom = "recommendation"
-	HeardFromOther          HeardFrom = "other"
-)
-
-func (hf HeardFrom) String() string {
-	return string(hf)
-}
-
 // HeardFromValidator is a validator for the "heard_from" field enum values. It is called by the builders before save.
-func HeardFromValidator(hf HeardFrom) error {
+func HeardFromValidator(hf signupsurvey.HeardFrom) error {
 	switch hf {
-	case HeardFromSearch, HeardFromGithub, HeardFromSocial, HeardFromRecommendation, HeardFromOther:
+	case "search", "github", "social", "recommendation", "other":
 		return nil
 	default:
 		return fmt.Errorf("signupsurveyresponse: invalid enum value for heard_from field: %q", hf)
@@ -284,23 +218,3 @@ const (
 	ReadsOf_HasUserWith = "User"
 	ReadsOf_ByUserField = "User"
 )
-
-// Values is every value of the Role enum, in the schema's order.
-func (Role) Values() []string {
-	return []string{"founder", "marketer", "developer", "product", "other"}
-}
-
-// Values is every value of the CompanySize enum, in the schema's order.
-func (CompanySize) Values() []string {
-	return []string{"1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other"}
-}
-
-// Values is every value of the MainGoal enum, in the schema's order.
-func (MainGoal) Values() []string {
-	return []string{"broadcasts", "automations", "tracking", "contacts", "exploring", "other"}
-}
-
-// Values is every value of the HeardFrom enum, in the schema's order.
-func (HeardFrom) Values() []string {
-	return []string{"search", "github", "social", "recommendation", "other"}
-}

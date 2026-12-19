@@ -8,7 +8,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -24,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -230,7 +230,7 @@ func recordsSuppressions(mapping csvimport.Mapping) bool {
 
 // mayRecord is nil when role may run a mapping: one recording a Suppression needs
 // suppressions:manage (ADR 0138), checked when it is saved and when it is run.
-func mayRecord(mapping csvimport.Mapping, role membership.Role) error {
+func mayRecord(mapping csvimport.Mapping, role memberrole.Role) error {
 	if !recordsSuppressions(mapping) {
 		return nil
 	}

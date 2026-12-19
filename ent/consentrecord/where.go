@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // ID filters vertices based on their ID field.
@@ -206,43 +207,63 @@ func VersionIDNotIn(vs ...int64) predicate.ConsentRecord {
 }
 
 // DecisionEQ applies the EQ predicate on the "decision" field.
-func DecisionEQ(v Decision) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldEQ(FieldDecision, v))
+func DecisionEQ(v consentdecision.Decision) predicate.ConsentRecord {
+	vc := v
+	return predicate.ConsentRecord(sql.FieldEQ(FieldDecision, vc))
 }
 
 // DecisionNEQ applies the NEQ predicate on the "decision" field.
-func DecisionNEQ(v Decision) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldNEQ(FieldDecision, v))
+func DecisionNEQ(v consentdecision.Decision) predicate.ConsentRecord {
+	vc := v
+	return predicate.ConsentRecord(sql.FieldNEQ(FieldDecision, vc))
 }
 
 // DecisionIn applies the In predicate on the "decision" field.
-func DecisionIn(vs ...Decision) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldIn(FieldDecision, vs...))
+func DecisionIn(vs ...consentdecision.Decision) predicate.ConsentRecord {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConsentRecord(sql.FieldIn(FieldDecision, v...))
 }
 
 // DecisionNotIn applies the NotIn predicate on the "decision" field.
-func DecisionNotIn(vs ...Decision) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldNotIn(FieldDecision, vs...))
+func DecisionNotIn(vs ...consentdecision.Decision) predicate.ConsentRecord {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConsentRecord(sql.FieldNotIn(FieldDecision, v...))
 }
 
 // SourceEQ applies the EQ predicate on the "source" field.
-func SourceEQ(v Source) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldEQ(FieldSource, v))
+func SourceEQ(v consentdecision.Source) predicate.ConsentRecord {
+	vc := v
+	return predicate.ConsentRecord(sql.FieldEQ(FieldSource, vc))
 }
 
 // SourceNEQ applies the NEQ predicate on the "source" field.
-func SourceNEQ(v Source) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldNEQ(FieldSource, v))
+func SourceNEQ(v consentdecision.Source) predicate.ConsentRecord {
+	vc := v
+	return predicate.ConsentRecord(sql.FieldNEQ(FieldSource, vc))
 }
 
 // SourceIn applies the In predicate on the "source" field.
-func SourceIn(vs ...Source) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldIn(FieldSource, vs...))
+func SourceIn(vs ...consentdecision.Source) predicate.ConsentRecord {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConsentRecord(sql.FieldIn(FieldSource, v...))
 }
 
 // SourceNotIn applies the NotIn predicate on the "source" field.
-func SourceNotIn(vs ...Source) predicate.ConsentRecord {
-	return predicate.ConsentRecord(sql.FieldNotIn(FieldSource, vs...))
+func SourceNotIn(vs ...consentdecision.Source) predicate.ConsentRecord {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConsentRecord(sql.FieldNotIn(FieldSource, v...))
 }
 
 // IPEQ applies the EQ predicate on the "ip" field.

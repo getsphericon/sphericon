@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -25,7 +26,7 @@ type Mutation struct {
 	appendpermissions        []staffpermission.Permission
 	token_hash               *string
 	activation_url_encrypted *string
-	delivery_state           *DeliveryState
+	delivery_state           *staffinvitationdelivery.State
 	expires_at               *time.Time
 	challenge_hash           *string
 	password_hash            *string
@@ -192,12 +193,12 @@ func (m *Mutation) ResetActivationURLEncrypted() {
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (m *Mutation) SetDeliveryState(ss DeliveryState) {
-	m.delivery_state = &ss
+func (m *Mutation) SetDeliveryState(s staffinvitationdelivery.State) {
+	m.delivery_state = &s
 }
 
 // DeliveryState returns the value of the "delivery_state" field in the mutation.
-func (m *Mutation) DeliveryState() (r DeliveryState, exists bool) {
+func (m *Mutation) DeliveryState() (r staffinvitationdelivery.State, exists bool) {
 	v := m.delivery_state
 	if v == nil {
 		return
@@ -519,7 +520,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetActivationURLEncrypted(v)
 		return nil
 	case FieldDeliveryState:
-		v, ok := value.(DeliveryState)
+		v, ok := value.(staffinvitationdelivery.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

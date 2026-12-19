@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // ErrPersonalTokenNotFound refuses a Personal token that is not in the Workspace, is already
@@ -34,7 +35,7 @@ type PersonalInput struct {
 
 // GrantableScopes is the scopes a User whose Role is role may give a Personal token, in the
 // contract's order: each PersonalScope memberships.MayGrant allows the Role (ADR 0061).
-func GrantableScopes(role membership.Role) []tokenscope.PersonalScope {
+func GrantableScopes(role memberrole.Role) []tokenscope.PersonalScope {
 	return lo.Filter(tokenscope.PersonalScopes, func(scope tokenscope.PersonalScope, _ int) bool {
 		return memberships.MayGrant(role, []string{string(scope)}) == nil
 	})

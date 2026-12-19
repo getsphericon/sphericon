@@ -18,6 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // MembershipUpdate is the builder for updating Membership entities.
@@ -75,13 +77,13 @@ func (_u *MembershipUpdate) ClearSetupDismissedAt() *MembershipUpdate {
 }
 
 // SetRole sets the "role" field.
-func (_u *MembershipUpdate) SetRole(v membership.Role) *MembershipUpdate {
+func (_u *MembershipUpdate) SetRole(v memberrole.Role) *MembershipUpdate {
 	_u.mutation.SetRole(v)
 	return _u
 }
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableRole(v *membership.Role) *MembershipUpdate {
+func (_u *MembershipUpdate) SetNillableRole(v *memberrole.Role) *MembershipUpdate {
 	if v != nil {
 		_u.SetRole(*v)
 	}
@@ -89,13 +91,13 @@ func (_u *MembershipUpdate) SetNillableRole(v *membership.Role) *MembershipUpdat
 }
 
 // SetSource sets the "source" field.
-func (_u *MembershipUpdate) SetSource(v membership.Source) *MembershipUpdate {
+func (_u *MembershipUpdate) SetSource(v membershipsource.Source) *MembershipUpdate {
 	_u.mutation.SetSource(v)
 	return _u
 }
 
 // SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableSource(v *membership.Source) *MembershipUpdate {
+func (_u *MembershipUpdate) SetNillableSource(v *membershipsource.Source) *MembershipUpdate {
 	if v != nil {
 		_u.SetSource(*v)
 	}
@@ -650,13 +652,13 @@ func (_u *MembershipUpdateOne) ClearSetupDismissedAt() *MembershipUpdateOne {
 }
 
 // SetRole sets the "role" field.
-func (_u *MembershipUpdateOne) SetRole(v membership.Role) *MembershipUpdateOne {
+func (_u *MembershipUpdateOne) SetRole(v memberrole.Role) *MembershipUpdateOne {
 	_u.mutation.SetRole(v)
 	return _u
 }
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableRole(v *membership.Role) *MembershipUpdateOne {
+func (_u *MembershipUpdateOne) SetNillableRole(v *memberrole.Role) *MembershipUpdateOne {
 	if v != nil {
 		_u.SetRole(*v)
 	}
@@ -664,13 +666,13 @@ func (_u *MembershipUpdateOne) SetNillableRole(v *membership.Role) *MembershipUp
 }
 
 // SetSource sets the "source" field.
-func (_u *MembershipUpdateOne) SetSource(v membership.Source) *MembershipUpdateOne {
+func (_u *MembershipUpdateOne) SetSource(v membershipsource.Source) *MembershipUpdateOne {
 	_u.mutation.SetSource(v)
 	return _u
 }
 
 // SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableSource(v *membership.Source) *MembershipUpdateOne {
+func (_u *MembershipUpdateOne) SetNillableSource(v *membershipsource.Source) *MembershipUpdateOne {
 	if v != nil {
 		_u.SetSource(*v)
 	}

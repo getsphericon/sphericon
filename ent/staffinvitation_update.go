@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -84,13 +85,13 @@ func (_u *StaffInvitationUpdate) ClearActivationURLEncrypted() *StaffInvitationU
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (_u *StaffInvitationUpdate) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationUpdate {
+func (_u *StaffInvitationUpdate) SetDeliveryState(v staffinvitationdelivery.State) *StaffInvitationUpdate {
 	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
 // SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_u *StaffInvitationUpdate) SetNillableDeliveryState(v *staffinvitation.DeliveryState) *StaffInvitationUpdate {
+func (_u *StaffInvitationUpdate) SetNillableDeliveryState(v *staffinvitationdelivery.State) *StaffInvitationUpdate {
 	if v != nil {
 		_u.SetDeliveryState(*v)
 	}
@@ -390,13 +391,13 @@ func (_u *StaffInvitationUpdateOne) ClearActivationURLEncrypted() *StaffInvitati
 }
 
 // SetDeliveryState sets the "delivery_state" field.
-func (_u *StaffInvitationUpdateOne) SetDeliveryState(v staffinvitation.DeliveryState) *StaffInvitationUpdateOne {
+func (_u *StaffInvitationUpdateOne) SetDeliveryState(v staffinvitationdelivery.State) *StaffInvitationUpdateOne {
 	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
 // SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_u *StaffInvitationUpdateOne) SetNillableDeliveryState(v *staffinvitation.DeliveryState) *StaffInvitationUpdateOne {
+func (_u *StaffInvitationUpdateOne) SetNillableDeliveryState(v *staffinvitationdelivery.State) *StaffInvitationUpdateOne {
 	if v != nil {
 		_u.SetDeliveryState(*v)
 	}

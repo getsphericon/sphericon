@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 )
 
 const (
@@ -80,23 +81,10 @@ var (
 	SessionHashValidator func(string) error
 )
 
-// Purpose defines the type for the "purpose" enum field.
-type Purpose string
-
-// Purpose values.
-const (
-	PurposeContactsExport Purpose = "contacts_export"
-	PurposeImportReport   Purpose = "import_report"
-)
-
-func (pu Purpose) String() string {
-	return string(pu)
-}
-
 // PurposeValidator is a validator for the "purpose" field enum values. It is called by the builders before save.
-func PurposeValidator(pu Purpose) error {
+func PurposeValidator(pu downloadpurpose.Purpose) error {
 	switch pu {
-	case PurposeContactsExport, PurposeImportReport:
+	case "contacts_export", "import_report":
 		return nil
 	default:
 		return fmt.Errorf("downloadlink: invalid enum value for purpose field: %q", pu)
@@ -167,8 +155,3 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
-
-// Values is every value of the Purpose enum, in the schema's order.
-func (Purpose) Values() []string {
-	return []string{"contacts_export", "import_report"}
-}

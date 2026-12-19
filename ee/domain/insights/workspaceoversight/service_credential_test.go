@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 )
 
 var (
@@ -203,7 +204,7 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().Where(auditentry.TargetName("attributed-tag")).OnlyX(t.Context())
-	assert.Equal(t, auditentry.ActorKindService, stored.ActorKind)
+	assert.Equal(t, auditactor.Service, stored.ActorKind)
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, *stored.ActorName)
 	assert.Equal(t, strconv.Itoa(fixtures.ServiceCredentialPrimaryID), *stored.ActorID, "a platform identity, masked for customers, keeps its own id")
 

@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 const formPassword = "form-password-1"
@@ -719,7 +720,7 @@ func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing
 		require.NoError(t, err)
 		member, err := env.Unscoped.Membership.Query().Where(entmembership.UserID(u.ID)).WithWorkspace().Only(t.Context())
 		require.NoError(t, err)
-		assert.Equal(t, entmembership.RoleOwner, member.Role)
+		assert.Equal(t, memberrole.Owner, member.Role)
 		assert.Equal(t, "Personal", member.Edges.Workspace.Name)
 	}
 }

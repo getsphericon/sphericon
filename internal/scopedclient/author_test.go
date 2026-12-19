@@ -6,10 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 )
 
@@ -29,7 +29,7 @@ func TestAnUnknownActorKindGivesNoAuthor(t *testing.T) {
 func TestAnUnknownCredentialKindGivesNoAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
 	actor := johnActor
-	actor.Credential = events.Credential{Kind: auditentry.CredentialKind("carrier_pigeon")}
+	actor.Credential = events.Credential{Kind: auditcredential.Kind("carrier_pigeon")}
 	s := env.Bus.Act(env.DB.Scoped(acme), actor)
 
 	_, err := s.Author()

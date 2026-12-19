@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -33,7 +34,7 @@ type StaffInvitation struct {
 	// ActivationURLEncrypted holds the value of the "activation_url_encrypted" field.
 	ActivationURLEncrypted string `json:"-"`
 	// DeliveryState holds the value of the "delivery_state" field.
-	DeliveryState staffinvitation.DeliveryState `json:"delivery_state,omitempty"`
+	DeliveryState staffinvitationdelivery.State `json:"delivery_state,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// ChallengeHash holds the value of the "challenge_hash" field.
@@ -123,7 +124,7 @@ func (_m *StaffInvitation) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field delivery_state", values[i])
 			} else if value.Valid {
-				_m.DeliveryState = staffinvitation.DeliveryState(value.String)
+				_m.DeliveryState = staffinvitationdelivery.State(value.String)
 			}
 		case staffinvitation.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

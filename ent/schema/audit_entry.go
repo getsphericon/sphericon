@@ -6,6 +6,9 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 // AuditEntry is one row of a Workspace's append-only Audit log (GLOSSARY, ADR 0022).
@@ -41,7 +44,7 @@ func (AuditEntry) Fields() []ent.Field {
 		// Who acted; the generated scoped client names these kinds (ent.ActorUser and the rest).
 		// The `ingest` actor of a scope built from a secret is never recorded, so it is no value.
 		field.Enum("actor_kind").
-			Values("user", "api_token", "staff", "service", "system").
+			GoType(auditactor.Kind("")).
 			Immutable(),
 		field.String("actor_id").
 			Optional().
@@ -62,7 +65,7 @@ func (AuditEntry) Fields() []ent.Field {
 		// credential and a job acting for a User. A token keeps its id and name, an Agent connection also
 		// its client's name and, when it has one, its host; a session keeps none.
 		field.Enum("credential_kind").
-			Values("session", "personal_token", "agent_connection", "api_token").
+			GoType(auditcredential.Kind("")).
 			Optional().
 			Nillable().
 			Immutable(),

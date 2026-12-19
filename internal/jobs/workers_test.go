@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -530,7 +531,7 @@ func (h *disableHarness) endpoint() *ent.WebhookEndpoint {
 func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	h := newDisableHarness(t)
 	ctx := t.Context()
-	owners, err := h.env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).WithUser().All(ctx)
+	owners, err := h.env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.RoleEQ(memberrole.Owner)).WithUser().All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, owners)
 	ownerEmails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email.String() })

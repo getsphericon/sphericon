@@ -24,16 +24,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/image"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
-	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
@@ -118,6 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -125,7 +121,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -133,6 +132,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -1101,7 +1101,7 @@ type Converter interface {
 	ContactImportDecimalSeparator(source csvimport.DecimalSeparator) siteapi.ContactImportDecimalSeparator
 	ImageToResource(source *ent.Image) siteapi.SiteImage
 	// goverter:enum:transform value
-	ImageType(source image.Type) siteapi.ImageType
+	ImageType(source imagetype.Type) siteapi.ImageType
 	// goverter:enum:transform value
 	ContactImportIssueReason(source csvimport.Reason) siteapi.ContactImportIssueReason
 	// goverter:enum:transform value
@@ -1730,17 +1730,17 @@ type Converter interface {
 	// goverter:enum:transform value
 	MxFailureBehaviorToResource(source providers.MXFailureBehavior) siteapi.MxFailureBehavior
 	// goverter:enum:transform value
-	InvitableRoleToResource(source invitation.Role) siteapi.SiteInvitableRole
+	InvitableRoleToResource(source memberrole.Invited) siteapi.SiteInvitableRole
 	// goverter:enum:transform value
 	LintCodeToResource(source emailrender.Code) siteapi.LintCode
 	// goverter:enum:transform value
-	MembershipRoleToResource(source membership.Role) siteapi.SiteMembershipRole
+	MembershipRoleToResource(source memberrole.Role) siteapi.SiteMembershipRole
 	// goverter:enum:transform value
-	MembershipSourceToResource(source membership.Source) siteapi.SiteMembershipSource
+	MembershipSourceToResource(source membershipsource.Source) siteapi.SiteMembershipSource
 	// A User's answer is never `shown`, which only a notice is (ADR 0062).
 	// goverter:enum:transform value
-	// goverter:enum:map DecisionShown @panic
-	OptionalConsentDecisionToResource(source consentrecord.Decision) siteapi.SiteOptionalConsentDecision
+	// goverter:enum:map Shown @panic
+	OptionalConsentDecisionToResource(source consentdecision.Decision) siteapi.SiteOptionalConsentDecision
 	// goverter:enum:transform value
 	PermissionToResource(source memberships.Permission) siteapi.Permission
 	// goverter:enum:transform value
@@ -1764,7 +1764,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	SetupSenderStatusToResource(source outboundmessages.SetupStatus) siteapi.SiteSetupSenderStatus
 	// goverter:enum:transform value
-	SignupItemKindToResource(source signupitem.Kind) siteapi.SignupItemKind
+	SignupItemKindToResource(source signupitemkind.Kind) siteapi.SignupItemKind
 	// goverter:enum:transform value
 	SuppressionChannelToResource(source channels.Channel) siteapi.SuppressionChannel
 	// goverter:enum:transform value
@@ -2672,7 +2672,7 @@ func optInt32(v *int) siteapi.OptInt32 {
 
 // optConsentDecision is a User's current answer to an optional consent, absent with none; it is
 // never `shown`, which only a notice is.
-func optConsentDecision(c Converter, v *consentrecord.Decision) siteapi.OptSiteOptionalConsentDecision {
+func optConsentDecision(c Converter, v *consentdecision.Decision) siteapi.OptSiteOptionalConsentDecision {
 	return convert.OptVia[siteapi.OptSiteOptionalConsentDecision](v, c.OptionalConsentDecisionToResource)
 }
 

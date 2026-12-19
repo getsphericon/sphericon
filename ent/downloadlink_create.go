@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 )
 
 // DownloadLinkCreate is the builder for creating a DownloadLink entity.
@@ -57,7 +58,7 @@ func (_c *DownloadLinkCreate) SetWorkspaceID(v int64) *DownloadLinkCreate {
 }
 
 // SetPurpose sets the "purpose" field.
-func (_c *DownloadLinkCreate) SetPurpose(v downloadlink.Purpose) *DownloadLinkCreate {
+func (_c *DownloadLinkCreate) SetPurpose(v downloadpurpose.Purpose) *DownloadLinkCreate {
 	_c.mutation.SetPurpose(v)
 	return _c
 }

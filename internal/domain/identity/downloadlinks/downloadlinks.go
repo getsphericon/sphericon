@@ -18,19 +18,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 )
 
 // TTL is how long a link stands after it is issued.
 const TTL = time.Minute
 
 // Purpose is what a link downloads.
-type Purpose = downloadlink.Purpose
+type Purpose = downloadpurpose.Purpose
 
 const (
 	// PurposeContactsExport is the CSV export of a Segment's Contacts, or of all of them.
-	PurposeContactsExport = downloadlink.PurposeContactsExport
+	PurposeContactsExport = downloadpurpose.ContactsExport
 	// PurposeImportReport is the refused rows of a CSV import.
-	PurposeImportReport = downloadlink.PurposeImportReport
+	PurposeImportReport = downloadpurpose.ImportReport
 )
 
 // ErrLinkInvalid means a link that does not stand: unknown, followed already, lapsed, issued to

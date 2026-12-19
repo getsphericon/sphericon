@@ -7,13 +7,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // A column mapped to a new Custom field (ADR 0138): a Member's review of the field, with the key,
@@ -24,7 +24,7 @@ import (
 
 // mayCreateFields is nil when the mapping creates no Custom field or role holds
 // custom_fields:manage, and that Permission's refusal otherwise.
-func mayCreateFields(role membership.Role, mapping csvimport.Mapping) error {
+func mayCreateFields(role memberrole.Role, mapping csvimport.Mapping) error {
 	if len(newCustomFields(mapping)) == 0 {
 		return nil
 	}
@@ -81,7 +81,7 @@ func withNewFields(fields map[string]customfield.Type, mapping csvimport.Mapping
 // createNewCustomFields creates the Custom fields the mapping names, as role, in the transaction
 // of ts: refused whole when role lacks custom_fields:manage, or when the Workspace has taken a key
 // since the mapping was saved (contacts.ErrCustomFieldKeyTaken).
-func (m *Module) createNewCustomFields(ctx context.Context, ts *ent.Scoped, role membership.Role, mapping csvimport.Mapping) error {
+func (m *Module) createNewCustomFields(ctx context.Context, ts *ent.Scoped, role memberrole.Role, mapping csvimport.Mapping) error {
 	if err := mayCreateFields(role, mapping); err != nil {
 		return err
 	}

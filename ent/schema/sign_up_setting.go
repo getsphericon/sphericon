@@ -5,6 +5,8 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 // SignUpSetting is the one row that holds the sign-up switch (ADR 0237): a Staff member's choice
@@ -33,7 +35,7 @@ func (SignUpSetting) Fields() []ent.Field {
 		// Choice is a Staff member's choice to open or close sign-up; `mode_default` follows the
 		// Mode (open in saas, closed in selfhosted).
 		field.Enum("choice").
-			Values("mode_default", "open", "closed").
+			GoType(signupchoice.Choice("")).
 			Default("mode_default").
 			Annotations(Attribute(reasonSetting)),
 	}

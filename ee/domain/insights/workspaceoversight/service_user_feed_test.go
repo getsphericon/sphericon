@@ -10,17 +10,18 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/consentrecord"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // controlPlane is a client of the operator's control plane: a Service credential that reads the
@@ -70,13 +71,13 @@ func userEntry(t *testing.T, entries []serviceapi.ServiceUserResource, id int64)
 }
 
 // decide records the User's decision on the mailings item, as account settings do.
-func decide(t *testing.T, h *harness, userID int64, decision consentrecord.Decision) {
+func decide(t *testing.T, h *harness, userID int64, decision consentdecision.Decision) {
 	t.Helper()
 	err := h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		// test writes: the consent decision is the change the feed under test must report or ignore
 		return testhelper.Module[*consentrecords.Module](h.env).Write(t.Context(), tx, userID, consentrecords.Consents{
-			Source:  consentrecord.SourceAccountSettings,
-			Entries: []consentrecords.Entry{{VersionID: fixtures.OperatorNewsCurrentID, Decision: decision}},
+			Source:  consentdecision.AccountSettings,
+			Entries: []consentanswers.Entry{{VersionID: fixtures.OperatorNewsCurrentID, Decision: decision}},
 		})
 	})
 	require.NoError(t, err)
@@ -167,7 +168,7 @@ func TestAMailingsDecisionIsANewEntryWithTheConsentAndItsTime(t *testing.T) {
 	c := controlPlane(t, h)
 	_, saved := usersFrom(t, c, "")
 
-	decide(t, h, fixtures.OwnerJohnID, consentrecord.DecisionAccepted)
+	decide(t, h, fixtures.OwnerJohnID, consentdecision.Accepted)
 	got, saved := usersFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.OwnerJohnID}, userIDs(got))
 	assert.True(t, got[0].MailingsConsent)
@@ -175,7 +176,7 @@ func TestAMailingsDecisionIsANewEntryWithTheConsentAndItsTime(t *testing.T) {
 	require.True(t, ok)
 	assert.WithinDuration(t, time.Now(), time.Time(at), time.Minute)
 
-	decide(t, h, fixtures.OwnerJohnID, consentrecord.DecisionWithdrawn)
+	decide(t, h, fixtures.OwnerJohnID, consentdecision.Withdrawn)
 	got, _ = usersFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.OwnerJohnID}, userIDs(got))
 	assert.False(t, got[0].MailingsConsent, "a withdrawal ends the consent")
@@ -187,8 +188,8 @@ func TestASignUpThatAcceptsTheMailingsIsOneEntryWithTheConsent(t *testing.T) {
 	c := controlPlane(t, h)
 	_, saved := usersFrom(t, c, "")
 	consents, err := testhelper.Module[*consentrecords.Module](h.env).Check(t.Context(),
-		append(testhelper.RequiredAnswers(), consentrecords.Answer{Key: fixtures.OperatorNewsKey, Version: fixtures.OperatorNewsCurrentLabel, Accepted: true}),
-		consentrecord.SourceSignUpForm)
+		append(testhelper.RequiredAnswers(), consentanswers.Answer{Key: fixtures.OperatorNewsKey, Version: fixtures.OperatorNewsCurrentLabel, Accepted: true}),
+		consentdecision.SignUpForm)
 	require.NoError(t, err)
 
 	// test writes: the sign-up that accepts the mailings is the operation under test: one feed entry with the consent
@@ -210,8 +211,8 @@ func TestADecisionOnAnotherItemIsNotAnEntry(t *testing.T) {
 	err := h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		// test writes: the decision on another item is the operation under test: it must not make a feed entry
 		return testhelper.Module[*consentrecords.Module](h.env).Write(t.Context(), tx, fixtures.OwnerJohnID, consentrecords.Consents{
-			Source:  consentrecord.SourceAccountSettings,
-			Entries: []consentrecords.Entry{{VersionID: fixtures.ServiceTermsCurrentID, Decision: consentrecord.DecisionAccepted}},
+			Source:  consentdecision.AccountSettings,
+			Entries: []consentanswers.Entry{{VersionID: fixtures.ServiceTermsCurrentID, Decision: consentdecision.Accepted}},
 		})
 	})
 	require.NoError(t, err)

@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // ID filters vertices based on their ID field.
@@ -256,43 +258,63 @@ func SetupDismissedAtNotNil() predicate.Membership {
 }
 
 // RoleEQ applies the EQ predicate on the "role" field.
-func RoleEQ(v Role) predicate.Membership {
-	return predicate.Membership(sql.FieldEQ(FieldRole, v))
+func RoleEQ(v memberrole.Role) predicate.Membership {
+	vc := v
+	return predicate.Membership(sql.FieldEQ(FieldRole, vc))
 }
 
 // RoleNEQ applies the NEQ predicate on the "role" field.
-func RoleNEQ(v Role) predicate.Membership {
-	return predicate.Membership(sql.FieldNEQ(FieldRole, v))
+func RoleNEQ(v memberrole.Role) predicate.Membership {
+	vc := v
+	return predicate.Membership(sql.FieldNEQ(FieldRole, vc))
 }
 
 // RoleIn applies the In predicate on the "role" field.
-func RoleIn(vs ...Role) predicate.Membership {
-	return predicate.Membership(sql.FieldIn(FieldRole, vs...))
+func RoleIn(vs ...memberrole.Role) predicate.Membership {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Membership(sql.FieldIn(FieldRole, v...))
 }
 
 // RoleNotIn applies the NotIn predicate on the "role" field.
-func RoleNotIn(vs ...Role) predicate.Membership {
-	return predicate.Membership(sql.FieldNotIn(FieldRole, vs...))
+func RoleNotIn(vs ...memberrole.Role) predicate.Membership {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Membership(sql.FieldNotIn(FieldRole, v...))
 }
 
 // SourceEQ applies the EQ predicate on the "source" field.
-func SourceEQ(v Source) predicate.Membership {
-	return predicate.Membership(sql.FieldEQ(FieldSource, v))
+func SourceEQ(v membershipsource.Source) predicate.Membership {
+	vc := v
+	return predicate.Membership(sql.FieldEQ(FieldSource, vc))
 }
 
 // SourceNEQ applies the NEQ predicate on the "source" field.
-func SourceNEQ(v Source) predicate.Membership {
-	return predicate.Membership(sql.FieldNEQ(FieldSource, v))
+func SourceNEQ(v membershipsource.Source) predicate.Membership {
+	vc := v
+	return predicate.Membership(sql.FieldNEQ(FieldSource, vc))
 }
 
 // SourceIn applies the In predicate on the "source" field.
-func SourceIn(vs ...Source) predicate.Membership {
-	return predicate.Membership(sql.FieldIn(FieldSource, vs...))
+func SourceIn(vs ...membershipsource.Source) predicate.Membership {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Membership(sql.FieldIn(FieldSource, v...))
 }
 
 // SourceNotIn applies the NotIn predicate on the "source" field.
-func SourceNotIn(vs ...Source) predicate.Membership {
-	return predicate.Membership(sql.FieldNotIn(FieldSource, vs...))
+func SourceNotIn(vs ...membershipsource.Source) predicate.Membership {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Membership(sql.FieldNotIn(FieldSource, v...))
 }
 
 // SecondFactorRemindedAtEQ applies the EQ predicate on the "second_factor_reminded_at" field.

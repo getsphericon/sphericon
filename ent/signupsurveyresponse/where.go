@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 )
 
 // ID filters vertices based on their ID field.
@@ -191,23 +192,33 @@ func UserIDNotIn(vs ...int64) predicate.SignupSurveyResponse {
 }
 
 // RoleEQ applies the EQ predicate on the "role" field.
-func RoleEQ(v Role) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldRole, v))
+func RoleEQ(v signupsurvey.Role) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldRole, vc))
 }
 
 // RoleNEQ applies the NEQ predicate on the "role" field.
-func RoleNEQ(v Role) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldRole, v))
+func RoleNEQ(v signupsurvey.Role) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldRole, vc))
 }
 
 // RoleIn applies the In predicate on the "role" field.
-func RoleIn(vs ...Role) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldIn(FieldRole, vs...))
+func RoleIn(vs ...signupsurvey.Role) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldIn(FieldRole, v...))
 }
 
 // RoleNotIn applies the NotIn predicate on the "role" field.
-func RoleNotIn(vs ...Role) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldRole, vs...))
+func RoleNotIn(vs ...signupsurvey.Role) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldRole, v...))
 }
 
 // RoleOtherTextEQ applies the EQ predicate on the "role_other_text" field.
@@ -286,23 +297,33 @@ func RoleOtherTextContainsFold(v string) predicate.SignupSurveyResponse {
 }
 
 // CompanySizeEQ applies the EQ predicate on the "company_size" field.
-func CompanySizeEQ(v CompanySize) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldCompanySize, v))
+func CompanySizeEQ(v signupsurvey.CompanySize) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldCompanySize, vc))
 }
 
 // CompanySizeNEQ applies the NEQ predicate on the "company_size" field.
-func CompanySizeNEQ(v CompanySize) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldCompanySize, v))
+func CompanySizeNEQ(v signupsurvey.CompanySize) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldCompanySize, vc))
 }
 
 // CompanySizeIn applies the In predicate on the "company_size" field.
-func CompanySizeIn(vs ...CompanySize) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldIn(FieldCompanySize, vs...))
+func CompanySizeIn(vs ...signupsurvey.CompanySize) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldIn(FieldCompanySize, v...))
 }
 
 // CompanySizeNotIn applies the NotIn predicate on the "company_size" field.
-func CompanySizeNotIn(vs ...CompanySize) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldCompanySize, vs...))
+func CompanySizeNotIn(vs ...signupsurvey.CompanySize) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldCompanySize, v...))
 }
 
 // CompanySizeOtherTextEQ applies the EQ predicate on the "company_size_other_text" field.
@@ -381,23 +402,33 @@ func CompanySizeOtherTextContainsFold(v string) predicate.SignupSurveyResponse {
 }
 
 // MainGoalEQ applies the EQ predicate on the "main_goal" field.
-func MainGoalEQ(v MainGoal) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldMainGoal, v))
+func MainGoalEQ(v signupsurvey.MainGoal) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldMainGoal, vc))
 }
 
 // MainGoalNEQ applies the NEQ predicate on the "main_goal" field.
-func MainGoalNEQ(v MainGoal) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldMainGoal, v))
+func MainGoalNEQ(v signupsurvey.MainGoal) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldMainGoal, vc))
 }
 
 // MainGoalIn applies the In predicate on the "main_goal" field.
-func MainGoalIn(vs ...MainGoal) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldIn(FieldMainGoal, vs...))
+func MainGoalIn(vs ...signupsurvey.MainGoal) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldIn(FieldMainGoal, v...))
 }
 
 // MainGoalNotIn applies the NotIn predicate on the "main_goal" field.
-func MainGoalNotIn(vs ...MainGoal) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldMainGoal, vs...))
+func MainGoalNotIn(vs ...signupsurvey.MainGoal) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldMainGoal, v...))
 }
 
 // MainGoalOtherTextEQ applies the EQ predicate on the "main_goal_other_text" field.
@@ -476,23 +507,33 @@ func MainGoalOtherTextContainsFold(v string) predicate.SignupSurveyResponse {
 }
 
 // HeardFromEQ applies the EQ predicate on the "heard_from" field.
-func HeardFromEQ(v HeardFrom) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldHeardFrom, v))
+func HeardFromEQ(v signupsurvey.HeardFrom) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldHeardFrom, vc))
 }
 
 // HeardFromNEQ applies the NEQ predicate on the "heard_from" field.
-func HeardFromNEQ(v HeardFrom) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldHeardFrom, v))
+func HeardFromNEQ(v signupsurvey.HeardFrom) predicate.SignupSurveyResponse {
+	vc := v
+	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldHeardFrom, vc))
 }
 
 // HeardFromIn applies the In predicate on the "heard_from" field.
-func HeardFromIn(vs ...HeardFrom) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldIn(FieldHeardFrom, vs...))
+func HeardFromIn(vs ...signupsurvey.HeardFrom) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldIn(FieldHeardFrom, v...))
 }
 
 // HeardFromNotIn applies the NotIn predicate on the "heard_from" field.
-func HeardFromNotIn(vs ...HeardFrom) predicate.SignupSurveyResponse {
-	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldHeardFrom, vs...))
+func HeardFromNotIn(vs ...signupsurvey.HeardFrom) predicate.SignupSurveyResponse {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldHeardFrom, v...))
 }
 
 // HeardFromIsNil applies the IsNil predicate on the "heard_from" field.

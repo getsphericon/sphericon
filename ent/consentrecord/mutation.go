@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
 
 // Mutation represents an operation that mutates the ConsentRecord nodes in the graph.
@@ -18,8 +19,8 @@ type Mutation struct {
 	typ            string
 	created_at     *time.Time
 	updated_at     *time.Time
-	decision       *Decision
-	source         *Source
+	decision       *consentdecision.Decision
+	source         *consentdecision.Source
 	ip             *string
 	user_agent     *string
 	clearedFields  map[string]struct{}
@@ -121,12 +122,12 @@ func (m *Mutation) ResetVersionID() {
 }
 
 // SetDecision sets the "decision" field.
-func (m *Mutation) SetDecision(c Decision) {
+func (m *Mutation) SetDecision(c consentdecision.Decision) {
 	m.decision = &c
 }
 
 // Decision returns the value of the "decision" field in the mutation.
-func (m *Mutation) Decision() (r Decision, exists bool) {
+func (m *Mutation) Decision() (r consentdecision.Decision, exists bool) {
 	v := m.decision
 	if v == nil {
 		return
@@ -140,12 +141,12 @@ func (m *Mutation) ResetDecision() {
 }
 
 // SetSource sets the "source" field.
-func (m *Mutation) SetSource(c Source) {
+func (m *Mutation) SetSource(c consentdecision.Source) {
 	m.source = &c
 }
 
 // Source returns the value of the "source" field in the mutation.
-func (m *Mutation) Source() (r Source, exists bool) {
+func (m *Mutation) Source() (r consentdecision.Source, exists bool) {
 	v := m.source
 	if v == nil {
 		return
@@ -404,14 +405,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetVersionID(v)
 		return nil
 	case FieldDecision:
-		v, ok := value.(Decision)
+		v, ok := value.(consentdecision.Decision)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDecision(v)
 		return nil
 	case FieldSource:
-		v, ok := value.(Source)
+		v, ok := value.(consentdecision.Source)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

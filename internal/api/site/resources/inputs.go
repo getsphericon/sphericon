@@ -16,13 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
-	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -45,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -80,14 +77,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -261,10 +261,10 @@ type Inputs interface {
 	TimezoneSet(source *siteapi.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput
 	// goverter:map EngagementTrackingDefault Default
 	EngagementTrackingDefaultSet(source *siteapi.SiteSetEngagementTrackingDefaultInput) workspaceview.SetEngagementTrackingDefaultInput
-	// ent's default constant shares track's value, so each value is named.
-	// goverter:enum:map EngagementTrackingDecisionTrack EngagementTrackingDefaultTrack
-	// goverter:enum:map EngagementTrackingDecisionDontTrack EngagementTrackingDefaultDontTrack
-	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) workspace.EngagementTrackingDefault
+	// The contract's constants carry the enum's name, so each value is named.
+	// goverter:enum:map EngagementTrackingDecisionTrack Track
+	// goverter:enum:map EngagementTrackingDecisionDontTrack DontTrack
+	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) trackingdecision.Decision
 	TrackerConsentSet(source *siteapi.SiteSetTrackerConsentInput) workspaceview.SetTrackerConsentInput
 	LinkIdentitySet(source *siteapi.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput
 	RevenueSettingsSet(source *siteapi.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput
@@ -675,7 +675,7 @@ type Inputs interface {
 
 	// goverter:map TurnstileToken BotToken
 	SignUp(source *siteapi.SiteSignUpInput) signup.SignUpInput
-	SignupAnswers(source []siteapi.SiteSignupItemAnswer) []consentrecords.Answer
+	SignupAnswers(source []siteapi.SiteSignupItemAnswer) []consentanswers.Answer
 
 	// The inviting User is the session's, not the request's: the handler sets it.
 	// goverter:ignore InvitedBy
@@ -765,21 +765,21 @@ type Inputs interface {
 	// goverter:enum:transform value
 	SortDirection(source siteapi.SortDirection) pagination.Direction
 	// goverter:enum:transform value
-	InvitableRole(source siteapi.SiteInvitableRole) invitation.Role
+	InvitableRole(source siteapi.SiteInvitableRole) memberrole.Invited
 	// goverter:enum:transform value
-	MembershipRole(source siteapi.SiteMembershipRole) membership.Role
+	MembershipRole(source siteapi.SiteMembershipRole) memberrole.Role
 	// goverter:enum:transform value
 	PersonalScope(source siteapi.PersonalScope) tokenscope.PersonalScope
 	// goverter:enum:transform value
 	RuleActionType(source siteapi.RuleActionType) ruleaction.Type
 	// goverter:enum:transform value
-	SignupCompanySize(source siteapi.SignupCompanySize) signupsurveyresponse.CompanySize
+	SignupCompanySize(source siteapi.SignupCompanySize) signupsurvey.CompanySize
 	// goverter:enum:transform value
-	SignupGoal(source siteapi.SignupGoal) signupsurveyresponse.MainGoal
+	SignupGoal(source siteapi.SignupGoal) signupsurvey.MainGoal
 	// goverter:enum:transform value
-	SignupRole(source siteapi.SignupRole) signupsurveyresponse.Role
+	SignupRole(source siteapi.SignupRole) signupsurvey.Role
 	// goverter:enum:transform value
-	SignupSource(source siteapi.SignupSource) signupsurveyresponse.HeardFrom
+	SignupSource(source siteapi.SignupSource) signupsurvey.HeardFrom
 }
 
 func nilNamePatch(o siteapi.OptNilName) patch.Field[string] { return convert.StringPatch(o) }
@@ -888,7 +888,7 @@ func timestampPtrIn(o siteapi.OptNilTimestamp) *time.Time {
 
 // signupSourcePtrIn is where the User heard about the product, nil when the request does not say
 // (absent or null).
-func signupSourcePtrIn(c Inputs, o siteapi.OptNilSignupSource) *signupsurveyresponse.HeardFrom {
+func signupSourcePtrIn(c Inputs, o siteapi.OptNilSignupSource) *signupsurvey.HeardFrom {
 	return convert.PtrVia(o, c.SignupSource)
 }
 

@@ -15,6 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // Workspace is the model entity for the Workspace schema.
@@ -69,7 +71,7 @@ type Workspace struct {
 	// Timezone holds the value of the "timezone" field.
 	Timezone *string `json:"timezone,omitempty"`
 	// EngagementTrackingDefault holds the value of the "engagement_tracking_default" field.
-	EngagementTrackingDefault workspace.EngagementTrackingDefault `json:"engagement_tracking_default,omitempty"`
+	EngagementTrackingDefault trackingdecision.Decision `json:"engagement_tracking_default,omitempty"`
 	// AuthoritativeOrderFeeds holds the value of the "authoritative_order_feeds" field.
 	AuthoritativeOrderFeeds []orderorigin.Rule `json:"authoritative_order_feeds,omitempty"`
 	// ReportingCurrency holds the value of the "reporting_currency" field.
@@ -95,7 +97,7 @@ type Workspace struct {
 	// SuspendedAt holds the value of the "suspended_at" field.
 	SuspendedAt *time.Time `json:"suspended_at,omitempty"`
 	// SuspendedByKind holds the value of the "suspended_by_kind" field.
-	SuspendedByKind *workspace.SuspendedByKind `json:"suspended_by_kind,omitempty"`
+	SuspendedByKind *suspensionactor.Kind `json:"suspended_by_kind,omitempty"`
 	// SuspendedByID holds the value of the "suspended_by_id" field.
 	SuspendedByID *string `json:"suspended_by_id,omitempty"`
 	// SuspensionReason holds the value of the "suspension_reason" field.
@@ -1394,7 +1396,7 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field engagement_tracking_default", values[i])
 			} else if value.Valid {
-				_m.EngagementTrackingDefault = workspace.EngagementTrackingDefault(value.String)
+				_m.EngagementTrackingDefault = trackingdecision.Decision(value.String)
 			}
 		case workspace.FieldAuthoritativeOrderFeeds:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -1482,8 +1484,8 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field suspended_by_kind", values[i])
 			} else if value.Valid {
-				_m.SuspendedByKind = new(workspace.SuspendedByKind)
-				*_m.SuspendedByKind = workspace.SuspendedByKind(value.String)
+				_m.SuspendedByKind = new(suspensionactor.Kind)
+				*_m.SuspendedByKind = suspensionactor.Kind(value.String)
 			}
 		case workspace.FieldSuspendedByID:
 			if value, ok := values[i].(*sql.NullString); !ok {

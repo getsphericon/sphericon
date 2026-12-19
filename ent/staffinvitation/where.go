@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 )
 
 // ID filters vertices based on their ID field.
@@ -411,23 +412,33 @@ func ActivationURLEncryptedContainsFold(v string) predicate.StaffInvitation {
 }
 
 // DeliveryStateEQ applies the EQ predicate on the "delivery_state" field.
-func DeliveryStateEQ(v DeliveryState) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldEQ(FieldDeliveryState, v))
+func DeliveryStateEQ(v staffinvitationdelivery.State) predicate.StaffInvitation {
+	vc := v
+	return predicate.StaffInvitation(sql.FieldEQ(FieldDeliveryState, vc))
 }
 
 // DeliveryStateNEQ applies the NEQ predicate on the "delivery_state" field.
-func DeliveryStateNEQ(v DeliveryState) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldNEQ(FieldDeliveryState, v))
+func DeliveryStateNEQ(v staffinvitationdelivery.State) predicate.StaffInvitation {
+	vc := v
+	return predicate.StaffInvitation(sql.FieldNEQ(FieldDeliveryState, vc))
 }
 
 // DeliveryStateIn applies the In predicate on the "delivery_state" field.
-func DeliveryStateIn(vs ...DeliveryState) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldIn(FieldDeliveryState, vs...))
+func DeliveryStateIn(vs ...staffinvitationdelivery.State) predicate.StaffInvitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.StaffInvitation(sql.FieldIn(FieldDeliveryState, v...))
 }
 
 // DeliveryStateNotIn applies the NotIn predicate on the "delivery_state" field.
-func DeliveryStateNotIn(vs ...DeliveryState) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldNotIn(FieldDeliveryState, vs...))
+func DeliveryStateNotIn(vs ...staffinvitationdelivery.State) predicate.StaffInvitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.StaffInvitation(sql.FieldNotIn(FieldDeliveryState, v...))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.

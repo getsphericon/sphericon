@@ -9,8 +9,6 @@ import (
 	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/signupitem"
-	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -19,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
 
@@ -71,7 +71,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	StaffInvitationToResource(source *ent.StaffInvitation) staffapi.StaffInvitationResource
 	// goverter:enum:transform value
-	StaffInvitationDeliveryStateToResource(source staffinvitation.DeliveryState) staffapi.StaffInvitationDeliveryState
+	StaffInvitationDeliveryStateToResource(source staffinvitationdelivery.State) staffapi.StaffInvitationDeliveryState
 	// goverter:useEmptyOnNil:slice
 	StaffInvitationsToResources(source []*ent.StaffInvitation) []staffapi.StaffInvitationResource
 	// goverter:map . Delivery | invitationDelivery
@@ -130,7 +130,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	LicenseFeatureToResource(source instancestates.LicenseFeature) staffapi.StaffLicenseFeature
 	// goverter:enum:transform value
-	SignupItemKindToResource(source signupitem.Kind) staffapi.SignupItemKind
+	SignupItemKindToResource(source signupitemkind.Kind) staffapi.SignupItemKind
 }
 
 func timestamp(t time.Time) staffapi.Timestamp { return staffapi.Timestamp(t) }

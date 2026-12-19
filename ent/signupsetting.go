@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 )
 
 // SignUpSetting is the model entity for the SignUpSetting schema.
@@ -22,7 +23,7 @@ type SignUpSetting struct {
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Choice holds the value of the "choice" field.
-	Choice       signupsetting.Choice `json:"choice,omitempty"`
+	Choice       signupchoice.Choice `json:"choice,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -74,7 +75,7 @@ func (_m *SignUpSetting) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field choice", values[i])
 			} else if value.Valid {
-				_m.Choice = signupsetting.Choice(value.String)
+				_m.Choice = signupchoice.Choice(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

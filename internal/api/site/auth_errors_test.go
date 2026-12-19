@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // signer is the production token signer keyed with the test instance's secret,
@@ -41,7 +42,7 @@ func signerSecret(t *testing.T) string {
 func TestSiteAuthVerifyNamesEveryFirstWorkspacePersonal(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	wsOf := func(email string) (*ent.Workspace, membership.Role) {
+	wsOf := func(email string) (*ent.Workspace, memberrole.Role) {
 		signUpAndVerify(t, env, "Someone", email, "password123")
 		u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
 		require.NoError(t, err)
@@ -54,7 +55,7 @@ func TestSiteAuthVerifyNamesEveryFirstWorkspacePersonal(t *testing.T) {
 
 	first, role := wsOf("one@example.com")
 	assert.Equal(t, "Personal", first.Name)
-	assert.Equal(t, membership.RoleOwner, role)
+	assert.Equal(t, memberrole.Owner, role)
 
 	second, _ := wsOf("two@example.com")
 	assert.Equal(t, "Personal", second.Name)
