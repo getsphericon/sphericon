@@ -131,7 +131,14 @@ down to the infrastructure and the kernel (ADR 0111): a component imports those 
 none above, so an import against the order fails `check:arch` with the
 context's reason. Every module of the core is in its context. Identity, the bottom context: the Workspaces and the
 Memberships (`domain-identity-base`, which imports no other domain module: every module may read a
-Workspace, ask a Permission or tell the Owners something), the raw-client holders `apitokens`, `consentrecords`,
+Workspace, ask a Permission or tell the Owners something). `workspaces` owns the Workspace's own columns
+and its creation defaults: the revenue settings, the engagement tracking default, the consent statement, the
+confirmed opt-in and arming settings. It owns no rule of another context: the Frequency caps are
+`frequencycap`'s and the Sending windows `sendingwindow`'s (their rows, checks and defaults, `Default`: a new Workspace
+writes none, so identity imports nothing of sending), the Control group's periods and their rule are `eligibility`'s
+(`ControlGroups`), and the two settings that edit a Workspace's revision through `workspaces.Module.EditSettingsIn` are
+`sendingrules` (the caps and windows as one setting, a domain module of sending with no table) and `eligibility.ControlGroups`.
+The other raw-client holders of identity are `apitokens`, `consentrecords`,
 `invitations`, `joindomains`, `noticedelivery` (Notice delivery, which has no table: the Notices
 a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `sessions` (the console session's policy: how a session began, which are strong, how one falls back when a proof is gone, the epoch a token must carry; the site driver only signs it into the cookie), `signup` (the Sign-up,
 which has no table: every step that makes a User Verified with its first Workspace), `signupitems`,
@@ -157,7 +164,7 @@ ADR 0078: the Image rows and the files in the storage the operator configures, r
 image route). `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
 `brandkitsaving` (ADR 0195). The Template edit an Agent connection without `mcp:send` is refused once a Transactional send used the Template (ADR 0132) is the use case `templateediting`, over the `templateuse` latch of sending. An upload's address is built on an origin the use case `imageupload`
-chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
+chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`, `sendingwindow`, `sendingrules`,
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `templateuse` (the Templates a Transactional send used, ADR 0132), `mailboxproviders` (the
 Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with three packages

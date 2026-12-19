@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -33,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
@@ -78,7 +80,11 @@ type Shared struct {
 	// its Holds come from the module the send path reads, so the same license gate applies (ADR 0009).
 	WorkspaceView *workspaceview.UseCase
 	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
-	Revenues       *orders.Revenues
+	Revenues *orders.Revenues
+	// SendingRules are the Workspace's Frequency caps and Sending windows (ADR 0134, ADR 0137).
+	SendingRules *sendingrules.Module
+	// ControlGroups is the Workspace's Control group as a setting (ADR 0163).
+	ControlGroups  *eligibility.ControlGroups
 	Contacts       *contacts.Module
 	Erasure        *contacterasure.UseCase
 	Segments       *segments.Module

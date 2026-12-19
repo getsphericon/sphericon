@@ -3,8 +3,9 @@
 // lock of each Destination a cap holds and reads under it where each stands against its cap, the
 // count of marketing messages per Destination that the claim of each writes in it, and a read-only
 // probe of the same standing at any moment, for a preview and the reports. It owns the count's
-// table; the Workspace's caps are the Workspace's settings (internal/domain/identity/workspaces),
-// which it reads.
+// table, and the Workspace's caps: their checks, their reading with the Default of each Channel a
+// Workspace holds no row on, and their replacement (settings.go), which the sending rules edit
+// (internal/domain/sending/sendingrules) coordinates with the Workspace's revision.
 package frequencycap
 
 import (
@@ -18,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -70,10 +70,10 @@ type Rule struct {
 type row struct{ cap *Cap }
 
 // Cap is the cap that holds dest on the rule's Channel, and whether one does: the row of the
-// Destination's country when the Channel takes one (a number's, workspaces.TakesCountry) and the
+// Destination's country when the Channel takes one (a number's, channels.Channel.TakesCountry) and the
 // Workspace has a row for it, else the Channel's own.
 func (r Rule) Cap(dest string) (Cap, bool) {
-	if workspaces.TakesCountry(r.channel) {
+	if r.channel.TakesCountry() {
 		if country := phone.Country(dest); country != "" {
 			if c, ok := r.countryRows[country]; ok {
 				return capOf(&c)
@@ -105,7 +105,15 @@ func ruleOf(ctx context.Context, s *ent.Scoped, ch channels.Channel) (Rule, erro
 		return Rule{}, fmt.Errorf("frequencycap: read the caps: %w", err)
 	}
 	rule := Rule{channel: ch, countryRows: map[string]row{}}
+	settings := make([]Setting, 0, len(rows)+1)
 	for _, c := range rows {
+		settings = append(settings, settingOf(c))
+	}
+	// The Channel's Default holds while the Workspace has no row of its own on it.
+	for _, c := range WithDefaults(settings) {
+		if c.Channel != ch {
+			continue
+		}
 		r := row{}
 		if c.MaxMessages != nil && c.PeriodMinutes != nil {
 			r.cap = &Cap{Max: *c.MaxMessages, Period: time.Duration(*c.PeriodMinutes) * time.Minute}

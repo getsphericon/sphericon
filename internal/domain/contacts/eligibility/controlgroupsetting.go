@@ -1,4 +1,4 @@
-package workspaces
+package eligibility
 
 import (
 	"context"
@@ -8,14 +8,31 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/controlgroupperiodbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
+
+// ControlGroups is the Workspace's Control group as a setting (ADR 0163): the periods of the group
+// (eligibility owns their table, which the draw in controlgroup.go reads), the rule that turns it on,
+// off, changes its share or resets it, and its edit on the Workspace's revision. The Workspace row
+// keeps no column of it, so the edit touches the row through workspaces.
+type ControlGroups struct {
+	bus        *events.Bus
+	workspaces *workspaces.Module
+	now        func() time.Time
+}
+
+// NewControlGroups builds the Control group setting over the bus its transactions run on, the
+// Workspaces module whose revision it moves and the Instance clock.
+func NewControlGroups(bus *events.Bus, ws *workspaces.Module, now func() time.Time) *ControlGroups {
+	return &ControlGroups{bus: bus, workspaces: ws, now: now}
+}
 
 // The unique constraint of the Control group (ADR 0106): no client can break it.
 var _ = db.Declare(
@@ -37,11 +54,11 @@ const DefaultControlGroupShare = 5
 
 // ErrControlGroupOff refuses a reset or a new share of a Control group that is off: there is no
 // group to draw anew until it is turned on, which takes the share with it.
-var ErrControlGroupOff = validation.Conflict("workspaces: the control group is off", i18n.ErrorsControlGroupOff)
+var ErrControlGroupOff = validation.Conflict("eligibility: the control group is off", i18n.ErrorsControlGroupOff)
 
 // ErrControlGroupTurnedOff refuses a change that turns the Control group off and also resets it or
 // gives it a new share: the change contradicts itself.
-var ErrControlGroupTurnedOff = validation.RefuseField(fieldname.Enabled, "workspaces: the change turns the control group off", i18n.ErrorsControlGroupTurnedOff)
+var ErrControlGroupTurnedOff = validation.RefuseField(fieldname.Enabled, "eligibility: the change turns the control group off", i18n.ErrorsControlGroupTurnedOff)
 
 // ControlGroup is the Workspace's Control group (ADR 0163) with the Workspace's revision it was read
 // at (ADR 0119): whether it is on, its share (the running period's, else the last period's, the
@@ -54,12 +71,12 @@ type ControlGroup struct {
 }
 
 // ControlGroup reads the scoped Workspace's Control group with its revision.
-func (m *Module) ControlGroup(ctx context.Context, s *ent.Scoped) (ControlGroup, error) {
+func (m *ControlGroups) ControlGroup(ctx context.Context, s *ent.Scoped) (ControlGroup, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return ControlGroup{}, err
 	}
-	g, err := controlGroupOf(ctx, s)
+	g, err := groupOf(ctx, s)
 	if err != nil {
 		return ControlGroup{}, err
 	}
@@ -80,20 +97,20 @@ type SetControlGroupInput struct {
 // it (ADR 0163). A period is one group, drawn by its own salt at its own share, so turning the group
 // on, a new share and a reset each end the running period, if any, and open a new one with a new
 // salt, and turning it off ends it; an ended period stays for the report. A share outside the
-// contract's bounds (workspacebounds.ControlGroupShare) is refused; so are a reset and a new share of a group
+// contract's bounds (controlgroupperiodbounds.ControlGroupShare) is refused; so are a reset and a new share of a group
 // that is off (ErrControlGroupOff: the share is chosen when it is turned on), or that the same
 // change turns off (ErrControlGroupTurnedOff). It is an edit made on in.Revision, as every
 // edit of the Workspace's settings is: a change moves the Workspace's revision and is recorded as
 // one `workspace.control_group_change` Audit entry of the scope's actor; one that changes nothing
 // writes and records nothing, and is still refused on a stale revision (ErrRevisionChanged).
-func (m *Module) SetControlGroup(ctx context.Context, s *ent.Scoped, in SetControlGroupInput) (ControlGroup, error) {
+func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in SetControlGroupInput) (ControlGroup, error) {
 	if in.Share != nil {
-		if err := validation.Range(fieldname.Share, *in.Share, workspacebounds.ControlGroupShareMin, workspacebounds.ControlGroupShareMax); err != nil {
+		if err := validation.Range(fieldname.Share, *in.Share, controlgroupperiodbounds.ControlGroupShareMin, controlgroupperiodbounds.ControlGroupShareMax); err != nil {
 			return ControlGroup{}, err
 		}
 	}
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		before, err := controlGroupOf(ctx, ts)
+		before, err := groupOf(ctx, ts)
 		if err != nil {
 			return err
 		}
@@ -121,13 +138,13 @@ func (m *Module) SetControlGroup(ctx context.Context, s *ent.Scoped, in SetContr
 		newPeriod := after.Enabled && (!before.Enabled || after.Share != before.Share || in.Reset)
 		endPeriod := before.Enabled && (!after.Enabled || newPeriod)
 		if !newPeriod && !endPeriod {
-			_, err := edit(ts, in.Revision).Save(ctx)
+			_, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision, false)
 			return err
 		}
 		now := m.now()
 		// The periods live beside the Workspace, so its revision is moved by touching it: a form
 		// read before this change is refused, as for any other of its settings.
-		ws, err := edit(ts, in.Revision).SetUpdatedAt(now).Save(ctx)
+		ws, err := m.workspaces.EditSettingsIn(ctx, ts, in.Revision, true)
 		if err != nil {
 			return err
 		}
@@ -164,9 +181,9 @@ func endOpenPeriod(ctx context.Context, ts *ent.Scoped, now time.Time) error {
 	})
 }
 
-// controlGroupOf reads the scoped Workspace's Control group from its periods: on while one is open,
+// groupOf reads the scoped Workspace's Control group from its periods: on while one is open,
 // at the share of the latest.
-func controlGroupOf(ctx context.Context, s *ent.Scoped) (ControlGroup, error) {
+func groupOf(ctx context.Context, s *ent.Scoped) (ControlGroup, error) {
 	latest, err := s.ControlGroupPeriod().Query().
 		Order(ent.Desc(controlgroupperiod.FieldStartedAt), ent.Desc(controlgroupperiod.FieldID)).
 		First(ctx)

@@ -230,7 +230,7 @@ func (h *Handlers) SiteWorkspacesGetSendingRules(ctx context.Context, _ siteapi.
 	if err != nil {
 		return nil, err
 	}
-	rules, err := h.Workspaces.SendingRulesWith(ctx, workspaceScope(ctx), w)
+	rules, err := h.SendingRules.RulesWith(ctx, workspaceScope(ctx), w)
 	if err != nil {
 		return nil, err
 	}
@@ -240,7 +240,7 @@ func (h *Handlers) SiteWorkspacesGetSendingRules(ctx context.Context, _ siteapi.
 // SiteWorkspacesReplaceSendingRules replaces the Frequency caps and the Sending windows as a whole
 // (Permission workspace:update, ADR 0137).
 func (h *Handlers) SiteWorkspacesReplaceSendingRules(ctx context.Context, req *siteapi.SiteReplaceSendingRulesInput, _ siteapi.SiteWorkspacesReplaceSendingRulesParams) (*siteapi.SiteSendingRulesResource, error) {
-	rules, err := h.Workspaces.ReplaceSendingRules(ctx, workspaceScope(ctx), inputs.SendingRulesReplace(req))
+	rules, err := h.SendingRules.Replace(ctx, workspaceScope(ctx), inputs.SendingRulesReplace(req))
 	if err != nil {
 		return nil, err
 	}
@@ -289,7 +289,7 @@ func (h *Handlers) SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, re
 
 // SiteWorkspacesGetControlGroup reads the Control group (every member, ADR 0163).
 func (h *Handlers) SiteWorkspacesGetControlGroup(ctx context.Context, _ siteapi.SiteWorkspacesGetControlGroupParams) (*siteapi.SiteControlGroupResource, error) {
-	g, err := h.Workspaces.ControlGroup(ctx, workspaceScope(ctx))
+	g, err := h.ControlGroups.ControlGroup(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -299,7 +299,7 @@ func (h *Handlers) SiteWorkspacesGetControlGroup(ctx context.Context, _ siteapi.
 // SiteWorkspacesUpdateControlGroup turns the Control group on or off, changes its share or resets
 // it (Permission revenue:configure, ADR 0163).
 func (h *Handlers) SiteWorkspacesUpdateControlGroup(ctx context.Context, req *siteapi.SiteUpdateControlGroupInput, _ siteapi.SiteWorkspacesUpdateControlGroupParams) (*siteapi.SiteControlGroupResource, error) {
-	g, err := h.Workspaces.SetControlGroup(ctx, workspaceScope(ctx), inputs.ControlGroupSet(req))
+	g, err := h.ControlGroups.SetControlGroup(ctx, workspaceScope(ctx), inputs.ControlGroupSet(req))
 	if err != nil {
 		return nil, err
 	}

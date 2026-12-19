@@ -394,6 +394,19 @@ func edit(s *ent.Scoped, revision *int64) *ent.WorkspaceScopedUpdateOne {
 	return s.EditWorkspaceAt(revision).Refusing(ErrNotFound, ErrRevisionChanged)
 }
 
+// EditSettingsIn is the edit of the scoped Workspace's settings that other modules' rows stand for
+// (the sending rules, the Control group), made on revision on ts, the transaction of the change: a
+// form read before the change is refused as for any other of its settings (ErrRevisionChanged,
+// ErrNotFound). A change moves the Workspace's revision by touching it; with changed false the
+// revision is only checked. It answers the Workspace row, for the Audit entry the caller records.
+func (m *Module) EditSettingsIn(ctx context.Context, ts *ent.Scoped, revision *int64, changed bool) (*ent.Workspace, error) {
+	e := edit(ts, revision)
+	if changed {
+		e = e.SetUpdatedAt(m.now())
+	}
+	return e.Save(ctx)
+}
+
 // Get is the scoped Workspace's own row.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped) (*ent.Workspace, error) {
 	return s.Workspace(ctx)

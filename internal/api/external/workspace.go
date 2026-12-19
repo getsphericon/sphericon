@@ -21,7 +21,7 @@ func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceReso
 // WorkspaceSendingRules reads the sending rules of the Workspace the token acts in (ADR 0134, ADR 0137)
 // through the module that owns them; no operation of the surface changes them.
 func (h *Handlers) WorkspaceSendingRules(ctx context.Context) (*externalapi.SendingRules, error) {
-	rules, err := h.Workspaces.SendingRules(ctx, auth.TokenScoped(ctx))
+	rules, err := h.SendingRules.Rules(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}
