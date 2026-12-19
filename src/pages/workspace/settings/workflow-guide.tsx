@@ -9,6 +9,7 @@ import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
+import { ApiEventSample } from './ApiEventSample.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ProviderGuide } from './ProviderGuide.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -51,6 +52,7 @@ function WorkflowGuide() {
         <Stack gap="lg">
           <ProviderGuide entry={entry} />
           <ApiEventAuthentication workspaceId={workspaceId} />
+          <ApiEventSample format="http" />
         </Stack>
       )}
     </SettingsFrame>

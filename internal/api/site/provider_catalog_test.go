@@ -64,6 +64,35 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
+func TestSiteCatalogOffersWorkflowGuidesToAMember(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+	catalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID),
+	})
+	require.NoError(t, err)
+	entries := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.SiteProviderCatalogEntry) {
+		return entry.ProviderId, entry
+	})
+	for _, want := range []struct {
+		id, name, action string
+	}{
+		{id: "zapier", name: "Zapier", action: "Webhooks by Zapier"},
+		{id: "n8n", name: "n8n", action: "HTTP Request node"},
+		{id: "make", name: "Make", action: "Make a request"},
+	} {
+		entry, found := entries[want.id]
+		require.True(t, found, "%s should be discoverable", want.name)
+		assert.Equal(t, want.name, entry.DisplayName)
+		assert.Equal(t, siteapi.ProviderSetupGuideOnly, entry.Setup)
+		assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilityHttpApiGuide}, entry.Capabilities)
+		assert.False(t, entry.CanAuthorizeAccount.Or(false))
+		assert.False(t, entry.CanAddEventSourceInput.Or(false))
+		require.NotEmpty(t, entry.SetupSections)
+		assert.Contains(t, entry.SetupSections[0].Body, want.action)
+	}
+}
+
 func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	multi := &integrationv1.ProviderManifest{
 		ProviderId: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1,
@@ -81,7 +110,8 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	incompatible.RequiredCapabilities = []integrationv1.Capability{100}
 	guide := &integrationv1.ProviderManifest{
 		ProviderId: "fixture-guide", DisplayName: "Fixture Guide",
-		Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE},
+		Capabilities:  []integrationv1.Capability{integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE},
+		SetupSections: []*integrationv1.SetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}},
 	}
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{multi, incompatible, guide})
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote), testhelper.WithConfig(func(cfg *config.Config) {
@@ -101,6 +131,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	assert.True(t, offered.CanAuthorizeAccount.Or(false))
 	assert.True(t, offered.CanAddEventSourceInput.Or(false))
 	assert.Equal(t, siteapi.ProviderSetupGuideOnly, instruction.Setup)
+	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}}, instruction.SetupSections)
 	assert.False(t, instruction.CanAuthorizeAccount.Or(false))
 	assert.False(t, instruction.CanAddEventSourceInput.Or(false))
 	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupUpgradeRequired), refused.EventSourceSetup)
@@ -127,6 +158,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, lo.Map(memberCatalog, providerCatalogID))
 	assert.Equal(t, offered.SetupSections, memberCatalog[0].SetupSections)
+	assert.Equal(t, instruction.SetupSections, memberCatalog[1].SetupSections)
 	assert.False(t, memberCatalog[0].CanAuthorizeAccount.Or(false))
 	assert.False(t, memberCatalog[0].CanAddEventSourceInput.Or(false))
 }

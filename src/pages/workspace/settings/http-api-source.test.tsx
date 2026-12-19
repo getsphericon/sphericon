@@ -38,7 +38,19 @@ test('a Member can read the scope and find API access without managing Workspace
     .not.toBeInTheDocument()
 })
 
-test('a manager can open token creation from the HTTP API guide', async () => {
+test('the Backend guide shows an authenticated sample for this instance', async () => {
+  worker.use(handleSiteWorkspacesList({ body: [workspace()] }))
+  const { screen } = await renderWithRouter(<HttpApiSourcePage />, mount)
+
+  await expect.element(screen.getByRole('heading', { name: 'Backend', level: 1 })).toBeVisible()
+  const sample = screen.getByRole('region', { name: 'Sample request' })
+  await expect.element(sample).toBeVisible()
+  expect(sample.element().textContent).toContain(`POST "${window.location.origin}/api/events"`)
+  expect(sample.element().textContent).toContain('Authorization: Bearer WORKSPACE_API_TOKEN')
+  expect(sample.element().textContent).toContain('"action": "setup.test"')
+})
+
+test('a manager can open token creation from the Backend guide', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['tokens:manage'] })] }),
     handleSitePersonalTokensList({ body: [] }),
