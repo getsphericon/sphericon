@@ -1569,7 +1569,7 @@ type Converter interface {
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map WebhookEndpoint EventTypes | webhookSelections
-	WebhookEndpointToResource(source webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointResource
+	WebhookEndpointToResource(source webhookendpoints.Endpoint) (siteapi.SiteWebhookEndpointResource, error)
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
 	// stored rows, so the ent JSON tags are never the public format.

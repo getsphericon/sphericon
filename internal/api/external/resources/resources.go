@@ -1281,7 +1281,7 @@ type Converter interface {
 	// goverter:map . Failure | webhookFailure
 	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map EventTypes EventTypes | webhookSelections
-	WebhookToResource(source *ent.WebhookEndpoint) externalapi.WebhookResource
+	WebhookToResource(source *ent.WebhookEndpoint) (externalapi.WebhookResource, error)
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
 	// read. The private key is never exposed.

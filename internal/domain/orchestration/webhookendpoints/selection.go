@@ -16,10 +16,15 @@ type Selection struct {
 	Kind     eventmatcher.SelectionKind
 	Action   string
 	Channels []channels.Channel
-	// unreadable is a stored suffix that named something that is no Channel, which no Channel
-	// holds: the selection is read as far as it goes and is never valid.
+	// unreadable is a stored suffix that named something that is no Channel: the selection keeps
+	// none of its Channels, so no reader takes the rest for a narrower or a wider subscription,
+	// and it is never valid.
 	unreadable bool
 }
+
+// Unreadable reports whether the stored value named a Channel that does not exist. Such a
+// selection is neither shown nor matched.
+func (s Selection) Unreadable() bool { return s.unreadable }
 
 func (s Selection) valid() bool {
 	if s.unreadable || strings.TrimSpace(s.Action) == "" {
@@ -67,8 +72,7 @@ func SelectionOf(value string) Selection {
 			for name := range strings.SplitSeq(suffix, ",") {
 				channel, ok := channels.Parse(name)
 				if !ok {
-					s.unreadable = true
-					continue
+					return Selection{Kind: eventmatcher.SelectionSystem, Action: action, unreadable: true}
 				}
 				s.Channels = append(s.Channels, channel)
 			}

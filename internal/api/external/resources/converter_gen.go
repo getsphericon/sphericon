@@ -5222,12 +5222,16 @@ func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.Test
 	externalapiWebhookTestResult.Kind = optWebhookErrorKindOf(c, source.Kind)
 	return externalapiWebhookTestResult
 }
-func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.WebhookResource {
+func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external.WebhookResource, error) {
 	var externalapiWebhookResource external.WebhookResource
 	if source != nil {
 		externalapiWebhookResource.ID = EntityID((*source).ID)
 		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookResource.EventTypes = webhookSelections((*source).EventTypes)
+		externalapiWebhookEventSelectionList, err := webhookSelections((*source).EventTypes)
+		if err != nil {
+			return externalapiWebhookResource, err
+		}
+		externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
 		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
 		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
@@ -5237,7 +5241,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.
 		externalapiWebhookResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiWebhookResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
-	return externalapiWebhookResource
+	return externalapiWebhookResource, nil
 }
 func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external.Weekday {
 	var externalapiWeekday external.Weekday

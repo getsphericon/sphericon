@@ -8181,7 +8181,7 @@ func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.D
 	}
 	return siteapiWebhookDisabledReason
 }
-func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoint) site.SiteWebhookEndpointResource {
+func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoint) (site.SiteWebhookEndpointResource, error) {
 	var siteapiSiteWebhookEndpointResource site.SiteWebhookEndpointResource
 	var pInt64 *int64
 	if source.WebhookEndpoint != nil {
@@ -8198,7 +8198,11 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		siteapiSiteWebhookEndpointResource.URL = *pString
 	}
 	siteapiSiteWebhookEndpointResource.Secret = source.Secret
-	siteapiSiteWebhookEndpointResource.EventTypes = webhookSelections(source.WebhookEndpoint)
+	siteapiWebhookEventSelectionList, err := webhookSelections(source.WebhookEndpoint)
+	if err != nil {
+		return siteapiSiteWebhookEndpointResource, err
+	}
+	siteapiSiteWebhookEndpointResource.EventTypes = siteapiWebhookEventSelectionList
 	siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
 	var pTimeTime *time.Time
 	if source.WebhookEndpoint != nil {
@@ -8229,7 +8233,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		pTimeTime3 = &source.WebhookEndpoint.UpdatedAt
 	}
 	siteapiSiteWebhookEndpointResource.UpdatedAt = timestampOf(pTimeTime3)
-	return siteapiSiteWebhookEndpointResource
+	return siteapiSiteWebhookEndpointResource, nil
 }
 func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) site.WebhookErrorKind {
 	var siteapiWebhookErrorKind site.WebhookErrorKind

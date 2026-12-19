@@ -1,6 +1,9 @@
 package resources
 
 import (
+	"errors"
+	"fmt"
+
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -9,6 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
+
+// errUnreadableSelection marks a stored selection no contract member names.
+var errUnreadableSelection = errors.New("the selection is unreadable")
 
 // WebhookEventType converts a wire selection to its stored form. An invalid
 // selection is passed as empty so the endpoint reports the refusal on its field.
@@ -47,21 +53,16 @@ func webhookEventTypesPatch(inputs []siteapi.WebhookEventSelectionInput) patch.F
 	return convert.ListPatch(webhookEventTypesIn(inputs))
 }
 
-func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSelection {
+func webhookSelections(endpoint *ent.WebhookEndpoint) ([]siteapi.WebhookEventSelection, error) {
 	selections := make([]siteapi.WebhookEventSelection, len(endpoint.EventTypes))
 	for i, name := range endpoint.EventTypes {
-		s := webhookendpoints.SelectionOf(name)
-		// A stored action that is no member of its contract enum is read as the customer's own: the
-		// selection kind came from the same text, so this is the only way it can fail.
-		if sel, ok := webhookSelection(s); ok {
-			selections[i].OneOf = sel
-			continue
+		sel, err := webhookSelection(webhookendpoints.SelectionOf(name))
+		if err != nil {
+			return nil, fmt.Errorf("stored webhook event type %q: %w", name, err)
 		}
-		selections[i].OneOf = siteapi.NewCustomerEventSelectionWebhookEventSelectionSum(siteapi.CustomerEventSelection{
-			Kind: siteapi.CustomerEventSelectionKindCustomer, Action: s.Action,
-		})
+		selections[i].OneOf = sel
 	}
-	return selections
+	return selections, nil
 }
 
 // channelStateChannelOut names a Channel by its contract's enum. It is hand-written because the
@@ -93,14 +94,18 @@ func channelIn(channel siteapi.ChannelStateChannel) channels.Channel {
 	return ""
 }
 
-// webhookSelection is a stored selection by its kind, or false for one that is a customer's own or
-// names an action outside its contract enum.
-func webhookSelection(s webhookendpoints.Selection) (siteapi.WebhookEventSelectionSum, bool) {
+// webhookSelection is a stored selection by its kind. One that cannot be read, a Channel that does
+// not exist or an action outside its contract enum, is refused: reading it as another kind would
+// have a client that saves it back subscribe to an event it never chose.
+func webhookSelection(s webhookendpoints.Selection) (siteapi.WebhookEventSelectionSum, error) {
+	if s.Unreadable() {
+		return siteapi.WebhookEventSelectionSum{}, errUnreadableSelection
+	}
 	switch s.Kind {
 	case eventmatcher.SelectionSystem:
 		action, ok := convert.ParseEnum[siteapi.SystemEventAction](s.Action)
 		if !ok {
-			return siteapi.WebhookEventSelectionSum{}, false
+			return siteapi.WebhookEventSelectionSum{}, errUnreadableSelection
 		}
 		var selected []siteapi.ChannelStateChannel
 		for _, channel := range s.Channels {
@@ -108,25 +113,27 @@ func webhookSelection(s webhookendpoints.Selection) (siteapi.WebhookEventSelecti
 		}
 		return siteapi.NewSystemEventSelectionWebhookEventSelectionSum(siteapi.SystemEventSelection{
 			Kind: siteapi.SystemEventSelectionKindSystem, Action: action, Channels: selected,
-		}), true
+		}), nil
 	case eventmatcher.SelectionOperational:
 		action, ok := convert.ParseEnum[siteapi.WebhookOperationalAction](s.Action)
 		if !ok {
-			return siteapi.WebhookEventSelectionSum{}, false
+			return siteapi.WebhookEventSelectionSum{}, errUnreadableSelection
 		}
 		return siteapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(siteapi.OperationalWebhookSelection{
 			Kind: siteapi.OperationalWebhookSelectionKindOperational, Action: action,
-		}), true
+		}), nil
 	case eventmatcher.SelectionInstanceActivity:
 		action, ok := convert.ParseEnum[siteapi.InstanceActivityAction](s.Action)
 		if !ok {
-			return siteapi.WebhookEventSelectionSum{}, false
+			return siteapi.WebhookEventSelectionSum{}, errUnreadableSelection
 		}
 		return siteapi.NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(siteapi.InstanceActivityWebhookSelection{
 			Kind: siteapi.InstanceActivityWebhookSelectionKindInstanceActivity, Action: action,
-		}), true
+		}), nil
 	case eventmatcher.SelectionCustomer:
-		return siteapi.WebhookEventSelectionSum{}, false
+		return siteapi.NewCustomerEventSelectionWebhookEventSelectionSum(siteapi.CustomerEventSelection{
+			Kind: siteapi.CustomerEventSelectionKindCustomer, Action: s.Action,
+		}), nil
 	}
-	return siteapi.WebhookEventSelectionSum{}, false
+	return siteapi.WebhookEventSelectionSum{}, errUnreadableSelection
 }

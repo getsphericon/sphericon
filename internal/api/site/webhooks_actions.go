@@ -17,7 +17,11 @@ func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params site
 	if err != nil {
 		return nil, err
 	}
-	return new(webhookResource(e)), nil
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	return &resource, nil
 }
 
 // SiteWebhooksTest sends a sample event to the endpoint and returns what the receiver
