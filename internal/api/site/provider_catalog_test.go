@@ -46,7 +46,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-sms", "vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
 		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
 		Maturity: siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend},
@@ -123,7 +123,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: acme()})
 	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, providerCatalogIDs(catalog))
 
 	offered, instruction, refused := catalog[0], catalog[1], catalog[2]
 	assert.Equal(t, "Fixture Data", offered.DisplayName)
@@ -162,7 +162,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
 	memberCatalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, lo.Map(memberCatalog, providerCatalogID))
+	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, providerCatalogIDs(memberCatalog))
 	assert.Equal(t, offered.SetupSections, memberCatalog[0].SetupSections)
 	assert.Equal(t, instruction.SetupSections, memberCatalog[1].SetupSections)
 	assert.False(t, memberCatalog[0].CanAuthorizeAccount.Or(false))
@@ -176,7 +176,7 @@ func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	require.NotEmpty(t, catalog[0].LogoHash)
 	params := siteapi.SiteConnectionsLogoParams{WorkspaceId: workspaceID, Hash: catalog[0].LogoHash}
 	result, err := actor.SiteConnectionsLogo(t.Context(), params)
@@ -222,7 +222,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend, siteapi.ProviderCapabilityEventSource}, catalog[0].Capabilities)
 	assert.True(t, catalog[0].EventSourceAvailable.Value)
 	assert.Equal(t, siteapi.ProviderSetupSMS, catalog[0].Setup)
@@ -373,8 +373,12 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 	assert.False(t, present)
 }
 
-func providerCatalogID(entry siteapi.SiteProviderCatalogEntry, _ int) string {
-	return entry.ProviderId
+func providerCatalogIDs(catalog []siteapi.SiteProviderCatalogEntry) []string {
+	ids := make([]string, 0, len(catalog))
+	for i := range catalog {
+		ids = append(ids, catalog[i].ProviderId)
+	}
+	return ids
 }
 
 type catalogExecutor struct {

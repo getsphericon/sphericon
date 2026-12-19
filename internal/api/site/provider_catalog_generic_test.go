@@ -20,7 +20,7 @@ func TestSiteCatalogServesAMadeUpSendingProviderFromItsManifest(t *testing.T) {
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 	})
 	require.NoError(t, err)
-	require.Equal(t, []string{testhelper.FixtureSendingProviderID}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, []string{testhelper.FixtureSendingProviderID}, providerCatalogIDs(catalog))
 	entry := catalog[0]
 
 	assert.Equal(t, siteapi.ProviderSendersPerAccountOne, entry.SendersPerAccount)
@@ -29,7 +29,7 @@ func TestSiteCatalogServesAMadeUpSendingProviderFromItsManifest(t *testing.T) {
 	assert.False(t, entry.BuiltIn)
 	assert.Equal(t, siteapi.ProviderSetupKindAccountSchema, entry.SetupKind)
 	assert.Contains(t, entry.AccountSchema, `"apiKey"`)
-	assert.ElementsMatch(t, []string{"emailSend", "smsSend", "telegramBot"}, lo.Keys(entry.UseSchemas))
+	assert.ElementsMatch(t, []string{string(siteapi.ProviderCapabilityEmailSend), string(siteapi.ProviderCapabilitySmsSend), string(siteapi.ProviderCapabilityTelegramBot)}, lo.Keys(entry.UseSchemas))
 	assert.Contains(t, entry.UseSchemas["emailSend"], `"x-identity":["from"]`)
 	assert.Contains(t, entry.UseSchemas["telegramBot"], `"chat"`)
 	assert.Equal(t, []string{"fixture-hook"}, lo.Map(entry.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }))
