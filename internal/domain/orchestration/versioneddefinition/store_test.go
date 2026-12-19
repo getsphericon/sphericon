@@ -4,14 +4,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 func TestAnArchivableVersionedStoreArchivesInactiveAndNeverDiscards(t *testing.T) {

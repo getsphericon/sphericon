@@ -413,19 +413,19 @@ func GoalNotNil() predicate.AutomationVersion {
 }
 
 // EntryPolicyEQ applies the EQ predicate on the "entry_policy" field.
-func EntryPolicyEQ(v entrypolicy.EntryPolicy) predicate.AutomationVersion {
+func EntryPolicyEQ(v entrypolicy.Policy) predicate.AutomationVersion {
 	vc := v
 	return predicate.AutomationVersion(sql.FieldEQ(FieldEntryPolicy, vc))
 }
 
 // EntryPolicyNEQ applies the NEQ predicate on the "entry_policy" field.
-func EntryPolicyNEQ(v entrypolicy.EntryPolicy) predicate.AutomationVersion {
+func EntryPolicyNEQ(v entrypolicy.Policy) predicate.AutomationVersion {
 	vc := v
 	return predicate.AutomationVersion(sql.FieldNEQ(FieldEntryPolicy, vc))
 }
 
 // EntryPolicyIn applies the In predicate on the "entry_policy" field.
-func EntryPolicyIn(vs ...entrypolicy.EntryPolicy) predicate.AutomationVersion {
+func EntryPolicyIn(vs ...entrypolicy.Policy) predicate.AutomationVersion {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -434,7 +434,7 @@ func EntryPolicyIn(vs ...entrypolicy.EntryPolicy) predicate.AutomationVersion {
 }
 
 // EntryPolicyNotIn applies the NotIn predicate on the "entry_policy" field.
-func EntryPolicyNotIn(vs ...entrypolicy.EntryPolicy) predicate.AutomationVersion {
+func EntryPolicyNotIn(vs ...entrypolicy.Policy) predicate.AutomationVersion {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

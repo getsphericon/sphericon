@@ -79,7 +79,7 @@ type Broadcast struct {
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID *int64 `json:"integration_id,omitempty"`
 	// SendState holds the value of the "send_state" field.
-	SendState sendstate.SendState `json:"send_state,omitempty"`
+	SendState sendstate.State `json:"send_state,omitempty"`
 	// ScheduledAt holds the value of the "scheduled_at" field.
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
 	// LocalDate holds the value of the "local_date" field.
@@ -405,7 +405,7 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field send_state", values[i])
 			} else if value.Valid {
-				_m.SendState = sendstate.SendState(value.String)
+				_m.SendState = sendstate.State(value.String)
 			}
 		case broadcast.FieldScheduledAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

@@ -26,7 +26,7 @@ type Mutation struct {
 	addrun_id        *int64
 	step_id          *automationstep.ID
 	outcome          *notifyoutcome.Outcome
-	skip_reason      *automationstep.SkipReason
+	skip_reason      *notifyoutcome.SkipReason
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -317,12 +317,12 @@ func (m *Mutation) ResetOutcome() {
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (m *Mutation) SetSkipReason(ar automationstep.SkipReason) {
-	m.skip_reason = &ar
+func (m *Mutation) SetSkipReason(nr notifyoutcome.SkipReason) {
+	m.skip_reason = &nr
 }
 
 // SkipReason returns the value of the "skip_reason" field in the mutation.
-func (m *Mutation) SkipReason() (r automationstep.SkipReason, exists bool) {
+func (m *Mutation) SkipReason() (r notifyoutcome.SkipReason, exists bool) {
 	v := m.skip_reason
 	if v == nil {
 		return
@@ -602,7 +602,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOutcome(v)
 		return nil
 	case FieldSkipReason:
-		v, ok := value.(automationstep.SkipReason)
+		v, ok := value.(notifyoutcome.SkipReason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

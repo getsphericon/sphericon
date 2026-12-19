@@ -4,8 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // scheduleIn schedules the draft of a Workspace the fixtures leave with a postal address and no Consent
@@ -41,7 +40,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.
 	require.NoError(t, err)
 	assert.Nil(t, ws.MarketingEmailArmedAt)
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID)
-	assert.Equal(t, sendstate.SendStateDraft, got.SendState)
+	assert.Equal(t, sendstate.Draft, got.SendState)
 	queued := env.JobsOf(t, sendKind)
 	assert.Empty(t, queued, "no send job is queued")
 }
@@ -56,7 +55,7 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.T) {
 	_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), s, fixtures.BroadcastUnstatedDraftID, revision)
 
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
-	assert.Equal(t, sendstate.SendStateDraft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
+	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
 }
 
 // After the statement the Broadcast is scheduled.
@@ -74,7 +73,7 @@ func TestScheduleOfAnEmailBroadcastGoesThroughAfterTheConsentStatement(t *testin
 	err = scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
 
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateScheduled, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
+	assert.Equal(t, sendstate.Scheduled, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
 }
 
 // A self-hosted Instance is never asked.

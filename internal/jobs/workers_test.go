@@ -740,7 +740,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	audienceEmails := lo.Map(audience, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email).String() })
 	sent := e.sender.recipients()
 	assert.ElementsMatch(t, audienceEmails, sent)
-	assert.Equal(t, sendstate.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID).SendState)
+	assert.Equal(t, sendstate.Sent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID).SendState)
 
 	// An empty audience finalizes in the plan phase and queues nothing more.
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastPacedEmptyID})))

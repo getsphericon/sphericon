@@ -5102,7 +5102,7 @@ func (m *AutomationVersionMutation) OldGoal(ctx context.Context) (v *eventmatche
 // OldEntryPolicy returns the old "entry_policy" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationVersionMutation) OldEntryPolicy(ctx context.Context) (v entrypolicy.EntryPolicy, err error) {
+func (m *AutomationVersionMutation) OldEntryPolicy(ctx context.Context) (v entrypolicy.Policy, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldEntryPolicy is only allowed on UpdateOne operations")
 	}
@@ -6413,7 +6413,7 @@ func (m *BroadcastMutation) OldIntegrationID(ctx context.Context) (v *int64, err
 // OldSendState returns the old "send_state" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldSendState(ctx context.Context) (v sendstate.SendState, err error) {
+func (m *BroadcastMutation) OldSendState(ctx context.Context) (v sendstate.State, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSendState is only allowed on UpdateOne operations")
 	}
@@ -21197,7 +21197,7 @@ func (m *NotifyMutation) OldOutcome(ctx context.Context) (v notifyoutcome.Outcom
 // OldSkipReason returns the old "skip_reason" field's value of the Notify entity.
 // If the Notify object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *NotifyMutation) OldSkipReason(ctx context.Context) (v *automationstep.SkipReason, err error) {
+func (m *NotifyMutation) OldSkipReason(ctx context.Context) (v *notifyoutcome.SkipReason, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSkipReason is only allowed on UpdateOne operations")
 	}

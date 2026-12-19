@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -14,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // State is where an Automation is in its life, as the list shows it: a draft until it is first

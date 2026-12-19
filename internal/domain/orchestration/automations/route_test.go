@@ -3,8 +3,6 @@ package automations_test
 import (
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // A draft's step may name a disabled Integration, but Publish arms every send step, so it is

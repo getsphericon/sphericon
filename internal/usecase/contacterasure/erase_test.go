@@ -9,8 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -41,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -221,7 +220,7 @@ func TestAnErasureIsAllOrNothing(t *testing.T) {
 	suppressionIDs := env.Unscoped.Suppression.Query().Where(suppression.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.SuppressionErasableID, fixtures.SuppressionErasableLiftedID}, suppressionIDs, "the active and the lifted Suppression")
 	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasablePendingID)).ExistX(ctx), "the unsent recipient")
-	assert.Equal(t, sendstate.SendStateSending, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID).SendState, "the Broadcast is not settled")
+	assert.Equal(t, sendstate.Sending, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID).SendState, "the Broadcast is not settled")
 	assert.True(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "the Enrollment")
 	assert.True(t, env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx), "the Rule firing")
 	unsubscribeIDs := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ContactID(fixtures.ContactErasableID)).IDsX(ctx)

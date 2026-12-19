@@ -199,13 +199,13 @@ func (_u *AutomationVersionUpdate) ClearGoal() *AutomationVersionUpdate {
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (_u *AutomationVersionUpdate) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetEntryPolicy(v entrypolicy.Policy) *AutomationVersionUpdate {
 	_u.mutation.SetEntryPolicy(v)
 	return _u
 }
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetNillableEntryPolicy(v *entrypolicy.Policy) *AutomationVersionUpdate {
 	if v != nil {
 		_u.SetEntryPolicy(*v)
 	}
@@ -716,13 +716,13 @@ func (_u *AutomationVersionUpdateOne) ClearGoal() *AutomationVersionUpdateOne {
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (_u *AutomationVersionUpdateOne) SetEntryPolicy(v entrypolicy.EntryPolicy) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetEntryPolicy(v entrypolicy.Policy) *AutomationVersionUpdateOne {
 	_u.mutation.SetEntryPolicy(v)
 	return _u
 }
 
 // SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableEntryPolicy(v *entrypolicy.EntryPolicy) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetNillableEntryPolicy(v *entrypolicy.Policy) *AutomationVersionUpdateOne {
 	if v != nil {
 		_u.SetEntryPolicy(*v)
 	}

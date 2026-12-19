@@ -6,9 +6,6 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -30,6 +27,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // driveRecipients works the recipient jobs the way river does: a snoozed job is not run again before
@@ -106,7 +105,7 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 		assert.LessOrEqual(t, elapsed.Seconds(), n/2*1.2+2, "close to the limit, not far below it")
 		planned := recipientEmails(t, e.TestEnv, ids)
 		assert.ElementsMatch(t, planned, e.sender.recipients(), "every recipient sent exactly once")
-		assert.Equal(t, sendstate.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedTwoID).SendState)
+		assert.Equal(t, sendstate.Sent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedTwoID).SendState)
 	})
 }
 
@@ -149,7 +148,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		finished := e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID)
 		planned := recipientEmails(t, e.TestEnv, ids)
 		assert.ElementsMatch(t, planned, e.sender.recipients(), "every recipient sent exactly once")
-		assert.Equal(t, sendstate.SendStateSent, finished.SendState)
+		assert.Equal(t, sendstate.Sent, finished.SendState)
 	})
 }
 

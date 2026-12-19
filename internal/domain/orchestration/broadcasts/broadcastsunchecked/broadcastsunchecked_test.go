@@ -4,8 +4,6 @@ import (
 	"context"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // cancelFor runs CancelPending for a Contact the way Erasure does, in its purging transaction.
@@ -68,7 +67,7 @@ func TestCancelPendingSettlesABroadcastLeftWithNothingPending(t *testing.T) {
 	require.NoError(t, err)
 
 	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
-	assert.Equal(t, sendstate.SendStateSent, solo.SendState)
+	assert.Equal(t, sendstate.Sent, solo.SendState)
 	shared := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
-	assert.Equal(t, sendstate.SendStateSending, shared.SendState, "a pending recipient keeps the Broadcast sending")
+	assert.Equal(t, sendstate.Sending, shared.SendState, "a pending recipient keeps the Broadcast sending")
 }

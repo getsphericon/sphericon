@@ -4,12 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 func TestExitAndGoalEventsMatchOneQualifyingProduct(t *testing.T) {

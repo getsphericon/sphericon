@@ -59,7 +59,7 @@ type AutomationVersion struct {
 	// Goal holds the value of the "goal" field.
 	Goal *eventmatcher.Matcher `json:"goal,omitempty"`
 	// EntryPolicy holds the value of the "entry_policy" field.
-	EntryPolicy entrypolicy.EntryPolicy `json:"entry_policy,omitempty"`
+	EntryPolicy entrypolicy.Policy `json:"entry_policy,omitempty"`
 	// CooldownSeconds holds the value of the "cooldown_seconds" field.
 	CooldownSeconds int `json:"cooldown_seconds,omitempty"`
 	// EnrollmentKey holds the value of the "enrollment_key" field.
@@ -258,7 +258,7 @@ func (_m *AutomationVersion) assignValues(columns []string, values []any) error 
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field entry_policy", values[i])
 			} else if value.Valid {
-				_m.EntryPolicy = entrypolicy.EntryPolicy(value.String)
+				_m.EntryPolicy = entrypolicy.Policy(value.String)
 			}
 		case automationversion.FieldCooldownSeconds:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

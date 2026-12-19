@@ -66,7 +66,7 @@ func (Notify) Fields() []ent.Field {
 		// `notify_cap` (the Workspace's hourly cap of queued Notifies was reached) or `render_failed`
 		// (the text cannot be rendered with this Contact's data). Null when queued.
 		field.Enum("skip_reason").
-			GoType(automationstep.SkipReason("")).
+			GoType(notifyoutcome.SkipReason("")).
 			Optional().
 			Nillable().
 			Immutable(),

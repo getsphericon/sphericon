@@ -6,8 +6,6 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -27,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )

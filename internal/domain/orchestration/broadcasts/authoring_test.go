@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
@@ -85,7 +84,7 @@ func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	b, err := testhelper.Module[*broadcasts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateDraft, b.SendState)
+	assert.Equal(t, sendstate.Draft, b.SendState)
 	assert.Equal(t, "N", b.Name)
 	assert.Equal(t, channels.Email, b.Channel)
 	assert.Equal(t, "S", *b.Subject)
@@ -185,7 +184,7 @@ func TestReport(t *testing.T) {
 	// clicked in the fixtures, none unsubscribed.
 	r, err := m.Report(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentID)
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateSent, r.SendState)
+	assert.Equal(t, sendstate.Sent, r.SendState)
 	assert.Equal(t, 11, r.Recipients)
 	assert.Equal(t, 11, r.Sent)
 	assert.Equal(t, 5, *r.Opened)

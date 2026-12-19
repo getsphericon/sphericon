@@ -5,9 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 )
@@ -101,7 +100,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 
 	texted = lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactJcWindowAdaPhone, fixtures.ContactJcWindowDotPhone}, texted, "Dot is texted when her window opens")
-	assert.Equal(t, sendstate.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
+	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 	after := figuresOf(t, env, id)
 	assert.Equal(t, 2, after.Sent)
 	assert.Equal(t, 2, after.SingleZone)

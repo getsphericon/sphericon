@@ -17,9 +17,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -39,7 +36,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 

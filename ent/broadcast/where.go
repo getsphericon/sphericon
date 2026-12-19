@@ -1285,19 +1285,19 @@ func IntegrationIDNotNil() predicate.Broadcast {
 }
 
 // SendStateEQ applies the EQ predicate on the "send_state" field.
-func SendStateEQ(v sendstate.SendState) predicate.Broadcast {
+func SendStateEQ(v sendstate.State) predicate.Broadcast {
 	vc := v
 	return predicate.Broadcast(sql.FieldEQ(FieldSendState, vc))
 }
 
 // SendStateNEQ applies the NEQ predicate on the "send_state" field.
-func SendStateNEQ(v sendstate.SendState) predicate.Broadcast {
+func SendStateNEQ(v sendstate.State) predicate.Broadcast {
 	vc := v
 	return predicate.Broadcast(sql.FieldNEQ(FieldSendState, vc))
 }
 
 // SendStateIn applies the In predicate on the "send_state" field.
-func SendStateIn(vs ...sendstate.SendState) predicate.Broadcast {
+func SendStateIn(vs ...sendstate.State) predicate.Broadcast {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -1306,7 +1306,7 @@ func SendStateIn(vs ...sendstate.SendState) predicate.Broadcast {
 }
 
 // SendStateNotIn applies the NotIn predicate on the "send_state" field.
-func SendStateNotIn(vs ...sendstate.SendState) predicate.Broadcast {
+func SendStateNotIn(vs ...sendstate.State) predicate.Broadcast {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

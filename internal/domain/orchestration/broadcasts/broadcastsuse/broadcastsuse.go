@@ -8,8 +8,6 @@ package broadcastsuse
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -18,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // Module is the Broadcasts' reader of their Definition use and Live use (docs/architecture/modules.md,
@@ -62,7 +61,7 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 // Topic is archived; a finished or archived Broadcast is history.
 func (m *Module) ScheduledInTopic(ctx context.Context, l *ent.WorkspaceLocked, topicID int64) ([]*ent.Broadcast, error) {
 	return l.Broadcast().Query().
-		Where(broadcast.TopicID(topicID), broadcast.SendStateIn(sendstate.SendStateScheduled, sendstate.SendStateSending)).
+		Where(broadcast.TopicID(topicID), broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
 		All(ctx)
 }
@@ -70,7 +69,7 @@ func (m *Module) ScheduledInTopic(ctx context.Context, l *ent.WorkspaceLocked, t
 // armedWithCondition returns the armed Broadcasts that hold a copied Condition, in id order.
 func armedWithCondition(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Broadcast, error) {
 	return l.Broadcast().Query().
-		Where(broadcast.SendStateIn(sendstate.SendStateScheduled, sendstate.SendStateSending), broadcast.ConditionNotNil()).
+		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending), broadcast.ConditionNotNil()).
 		Order(ent.Asc(broadcast.FieldID)).
 		All(ctx)
 }
@@ -81,7 +80,7 @@ func armedWithCondition(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Bro
 // history.
 func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveuse.Send, error) {
 	live, err := l.Broadcast().Query().
-		Where(broadcast.SendStateIn(sendstate.SendStateScheduled, sendstate.SendStateSending)).
+		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
 		All(ctx)
 	if err != nil {

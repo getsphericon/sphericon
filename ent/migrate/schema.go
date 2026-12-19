@@ -3293,7 +3293,7 @@ var (
 		{Name: "run_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "step_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "outcome", Type: field.TypeEnum, Enums: []string{"queued", "skipped"}},
-		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed", "missed", "send_locked"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_members", "no_system_sender", "notify_cap", "render_failed"}},
 		{Name: "contact_id", Type: field.TypeInt64},
 		{Name: "firing_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},

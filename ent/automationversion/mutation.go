@@ -41,7 +41,7 @@ type Mutation struct {
 	exits                          *[]eventmatcher.Matcher
 	appendexits                    []eventmatcher.Matcher
 	goal                           **eventmatcher.Matcher
-	entry_policy                   *entrypolicy.EntryPolicy
+	entry_policy                   *entrypolicy.Policy
 	cooldown_seconds               *int
 	addcooldown_seconds            *int
 	enrollment_key                 *string
@@ -501,12 +501,12 @@ func (m *Mutation) ResetGoal() {
 }
 
 // SetEntryPolicy sets the "entry_policy" field.
-func (m *Mutation) SetEntryPolicy(ep entrypolicy.EntryPolicy) {
-	m.entry_policy = &ep
+func (m *Mutation) SetEntryPolicy(e entrypolicy.Policy) {
+	m.entry_policy = &e
 }
 
 // EntryPolicy returns the value of the "entry_policy" field in the mutation.
-func (m *Mutation) EntryPolicy() (r entrypolicy.EntryPolicy, exists bool) {
+func (m *Mutation) EntryPolicy() (r entrypolicy.Policy, exists bool) {
 	v := m.entry_policy
 	if v == nil {
 		return
@@ -953,7 +953,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetGoal(v)
 		return nil
 	case FieldEntryPolicy:
-		v, ok := value.(entrypolicy.EntryPolicy)
+		v, ok := value.(entrypolicy.Policy)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

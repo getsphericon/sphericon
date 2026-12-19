@@ -4,8 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -15,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // trigger is a move of the Broadcast lifecycle (ADR 0046).
@@ -69,7 +68,7 @@ func scheduleHolds(b *ent.Broadcast, c change) stateless.GuardFunc {
 // still has it (scheduleHolds). Entering sending from another state runs started, the entry action
 // of that state, after the write that won the move; a re-plan or a re-run of sending is an internal
 // transition that writes but enters nothing. A nil started is no effect: a decision without a write.
-func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.SendState], started stateless.ActionFunc) *stateless.StateMachine {
+func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], started stateless.ActionFunc) *stateless.StateMachine {
 	m, rewrite := lifecycle.Loaded(b.SendState, storage.Write)
 	bound := scheduleHolds(b, c)
 	refuse := lifecycle.Refusing(m)
@@ -78,32 +77,32 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.SendS
 	notSendable := refuse.Refuse(ErrNotSendable)
 	notScheduled := refuse.Refuse(ErrNotScheduled)
 	notSending := refuse.Refuse(ErrNotSending)
-	m.Configure(sendstate.SendStateDraft).
-		Permit(triggerSchedule, sendstate.SendStateScheduled, archived, stale).
-		Permit(triggerSend, sendstate.SendStateSending, archived, stale).
-		Permit(triggerPlan, sendstate.SendStateSending).
+	m.Configure(sendstate.Draft).
+		Permit(triggerSchedule, sendstate.Scheduled, archived, stale).
+		Permit(triggerSend, sendstate.Sending, archived, stale).
+		Permit(triggerPlan, sendstate.Sending).
 		Ignore(triggerUnschedule, notScheduled).
 		Ignore(triggerCancel, notSending)
-	m.Configure(sendstate.SendStateScheduled).
+	m.Configure(sendstate.Scheduled).
 		PermitReentry(triggerSchedule, archived, stale).
-		Permit(triggerSend, sendstate.SendStateSending, archived, stale).
-		Permit(triggerUnschedule, sendstate.SendStateDraft).
-		Permit(triggerPlan, sendstate.SendStateSending).
-		Permit(triggerResume, sendstate.SendStateSending, bound).
+		Permit(triggerSend, sendstate.Sending, archived, stale).
+		Permit(triggerUnschedule, sendstate.Draft).
+		Permit(triggerPlan, sendstate.Sending).
+		Permit(triggerResume, sendstate.Sending, bound).
 		Ignore(triggerCancel, notSending)
-	sending := m.Configure(sendstate.SendStateSending).
+	sending := m.Configure(sendstate.Sending).
 		Ignore(triggerSchedule, archived, notSendable).
 		Ignore(triggerSend, archived, notSendable).
 		Ignore(triggerUnschedule, notScheduled).
 		InternalTransition(triggerPlan, rewrite).
 		InternalTransition(triggerResume, rewrite, bound).
-		Permit(triggerFinalize, sendstate.SendStateSent).
-		Permit(triggerFail, sendstate.SendStateFailed).
-		Permit(triggerCancel, sendstate.SendStateCancelled)
+		Permit(triggerFinalize, sendstate.Sent).
+		Permit(triggerFail, sendstate.Failed).
+		Permit(triggerCancel, sendstate.Cancelled)
 	if started != nil {
 		sending.OnEntry(started)
 	}
-	for _, ended := range []sendstate.SendState{sendstate.SendStateSent, sendstate.SendStateFailed, sendstate.SendStateCancelled} {
+	for _, ended := range []sendstate.State{sendstate.Sent, sendstate.Failed, sendstate.Cancelled} {
 		m.Configure(ended).
 			Ignore(triggerSchedule, archived, notSendable).
 			Ignore(triggerSend, archived, notSendable).
@@ -119,12 +118,12 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.SendS
 // (ErrAudienceNotChosen, ADR 0202). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
 // ErrSegmentArchived, naming it.
-func copyCondition(ctx context.Context, segs *segments.Module, s *ent.Scoped, b *ent.Broadcast, from, to sendstate.SendState, u *ent.BroadcastScopedUpdate) error {
-	if to == sendstate.SendStateDraft {
+func copyCondition(ctx context.Context, segs *segments.Module, s *ent.Scoped, b *ent.Broadcast, from, to sendstate.State, u *ent.BroadcastScopedUpdate) error {
+	if to == sendstate.Draft {
 		u.ClearCondition()
 		return nil
 	}
-	if from != sendstate.SendStateDraft {
+	if from != sendstate.Draft {
 		return nil
 	}
 	// The write also matches the Segment read here, so a draft re-targeted meanwhile loses the race
@@ -140,7 +139,7 @@ func copyCondition(ctx context.Context, segs *segments.Module, s *ent.Scoped, b 
 // tableOf builds the table of the Broadcast b the move c reads, over storage, with what entering
 // sending does at the time at in the scope s. tableOn makes the one that does it for real.
 type tableOf struct {
-	build func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine
+	build func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], s *ent.Scoped, at time.Time) *stateless.StateMachine
 	// segments is the owner of the Segment a move out of draft copies the Condition of (copyCondition).
 	segments *segments.Module
 }
@@ -148,7 +147,7 @@ type tableOf struct {
 // tableOn is the table of the Broadcast lifecycle whose entry into sending stamps when the send
 // started and tells bus of it (orchestrationevents.BroadcastSendingStarted), in the transaction of the move.
 func tableOn(bus *events.Bus, segs *segments.Module) tableOf {
-	build := func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine {
+	build := func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], s *ent.Scoped, at time.Time) *stateless.StateMachine {
 		return table(b, c, storage, func(ctx context.Context, _ ...any) error {
 			if _, err := s.Broadcast().Update().Where(broadcast.ID(b.ID)).SetSendingStartedAt(at).Save(ctx); err != nil {
 				return err
@@ -182,8 +181,8 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
-	return newTable.build(b, c, lifecycle.Storage[sendstate.SendState]{
-		Write: func(ctx context.Context, from, to sendstate.SendState) (bool, error) {
+	return newTable.build(b, c, lifecycle.Storage[sendstate.State]{
+		Write: func(ctx context.Context, from, to sendstate.State) (bool, error) {
 			u := s.Broadcast().Update().
 				Where(broadcast.ID(id), broadcast.SendStateEQ(from)).
 				SetSendState(to)
@@ -222,8 +221,8 @@ func (d *Delivery) begin(ctx context.Context, s *ent.Scoped, id int64, c change)
 
 // canTransition asks the same table as a write, without a write (ADR 0208).
 func canTransition(ctx context.Context, b *ent.Broadcast, c change) error {
-	_, err := lifecycle.Decide(ctx, func(write lifecycle.Write[sendstate.SendState]) *stateless.StateMachine {
-		return table(b, c, lifecycle.Storage[sendstate.SendState]{Write: write}, nil)
+	_, err := lifecycle.Decide(ctx, func(write lifecycle.Write[sendstate.State]) *stateless.StateMachine {
+		return table(b, c, lifecycle.Storage[sendstate.State]{Write: write}, nil)
 	}, c.trigger)
 	return err
 }

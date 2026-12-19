@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
-	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 )
 
 // PeriodLayout is how a Usage period is written on the wire: the calendar month, YYYY-MM.

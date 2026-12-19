@@ -47,7 +47,7 @@ type Mutation struct {
 	doc                     *json.RawMessage
 	appenddoc               json.RawMessage
 	condition               **conditiontree.Segment
-	send_state              *sendstate.SendState
+	send_state              *sendstate.State
 	scheduled_at            *time.Time
 	local_date              *time.Time
 	local_time              *string
@@ -811,12 +811,12 @@ func (m *Mutation) ResetIntegrationID() {
 }
 
 // SetSendState sets the "send_state" field.
-func (m *Mutation) SetSendState(ss sendstate.SendState) {
-	m.send_state = &ss
+func (m *Mutation) SetSendState(s sendstate.State) {
+	m.send_state = &s
 }
 
 // SendState returns the value of the "send_state" field in the mutation.
-func (m *Mutation) SendState() (r sendstate.SendState, exists bool) {
+func (m *Mutation) SendState() (r sendstate.State, exists bool) {
 	v := m.send_state
 	if v == nil {
 		return
@@ -1976,7 +1976,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetIntegrationID(v)
 		return nil
 	case FieldSendState:
-		v, ok := value.(sendstate.SendState)
+		v, ok := value.(sendstate.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

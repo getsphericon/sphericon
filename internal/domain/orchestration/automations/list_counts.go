@@ -3,8 +3,6 @@ package automations
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -14,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // Counts is how many Enrollments an Automation of the list has (ADR 0209), over the RecentWindow

@@ -6,8 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -32,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
@@ -247,7 +246,7 @@ func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactBcRelayAliceEmail}, sentTo)
 	b := d.broadcastRow()
 	assert.Nil(t, b.HoldReason, "a send clears the hold reason")
-	assert.Equal(t, sendstate.SendStateSent, b.SendState, "the last pending recipient settles the Broadcast")
+	assert.Equal(t, sendstate.Sent, b.SendState, "the last pending recipient settles the Broadcast")
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Sent: 1}, d.stats())
 }
 
@@ -356,7 +355,7 @@ func TestHeldRecipientStaysPendingAndRecordsTheHold(t *testing.T) {
 	b := d.broadcastRow()
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.WorkspaceSuspended, *b.HoldReason)
-	assert.Equal(t, sendstate.SendStateSending, b.SendState, "a hold keeps the status")
+	assert.Equal(t, sendstate.Sending, b.SendState, "a hold keeps the status")
 }
 
 // A recipient that finds the Provider limit spent is deferred: it stays pending, sleeps until a

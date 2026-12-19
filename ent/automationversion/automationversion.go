@@ -142,7 +142,7 @@ func PublicationStateValidator(ps definitionstate.PublicationState) error {
 }
 
 // EntryPolicyValidator is a validator for the "entry_policy" field enum values. It is called by the builders before save.
-func EntryPolicyValidator(ep entrypolicy.EntryPolicy) error {
+func EntryPolicyValidator(ep entrypolicy.Policy) error {
 	switch ep {
 	case "once", "again":
 		return nil

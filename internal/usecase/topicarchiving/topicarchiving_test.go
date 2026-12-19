@@ -3,8 +3,6 @@ package topicarchiving_test
 import (
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -16,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 // A Topic with an active Automation is not archived, and the refusal names the Automation (ADR 0276).

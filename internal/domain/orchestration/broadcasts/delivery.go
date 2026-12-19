@@ -157,7 +157,7 @@ func stopBeforeClaim(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *
 // Cancel goes on, so a recipient that has one is not stopped here. It reads b as loaded: a Cancel
 // that lands after it is caught at the claim (Request.Stopped).
 func cancelledBefore(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
-	if b.SendState != sendstate.SendStateCancelled {
+	if b.SendState != sendstate.Cancelled {
 		return false, nil
 	}
 	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), unclaimed()).Exist(ctx)
@@ -176,7 +176,7 @@ func cancelledAt(id int64) outboundmessages.SourceStop {
 		if err != nil {
 			return nil, fmt.Errorf("read broadcast %d: %w", id, err)
 		}
-		if b.SendState != sendstate.SendStateCancelled {
+		if b.SendState != sendstate.Cancelled {
 			return nil, nil
 		}
 		return b.CancelledAt, nil
@@ -186,7 +186,7 @@ func cancelledAt(id int64) outboundmessages.SourceStop {
 // stillSending reports whether Broadcast id still sends: the question the plan asks once its rows
 // are written, so a plan that Cancel overtook schedules nothing.
 func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
-	return s.Broadcast().Query().Where(broadcast.ID(id), broadcast.SendStateEQ(sendstate.SendStateSending)).Exist(ctx)
+	return s.Broadcast().Query().Where(broadcast.ID(id), broadcast.SendStateEQ(sendstate.Sending)).Exist(ctx)
 }
 
 // fail ends a recipient's send of Broadcast b as Failed with cause: Outbound send records the one
@@ -313,7 +313,7 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 // of a transient Hold reason.
 func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdreason.Reason) error {
 	_, err := s.Broadcast().Update().
-		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(sendstate.SendStateCancelled), noReviewHold()).
+		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(sendstate.Cancelled), noReviewHold()).
 		SetHoldReason(reason).
 		Save(ctx)
 	return err

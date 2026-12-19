@@ -10,8 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -24,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 type toolReply struct {
@@ -157,7 +156,7 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	assert.Contains(t, answer, "HTTP 409 Conflict")
 	assert.Contains(t, answer, `"postal_address_required"`)
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID).SendState
-	assert.Equal(t, sendstate.SendStateDraft, status)
+	assert.Equal(t, sendstate.Draft, status)
 }
 
 // The schedule an agent sends is the union of the contract, and the Broadcast answers as it
@@ -191,7 +190,7 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	assert.Contains(t, res.Text, "mcp:send")
 	b, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateDraft, b.SendState, "the refused call changed nothing")
+	assert.Equal(t, sendstate.Draft, b.SendState, "the refused call changed nothing")
 
 	// mcp:send without the /api scope: passes the MCP lock, refused by /api.
 	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend))
@@ -206,13 +205,13 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateScheduled, b.SendState)
+	assert.Equal(t, sendstate.Scheduled, b.SendState)
 
 	res = call(t, s, "broadcasts_unschedule", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.SendStateDraft, b.SendState)
+	assert.Equal(t, sendstate.Draft, b.SendState)
 }
 
 // Publishing an Automation or a Rule is send-class (ADR 0065): the publish scope alone is refused
@@ -266,7 +265,7 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 	assert.Contains(t, res.Text, `"sendState":"cancelled"`)
 	assert.Contains(t, res.Text, `"unsent":0`)
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastSendingID).SendState
-	assert.Equal(t, sendstate.SendStateCancelled, status)
+	assert.Equal(t, sendstate.Cancelled, status)
 }
 
 // A Broadcast held for its bounces shows its reason over MCP and is cancelled there, and no tool continues

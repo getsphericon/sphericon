@@ -6,8 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -26,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // recipientIDs are the ids of the Broadcast's recipient rows.
@@ -103,9 +102,9 @@ func (d *delivery) run(id int64) (*queuedSends, error) {
 func TestPlanIsRefusedFromSentAndFailed(t *testing.T) {
 	d := newDelivery(t, time.Now)
 
-	for id, want := range map[int64]sendstate.SendState{
-		fixtures.BroadcastSentID:   sendstate.SendStateSent,
-		fixtures.BroadcastFailedID: sendstate.SendStateFailed,
+	for id, want := range map[int64]sendstate.State{
+		fixtures.BroadcastSentID:   sendstate.Sent,
+		fixtures.BroadcastFailedID: sendstate.Failed,
 	} {
 		_, err := d.del.Plan(d.t.Context(), d.s, id)
 		require.ErrorIs(t, err, lifecycle.ErrInvalidTransition, "broadcast %d", id)
@@ -122,7 +121,7 @@ func TestPlanCreatesOnePendingRecipientPerEligibleContact(t *testing.T) {
 
 	require.NotEmpty(t, ids)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
-	assert.Equal(t, sendstate.SendStateSending, b.SendState)
+	assert.Equal(t, sendstate.Sending, b.SendState)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.ElementsMatch(t, ids, planned)
 
@@ -160,7 +159,7 @@ func TestPlanHoldsOnUnverifiedFromDomain(t *testing.T) {
 	assert.Equal(t, holdreason.UnverifiedDomain, held.Reason)
 
 	got := d.env.Unscoped.Broadcast.GetX(d.t.Context(), draft)
-	assert.Equal(t, sendstate.SendStateDraft, got.SendState, "a hold is not a failure: the status is unchanged")
+	assert.Equal(t, sendstate.Draft, got.SendState, "a hold is not a failure: the status is unchanged")
 	require.NotNil(t, got.HoldReason)
 	assert.Equal(t, holdreason.UnverifiedDomain, *got.HoldReason)
 	planned := d.recipientIDs(draft)
@@ -190,7 +189,7 @@ func TestPlanFailsTheWholeBroadcastOnABrokenTemplate(t *testing.T) {
 	require.Error(t, err)
 	require.NotErrorIs(t, err, outboundmessages.ErrInProgress)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftBrokenID)
-	assert.Equal(t, sendstate.SendStateFailed, b.SendState)
+	assert.Equal(t, sendstate.Failed, b.SendState)
 	assert.NotNil(t, b.FailedAt, "the move to failed stamps when it failed")
 	planned := d.recipientIDs(fixtures.BroadcastBcRelayDraftBrokenID)
 	assert.Empty(t, planned, "no recipient rows for a Broadcast that cannot render")
@@ -217,7 +216,7 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 
 		require.Error(t, err)
 		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelaySendingNoConditionID).SendState
-		assert.Equal(t, sendstate.SendStateFailed, status)
+		assert.Equal(t, sendstate.Failed, status)
 	})
 }
 
@@ -231,7 +230,7 @@ func TestEmptyAudienceFinalizes(t *testing.T) {
 
 	assert.Empty(t, sched.sends, "nothing to schedule")
 	got := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastEmptyAudienceID)
-	assert.Equal(t, sendstate.SendStateSent, got.SendState)
+	assert.Equal(t, sendstate.Sent, got.SendState)
 	figures, err := d.broadcasts().StatsOf(d.t.Context(), d.s, fixtures.BroadcastEmptyAudienceID)
 	require.NoError(t, err)
 	assert.Zero(t, figures[fixtures.BroadcastEmptyAudienceID])
@@ -245,7 +244,7 @@ func TestFinalizeIsIdempotent(t *testing.T) {
 	id := d.recipient(fixtures.ContactDispatchAliceID)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 	first := d.broadcastRow()
-	require.Equal(t, sendstate.SendStateSent, first.SendState)
+	require.Equal(t, sendstate.Sent, first.SendState)
 	require.NotNil(t, first.SentAt)
 
 	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, d.broadcastID))
@@ -273,7 +272,7 @@ func TestPaceSpreadsSendsAtTheEffectiveRate(t *testing.T) {
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcPacerDraftID)
 	require.NotNil(t, b.LastScheduledAt)
 	assert.WithinDuration(t, times[len(times)-1], *b.LastScheduledAt, time.Millisecond)
-	assert.Equal(t, sendstate.SendStateSending, b.SendState, "pacing adds no status")
+	assert.Equal(t, sendstate.Sending, b.SendState, "pacing adds no status")
 }
 
 // A Broadcast that names an Integration is paced by that Integration's limit, not the default's.
@@ -394,7 +393,7 @@ func TestPlanHoldsOnAWorkspaceFreezeAndResumes(t *testing.T) {
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastOrRelayFrozenDraftID)
-	assert.Equal(t, sendstate.SendStateDraft, b.SendState)
+	assert.Equal(t, sendstate.Draft, b.SendState)
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.WorkspaceSuspended, *b.HoldReason)
 	planned := d.recipientIDs(fixtures.BroadcastOrRelayFrozenDraftID)
@@ -424,7 +423,7 @@ func TestPlanHoldsWithNoIntegration(t *testing.T) {
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.NoIntegration, held.Reason)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
-	assert.Equal(t, sendstate.SendStateDraft, b.SendState)
+	assert.Equal(t, sendstate.Draft, b.SendState)
 	require.NotNil(t, b.HoldReason)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.Empty(t, planned)
@@ -440,7 +439,7 @@ func TestRunFinishesCleanlyWhenThePlanFailsTheBroadcast(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, sched.sends)
 	status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftBrokenID).SendState
-	assert.Equal(t, sendstate.SendStateFailed, status)
+	assert.Equal(t, sendstate.Failed, status)
 	planned := d.recipientIDs(fixtures.BroadcastBcRelayDraftBrokenID)
 	assert.Empty(t, planned)
 

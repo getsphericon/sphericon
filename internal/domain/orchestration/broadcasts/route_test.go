@@ -4,8 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // A draft may name a disabled Integration, but Schedule arms the send, so it is refused while the
@@ -33,7 +32,7 @@ func TestScheduleIsRefusedWhileTheBroadcastsIntegrationCannotSend(t *testing.T) 
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, sendstate.SendStateDraft, got.SendState)
+	assert.Equal(t, sendstate.Draft, got.SendState)
 	assert.Nil(t, got.ScheduledAt)
 	queued := env.JobsOf(t, sendKind)
 	assert.Empty(t, queued, "no send job is queued")

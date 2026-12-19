@@ -6,13 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
-	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
-	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
-
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -73,20 +66,26 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsetup"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -725,7 +724,8 @@ type Inputs interface {
 	// goverter:enum:map SiteAnalyticsRange30d Window30Days
 	// goverter:enum:map SiteAnalyticsRange90d Window90Days
 	AnalyticsWindow(source siteapi.SiteAnalyticsRange) analyticsreport.Window
-	EntryPolicy(source siteapi.EntryPolicy) entrypolicy.EntryPolicy
+	// goverter:enum:transform value
+	EntryPolicy(source siteapi.EntryPolicy) entrypolicy.Policy
 	// goverter:enum:transform value
 	DateRecurrence(source siteapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).
@@ -744,14 +744,14 @@ type Inputs interface {
 	// goverter:map Version | reportVersionIn
 	AutomationReportInput(source siteapi.SiteAutomationReportsGetParams) automations.ReportInput
 	// The contract names a send state BroadcastSendState<Member>, ent SendState<Member>: each member is mapped.
-	// goverter:enum:map BroadcastSendStateDraft SendStateDraft
-	// goverter:enum:map BroadcastSendStateScheduled SendStateScheduled
-	// goverter:enum:map BroadcastSendStateSending SendStateSending
-	// goverter:enum:map BroadcastSendStateSent SendStateSent
-	// goverter:enum:map BroadcastSendStateFailed SendStateFailed
-	// goverter:enum:map BroadcastSendStateCancelled SendStateCancelled
-	BroadcastSendState(source siteapi.BroadcastSendState) sendstate.SendState
-	BroadcastSendStates(source []siteapi.BroadcastSendState) []sendstate.SendState
+	// goverter:enum:map BroadcastSendStateDraft Draft
+	// goverter:enum:map BroadcastSendStateScheduled Scheduled
+	// goverter:enum:map BroadcastSendStateSending Sending
+	// goverter:enum:map BroadcastSendStateSent Sent
+	// goverter:enum:map BroadcastSendStateFailed Failed
+	// goverter:enum:map BroadcastSendStateCancelled Cancelled
+	BroadcastSendState(source siteapi.BroadcastSendState) sendstate.State
+	BroadcastSendStates(source []siteapi.BroadcastSendState) []sendstate.State
 	// goverter:enum:transform value
 	BroadcastsOrder(source siteapi.SiteBroadcastsOrder) broadcasts.Order
 	// goverter:enum:transform value

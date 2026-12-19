@@ -149,7 +149,7 @@ func (Broadcast) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		field.Enum("send_state").
-			GoType(sendstate.SendState("")).
+			GoType(sendstate.State("")).
 			Annotations(Machine()),
 		field.Time("scheduled_at").
 			Annotations(Attribute("the planned send time, written with its send state by its machine")).

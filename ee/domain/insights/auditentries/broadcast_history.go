@@ -4,8 +4,6 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
 
@@ -13,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // PreviouslyScheduledBroadcasts returns Broadcast IDs with retained scheduling or
@@ -23,8 +22,8 @@ func (l *Log) PreviouslyScheduledBroadcasts(ctx context.Context, s *ent.Scoped) 
 	targets, err := s.AuditEntry().Query().
 		Where(auditentry.TargetType(broadcast.Label), auditentry.ActionEQ("broadcast.update"), auditentry.TargetIDNotNil(), func(sel *sql.Selector) {
 			sel.Where(sql.Or(
-				sqljson.ValueEQ(auditentry.FieldDiff, string(sendstate.SendStateScheduled), sqljson.Path(broadcast.FieldSendState, events.DiffTo)),
-				sqljson.ValueEQ(auditentry.FieldDiff, string(sendstate.SendStateScheduled), sqljson.Path(broadcast.FieldSendState, events.DiffFrom)),
+				sqljson.ValueEQ(auditentry.FieldDiff, string(sendstate.Scheduled), sqljson.Path(broadcast.FieldSendState, events.DiffTo)),
+				sqljson.ValueEQ(auditentry.FieldDiff, string(sendstate.Scheduled), sqljson.Path(broadcast.FieldSendState, events.DiffFrom)),
 			))
 		}).
 		Unique(true).Select(auditentry.FieldTargetID).Strings(ctx)

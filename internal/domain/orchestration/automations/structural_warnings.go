@@ -3,12 +3,11 @@ package automations
 import (
 	"slices"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
@@ -60,8 +59,8 @@ func entryCanSkipLaterOrder(entry entrySettings) bool {
 	if entry.key != nil && *entry.key == orders.OrderIDProperty {
 		return false
 	}
-	return entry.policy == entrypolicy.EntryPolicyOnce ||
-		(entry.policy == entrypolicy.EntryPolicyAgain && entry.cooldown > 0)
+	return entry.policy == entrypolicy.Once ||
+		(entry.policy == entrypolicy.Again && entry.cooldown > 0)
 }
 
 // coversCompletedOrder uses the required text properties of an accepted Order Completed Event (orders.Parse).

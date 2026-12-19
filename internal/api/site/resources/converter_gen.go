@@ -1514,20 +1514,20 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	}
 	return siteapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.SendState) site.BroadcastSendState {
+func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.State) site.BroadcastSendState {
 	var siteapiBroadcastSendState site.BroadcastSendState
 	switch source {
-	case sendstate.SendStateCancelled:
+	case sendstate.Cancelled:
 		siteapiBroadcastSendState = site.BroadcastSendStateCancelled
-	case sendstate.SendStateDraft:
+	case sendstate.Draft:
 		siteapiBroadcastSendState = site.BroadcastSendStateDraft
-	case sendstate.SendStateFailed:
+	case sendstate.Failed:
 		siteapiBroadcastSendState = site.BroadcastSendStateFailed
-	case sendstate.SendStateScheduled:
+	case sendstate.Scheduled:
 		siteapiBroadcastSendState = site.BroadcastSendStateScheduled
-	case sendstate.SendStateSending:
+	case sendstate.Sending:
 		siteapiBroadcastSendState = site.BroadcastSendStateSending
-	case sendstate.SendStateSent:
+	case sendstate.Sent:
 		siteapiBroadcastSendState = site.BroadcastSendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1567,12 +1567,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pInt643 = source.Broadcast.TopicID
 	}
 	siteapiSiteBroadcastSummary.TopicId = nilEntityID(pInt643)
-	var pSendstateSendState *sendstate.SendState
+	var pSendstateState *sendstate.State
 	if source.Broadcast != nil {
-		pSendstateSendState = &source.Broadcast.SendState
+		pSendstateState = &source.Broadcast.SendState
 	}
-	if pSendstateSendState != nil {
-		siteapiSiteBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
+	if pSendstateState != nil {
+		siteapiSiteBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pSendstateState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -3255,12 +3255,12 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	if pInt64 != nil {
 		siteapiSiteEmailBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pSendstateSendState *sendstate.SendState
+	var pSendstateState *sendstate.State
 	if source.Broadcast != nil {
-		pSendstateSendState = &source.Broadcast.SendState
+		pSendstateState = &source.Broadcast.SendState
 	}
-	if pSendstateSendState != nil {
-		siteapiSiteEmailBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
+	if pSendstateState != nil {
+		siteapiSiteEmailBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -3614,12 +3614,12 @@ func (c *ConverterImpl) EnrollmentsToResources(source []*ent.AutomationRun) []si
 	}
 	return siteapiEnrollmentResourceList
 }
-func (c *ConverterImpl) EntryPolicyToResource(source entrypolicy.EntryPolicy) site.EntryPolicy {
+func (c *ConverterImpl) EntryPolicyToResource(source entrypolicy.Policy) site.EntryPolicy {
 	var siteapiEntryPolicy site.EntryPolicy
 	switch source {
-	case entrypolicy.EntryPolicyAgain:
+	case entrypolicy.Again:
 		siteapiEntryPolicy = site.EntryPolicyAgain
-	case entrypolicy.EntryPolicyOnce:
+	case entrypolicy.Once:
 		siteapiEntryPolicy = site.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7007,12 +7007,12 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	if pInt64 != nil {
 		siteapiSiteSmsBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pSendstateSendState *sendstate.SendState
+	var pSendstateState *sendstate.State
 	if source.Broadcast != nil {
-		pSendstateSendState = &source.Broadcast.SendState
+		pSendstateState = &source.Broadcast.SendState
 	}
-	if pSendstateSendState != nil {
-		siteapiSiteSmsBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
+	if pSendstateState != nil {
+		siteapiSiteSmsBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -7558,12 +7558,12 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	if pInt64 != nil {
 		siteapiSiteTelegramBroadcastResource.ID = EntityID(*pInt64)
 	}
-	var pSendstateSendState *sendstate.SendState
+	var pSendstateState *sendstate.State
 	if source.Broadcast != nil {
-		pSendstateSendState = &source.Broadcast.SendState
+		pSendstateState = &source.Broadcast.SendState
 	}
-	if pSendstateSendState != nil {
-		siteapiSiteTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
+	if pSendstateState != nil {
+		siteapiSiteTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {

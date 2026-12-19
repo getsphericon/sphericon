@@ -29,7 +29,7 @@ func (Thing) Mixin() []ent.Mixin {
 func (Thing) Fields() []ent.Field {
 	return []ent.Field{
 		// Kept: an enum on a vocabulary type.
-		field.Enum("mode").GoType(sendstate.SendState("")),
+		field.Enum("mode").GoType(sendstate.State("")),
 		// Broken: an enum ent generates its type for, and one on a type of its own package.
 		field.Enum("kind").Values("a", "b"),
 		field.Enum("level").GoType(Level("")),

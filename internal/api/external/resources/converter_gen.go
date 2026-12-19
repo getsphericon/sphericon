@@ -1185,20 +1185,20 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	}
 	return externalapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.SendState) external.BroadcastSendState {
+func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.State) external.BroadcastSendState {
 	var externalapiBroadcastSendState external.BroadcastSendState
 	switch source {
-	case sendstate.SendStateCancelled:
+	case sendstate.Cancelled:
 		externalapiBroadcastSendState = external.BroadcastSendStateCancelled
-	case sendstate.SendStateDraft:
+	case sendstate.Draft:
 		externalapiBroadcastSendState = external.BroadcastSendStateDraft
-	case sendstate.SendStateFailed:
+	case sendstate.Failed:
 		externalapiBroadcastSendState = external.BroadcastSendStateFailed
-	case sendstate.SendStateScheduled:
+	case sendstate.Scheduled:
 		externalapiBroadcastSendState = external.BroadcastSendStateScheduled
-	case sendstate.SendStateSending:
+	case sendstate.Sending:
 		externalapiBroadcastSendState = external.BroadcastSendStateSending
-	case sendstate.SendStateSent:
+	case sendstate.Sent:
 		externalapiBroadcastSendState = external.BroadcastSendStateSent
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1246,12 +1246,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 		pInt643 = source.Broadcast.TopicID
 	}
 	externalapiBroadcastSummary.TopicId = nilEntityID(pInt643)
-	var pSendstateSendState *sendstate.SendState
+	var pSendstateState *sendstate.State
 	if source.Broadcast != nil {
-		pSendstateSendState = &source.Broadcast.SendState
+		pSendstateState = &source.Broadcast.SendState
 	}
-	if pSendstateSendState != nil {
-		externalapiBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pSendstateSendState)
+	if pSendstateState != nil {
+		externalapiBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pSendstateState)
 	}
 	externalapiBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
@@ -2560,12 +2560,12 @@ func (c *ConverterImpl) EnrollmentsToResources(source []*ent.AutomationRun) []ex
 	}
 	return externalapiEnrollmentResourceList
 }
-func (c *ConverterImpl) EntryPolicyToResource(source entrypolicy.EntryPolicy) external.EntryPolicy {
+func (c *ConverterImpl) EntryPolicyToResource(source entrypolicy.Policy) external.EntryPolicy {
 	var externalapiEntryPolicy external.EntryPolicy
 	switch source {
-	case entrypolicy.EntryPolicyAgain:
+	case entrypolicy.Again:
 		externalapiEntryPolicy = external.EntryPolicyAgain
-	case entrypolicy.EntryPolicyOnce:
+	case entrypolicy.Once:
 		externalapiEntryPolicy = external.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
