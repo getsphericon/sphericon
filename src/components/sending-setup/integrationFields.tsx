@@ -57,6 +57,10 @@ export const ConfigFields = withFieldGroup({
       group.store,
       (state) => state.values.config,
     )
+    if (currentConfig.kind === 'generic') {
+      // A generic sender is drawn from its Provider's use schema (GenericSenderForm), not here.
+      return null
+    }
     const { kind, connectionId } = currentConfig
     const shows = (name: string) => inSection(section, kind, name)
 
@@ -77,7 +81,13 @@ export const ConfigFields = withFieldGroup({
               {(options) => (
                 <group.AppField
                   name="config.connectionId"
-                  listeners={{ onChange: ({ value }) => onChange?.(value) }}
+                  listeners={{
+                    onChange: ({ value }) => {
+                      if (value !== undefined) {
+                        onChange?.(value)
+                      }
+                    },
+                  }}
                 >
                   {(field) => (
                     <field.SelectField
@@ -192,7 +202,7 @@ export const FromNameField = withFieldGroup({
     const { t } = useTranslation()
     const hasFromName = useSelector(group.store, (state) => {
       const { kind } = state.values.config
-      return HAS_FROM_NAME[kind] && inSection(section, kind, 'fromName')
+      return kind !== 'generic' && HAS_FROM_NAME[kind] && inSection(section, kind, 'fromName')
     })
     return hasFromName ? (
       <group.AppField name="config.fromName">

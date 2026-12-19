@@ -35654,9 +35654,38 @@
         ],
         "additionalProperties": false
       },
+      "EditableGenericSenderSettings": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        }
+      },
       "EditableSenderConfig": {
         "type": "object",
         "oneOf": [
+          {
+            "$ref": "#/components/schemas/EditableGenericSenderSettings"
+          },
           {
             "$ref": "#/components/schemas/EditableSmtpSenderSettings"
           },
@@ -35673,6 +35702,7 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
+            "generic": "#/components/schemas/EditableGenericSenderSettings",
             "connectedSmtp": "#/components/schemas/EditableSmtpSenderSettings",
             "connectedSes": "#/components/schemas/EditableSesSenderSettings",
             "connectedSms": "#/components/schemas/EditableSmsSenderSettings",
@@ -38947,7 +38977,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "sms"],
+        "enum": ["smtp", "ses", "inbox", "telegram", "sms", "generic"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -50038,6 +50068,9 @@
           },
           {
             "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteGenericConfigInput"
           }
         ],
         "discriminator": {
@@ -50047,7 +50080,8 @@
             "inbox": "#/components/schemas/InboxConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput"
+            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput",
+            "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
         "description": "The Connection and sender settings used to create an Integration"
@@ -51741,6 +51775,65 @@
         "description": "Request a password-reset link (every well-formed address is accepted; no account enumeration)",
         "additionalProperties": false
       },
+      "SiteGenericConfig": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values", "address"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          },
+          "address": {
+            "type": "string",
+            "description": "The address the sender is shown by: the value of the use schema's field annotated `x-identity`."
+          }
+        },
+        "description": "A sender of any Provider as the console reads it."
+      },
+      "SiteGenericConfigInput": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the sender sends through; omitted for a Built-in provider."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SiteSenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        },
+        "description": "A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).",
+        "additionalProperties": false
+      },
       "SiteHeldOptOut": {
         "type": "object",
         "required": [
@@ -51995,6 +52088,9 @@
           },
           {
             "$ref": "#/components/schemas/SiteConnectedSesConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SiteGenericConfig"
           }
         ],
         "discriminator": {
@@ -52008,7 +52104,8 @@
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "connectedSms": "#/components/schemas/ConnectedSmsConfig",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfig"
+            "connectedSes": "#/components/schemas/SiteConnectedSesConfig",
+            "generic": "#/components/schemas/SiteGenericConfig"
           }
         },
         "description": "An Integration's config as the console reads it, discriminated by `kind`"
@@ -52027,6 +52124,9 @@
           },
           {
             "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteGenericConfigInput"
           }
         ],
         "discriminator": {
@@ -52035,7 +52135,8 @@
             "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
-            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput"
+            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput",
+            "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
         "description": "An Integration's config as the console writes it, discriminated by `kind`"
@@ -56034,6 +56135,13 @@
           }
         },
         "description": "Segment resource used by the site UI"
+      },
+      "SiteSenderValues": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The values of a sender's fields, by the property names of the Provider's use schema."
       },
       "SiteSendingDomainDetail": {
         "type": "object",
