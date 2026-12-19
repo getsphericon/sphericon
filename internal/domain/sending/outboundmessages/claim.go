@@ -13,14 +13,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
@@ -100,7 +99,7 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, req Request, dest str
 // (written before the count was).
 func (m *Module) placedTargets(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, targets []target) ([]target, error) {
 	policy := req.policy()
-	if !policy.counts {
+	if !policy.Counts {
 		return targets, nil
 	}
 	places, err := m.caps.PlacesOf(ctx, s, msg.ID)
@@ -149,12 +148,12 @@ type newRow struct {
 // over its cap is dropped, as an ineligible one is; the claim goes to the rest and counts at each of
 // them. When none is left, the send is decided there (overCap), Skipped or deferred, so two sends
 // cannot both take a Destination's last place; a Deferral writes no row. A message that does not
-// count (kindPolicy.counts) takes no lock, is not capped and writes no count row. The source's stop
+// count (sendpolicy.Kind.Counts) takes no lock, is not capped and writes no count row. The source's stop
 // is asked once the transaction commits (decidedNew), so a stop committed meanwhile finds the row.
 func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest string, g gateResult, targets []target) (newRow, error) {
 	policy := req.policy()
 	in := frequencycap.Claim{Channel: req.Channel()}
-	if policy.counts {
+	if policy.Counts {
 		in.Destinations = destinationsOf(targets)
 	}
 	var n newRow
@@ -178,7 +177,7 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 			return werr
 		}
 		count := frequencycap.CountInput{Channel: in.Channel}
-		if policy.counts {
+		if policy.Counts {
 			count.Destinations = destinationsOf(room)
 		}
 		id, holder, werr := m.writeClaim(ctx, l, req, dest, g, count)
@@ -197,72 +196,29 @@ func (m *Module) decideOverCap(ctx context.Context, s *ent.Scoped, req Request, 
 	if err != nil {
 		return newRow{}, err
 	}
-	if !over.until.IsZero() {
+	if !over.Until.IsZero() {
 		holder, err := m.find(ctx, s, req.Key)
 		if err != nil || holder == nil {
-			return newRow{until: over.until}, err
+			return newRow{until: over.Until}, err
 		}
 		return newRow{holder: holder}, nil
 	}
-	id, holder, err := m.insert(ctx, s, req, m.skippedMessage(s, req, dest, g, over.skip))
+	id, holder, err := m.insert(ctx, s, req, m.skippedMessage(s, req, dest, g, over.Skip))
 	if err != nil || holder != nil {
 		return newRow{holder: holder}, err
 	}
-	result, err := m.decidedSkipped(ctx, s, req, id, over.skip)
+	result, err := m.decidedSkipped(ctx, s, req, id, over.Skip)
 	return newRow{stopped: &result}, err
 }
 
-// capOutcome is what the Frequency cap makes of a send none of whose targets has a place: Skipped
-// with skip, or deferred until a place frees (until).
-type capOutcome struct {
-	skip  skipreason.Reason
-	until time.Time
-}
-
-// overCap decides a send none of whose targets has a place under its Frequency cap (ADR 0137, ADR
-// 0178), by the surface that asked, at now: the one place the cap's Outcome is chosen. Its switch
-// has no default, so a new kind of Outbound message fails the exhaustive linter until it says what
-// the cap does to it.
-func overCap(req Request, sts frequencycap.Standings, targets []target, now time.Time) (capOutcome, error) {
-	switch kind := req.Kind(); kind {
-	case messagekind.Broadcast:
-		// A Broadcast Recipient over the cap is Skipped, so a Broadcast is not delivered days late.
-		return capOutcome{skip: skipreason.FrequencyCap}, nil
-	case messagekind.Automation:
-		// An Automation send waits at its step until a place frees, so the sequence keeps its
-		// order; for one period at most from when its wait there began, then it is Skipped and the
-		// Enrollment moves on.
-		if until := placeFrees(sts, targets, req.Waited.Since, now); until.After(now) {
-			return capOutcome{until: until}, nil
-		}
-		return capOutcome{skip: skipreason.FrequencyCap}, nil
-	case messagekind.Transactional, messagekind.Confirmation, messagekind.Preference:
-		// Neither counts, so neither is ever over a cap (kindPolicy.counts).
-		return capOutcome{}, fmt.Errorf("outbound: a message of kind %q is never over a Frequency cap", kind)
-	}
-	return capOutcome{}, fmt.Errorf("outbound: no Frequency cap Outcome for kind %q", req.Kind())
-}
-
-// placeFrees is when a send whose wait began at since (zero: it begins at now) has a place
-// at one of targets, each over its cap: the earliest of their release moments, each no later than
-// one period of its cap after the wait began. A moment not after now is the bound reached.
-func placeFrees(sts frequencycap.Standings, targets []target, since, now time.Time) time.Time {
-	if since.IsZero() {
-		since = now
-	}
-	var until time.Time
-	for _, t := range targets {
+// overCap decides a send none of whose targets has a place under its Frequency cap, by the kind of
+// the message (sendpolicy.OverCap), at now.
+func overCap(req Request, sts frequencycap.Standings, targets []target, now time.Time) (sendpolicy.CapOutcome, error) {
+	standings := lo.Map(targets, func(t target, _ int) sendpolicy.Standing {
 		st := sts[t.dest]
-		at := since.Add(st.Cap.Period)
-		// A cap no place frees under (no release moment) waits to its bound.
-		if !st.Release.IsZero() && st.Release.Before(at) {
-			at = st.Release
-		}
-		if until.IsZero() || at.Before(until) {
-			until = at
-		}
-	}
-	return until
+		return sendpolicy.Standing{Period: st.Cap.Period, Release: st.Release}
+	})
+	return sendpolicy.OverCap(req.Kind(), standings, req.Waited.Since, now)
 }
 
 // destinationsOf is the Destination of each of targets.
@@ -767,7 +723,7 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessa
 
 // windowZones is how the Sending window judged a send, as its message keeps it (ADR 0134): by no
 // window, in no zone, in one, or in several.
-func windowZones(j sendingwindow.Judgement) zonejudgment.Judgment {
+func windowZones(j sendpolicy.Judgement) zonejudgment.Judgment {
 	switch {
 	case !j.Windowed:
 		return zonejudgment.Unjudged

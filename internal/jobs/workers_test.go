@@ -43,8 +43,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -759,7 +759,7 @@ func TestBroadcastWorkers(t *testing.T) {
 
 	// A suspended workspace holds: the job snoozes rather than fails. DmSuspended is suspended by the system in the fixtures and its Broadcast is sending.
 	require.ErrorAs(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastDmSuspendedID})), &snooze)
-	assert.Equal(t, outboundmessages.HoldBackoff, snooze.Duration, "a hold asks again after the hold backoff")
+	assert.Equal(t, sendpolicy.HoldBackoff, snooze.Duration, "a hold asks again after the hold backoff")
 }
 
 func TestSendRecipientWorkerRecordsTerminalFailure(t *testing.T) {

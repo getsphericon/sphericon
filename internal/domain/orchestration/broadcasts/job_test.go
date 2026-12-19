@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -134,7 +135,7 @@ func TestAQueuedPlanOfAHeldBroadcastWaitsTheHoldBackoff(t *testing.T) {
 
 	out, sched := d.runQueued(fixtures.BroadcastFrozenScheduledID, nil)
 
-	assert.Equal(t, outboundmessages.HoldBackoff, out.Wait, "a hold asks again after the hold backoff")
+	assert.Equal(t, sendpolicy.HoldBackoff, out.Wait, "a hold asks again after the hold backoff")
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, out.Err, &held)
 	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
@@ -298,7 +299,7 @@ func TestAHeldRecipientWaitsTheHoldBackoff(t *testing.T) {
 
 	out := d.deliver(id, lastAttempt)
 
-	assert.Equal(t, outboundmessages.HoldBackoff, out.Wait)
+	assert.Equal(t, sendpolicy.HoldBackoff, out.Wait)
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, out.Err, &held)
 	assert.True(t, d.pending(id))

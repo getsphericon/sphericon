@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -29,8 +30,8 @@ func TestAHoldRetriesAfterTheHoldBackoffForEverySource(t *testing.T) {
 		retry := outboundmessages.Result{Outcome: outboundmessages.Held, Hold: reason}.Retry(0, time.Now())
 		assert.Equal(t, 15*time.Minute, retry.After, string(reason))
 	}
-	hold := outboundmessages.HoldRetry()
-	assert.Equal(t, outboundmessages.HoldBackoff, hold.After)
+	hold := sendpolicy.HoldRetry()
+	assert.Equal(t, sendpolicy.HoldBackoff, hold.After)
 }
 
 // A Deferral's jitter adds at most a fifth of the delay, so the drawn retry stays inside it.

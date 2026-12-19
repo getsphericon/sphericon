@@ -22,7 +22,6 @@ func (preferenceRef) Kind() messagekind.Kind                    { return message
 func (preferenceRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
 func (preferenceRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 func (preferenceRef) check() error                              { return nil }
-func (preferenceRef) policy() kindPolicy                        { return kindPolicy{defers: true} }
 func (preferenceRef) mode() eligibility.Mode                    { return eligibility.Preference() }
 
 // Preference sends a new link to the requested Destination using the selected bot or email From.
