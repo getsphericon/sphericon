@@ -5,6 +5,8 @@ import { userEvent } from 'vitest/browser'
 import {
   handleSiteAttentionGet,
   handleSiteConnectionsCatalog,
+  handleSiteEventSourcesAddInput,
+  handleSiteEventSourcesDisable,
   handleSiteEventSourcesReissueKey,
   handleSiteEventSourcesList,
   handleSiteEventSourcesRevokeKey,
@@ -25,6 +27,7 @@ import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/set
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -41,7 +44,7 @@ import { docsLink } from '../../../utils/docs.ts'
 import { ApiKeysPage } from './api-keys.tsx'
 import { DataSourcesPage } from './data-sources.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
-import { PlatformSourcePage } from './platform-source.tsx'
+import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 import { WebsiteSourcePage } from './website-source.tsx'
 import { WorkflowGuidePage } from './workflow-guide.tsx'
 
@@ -110,6 +113,9 @@ test('a new Workspace can find Web and Mobile setup before its first event', asy
   })
 
   await expect.element(screen.getByRole('heading', { name: 'Data sources' })).toBeVisible()
+  await addConnection('Website')
+  await addConnection('Backend')
+
   const website = screen.getByRole('row', { name: /Website/ })
   await expect
     .element(website.getByRole('link', { name: 'Website and Mobile' }))
@@ -265,6 +271,147 @@ test('a connected service with several Capabilities has one catalog link and one
     ({ method, url }) => method !== 'GET' && new URL(url).pathname.startsWith('/site/'),
   )
   expect(writes).toEqual([])
+})
+
+test('manages an unfamiliar Event source from the catalog and the configured list', async () => {
+  const providerId = 'fixture-event-feed'
+  let inputs: SiteEventSourceResource[] = []
+  const setupSection = { title: 'Forward events', body: 'Use the connection’s Key.' }
+  worker.use(
+    handleSiteAttentionGet({ body: { items: [] } }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...segment,
+          providerId,
+          displayName: 'Example Event Feed',
+          documentationUrl: 'https://example.com/event-feed',
+          setupSections: [setupSection],
+          eventSourceSetup: 'eventSource',
+          canAddEventSourceInput: true,
+          eventSourcePaths: {
+            delivery: '/sources/fixture-event-feed',
+            testAuth: '/sources/fixture-event-feed/test-auth',
+            testDelivery: '/sources/fixture-event-feed/test',
+          },
+        },
+      ],
+    }),
+    handleSiteEventSourcesList(() => HttpResponse.json(inputs)),
+    handleSiteEventSourcesAddInput(async ({ request, params }) => {
+      expect(params.platform).toBe(providerId)
+      const { name, serverOnly = false } = await request.json()
+      const prefix = name.toLowerCase() + '-key'
+      const resource: SiteEventSourceResource = {
+        id: testId(7),
+        platform: providerId,
+        inputId: testId(70 + inputs.length),
+        inputName: name,
+        enabled: true,
+        archivedAt: null,
+        keyExpiresAt: null,
+        keyLastUsedAt: null,
+        keyPrefix: prefix,
+        keyIssuedAt: '2026-01-01T00:00:00Z',
+        serverOnly,
+        lastDeliveredAt: null,
+        createdAt: '2026-01-01T00:00:00Z',
+      }
+      inputs.push(resource)
+      return HttpResponse.json({ resource, key: 'omes_' + prefix + '_secret' }, { status: 201 })
+    }),
+    handleSiteEventSourcesDisable(({ params }) => {
+      expect(params.platform).toBe(providerId)
+      expect(params.inputId).toBe(testId(70))
+      inputs = inputs.map((input) => ({ ...input, enabled: input.inputId !== params.inputId }))
+      return new HttpResponse(null, { status: 204 })
+    }),
+    handleSiteDataSourcesList(() =>
+      HttpResponse.json(
+        [
+          summary({
+            providerId,
+            connectionCount: inputs.length,
+            enabledCount: inputs.filter(({ enabled }) => enabled).length,
+          }),
+        ].filter(({ connectionCount }) => connectionCount > 0),
+      ),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [
+      { route: platformRoute, ui: <PlatformSourcePage /> },
+      { route: platformInputRoute, ui: <PlatformInputPage /> },
+    ],
+  })
+
+  const openCatalog = screen.getByRole('button', { name: 'Add source' })
+  const catalog = screen.getByRole('dialog', { name: 'Add source' })
+  const tile = catalog.getByRole('link', { name: /^Example Event Feed/ })
+  await openCatalog.click()
+  const providerPath = '/workspaces/101/settings/data-sources/platforms/' + providerId
+  await expect.element(tile).toHaveAttribute('href', providerPath)
+  await tile.click()
+
+  const guide = screen.getByText(setupSection.body, { exact: true })
+  await expect.element(guide).toBeVisible()
+  expect(inputs).toEqual([])
+  const addConnection = async (name: string) => {
+    const add = screen.getByRole('dialog', { name: 'Add connection' })
+    await screen.getByRole('button', { name: 'Add connection' }).click()
+    await add.getByRole('textbox', { name: 'Input name' }).fill(name)
+    await add.getByRole('button', { name: 'Add connection' }).click()
+    await expect
+      .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))
+      .toHaveValue('omes_' + name.toLowerCase() + '-key_secret')
+    await add.getByRole('button', { name: 'Close' }).click()
+    await expect.element(screen.getByRole('button', { name })).toBeVisible()
+  }
+
+  await addConnection('Website')
+  await addConnection('Backend')
+
+  const website = screen.getByRole('row', { name: /Website/ })
+  await website.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Disable intake' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Disable intake for this input?' })
+    .getByRole('button', { name: 'Disable intake' })
+    .click()
+  await expect.element(website.getByText('Disabled', { exact: true })).toBeVisible()
+
+  const goToList = async () =>
+    router.navigate({
+      to: '/workspaces/$workspaceId/settings/data-sources',
+      params: { workspaceId: '101' },
+    })
+  await goToList()
+  const row = screen.getByRole('row', { name: /Example Event Feed/ })
+  await expect.element(row.getByText('1 of 2 enabled')).toBeVisible()
+  const entry = row.getByRole('link', { name: 'Example Event Feed' })
+  await expect.element(entry).toHaveAttribute('href', providerPath)
+  await entry.click()
+  await expect.element(guide).toBeVisible()
+  await expect.element(website.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Backend' }).click()
+  const backend = screen.getByRole('dialog', { name: 'Backend' })
+  await expect.element(backend.getByText('Key starting omes_backend-key')).toBeVisible()
+  await expect.element(backend.getByText('Key starting omes_website-key')).not.toBeInTheDocument()
+  await backend.getByRole('button', { name: 'Close' }).click()
+  await goToList()
+  await openCatalog.click()
+  await expect.element(tile.getByText('Connected', { exact: true })).toBeVisible()
+  await tile.click()
+  await expect.element(guide).toBeVisible()
+  await expect.element(website.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Backend' })).toBeVisible()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('a Member can follow instructions for an unfamiliar workflow and open API access', async () => {

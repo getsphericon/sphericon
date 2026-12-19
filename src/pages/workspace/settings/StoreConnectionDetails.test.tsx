@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteConnectionsCatalog,
@@ -13,6 +14,7 @@ import {
   handleSiteConnectionsListStoreOrderEvents,
   handleSiteConnectionsRunOrderImport,
   handleSiteConnectionsSetOrderSubscription,
+  handleSiteDataSourcesList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -275,10 +277,21 @@ test('a store the catalog declares by capabilities and setup gets the same scree
   worker.use(
     handleSiteConnectionsCatalog({
       body: [
-        { ...SHOPIFY_SETUP_PROVIDER, providerId: 'example-shop', displayName: 'Example Shop' },
+        {
+          ...SHOPIFY_SETUP_PROVIDER,
+          providerId: 'example-shop',
+          displayName: 'Example Shop',
+          canAuthorizeAccount: true,
+          accountSchema: JSON.stringify({
+            type: 'object',
+            required: ['store'],
+            properties: { store: { type: 'string', description: 'Enter your account slug.' } },
+          }),
+        },
       ],
     }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteDataSourcesList({ body: [] }),
     handleSiteConnectionsList({ body: [example] }),
     handleSiteConnectionsGet({ body: example }),
     handleSiteConnectionsGetOrderImport({
@@ -291,12 +304,29 @@ test('a store the catalog declares by capabilities and setup gets the same scree
   await expect
     .element(screen.getByText(/For Example Shop order callbacks, Sphericon verifies/))
     .toBeVisible()
+  await expect
+    .element(
+      screen.getByText(
+        'Import paid orders available to this connection without triggering Automations.',
+      ),
+    )
+    .toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Start live orders' })).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
     .click()
   await expect.element(screen.getByRole('menuitem', { name: 'Revoke authorization' })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'Close' })
+    .click()
+  await screen.getByRole('button', { name: 'Add connection' }).click()
+  const add = screen.getByRole('dialog', { name: 'Add connection' })
+  await expect.element(add.getByRole('textbox', { name: 'Account' })).toBeVisible()
+  await expect.element(add.getByText('Enter your account slug.')).toBeVisible()
+  await expect.element(add.getByRole('button', { name: 'Continue to authorization' })).toBeVisible()
 })
 
 test('a store whose setup is not OAuth offers no revoke and no callback verification copy', async () => {

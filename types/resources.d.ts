@@ -3733,8 +3733,8 @@ export default interface Resources {
         "unsupported": "The selected provider executor cannot check this account."
       },
       "connectionOAuth": {
-        "account": "Shopify store domain",
-        "authorize": "Continue to Shopify",
+        "account": "Account",
+        "authorize": "Continue to authorization",
         "businessEvents": "Business events",
         "commerceSync": "Commerce import",
         "error": "Store authorization failed.",
@@ -4311,7 +4311,7 @@ export default interface Resources {
       },
       "orderImport": {
         "complete": "Import complete",
-        "description": "Import paid orders available to this connection without triggering Automations. Shopify limits access to the last 60 days unless the app has access to all orders.",
+        "description": "Import paid orders available to this connection without triggering Automations.",
         "error": "Order import interrupted",
         "pause": "Pause import",
         "processed": "{{count, number}} order processed" | "{{count, number}} orders processed",
