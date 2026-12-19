@@ -23,12 +23,11 @@ func TestAClaimAndAnEarlyFailureRecordTheSameSendingSource(t *testing.T) {
 	alice := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
 	carol := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedCarolID)
 	bc := env.Unscoped.Broadcast.GetX(ctx, alice.BroadcastID)
-	req, err := outboundmessages.BroadcastRecipient(bc, alice, env.Unscoped.Contact.GetX(ctx, alice.ContactID))
-	require.NoError(t, err)
+	req := broadcastRequest(bc, alice, env.Unscoped.Contact.GetX(ctx, alice.ContactID))
 
 	claimed, err := m.Send(ctx, s, req)
 	require.NoError(t, err)
-	failed, err := m.FailRecipient(ctx, s, outboundmessages.Failure{Recipient: carol, Channel: bc.Channel, Cause: errors.New("content did not render")})
+	failed, err := m.FailRecipient(ctx, s, recipientFailure(bc, carol, errors.New("content did not render")))
 	require.NoError(t, err)
 
 	require.Equal(t, outboundmessages.Sent, claimed.Outcome)

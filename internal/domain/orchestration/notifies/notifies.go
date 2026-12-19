@@ -144,7 +144,7 @@ type StepNotify struct {
 	ContactID      int64
 	AutomationName string
 	// Variables are the merge tags the Enrollment binds besides the Contact's: `event`, `awaited`
-	// and `http` (outboundmessages.EnrollmentVariables).
+	// and `http` (outboundmessages.EnrollmentVariables, bound by automations).
 	Variables     map[string]any
 	MembershipIDs []int64
 	Text          string
