@@ -18685,6 +18685,16 @@ const (
 	UsageLiveID = 998020
 	// UsageLiveName is from fixtures/workspaces.
 	UsageLiveName = "UsageLive"
+	// UserFeedChangedLastEmail is from fixtures/users.
+	UserFeedChangedLastEmail = "changed-last@user-feed.test"
+	// UserFeedChangedLastID is from fixtures/users.
+	UserFeedChangedLastID = 904800
+	// UserFeedChangedLastName is from fixtures/users.
+	UserFeedChangedLastName = "Changed last"
+	// UserFeedChangedLastPassword is from fixtures/users.
+	UserFeedChangedLastPassword = "password"
+	// UserFeedTombstoneID is from fixtures/user_tombstones.
+	UserFeedTombstoneID = 2
 	// VandelayArtMembershipID is from fixtures/memberships.
 	VandelayArtMembershipID = 14
 	// VandelayCollectKey is from fixtures/workspaces.

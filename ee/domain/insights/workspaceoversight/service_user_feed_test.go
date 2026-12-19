@@ -267,29 +267,40 @@ func TestADeletedUserIsATombstone(t *testing.T) {
 	assert.Empty(t, later)
 }
 
+// pageOf is the page of one entry, the User's or their tombstone's, read as a caller that saved the
+// cursor before it would: the feed is paged from the beginning up to it.
+func pageOf(t *testing.T, c *serviceapi.Client, userID int64) *serviceapi.ServiceUserFeedPage {
+	t.Helper()
+	cursor := ""
+	for {
+		page := userPage(t, c, cursor, 50)
+		if lo.Contains(userIDs(page.Items), userID) {
+			break
+		}
+		require.Truef(t, page.HasMore, "no entry of User %d in the feed", userID)
+		cursor = page.NextCursor
+	}
+	for {
+		page := userPage(t, c, cursor, 1)
+		if userIDs(page.Items)[0] == userID {
+			return page
+		}
+		cursor = page.NextCursor
+	}
+}
+
 func TestTheFeedPagesFromATombstoneOnToTheUsersChangedAfterIt(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
-	acc := testhelper.Module[*users.Module](h.env)
-	_, saved := usersFrom(t, c, "")
-	// test writes: the User deletion makes the tombstone the feed pages from
-	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), userdeletion.Request{UserID: fixtures.MemberMaryID, Email: fixtures.MemberMaryEmail, Password: fixtures.MemberMaryPassword})
-	require.NoError(t, err)
-	john, err := h.env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
-	require.NoError(t, err)
-	name := "John Renamed"
-	// test writes: the profile change after the tombstone is the User change the feed must list after it
-	_, err = acc.ChangeProfile(t.Context(), john, users.ProfileChange{Name: &name})
-	require.NoError(t, err)
+	tombstone := h.env.DB.UserTombstone.GetX(t.Context(), fixtures.UserFeedTombstoneID)
 
-	first := userPage(t, c, saved, 1)
-	require.Equal(t, []int64{fixtures.MemberMaryID}, userIDs(first.Items))
+	first := pageOf(t, c, tombstone.UserID)
 	assert.False(t, first.Items[0].DeletedAt.IsNull())
 	assert.True(t, first.HasMore)
 
 	second := userPage(t, c, first.NextCursor, 1)
-	require.Equal(t, []int64{fixtures.OwnerJohnID}, userIDs(second.Items))
-	assert.Equal(t, name, second.Items[0].Name.Value)
+	require.Equal(t, []int64{fixtures.UserFeedChangedLastID}, userIDs(second.Items))
+	assert.Equal(t, fixtures.UserFeedChangedLastName, second.Items[0].Name.Value)
 	assert.False(t, second.HasMore)
 }
 

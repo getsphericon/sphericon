@@ -1681,3 +1681,12 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# The User changed after UserFeedTombstone, last in the service feed of Users. No membership.
+- id: 904800 # fixture: UserFeedChangedLast
+  name: Changed last
+  email: changed-last@user-feed.test
+  password_hash: '{{argonHash "password"}}'
+  feed_position: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
