@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -52,7 +53,7 @@ func (m *Module) Carry(ctx context.Context, s *ent.Scoped, in CarryInput) (bool,
 	history := events.WithCause(ctx, events.Backfill())
 	wrote, err := m.recordIn(history, s, grant{
 		channel: channels.Email, destination: in.To, provenance: provenance.Carried,
-		contactID: in.ContactID, via: contactevents.CarriedByAddressChange, at: consentstamps.At(in.At),
+		contactID: in.ContactID, via: contactevents.CarriedByAddressChange, at: consentorder.At(in.At),
 	})
 	switch {
 	case errors.Is(err, ErrSuperseded):

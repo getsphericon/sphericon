@@ -16,10 +16,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -209,7 +209,7 @@ func TestAnOptOutOfEverythingCommittingWithTheChangeOfAddressIsNotMissedByTheCar
 	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the opt-out committing at the same moment is the race under test
 		_, err := unsubs.Add(t.Context(), ts, unsubscribes.OptOut{
-			Channel: channels.Email, Destination: to, Source: sendingsource.Everything(), Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
+			Channel: channels.Email, Destination: to, Source: sendingsource.Everything(), Via: unsubscribe.ViaLink, At: consentorder.At(time.Now()),
 		})
 		return err
 	})

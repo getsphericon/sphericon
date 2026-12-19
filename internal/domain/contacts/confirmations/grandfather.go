@@ -7,8 +7,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -46,7 +46,7 @@ func (m *Module) Grandfather(ctx context.Context, s *ent.Scoped, after int64, li
 		return Grandfathered{}, fmt.Errorf("find the addresses to grandfather: %w", err)
 	}
 	done := Grandfathered{Last: after, More: len(found) == limit}
-	at := consentstamps.At(m.now())
+	at := consentorder.At(m.now())
 	// A grandfathered Confirmation is asserted, not given by the person now: its proof is history
 	// that triggers nothing (events.Backfill).
 	history := events.WithCause(ctx, events.Backfill())

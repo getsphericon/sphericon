@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -35,7 +36,7 @@ var ErrSMSSource = validation.RefuseField(fieldname.SendingSource, "consent: an 
 // stopped. via is how the person stopped, which the Contact card shows, and at when: a stop older
 // than the number's opt-out state is superseded and changes nothing (ADR 0154). Run it inside the
 // transaction s is bound to.
-func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via unsubscribe.Via, at consentstamps.Occurrence) (unsubscribes.Change, error) {
+func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via unsubscribe.Via, at consentorder.Occurrence) (unsubscribes.Change, error) {
 	change, err := m.unsubs.AddSMS(ctx, s, unsubscribes.AddSMSInput{Number: number, Via: via, At: at})
 	if err != nil || change.ID == 0 {
 		return change, err
@@ -69,7 +70,7 @@ func (m *Module) recordSMSStop(ctx context.Context, s *ent.Scoped, stop smsStop)
 	if err != nil {
 		return err
 	}
-	change, err := m.stopSMS(ctx, s, number, via, consentstamps.At(stop.At))
+	change, err := m.stopSMS(ctx, s, number, via, consentorder.At(stop.At))
 	if err != nil {
 		return err
 	}

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -77,7 +78,7 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		}
 		_, err = m.recordIn(ctx, sc, grant{
 			channel: channels.Email, destination: dest, provenance: provenance.DoubleOptIn,
-			contactID: contactID, ip: clientip.FromContext(ctx), at: consentstamps.At(at), form: target.Form,
+			contactID: contactID, ip: clientip.FromContext(ctx), at: consentorder.At(at), form: target.Form,
 		})
 		if errors.Is(err, ErrSuperseded) {
 			// The address left after the link was followed: the click changed nothing, and is in the
@@ -129,7 +130,7 @@ func (m *Module) preferenceReturnHolder(ctx context.Context, s *ent.Scoped, addr
 // by now has nobody to name), ordered with the opt-out by when each occurred (ADR 0154). Nothing to
 // lift records nothing, so a repeated click is a no-op.
 func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID int64, address string, at time.Time, proof destinationproof.Proof, via string) error {
-	lifted, err := m.unsubs.LiftEmail(ctx, s, unsubscribes.LiftEmailInput{Address: address, At: consentstamps.At(at)}, proof)
+	lifted, err := m.unsubs.LiftEmail(ctx, s, unsubscribes.LiftEmailInput{Address: address, At: consentorder.At(at)}, proof)
 	if err != nil || !lifted {
 		return err
 	}

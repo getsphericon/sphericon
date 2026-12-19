@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -273,7 +274,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proo
 		return recorded{}, ErrRefusalStands
 	}
 	admitted, err := m.stamps.AdmitHeld(ctx, s, stamp, consentstamps.Observation{
-		Key: key, Fact: consentstamps.EngagementTracking, Occurred: consentstamps.At(in.OccurredAt), Refusal: in.State == Denied,
+		Key: key, Fact: consentstamps.EngagementTracking, Occurred: consentorder.At(in.OccurredAt), Refusal: in.State == Denied,
 	})
 	if err != nil {
 		return recorded{}, err

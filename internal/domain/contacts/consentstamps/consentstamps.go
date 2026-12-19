@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -33,20 +34,6 @@ func SourceOf(st *ent.ConsentStamp) (sendingsource.Source, error) {
 
 // ErrNoOccurrence refuses an observation applied without the time it occurred, a caller's bug.
 var ErrNoOccurrence = errors.New("consent: an observation needs the time it occurred")
-
-// Occurrence is when a Consent observation occurred: the provider's time where it gives one, else
-// when the Instance received it, or the time an import states. An observation a bot numbered (a
-// Telegram update) also carries the bot and its number, which order two observations of that bot.
-type Occurrence struct {
-	At time.Time
-	// IntegrationID is the Integration whose sequence numbered the observation, 0 when none did.
-	IntegrationID int64
-	// Sequence is the observation's number in that sequence (Telegram's update_id).
-	Sequence int64
-}
-
-// At is an Occurrence known only by its time.
-func At(t time.Time) Occurrence { return Occurrence{At: t} }
 
 // Fact is the consent state an observation sets.
 type Fact int
@@ -130,7 +117,7 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) 
 
 // Stamped is the Occurrence that set fact of the key k, nil when nothing has: when a refusal or a
 // consent occurred, as the observation that set it stated (an imported opt-out's stated time).
-func (m *Module) Stamped(ctx context.Context, s *ent.Scoped, k Key, fact Fact) (*Occurrence, error) {
+func (m *Module) Stamped(ctx context.Context, s *ent.Scoped, k Key, fact Fact) (*consentorder.Occurrence, error) {
 	row, err := s.ConsentStamp().Query().Where(of(Stored(k))...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -158,7 +145,7 @@ func Stored(k Key) Key {
 type Observation struct {
 	Key      Key
 	Fact     Fact
-	Occurred Occurrence
+	Occurred consentorder.Occurrence
 	// Refusal is true for an observation that stops or withdraws consent.
 	Refusal bool
 }
@@ -188,7 +175,7 @@ func (m *Module) AdmitHeld(ctx context.Context, s *ent.Scoped, h *Held, in Obser
 	}
 	o.At = stored(o.At)
 	row := h.row
-	if !later(o, stampOf(row, fact), refusal) {
+	if !consentorder.Later(o, stampOf(row, fact), refusal) {
 		return false, nil
 	}
 	update := s.ConsentStamp().UpdateOneID(row.ID)
@@ -216,13 +203,13 @@ func (m *Module) AdmitHeld(ctx context.Context, s *ent.Scoped, h *Held, in Obser
 func stored(at time.Time) time.Time { return at.UTC().Truncate(time.Microsecond) }
 
 // stampOf is the Occurrence that set fact on row, nil when nothing has.
-func stampOf(row *ent.ConsentStamp, fact Fact) *Occurrence {
+func stampOf(row *ent.ConsentStamp, fact Fact) *consentorder.Occurrence {
 	switch fact {
 	case OptOut:
 		if row.OptOutOccurredAt == nil {
 			return nil
 		}
-		o := Occurrence{At: *row.OptOutOccurredAt}
+		o := consentorder.Occurrence{At: *row.OptOutOccurredAt}
 		if row.OptOutIntegrationID != nil && row.OptOutSequence != nil {
 			o.IntegrationID, o.Sequence = *row.OptOutIntegrationID, *row.OptOutSequence
 		}
@@ -231,30 +218,14 @@ func stampOf(row *ent.ConsentStamp, fact Fact) *Occurrence {
 		if row.ConfirmationOccurredAt == nil {
 			return nil
 		}
-		return &Occurrence{At: *row.ConfirmationOccurredAt}
+		return &consentorder.Occurrence{At: *row.ConfirmationOccurredAt}
 	case EngagementTracking:
 		if row.EngagementTrackingOccurredAt == nil {
 			return nil
 		}
-		return &Occurrence{At: *row.EngagementTrackingOccurredAt}
+		return &consentorder.Occurrence{At: *row.EngagementTrackingOccurredAt}
 	}
 	return nil
-}
-
-// later reports whether o may replace the state standing set: see Module.Admit.
-func later(o Occurrence, standing *Occurrence, refusal bool) bool {
-	switch {
-	case standing == nil:
-		return true
-	case o.IntegrationID != 0 && o.Sequence != 0 && o.IntegrationID == standing.IntegrationID && standing.Sequence != 0:
-		return o.Sequence > standing.Sequence
-	case o.At.After(standing.At):
-		return true
-	case o.At.Equal(standing.At):
-		return refusal
-	default:
-		return false
-	}
 }
 
 func of(k Key) []predicate.ConsentStamp {
