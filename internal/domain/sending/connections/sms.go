@@ -3,8 +3,6 @@ package connections
 import (
 	"context"
 
-	"github.com/getsphericon/integrations/providers/vonage"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -54,18 +52,18 @@ func (account SMSAccount) CallbackCredentials() map[string]string {
 	if !account.Setup.DeliveryCallbacks {
 		return nil
 	}
+	// A field only callbacks read is what verifies them: without it every callback would be refused,
+	// so the account takes no delivery reports at all.
+	for name, field := range account.Setup.Account.Properties {
+		if field.CallbackOnly && account.Authorization[name] == "" {
+			return nil
+		}
+	}
 	values := make(map[string]string)
 	for name, value := range account.Authorization {
 		if account.Setup.Account.Properties[name].Callback && value != "" {
 			values[name] = value
 		}
-	}
-	if account.Provider == vonage.ID {
-		if account.Authorization["signatureSecret"] == "" {
-			return nil
-		}
-		values["api_key"] = account.Authorization["apiKey"]
-		values["signature_secret"] = account.Authorization["signatureSecret"]
 	}
 	return values
 }
