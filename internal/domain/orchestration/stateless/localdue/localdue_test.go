@@ -13,17 +13,15 @@ import (
 
 var date = localcalendar.NewDate(2026, time.November, 20)
 
-func zone(s string) *string { return &s }
-
 func TestForIsTheTimeOnItsDateInTheContactsZone(t *testing.T) {
-	got, err := localdue.For(date, "09:00", zone("Europe/Berlin"), zone("America/New_York"))
+	got, err := localdue.For(date, "09:00", new("Europe/Berlin"), new("America/New_York"))
 
 	require.NoError(t, err)
 	assert.Equal(t, time.Date(2026, time.November, 20, 8, 0, 0, 0, time.UTC), got)
 }
 
 func TestForFallsBackToTheWorkspaceZoneThenUTC(t *testing.T) {
-	inWorkspace, err := localdue.For(date, "09:00", nil, zone("America/New_York"))
+	inWorkspace, err := localdue.For(date, "09:00", nil, new("America/New_York"))
 	require.NoError(t, err)
 	inUTC, err := localdue.For(date, "09:00", nil, nil)
 	require.NoError(t, err)
