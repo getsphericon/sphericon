@@ -20,6 +20,7 @@ import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
+import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   attentionItem,
@@ -35,6 +36,7 @@ import { docsLink } from '../../../utils/docs.ts'
 import { DataSourcesPage } from './data-sources.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
 import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
+import { WebsiteSourcePage } from './website-source.tsx'
 
 const segment: SiteProviderCatalogEntry = {
   providerId: 'segment',
@@ -60,28 +62,35 @@ beforeEach(() => {
   worker.use(handleSiteEventSourcesList({ body: [] }))
 })
 
-test('a new Workspace can find Website before its first event', async () => {
+test('a new Workspace can find Web and Mobile setup before its first event', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({ body: [] }),
   )
-  const { screen } = await renderWithRouter(
-    <DataSourcesPage />,
-    routeMount(dataSourcesRoute, { workspaceId: '101' }),
-  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: websiteRoute, ui: <WebsiteSourcePage /> }],
+  })
 
   await expect.element(screen.getByRole('heading', { name: 'Data sources' })).toBeVisible()
   const website = screen.getByRole('row', { name: /Website/ })
   await expect
-    .element(website.getByRole('link', { name: 'Website' }))
+    .element(website.getByRole('link', { name: 'Website and Mobile' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/website')
   await expectAccessible()
   await website.getByRole('button', { name: 'No recent events' }).click()
   await expect
     .element(screen.getByText('No accepted website events in the last 24 hours'))
     .toBeVisible()
+
+  await screen.getByRole('button', { name: 'Add source' }).click()
+  const catalog = screen.getByRole('dialog', { name: 'Add source' })
+  await expect.element(catalog.getByRole('link', { name: /^Browser SDK/ })).not.toBeInTheDocument()
+  await catalog.getByRole('link', { name: /^Website and Mobile/ }).click()
+  await expect.element(screen.getByRole('tab', { name: 'Web' })).toBeVisible()
+  await expect.element(screen.getByRole('tab', { name: 'Mobile' })).toBeVisible()
 })
 
 test('groups the available ways to add a data source', async () => {
@@ -141,7 +150,7 @@ test('a Member can open the one platform guide from the catalog without granting
     destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
-  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
   await expect.element(catalog.getByRole('link', { name: /^HTTP API/ })).toBeVisible()
@@ -367,7 +376,7 @@ test('Refresh reads every query the rows are drawn from', async () => {
     routeMount(dataSourcesRoute, { workspaceId: '101' }),
   )
 
-  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Segment' })).not.toBeInTheDocument()
   connected = [
     {

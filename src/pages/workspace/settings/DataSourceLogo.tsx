@@ -1,7 +1,6 @@
 import { Avatar } from '@mantine/core'
 import {
   IconApi,
-  IconBrandNpm,
   IconDatabase,
   IconRoute,
   IconShoppingBag,
@@ -38,7 +37,6 @@ export function DataSourceLogo({
 
 const ownIcons = {
   website: IconWorldWww,
-  browserSdk: IconBrandNpm,
   httpApi: IconApi,
   make: IconRoute,
 }
