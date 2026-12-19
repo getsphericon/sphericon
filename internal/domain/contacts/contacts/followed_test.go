@@ -12,10 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -160,7 +160,7 @@ func TestAnEmailChangeCarriesATopicOptOutToTheNewAddress(t *testing.T) {
 	// test writes: the opt-out of a Topic that the address change must carry is the input of the test, and no fixture holds one
 	_, err := testhelper.Module[*unsubscribes.Module](env).Add(ctx, s, unsubscribes.OptOut{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: promotions, ContactID: id,
-		Via: unsubscribe.ViaManual, At: consentstamps.At(time.Now()),
+		Via: unsubscribe.ViaManual, At: consentorder.At(time.Now()),
 	})
 	require.NoError(t, err)
 

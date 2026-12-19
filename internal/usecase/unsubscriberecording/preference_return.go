@@ -8,8 +8,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -62,7 +62,7 @@ func (u *UseCase) returnPreference(ctx context.Context, s *ent.Scoped, link mess
 			return errPreferenceSourceUnavailable
 		}
 		key := unsubscribes.Key{Channel: target.Channel, Destination: target.Destination, Source: source}
-		lifted, err := u.unsubs.LiftSource(ctx, sc, unsubscribes.LiftSourceInput{Key: key, At: consentstamps.At(at)}, proof)
+		lifted, err := u.unsubs.LiftSource(ctx, sc, unsubscribes.LiftSourceInput{Key: key, At: consentorder.At(at)}, proof)
 		if err != nil || !lifted {
 			return err
 		}

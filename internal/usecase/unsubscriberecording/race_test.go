@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -65,7 +65,7 @@ func firstOptOut(ctx context.Context, dest string) func(ts *ent.Scoped, _ events
 		// test writes: the first opt-out is the write the racing opt-out under test is compared with
 		added, err := unsubscribes.New(nil).Add(ctx, ts, unsubscribes.OptOut{
 			Channel: channels.Email, Destination: dest, Source: sendingsource.Everything(),
-			Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
+			Via: unsubscribe.ViaLink, At: consentorder.At(time.Now()),
 		})
 		if err == nil && added.ID == 0 {
 			return errors.New("the first click found the opt-out already written")
