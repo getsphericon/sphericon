@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 // Mutation represents an operation that mutates the SegmentErasure nodes in the graph.
@@ -27,7 +28,7 @@ type Mutation struct {
 	adduser_id                  *int64
 	actor_name                  *string
 	condition                   *conditiontree.Segment
-	progress_state              *ProgressState
+	progress_state              *erasureprogress.State
 	batch                       *int
 	addbatch                    *int
 	recoveries                  *int
@@ -289,12 +290,12 @@ func (m *Mutation) ResetCondition() {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (m *Mutation) SetProgressState(ss ProgressState) {
-	m.progress_state = &ss
+func (m *Mutation) SetProgressState(e erasureprogress.State) {
+	m.progress_state = &e
 }
 
 // ProgressState returns the value of the "progress_state" field in the mutation.
-func (m *Mutation) ProgressState() (r ProgressState, exists bool) {
+func (m *Mutation) ProgressState() (r erasureprogress.State, exists bool) {
 	v := m.progress_state
 	if v == nil {
 		return
@@ -827,7 +828,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetCondition(v)
 		return nil
 	case FieldProgressState:
-		v, ok := value.(ProgressState)
+		v, ok := value.(erasureprogress.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

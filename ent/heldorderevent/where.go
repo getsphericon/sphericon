@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // ID filters vertices based on their ID field.
@@ -326,23 +327,33 @@ func OriginKeyContainsFold(v string) predicate.HeldOrderEvent {
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v Kind) predicate.HeldOrderEvent {
-	return predicate.HeldOrderEvent(sql.FieldEQ(FieldKind, v))
+func KindEQ(v orderfactkind.Held) predicate.HeldOrderEvent {
+	vc := v
+	return predicate.HeldOrderEvent(sql.FieldEQ(FieldKind, vc))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v Kind) predicate.HeldOrderEvent {
-	return predicate.HeldOrderEvent(sql.FieldNEQ(FieldKind, v))
+func KindNEQ(v orderfactkind.Held) predicate.HeldOrderEvent {
+	vc := v
+	return predicate.HeldOrderEvent(sql.FieldNEQ(FieldKind, vc))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...Kind) predicate.HeldOrderEvent {
-	return predicate.HeldOrderEvent(sql.FieldIn(FieldKind, vs...))
+func KindIn(vs ...orderfactkind.Held) predicate.HeldOrderEvent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.HeldOrderEvent(sql.FieldIn(FieldKind, v...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...Kind) predicate.HeldOrderEvent {
-	return predicate.HeldOrderEvent(sql.FieldNotIn(FieldKind, vs...))
+func KindNotIn(vs ...orderfactkind.Held) predicate.HeldOrderEvent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.HeldOrderEvent(sql.FieldNotIn(FieldKind, v...))
 }
 
 // EventIDEQ applies the EQ predicate on the "event_id" field.

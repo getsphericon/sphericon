@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 // SegmentErasure is the model entity for the SegmentErasure schema.
@@ -37,7 +38,7 @@ type SegmentErasure struct {
 	// Condition holds the value of the "condition" field.
 	Condition conditiontree.Segment `json:"condition,omitempty"`
 	// ProgressState holds the value of the "progress_state" field.
-	ProgressState segmenterasure.ProgressState `json:"progress_state,omitempty"`
+	ProgressState erasureprogress.State `json:"progress_state,omitempty"`
 	// Batch holds the value of the "batch" field.
 	Batch int `json:"batch,omitempty"`
 	// Recoveries holds the value of the "recoveries" field.
@@ -175,7 +176,7 @@ func (_m *SegmentErasure) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field progress_state", values[i])
 			} else if value.Valid {
-				_m.ProgressState = segmenterasure.ProgressState(value.String)
+				_m.ProgressState = erasureprogress.State(value.String)
 			}
 		case segmenterasure.FieldBatch:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

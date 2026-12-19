@@ -5,11 +5,11 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -48,7 +48,7 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 		itemCtx := trackingintake.At(ctx, 0)
 		return m.accept(itemCtx, ts, in, collected, func() error {
 			if claim != nil {
-				if _, err := m.contacts.UpsertIn(itemCtx, ts, contact.SourceEventSource, *claim); err != nil {
+				if _, err := m.contacts.UpsertIn(itemCtx, ts, contactsource.EventSource, *claim); err != nil {
 					return err
 				}
 			}

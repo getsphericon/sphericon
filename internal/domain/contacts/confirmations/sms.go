@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -26,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // Consent recorded from evidence (ADR 0077): a text goes only to a number with a Confirmation on
@@ -230,7 +230,7 @@ type ContactSMS struct {
 // SMSOptOut is the opt-out of a phone from every SMS of the Workspace: how the person stopped, and
 // when.
 type SMSOptOut struct {
-	Via        unsubscribe.Via
+	Via        unsubscribevia.Via
 	OptedOutAt time.Time
 }
 

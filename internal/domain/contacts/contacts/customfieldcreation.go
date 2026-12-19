@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // Refusals of a Custom field a Member creates (NewCustomField).
@@ -26,7 +27,7 @@ var (
 type NewCustomField struct {
 	Key  string
 	Name string
-	Type customfield.Type
+	Type customfieldtype.Type
 }
 
 // NewCustomFieldKey is a new Custom field's key as it is kept: without the spaces around it.

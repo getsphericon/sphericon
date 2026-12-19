@@ -127,7 +127,7 @@ func (m *Module) ChatsForContact(ctx context.Context, s *ent.Scoped, contactID i
 		return nil, err
 	}
 	rows, err := s.Binding().Query().
-		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactID(contactID)).
+		Where(binding.ChannelEQ(channels.Telegram), binding.ContactID(contactID)).
 		WithIntegration().
 		Order(binding.ByBoundAt(), binding.ByID()).
 		All(ctx)

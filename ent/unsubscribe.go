@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // Unsubscribe is the model entity for the Unsubscribe schema.
@@ -40,7 +41,7 @@ type Unsubscribe struct {
 	// TopicID holds the value of the "topic_id" field.
 	TopicID *int64 `json:"topic_id,omitempty"`
 	// Via holds the value of the "via" field.
-	Via *unsubscribe.Via `json:"via,omitempty"`
+	Via *unsubscribevia.Via `json:"via,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -194,8 +195,8 @@ func (_m *Unsubscribe) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field via", values[i])
 			} else if value.Valid {
-				_m.Via = new(unsubscribe.Via)
-				*_m.Via = unsubscribe.Via(value.String)
+				_m.Via = new(unsubscribevia.Via)
+				*_m.Via = unsubscribevia.Via(value.String)
 			}
 		case unsubscribe.FieldContactID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

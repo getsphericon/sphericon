@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 // ID filters vertices based on their ID field.
@@ -356,23 +357,33 @@ func EnabledNEQ(v bool) predicate.EventSourceInput {
 }
 
 // TrustStateEQ applies the EQ predicate on the "trust_state" field.
-func TrustStateEQ(v TrustState) predicate.EventSourceInput {
-	return predicate.EventSourceInput(sql.FieldEQ(FieldTrustState, v))
+func TrustStateEQ(v inputtrust.State) predicate.EventSourceInput {
+	vc := v
+	return predicate.EventSourceInput(sql.FieldEQ(FieldTrustState, vc))
 }
 
 // TrustStateNEQ applies the NEQ predicate on the "trust_state" field.
-func TrustStateNEQ(v TrustState) predicate.EventSourceInput {
-	return predicate.EventSourceInput(sql.FieldNEQ(FieldTrustState, v))
+func TrustStateNEQ(v inputtrust.State) predicate.EventSourceInput {
+	vc := v
+	return predicate.EventSourceInput(sql.FieldNEQ(FieldTrustState, vc))
 }
 
 // TrustStateIn applies the In predicate on the "trust_state" field.
-func TrustStateIn(vs ...TrustState) predicate.EventSourceInput {
-	return predicate.EventSourceInput(sql.FieldIn(FieldTrustState, vs...))
+func TrustStateIn(vs ...inputtrust.State) predicate.EventSourceInput {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EventSourceInput(sql.FieldIn(FieldTrustState, v...))
 }
 
 // TrustStateNotIn applies the NotIn predicate on the "trust_state" field.
-func TrustStateNotIn(vs ...TrustState) predicate.EventSourceInput {
-	return predicate.EventSourceInput(sql.FieldNotIn(FieldTrustState, vs...))
+func TrustStateNotIn(vs ...inputtrust.State) predicate.EventSourceInput {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EventSourceInput(sql.FieldNotIn(FieldTrustState, v...))
 }
 
 // LastDeliveredAtEQ applies the EQ predicate on the "last_delivered_at" field.

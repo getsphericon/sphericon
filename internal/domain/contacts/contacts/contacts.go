@@ -28,6 +28,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"github.com/samber/lo"
@@ -148,10 +149,10 @@ type UpdateInput struct {
 	// last write wins (ADR 0205).
 	Revision *int64
 
-	// Origin is the door the edit came through: the console (contact.SourceManual) or the
-	// external API (contact.SourceAPI). The edit is counted under it (ADR 0260); every caller
+	// Origin is the door the edit came through: the console (contactsource.Manual) or the
+	// external API (contactsource.API). The edit is counted under it (ADR 0260); every caller
 	// names it, and an edit without one is refused.
-	Origin contact.Source
+	Origin contactsource.Source
 
 	SubjectID, Email, Phone patch.Field[string]
 	CustomFields            patch.Field[map[string]any]
@@ -252,7 +253,7 @@ func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, t
 // Create makes a Contact from the given door (its Contact source, kept for good), gives it its
 // Tags and publishes contact.created in one transaction, and returns it with its Tags. An alias
 // key already taken in the Workspace yields its conflict (ErrEmailTaken and its kin).
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contact.Source, in CreateInput) (*ent.Contact, error) {
+func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.Source, in CreateInput) (*ent.Contact, error) {
 	attrs := in.normalized()
 	var err error
 	if attrs.Email, err = checked(attrs.Email, attrs.City, attrs.Country, attrs.Locale, attrs.Avatar); err != nil {
@@ -363,7 +364,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // additive), the core attributes given overwrite and null clears them (ADR 0072), the
 // Custom fields merge, and its Contact source stays what it was: src only names the door
 // of a Contact this call creates. ErrIdentityRequired when no alias key is given.
-func (m *Module) Upsert(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput) (Result, error) {
+func (m *Module) Upsert(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput) (Result, error) {
 	var res Result
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
@@ -430,7 +431,7 @@ func fillMissing(have, given *string, set func(*string) *ent.ContactScopedUpdate
 // tracker's Identify. It publishes contact.created when it creates, and contact.field_changed for
 // each profile field whose value it changes, in that transaction. The write carries no consent, so
 // a replaced phone that had a Confirmation is warned of at once (WarningPhoneConsentNotCarried).
-func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput) (Result, error) {
+func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput) (Result, error) {
 	res, err := m.upsertIn(ctx, s, src, in, recordChanges)
 	if err != nil {
 		return Result{}, err
@@ -470,7 +471,7 @@ func (m *Module) warnPhoneConsent(ctx context.Context, s *ent.Scoped, res *Resul
 // (Result.Kept, ADR 0138); with mode.rankKeys a row whose keys name two Contacts is written to the
 // one their rank picks, without the keys of the other (WarningKeysNameTwoContacts). Its refusals are the domain errors Upsert returns (ErrEmailTaken and its
 // kin, ErrNotFound).
-func (m *Module) importIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput, mode intakeMode) (Result, error) {
+func (m *Module) importIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput, mode intakeMode) (Result, error) {
 	ch := importChanges
 	if mode.onlyNew {
 		ch = importNewOnly
@@ -512,7 +513,7 @@ func prepared(in UpsertInput) (UpsertInput, error) {
 
 // upsertIn is Upsert in the transaction s is bound to. An import's (ch other than recordChanges)
 // refuses a Custom field value its field's type does not read (checkFieldTypes, ADR 0138).
-func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput, ch changes) (Result, error) {
+func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput, ch changes) (Result, error) {
 	in, err := prepared(withTraits(in))
 	if err != nil {
 		return Result{}, err
@@ -578,21 +579,21 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 }
 
 // intakeOrigin is the origin label the write counts under: the door a Contact source names.
-func intakeOrigin(s contact.Source) intakemetrics.Origin {
+func intakeOrigin(s contactsource.Source) intakemetrics.Origin {
 	switch s {
-	case contact.SourceManual:
+	case contactsource.Manual:
 		return intakemetrics.OriginManual
-	case contact.SourceAPI:
+	case contactsource.API:
 		return intakemetrics.OriginAPI
-	case contact.SourceTracker:
+	case contactsource.Tracker:
 		return intakemetrics.OriginTracker
-	case contact.SourceImport:
+	case contactsource.Import:
 		return intakemetrics.OriginImport
-	case contact.SourceInstance:
+	case contactsource.Instance:
 		return intakemetrics.OriginInstance
-	case contact.SourceEventSource:
+	case contactsource.EventSource:
 		return intakemetrics.OriginEventSource
-	case contact.SourceOnsiteForm:
+	case contactsource.OnsiteForm:
 		return intakemetrics.OriginOnsiteForm
 	}
 	panic("contacts: unknown Contact source " + string(s))
@@ -604,7 +605,7 @@ func intakeOrigin(s contact.Source) intakemetrics.Origin {
 // recorded (publishFieldChanges). origin is the door the write came through, the one it is counted
 // under once the transaction committed (intakemetrics.ContactWriteIn, ADR 0260): created for a new
 // Contact, updated for one that existed.
-func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contact.Source, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool, core Core) (*ent.Contact, error) {
+func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contactsource.Source, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool, core Core) (*ent.Contact, error) {
 	var c *ent.Contact
 	if err := constraints.Write(ctx, s, func() (err error) { c, err = save(ctx); return err }); err != nil {
 		return nil, err
@@ -741,7 +742,7 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 // constraints' refusals, and when the new key is another Contact's it saves again without it and
 // reports it was left out (ADR 0265). Filling a key the Contact lacks is not replacing: a taken
 // one there still fails.
-func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contact.Source, id int64, in UpsertInput, typed map[string]any, ch changes) (_ *ent.Contact, left keysLeftOut, _ error) {
+func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contactsource.Source, id int64, in UpsertInput, typed map[string]any, ch changes) (_ *ent.Contact, left keysLeftOut, _ error) {
 	locked, err := m.locks.Lock(ctx, s, id)
 	if err != nil {
 		return nil, left, err
@@ -1021,7 +1022,7 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
-	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Source: c.Source.String()})
+	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Source: string(c.Source)})
 }
 
 // normalized trims the alias keys and lowercases the email; one set blank keeps the stored value.

@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 const (
@@ -197,51 +198,20 @@ var (
 	DefaultSuppressed int
 )
 
-// ProgressState defines the type for the "progress_state" enum field.
-type ProgressState string
-
-// ProgressState values.
-const (
-	ProgressStateUploaded  ProgressState = "uploaded"
-	ProgressStateReady     ProgressState = "ready"
-	ProgressStateRunning   ProgressState = "running"
-	ProgressStateCancelled ProgressState = "cancelled"
-	ProgressStateFailed    ProgressState = "failed"
-	ProgressStateDone      ProgressState = "done"
-)
-
-func (ps ProgressState) String() string {
-	return string(ps)
-}
-
 // ProgressStateValidator is a validator for the "progress_state" field enum values. It is called by the builders before save.
-func ProgressStateValidator(ps ProgressState) error {
+func ProgressStateValidator(ps csvimport.ProgressState) error {
 	switch ps {
-	case ProgressStateUploaded, ProgressStateReady, ProgressStateRunning, ProgressStateCancelled, ProgressStateFailed, ProgressStateDone:
+	case "uploaded", "ready", "running", "cancelled", "failed", "done":
 		return nil
 	default:
 		return fmt.Errorf("contactimport: invalid enum value for progress_state field: %q", ps)
 	}
 }
 
-// Delimiter defines the type for the "delimiter" enum field.
-type Delimiter string
-
-// Delimiter values.
-const (
-	DelimiterComma     Delimiter = "comma"
-	DelimiterSemicolon Delimiter = "semicolon"
-	DelimiterTab       Delimiter = "tab"
-)
-
-func (d Delimiter) String() string {
-	return string(d)
-}
-
 // DelimiterValidator is a validator for the "delimiter" field enum values. It is called by the builders before save.
-func DelimiterValidator(d Delimiter) error {
+func DelimiterValidator(d csvimport.Delimiter) error {
 	switch d {
-	case DelimiterComma, DelimiterSemicolon, DelimiterTab:
+	case "comma", "semicolon", "tab":
 		return nil
 	default:
 		return fmt.Errorf("contactimport: invalid enum value for delimiter field: %q", d)
@@ -484,13 +454,3 @@ const (
 	ReadsOf_ByReportRowsCount = "ContactImportReportRow"
 	ReadsOf_ByReportRows      = "ContactImportReportRow"
 )
-
-// Values is every value of the ProgressState enum, in the schema's order.
-func (ProgressState) Values() []string {
-	return []string{"uploaded", "ready", "running", "cancelled", "failed", "done"}
-}
-
-// Values is every value of the Delimiter enum, in the schema's order.
-func (Delimiter) Values() []string {
-	return []string{"comma", "semicolon", "tab"}
-}

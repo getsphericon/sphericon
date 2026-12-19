@@ -5,12 +5,11 @@ package resources
 
 import (
 	"fmt"
+
 	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	connection "github.com/getsphericon/sphericon/ent/connection"
-	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
@@ -67,6 +66,7 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -75,6 +75,7 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -793,17 +794,17 @@ func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) w
 	}
 	return workspacesSetControlGroupInput
 }
-func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfield.Type {
-	var customfieldType customfield.Type
+func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfieldtype.Type {
+	var customfieldType customfieldtype.Type
 	switch source {
 	case site.CustomFieldTypeBool:
-		customfieldType = customfield.TypeBool
+		customfieldType = customfieldtype.Bool
 	case site.CustomFieldTypeDatetime:
-		customfieldType = customfield.TypeDatetime
+		customfieldType = customfieldtype.Datetime
 	case site.CustomFieldTypeNumber:
-		customfieldType = customfield.TypeNumber
+		customfieldType = customfieldtype.Number
 	case site.CustomFieldTypeString:
-		customfieldType = customfield.TypeString
+		customfieldType = customfieldtype.String
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -977,13 +978,13 @@ func (c *InputsImpl) EngagementTrackingDefaultSet(source *site.SiteSetEngagement
 	}
 	return workspaceviewSetEngagementTrackingDefaultInput
 }
-func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState) engagementtrackingconsent.State {
-	var engagementtrackingconsentState engagementtrackingconsent.State
+func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState) trackingconsent.State {
+	var engagementtrackingconsentState trackingconsent.State
 	switch source {
 	case site.EngagementTrackingStateDenied:
-		engagementtrackingconsentState = engagementtrackingconsent.StateDenied
+		engagementtrackingconsentState = trackingconsent.Denied
 	case site.EngagementTrackingStateGranted:
-		engagementtrackingconsentState = engagementtrackingconsent.StateGranted
+		engagementtrackingconsentState = trackingconsent.Granted
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

@@ -12,6 +12,7 @@ import (
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // A test's own write of a row the hooks watch goes through Feed, which makes it as production makes
@@ -29,7 +30,7 @@ func TestAFeedWriteIsRecordedAsABusTransactionRecordsIt(t *testing.T) {
 
 			env.Feed(t, func(tx *ent.Client) error {
 				// test writes: the Contact create through Feed is the operation under test: the hook raises the contacts peak by one, as a bus transaction does, on both envs
-				return tx.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail("fed@example.com").Exec(t.Context())
+				return tx.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contactsource.Manual).SetEmail("fed@example.com").Exec(t.Context())
 			})
 
 			peak, err := s.Usage().Query().Where(entusage.Metric(string(usages.Contacts))).Only(t.Context())

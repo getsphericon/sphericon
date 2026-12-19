@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -24,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // An opt-out an import brings is recorded `via: imported` at the time it states (ADR 0138): on
@@ -60,7 +60,7 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 	assert.Equal(t, events.UnsubscribedByImported, smsUnsubscribed[0].Via)
 	assert.Empty(t, observations, "the channel observed nothing: contacts does not publish the channel's observation")
 	require.NotNil(t, sms.OptOut)
-	assert.Equal(t, unsubscribe.ViaImported, sms.OptOut.Via)
+	assert.Equal(t, unsubscribevia.Imported, sms.OptOut.Via)
 	assert.True(t, left.Equal(sms.OptOut.OptedOutAt), "the Contact's SMS consent shows the time the import states")
 }
 
@@ -92,7 +92,7 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 		Provenance: provenance.ImportedConfirmation, At: given,
 		Wording: new("Send me offers"), Source: new("old platform"), Brand: new("Imported consent"),
 	}
-	byImport := new(unsubscribe.ViaImported)
+	byImport := new(unsubscribevia.Imported)
 	alice := states[fixtures.ImportedConsentAnnID][channels.Email]
 	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: left, Via: byImport}}, alice.OptOuts)
 	assert.Equal(t, imported, alice.Confirmation)

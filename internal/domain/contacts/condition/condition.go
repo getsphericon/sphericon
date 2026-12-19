@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -255,7 +256,7 @@ type compiler struct {
 // catalog is what compiling reads of the Workspace, each the first time a leaf needs it: the types
 // of its Custom fields by key, and its row (its time zone, its Engagement tracking default).
 type catalog struct {
-	keys map[string]customfield.Type
+	keys map[string]customfieldtype.Type
 	ws   *ent.Workspace
 }
 
@@ -685,15 +686,15 @@ func (c *compiler) custom(ctx context.Context, l customFieldLeaf) (predicate.Con
 
 // customSet is the is-set test of a Custom field: it holds for a value the field's type reads
 // (contacts.TypeReads), not for a missing key, a null or a value of another type.
-func (c *compiler) customSet(key string, t customfield.Type) (predicate.Contact, error) {
+func (c *compiler) customSet(key string, t customfieldtype.Type) (predicate.Contact, error) {
 	kind, ok := contacts.ReadJSONType(t)
 	if !ok {
 		return nil, fmt.Errorf("custom field %q: no type %q", key, t)
 	}
 	switch t {
-	case customfield.TypeNumber, customfield.TypeBool, customfield.TypeString:
+	case customfieldtype.Number, customfieldtype.Bool, customfieldtype.String:
 		return c.jsonPath(key, asIs, `@.type() == "`+kind+`"`, map[string]any{})
-	case customfield.TypeDatetime:
+	case customfieldtype.Datetime:
 		return c.jsonPath(key, asMoment, readAsMoment("1 == 1"), map[string]any{})
 	}
 	return nil, fmt.Errorf("custom field %q: no type %q", key, t)
@@ -702,7 +703,7 @@ func (c *compiler) customSet(key string, t customfield.Type) (predicate.Contact,
 // customText is a text test of a Custom field of type t: eq and neq compare the value as the
 // field's type reads it, the operand parsed as that type, and contains is membership of a JSON
 // list (or equality with a string) of a string field.
-func (c *compiler) customText(key string, t customfield.Type, test textTest) (predicate.Contact, error) {
+func (c *compiler) customText(key string, t customfieldtype.Type, test textTest) (predicate.Contact, error) {
 	switch test.op {
 	case conditiontree.TextContains:
 		return c.jsonPath(key, asIs,
@@ -718,7 +719,7 @@ func (c *compiler) customText(key string, t customfield.Type, test textTest) (pr
 }
 
 // customCompare is eq or neq (compare) of a Custom field of type t, against the operand read as t.
-func (c *compiler) customCompare(key string, t customfield.Type, test textTest, compare string) (predicate.Contact, error) {
+func (c *compiler) customCompare(key string, t customfieldtype.Type, test textTest, compare string) (predicate.Contact, error) {
 	operand, err := customOperand(key, t, test)
 	if err != nil {
 		return nil, err
@@ -731,28 +732,28 @@ func (c *compiler) customCompare(key string, t customfield.Type, test textTest, 
 // number as a finite number, a boolean as true or false, a string as it is. An operand the type
 // does not read is refused, naming the field, the test's operator and the operand, which tell two
 // leaves on one key apart.
-func customOperand(key string, t customfield.Type, test textTest) (any, error) {
+func customOperand(key string, t customfieldtype.Type, test textTest) (any, error) {
 	raw := test.value
 	switch t {
-	case customfield.TypeNumber:
+	case customfieldtype.Number:
 		n, err := strconv.ParseFloat(raw, 64)
 		if err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) {
 			return n, nil
 		}
-	case customfield.TypeBool:
+	case customfieldtype.Bool:
 		if b, err := strconv.ParseBool(raw); err == nil && (raw == "true" || raw == "false") {
 			return b, nil
 		}
-	case customfield.TypeString:
+	case customfieldtype.String:
 		return raw, nil
-	case customfield.TypeDatetime:
+	case customfieldtype.Datetime:
 	}
 	return nil, fmt.Errorf("custom field %q of type %s reads no operand %q of its text test %q", key, t, raw, test.op)
 }
 
 // fits refuses the leaf's test on a Custom field of type t unless t takes the test and its operator
 // (the one table, customFieldTests, which the API lists as each Custom field's conditionTests).
-func (l customFieldLeaf) fits(t customfield.Type) error {
+func (l customFieldLeaf) fits(t customfieldtype.Type) error {
 	tests := customFieldTests[t]
 	var kind conditiontree.TestKind
 	var op string
@@ -844,18 +845,18 @@ func (e invalidError) Unwrap() error      { return e.err }
 func (invalidError) Is(target error) bool { return target == ErrInvalid }
 
 // customFieldType checks key against the Workspace's Custom field catalogue and returns its type.
-func (c *compiler) customFieldType(ctx context.Context, key string) (customfield.Type, error) {
+func (c *compiler) customFieldType(ctx context.Context, key string) (customfieldtype.Type, error) {
 	cat := c.catalog()
 	if cat.keys == nil {
 		var fields []struct {
-			Key  string           `sql:"key"`
-			Type customfield.Type `sql:"type"`
+			Key  string               `sql:"key"`
+			Type customfieldtype.Type `sql:"type"`
 		}
 		err := c.s.CustomField().Query().Select(customfield.FieldKey, customfield.FieldType).Scan(ctx, &fields)
 		if err != nil {
 			return "", fmt.Errorf("%w: load custom fields: %w", errStorage, err)
 		}
-		cat.keys = make(map[string]customfield.Type, len(fields))
+		cat.keys = make(map[string]customfieldtype.Type, len(fields))
 		for _, f := range fields {
 			cat.keys[f.Key] = f.Type
 		}
@@ -900,7 +901,7 @@ func FromOptionalDTO[P conditiontree.Place, G any, M interface {
 // FitsCustomFieldType reports whether every leaf of the group, at any depth, that tests the Custom
 // field key would still compile were the field of type t (customFieldLeaf.fits). A malformed entry
 // tests nothing.
-func FitsCustomFieldType(g conditiontree.Group, key string, t customfield.Type) bool {
+func FitsCustomFieldType(g conditiontree.Group, key string, t customfieldtype.Type) bool {
 	for n := range decodeSkipping(g).leaves() {
 		if l, ok := n.(customFieldLeaf); ok && l.key == key && l.fits(t) != nil {
 			return false
@@ -929,7 +930,7 @@ func NamesTag(g conditiontree.Group, name string) bool {
 // t: a leaf tests it with a test a field of type t does not take (FitsCustomFieldType), or an event
 // test's filter names it (NamesCustomField), which any retype would leave naming a field that is
 // not there.
-func HoldsCustomField(g conditiontree.Group, key string, t customfield.Type) bool {
+func HoldsCustomField(g conditiontree.Group, key string, t customfieldtype.Type) bool {
 	return !FitsCustomFieldType(g, key, t) || NamesCustomField(g, key)
 }
 

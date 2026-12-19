@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -15,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -87,7 +87,7 @@ func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 	ctx := t.Context()
 	email := "bob@example.com"
 	// test writes: the send-locked write of the date, as an Agent connection without mcp:send makes it
-	_, err := m.Upsert(events.SendLocked(ctx), acme, contact.SourceAPI, contacts.UpsertInput{
+	_, err := m.Upsert(events.SendLocked(ctx), acme, contactsource.API, contacts.UpsertInput{
 		Email:        &email,
 		CustomFields: map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2027-03-01"},
 	})

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // ID filters vertices based on their ID field.
@@ -378,23 +379,33 @@ func TopicIDNotNil() predicate.Unsubscribe {
 }
 
 // ViaEQ applies the EQ predicate on the "via" field.
-func ViaEQ(v Via) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldEQ(FieldVia, v))
+func ViaEQ(v unsubscribevia.Via) predicate.Unsubscribe {
+	vc := v
+	return predicate.Unsubscribe(sql.FieldEQ(FieldVia, vc))
 }
 
 // ViaNEQ applies the NEQ predicate on the "via" field.
-func ViaNEQ(v Via) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldNEQ(FieldVia, v))
+func ViaNEQ(v unsubscribevia.Via) predicate.Unsubscribe {
+	vc := v
+	return predicate.Unsubscribe(sql.FieldNEQ(FieldVia, vc))
 }
 
 // ViaIn applies the In predicate on the "via" field.
-func ViaIn(vs ...Via) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldIn(FieldVia, vs...))
+func ViaIn(vs ...unsubscribevia.Via) predicate.Unsubscribe {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Unsubscribe(sql.FieldIn(FieldVia, v...))
 }
 
 // ViaNotIn applies the NotIn predicate on the "via" field.
-func ViaNotIn(vs ...Via) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldNotIn(FieldVia, vs...))
+func ViaNotIn(vs ...unsubscribevia.Via) predicate.Unsubscribe {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Unsubscribe(sql.FieldNotIn(FieldVia, v...))
 }
 
 // ViaIsNil applies the IsNil predicate on the "via" field.

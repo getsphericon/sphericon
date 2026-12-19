@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // Mutation represents an operation that mutates the Suppression nodes in the graph.
@@ -21,8 +22,8 @@ type Mutation struct {
 	updated_at       *time.Time
 	channel          *channels.Channel
 	destination      *string
-	reason           *Reason
-	origin           *Origin
+	reason           *suppressionfact.Reason
+	origin           *suppressionfact.Origin
 	lifted_at        *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
@@ -142,12 +143,12 @@ func (m *Mutation) ResetDestination() {
 }
 
 // SetReason sets the "reason" field.
-func (m *Mutation) SetReason(s Reason) {
+func (m *Mutation) SetReason(s suppressionfact.Reason) {
 	m.reason = &s
 }
 
 // Reason returns the value of the "reason" field in the mutation.
-func (m *Mutation) Reason() (r Reason, exists bool) {
+func (m *Mutation) Reason() (r suppressionfact.Reason, exists bool) {
 	v := m.reason
 	if v == nil {
 		return
@@ -161,12 +162,12 @@ func (m *Mutation) ResetReason() {
 }
 
 // SetOrigin sets the "origin" field.
-func (m *Mutation) SetOrigin(s Origin) {
+func (m *Mutation) SetOrigin(s suppressionfact.Origin) {
 	m.origin = &s
 }
 
 // Origin returns the value of the "origin" field in the mutation.
-func (m *Mutation) Origin() (r Origin, exists bool) {
+func (m *Mutation) Origin() (r suppressionfact.Origin, exists bool) {
 	v := m.origin
 	if v == nil {
 		return
@@ -450,14 +451,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetDestination(v)
 		return nil
 	case FieldReason:
-		v, ok := value.(Reason)
+		v, ok := value.(suppressionfact.Reason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetReason(v)
 		return nil
 	case FieldOrigin:
-		v, ok := value.(Origin)
+		v, ok := value.(suppressionfact.Origin)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

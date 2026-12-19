@@ -6,11 +6,11 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A Tag a Trigger's filter names, in a live version or a draft, is in Definition use (ADR 0133):
@@ -32,7 +32,7 @@ func TestATagATriggerFilterNamesIsRefusedNamingTheAutomation(t *testing.T) {
 func TestACustomFieldATriggerFilterNamesIsRefusedItsRetypeNamingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	refused := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
-		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsTriggerFlagKey, customfield.TypeString)
+		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsTriggerFlagKey, customfieldtype.String)
 	})
 
 	assert.Equal(t, &liveuse.Error{What: liveuse.SubjectCustomField, Users: []liveuse.User{

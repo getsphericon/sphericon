@@ -80,13 +80,13 @@ func (_c *ContactImportCreate) SetMemberName(v string) *ContactImportCreate {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_c *ContactImportCreate) SetProgressState(v contactimport.ProgressState) *ContactImportCreate {
+func (_c *ContactImportCreate) SetProgressState(v csvimport.ProgressState) *ContactImportCreate {
 	_c.mutation.SetProgressState(v)
 	return _c
 }
 
 // SetDelimiter sets the "delimiter" field.
-func (_c *ContactImportCreate) SetDelimiter(v contactimport.Delimiter) *ContactImportCreate {
+func (_c *ContactImportCreate) SetDelimiter(v csvimport.Delimiter) *ContactImportCreate {
 	_c.mutation.SetDelimiter(v)
 	return _c
 }

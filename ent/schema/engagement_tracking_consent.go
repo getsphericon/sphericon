@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
@@ -51,7 +53,7 @@ func (EngagementTrackingConsent) Fields() []ent.Field {
 		// own grant (ADR 0121); the observations of one Destination are serialized and ordered by
 		// its consent stamp (ADR 0154).
 		field.Enum("state").
-			Values("granted", "denied").
+			GoType(trackingconsent.State("")).
 			Annotations(Attribute("the latest admitted observation of the Destination; consentstamps orders and serializes every write of it")),
 		// Who recorded the consent: the person on a page reached from a message (page), a member
 		// on the Contact card (manual), the customer through the API or an import (imported), an

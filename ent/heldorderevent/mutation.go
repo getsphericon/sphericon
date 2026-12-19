@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // Mutation represents an operation that mutates the HeldOrderEvent nodes in the graph.
@@ -20,7 +21,7 @@ type Mutation struct {
 	updated_at        *time.Time
 	order_id          *string
 	origin_key        *string
-	kind              *Kind
+	kind              *orderfactkind.Held
 	properties        *map[string]interface{}
 	event_id          *string
 	occurred_at       *time.Time
@@ -142,12 +143,12 @@ func (m *Mutation) ResetOriginKey() {
 }
 
 // SetKind sets the "kind" field.
-func (m *Mutation) SetKind(h Kind) {
-	m.kind = &h
+func (m *Mutation) SetKind(o orderfactkind.Held) {
+	m.kind = &o
 }
 
 // Kind returns the value of the "kind" field in the mutation.
-func (m *Mutation) Kind() (r Kind, exists bool) {
+func (m *Mutation) Kind() (r orderfactkind.Held, exists bool) {
 	v := m.kind
 	if v == nil {
 		return
@@ -428,7 +429,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOriginKey(v)
 		return nil
 	case FieldKind:
-		v, ok := value.(Kind)
+		v, ok := value.(orderfactkind.Held)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

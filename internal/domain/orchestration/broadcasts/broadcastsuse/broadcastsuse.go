@@ -12,10 +12,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // Module is the Broadcasts' reader of their Definition use and Live use (docs/architecture/modules.md,
@@ -44,7 +44,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // type t does not take (ADR 0065), so retyping the field would fail their planning, or names the
 // field in an event test's filter (ADR 0153), which any retype would leave naming a field that is
 // not there. A draft follows its Segment, which answers for itself.
-func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfield.Type) ([]*ent.Broadcast, error) {
+func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Broadcast, error) {
 	armed, err := armedWithCondition(ctx, l)
 	if err != nil {
 		return nil, err

@@ -14,6 +14,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"github.com/samber/lo"
@@ -22,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -59,7 +59,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // a field of type t does not take (ADR 0124) or names it in an event test's filter (ADR 0153), the
 // check a Rule's Condition holds a field by (condition.HoldsCustomField); or a Set field step writes
 // it (ADR 0125), which any retype breaks, as the Set field of a Rule does.
-func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfield.Type) ([]*ent.Automation, error) {
+func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Automation, error) {
 	return using(ctx, l, func(v *ent.AutomationVersion) bool {
 		return datesField(v, key) || setsField(v, key) || slices.Contains(matcherNames(v).CustomFields, key) ||
 			slices.ContainsFunc(stepConditions(v), func(g conditiontree.Group) bool { return condition.HoldsCustomField(g, key, t) })

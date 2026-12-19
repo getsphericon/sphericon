@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
@@ -87,7 +87,7 @@ func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Cor
 	c.t.Helper()
 	held, err := c.env.Unscoped.Contact.Get(ctx, contactID)
 	require.NoError(c.t, err)
-	in := contacts.UpdateInput{Origin: contact.SourceManual, Core: core, Revision: new(held.Revision)}
+	in := contacts.UpdateInput{Origin: contactsource.Manual, Core: core, Revision: new(held.Revision)}
 	if fields != nil {
 		in.CustomFields = patch.Set(fields)
 	}
@@ -305,13 +305,13 @@ func TestAContactCreatedWithADateSetLateEnrollsWithin24Hours(t *testing.T) {
 
 	c.clock.Set(at(2027, time.March, 14, 12, 0))
 	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
-	early, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("early@example.com"), Birthday: &day})
+	early, err := c.contacts.Create(ctx, c.dated, contactsource.API, contacts.CreateInput{Email: new("early@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 14, 12, 1))
 	c.tickAt(id, at(2027, time.March, 15, 15, 59))
 	c.clock.Set(at(2027, time.March, 15, 16, 0))
 	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
-	late, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("late@example.com"), Birthday: &day})
+	late, err := c.contacts.Create(ctx, c.dated, contactsource.API, contacts.CreateInput{Email: new("late@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 15, 16, 1))
 
@@ -471,13 +471,13 @@ func TestADateEveryContactWriterSetsIsFound(t *testing.T) {
 	ctx := t.Context()
 	day := at(1990, time.March, 14, 0, 0)
 	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
-	created, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("born@example.com"), Birthday: &day})
+	created, err := c.contacts.Create(ctx, c.dated, contactsource.API, contacts.CreateInput{Email: new("born@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	// test writes: the Identify's create under test: a birthday set on creation is found by the date scheduler
-	identified, err := c.contacts.Upsert(ctx, c.dated, contact.SourceAPI, contacts.UpsertInput{Email: new("identified@example.com"), Birthday: patch.Set(day)})
+	identified, err := c.contacts.Upsert(ctx, c.dated, contactsource.API, contacts.UpsertInput{Email: new("identified@example.com"), Birthday: patch.Set(day)})
 	require.NoError(t, err)
 	// test writes: the Identify's update under test: a birthday it gives an existing Contact is found by the date scheduler
-	enriched, err := c.contacts.Upsert(ctx, c.dated, contact.SourceAPI, contacts.UpsertInput{Email: new(fixtures.ContactOrDatedUndatedEmail), Birthday: patch.Set(day)})
+	enriched, err := c.contacts.Upsert(ctx, c.dated, contactsource.API, contacts.UpsertInput{Email: new(fixtures.ContactOrDatedUndatedEmail), Birthday: patch.Set(day)})
 	require.NoError(t, err)
 	// test writes: the clearing of the birthday is the operation under test: a Contact whose birthday is cleared is not found
 	c.write(ctx, fixtures.ContactOrDatedLocalID, contacts.Core{Birthday: patch.Clear[time.Time]()}, nil)

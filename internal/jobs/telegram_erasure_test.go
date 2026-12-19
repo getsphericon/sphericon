@@ -106,7 +106,7 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 	// the opt-out in the Channel): nothing is sent to it.
 	// test writes: a Binding appearing for the opted-out user's id without /start (which would lift the opt-out in the
 	// Channel) is the stimulus the opt-out must survive; the fixtures cannot hold it, since a Binding is unique per user and bot.
-	_, err = s.Binding().Create().SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetChannel(binding.ChannelTelegram).
+	_, err = s.Binding().Create().SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetChannel(channels.Telegram).
 		SetDestination("801001").SetChatID("801001").SetContactID(fixtures.ContactJtTelegramErasureLaterID).SetBoundAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
 	queueStep(t, env, fixtures.AutomationRunJtTelegramErasureLaterID)

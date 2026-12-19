@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -156,7 +157,7 @@ func TestAnUndeliveredReportOfADeadNumberSuppressesIt(t *testing.T) {
 
 			suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterPhone)).OnlyX(t.Context())
 			assert.Equal(t, fixtures.ContactTexterPhone, suppressed.Destination)
-			assert.Equal(t, entsuppression.ReasonBounce, suppressed.Reason)
+			assert.Equal(t, suppressionfact.Bounce, suppressed.Reason)
 			assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(suppressed.ContactID))
 			env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{"errorCode": code})
 		})

@@ -251,7 +251,7 @@ func (HeldOrderEvent) Fields() []ent.Field {
 		// The digest of the issuing system and stable store. Empty for the original single-store scope.
 		field.String("origin_key").Default("").Immutable(),
 		field.Enum("kind").
-			Values("updated", "refunded", "cancelled").
+			GoType(orderfactkind.Held("")).
 			Immutable(),
 		// The shop order ID, amount and currency, plus the scoped refund key when given.
 		field.JSON("properties", map[string]any{}).

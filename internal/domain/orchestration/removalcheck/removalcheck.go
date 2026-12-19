@@ -24,7 +24,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments/segmentsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsuse"
@@ -32,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // Module is the Removal check. Every call receives the scope of the transaction the removal runs
@@ -91,7 +91,7 @@ func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) e
 // has no delete, so a retype is the change that removes the field a filter names: any retype is
 // refused while one does. A leaf every type takes (notNull) does not hold the type. It returns
 // nil, or a *liveuse.Error naming them in that order.
-func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfield.Type) error {
+func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) error {
 	segs, err := m.segments.UnfitForCustomFieldType(ctx, l, key, t)
 	if err != nil {
 		return err

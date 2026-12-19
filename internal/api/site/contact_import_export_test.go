@@ -15,9 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -26,9 +24,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // acmeExport is the CSV export of every Acme Contact with every column, as its owner downloads it.
@@ -139,15 +140,15 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	contacts, states := globexStates(t, env)
 	fields, err := env.DB.Scoped(fixtures.GlobexID).CustomField().Query().All(t.Context())
 	require.NoError(t, err)
-	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type })
+	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfieldtype.Type) { return f.Key, f.Type })
 
 	require.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
-	assert.Equal(t, customfield.TypeString, types["plan"])
-	assert.Equal(t, customfield.TypeNumber, types["courses_completed"])
-	assert.Equal(t, customfield.TypeBool, types["is_trial"])
+	assert.Equal(t, customfieldtype.String, types["plan"])
+	assert.Equal(t, customfieldtype.Number, types["courses_completed"])
+	assert.Equal(t, customfieldtype.Bool, types["is_trial"])
 	alice := contacts[fixtures.ContactAliceEmail]
 	require.NotNil(t, alice)
-	assert.Equal(t, contact.SourceImport, alice.Source)
+	assert.Equal(t, contactsource.Import, alice.Source)
 	assert.Equal(t, "Smith", lo.FromPtr(alice.LastName))
 	assert.Subset(t, lo.Map(alice.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }), []string{"vip", "newsletter"})
 	subject := contacts["export.subject@example.com"]
@@ -162,7 +163,7 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	assert.Empty(t, scopes(states["leo.devops@codebasics.dev"][channels.Email]), "an opt-out of one Automation means nothing in another Workspace")
 	assert.Equal(t, eligibility.StateSuppressed, states[fixtures.ContactBouncedEmail][channels.Email].State)
 	require.NotNil(t, states[fixtures.ContactBouncedEmail][channels.Email].Suppression)
-	assert.Equal(t, entsuppression.ReasonManual, states[fixtures.ContactBouncedEmail][channels.Email].Suppression.Reason)
+	assert.Equal(t, suppressionfact.Manual, states[fixtures.ContactBouncedEmail][channels.Email].Suppression.Reason)
 	require.NotNil(t, states["liam.python@codebasics.dev"][channels.Email].Confirmation)
 	liam := states["liam.python@codebasics.dev"][channels.Email].Confirmation
 	assert.Equal(t, provenance.ImportedConfirmation, liam.Provenance)
@@ -234,7 +235,7 @@ func TestAnExportsGuardedCellsReadBackAsWritten(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, csvimport.KindCustomField, kinds["customFields.courses_completed"], "the Workspace's own field")
-	assert.Equal(t, customfield.TypeNumber, score.Type)
+	assert.Equal(t, customfieldtype.Number, score.Type)
 	require.NotNil(t, ann)
 	assert.Equal(t, map[string]any{"courses_completed": -3.0, "signup_source": "'hello", "score": -1.5}, ann.CustomFields)
 	require.NotNil(t, bob)
@@ -253,10 +254,10 @@ func TestAnExportsCodesAreProposedAsTextNotNumbers(t *testing.T) {
 	runImport(t, env, owner, imp, mappingInput(t, imp))
 	fields, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("zip", "dialling", "score")).All(t.Context())
 	require.NoError(t, err)
-	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type })
+	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfieldtype.Type) { return f.Key, f.Type })
 	ann := contactByEmail(t, env, "ann.moved@example.com")
 
-	assert.Equal(t, map[string]customfield.Type{"zip": customfield.TypeString, "dialling": customfield.TypeString, "score": customfield.TypeNumber}, types)
+	assert.Equal(t, map[string]customfieldtype.Type{"zip": customfieldtype.String, "dialling": customfieldtype.String, "score": customfieldtype.Number}, types)
 	require.NotNil(t, ann)
 	assert.Equal(t, map[string]any{"zip": "02134", "dialling": "+44", "score": 0.0}, ann.CustomFields)
 }
@@ -277,11 +278,11 @@ func TestAnExportsDateColumnsSaveUnchanged(t *testing.T) {
 	bob := contactByEmail(t, env, "bob.moved@example.com")
 	fields, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("seen_at", "met_on")).All(t.Context())
 	require.NoError(t, err)
-	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type })
+	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfieldtype.Type) { return f.Key, f.Type })
 
 	assert.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	assert.Zero(t, done.ReportRows, "no value is dropped")
-	assert.Equal(t, map[string]customfield.Type{"seen_at": customfield.TypeDatetime, "met_on": customfield.TypeDatetime}, types)
+	assert.Equal(t, map[string]customfieldtype.Type{"seen_at": customfieldtype.Datetime, "met_on": customfieldtype.Datetime}, types)
 	require.NotNil(t, ann)
 	require.NotNil(t, bob)
 	assert.Equal(t, "2026-03-01T10:00:00Z", ann.CustomFields["trial_ends_at"])

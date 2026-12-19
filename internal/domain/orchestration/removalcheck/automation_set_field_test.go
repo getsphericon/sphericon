@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A Custom field an Automation's Set field step names (ADR 0125), in its live version or its draft,
@@ -20,7 +20,7 @@ import (
 // stop meeting the field's type. A field no Automation sets is not held.
 func TestACustomFieldAnAutomationsSetFieldStepNamesIsRefusedAnyRetypeNamingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	retype := func(key string, to customfield.Type) error {
+	retype := func(key string, to customfieldtype.Type) error {
 		return underLock(t, env, fixtures.DefinitionsID, func(l *ent.WorkspaceLocked) error {
 			return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), l, key, to)
 		})
@@ -36,8 +36,8 @@ func TestACustomFieldAnAutomationsSetFieldStepNamesIsRefusedAnyRetypeNamingTheAu
 		})
 	}
 
-	for _, to := range []customfield.Type{customfield.TypeNumber, customfield.TypeString, customfield.TypeDatetime} {
+	for _, to := range []customfieldtype.Type{customfieldtype.Number, customfieldtype.String, customfieldtype.Datetime} {
 		assert.Equal(t, []liveuse.User{{Kind: liveuse.Automation, ID: fixtures.AutomationDefinitionsSetsFieldID, Name: fixtures.AutomationDefinitionsSetsFieldName}}, named(retype(fixtures.CustomFieldDefinitionsSetByDefinitionsKey, to)), "to %s", to)
 	}
-	assert.Empty(t, named(retype(fixtures.CustomFieldDefinitionsPlanKey, customfield.TypeNumber)), "a field no Automation sets")
+	assert.Empty(t, named(retype(fixtures.CustomFieldDefinitionsPlanKey, customfieldtype.Number)), "a field no Automation sets")
 }

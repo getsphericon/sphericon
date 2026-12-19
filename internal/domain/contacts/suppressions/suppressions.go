@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -44,13 +45,13 @@ var (
 
 // ForEvent identifies the notices that immediately suppress their destination. A soft
 // bounce instead contributes to a run when its code concerns the recipient (ADR 0186).
-func ForEvent(name string, bounceKind systemevent.BounceKind) (entsuppression.Reason, bool) {
+func ForEvent(name string, bounceKind systemevent.BounceKind) (suppressionfact.Reason, bool) {
 	switch name {
 	case systemevent.EmailComplained:
-		return entsuppression.ReasonComplaint, true
+		return suppressionfact.Complaint, true
 	case systemevent.EmailBounced:
 		if bounceKind == systemevent.BounceKindHard {
-			return entsuppression.ReasonBounce, true
+			return suppressionfact.Bounce, true
 		}
 		return "", false
 	default:
@@ -95,8 +96,8 @@ func DestinationLockKey(s *ent.Scoped, channel channels.Channel, destination str
 type Entry struct {
 	Channel     channels.Channel
 	Destination string
-	Reason      entsuppression.Reason
-	Origin      entsuppression.Origin
+	Reason      suppressionfact.Reason
+	Origin      suppressionfact.Origin
 	ContactID   int64
 }
 
@@ -147,7 +148,7 @@ func (m *Module) addLocked(ctx context.Context, s *ent.Scoped, e Entry) (*ent.Su
 		return nil, err
 	}
 	if e.Origin == "" {
-		e.Origin = entsuppression.OriginManual
+		e.Origin = suppressionfact.OriginManual
 	}
 
 	var row *ent.Suppression
@@ -205,7 +206,7 @@ func add(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Entry, at t
 	return row, true, publishChange(ctx, pub, row, e.Origin, at, false)
 }
 
-func publishChange(ctx context.Context, pub events.Publisher, row *ent.Suppression, origin entsuppression.Origin, at time.Time, lifted bool) error {
+func publishChange(ctx context.Context, pub events.Publisher, row *ent.Suppression, origin suppressionfact.Origin, at time.Time, lifted bool) error {
 	return pub.Publish(ctx, &contactevents.SuppressionChange{
 		WorkspaceID: row.WorkspaceID, SuppressionID: row.ID, Channel: row.Channel,
 		Reason: string(row.Reason), Origin: string(origin), OccurredAt: at, Lifted: lifted,
@@ -259,7 +260,7 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 	case channels.Telegram:
 		// A user id is checked by Add.
 	}
-	return m.addLocked(ctx, s, Entry{Channel: channel, Destination: destination, Reason: entsuppression.ReasonManual})
+	return m.addLocked(ctx, s, Entry{Channel: channel, Destination: destination, Reason: suppressionfact.Manual})
 }
 
 type ListFilter struct {
@@ -344,7 +345,7 @@ func (m *Module) lift(ctx context.Context, s *ent.Scoped, pub events.Publisher, 
 		return err
 	}
 	for _, entry := range rows {
-		if err := publishChange(ctx, pub, entry, entsuppression.OriginManual, at, true); err != nil {
+		if err := publishChange(ctx, pub, entry, suppressionfact.OriginManual, at, true); err != nil {
 			return err
 		}
 	}

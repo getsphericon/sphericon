@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 const orderEventAttempts = 5
@@ -80,7 +81,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 			return inbound.ErrUnavailable
 		}
 		id, err := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
-			SetNormalizedOrder(body).SetProcessingState(storeorderevent.ProcessingStatePending).
+			SetNormalizedOrder(body).SetProcessingState(storeorderprocessing.Pending).
 			OnConflictColumns(storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldDeliveryKey).
 			DoNothing().ID(ctx)
 		inserted, err := db.Inserted(err)
@@ -131,10 +132,10 @@ func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, id, eventID 
 		if ent.IsNotFound(err) {
 			return errOrderEventNotFound
 		}
-		if err != nil || event.ProcessingState != storeorderevent.ProcessingStateFailed {
+		if err != nil || event.ProcessingState != storeorderprocessing.Failed {
 			return err
 		}
-		if err := moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderevent.ProcessingStatePending); err != nil {
+		if err := moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Pending); err != nil {
 			return err
 		}
 		if err := queueOrderEvent(ctx, q, ts.WorkspaceID(), event.ID); err != nil {
@@ -154,7 +155,7 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID),
-			storeorderevent.ProcessingStateEQ(storeorderevent.ProcessingStatePending)).Only(ctx)
+			storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending)).Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil
 		}
@@ -163,7 +164,7 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 		}
 		account, err := m.connections.OrderImport(ctx, ts, event.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
-			return moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderevent.ProcessingStateInvalid)
+			return moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Invalid)
 		}
 		if err != nil {
 			return err
@@ -173,7 +174,7 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 			return errStoreOrderPending
 		}
 		var order v1.Order
-		state := storeorderevent.ProcessingStateInvalid
+		state := storeorderprocessing.Invalid
 		if proto.Unmarshal(event.NormalizedOrder, &order) == nil {
 			state, err = m.recordOrder(ctx, ts, row, &order)
 			if err != nil {
@@ -188,7 +189,7 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 	if exhausted {
 		recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
-		markErr := moveOrderEvent(recovery, s, eventID, storeorderevent.ProcessingStatePending, storeorderevent.ProcessingStateFailed)
+		markErr := moveOrderEvent(recovery, s, eventID, storeorderprocessing.Pending, storeorderprocessing.Failed)
 		if errors.Is(markErr, lifecycle.ErrInvalidTransition) {
 			return nil
 		}
@@ -203,46 +204,46 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 
 var errStoreOrderPending = errors.New("store order processing could not finish")
 
-func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, order *v1.Order) (storeorderevent.ProcessingState, error) {
+func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, order *v1.Order) (storeorderprocessing.State, error) {
 	if row.ExternalAccount == nil {
-		return storeorderevent.ProcessingStateInvalid, nil
+		return storeorderprocessing.Invalid, nil
 	}
 	err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
 		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: *row.ExternalAccount}, Order: order,
 	})
 	switch {
 	case err == nil:
-		return storeorderevent.ProcessingStateApplied, nil
+		return storeorderprocessing.Applied, nil
 	case errors.Is(err, orders.ErrConflictingFact):
-		return storeorderevent.ProcessingStateConflict, m.connections.NoteOrderConflictIn(ctx, ts, row.ID, m.now())
+		return storeorderprocessing.Conflict, m.connections.NoteOrderConflictIn(ctx, ts, row.ID, m.now())
 	case errors.Is(err, events.ErrRejected):
-		return storeorderevent.ProcessingStateInvalid, nil
+		return storeorderprocessing.Invalid, nil
 	default:
 		return "", err
 	}
 }
 
-func moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next storeorderevent.ProcessingState) error {
-	machine := lifecycle.New(lifecycle.Storage[storeorderevent.ProcessingState]{
-		Read: func(context.Context) (storeorderevent.ProcessingState, error) { return before, nil },
-		Write: func(ctx context.Context, from, to storeorderevent.ProcessingState) (bool, error) {
+func moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next storeorderprocessing.State) error {
+	machine := lifecycle.New(lifecycle.Storage[storeorderprocessing.State]{
+		Read: func(context.Context) (storeorderprocessing.State, error) { return before, nil },
+		Write: func(ctx context.Context, from, to storeorderprocessing.State) (bool, error) {
 			update := s.StoreOrderEvent().Update().Where(storeorderevent.ID(id), storeorderevent.ProcessingStateEQ(from)).
 				SetProcessingState(to)
 			switch to {
-			case storeorderevent.ProcessingStateApplied, storeorderevent.ProcessingStateConflict, storeorderevent.ProcessingStateInvalid:
+			case storeorderprocessing.Applied, storeorderprocessing.Conflict, storeorderprocessing.Invalid:
 				update.ClearNormalizedOrder()
-			case storeorderevent.ProcessingStatePending, storeorderevent.ProcessingStateFailed:
+			case storeorderprocessing.Pending, storeorderprocessing.Failed:
 			}
 			count, err := update.Save(ctx)
 			return count == 1, err
 		},
 	})
-	machine.Configure(storeorderevent.ProcessingStatePending).
-		Permit(storeorderevent.ProcessingStateApplied, storeorderevent.ProcessingStateApplied).
-		Permit(storeorderevent.ProcessingStateConflict, storeorderevent.ProcessingStateConflict).
-		Permit(storeorderevent.ProcessingStateInvalid, storeorderevent.ProcessingStateInvalid).
-		Permit(storeorderevent.ProcessingStateFailed, storeorderevent.ProcessingStateFailed)
-	machine.Configure(storeorderevent.ProcessingStateFailed).
-		Permit(storeorderevent.ProcessingStatePending, storeorderevent.ProcessingStatePending)
+	machine.Configure(storeorderprocessing.Pending).
+		Permit(storeorderprocessing.Applied, storeorderprocessing.Applied).
+		Permit(storeorderprocessing.Conflict, storeorderprocessing.Conflict).
+		Permit(storeorderprocessing.Invalid, storeorderprocessing.Invalid).
+		Permit(storeorderprocessing.Failed, storeorderprocessing.Failed)
+	machine.Configure(storeorderprocessing.Failed).
+		Permit(storeorderprocessing.Pending, storeorderprocessing.Pending)
 	return machine.FireCtx(ctx, next)
 }

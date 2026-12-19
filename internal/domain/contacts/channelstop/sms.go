@@ -9,7 +9,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // ErrSMSSource refuses a hand-recorded SMS opt-out of a narrower source: it is Channel-wide.
@@ -35,7 +35,7 @@ var ErrSMSSource = validation.RefuseField(fieldname.SendingSource, "consent: an 
 // stopped. via is how the person stopped, which the Contact card shows, and at when: a stop older
 // than the number's opt-out state is superseded and changes nothing (ADR 0154). Run it inside the
 // transaction s is bound to.
-func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via unsubscribe.Via, at consentstamps.Occurrence) (unsubscribes.Change, error) {
+func (m *Module) stopSMS(ctx context.Context, s *ent.Scoped, number string, via unsubscribevia.Via, at consentstamps.Occurrence) (unsubscribes.Change, error) {
 	change, err := m.unsubs.AddSMS(ctx, s, unsubscribes.AddSMSInput{Number: number, Via: via, At: at})
 	if err != nil || change.ID == 0 {
 		return change, err

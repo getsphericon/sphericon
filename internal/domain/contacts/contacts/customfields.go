@@ -20,6 +20,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
@@ -42,13 +44,13 @@ func checkFieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) erro
 }
 
 // fieldTypes are the types of the Custom fields the Workspace has of kv's keys, by key.
-func fieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]customfield.Type, error) {
+func fieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]customfieldtype.Type, error) {
 	if len(kv) == 0 {
 		return nil, nil
 	}
 	var rows []struct {
-		Key  string           `sql:"key"`
-		Type customfield.Type `sql:"type"`
+		Key  string               `sql:"key"`
+		Type customfieldtype.Type `sql:"type"`
 	}
 	err := s.CustomField().Query().Where(customfield.KeyIn(lo.Keys(kv)...)).
 		Select(customfield.FieldKey, customfield.FieldType).
@@ -56,7 +58,7 @@ func fieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[stri
 	if err != nil {
 		return nil, fmt.Errorf("read custom fields: %w", err)
 	}
-	out := make(map[string]customfield.Type, len(rows))
+	out := make(map[string]customfieldtype.Type, len(rows))
 	for _, r := range rows {
 		out[r.Key] = r.Type
 	}
@@ -64,7 +66,7 @@ func fieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[stri
 }
 
 // refuseFieldTypes is checkFieldTypes over the types the Workspace has (fieldTypes).
-func refuseFieldTypes(kv map[string]any, defined map[string]customfield.Type) error {
+func refuseFieldTypes(kv map[string]any, defined map[string]customfieldtype.Type) error {
 	for _, key := range slices.Sorted(maps.Keys(defined)) {
 		if t := defined[key]; !TypeReads(t, kv[key]) {
 			return refuseType(key, t)
@@ -96,7 +98,7 @@ func (m *Module) EnsureCustomFields(ctx context.Context, s *ent.Scoped, kv map[s
 // ensureFields is EnsureCustomFields over the types the Workspace has of kv's keys (fieldTypes):
 // only the keys not defined yet are inserted, so an ingest of known keys reads once and writes
 // nothing, rather than an insert per key that only conflicts.
-func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined map[string]customfield.Type) (map[string]any, error) {
+func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined map[string]customfieldtype.Type) (map[string]any, error) {
 	if len(kv) == 0 {
 		return nil, nil
 	}
@@ -145,13 +147,13 @@ func withTraits(in UpsertInput) UpsertInput {
 // Member, the instance, a server-only Event source) and the browser's tracker and an Event source
 // that is not server-only may not, as there the rest of the write is dropped as an invalid value of
 // a core attribute is (ADR 0072).
-func declaresByUse(src contact.Source, in UpsertInput) bool {
+func declaresByUse(src contactsource.Source, in UpsertInput) bool {
 	switch src {
-	case contact.SourceAPI, contact.SourceImport, contact.SourceManual, contact.SourceInstance:
+	case contactsource.API, contactsource.Import, contactsource.Manual, contactsource.Instance:
 		return true
-	case contact.SourceEventSource:
+	case contactsource.EventSource:
 		return in.ServerOnly
-	case contact.SourceTracker, contact.SourceOnsiteForm:
+	case contactsource.Tracker, contactsource.OnsiteForm:
 		return false
 	}
 	return false
@@ -173,7 +175,7 @@ type CustomFieldUpdateInput struct {
 	// the last write wins (ADR 0205).
 	Revision *int64
 	Name     patch.Field[string]
-	Type     patch.Field[customfield.Type]
+	Type     patch.Field[customfieldtype.Type]
 }
 
 // CustomField returns the Custom field with the given id, ErrCustomFieldNotFound when the Workspace
@@ -239,19 +241,19 @@ func (m *Module) CustomFieldsByKey(ctx context.Context, s *ent.Scoped, keys []st
 // float64 (encoding/json) or json.Number; booleans to bool; a string in one of the ISO forms of a
 // date is a datetime (localcalendar.IsISODate); everything else (other strings, objects, arrays,
 // null) is treated as a string definition.
-func inferFieldType(v any) customfield.Type {
+func inferFieldType(v any) customfieldtype.Type {
 	switch val := v.(type) {
 	case bool:
-		return customfield.TypeBool
+		return customfieldtype.Bool
 	case float64, float32, int, int64, json.Number:
-		return customfield.TypeNumber
+		return customfieldtype.Number
 	case string:
 		if localcalendar.IsISODate(val) {
-			return customfield.TypeDatetime
+			return customfieldtype.Datetime
 		}
-		return customfield.TypeString
+		return customfieldtype.String
 	default:
-		return customfield.TypeString
+		return customfieldtype.String
 	}
 }
 
@@ -260,20 +262,20 @@ func inferFieldType(v any) customfield.Type {
 // boolean field a JSON boolean, a string field a JSON string, and a datetime field a string in an
 // ISO form ingest reads as a datetime (localcalendar.IsISODate). An object, a list and null are
 // read by no type, and "42" is no number.
-func TypeReads(t customfield.Type, value any) bool {
+func TypeReads(t customfieldtype.Type, value any) bool {
 	switch t {
-	case customfield.TypeNumber:
+	case customfieldtype.Number:
 		switch value.(type) {
 		case float64, float32, int, int64, json.Number:
 			return true
 		}
-	case customfield.TypeBool:
+	case customfieldtype.Bool:
 		_, ok := value.(bool)
 		return ok
-	case customfield.TypeString:
+	case customfieldtype.String:
 		_, ok := value.(string)
 		return ok
-	case customfield.TypeDatetime:
+	case customfieldtype.Datetime:
 		s, ok := value.(string)
 		return ok && localcalendar.IsISODate(s)
 	}
@@ -283,16 +285,16 @@ func TypeReads(t customfield.Type, value any) bool {
 // jsonTypesRead is the one table of what a Custom field of each type reads: the JSON type
 // (jsonb_typeof, jsonpath's type()) of its value. A datetime field reads a string, of which only
 // those in an ISO form (TypeReads).
-var jsonTypesRead = map[customfield.Type]string{
-	customfield.TypeNumber:   "number",
-	customfield.TypeBool:     "boolean",
-	customfield.TypeString:   "string",
-	customfield.TypeDatetime: "string",
+var jsonTypesRead = map[customfieldtype.Type]string{
+	customfieldtype.Number:   "number",
+	customfieldtype.Bool:     "boolean",
+	customfieldtype.String:   "string",
+	customfieldtype.Datetime: "string",
 }
 
 // ReadJSONType is the JSON type of the value a Custom field of type t reads (TypeReads), false for
 // a type the table does not list.
-func ReadJSONType(t customfield.Type) (string, bool) {
+func ReadJSONType(t customfieldtype.Type) (string, bool) {
 	kind, ok := jsonTypesRead[t]
 	return kind, ok
 }
@@ -300,7 +302,7 @@ func ReadJSONType(t customfield.Type) (string, bool) {
 // UnreadCount is how many of the Workspace's Contacts hold a stored value for the field that a
 // Custom field of type t does not read (TypeReads, ADR 0247): what a retype to t leaves out of
 // the field's tests. A missing key and a JSON null are no value, and are not counted.
-func (m *Module) UnreadCount(ctx context.Context, s *ent.Scoped, id int64, t customfield.Type) (UnreadCount, error) {
+func (m *Module) UnreadCount(ctx context.Context, s *ent.Scoped, id int64, t customfieldtype.Type) (UnreadCount, error) {
 	field, err := m.CustomField(ctx, s, id)
 	if err != nil {
 		return UnreadCount{}, err
@@ -315,7 +317,7 @@ type UnreadCount struct {
 	Count int
 }
 
-func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t customfield.Type) (int, error) {
+func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t customfieldtype.Type) (int, error) {
 	read, ok := ReadJSONType(t)
 	if !ok {
 		return 0, fmt.Errorf("count unread values of %q: no type %q", field.Key, t)
@@ -345,9 +347,9 @@ func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t c
 		return 0, fmt.Errorf("count values of %q that %s does not read: %w", field.Key, t, err)
 	}
 	switch t {
-	case customfield.TypeNumber, customfield.TypeBool, customfield.TypeString:
+	case customfieldtype.Number, customfieldtype.Bool, customfieldtype.String:
 		return unread, nil
-	case customfield.TypeDatetime:
+	case customfieldtype.Datetime:
 	}
 	// A datetime reads a string in an ISO form, which only the Go reading tells apart: the strings
 	// are counted by distinct value.

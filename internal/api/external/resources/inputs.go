@@ -12,8 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -45,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
@@ -54,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -310,7 +310,7 @@ type Inputs interface {
 	// goverter:enum:map CustomFieldTypeNumber TypeNumber
 	// goverter:enum:map CustomFieldTypeBool TypeBool
 	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
-	CustomFieldType(source externalapi.CustomFieldType) customfield.Type
+	CustomFieldType(source externalapi.CustomFieldType) customfieldtype.Type
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171). The customer's server vouches for the keys
 	// it sends, so they replace those of a Contact found by its subjectId (ADR 0265).
@@ -457,7 +457,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source externalapi.EngagementTrackingChannel) channels.Channel
 	// goverter:enum:transform value
-	EngagementTrackingState(source externalapi.EngagementTrackingState) engagementtrackingconsent.State
+	EngagementTrackingState(source externalapi.EngagementTrackingState) trackingconsent.State
 	// The Engagement tracking consent a batch item carries.
 	ContactEngagementTracking(source externalapi.ContactEngagementTrackingInput) engagementtracking.ContactObservations
 	EngagementTrackingObservation(source externalapi.EngagementTrackingObservationInput) engagementtracking.Observation
@@ -527,10 +527,10 @@ func namePatch(o externalapi.OptName) patch.Field[string]       { return convert
 func namePtrIn(o externalapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type through the enum's method.
-func customFieldTypePatch(c Inputs, o externalapi.OptCustomFieldType) patch.Field[customfield.Type] {
+func customFieldTypePatch(c Inputs, o externalapi.OptCustomFieldType) patch.Field[customfieldtype.Type] {
 	v, ok := o.Get()
 	if !ok {
-		return patch.Keep[customfield.Type]()
+		return patch.Keep[customfieldtype.Type]()
 	}
 	return patch.Set(c.CustomFieldType(v))
 }

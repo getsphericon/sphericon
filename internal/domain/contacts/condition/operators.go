@@ -5,9 +5,9 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // The meaning of each operator of the contract (conditiontree), decided by a switch over its
@@ -210,21 +210,21 @@ type Tests struct {
 // what fits, which the API lists as each Custom field's conditionTests. A text test's contains is
 // the membership of a JSON array, read from a string field; a number or boolean field's eq and neq
 // take an operand written as text and read as the field's type (ADR 0247). No type takes notSet: a field not set is no test of its type.
-var customFieldTests = map[customfield.Type]Tests{
-	customfield.TypeString: {
+var customFieldTests = map[customfieldtype.Type]Tests{
+	customfieldtype.String: {
 		Text:     []conditiontree.TextOperator{conditiontree.TextEq, conditiontree.TextNeq, conditiontree.TextContains},
 		Presence: []conditiontree.PresenceOperator{conditiontree.PresenceSet},
 	},
-	customfield.TypeBool: {
+	customfieldtype.Bool: {
 		Text:     []conditiontree.TextOperator{conditiontree.TextEq, conditiontree.TextNeq},
 		Presence: []conditiontree.PresenceOperator{conditiontree.PresenceSet},
 	},
-	customfield.TypeNumber: {
+	customfieldtype.Number: {
 		Text:     []conditiontree.TextOperator{conditiontree.TextEq, conditiontree.TextNeq},
 		Number:   conditiontree.NumberOperators,
 		Presence: []conditiontree.PresenceOperator{conditiontree.PresenceSet},
 	},
-	customfield.TypeDatetime: {
+	customfieldtype.Datetime: {
 		Moment:     conditiontree.MomentOperators,
 		WithinLast: true,
 		Presence:   []conditiontree.PresenceOperator{conditiontree.PresenceSet},
@@ -232,6 +232,6 @@ var customFieldTests = map[customfield.Type]Tests{
 }
 
 // CustomFieldTests is what a Condition may ask of a Custom field of type t.
-func CustomFieldTests(t customfield.Type) Tests {
+func CustomFieldTests(t customfieldtype.Type) Tests {
 	return customFieldTests[t]
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // BindingCreate is the builder for creating a Binding entity.
@@ -67,7 +68,7 @@ func (_c *BindingCreate) SetIntegrationID(v int64) *BindingCreate {
 }
 
 // SetChannel sets the "channel" field.
-func (_c *BindingCreate) SetChannel(v binding.Channel) *BindingCreate {
+func (_c *BindingCreate) SetChannel(v channels.Channel) *BindingCreate {
 	_c.mutation.SetChannel(v)
 	return _c
 }

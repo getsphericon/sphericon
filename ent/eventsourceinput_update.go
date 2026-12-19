@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 // EventSourceInputUpdate is the builder for updating EventSourceInput entities.
@@ -85,13 +86,13 @@ func (_u *EventSourceInputUpdate) SetNillableEnabled(v *bool) *EventSourceInputU
 }
 
 // SetTrustState sets the "trust_state" field.
-func (_u *EventSourceInputUpdate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputUpdate {
+func (_u *EventSourceInputUpdate) SetTrustState(v inputtrust.State) *EventSourceInputUpdate {
 	_u.mutation.SetTrustState(v)
 	return _u
 }
 
 // SetNillableTrustState sets the "trust_state" field if the given value is not nil.
-func (_u *EventSourceInputUpdate) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputUpdate {
+func (_u *EventSourceInputUpdate) SetNillableTrustState(v *inputtrust.State) *EventSourceInputUpdate {
 	if v != nil {
 		_u.SetTrustState(*v)
 	}
@@ -380,13 +381,13 @@ func (_u *EventSourceInputUpdateOne) SetNillableEnabled(v *bool) *EventSourceInp
 }
 
 // SetTrustState sets the "trust_state" field.
-func (_u *EventSourceInputUpdateOne) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputUpdateOne {
+func (_u *EventSourceInputUpdateOne) SetTrustState(v inputtrust.State) *EventSourceInputUpdateOne {
 	_u.mutation.SetTrustState(v)
 	return _u
 }
 
 // SetNillableTrustState sets the "trust_state" field if the given value is not nil.
-func (_u *EventSourceInputUpdateOne) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputUpdateOne {
+func (_u *EventSourceInputUpdateOne) SetNillableTrustState(v *inputtrust.State) *EventSourceInputUpdateOne {
 	if v != nil {
 		_u.SetTrustState(*v)
 	}

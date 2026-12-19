@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 const (
@@ -82,26 +83,10 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// ProcessingState defines the type for the "processing_state" enum field.
-type ProcessingState string
-
-// ProcessingState values.
-const (
-	ProcessingStatePending  ProcessingState = "pending"
-	ProcessingStateApplied  ProcessingState = "applied"
-	ProcessingStateConflict ProcessingState = "conflict"
-	ProcessingStateInvalid  ProcessingState = "invalid"
-	ProcessingStateFailed   ProcessingState = "failed"
-)
-
-func (ps ProcessingState) String() string {
-	return string(ps)
-}
-
 // ProcessingStateValidator is a validator for the "processing_state" field enum values. It is called by the builders before save.
-func ProcessingStateValidator(ps ProcessingState) error {
+func ProcessingStateValidator(ps storeorderprocessing.State) error {
 	switch ps {
-	case ProcessingStatePending, ProcessingStateApplied, ProcessingStateConflict, ProcessingStateInvalid, ProcessingStateFailed:
+	case "pending", "applied", "conflict", "invalid", "failed":
 		return nil
 	default:
 		return fmt.Errorf("storeorderevent: invalid enum value for processing_state field: %q", ps)
@@ -184,8 +169,3 @@ const (
 	ReadsOf_HasConnectionWith = "Connection"
 	ReadsOf_ByConnectionField = "Connection"
 )
-
-// Values is every value of the ProcessingState enum, in the schema's order.
-func (ProcessingState) Values() []string {
-	return []string{"pending", "applied", "conflict", "invalid", "failed"}
-}

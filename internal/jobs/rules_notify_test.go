@@ -14,7 +14,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -29,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -61,7 +61,7 @@ func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text str
 func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) int64 {
 	t.Helper()
 	// test writes: the Contact a Rule's Notice is about
-	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceAPI,
+	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API,
 		contacts.CreateInput{Email: &email, FirstName: &name})
 	require.NoError(t, err)
 	return c.ID

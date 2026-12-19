@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // A click that a concurrent one beat to the opt-out finds it written when its insert goes ahead
@@ -65,7 +66,7 @@ func firstOptOut(ctx context.Context, dest string) func(ts *ent.Scoped, _ events
 		// test writes: the first opt-out is the write the racing opt-out under test is compared with
 		added, err := unsubscribes.New().Add(ctx, ts, unsubscribes.OptOut{
 			Channel: channels.Email, Destination: dest, Source: sendingsource.Everything(),
-			Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
+			Via: unsubscribevia.Link, At: consentstamps.At(time.Now()),
 		})
 		if err == nil && added.ID == 0 {
 			return errors.New("the first click found the opt-out already written")

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 // EventSourceInput is the model entity for the EventSourceInput schema.
@@ -36,7 +37,7 @@ type EventSourceInput struct {
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// TrustState holds the value of the "trust_state" field.
-	TrustState eventsourceinput.TrustState `json:"trust_state,omitempty"`
+	TrustState inputtrust.State `json:"trust_state,omitempty"`
 	// LastDeliveredAt holds the value of the "last_delivered_at" field.
 	LastDeliveredAt *time.Time `json:"last_delivered_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -176,7 +177,7 @@ func (_m *EventSourceInput) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field trust_state", values[i])
 			} else if value.Valid {
-				_m.TrustState = eventsourceinput.TrustState(value.String)
+				_m.TrustState = inputtrust.State(value.String)
 			}
 		case eventsourceinput.FieldLastDeliveredAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

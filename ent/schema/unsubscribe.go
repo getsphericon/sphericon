@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -82,7 +84,7 @@ func (Unsubscribe) Fields() []ent.Field {
 		// 0213). The opt-out means the same whatever way it was made, but for who may lift it: only an `api` one
 		// is lifted by the customer's server, and a later opt-out by any other way takes it over (ADR 0270, ADR 0277).
 		field.Enum("via").
-			Values("keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action").
+			GoType(unsubscribevia.Via("")).
 			Optional().
 			Nillable(),
 		// The contact this destination belongs to, when known. Display only;

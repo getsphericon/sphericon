@@ -47,15 +47,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
 // State is whether a Destination agreed to be tracked.
-type State = engagementtrackingconsent.State
+type State = trackingconsent.State
 
 // The states of a consent.
 const (
-	Granted = engagementtrackingconsent.StateGranted
-	Denied  = engagementtrackingconsent.StateDenied
+	Granted = trackingconsent.Granted
+	Denied  = trackingconsent.Denied
 )
 
 // Provenance is who recorded a consent: the person on a page reached from a message (page), a
@@ -770,11 +771,11 @@ func trackedIn(workspaceColumn, destination string, channel channels.Channel, df
 }
 
 // readingOf is how a recorded consent reads.
-func readingOf(s engagementtrackingconsent.State) Reading {
+func readingOf(s trackingconsent.State) Reading {
 	switch s {
-	case engagementtrackingconsent.StateGranted:
+	case trackingconsent.Granted:
 		return ReadingGranted
-	case engagementtrackingconsent.StateDenied:
+	case trackingconsent.Denied:
 		return ReadingDenied
 	}
 	panic("engagementtracking: unknown consent state " + string(s))

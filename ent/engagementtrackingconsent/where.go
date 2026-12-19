@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
 // ID filters vertices based on their ID field.
@@ -273,23 +274,33 @@ func DestinationContainsFold(v string) predicate.EngagementTrackingConsent {
 }
 
 // StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v State) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldState, v))
+func StateEQ(v trackingconsent.State) predicate.EngagementTrackingConsent {
+	vc := v
+	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldState, vc))
 }
 
 // StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v State) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldNEQ(FieldState, v))
+func StateNEQ(v trackingconsent.State) predicate.EngagementTrackingConsent {
+	vc := v
+	return predicate.EngagementTrackingConsent(sql.FieldNEQ(FieldState, vc))
 }
 
 // StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...State) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldIn(FieldState, vs...))
+func StateIn(vs ...trackingconsent.State) predicate.EngagementTrackingConsent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EngagementTrackingConsent(sql.FieldIn(FieldState, v...))
 }
 
 // StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...State) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldNotIn(FieldState, vs...))
+func StateNotIn(vs ...trackingconsent.State) predicate.EngagementTrackingConsent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EngagementTrackingConsent(sql.FieldNotIn(FieldState, v...))
 }
 
 // ProvenanceEQ applies the EQ predicate on the "provenance" field.

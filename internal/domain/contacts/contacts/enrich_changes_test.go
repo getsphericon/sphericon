@@ -6,10 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // An upsert that gives a Custom field the value it holds writes nothing and records nothing, and
@@ -22,7 +22,7 @@ func TestEnrichmentWritesAndRecordsExactlyTheCustomFieldChangesItFound(t *testin
 	upsert := func(plan string) int64 {
 		t.Helper()
 		// test writes: Upsert is the operation under test
-		res, err := m.Upsert(t.Context(), acme, contact.SourceManual, contacts.UpsertInput{
+		res, err := m.Upsert(t.Context(), acme, contactsource.Manual, contacts.UpsertInput{
 			Email: new("Alice@example.com"), CustomFields: map[string]any{"plan": plan},
 		})
 		require.NoError(t, err)

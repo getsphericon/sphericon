@@ -9,12 +9,12 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
@@ -204,15 +204,15 @@ func ReadTags(cell string) ([]string, csvimport.Reason) {
 // ReadCustomField is the value of a Custom field of type t: a number written with sep, a boolean,
 // a datetime in format f, or a string as written (trimmed). The value is of the JSON type the
 // field's type reads (TypeReads).
-func ReadCustomField(t customfield.Type, cell string, sep csvimport.DecimalSeparator, f csvimport.DateFormat) (any, csvimport.Reason) {
+func ReadCustomField(t customfieldtype.Type, cell string, sep csvimport.DecimalSeparator, f csvimport.DateFormat) (any, csvimport.Reason) {
 	switch t {
-	case customfield.TypeNumber:
+	case customfieldtype.Number:
 		return asAny(ReadNumber(cell, sep))
-	case customfield.TypeBool:
+	case customfieldtype.Bool:
 		return asAny(ReadBool(cell))
-	case customfield.TypeDatetime:
+	case customfieldtype.Datetime:
 		return asAny(ReadDatetime(cell, f))
-	case customfield.TypeString:
+	case customfieldtype.String:
 		// A string is the cell as written, below.
 	}
 	return strings.TrimSpace(cell), ""

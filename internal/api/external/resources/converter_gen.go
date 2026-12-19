@@ -6,6 +6,8 @@ package resources
 import (
 	"context"
 	"fmt"
+	"time"
+
 	ent "github.com/getsphericon/sphericon/ent"
 	automation "github.com/getsphericon/sphericon/ent/automation"
 	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
@@ -15,15 +17,9 @@ import (
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
 	connection "github.com/getsphericon/sphericon/ent/connection"
-	contact "github.com/getsphericon/sphericon/ent/contact"
-	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	rule "github.com/getsphericon/sphericon/ent/rule"
-	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
-	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
-	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
 	webhookendpoint "github.com/getsphericon/sphericon/ent/webhookendpoint"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	external "github.com/getsphericon/sphericon/gen/external"
@@ -77,6 +73,8 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -89,14 +87,17 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	window "github.com/getsphericon/sphericon/libs/calendar/window"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	emailblocksrender "github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
-	"time"
 )
 
 type ConverterImpl struct{}
@@ -1884,22 +1885,22 @@ func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGet
 	}
 	return externalapiContactsGetOKHeaders
 }
-func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) external.ContactExportSource {
+func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Source) external.ContactExportSource {
 	var externalapiContactExportSource external.ContactExportSource
 	switch source {
-	case contact.SourceAPI:
+	case contactsource.API:
 		externalapiContactExportSource = external.ContactExportSourceAPI
-	case contact.SourceEventSource:
+	case contactsource.EventSource:
 		externalapiContactExportSource = external.ContactExportSourceEventSource
-	case contact.SourceImport:
+	case contactsource.Import:
 		externalapiContactExportSource = external.ContactExportSourceImport
-	case contact.SourceInstance:
+	case contactsource.Instance:
 		externalapiContactExportSource = external.ContactExportSourceInstance
-	case contact.SourceManual:
+	case contactsource.Manual:
 		externalapiContactExportSource = external.ContactExportSourceManual
-	case contact.SourceOnsiteForm:
+	case contactsource.OnsiteForm:
 		externalapiContactExportSource = external.ContactExportSourceOnsiteForm
-	case contact.SourceTracker:
+	case contactsource.Tracker:
 		externalapiContactExportSource = external.ContactExportSourceTracker
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2014,16 +2015,16 @@ func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) external.
 	}
 	return externalapiCustomFieldResource
 }
-func (c *ConverterImpl) CustomFieldTypeToResource(source customfield.Type) external.CustomFieldType {
+func (c *ConverterImpl) CustomFieldTypeToResource(source customfieldtype.Type) external.CustomFieldType {
 	var externalapiCustomFieldType external.CustomFieldType
 	switch source {
-	case customfield.TypeBool:
+	case customfieldtype.Bool:
 		externalapiCustomFieldType = external.CustomFieldTypeBool
-	case customfield.TypeDatetime:
+	case customfieldtype.Datetime:
 		externalapiCustomFieldType = external.CustomFieldTypeDatetime
-	case customfield.TypeNumber:
+	case customfieldtype.Number:
 		externalapiCustomFieldType = external.CustomFieldTypeNumber
-	case customfield.TypeString:
+	case customfieldtype.String:
 		externalapiCustomFieldType = external.CustomFieldTypeString
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2430,12 +2431,12 @@ func (c *ConverterImpl) EngagementTrackingRecordedToResource(source engagementtr
 	externalapiRecordedEngagementTrackingConsent.Consent = c.EngagementTrackingConsentToResource(source.Consent)
 	return externalapiRecordedEngagementTrackingConsent
 }
-func (c *ConverterImpl) EngagementTrackingStateToResource(source engagementtrackingconsent.State) external.EngagementTrackingState {
+func (c *ConverterImpl) EngagementTrackingStateToResource(source trackingconsent.State) external.EngagementTrackingState {
 	var externalapiEngagementTrackingState external.EngagementTrackingState
 	switch source {
-	case engagementtrackingconsent.StateDenied:
+	case trackingconsent.Denied:
 		externalapiEngagementTrackingState = external.EngagementTrackingStateDenied
-	case engagementtrackingconsent.StateGranted:
+	case trackingconsent.Granted:
 		externalapiEngagementTrackingState = external.EngagementTrackingStateGranted
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -3110,30 +3111,30 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) e
 	externalapiOptOutMessage.AutomationId = nilEntityID(source.AutomationID)
 	return externalapiOptOutMessage
 }
-func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
+func (c *ConverterImpl) OptOutViaToResource(source unsubscribevia.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
-	case unsubscribe.ViaAPI:
+	case unsubscribevia.API:
 		externalapiOptOutVia = external.OptOutViaAPI
-	case unsubscribe.ViaAction:
+	case unsubscribevia.Action:
 		externalapiOptOutVia = external.OptOutViaAction
-	case unsubscribe.ViaAddressChange:
+	case unsubscribevia.AddressChange:
 		externalapiOptOutVia = external.OptOutViaAddressChange
-	case unsubscribe.ViaBlock:
+	case unsubscribevia.Block:
 		externalapiOptOutVia = external.OptOutViaBlock
-	case unsubscribe.ViaButton:
+	case unsubscribevia.Button:
 		externalapiOptOutVia = external.OptOutViaButton
-	case unsubscribe.ViaImported:
+	case unsubscribevia.Imported:
 		externalapiOptOutVia = external.OptOutViaImported
-	case unsubscribe.ViaKeyword:
+	case unsubscribevia.Keyword:
 		externalapiOptOutVia = external.OptOutViaKeyword
-	case unsubscribe.ViaLink:
+	case unsubscribevia.Link:
 		externalapiOptOutVia = external.OptOutViaLink
-	case unsubscribe.ViaManual:
+	case unsubscribevia.Manual:
 		externalapiOptOutVia = external.OptOutViaManual
-	case unsubscribe.ViaOneClick:
+	case unsubscribevia.OneClick:
 		externalapiOptOutVia = external.OptOutViaOneClick
-	case unsubscribe.ViaRefusedSend:
+	case unsubscribevia.RefusedSend:
 		externalapiOptOutVia = external.OptOutViaRefusedSend
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4544,18 +4545,18 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return externalapiStepSkipReason
 }
-func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) external.StoreOrderEventOutcome {
+func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) external.StoreOrderEventOutcome {
 	var externalapiStoreOrderEventOutcome external.StoreOrderEventOutcome
 	switch source {
-	case storeorderevent.ProcessingStateApplied:
+	case storeorderprocessing.Applied:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeApplied
-	case storeorderevent.ProcessingStateConflict:
+	case storeorderprocessing.Conflict:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeConflict
-	case storeorderevent.ProcessingStateFailed:
+	case storeorderprocessing.Failed:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeFailed
-	case storeorderevent.ProcessingStateInvalid:
+	case storeorderprocessing.Invalid:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeInvalid
-	case storeorderevent.ProcessingStatePending:
+	case storeorderprocessing.Pending:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomePending
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4613,16 +4614,16 @@ func (c *ConverterImpl) SuppressionList(source pagination.NewestPage[*ent.Suppre
 	externalapiSuppressionList.NextCursor = omitEmpty(source.Next)
 	return &externalapiSuppressionList
 }
-func (c *ConverterImpl) SuppressionReasonToResource(source suppression.Reason) external.SuppressionReason {
+func (c *ConverterImpl) SuppressionReasonToResource(source suppressionfact.Reason) external.SuppressionReason {
 	var externalapiSuppressionReason external.SuppressionReason
 	switch source {
-	case suppression.ReasonBounce:
+	case suppressionfact.Bounce:
 		externalapiSuppressionReason = external.SuppressionReasonBounce
-	case suppression.ReasonComplaint:
+	case suppressionfact.Complaint:
 		externalapiSuppressionReason = external.SuppressionReasonComplaint
-	case suppression.ReasonManual:
+	case suppressionfact.Manual:
 		externalapiSuppressionReason = external.SuppressionReasonManual
-	case suppression.ReasonSoftBounceRun:
+	case suppressionfact.SoftBounceRun:
 		externalapiSuppressionReason = external.SuppressionReasonSoftBounceRun
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

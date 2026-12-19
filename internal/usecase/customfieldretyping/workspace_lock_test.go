@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // dateHasIt tests Duff's has_it with a moment test, which fits a datetime field and no string one.
@@ -48,7 +48,7 @@ func newRetypeRace(t *testing.T) *retypeRace {
 	}}
 	r.retype = testhelper.Writer{Name: "retype", Run: func() error {
 		// test writes: the retype is the write under test: the callers assert it waits for the Workspace's lock
-		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Type: patch.Set(customfield.TypeString)})
+		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Type: patch.Set(customfieldtype.String)})
 		return err
 	}}
 	r.saveSegment = testhelper.Writer{Name: "save", Run: func() error {
@@ -70,7 +70,7 @@ func newRetypeRace(t *testing.T) *retypeRace {
 	return r
 }
 
-func (r *retypeRace) fieldType(t *testing.T) customfield.Type {
+func (r *retypeRace) fieldType(t *testing.T) customfieldtype.Type {
 	t.Helper()
 	return r.field(t).Type
 }
@@ -105,7 +105,7 @@ func TestRetypingACustomFieldWaitsForASaveThatTestsIt(t *testing.T) {
 			require.ErrorAs(t, errs["retype"], &used)
 			kept := r.fieldType(t)
 			assert.Equal(t, []liveuse.User{{Kind: tc.kind, ID: *r.savedID, Name: "Has it lately"}}, used.Users)
-			assert.Equal(t, customfield.TypeDatetime, kept, "the field the save tests keeps its type")
+			assert.Equal(t, customfieldtype.Datetime, kept, "the field the save tests keeps its type")
 		})
 	}
 }
@@ -129,7 +129,7 @@ func TestASaveBehindARetypeIsCheckedAgainstTheNewType(t *testing.T) {
 			require.NoError(t, errs["retype"])
 			require.ErrorIs(t, errs["save"], tc.refusal)
 			retyped := r.fieldType(t)
-			assert.Equal(t, customfield.TypeString, retyped)
+			assert.Equal(t, customfieldtype.String, retyped)
 		})
 	}
 }

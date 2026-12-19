@@ -6,6 +6,8 @@ package resources
 import (
 	"encoding/json"
 	"fmt"
+	"time"
+
 	ent "github.com/getsphericon/sphericon/ent"
 	automation "github.com/getsphericon/sphericon/ent/automation"
 	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
@@ -16,22 +18,15 @@ import (
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	consentrecord "github.com/getsphericon/sphericon/ent/consentrecord"
-	contact "github.com/getsphericon/sphericon/ent/contact"
-	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
-	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	rule "github.com/getsphericon/sphericon/ent/rule"
-	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
-	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
-	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
-	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
 	webhookendpoint "github.com/getsphericon/sphericon/ent/webhookendpoint"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
@@ -104,10 +99,13 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -119,13 +117,15 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	sms "github.com/getsphericon/sphericon/libs/sms"
-	"time"
 )
 
 type ConverterImpl struct{}
@@ -2265,22 +2265,22 @@ func (c *ConverterImpl) ContactCsvExportLink(source contactsexport.Link) *site.S
 	siteapiSiteContactCsvExportLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return &siteapiSiteContactCsvExportLink
 }
-func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) site.ContactExportSource {
+func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Source) site.ContactExportSource {
 	var siteapiContactExportSource site.ContactExportSource
 	switch source {
-	case contact.SourceAPI:
+	case contactsource.API:
 		siteapiContactExportSource = site.ContactExportSourceAPI
-	case contact.SourceEventSource:
+	case contactsource.EventSource:
 		siteapiContactExportSource = site.ContactExportSourceEventSource
-	case contact.SourceImport:
+	case contactsource.Import:
 		siteapiContactExportSource = site.ContactExportSourceImport
-	case contact.SourceInstance:
+	case contactsource.Instance:
 		siteapiContactExportSource = site.ContactExportSourceInstance
-	case contact.SourceManual:
+	case contactsource.Manual:
 		siteapiContactExportSource = site.ContactExportSourceManual
-	case contact.SourceOnsiteForm:
+	case contactsource.OnsiteForm:
 		siteapiContactExportSource = site.ContactExportSourceOnsiteForm
-	case contact.SourceTracker:
+	case contactsource.Tracker:
 		siteapiContactExportSource = site.ContactExportSourceTracker
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2350,14 +2350,14 @@ func (c *ConverterImpl) ContactImportDecimalSeparator(source csvimport.DecimalSe
 	}
 	return siteapiContactImportDecimalSeparator
 }
-func (c *ConverterImpl) ContactImportDelimiter(source contactimport.Delimiter) site.ContactImportDelimiter {
+func (c *ConverterImpl) ContactImportDelimiter(source csvimport.Delimiter) site.ContactImportDelimiter {
 	var siteapiContactImportDelimiter site.ContactImportDelimiter
 	switch source {
-	case contactimport.DelimiterComma:
+	case csvimport.DelimiterComma:
 		siteapiContactImportDelimiter = site.ContactImportDelimiterComma
-	case contactimport.DelimiterSemicolon:
+	case csvimport.DelimiterSemicolon:
 		siteapiContactImportDelimiter = site.ContactImportDelimiterSemicolon
-	case contactimport.DelimiterTab:
+	case csvimport.DelimiterTab:
 		siteapiContactImportDelimiter = site.ContactImportDelimiterTab
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2488,20 +2488,20 @@ func (c *ConverterImpl) ContactImportReportLink(source contactimports.ReportLink
 	siteapiDownloadLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return siteapiDownloadLink
 }
-func (c *ConverterImpl) ContactImportState(source contactimport.ProgressState) site.ContactImportProgressState {
+func (c *ConverterImpl) ContactImportState(source csvimport.ProgressState) site.ContactImportProgressState {
 	var siteapiContactImportProgressState site.ContactImportProgressState
 	switch source {
-	case contactimport.ProgressStateCancelled:
+	case csvimport.ProgressStateCancelled:
 		siteapiContactImportProgressState = site.ContactImportProgressStateCancelled
-	case contactimport.ProgressStateDone:
+	case csvimport.ProgressStateDone:
 		siteapiContactImportProgressState = site.ContactImportProgressStateDone
-	case contactimport.ProgressStateFailed:
+	case csvimport.ProgressStateFailed:
 		siteapiContactImportProgressState = site.ContactImportProgressStateFailed
-	case contactimport.ProgressStateReady:
+	case csvimport.ProgressStateReady:
 		siteapiContactImportProgressState = site.ContactImportProgressStateReady
-	case contactimport.ProgressStateRunning:
+	case csvimport.ProgressStateRunning:
 		siteapiContactImportProgressState = site.ContactImportProgressStateRunning
-	case contactimport.ProgressStateUploaded:
+	case csvimport.ProgressStateUploaded:
 		siteapiContactImportProgressState = site.ContactImportProgressStateUploaded
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2517,14 +2517,14 @@ func (c *ConverterImpl) ContactImportToResource(source contactimports.View) site
 	if pInt64 != nil {
 		siteapiSiteContactImport.ID = EntityID(*pInt64)
 	}
-	var pContactimportProgressState *contactimport.ProgressState
+	var pContactimportProgressState *csvimport.ProgressState
 	if source.Import != nil {
 		pContactimportProgressState = &source.Import.ProgressState
 	}
 	if pContactimportProgressState != nil {
 		siteapiSiteContactImport.ProgressState = c.ContactImportState(*pContactimportProgressState)
 	}
-	var pContactimportDelimiter *contactimport.Delimiter
+	var pContactimportDelimiter *csvimport.Delimiter
 	if source.Import != nil {
 		pContactimportDelimiter = &source.Import.Delimiter
 	}
@@ -2859,16 +2859,16 @@ func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) site.Site
 	}
 	return siteapiSiteCustomFieldResource
 }
-func (c *ConverterImpl) CustomFieldTypeToResource(source customfield.Type) site.CustomFieldType {
+func (c *ConverterImpl) CustomFieldTypeToResource(source customfieldtype.Type) site.CustomFieldType {
 	var siteapiCustomFieldType site.CustomFieldType
 	switch source {
-	case customfield.TypeBool:
+	case customfieldtype.Bool:
 		siteapiCustomFieldType = site.CustomFieldTypeBool
-	case customfield.TypeDatetime:
+	case customfieldtype.Datetime:
 		siteapiCustomFieldType = site.CustomFieldTypeDatetime
-	case customfield.TypeNumber:
+	case customfieldtype.Number:
 		siteapiCustomFieldType = site.CustomFieldTypeNumber
-	case customfield.TypeString:
+	case customfieldtype.String:
 		siteapiCustomFieldType = site.CustomFieldTypeString
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4824,30 +4824,30 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) s
 	siteapiOptOutMessage.AutomationId = nilEntityID(source.AutomationID)
 	return siteapiOptOutMessage
 }
-func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutVia {
+func (c *ConverterImpl) OptOutViaToResource(source unsubscribevia.Via) site.OptOutVia {
 	var siteapiOptOutVia site.OptOutVia
 	switch source {
-	case unsubscribe.ViaAPI:
+	case unsubscribevia.API:
 		siteapiOptOutVia = site.OptOutViaAPI
-	case unsubscribe.ViaAction:
+	case unsubscribevia.Action:
 		siteapiOptOutVia = site.OptOutViaAction
-	case unsubscribe.ViaAddressChange:
+	case unsubscribevia.AddressChange:
 		siteapiOptOutVia = site.OptOutViaAddressChange
-	case unsubscribe.ViaBlock:
+	case unsubscribevia.Block:
 		siteapiOptOutVia = site.OptOutViaBlock
-	case unsubscribe.ViaButton:
+	case unsubscribevia.Button:
 		siteapiOptOutVia = site.OptOutViaButton
-	case unsubscribe.ViaImported:
+	case unsubscribevia.Imported:
 		siteapiOptOutVia = site.OptOutViaImported
-	case unsubscribe.ViaKeyword:
+	case unsubscribevia.Keyword:
 		siteapiOptOutVia = site.OptOutViaKeyword
-	case unsubscribe.ViaLink:
+	case unsubscribevia.Link:
 		siteapiOptOutVia = site.OptOutViaLink
-	case unsubscribe.ViaManual:
+	case unsubscribevia.Manual:
 		siteapiOptOutVia = site.OptOutViaManual
-	case unsubscribe.ViaOneClick:
+	case unsubscribevia.OneClick:
 		siteapiOptOutVia = site.OptOutViaOneClick
-	case unsubscribe.ViaRefusedSend:
+	case unsubscribevia.RefusedSend:
 		siteapiOptOutVia = site.OptOutViaRefusedSend
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -6367,16 +6367,16 @@ func (c *ConverterImpl) SegmentErasureJobToResource(source *ent.SegmentErasure) 
 	}
 	return siteapiSiteSegmentErasureJob
 }
-func (c *ConverterImpl) SegmentErasureStateToResource(source segmenterasure.ProgressState) site.SiteSegmentErasureState {
+func (c *ConverterImpl) SegmentErasureStateToResource(source erasureprogress.State) site.SiteSegmentErasureState {
 	var siteapiSiteSegmentErasureState site.SiteSegmentErasureState
 	switch source {
-	case segmenterasure.ProgressStateCompleted:
+	case erasureprogress.Completed:
 		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateCompleted
-	case segmenterasure.ProgressStateRunning:
+	case erasureprogress.Running:
 		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateRunning
-	case segmenterasure.ProgressStateStopped:
+	case erasureprogress.Stopped:
 		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateStopped
-	case segmenterasure.ProgressStateStopping:
+	case erasureprogress.Stopping:
 		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateStopping
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7299,18 +7299,18 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return siteapiStepSkipReason
 }
-func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) site.StoreOrderEventOutcome {
+func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {
 	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
 	switch source {
-	case storeorderevent.ProcessingStateApplied:
+	case storeorderprocessing.Applied:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeApplied
-	case storeorderevent.ProcessingStateConflict:
+	case storeorderprocessing.Conflict:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeConflict
-	case storeorderevent.ProcessingStateFailed:
+	case storeorderprocessing.Failed:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeFailed
-	case storeorderevent.ProcessingStateInvalid:
+	case storeorderprocessing.Invalid:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeInvalid
-	case storeorderevent.ProcessingStatePending:
+	case storeorderprocessing.Pending:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomePending
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7351,16 +7351,16 @@ func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) si
 	}
 	return siteapiSuppressionChannel
 }
-func (c *ConverterImpl) SuppressionReasonToResource(source suppression.Reason) site.SuppressionReason {
+func (c *ConverterImpl) SuppressionReasonToResource(source suppressionfact.Reason) site.SuppressionReason {
 	var siteapiSuppressionReason site.SuppressionReason
 	switch source {
-	case suppression.ReasonBounce:
+	case suppressionfact.Bounce:
 		siteapiSuppressionReason = site.SuppressionReasonBounce
-	case suppression.ReasonComplaint:
+	case suppressionfact.Complaint:
 		siteapiSuppressionReason = site.SuppressionReasonComplaint
-	case suppression.ReasonManual:
+	case suppressionfact.Manual:
 		siteapiSuppressionReason = site.SuppressionReasonManual
-	case suppression.ReasonSoftBounceRun:
+	case suppressionfact.SoftBounceRun:
 		siteapiSuppressionReason = site.SuppressionReasonSoftBounceRun
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

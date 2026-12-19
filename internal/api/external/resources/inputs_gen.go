@@ -5,11 +5,10 @@ package resources
 
 import (
 	"fmt"
+
 	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	connection "github.com/getsphericon/sphericon/ent/connection"
-	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	external "github.com/getsphericon/sphericon/gen/external"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -36,11 +35,13 @@ import (
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -423,17 +424,17 @@ func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.P
 	contactsPageInput.Limit = limitIn(source.Limit)
 	return contactsPageInput
 }
-func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfield.Type {
-	var customfieldType customfield.Type
+func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {
+	var customfieldType customfieldtype.Type
 	switch source {
 	case external.CustomFieldTypeBool:
-		customfieldType = customfield.TypeBool
+		customfieldType = customfieldtype.Bool
 	case external.CustomFieldTypeDatetime:
-		customfieldType = customfield.TypeDatetime
+		customfieldType = customfieldtype.Datetime
 	case external.CustomFieldTypeNumber:
-		customfieldType = customfield.TypeNumber
+		customfieldType = customfieldtype.Number
 	case external.CustomFieldTypeString:
-		customfieldType = customfield.TypeString
+		customfieldType = customfieldtype.String
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -603,13 +604,13 @@ func (c *InputsImpl) EngagementTrackingObservation(source external.EngagementTra
 	engagementtrackingObservation.OccurredAt = timestampIn(source.OccurredAt)
 	return engagementtrackingObservation
 }
-func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingState) engagementtrackingconsent.State {
-	var engagementtrackingconsentState engagementtrackingconsent.State
+func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingState) trackingconsent.State {
+	var engagementtrackingconsentState trackingconsent.State
 	switch source {
 	case external.EngagementTrackingStateDenied:
-		engagementtrackingconsentState = engagementtrackingconsent.StateDenied
+		engagementtrackingconsentState = trackingconsent.Denied
 	case external.EngagementTrackingStateGranted:
-		engagementtrackingconsentState = engagementtrackingconsent.StateGranted
+		engagementtrackingconsentState = trackingconsent.Granted
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

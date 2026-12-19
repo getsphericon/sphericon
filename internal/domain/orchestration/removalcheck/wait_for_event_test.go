@@ -6,11 +6,11 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A Tag a Wait for event's matcher filter names, or its Condition tests, in a live version or a
@@ -33,10 +33,10 @@ func TestATagAWaitForEventNamesIsRefusedNamingTheAutomation(t *testing.T) {
 func TestACustomFieldAWaitForEventNamesHoldsItsType(t *testing.T) {
 	env := testhelper.Setup(t)
 	toText := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
-		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsWaitPlanKey, customfield.TypeString)
+		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsWaitPlanKey, customfieldtype.String)
 	})
 	toNumber := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
-		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsWaitPlanKey, customfield.TypeDatetime)
+		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsWaitPlanKey, customfieldtype.Datetime)
 	})
 
 	conditionHolder := liveuse.User{Kind: liveuse.Automation, ID: fixtures.AutomationDefinitionsWaitsOnWaitPlanID, Name: fixtures.AutomationDefinitionsWaitsOnWaitPlanName}

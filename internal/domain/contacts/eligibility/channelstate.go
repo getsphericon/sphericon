@@ -115,7 +115,7 @@ func bindingStates(dialect string, where func(t *sql.SelectTable) *sql.Predicate
 		firstBlocking(b, ls, stateLabel, string(StateMayReceive))
 	}), bindingStateColumn)
 	return sel.Where(sql.And(
-		sql.EQ(t.C(entbinding.FieldChannel), entbinding.ChannelTelegram.String()),
+		sql.EQ(t.C(entbinding.FieldChannel), string(channels.Telegram)),
 		where(t),
 	))
 }

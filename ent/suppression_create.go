@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // SuppressionCreate is the builder for creating a Suppression entity.
@@ -72,19 +73,19 @@ func (_c *SuppressionCreate) SetDestination(v string) *SuppressionCreate {
 }
 
 // SetReason sets the "reason" field.
-func (_c *SuppressionCreate) SetReason(v suppression.Reason) *SuppressionCreate {
+func (_c *SuppressionCreate) SetReason(v suppressionfact.Reason) *SuppressionCreate {
 	_c.mutation.SetReason(v)
 	return _c
 }
 
 // SetOrigin sets the "origin" field.
-func (_c *SuppressionCreate) SetOrigin(v suppression.Origin) *SuppressionCreate {
+func (_c *SuppressionCreate) SetOrigin(v suppressionfact.Origin) *SuppressionCreate {
 	_c.mutation.SetOrigin(v)
 	return _c
 }
 
 // SetNillableOrigin sets the "origin" field if the given value is not nil.
-func (_c *SuppressionCreate) SetNillableOrigin(v *suppression.Origin) *SuppressionCreate {
+func (_c *SuppressionCreate) SetNillableOrigin(v *suppressionfact.Origin) *SuppressionCreate {
 	if v != nil {
 		_c.SetOrigin(*v)
 	}
@@ -407,7 +408,7 @@ func (u *SuppressionUpsert) UpdateDestination() *SuppressionUpsert {
 }
 
 // SetReason sets the "reason" field.
-func (u *SuppressionUpsert) SetReason(v suppression.Reason) *SuppressionUpsert {
+func (u *SuppressionUpsert) SetReason(v suppressionfact.Reason) *SuppressionUpsert {
 	u.Set(suppression.FieldReason, v)
 	return u
 }
@@ -554,7 +555,7 @@ func (u *SuppressionUpsertOne) UpdateDestination() *SuppressionUpsertOne {
 }
 
 // SetReason sets the "reason" field.
-func (u *SuppressionUpsertOne) SetReason(v suppression.Reason) *SuppressionUpsertOne {
+func (u *SuppressionUpsertOne) SetReason(v suppressionfact.Reason) *SuppressionUpsertOne {
 	return u.Update(func(s *SuppressionUpsert) {
 		s.SetReason(v)
 	})
@@ -875,7 +876,7 @@ func (u *SuppressionUpsertBulk) UpdateDestination() *SuppressionUpsertBulk {
 }
 
 // SetReason sets the "reason" field.
-func (u *SuppressionUpsertBulk) SetReason(v suppression.Reason) *SuppressionUpsertBulk {
+func (u *SuppressionUpsertBulk) SetReason(v suppressionfact.Reason) *SuppressionUpsertBulk {
 	return u.Update(func(s *SuppressionUpsert) {
 		s.SetReason(v)
 	})

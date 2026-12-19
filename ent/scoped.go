@@ -117,14 +117,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -133,8 +137,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
@@ -14803,7 +14811,7 @@ func (x *BindingScopedCreate) SetIntegrationID(v int64) *BindingScopedCreate {
 const RoleOf_BindingScopedCreate_SetIntegrationID = RoleStep
 
 // SetChannel sets the "channel" field.
-func (x *BindingScopedCreate) SetChannel(v binding.Channel) *BindingScopedCreate {
+func (x *BindingScopedCreate) SetChannel(v channels.Channel) *BindingScopedCreate {
 	x.set = append(x.set, func(b *BindingCreate) { b.SetChannel(v) })
 	return x
 }
@@ -31084,7 +31092,7 @@ func (x *ContactScopedCreate) SetNillableAvatar(v *string) *ContactScopedCreate 
 const RoleOf_ContactScopedCreate_SetNillableAvatar = RoleStep
 
 // SetSource sets the "source" field.
-func (x *ContactScopedCreate) SetSource(v contact.Source) *ContactScopedCreate {
+func (x *ContactScopedCreate) SetSource(v contactsource.Source) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetSource(v) })
 	return x
 }
@@ -33929,7 +33937,7 @@ func (x *ContactImportScopedCreate) SetMemberName(v string) *ContactImportScoped
 const RoleOf_ContactImportScopedCreate_SetMemberName = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *ContactImportScopedCreate) SetProgressState(v contactimport.ProgressState) *ContactImportScopedCreate {
+func (x *ContactImportScopedCreate) SetProgressState(v csvimport.ProgressState) *ContactImportScopedCreate {
 	x.set = append(x.set, func(b *ContactImportCreate) { b.SetProgressState(v) })
 	return x
 }
@@ -33937,7 +33945,7 @@ func (x *ContactImportScopedCreate) SetProgressState(v contactimport.ProgressSta
 const RoleOf_ContactImportScopedCreate_SetProgressState = RoleStep
 
 // SetDelimiter sets the "delimiter" field.
-func (x *ContactImportScopedCreate) SetDelimiter(v contactimport.Delimiter) *ContactImportScopedCreate {
+func (x *ContactImportScopedCreate) SetDelimiter(v csvimport.Delimiter) *ContactImportScopedCreate {
 	x.set = append(x.set, func(b *ContactImportCreate) { b.SetDelimiter(v) })
 	return x
 }
@@ -34507,7 +34515,7 @@ func (x *ContactImportScopedUpdateOne) ClearMembershipID() *ContactImportScopedU
 const RoleOf_ContactImportScopedUpdateOne_ClearMembershipID = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *ContactImportScopedUpdateOne) SetProgressState(v contactimport.ProgressState) *ContactImportScopedUpdateOne {
+func (x *ContactImportScopedUpdateOne) SetProgressState(v csvimport.ProgressState) *ContactImportScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactImportUpdateOne) { b.SetProgressState(v) })
 	return x
 }
@@ -34517,7 +34525,7 @@ const RoleOf_ContactImportScopedUpdateOne_SetProgressState = RoleStep
 const SetsState_ContactImportScopedUpdateOne_SetProgressState = "ProgressState"
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *ContactImportScopedUpdateOne) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportScopedUpdateOne {
+func (x *ContactImportScopedUpdateOne) SetNillableProgressState(v *csvimport.ProgressState) *ContactImportScopedUpdateOne {
 	if v != nil {
 		x.SetProgressState(*v)
 	}
@@ -35225,7 +35233,7 @@ func (x *ContactImportScopedUpdate) ClearMembershipID() *ContactImportScopedUpda
 const RoleOf_ContactImportScopedUpdate_ClearMembershipID = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *ContactImportScopedUpdate) SetProgressState(v contactimport.ProgressState) *ContactImportScopedUpdate {
+func (x *ContactImportScopedUpdate) SetProgressState(v csvimport.ProgressState) *ContactImportScopedUpdate {
 	x.set = append(x.set, func(b *ContactImportUpdate) { b.SetProgressState(v) })
 	return x
 }
@@ -35235,7 +35243,7 @@ const RoleOf_ContactImportScopedUpdate_SetProgressState = RoleStep
 const SetsState_ContactImportScopedUpdate_SetProgressState = "ProgressState"
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *ContactImportScopedUpdate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportScopedUpdate {
+func (x *ContactImportScopedUpdate) SetNillableProgressState(v *csvimport.ProgressState) *ContactImportScopedUpdate {
 	if v != nil {
 		x.SetProgressState(*v)
 	}
@@ -38275,7 +38283,7 @@ func (x *CustomFieldScopedCreate) SetName(v string) *CustomFieldScopedCreate {
 const RoleOf_CustomFieldScopedCreate_SetName = RoleStep
 
 // SetType sets the "type" field.
-func (x *CustomFieldScopedCreate) SetType(v customfield.Type) *CustomFieldScopedCreate {
+func (x *CustomFieldScopedCreate) SetType(v customfieldtype.Type) *CustomFieldScopedCreate {
 	x.set = append(x.set, func(b *CustomFieldCreate) { b.SetType(v) })
 	return x
 }
@@ -38448,7 +38456,7 @@ func (u *CustomFieldScopedUpsert) UpdateName() *CustomFieldScopedUpsert {
 const RoleOf_CustomFieldScopedUpsert_UpdateName = RoleStep
 
 // SetType sets the "type" field.
-func (u *CustomFieldScopedUpsert) SetType(v customfield.Type) *CustomFieldScopedUpsert {
+func (u *CustomFieldScopedUpsert) SetType(v customfieldtype.Type) *CustomFieldScopedUpsert {
 	u.u.Set(customfield.FieldType, v)
 	return u
 }
@@ -38779,7 +38787,7 @@ func (x *CustomFieldScopedUpdateOne) SetNillableName(v *string) *CustomFieldScop
 const RoleOf_CustomFieldScopedUpdateOne_SetNillableName = RoleStep
 
 // SetType sets the "type" field.
-func (x *CustomFieldScopedUpdateOne) SetType(v customfield.Type) *CustomFieldScopedUpdateOne {
+func (x *CustomFieldScopedUpdateOne) SetType(v customfieldtype.Type) *CustomFieldScopedUpdateOne {
 	x.set = append(x.set, func(b *CustomFieldUpdateOne) { b.SetType(v) })
 	return x
 }
@@ -38787,7 +38795,7 @@ func (x *CustomFieldScopedUpdateOne) SetType(v customfield.Type) *CustomFieldSco
 const RoleOf_CustomFieldScopedUpdateOne_SetType = RoleStep
 
 // SetNillableType sets the "type" field if the given value is not nil.
-func (x *CustomFieldScopedUpdateOne) SetNillableType(v *customfield.Type) *CustomFieldScopedUpdateOne {
+func (x *CustomFieldScopedUpdateOne) SetNillableType(v *customfieldtype.Type) *CustomFieldScopedUpdateOne {
 	if v != nil {
 		x.SetType(*v)
 	}
@@ -38914,7 +38922,7 @@ func (x *CustomFieldScopedUpdate) SetNillableName(v *string) *CustomFieldScopedU
 const RoleOf_CustomFieldScopedUpdate_SetNillableName = RoleStep
 
 // SetType sets the "type" field.
-func (x *CustomFieldScopedUpdate) SetType(v customfield.Type) *CustomFieldScopedUpdate {
+func (x *CustomFieldScopedUpdate) SetType(v customfieldtype.Type) *CustomFieldScopedUpdate {
 	x.set = append(x.set, func(b *CustomFieldUpdate) { b.SetType(v) })
 	return x
 }
@@ -38922,7 +38930,7 @@ func (x *CustomFieldScopedUpdate) SetType(v customfield.Type) *CustomFieldScoped
 const RoleOf_CustomFieldScopedUpdate_SetType = RoleStep
 
 // SetNillableType sets the "type" field if the given value is not nil.
-func (x *CustomFieldScopedUpdate) SetNillableType(v *customfield.Type) *CustomFieldScopedUpdate {
+func (x *CustomFieldScopedUpdate) SetNillableType(v *customfieldtype.Type) *CustomFieldScopedUpdate {
 	if v != nil {
 		x.SetType(*v)
 	}
@@ -42936,7 +42944,7 @@ func (x *EngagementTrackingConsentScopedCreate) SetDestination(v string) *Engage
 const RoleOf_EngagementTrackingConsentScopedCreate_SetDestination = RoleStep
 
 // SetState sets the "state" field.
-func (x *EngagementTrackingConsentScopedCreate) SetState(v engagementtrackingconsent.State) *EngagementTrackingConsentScopedCreate {
+func (x *EngagementTrackingConsentScopedCreate) SetState(v trackingconsent.State) *EngagementTrackingConsentScopedCreate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentCreate) { b.SetState(v) })
 	return x
 }
@@ -43092,7 +43100,7 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableDestination(v *str
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetNillableDestination = RoleStep
 
 // SetState sets the "state" field.
-func (x *EngagementTrackingConsentScopedUpdateOne) SetState(v engagementtrackingconsent.State) *EngagementTrackingConsentScopedUpdateOne {
+func (x *EngagementTrackingConsentScopedUpdateOne) SetState(v trackingconsent.State) *EngagementTrackingConsentScopedUpdateOne {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.SetState(v) })
 	return x
 }
@@ -43100,7 +43108,7 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetState(v engagementtracking
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetState = RoleStep
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableState(v *engagementtrackingconsent.State) *EngagementTrackingConsentScopedUpdateOne {
+func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableState(v *trackingconsent.State) *EngagementTrackingConsentScopedUpdateOne {
 	if v != nil {
 		x.SetState(*v)
 	}
@@ -43236,7 +43244,7 @@ func (x *EngagementTrackingConsentScopedUpdate) SetNillableDestination(v *string
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetNillableDestination = RoleStep
 
 // SetState sets the "state" field.
-func (x *EngagementTrackingConsentScopedUpdate) SetState(v engagementtrackingconsent.State) *EngagementTrackingConsentScopedUpdate {
+func (x *EngagementTrackingConsentScopedUpdate) SetState(v trackingconsent.State) *EngagementTrackingConsentScopedUpdate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.SetState(v) })
 	return x
 }
@@ -43244,7 +43252,7 @@ func (x *EngagementTrackingConsentScopedUpdate) SetState(v engagementtrackingcon
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetState = RoleStep
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (x *EngagementTrackingConsentScopedUpdate) SetNillableState(v *engagementtrackingconsent.State) *EngagementTrackingConsentScopedUpdate {
+func (x *EngagementTrackingConsentScopedUpdate) SetNillableState(v *trackingconsent.State) *EngagementTrackingConsentScopedUpdate {
 	if v != nil {
 		x.SetState(*v)
 	}
@@ -47354,7 +47362,7 @@ func (x *EventSourceInputScopedCreate) SetEnabled(v bool) *EventSourceInputScope
 const RoleOf_EventSourceInputScopedCreate_SetEnabled = RoleStep
 
 // SetTrustState sets the "trust_state" field.
-func (x *EventSourceInputScopedCreate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputScopedCreate {
+func (x *EventSourceInputScopedCreate) SetTrustState(v inputtrust.State) *EventSourceInputScopedCreate {
 	x.set = append(x.set, func(b *EventSourceInputCreate) { b.SetTrustState(v) })
 	return x
 }
@@ -47598,7 +47606,7 @@ func (x *EventSourceInputScopedUpdateOne) SetNillableEnabled(v *bool) *EventSour
 const RoleOf_EventSourceInputScopedUpdateOne_SetNillableEnabled = RoleStep
 
 // SetTrustState sets the "trust_state" field.
-func (x *EventSourceInputScopedUpdateOne) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputScopedUpdateOne {
+func (x *EventSourceInputScopedUpdateOne) SetTrustState(v inputtrust.State) *EventSourceInputScopedUpdateOne {
 	x.set = append(x.set, func(b *EventSourceInputUpdateOne) { b.SetTrustState(v) })
 	return x
 }
@@ -47608,7 +47616,7 @@ const RoleOf_EventSourceInputScopedUpdateOne_SetTrustState = RoleStep
 const SetsState_EventSourceInputScopedUpdateOne_SetTrustState = "TrustState"
 
 // SetNillableTrustState sets the "trust_state" field if the given value is not nil.
-func (x *EventSourceInputScopedUpdateOne) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputScopedUpdateOne {
+func (x *EventSourceInputScopedUpdateOne) SetNillableTrustState(v *inputtrust.State) *EventSourceInputScopedUpdateOne {
 	if v != nil {
 		x.SetTrustState(*v)
 	}
@@ -47844,7 +47852,7 @@ func (x *EventSourceInputScopedUpdate) SetNillableEnabled(v *bool) *EventSourceI
 const RoleOf_EventSourceInputScopedUpdate_SetNillableEnabled = RoleStep
 
 // SetTrustState sets the "trust_state" field.
-func (x *EventSourceInputScopedUpdate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputScopedUpdate {
+func (x *EventSourceInputScopedUpdate) SetTrustState(v inputtrust.State) *EventSourceInputScopedUpdate {
 	x.set = append(x.set, func(b *EventSourceInputUpdate) { b.SetTrustState(v) })
 	return x
 }
@@ -47854,7 +47862,7 @@ const RoleOf_EventSourceInputScopedUpdate_SetTrustState = RoleStep
 const SetsState_EventSourceInputScopedUpdate_SetTrustState = "TrustState"
 
 // SetNillableTrustState sets the "trust_state" field if the given value is not nil.
-func (x *EventSourceInputScopedUpdate) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputScopedUpdate {
+func (x *EventSourceInputScopedUpdate) SetNillableTrustState(v *inputtrust.State) *EventSourceInputScopedUpdate {
 	if v != nil {
 		x.SetTrustState(*v)
 	}
@@ -50032,7 +50040,7 @@ func (x *HeldOrderEventScopedCreate) SetNillableOriginKey(v *string) *HeldOrderE
 const RoleOf_HeldOrderEventScopedCreate_SetNillableOriginKey = RoleStep
 
 // SetKind sets the "kind" field.
-func (x *HeldOrderEventScopedCreate) SetKind(v heldorderevent.Kind) *HeldOrderEventScopedCreate {
+func (x *HeldOrderEventScopedCreate) SetKind(v orderfactkind.Held) *HeldOrderEventScopedCreate {
 	x.set = append(x.set, func(b *HeldOrderEventCreate) { b.SetKind(v) })
 	return x
 }
@@ -85874,7 +85882,7 @@ func (x *SegmentErasureScopedCreate) SetCondition(v conditiontree.Segment) *Segm
 const RoleOf_SegmentErasureScopedCreate_SetCondition = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *SegmentErasureScopedCreate) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureScopedCreate {
+func (x *SegmentErasureScopedCreate) SetProgressState(v erasureprogress.State) *SegmentErasureScopedCreate {
 	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetProgressState(v) })
 	return x
 }
@@ -86088,7 +86096,7 @@ func (x *SegmentErasureScopedUpdateOne) SetUpdatedAt(v time.Time) *SegmentErasur
 const RoleOf_SegmentErasureScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *SegmentErasureScopedUpdateOne) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureScopedUpdateOne {
+func (x *SegmentErasureScopedUpdateOne) SetProgressState(v erasureprogress.State) *SegmentErasureScopedUpdateOne {
 	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetProgressState(v) })
 	return x
 }
@@ -86098,7 +86106,7 @@ const RoleOf_SegmentErasureScopedUpdateOne_SetProgressState = RoleStep
 const SetsState_SegmentErasureScopedUpdateOne_SetProgressState = "ProgressState"
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *SegmentErasureScopedUpdateOne) SetNillableProgressState(v *segmenterasure.ProgressState) *SegmentErasureScopedUpdateOne {
+func (x *SegmentErasureScopedUpdateOne) SetNillableProgressState(v *erasureprogress.State) *SegmentErasureScopedUpdateOne {
 	if v != nil {
 		x.SetProgressState(*v)
 	}
@@ -86378,7 +86386,7 @@ func (x *SegmentErasureScopedUpdate) SetUpdatedAt(v time.Time) *SegmentErasureSc
 const RoleOf_SegmentErasureScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetProgressState sets the "progress_state" field.
-func (x *SegmentErasureScopedUpdate) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureScopedUpdate {
+func (x *SegmentErasureScopedUpdate) SetProgressState(v erasureprogress.State) *SegmentErasureScopedUpdate {
 	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetProgressState(v) })
 	return x
 }
@@ -86388,7 +86396,7 @@ const RoleOf_SegmentErasureScopedUpdate_SetProgressState = RoleStep
 const SetsState_SegmentErasureScopedUpdate_SetProgressState = "ProgressState"
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (x *SegmentErasureScopedUpdate) SetNillableProgressState(v *segmenterasure.ProgressState) *SegmentErasureScopedUpdate {
+func (x *SegmentErasureScopedUpdate) SetNillableProgressState(v *erasureprogress.State) *SegmentErasureScopedUpdate {
 	if v != nil {
 		x.SetProgressState(*v)
 	}
@@ -94571,7 +94579,7 @@ func (x *StoreOrderEventScopedCreate) SetNormalizedOrder(v []byte) *StoreOrderEv
 const RoleOf_StoreOrderEventScopedCreate_SetNormalizedOrder = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
-func (x *StoreOrderEventScopedCreate) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventScopedCreate {
+func (x *StoreOrderEventScopedCreate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedCreate {
 	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetProcessingState(v) })
 	return x
 }
@@ -94732,7 +94740,7 @@ func (u *StoreOrderEventScopedUpsert) ClearNormalizedOrder() *StoreOrderEventSco
 const RoleOf_StoreOrderEventScopedUpsert_ClearNormalizedOrder = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
-func (u *StoreOrderEventScopedUpsert) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventScopedUpsert {
+func (u *StoreOrderEventScopedUpsert) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpsert {
 	u.u.Set(storeorderevent.FieldProcessingState, v)
 	return u
 }
@@ -94951,7 +94959,7 @@ func (x *StoreOrderEventScopedUpdateOne) ClearNormalizedOrder() *StoreOrderEvent
 const RoleOf_StoreOrderEventScopedUpdateOne_ClearNormalizedOrder = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
-func (x *StoreOrderEventScopedUpdateOne) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventScopedUpdateOne {
+func (x *StoreOrderEventScopedUpdateOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdateOne {
 	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetProcessingState(v) })
 	return x
 }
@@ -94961,7 +94969,7 @@ const RoleOf_StoreOrderEventScopedUpdateOne_SetProcessingState = RoleStep
 const SetsState_StoreOrderEventScopedUpdateOne_SetProcessingState = "ProcessingState"
 
 // SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableProcessingState(v *storeorderevent.ProcessingState) *StoreOrderEventScopedUpdateOne {
+func (x *StoreOrderEventScopedUpdateOne) SetNillableProcessingState(v *storeorderprocessing.State) *StoreOrderEventScopedUpdateOne {
 	if v != nil {
 		x.SetProcessingState(*v)
 	}
@@ -95079,7 +95087,7 @@ func (x *StoreOrderEventScopedUpdate) ClearNormalizedOrder() *StoreOrderEventSco
 const RoleOf_StoreOrderEventScopedUpdate_ClearNormalizedOrder = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
-func (x *StoreOrderEventScopedUpdate) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventScopedUpdate {
+func (x *StoreOrderEventScopedUpdate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdate {
 	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetProcessingState(v) })
 	return x
 }
@@ -95089,7 +95097,7 @@ const RoleOf_StoreOrderEventScopedUpdate_SetProcessingState = RoleStep
 const SetsState_StoreOrderEventScopedUpdate_SetProcessingState = "ProcessingState"
 
 // SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableProcessingState(v *storeorderevent.ProcessingState) *StoreOrderEventScopedUpdate {
+func (x *StoreOrderEventScopedUpdate) SetNillableProcessingState(v *storeorderprocessing.State) *StoreOrderEventScopedUpdate {
 	if v != nil {
 		x.SetProcessingState(*v)
 	}
@@ -95357,7 +95365,7 @@ func (x *SuppressionScopedCreate) SetDestination(v string) *SuppressionScopedCre
 const RoleOf_SuppressionScopedCreate_SetDestination = RoleStep
 
 // SetReason sets the "reason" field.
-func (x *SuppressionScopedCreate) SetReason(v suppression.Reason) *SuppressionScopedCreate {
+func (x *SuppressionScopedCreate) SetReason(v suppressionfact.Reason) *SuppressionScopedCreate {
 	x.set = append(x.set, func(b *SuppressionCreate) { b.SetReason(v) })
 	return x
 }
@@ -95365,7 +95373,7 @@ func (x *SuppressionScopedCreate) SetReason(v suppression.Reason) *SuppressionSc
 const RoleOf_SuppressionScopedCreate_SetReason = RoleStep
 
 // SetOrigin sets the "origin" field.
-func (x *SuppressionScopedCreate) SetOrigin(v suppression.Origin) *SuppressionScopedCreate {
+func (x *SuppressionScopedCreate) SetOrigin(v suppressionfact.Origin) *SuppressionScopedCreate {
 	x.set = append(x.set, func(b *SuppressionCreate) { b.SetOrigin(v) })
 	return x
 }
@@ -95373,7 +95381,7 @@ func (x *SuppressionScopedCreate) SetOrigin(v suppression.Origin) *SuppressionSc
 const RoleOf_SuppressionScopedCreate_SetOrigin = RoleStep
 
 // SetNillableOrigin sets the "origin" field if the given value is not nil.
-func (x *SuppressionScopedCreate) SetNillableOrigin(v *suppression.Origin) *SuppressionScopedCreate {
+func (x *SuppressionScopedCreate) SetNillableOrigin(v *suppressionfact.Origin) *SuppressionScopedCreate {
 	if v != nil {
 		x.SetOrigin(*v)
 	}
@@ -95580,7 +95588,7 @@ func (u *SuppressionScopedUpsert) UpdateDestination() *SuppressionScopedUpsert {
 const RoleOf_SuppressionScopedUpsert_UpdateDestination = RoleStep
 
 // SetReason sets the "reason" field.
-func (u *SuppressionScopedUpsert) SetReason(v suppression.Reason) *SuppressionScopedUpsert {
+func (u *SuppressionScopedUpsert) SetReason(v suppressionfact.Reason) *SuppressionScopedUpsert {
 	u.u.Set(suppression.FieldReason, v)
 	return u
 }
@@ -95861,7 +95869,7 @@ func (x *SuppressionScopedUpdateOne) SetNillableDestination(v *string) *Suppress
 const RoleOf_SuppressionScopedUpdateOne_SetNillableDestination = RoleStep
 
 // SetReason sets the "reason" field.
-func (x *SuppressionScopedUpdateOne) SetReason(v suppression.Reason) *SuppressionScopedUpdateOne {
+func (x *SuppressionScopedUpdateOne) SetReason(v suppressionfact.Reason) *SuppressionScopedUpdateOne {
 	x.set = append(x.set, func(b *SuppressionUpdateOne) { b.SetReason(v) })
 	return x
 }
@@ -95869,7 +95877,7 @@ func (x *SuppressionScopedUpdateOne) SetReason(v suppression.Reason) *Suppressio
 const RoleOf_SuppressionScopedUpdateOne_SetReason = RoleStep
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (x *SuppressionScopedUpdateOne) SetNillableReason(v *suppression.Reason) *SuppressionScopedUpdateOne {
+func (x *SuppressionScopedUpdateOne) SetNillableReason(v *suppressionfact.Reason) *SuppressionScopedUpdateOne {
 	if v != nil {
 		x.SetReason(*v)
 	}
@@ -96079,7 +96087,7 @@ func (x *SuppressionScopedUpdate) SetNillableDestination(v *string) *Suppression
 const RoleOf_SuppressionScopedUpdate_SetNillableDestination = RoleStep
 
 // SetReason sets the "reason" field.
-func (x *SuppressionScopedUpdate) SetReason(v suppression.Reason) *SuppressionScopedUpdate {
+func (x *SuppressionScopedUpdate) SetReason(v suppressionfact.Reason) *SuppressionScopedUpdate {
 	x.set = append(x.set, func(b *SuppressionUpdate) { b.SetReason(v) })
 	return x
 }
@@ -96087,7 +96095,7 @@ func (x *SuppressionScopedUpdate) SetReason(v suppression.Reason) *SuppressionSc
 const RoleOf_SuppressionScopedUpdate_SetReason = RoleStep
 
 // SetNillableReason sets the "reason" field if the given value is not nil.
-func (x *SuppressionScopedUpdate) SetNillableReason(v *suppression.Reason) *SuppressionScopedUpdate {
+func (x *SuppressionScopedUpdate) SetNillableReason(v *suppressionfact.Reason) *SuppressionScopedUpdate {
 	if v != nil {
 		x.SetReason(*v)
 	}
@@ -101614,7 +101622,7 @@ func (x *UnsubscribeScopedCreate) SetNillableTopicID(v *int64) *UnsubscribeScope
 const RoleOf_UnsubscribeScopedCreate_SetNillableTopicID = RoleStep
 
 // SetVia sets the "via" field.
-func (x *UnsubscribeScopedCreate) SetVia(v unsubscribe.Via) *UnsubscribeScopedCreate {
+func (x *UnsubscribeScopedCreate) SetVia(v unsubscribevia.Via) *UnsubscribeScopedCreate {
 	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetVia(v) })
 	return x
 }
@@ -101622,7 +101630,7 @@ func (x *UnsubscribeScopedCreate) SetVia(v unsubscribe.Via) *UnsubscribeScopedCr
 const RoleOf_UnsubscribeScopedCreate_SetVia = RoleStep
 
 // SetNillableVia sets the "via" field if the given value is not nil.
-func (x *UnsubscribeScopedCreate) SetNillableVia(v *unsubscribe.Via) *UnsubscribeScopedCreate {
+func (x *UnsubscribeScopedCreate) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeScopedCreate {
 	if v != nil {
 		x.SetVia(*v)
 	}
@@ -101875,7 +101883,7 @@ func (u *UnsubscribeScopedUpsert) ClearTopicID() *UnsubscribeScopedUpsert {
 const RoleOf_UnsubscribeScopedUpsert_ClearTopicID = RoleStep
 
 // SetVia sets the "via" field.
-func (u *UnsubscribeScopedUpsert) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpsert {
+func (u *UnsubscribeScopedUpsert) SetVia(v unsubscribevia.Via) *UnsubscribeScopedUpsert {
 	u.u.Set(unsubscribe.FieldVia, v)
 	return u
 }
@@ -102204,7 +102212,7 @@ func (x *UnsubscribeScopedUpdateOne) ClearTopicID() *UnsubscribeScopedUpdateOne 
 const RoleOf_UnsubscribeScopedUpdateOne_ClearTopicID = RoleStep
 
 // SetVia sets the "via" field.
-func (x *UnsubscribeScopedUpdateOne) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdateOne {
+func (x *UnsubscribeScopedUpdateOne) SetVia(v unsubscribevia.Via) *UnsubscribeScopedUpdateOne {
 	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetVia(v) })
 	return x
 }
@@ -102212,7 +102220,7 @@ func (x *UnsubscribeScopedUpdateOne) SetVia(v unsubscribe.Via) *UnsubscribeScope
 const RoleOf_UnsubscribeScopedUpdateOne_SetVia = RoleStep
 
 // SetNillableVia sets the "via" field if the given value is not nil.
-func (x *UnsubscribeScopedUpdateOne) SetNillableVia(v *unsubscribe.Via) *UnsubscribeScopedUpdateOne {
+func (x *UnsubscribeScopedUpdateOne) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeScopedUpdateOne {
 	if v != nil {
 		x.SetVia(*v)
 	}
@@ -102500,7 +102508,7 @@ func (x *UnsubscribeScopedUpdate) ClearTopicID() *UnsubscribeScopedUpdate {
 const RoleOf_UnsubscribeScopedUpdate_ClearTopicID = RoleStep
 
 // SetVia sets the "via" field.
-func (x *UnsubscribeScopedUpdate) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdate {
+func (x *UnsubscribeScopedUpdate) SetVia(v unsubscribevia.Via) *UnsubscribeScopedUpdate {
 	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetVia(v) })
 	return x
 }
@@ -102508,7 +102516,7 @@ func (x *UnsubscribeScopedUpdate) SetVia(v unsubscribe.Via) *UnsubscribeScopedUp
 const RoleOf_UnsubscribeScopedUpdate_SetVia = RoleStep
 
 // SetNillableVia sets the "via" field if the given value is not nil.
-func (x *UnsubscribeScopedUpdate) SetNillableVia(v *unsubscribe.Via) *UnsubscribeScopedUpdate {
+func (x *UnsubscribeScopedUpdate) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeScopedUpdate {
 	if v != nil {
 		x.SetVia(*v)
 	}

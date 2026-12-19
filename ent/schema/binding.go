@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Binding is the record that one Integration can reach one Destination and whose it is (ADR 0075),
@@ -34,7 +36,7 @@ func (Binding) Fields() []ent.Field {
 		field.Int64("integration_id").
 			Immutable(),
 		field.Enum("channel").
-			Values("telegram").
+			GoType(channels.Channel("")).
 			Immutable(),
 		// The Channel's address of the person, unique per Integration; opt-outs are keyed by it. On
 		// Telegram the user id (`from.id`).

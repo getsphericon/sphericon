@@ -24,15 +24,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rule"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
-	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -85,6 +79,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -98,9 +94,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -518,7 +518,7 @@ type Converter interface {
 	// goverter:map CreatedAt ReceivedAt
 	StoreOrderEventToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderEvent
 	// goverter:enum:transform value
-	StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) externalapi.StoreOrderEventOutcome
+	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderEvent
 	ConnectionsToResources(source []*ent.Connection) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
@@ -1349,7 +1349,7 @@ type Converter interface {
 	// The Engagement tracking consent as it is recorded, read by id and listed.
 	EngagementTrackingConsentRowToResource(source *ent.EngagementTrackingConsent) externalapi.EngagementTrackingConsentResource
 	// goverter:enum:transform value
-	EngagementTrackingStateToResource(source engagementtrackingconsent.State) externalapi.EngagementTrackingState
+	EngagementTrackingStateToResource(source trackingconsent.State) externalapi.EngagementTrackingState
 	// What the app holds about one Destination (the lookup), whether or not a Contact holds it.
 	// goverter:useEmptyOnNil:slice
 	// goverter:map OptOuts Unsubscribes
@@ -1524,13 +1524,13 @@ type Converter interface {
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) externalapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	ContactExportSourceToResource(source contact.Source) externalapi.ContactExportSource
+	ContactExportSourceToResource(source contactsource.Source) externalapi.ContactExportSource
 	// goverter:enum:transform value
-	OptOutViaToResource(source unsubscribe.Via) externalapi.OptOutVia
+	OptOutViaToResource(source unsubscribevia.Via) externalapi.OptOutVia
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) externalapi.HoldReason
 	// goverter:enum:transform value
-	CustomFieldTypeToResource(source customfield.Type) externalapi.CustomFieldType
+	CustomFieldTypeToResource(source customfieldtype.Type) externalapi.CustomFieldType
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source automationrun.FailureKind) externalapi.EnrollmentFailureKind
 	// goverter:enum:transform value
@@ -1573,7 +1573,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	ConfirmationProvenanceToResource(source provenance.Confirmation) externalapi.ConfirmationProvenance
 	// goverter:enum:transform value
-	SuppressionReasonToResource(source suppression.Reason) externalapi.SuppressionReason
+	SuppressionReasonToResource(source suppressionfact.Reason) externalapi.SuppressionReason
 	// goverter:enum:transform value
 	TrackingReasonToResource(source trackingdomain.Reason) externalapi.TrackingReason
 	// goverter:enum:transform value
@@ -2292,7 +2292,7 @@ func nilConsentReturnVia(value string) externalapi.NilConsentReturnVia {
 	return externalapi.NewNilConsentReturnVia(via)
 }
 
-func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {
+func nilOptOutVia(c Converter, v *unsubscribevia.Via) externalapi.NilOptOutVia {
 	return convert.NilVia[externalapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
 
@@ -2315,7 +2315,7 @@ func schemaObject(schema json.RawMessage) externalapi.JsonObject {
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the
 // Condition's table, listed so a client offers what the server takes.
-func customFieldConditionTests(c Converter, t customfield.Type) externalapi.CustomFieldConditionTests {
+func customFieldConditionTests(c Converter, t customfieldtype.Type) externalapi.CustomFieldConditionTests {
 	return c.ConditionTestsToResource(condition.CustomFieldTests(t))
 }
 
@@ -2681,7 +2681,7 @@ func nilConfirmationProvenance(c Converter, v *provenance.Confirmation) external
 	return convert.NilVia[externalapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
 }
 
-func nilSuppressionReason(c Converter, v *suppression.Reason) externalapi.NilSuppressionReason {
+func nilSuppressionReason(c Converter, v *suppressionfact.Reason) externalapi.NilSuppressionReason {
 	return convert.NilVia[externalapi.NilSuppressionReason](v, c.SuppressionReasonToResource)
 }
 

@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // visitsFields are the Custom fields of the key `visits` ImportFields has.
@@ -41,7 +41,7 @@ func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 	_, err := imports.SaveMapping(t.Context(), scope, fixtures.ContactImportFieldsUploadedID, contactimports.MappingInput{Role: membership.RoleMember, Mapping: csvimport.Mapping{
 		Columns: []csvimport.Column{
 			{Kind: csvimport.KindKey, Key: fieldname.Email},
-			{Kind: csvimport.KindNewCustomField, Key: "visits", Label: "Visits", FieldType: string(customfield.TypeNumber)},
+			{Kind: csvimport.KindNewCustomField, Key: "visits", Label: "Visits", FieldType: string(customfieldtype.Number)},
 		},
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})
@@ -49,7 +49,7 @@ func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 
 	require.ErrorIs(t, err, memberships.Refusal(memberships.PermCustomFieldsManage))
 	require.NoError(t, getErr)
-	assert.Equal(t, contactimport.ProgressStateUploaded, imp.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateUploaded, imp.Import.ProgressState)
 }
 
 // The run asks custom_fields:manage again, of the Member who runs it: one without it is refused,
@@ -70,11 +70,11 @@ func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testin
 
 	require.ErrorIs(t, refused, memberships.Refusal(memberships.PermCustomFieldsManage))
 	assert.Empty(t, afterRefusal)
-	assert.Equal(t, contactimport.ProgressStateReady, ready.Import.ProgressState)
-	assert.Equal(t, contactimport.ProgressStateRunning, ran.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateReady, ready.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateRunning, ran.Import.ProgressState)
 	created := visitsFields(t, env)
-	createdTypes := lo.Map(created, func(f *ent.CustomField, _ int) customfield.Type { return f.Type })
-	assert.Equal(t, []customfield.Type{customfield.TypeNumber}, createdTypes, "the field is created when the import runs")
+	createdTypes := lo.Map(created, func(f *ent.CustomField, _ int) customfieldtype.Type { return f.Type })
+	assert.Equal(t, []customfieldtype.Type{customfieldtype.Number}, createdTypes, "the field is created when the import runs")
 }
 
 // A key the Workspace takes after the mapping was saved (here declared by an ingest's use) refuses
@@ -96,8 +96,8 @@ func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *tes
 	require.NoError(t, err)
 
 	require.ErrorIs(t, refused, contacts.ErrCustomFieldKeyTaken)
-	assert.Equal(t, customfield.TypeString, field.Type)
-	assert.Equal(t, contactimport.ProgressStateReady, ready.Import.ProgressState)
+	assert.Equal(t, customfieldtype.String, field.Type)
+	assert.Equal(t, csvimport.ProgressStateReady, ready.Import.ProgressState)
 }
 
 // The proposal for an export asks no more than its Member's Role holds: without
@@ -137,8 +137,8 @@ func TestAnExportProposesDistinctCustomFieldKeysAndLeavesRepeatedHeadersUndecide
 	require.NoError(t, err)
 	assert.Equal(t, []csvimport.Column{
 		{Kind: csvimport.KindKey, Key: fieldname.Email},
-		{Kind: csvimport.KindNewCustomField, Key: "account_id", Label: "account_id", FieldType: string(customfield.TypeNumber)},
-		{Kind: csvimport.KindNewCustomField, Key: "account-id", Label: "account-id", FieldType: string(customfield.TypeNumber)},
+		{Kind: csvimport.KindNewCustomField, Key: "account_id", Label: "account_id", FieldType: string(customfieldtype.Number)},
+		{Kind: csvimport.KindNewCustomField, Key: "account-id", Label: "account-id", FieldType: string(customfieldtype.Number)},
 		{Kind: csvimport.KindUndecided},
 		{Kind: csvimport.KindUndecided},
 	}, uploaded.Mapping.Columns)

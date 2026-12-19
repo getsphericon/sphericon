@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -25,7 +25,7 @@ func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteCont
 func (h *Handlers) SiteContactsCreate(ctx context.Context, req *siteapi.SiteCreateContactInput, _ siteapi.SiteContactsCreateParams) (*siteapi.SiteContactResource, error) {
 	scoped := workspaceScope(ctx)
 
-	c, err := h.Contacts.Create(ctx, scoped, contact.SourceManual, inputs.ContactCreate(req))
+	c, err := h.Contacts.Create(ctx, scoped, contactsource.Manual, inputs.ContactCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +47,7 @@ func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpda
 
 	id := resources.EntityKey(params.ID)
 	in := inputs.ContactUpdate(req)
-	in.Origin = contact.SourceManual
+	in.Origin = contactsource.Manual
 	c, err := h.Contacts.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err

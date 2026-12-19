@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // The SMS send step (ADR 0081): a Contact whose phone has a Confirmation on sms gets the rendered
@@ -177,7 +178,7 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactTexterConfirmedPhone),
 		unsubscribes.FromSource(sendingsource.Everything())).OnlyX(ctx)
 	assert.Equal(t, channels.SMS, optOut.Channel)
-	assert.Equal(t, unsubscribe.ViaLink, lo.FromPtr(optOut.Via))
+	assert.Equal(t, unsubscribevia.Link, lo.FromPtr(optOut.Via))
 	dec, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterConfirmedPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason, "a Broadcast's text does not go either")

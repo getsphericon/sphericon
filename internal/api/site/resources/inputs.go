@@ -13,8 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
@@ -75,6 +73,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -85,6 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -336,7 +336,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
-	EngagementTrackingState(source siteapi.EngagementTrackingState) engagementtrackingconsent.State
+	EngagementTrackingState(source siteapi.EngagementTrackingState) trackingconsent.State
 	// Where an email Broadcast's Test send goes. OnlyTo is an Agent connection's (ADR 0132), which /site has
 	// none of.
 	// goverter:ignore OnlyTo
@@ -560,7 +560,7 @@ type Inputs interface {
 	// goverter:enum:map CustomFieldTypeNumber TypeNumber
 	// goverter:enum:map CustomFieldTypeBool TypeBool
 	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
-	CustomFieldType(source siteapi.CustomFieldType) customfield.Type
+	CustomFieldType(source siteapi.CustomFieldType) customfieldtype.Type
 
 	// goverter:enum:transform value
 	EnrollmentProgressState(source siteapi.EnrollmentProgressState) automationrun.ProgressState
@@ -781,10 +781,10 @@ func nameIn(n siteapi.Name) string                          { return string(n) }
 func namePtrIn(o siteapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type through the enum's method.
-func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfield.Type] {
+func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfieldtype.Type] {
 	v, ok := o.Get()
 	if !ok {
-		return patch.Keep[customfield.Type]()
+		return patch.Keep[customfieldtype.Type]()
 	}
 	return patch.Set(c.CustomFieldType(v))
 }

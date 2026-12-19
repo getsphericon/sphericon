@@ -144,14 +144,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -163,8 +167,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -5337,7 +5345,7 @@ func (m *BindingMutation) OldIntegrationID(ctx context.Context) (v int64, err er
 // OldChannel returns the old "channel" field's value of the Binding entity.
 // If the Binding object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BindingMutation) OldChannel(ctx context.Context) (v binding.Channel, err error) {
+func (m *BindingMutation) OldChannel(ctx context.Context) (v channels.Channel, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldChannel is only allowed on UpdateOne operations")
 	}
@@ -10072,7 +10080,7 @@ func (m *ContactMutation) OldAvatar(ctx context.Context) (v *string, err error) 
 // OldSource returns the old "source" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactMutation) OldSource(ctx context.Context) (v contact.Source, err error) {
+func (m *ContactMutation) OldSource(ctx context.Context) (v contactsource.Source, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSource is only allowed on UpdateOne operations")
 	}
@@ -10657,7 +10665,7 @@ func (m *ContactImportMutation) OldMemberName(ctx context.Context) (v string, er
 // OldProgressState returns the old "progress_state" field's value of the ContactImport entity.
 // If the ContactImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactImportMutation) OldProgressState(ctx context.Context) (v contactimport.ProgressState, err error) {
+func (m *ContactImportMutation) OldProgressState(ctx context.Context) (v csvimport.ProgressState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProgressState is only allowed on UpdateOne operations")
 	}
@@ -10674,7 +10682,7 @@ func (m *ContactImportMutation) OldProgressState(ctx context.Context) (v contact
 // OldDelimiter returns the old "delimiter" field's value of the ContactImport entity.
 // If the ContactImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactImportMutation) OldDelimiter(ctx context.Context) (v contactimport.Delimiter, err error) {
+func (m *ContactImportMutation) OldDelimiter(ctx context.Context) (v csvimport.Delimiter, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldDelimiter is only allowed on UpdateOne operations")
 	}
@@ -12155,7 +12163,7 @@ func (m *CustomFieldMutation) OldName(ctx context.Context) (v string, err error)
 // OldType returns the old "type" field's value of the CustomField entity.
 // If the CustomField object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CustomFieldMutation) OldType(ctx context.Context) (v customfield.Type, err error) {
+func (m *CustomFieldMutation) OldType(ctx context.Context) (v customfieldtype.Type, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldType is only allowed on UpdateOne operations")
 	}
@@ -13909,7 +13917,7 @@ func (m *EngagementTrackingConsentMutation) OldDestination(ctx context.Context) 
 // OldState returns the old "state" field's value of the EngagementTrackingConsent entity.
 // If the EngagementTrackingConsent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EngagementTrackingConsentMutation) OldState(ctx context.Context) (v engagementtrackingconsent.State, err error) {
+func (m *EngagementTrackingConsentMutation) OldState(ctx context.Context) (v trackingconsent.State, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldState is only allowed on UpdateOne operations")
 	}
@@ -15782,7 +15790,7 @@ func (m *EventSourceInputMutation) OldEnabled(ctx context.Context) (v bool, err 
 // OldTrustState returns the old "trust_state" field's value of the EventSourceInput entity.
 // If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceInputMutation) OldTrustState(ctx context.Context) (v eventsourceinput.TrustState, err error) {
+func (m *EventSourceInputMutation) OldTrustState(ctx context.Context) (v inputtrust.State, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldTrustState is only allowed on UpdateOne operations")
 	}
@@ -16838,7 +16846,7 @@ func (m *HeldOrderEventMutation) OldOriginKey(ctx context.Context) (v string, er
 // OldKind returns the old "kind" field's value of the HeldOrderEvent entity.
 // If the HeldOrderEvent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HeldOrderEventMutation) OldKind(ctx context.Context) (v heldorderevent.Kind, err error) {
+func (m *HeldOrderEventMutation) OldKind(ctx context.Context) (v orderfactkind.Held, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}
@@ -30516,7 +30524,7 @@ func (m *SegmentErasureMutation) OldCondition(ctx context.Context) (v conditiont
 // OldProgressState returns the old "progress_state" field's value of the SegmentErasure entity.
 // If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SegmentErasureMutation) OldProgressState(ctx context.Context) (v segmenterasure.ProgressState, err error) {
+func (m *SegmentErasureMutation) OldProgressState(ctx context.Context) (v erasureprogress.State, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProgressState is only allowed on UpdateOne operations")
 	}
@@ -34993,7 +35001,7 @@ func (m *StoreOrderEventMutation) OldNormalizedOrder(ctx context.Context) (v []b
 // OldProcessingState returns the old "processing_state" field's value of the StoreOrderEvent entity.
 // If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *StoreOrderEventMutation) OldProcessingState(ctx context.Context) (v storeorderevent.ProcessingState, err error) {
+func (m *StoreOrderEventMutation) OldProcessingState(ctx context.Context) (v storeorderprocessing.State, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProcessingState is only allowed on UpdateOne operations")
 	}
@@ -35229,7 +35237,7 @@ func (m *SuppressionMutation) OldDestination(ctx context.Context) (v string, err
 // OldReason returns the old "reason" field's value of the Suppression entity.
 // If the Suppression object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SuppressionMutation) OldReason(ctx context.Context) (v suppression.Reason, err error) {
+func (m *SuppressionMutation) OldReason(ctx context.Context) (v suppressionfact.Reason, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldReason is only allowed on UpdateOne operations")
 	}
@@ -35246,7 +35254,7 @@ func (m *SuppressionMutation) OldReason(ctx context.Context) (v suppression.Reas
 // OldOrigin returns the old "origin" field's value of the Suppression entity.
 // If the Suppression object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SuppressionMutation) OldOrigin(ctx context.Context) (v suppression.Origin, err error) {
+func (m *SuppressionMutation) OldOrigin(ctx context.Context) (v suppressionfact.Origin, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
 	}
@@ -37532,7 +37540,7 @@ func (m *UnsubscribeMutation) OldTopicID(ctx context.Context) (v *int64, err err
 // OldVia returns the old "via" field's value of the Unsubscribe entity.
 // If the Unsubscribe object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UnsubscribeMutation) OldVia(ctx context.Context) (v *unsubscribe.Via, err error) {
+func (m *UnsubscribeMutation) OldVia(ctx context.Context) (v *unsubscribevia.Via, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldVia is only allowed on UpdateOne operations")
 	}

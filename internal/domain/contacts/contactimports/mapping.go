@@ -8,7 +8,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -20,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 )
 
@@ -186,7 +186,7 @@ func columnRefusal(err error, at string) error {
 // checkedColumn is a column as a mapping keeps it, or its refusal. A date format is kept on a date
 // column only: a column of another kind or type ignores the one it carries (ADR 0206). What a time
 // column and an evidence part name of the other columns is checked by pairs.
-func checkedColumn(col csvimport.Column, fields map[string]customfield.Type) (csvimport.Column, error) {
+func checkedColumn(col csvimport.Column, fields map[string]customfieldtype.Type) (csvimport.Column, error) {
 	switch col.Kind {
 	case csvimport.KindKey:
 		if !lo.Contains(keys, col.Key) {
@@ -208,7 +208,7 @@ func checkedColumn(col csvimport.Column, fields map[string]customfield.Type) (cs
 			return col, ErrUnknownCustomField.Args(map[string]any{"Key": col.Key})
 		}
 		out := csvimport.Column{Kind: col.Kind, Key: col.Key}
-		if t == customfield.TypeDatetime {
+		if t == customfieldtype.Datetime {
 			return dated(out, col.DateFormat)
 		}
 		return out, nil
@@ -244,7 +244,7 @@ func dated(out csvimport.Column, format csvimport.DateFormat) (csvimport.Column,
 }
 
 // customFieldTypes are the types of the Workspace's Custom fields the columns name, by key.
-func customFieldTypes(ctx context.Context, s *ent.Scoped, columns []csvimport.Column) (map[string]customfield.Type, error) {
+func customFieldTypes(ctx context.Context, s *ent.Scoped, columns []csvimport.Column) (map[string]customfieldtype.Type, error) {
 	named := lo.FilterMap(columns, func(c csvimport.Column, _ int) (string, bool) {
 		if c.Kind == csvimport.KindNewCustomField {
 			return contacts.NewCustomFieldKey(c.Key), true
@@ -255,7 +255,7 @@ func customFieldTypes(ctx context.Context, s *ent.Scoped, columns []csvimport.Co
 	if err != nil {
 		return nil, err
 	}
-	return lo.SliceToMap(defined, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type }), nil
+	return lo.SliceToMap(defined, func(f *ent.CustomField) (string, customfieldtype.Type) { return f.Key, f.Type }), nil
 }
 
 // sampleRows are the rows a proposal and a preview read: the first ones of the file.
@@ -293,14 +293,14 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 	for _, a := range attributes {
 		targets[headerKey(a)] = csvimport.Column{Kind: csvimport.KindAttribute, Attribute: a}
 	}
-	fields := lo.SliceToMap(defined, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type })
+	fields := lo.SliceToMap(defined, func(f *ent.CustomField) (string, customfieldtype.Type) { return f.Key, f.Type })
 	for _, f := range defined {
 		if _, taken := targets[headerKey(f.Key)]; !taken {
 			targets[headerKey(f.Key)] = csvimport.Column{Kind: csvimport.KindCustomField, Key: f.Key}
 		}
 	}
 	mapping := csvimport.Mapping{
-		DecimalSeparator: lo.Ternary(imp.Delimiter == contactimport.DelimiterSemicolon, csvimport.DecimalComma, csvimport.DecimalPoint),
+		DecimalSeparator: lo.Ternary(imp.Delimiter == csvimport.DelimiterSemicolon, csvimport.DecimalComma, csvimport.DecimalPoint),
 		Tag:              "Imported " + m.now().In(zone).Format("2006-01-02"),
 	}
 	ms, _, err := m.membership(ctx, s, imp)
@@ -333,7 +333,7 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 		switch {
 		case col.Attribute == fieldname.Birthday:
 			col.DateFormat = proposedFormat(cells, csvimport.DateISO)
-		case col.Kind == csvimport.KindCustomField && fields[col.Key] == customfield.TypeDatetime:
+		case col.Kind == csvimport.KindCustomField && fields[col.Key] == customfieldtype.Datetime:
 			col.DateFormat = proposedFormat(cells, csvimport.DateTimeRFC3339)
 		}
 		mapping.Columns = append(mapping.Columns, col)

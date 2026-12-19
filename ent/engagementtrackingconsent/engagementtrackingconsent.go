@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
 const (
@@ -87,23 +88,10 @@ func ChannelValidator(c channels.Channel) error {
 	}
 }
 
-// State defines the type for the "state" enum field.
-type State string
-
-// State values.
-const (
-	StateGranted State = "granted"
-	StateDenied  State = "denied"
-)
-
-func (s State) String() string {
-	return string(s)
-}
-
 // StateValidator is a validator for the "state" field enum values. It is called by the builders before save.
-func StateValidator(s State) error {
+func StateValidator(s trackingconsent.State) error {
 	switch s {
-	case StateGranted, StateDenied:
+	case "granted", "denied":
 		return nil
 	default:
 		return fmt.Errorf("engagementtrackingconsent: invalid enum value for state field: %q", s)
@@ -184,8 +172,3 @@ const (
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
-
-// Values is every value of the State enum, in the schema's order.
-func (State) Values() []string {
-	return []string{"granted", "denied"}
-}

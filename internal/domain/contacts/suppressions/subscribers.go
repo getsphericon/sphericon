@@ -4,11 +4,11 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -24,7 +24,7 @@ func Subscribers() []events.Subscriber {
 			if !ok {
 				return nil
 			}
-			_, changed, err := add(ctx, s, pub, Entry{Origin: entsuppression.OriginProvider, Channel: channels.SMS, Destination: e.Phone, ContactID: e.ContactID, Reason: entsuppression.ReasonBounce}, env.OccurredAt)
+			_, changed, err := add(ctx, s, pub, Entry{Origin: suppressionfact.OriginProvider, Channel: channels.SMS, Destination: e.Phone, ContactID: e.ContactID, Reason: suppressionfact.Bounce}, env.OccurredAt)
 			if err != nil || !changed {
 				return err
 			}

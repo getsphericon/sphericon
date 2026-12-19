@@ -7,8 +7,8 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A Custom field's type reads a value of its own JSON type only (ADR 0125): no coercion, so "42"
@@ -27,13 +27,13 @@ func TestACustomFieldTypeReadsOnlyAValueOfItsOwnJSONType(t *testing.T) {
 		"null":          nil,
 	}
 	for _, c := range []struct {
-		fieldType customfield.Type
+		fieldType customfieldtype.Type
 		reads     []string
 	}{
-		{customfield.TypeNumber, []string{"number", "json number"}},
-		{customfield.TypeBool, []string{"boolean"}},
-		{customfield.TypeString, []string{"string", "numeric text", "ISO date", "ISO date-time"}},
-		{customfield.TypeDatetime, []string{"ISO date", "ISO date-time"}},
+		{customfieldtype.Number, []string{"number", "json number"}},
+		{customfieldtype.Bool, []string{"boolean"}},
+		{customfieldtype.String, []string{"string", "numeric text", "ISO date", "ISO date-time"}},
+		{customfieldtype.Datetime, []string{"ISO date", "ISO date-time"}},
 	} {
 		t.Run(string(c.fieldType), func(t *testing.T) {
 			read := lo.Filter(lo.Keys(values), func(name string, _ int) bool { return contacts.TypeReads(c.fieldType, values[name]) })

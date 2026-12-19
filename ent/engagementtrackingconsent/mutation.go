@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
 // Mutation represents an operation that mutates the EngagementTrackingConsent nodes in the graph.
@@ -22,7 +23,7 @@ type Mutation struct {
 	updated_at       *time.Time
 	channel          *channels.Channel
 	destination      *string
-	state            *State
+	state            *trackingconsent.State
 	provenance       *provenance.Tracking
 	clearedFields    map[string]struct{}
 	workspace        *int64
@@ -140,12 +141,12 @@ func (m *Mutation) ResetDestination() {
 }
 
 // SetState sets the "state" field.
-func (m *Mutation) SetState(e State) {
-	m.state = &e
+func (m *Mutation) SetState(t trackingconsent.State) {
+	m.state = &t
 }
 
 // State returns the value of the "state" field in the mutation.
-func (m *Mutation) State() (r State, exists bool) {
+func (m *Mutation) State() (r trackingconsent.State, exists bool) {
 	v := m.state
 	if v == nil {
 		return
@@ -334,7 +335,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetDestination(v)
 		return nil
 	case FieldState:
-		v, ok := value.(State)
+		v, ok := value.(trackingconsent.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

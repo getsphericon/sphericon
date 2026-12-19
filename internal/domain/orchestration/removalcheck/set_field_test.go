@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A Custom field a Rule's Set field names (ADR 0125), in a live version or a draft (RuleDefinitionsSetsField holds a draft), is in Definition
@@ -20,7 +20,7 @@ import (
 // field's type. A field no Rule sets is not held.
 func TestACustomFieldARulesSetFieldNamesIsRefusedAnyRetypeNamingTheRule(t *testing.T) {
 	env := testhelper.Setup(t)
-	retype := func(key string, to customfield.Type) error {
+	retype := func(key string, to customfieldtype.Type) error {
 		return underLock(t, env, fixtures.DefinitionsID, func(l *ent.WorkspaceLocked) error {
 			return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), l, key, to)
 		})
@@ -35,8 +35,8 @@ func TestACustomFieldARulesSetFieldNamesIsRefusedAnyRetypeNamingTheRule(t *testi
 		return lo.Filter(used.Users, func(u liveuse.User, _ int) bool { return u.Kind == liveuse.Rule })
 	}
 
-	for _, to := range []customfield.Type{customfield.TypeNumber, customfield.TypeString, customfield.TypeDatetime} {
+	for _, to := range []customfieldtype.Type{customfieldtype.Number, customfieldtype.String, customfieldtype.Datetime} {
 		assert.Equal(t, []liveuse.User{{Kind: liveuse.Rule, ID: fixtures.RuleDefinitionsSetsFieldID, Name: fixtures.RuleDefinitionsSetsFieldName}}, rulesNamed(retype(fixtures.CustomFieldDefinitionsSetByDefinitionsKey, to)), "to %s", to)
 	}
-	assert.Empty(t, rulesNamed(retype(fixtures.CustomFieldDefinitionsPlanKey, customfield.TypeNumber)), "a field no Rule sets")
+	assert.Empty(t, rulesNamed(retype(fixtures.CustomFieldDefinitionsPlanKey, customfieldtype.Number)), "a field no Rule sets")
 }

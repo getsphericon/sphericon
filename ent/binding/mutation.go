@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Mutation represents an operation that mutates the Binding nodes in the graph.
@@ -18,7 +19,7 @@ type Mutation struct {
 	typ                string
 	created_at         *time.Time
 	updated_at         *time.Time
-	channel            *Channel
+	channel            *channels.Channel
 	destination        *string
 	chat_id            *string
 	bound_at           *time.Time
@@ -125,12 +126,12 @@ func (m *Mutation) ResetIntegrationID() {
 }
 
 // SetChannel sets the "channel" field.
-func (m *Mutation) SetChannel(b Channel) {
-	m.channel = &b
+func (m *Mutation) SetChannel(c channels.Channel) {
+	m.channel = &c
 }
 
 // Channel returns the value of the "channel" field in the mutation.
-func (m *Mutation) Channel() (r Channel, exists bool) {
+func (m *Mutation) Channel() (r channels.Channel, exists bool) {
 	v := m.channel
 	if v == nil {
 		return
@@ -523,7 +524,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetIntegrationID(v)
 		return nil
 	case FieldChannel:
-		v, ok := value.(Channel)
+		v, ok := value.(channels.Channel)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

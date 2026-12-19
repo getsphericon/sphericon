@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // recordOptOut is a Record opt-out Action of a Rule on the Channel, leaving the source.
@@ -37,7 +37,7 @@ func actionOptOuts(t *testing.T, env *testhelper.TestEnv, contactID int64) []sen
 			continue
 		}
 		for _, o := range consent.Channels[i].OptOuts {
-			if lo.FromPtr(o.Via) == unsubscribe.ViaAction {
+			if lo.FromPtr(o.Via) == unsubscribevia.Action {
 				sources = append(sources, o.Source)
 			}
 		}

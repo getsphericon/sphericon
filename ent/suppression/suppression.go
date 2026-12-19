@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 const (
@@ -101,49 +102,20 @@ func ChannelValidator(c channels.Channel) error {
 	}
 }
 
-// Reason defines the type for the "reason" enum field.
-type Reason string
-
-// Reason values.
-const (
-	ReasonBounce        Reason = "bounce"
-	ReasonSoftBounceRun Reason = "soft_bounce_run"
-	ReasonComplaint     Reason = "complaint"
-	ReasonManual        Reason = "manual"
-)
-
-func (r Reason) String() string {
-	return string(r)
-}
-
 // ReasonValidator is a validator for the "reason" field enum values. It is called by the builders before save.
-func ReasonValidator(r Reason) error {
+func ReasonValidator(r suppressionfact.Reason) error {
 	switch r {
-	case ReasonBounce, ReasonSoftBounceRun, ReasonComplaint, ReasonManual:
+	case "bounce", "soft_bounce_run", "complaint", "manual":
 		return nil
 	default:
 		return fmt.Errorf("suppression: invalid enum value for reason field: %q", r)
 	}
 }
 
-// Origin defines the type for the "origin" enum field.
-type Origin string
-
-// Origin values.
-const (
-	OriginManual   Origin = "manual"
-	OriginProvider Origin = "provider"
-	OriginImported Origin = "imported"
-)
-
-func (o Origin) String() string {
-	return string(o)
-}
-
 // OriginValidator is a validator for the "origin" field enum values. It is called by the builders before save.
-func OriginValidator(o Origin) error {
+func OriginValidator(o suppressionfact.Origin) error {
 	switch o {
-	case OriginManual, OriginProvider, OriginImported:
+	case "manual", "provider", "imported":
 		return nil
 	default:
 		return fmt.Errorf("suppression: invalid enum value for origin field: %q", o)
@@ -241,13 +213,3 @@ const (
 	ReadsOf_HasContactWith   = "Contact"
 	ReadsOf_ByContactField   = "Contact"
 )
-
-// Values is every value of the Reason enum, in the schema's order.
-func (Reason) Values() []string {
-	return []string{"bounce", "soft_bounce_run", "complaint", "manual"}
-}
-
-// Values is every value of the Origin enum, in the schema's order.
-func (Origin) Values() []string {
-	return []string{"manual", "provider", "imported"}
-}

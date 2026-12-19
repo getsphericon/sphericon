@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // UnsubscribeCreate is the builder for creating a Unsubscribe entity.
@@ -109,13 +110,13 @@ func (_c *UnsubscribeCreate) SetNillableTopicID(v *int64) *UnsubscribeCreate {
 }
 
 // SetVia sets the "via" field.
-func (_c *UnsubscribeCreate) SetVia(v unsubscribe.Via) *UnsubscribeCreate {
+func (_c *UnsubscribeCreate) SetVia(v unsubscribevia.Via) *UnsubscribeCreate {
 	_c.mutation.SetVia(v)
 	return _c
 }
 
 // SetNillableVia sets the "via" field if the given value is not nil.
-func (_c *UnsubscribeCreate) SetNillableVia(v *unsubscribe.Via) *UnsubscribeCreate {
+func (_c *UnsubscribeCreate) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeCreate {
 	if v != nil {
 		_c.SetVia(*v)
 	}
@@ -512,7 +513,7 @@ func (u *UnsubscribeUpsert) ClearTopicID() *UnsubscribeUpsert {
 }
 
 // SetVia sets the "via" field.
-func (u *UnsubscribeUpsert) SetVia(v unsubscribe.Via) *UnsubscribeUpsert {
+func (u *UnsubscribeUpsert) SetVia(v unsubscribevia.Via) *UnsubscribeUpsert {
 	u.Set(unsubscribe.FieldVia, v)
 	return u
 }
@@ -700,7 +701,7 @@ func (u *UnsubscribeUpsertOne) ClearTopicID() *UnsubscribeUpsertOne {
 }
 
 // SetVia sets the "via" field.
-func (u *UnsubscribeUpsertOne) SetVia(v unsubscribe.Via) *UnsubscribeUpsertOne {
+func (u *UnsubscribeUpsertOne) SetVia(v unsubscribevia.Via) *UnsubscribeUpsertOne {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.SetVia(v)
 	})
@@ -1060,7 +1061,7 @@ func (u *UnsubscribeUpsertBulk) ClearTopicID() *UnsubscribeUpsertBulk {
 }
 
 // SetVia sets the "via" field.
-func (u *UnsubscribeUpsertBulk) SetVia(v unsubscribe.Via) *UnsubscribeUpsertBulk {
+func (u *UnsubscribeUpsertBulk) SetVia(v unsubscribevia.Via) *UnsubscribeUpsertBulk {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.SetVia(v)
 	})

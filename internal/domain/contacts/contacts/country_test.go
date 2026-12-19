@@ -6,12 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // The module reads a country as an ISO 3166-1 alpha-2 code on every write, whatever door it comes
@@ -24,18 +24,18 @@ func TestEveryWriteReadsTheCountryAsAnISOCode(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	// test writes: Create is the write whose country the module reads
-	c, err := m.Create(ctx, s, contact.SourceManual, contacts.CreateInput{Email: new("country@example.com"), Country: new(" de ")})
+	c, err := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{Email: new("country@example.com"), Country: new(" de ")})
 	require.NoError(t, err)
 	assert.Equal(t, "DE", *c.Country)
 
 	for name, write := range map[string]func() error{
 		"create": func() error {
 			// test writes: the refused Create is the operation under test
-			_, err := m.Create(ctx, s, contact.SourceManual, contacts.CreateInput{Email: new("usa@example.com"), Country: new("usa")})
+			_, err := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{Email: new("usa@example.com"), Country: new("usa")})
 			return err
 		},
 		"update": func() error {
-			_, err := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactAliceID)), Country: patch.Set("U5")})
+			_, err := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactAliceID)), Country: patch.Set("U5")})
 			return err
 		},
 	} {

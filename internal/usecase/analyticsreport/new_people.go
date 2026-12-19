@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // NewPeople is the New people report: the Contacts created in the window, per Report day and
@@ -32,9 +33,9 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewP
 		return nil, err
 	}
 	var rows []struct {
-		Day    string         `sql:"day"`
-		Source contact.Source `sql:"source"`
-		Count  int            `sql:"count"`
+		Day    string               `sql:"day"`
+		Source contactsource.Source `sql:"source"`
+		Count  int                  `sql:"count"`
 	}
 	err = s.Contact().Query().
 		Where(contact.CreatedAtGTE(days.Since), contact.CreatedAtLT(days.Until)).
@@ -52,21 +53,21 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewP
 	for _, r := range rows {
 		p := byDay[r.Day]
 		switch r.Source {
-		case contact.SourceManual:
+		case contactsource.Manual:
 			p.Manual += r.Count
 			report.Total += r.Count
-		case contact.SourceAPI:
+		case contactsource.API:
 			p.API += r.Count
 			report.Total += r.Count
-		case contact.SourceTracker, contact.SourceOnsiteForm:
+		case contactsource.Tracker, contactsource.OnsiteForm:
 			p.Tracker += r.Count
 			report.Total += r.Count
-		case contact.SourceImport:
+		case contactsource.Import:
 			p.Import += r.Count
-		case contact.SourceEventSource:
+		case contactsource.EventSource:
 			p.EventSource += r.Count
 			report.Total += r.Count
-		case contact.SourceInstance:
+		case contactsource.Instance:
 			// An Internal Contact stands for one of the Instance's Users, never a new person.
 		}
 		byDay[r.Day] = p

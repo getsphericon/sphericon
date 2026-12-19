@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // mappedTo is the mapping of a file `email,n` whose second column is a new number field of key.
@@ -25,7 +26,7 @@ func mappedTo(key string) contactimports.MappingInput {
 	return contactimports.MappingInput{Role: membership.RoleOwner, Mapping: csvimport.Mapping{
 		Columns: []csvimport.Column{
 			{Kind: csvimport.KindKey, Key: fieldname.Email},
-			{Kind: csvimport.KindNewCustomField, Key: key, Label: key, FieldType: string(customfield.TypeNumber)},
+			{Kind: csvimport.KindNewCustomField, Key: key, Label: key, FieldType: string(customfieldtype.Number)},
 		},
 		DecimalSeparator: csvimport.DecimalPoint,
 	}}

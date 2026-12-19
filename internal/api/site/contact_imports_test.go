@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -301,7 +302,7 @@ func TestAContactImportWritesItsRows(t *testing.T) {
 	assert.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 2, Created: 1, Updated: 1}, done.Counts)
 	require.NotNil(t, fresh)
-	assert.Equal(t, contact.SourceImport, fresh.Source)
+	assert.Equal(t, contactsource.Import, fresh.Source)
 	assert.ElementsMatch(t, []string{"vip", "newsletter", "From Mailchimp"}, lo.Map(fresh.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }))
 	assert.Equal(t, "Alice", lo.FromPtr(alice.FirstName), "a blank cell changes nothing")
 	assert.Equal(t, "Jones", lo.FromPtr(alice.LastName))
