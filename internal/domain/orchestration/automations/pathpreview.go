@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -324,7 +325,7 @@ func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationst
 	}
 	write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: props}
 	value, err := m.people.PreviewFieldWrite(ctx, s, write)
-	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+	if reason, skipped := rules.FieldWriteSkip(err); skipped {
 		return nil, new(reason), nil
 	}
 	if err != nil {

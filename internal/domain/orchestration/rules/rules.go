@@ -1225,17 +1225,32 @@ func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, i
 // setField does a set_field Action as the `system` actor, as a tag Action does, in its own
 // transaction under the Contact's lock (contacts.Module.WriteField, which an Automation's Set field
 // step writes through too): a literal is written as saved and a property is read from the Event the
-// Rule fired on. It is Skipped, naming why with the Step's reasons (contacts.FieldWriteSkip), when
+// Rule fired on. It is Skipped, naming why with the Step's reasons (FieldWriteSkip), when
 // the Event lacks the property, the field's type does not read the value or the field is gone from
 // the catalogue: no data arrived, nothing broke. What it records carries the Firing's cause (Run),
 // so it fires no Rule.
 func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
 	m := r.m
 	err := m.tags.WriteField(ctx, m.asSystem(s), f.ContactID, contacts.FieldWrite{Set: a.SetFieldMember, Source: f.Properties})
-	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+	if reason, skipped := FieldWriteSkip(err); skipped {
 		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(reason)}, nil
 	}
 	return actionResult(err)
+}
+
+// FieldWriteSkip is the reason a field write that failed with err is skipped for, as a Step record and
+// a Firing's result keep it, and false for any other error, which is a failure. A Rule's Set field and
+// an Automation's Set field step both name the reasons of the contacts module's refusals here.
+func FieldWriteSkip(err error) (automationstep.SkipReason, bool) {
+	switch {
+	case errors.Is(err, contacts.ErrNoSuchProperty):
+		return automationstep.SkipNoProperty, true
+	case errors.Is(err, contacts.ErrCustomFieldType):
+		return automationstep.SkipTypeMismatch, true
+	case errors.Is(err, contacts.ErrCustomFieldNotFound):
+		return automationstep.SkipNoField, true
+	}
+	return "", false
 }
 
 // recordOptOut does a record_opt_out Action: the OptOuter records the opt-out of the Contact's own
