@@ -7,7 +7,6 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .inbound_adapter_name import InboundAdapterName
     from .inbound_resource import InboundResource
     from .integration_channel import IntegrationChannel
     from .integration_config import IntegrationConfig
@@ -43,8 +42,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none
     inbound: Optional[InboundResource] = None
-    # The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
-    inbound_adapters: Optional[list[InboundAdapterName]] = None
+    # The names of the Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+    inbound_adapters: Optional[list[str]] = None
     # Whether this is the default provider for its channel
     is_default: Optional[bool] = None
     # Provider limit set on the Integration: most messages per rolling 24 hours; null means none
@@ -80,7 +79,6 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .inbound_adapter_name import InboundAdapterName
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
@@ -90,7 +88,6 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
-        from .inbound_adapter_name import InboundAdapterName
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
@@ -109,7 +106,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             "hookUrl": lambda n : setattr(self, 'hook_url', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "inbound": lambda n : setattr(self, 'inbound', n.get_object_value(InboundResource)),
-            "inboundAdapters": lambda n : setattr(self, 'inbound_adapters', n.get_collection_of_enum_values(InboundAdapterName)),
+            "inboundAdapters": lambda n : setattr(self, 'inbound_adapters', n.get_collection_of_primitive_values(str)),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(IntegrationResource_maxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(IntegrationResource_maxPerSecond)),
@@ -138,7 +135,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("hookUrl", self.hook_url)
         writer.write_str_value("id", self.id)
         writer.write_object_value("inbound", self.inbound)
-        writer.write_collection_of_enum_values("inboundAdapters", self.inbound_adapters)
+        writer.write_collection_of_primitive_values("inboundAdapters", self.inbound_adapters)
         writer.write_bool_value("isDefault", self.is_default)
         writer.write_object_value("maxPerDay", self.max_per_day)
         writer.write_object_value("maxPerSecond", self.max_per_second)

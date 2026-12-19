@@ -39,12 +39,12 @@ class InboundResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the adapter property value. The adapter property
-     * @return InboundResource_adapter|null
+     * Gets the adapter property value. The adapter's name, as the Provider's manifest in the provider catalog lists it
+     * @return string|null
     */
-    public function getAdapter(): ?InboundResource_adapter {
+    public function getAdapter(): ?string {
         $val = $this->getBackingStore()->get('adapter');
-        if (is_null($val) || $val instanceof InboundResource_adapter) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'adapter'");
@@ -78,64 +78,65 @@ class InboundResource implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'adapter' => fn(ParseNode $n) => $o->setAdapter($n->getEnumValue(InboundResource_adapter::class)),
-            'form' => fn(ParseNode $n) => $o->setForm($n->getObjectValue([SesFormResource::class, 'createFromDiscriminatorValue'])),
-            'secretsRetiring' => fn(ParseNode $n) => $o->setSecretsRetiring($n->getCollectionOfEnumValues(PostmarkSecret::class)),
-            'secretsSet' => fn(ParseNode $n) => $o->setSecretsSet($n->getCollectionOfEnumValues(PostmarkSecret::class)),
-            'user' => fn(ParseNode $n) => $o->setUser($n->getStringValue()),
+            'adapter' => fn(ParseNode $n) => $o->setAdapter($n->getStringValue()),
+            'secretsRetiring' => function (ParseNode $n) {
+                $val = $n->getCollectionOfPrimitiveValues();
+                if (is_array($val)) {
+                    TypeUtils::validateCollectionValues($val, 'string');
+                }
+                /** @var array<string>|null $val */
+                $this->setSecretsRetiring($val);
+            },
+            'secretsSet' => function (ParseNode $n) {
+                $val = $n->getCollectionOfPrimitiveValues();
+                if (is_array($val)) {
+                    TypeUtils::validateCollectionValues($val, 'string');
+                }
+                /** @var array<string>|null $val */
+                $this->setSecretsSet($val);
+            },
+            'values' => fn(ParseNode $n) => $o->setValues($n->getObjectValue([InboundValues::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
-     * Gets the form property value. The form SES's callbacks are read in, as saved
-     * @return SesFormResource|null
-    */
-    public function getForm(): ?SesFormResource {
-        $val = $this->getBackingStore()->get('form');
-        if (is_null($val) || $val instanceof SesFormResource) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'form'");
-    }
-
-    /**
-     * Gets the secretsRetiring property value. The secret settings that are rotating: a retiring value is still accepted beside the current one
-     * @return array<PostmarkSecret>|null
+     * Gets the secretsRetiring property value. The names of the secret fields that are rotating: their old value is still accepted
+     * @return array<string>|null
     */
     public function getSecretsRetiring(): ?array {
         $val = $this->getBackingStore()->get('secretsRetiring');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, PostmarkSecret::class);
-            /** @var array<PostmarkSecret>|null $val */
+            TypeUtils::validateCollectionValues($val, 'string');
+            /** @var array<string>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'secretsRetiring'");
     }
 
     /**
-     * Gets the secretsSet property value. The secret settings that have a stored value, which no read shows
-     * @return array<PostmarkSecret>|null
+     * Gets the secretsSet property value. The names of the secret fields that have a saved value, which no read shows
+     * @return array<string>|null
     */
     public function getSecretsSet(): ?array {
         $val = $this->getBackingStore()->get('secretsSet');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, PostmarkSecret::class);
-            /** @var array<PostmarkSecret>|null $val */
+            TypeUtils::validateCollectionValues($val, 'string');
+            /** @var array<string>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'secretsSet'");
     }
 
     /**
-     * Gets the user property value. The basic auth user name the webhook is verified with
-     * @return string|null
+     * Gets the values property value. The settings that are not secrets, by field name
+     * @return InboundValues|null
     */
-    public function getUser(): ?string {
-        $val = $this->getBackingStore()->get('user');
-        if (is_null($val) || is_string($val)) {
+    public function getValues(): ?InboundValues {
+        $val = $this->getBackingStore()->get('values');
+        if (is_null($val) || $val instanceof InboundValues) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'user'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'values'");
     }
 
     /**
@@ -143,19 +144,18 @@ class InboundResource implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeEnumValue('adapter', $this->getAdapter());
-        $writer->writeObjectValue('form', $this->getForm());
-        $writer->writeCollectionOfEnumValues('secretsRetiring', $this->getSecretsRetiring());
-        $writer->writeCollectionOfEnumValues('secretsSet', $this->getSecretsSet());
-        $writer->writeStringValue('user', $this->getUser());
+        $writer->writeStringValue('adapter', $this->getAdapter());
+        $writer->writeCollectionOfPrimitiveValues('secretsRetiring', $this->getSecretsRetiring());
+        $writer->writeCollectionOfPrimitiveValues('secretsSet', $this->getSecretsSet());
+        $writer->writeObjectValue('values', $this->getValues());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
     /**
-     * Sets the adapter property value. The adapter property
-     * @param InboundResource_adapter|null $value Value to set for the adapter property.
+     * Sets the adapter property value. The adapter's name, as the Provider's manifest in the provider catalog lists it
+     * @param string|null $value Value to set for the adapter property.
     */
-    public function setAdapter(?InboundResource_adapter $value): void {
+    public function setAdapter(?string $value): void {
         $this->getBackingStore()->set('adapter', $value);
     }
 
@@ -176,35 +176,27 @@ class InboundResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the form property value. The form SES's callbacks are read in, as saved
-     * @param SesFormResource|null $value Value to set for the form property.
-    */
-    public function setForm(?SesFormResource $value): void {
-        $this->getBackingStore()->set('form', $value);
-    }
-
-    /**
-     * Sets the secretsRetiring property value. The secret settings that are rotating: a retiring value is still accepted beside the current one
-     * @param array<PostmarkSecret>|null $value Value to set for the secretsRetiring property.
+     * Sets the secretsRetiring property value. The names of the secret fields that are rotating: their old value is still accepted
+     * @param array<string>|null $value Value to set for the secretsRetiring property.
     */
     public function setSecretsRetiring(?array $value): void {
         $this->getBackingStore()->set('secretsRetiring', $value);
     }
 
     /**
-     * Sets the secretsSet property value. The secret settings that have a stored value, which no read shows
-     * @param array<PostmarkSecret>|null $value Value to set for the secretsSet property.
+     * Sets the secretsSet property value. The names of the secret fields that have a saved value, which no read shows
+     * @param array<string>|null $value Value to set for the secretsSet property.
     */
     public function setSecretsSet(?array $value): void {
         $this->getBackingStore()->set('secretsSet', $value);
     }
 
     /**
-     * Sets the user property value. The basic auth user name the webhook is verified with
-     * @param string|null $value Value to set for the user property.
+     * Sets the values property value. The settings that are not secrets, by field name
+     * @param InboundValues|null $value Value to set for the values property.
     */
-    public function setUser(?string $value): void {
-        $this->getBackingStore()->set('user', $value);
+    public function setValues(?InboundValues $value): void {
+        $this->getBackingStore()->set('values', $value);
     }
 
 }

@@ -532,7 +532,7 @@ const BOT: SiteIntegrationResource = {
     warnings: [],
   },
   config: { kind: 'telegram', token: '', botId: 7000000001, username: 'acme_bot' },
-  inbound: { adapter: 'telegram' },
+  inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,
   warnings: [],
   inboundAdapters: [],

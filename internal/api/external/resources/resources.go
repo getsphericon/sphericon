@@ -83,7 +83,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -1085,6 +1084,7 @@ type Converter interface {
 	// goverter:map ProviderID Provider
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
+	// goverter:map InboundAdapters | inboundAdapterNames
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
 	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
@@ -1173,9 +1173,6 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) externalapi.ControlGroupComparison
-	// The Inbound adapters a provider lets a caller choose among, as the contract names them.
-	// goverter:enum:transform value
-	InboundAdapterNameToResource(source inboundadapter.Adapter) externalapi.InboundAdapterName
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source sendingrules.Rules) externalapi.SendingRules

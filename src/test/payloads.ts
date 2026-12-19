@@ -37,7 +37,6 @@ import type {
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
-import { InboundAdapterName } from '../generated/site/types.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
 import { automationStartSelection } from '../pages/automations/eventSelection.ts'
@@ -45,6 +44,26 @@ import { automationStartSelection } from '../pages/automations/eventSelection.ts
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
 // A Contact's consent read of the Channels given, naming the Automations, Broadcasts and Topics given.
+
+const SCHEMA = '"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"'
+
+// The Inbound adapters a manifest lists, as an Integration reads them (ADR 0319).
+export const SNS_ADAPTER = {
+  name: 'sns',
+  signingScheme: 'sns-signature',
+  secretSchema: `{${SCHEMA},"required":["topic"],"properties":{"topic":{"type":"string","title":"SNS topic ARN"}}}`,
+}
+export const POSTMARK_ADAPTER = {
+  name: 'postmark',
+  signingScheme: 'basic-auth',
+  secretSchema: `{${SCHEMA},"required":["user","password"],"properties":{"user":{"type":"string","title":"Webhook username"},"password":{"type":"string","title":"Webhook password","writeOnly":true}}}`,
+}
+export const MAILGUN_ADAPTER = {
+  name: 'mailgun',
+  signingScheme: 'hmac-sha256',
+  secretSchema: `{${SCHEMA},"required":["signingKey"],"properties":{"signingKey":{"type":"string","title":"Webhook signing key","writeOnly":true}}}`,
+}
+
 export function contactConsent(
   channels: ChannelConsent[],
   names: Partial<Pick<ContactConsent, 'automations' | 'broadcasts' | 'topics'>> = {},
@@ -454,11 +473,7 @@ export function emailIntegration(
     inbound: null,
     lastDeliveryNoticeAt: null,
     warnings: [],
-    inboundAdapters: [
-      InboundAdapterName.SES,
-      InboundAdapterName.POSTMARK,
-      InboundAdapterName.MAILGUN,
-    ],
+    inboundAdapters: [SNS_ADAPTER, POSTMARK_ADAPTER, MAILGUN_ADAPTER],
     revision: 1,
     hookUrl: `https://app.test/hooks/omik_${id}`,
     discardedAt: null,

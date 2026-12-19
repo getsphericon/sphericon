@@ -46,8 +46,6 @@ type Integration struct {
 	ConnectionID *int64 `json:"connection_id,omitempty"`
 	// InboundAdapter holds the value of the "inbound_adapter" field.
 	InboundAdapter *inboundadapter.Adapter `json:"inbound_adapter,omitempty"`
-	// InboundForm holds the value of the "inbound_form" field.
-	InboundForm *inboundadapter.Form `json:"inbound_form,omitempty"`
 	// InboundSettingsEncrypted holds the value of the "inbound_settings_encrypted" field.
 	InboundSettingsEncrypted string `json:"-"`
 	// IngestKey holds the value of the "ingest_key" field.
@@ -189,7 +187,7 @@ func (*Integration) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldConnectionID, integration.FieldMaxPerSecond, integration.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case integration.FieldName, integration.FieldChannel, integration.FieldProvider, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundForm, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
+		case integration.FieldName, integration.FieldChannel, integration.FieldProvider, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
 			values[i] = new(sql.NullString)
 		case integration.FieldCreatedAt, integration.FieldUpdatedAt, integration.FieldDiscardedAt:
 			values[i] = new(sql.NullTime)
@@ -282,13 +280,6 @@ func (_m *Integration) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.InboundAdapter = new(inboundadapter.Adapter)
 				*_m.InboundAdapter = inboundadapter.Adapter(value.String)
-			}
-		case integration.FieldInboundForm:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field inbound_form", values[i])
-			} else if value.Valid {
-				_m.InboundForm = new(inboundadapter.Form)
-				*_m.InboundForm = inboundadapter.Form(value.String)
 			}
 		case integration.FieldInboundSettingsEncrypted:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -444,11 +435,6 @@ func (_m *Integration) String() string {
 	builder.WriteString(", ")
 	if v := _m.InboundAdapter; v != nil {
 		builder.WriteString("inbound_adapter=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.InboundForm; v != nil {
-		builder.WriteString("inbound_form=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

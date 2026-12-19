@@ -6,9 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .inbound_resource_adapter import InboundResource_adapter
-    from .postmark_secret import PostmarkSecret
-    from .ses_form_resource import SesFormResource
+    from .inbound_values import InboundValues
 
 @dataclass
 class InboundResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -20,16 +18,14 @@ class InboundResource(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The adapter property
-    adapter: Optional[InboundResource_adapter] = None
-    # The form SES's callbacks are read in, as saved
-    form: Optional[SesFormResource] = None
-    # The secret settings that are rotating: a retiring value is still accepted beside the current one
-    secrets_retiring: Optional[list[PostmarkSecret]] = None
-    # The secret settings that have a stored value, which no read shows
-    secrets_set: Optional[list[PostmarkSecret]] = None
-    # The basic auth user name the webhook is verified with
-    user: Optional[str] = None
+    # The adapter's name, as the Provider's manifest in the provider catalog lists it
+    adapter: Optional[str] = None
+    # The names of the secret fields that are rotating: their old value is still accepted
+    secrets_retiring: Optional[list[str]] = None
+    # The names of the secret fields that have a saved value, which no read shows
+    secrets_set: Optional[list[str]] = None
+    # The settings that are not secrets, by field name
+    values: Optional[InboundValues] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> InboundResource:
@@ -47,20 +43,15 @@ class InboundResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .inbound_resource_adapter import InboundResource_adapter
-        from .postmark_secret import PostmarkSecret
-        from .ses_form_resource import SesFormResource
+        from .inbound_values import InboundValues
 
-        from .inbound_resource_adapter import InboundResource_adapter
-        from .postmark_secret import PostmarkSecret
-        from .ses_form_resource import SesFormResource
+        from .inbound_values import InboundValues
 
         fields: dict[str, Callable[[Any], None]] = {
-            "adapter": lambda n : setattr(self, 'adapter', n.get_enum_value(InboundResource_adapter)),
-            "form": lambda n : setattr(self, 'form', n.get_object_value(SesFormResource)),
-            "secretsRetiring": lambda n : setattr(self, 'secrets_retiring', n.get_collection_of_enum_values(PostmarkSecret)),
-            "secretsSet": lambda n : setattr(self, 'secrets_set', n.get_collection_of_enum_values(PostmarkSecret)),
-            "user": lambda n : setattr(self, 'user', n.get_str_value()),
+            "adapter": lambda n : setattr(self, 'adapter', n.get_str_value()),
+            "secretsRetiring": lambda n : setattr(self, 'secrets_retiring', n.get_collection_of_primitive_values(str)),
+            "secretsSet": lambda n : setattr(self, 'secrets_set', n.get_collection_of_primitive_values(str)),
+            "values": lambda n : setattr(self, 'values', n.get_object_value(InboundValues)),
         }
         return fields
     
@@ -72,11 +63,10 @@ class InboundResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_enum_value("adapter", self.adapter)
-        writer.write_object_value("form", self.form)
-        writer.write_collection_of_enum_values("secretsRetiring", self.secrets_retiring)
-        writer.write_collection_of_enum_values("secretsSet", self.secrets_set)
-        writer.write_str_value("user", self.user)
+        writer.write_str_value("adapter", self.adapter)
+        writer.write_collection_of_primitive_values("secretsRetiring", self.secrets_retiring)
+        writer.write_collection_of_primitive_values("secretsSet", self.secrets_set)
+        writer.write_object_value("values", self.values)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -32,5 +32,5 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 	if result.Answer != nil {
 		answer = Answer(*result.Answer)
 	}
-	return answer, m.interpret(ctx, s, row, "", result, receivedAt, 0)
+	return answer, m.interpret(ctx, s, row, source{}, result, receivedAt, 0)
 }

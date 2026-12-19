@@ -2282,11 +2282,6 @@ export type AwaitedSourceInput = {
   name: StepName;
 };
 
-/**
- * The user name an HTTP basic auth callback is posted with
- */
-export type BasicAuthUser = string;
-
 export type BindingEventProperties = {
   integrationId: number;
 };
@@ -5512,19 +5507,6 @@ export type CreateContactInput = {
 };
 
 /**
- * The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
- */
-export type CreateInboundInput = ({
-  adapter: 'ses';
-} & CreateSesInboundInput) | ({
-  adapter: 'postmark';
-} & CreatePostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & CreateMailgunInboundInput) | ({
-  adapter: 'telegram';
-} & TelegramInboundInput);
-
-/**
  * Sender settings submitted on creation, discriminated by `kind`.
  */
 export type CreateIntegrationConfigInput = ({
@@ -5566,33 +5548,7 @@ export type CreateIntegrationInput = {
   /**
    * The Inbound adapter to read provider callbacks with, and its settings.
    */
-  inbound?: CreateInboundInput | null;
-};
-
-/**
- * Mailgun's Inbound adapter as a create writes it
- */
-export type CreateMailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: NewSecret;
-};
-
-/**
- * Postmark's Inbound adapter as a create writes it
- */
-export type CreatePostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: NewSecret;
+  inbound?: InboundInput | null;
 };
 
 /**
@@ -5641,38 +5597,6 @@ export type CreateSendingDomainInput = {
    * The default `Reply-To` of the domain's mail: one bare address, no display name (ADR 0257). Omitted or null, the domain has none.
    */
   defaultReplyTo?: EmailAddress | null;
-};
-
-/**
- * SES's event-publishing form as a create writes it
- */
-export type CreateSesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: NewSecret;
-};
-
-/**
- * The form SES's callbacks are read in, as a create writes it
- */
-export type CreateSesFormInput = ({
-  form: 'sns';
-} & SesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & CreateSesEventPublishingFormInput);
-
-/**
- * Amazon SES's Inbound adapter as a create writes it
- */
-export type CreateSesInboundInput = {
-  adapter: 'ses';
-  form: CreateSesFormInput;
 };
 
 /**
@@ -8396,51 +8320,50 @@ export type ImageType = typeof ImageType[keyof typeof ImageType];
  */
 export type ImageUrl = string;
 
-/**
- * The Inbound adapter names, as an Integration's provider lists the ones it takes
- */
-export const InboundAdapterName = {
-  SES: 'ses',
-  POSTMARK: 'postmark',
-  MAILGUN: 'mailgun',
-  TELEGRAM: 'telegram'
-} as const;
-
-/**
- * The Inbound adapter names, as an Integration's provider lists the ones it takes
- */
-export type InboundAdapterName = typeof InboundAdapterName[keyof typeof InboundAdapterName];
-
 export type InboundEventProperties = {
   integrationId: number;
   text: string;
 };
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`
+ * The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
  */
-export type InboundInput = ({
-  adapter: 'ses';
-} & SesInboundInput) | ({
-  adapter: 'postmark';
-} & PostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & MailgunInboundInput) | ({
-  adapter: 'telegram';
-} & TelegramInboundInput);
+export type InboundInput = {
+  /**
+   * The adapter's name, as the Provider's manifest in the provider catalog lists it
+   */
+  adapter: string;
+  values: InboundValues;
+};
 
 /**
  * The Inbound adapter an Integration reads its callbacks with, as saved
  */
-export type InboundResource = ({
-  adapter: 'ses';
-} & SesInboundResource) | ({
-  adapter: 'postmark';
-} & PostmarkInboundResource) | ({
-  adapter: 'mailgun';
-} & MailgunInboundResource) | ({
-  adapter: 'telegram';
-} & TelegramInboundResource);
+export type InboundResource = {
+  /**
+   * The adapter's name, as the Provider's manifest in the provider catalog lists it
+   */
+  adapter: string;
+  /**
+   * The settings that are not secrets, by field name
+   */
+  values: InboundValues;
+  /**
+   * The names of the secret fields that have a saved value, which no read shows
+   */
+  secretsSet: Array<string>;
+  /**
+   * The names of the secret fields that are rotating: their old value is still accepted
+   */
+  secretsRetiring: Array<string>;
+};
+
+/**
+ * The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+ */
+export type InboundValues = {
+  [key: string]: string;
+};
 
 /**
  * Instance activity actions recorded in the Workspace selected by Staff.
@@ -8986,42 +8909,6 @@ export type MailboxProviderFigures = {
    */
   complaintRate: RateTriple | null;
 };
-
-/**
- * Mailgun's Inbound adapter as an update writes it
- */
-export type MailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: KeptSecret;
-};
-
-/**
- * Mailgun's Inbound adapter as saved
- */
-export type MailgunInboundResource = {
-  adapter: 'mailgun';
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<MailgunSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<MailgunSecret>;
-};
-
-/**
- * The name of a secret setting of the Mailgun adapter
- */
-export const MailgunSecret = { SIGNING_KEY: 'signingKey' } as const;
-
-/**
- * The name of a secret setting of the Mailgun adapter
- */
-export type MailgunSecret = typeof MailgunSecret[keyof typeof MailgunSecret];
 
 /**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
@@ -10418,50 +10305,6 @@ export type PostalAddressRegion = {
   code: string;
   name: string;
 };
-
-/**
- * Postmark's Inbound adapter as an update writes it
- */
-export type PostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: KeptSecret;
-};
-
-/**
- * Postmark's Inbound adapter as saved
- */
-export type PostmarkInboundResource = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name the webhook is verified with
-   */
-  user: string;
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<PostmarkSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<PostmarkSecret>;
-};
-
-/**
- * The name of a secret setting of the Postmark adapter
- */
-export const PostmarkSecret = { SECRET: 'secret' } as const;
-
-/**
- * The name of a secret setting of the Postmark adapter
- */
-export type PostmarkSecret = typeof PostmarkSecret[keyof typeof PostmarkSecret];
 
 /**
  * Whether a value is set
@@ -12471,106 +12314,6 @@ export type SesConfigurationSetName = string;
  * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
  */
 export type SesEndpoint = string;
-
-/**
- * SES's event-publishing form as an update writes it
- */
-export type SesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: KeptSecret;
-};
-
-/**
- * SES's event-publishing form as saved
- */
-export type SesEventPublishingFormResource = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name
-   */
-  user: string;
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<SesEventPublishingSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<SesEventPublishingSecret>;
-};
-
-/**
- * The name of a secret setting of the SES adapter's event-publishing form
- */
-export const SesEventPublishingSecret = { SECRET: 'secret' } as const;
-
-/**
- * The name of a secret setting of the SES adapter's event-publishing form
- */
-export type SesEventPublishingSecret = typeof SesEventPublishingSecret[keyof typeof SesEventPublishingSecret];
-
-/**
- * The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over
- */
-export type SesFormInput = ({
-  form: 'sns';
-} & SesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & SesEventPublishingFormInput);
-
-/**
- * The form SES's callbacks are read in, as saved
- */
-export type SesFormResource = ({
-  form: 'sns';
-} & SesSnsFormResource) | ({
-  form: 'eventPublishing';
-} & SesEventPublishingFormResource);
-
-/**
- * Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form`
- */
-export type SesInboundInput = {
-  adapter: 'ses';
-  form: SesFormInput;
-};
-
-/**
- * Amazon SES's Inbound adapter as saved
- */
-export type SesInboundResource = {
-  adapter: 'ses';
-  form: SesFormResource;
-};
-
-/**
- * SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused
- */
-export type SesSnsFormInput = {
-  form: 'sns';
-  /**
-   * The SNS topic your SES events are published to
-   */
-  topic: SnsTopicArn;
-};
-
-/**
- * SES's SNS form as saved
- */
-export type SesSnsFormResource = {
-  form: 'sns';
-  /**
-   * The topic the notifications are read from
-   */
-  topic: string;
-};
 
 /**
  * Change whether the Connection permits attached uses to run.
@@ -15708,19 +15451,6 @@ export type SiteCreateEventSourceInput = {
 };
 
 /**
- * An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
- */
-export type SiteCreateInboundInput = ({
-  adapter: 'ses';
-} & SiteCreateSesInboundInput) | ({
-  adapter: 'postmark';
-} & SiteCreatePostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & SiteCreateMailgunInboundInput) | ({
-  adapter: 'telegram';
-} & SiteTelegramInboundInput);
-
-/**
  * The Connection and sender settings used to create an Integration
  */
 export type SiteCreateIntegrationConfigInput = ({
@@ -15763,7 +15493,7 @@ export type SiteCreateIntegrationInput = {
   /**
    * The Inbound adapter to read provider callbacks with, and its settings.
    */
-  inbound?: SiteCreateInboundInput | null;
+  inbound?: SiteInboundInput | null;
 };
 
 /**
@@ -15785,19 +15515,6 @@ export type SiteCreateInvitationInput = {
 export type SiteCreateInvitationResponse = {
   inviteUrl: string;
   resource: SiteInvitationResource;
-};
-
-/**
- * Mailgun's Inbound adapter as a create writes it: its signing key is required
- */
-export type SiteCreateMailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: NewSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
 };
 
 /**
@@ -15825,23 +15542,6 @@ export type SiteCreatePersonalTokenResponse = {
 };
 
 /**
- * Postmark's Inbound adapter as a create writes it: its secret is required
- */
-export type SiteCreatePostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: NewSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
  * Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.
  */
 export type SiteCreateRuleInput = {
@@ -15861,40 +15561,6 @@ export type SiteCreateRuleInput = {
    * The Actions to run, in order
    */
   actions?: Array<SiteRuleActionInput>;
-};
-
-/**
- * SES's event-publishing form as a create writes it: its secret is required
- */
-export type SiteCreateSesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: NewSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
- * The form SES's callbacks are read in, as a create writes it
- */
-export type SiteCreateSesFormInput = ({
-  form: 'sns';
-} & SiteSesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & SiteCreateSesEventPublishingFormInput);
-
-/**
- * Amazon SES's Inbound adapter as a create writes it
- */
-export type SiteCreateSesInboundInput = {
-  adapter: 'ses';
-  form: SiteCreateSesFormInput;
 };
 
 /**
@@ -16977,30 +16643,23 @@ export type SiteImage = {
 };
 
 /**
- * An Integration's Inbound adapter as the console reads it, discriminated by `adapter`
+ * The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored
  */
-export type SiteInbound = ({
-  adapter: 'ses';
-} & SiteSesInbound) | ({
-  adapter: 'postmark';
-} & SitePostmarkInbound) | ({
-  adapter: 'mailgun';
-} & SiteMailgunInbound) | ({
-  adapter: 'telegram';
-} & SiteTelegramInbound);
-
-/**
- * An Integration's Inbound adapter as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over
- */
-export type SiteInboundInput = ({
-  adapter: 'ses';
-} & SiteSesInboundInput) | ({
-  adapter: 'postmark';
-} & SitePostmarkInboundInput) | ({
-  adapter: 'mailgun';
-} & SiteMailgunInboundInput) | ({
-  adapter: 'telegram';
-} & SiteTelegramInboundInput);
+export type SiteInboundInput = {
+  /**
+   * The adapter's name, as the Provider's manifest in the provider catalog lists it
+   */
+  adapter: string;
+  values: InboundValues;
+  /**
+   * The resource's `secretsSet` as read: taken and ignored
+   */
+  secretsSet?: unknown;
+  /**
+   * The resource's `secretsRetiring` as read: taken and ignored
+   */
+  secretsRetiring?: unknown;
+};
 
 /**
  * What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner
@@ -17116,11 +16775,11 @@ export type SiteIntegrationResource = {
   /**
    * The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none
    */
-  inbound: SiteInbound | null;
+  inbound: InboundResource | null;
   /**
-   * The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
+   * The Inbound adapters this Integration's provider lets a caller choose among, as its Provider's manifest lists them: empty where its adapter is fixed (a Telegram bot's) or it takes none (the Test inbox)
    */
-  inboundAdapters: Array<InboundAdapterName>;
+  inboundAdapters: Array<SiteProviderInboundAdapter>;
   /**
    * Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)
    */
@@ -17344,38 +17003,6 @@ export type SiteLoginSecondFactorInput = {
    * A current TOTP code from the authenticator app, or an unused Recovery code
    */
   code: string;
-};
-
-/**
- * Mailgun's Inbound adapter as the console reads it
- */
-export type SiteMailgunInbound = {
-  adapter: 'mailgun';
-  /**
-   * Never read back: always `''`
-   */
-  signingKey: string;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<MailgunSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<MailgunSecret>;
-};
-
-/**
- * Mailgun's Inbound adapter as an update writes it: a blank signing key keeps the saved one
- */
-export type SiteMailgunInboundInput = {
-  adapter: 'mailgun';
-  /**
-   * The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does
-   */
-  signingKey: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
 };
 
 /**
@@ -18425,46 +18052,6 @@ export type SitePostalAddress = {
    * Postal code
    */
   postalCode: string;
-};
-
-/**
- * Postmark's Inbound adapter as the console reads it
- */
-export type SitePostmarkInbound = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name the webhook is verified with
-   */
-  user: string;
-  /**
-   * Never read back: always `''`
-   */
-  secret: string;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<PostmarkSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<PostmarkSecret>;
-};
-
-/**
- * Postmark's Inbound adapter as an update writes it: a blank secret keeps the saved one
- */
-export type SitePostmarkInboundInput = {
-  adapter: 'postmark';
-  /**
-   * The basic auth user name set in the webhook URL
-   */
-  user: BasicAuthUser;
-  /**
-   * The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
 };
 
 export const SitePreferenceChannel = {
@@ -20225,102 +19812,6 @@ export type SiteSesConfig = {
 export type SiteSesConfigurationSet = string;
 
 /**
- * SES's event-publishing form as the console reads it
- */
-export type SiteSesEventPublishingForm = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name
-   */
-  user: string;
-  /**
-   * Never read back: always `''`
-   */
-  secret: string;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<SesEventPublishingSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<SesEventPublishingSecret>;
-};
-
-/**
- * SES's event-publishing form as an update writes it: a blank secret keeps the saved one
- */
-export type SiteSesEventPublishingFormInput = {
-  form: 'eventPublishing';
-  /**
-   * The HTTP basic auth user name the sender posts with
-   */
-  user: BasicAuthUser;
-  /**
-   * The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it
-   */
-  secret: KeptSecret;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
- * The form SES's callbacks are read in, as the console reads it
- */
-export type SiteSesForm = ({
-  form: 'sns';
-} & SiteSesSnsForm) | ({
-  form: 'eventPublishing';
-} & SiteSesEventPublishingForm);
-
-/**
- * The form SES's callbacks are read in, as an update writes it
- */
-export type SiteSesFormInput = ({
-  form: 'sns';
-} & SiteSesSnsFormInput) | ({
-  form: 'eventPublishing';
-} & SiteSesEventPublishingFormInput);
-
-/**
- * Amazon SES's Inbound adapter as the console reads it
- */
-export type SiteSesInbound = {
-  adapter: 'ses';
-  form: SiteSesForm;
-};
-
-/**
- * Amazon SES's Inbound adapter as the console writes it
- */
-export type SiteSesInboundInput = {
-  adapter: 'ses';
-  form: SiteSesFormInput;
-};
-
-/**
- * SES's SNS form as the console reads it
- */
-export type SiteSesSnsForm = {
-  form: 'sns';
-  /**
-   * The topic the notifications are read from
-   */
-  topic: string;
-};
-
-/**
- * SES's SNS form as the console writes it
- */
-export type SiteSesSnsFormInput = {
-  form: 'sns';
-  /**
-   * The SNS topic your SES events are published to
-   */
-  topic: SnsTopicArn;
-};
-
-/**
  * Turn confirmed opt-in on or off (ADR 0013)
  */
 export type SiteSetConfirmedOptInInput = {
@@ -21796,20 +21287,6 @@ export type SiteTelegramConfig = {
    * The bot's username, as Telegram names it, without its leading at sign
    */
   username: string;
-};
-
-/**
- * Telegram's Inbound adapter as the console reads it: it has no setting
- */
-export type SiteTelegramInbound = {
-  adapter: 'telegram';
-};
-
-/**
- * Telegram's Inbound adapter as the console writes it
- */
-export type SiteTelegramInboundInput = {
-  adapter: 'telegram';
 };
 
 /**
@@ -24097,11 +23574,6 @@ export type SmtpConfig = {
 };
 
 /**
- * The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>`
- */
-export type SnsTopicArn = string;
-
-/**
  * A Workspace the User is the only Owner of, which blocks User deletion
  */
 export type SoleOwnedWorkspace = {
@@ -24900,20 +24372,6 @@ export type TelegramEngagementTrackingGrantedHistoryEvent = {
    * True when Erasure has removed the identity and personal properties.
    */
   redacted?: boolean;
-};
-
-/**
- * Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it
- */
-export type TelegramInboundInput = {
-  adapter: 'telegram';
-};
-
-/**
- * Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown
- */
-export type TelegramInboundResource = {
-  adapter: 'telegram';
 };
 
 export type TelegramOptOutEventProperties = {

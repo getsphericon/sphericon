@@ -29,7 +29,6 @@ type Mutation struct {
 	provider                   *providers.Provider
 	config_encrypted           *string
 	inbound_adapter            *inboundadapter.Adapter
-	inbound_form               *inboundadapter.Form
 	inbound_settings_encrypted *string
 	ingest_key                 *string
 	enabled                    *bool
@@ -345,38 +344,6 @@ func (m *Mutation) InboundAdapterCleared() bool {
 func (m *Mutation) ResetInboundAdapter() {
 	m.inbound_adapter = nil
 	delete(m.clearedFields, FieldInboundAdapter)
-}
-
-// SetInboundForm sets the "inbound_form" field.
-func (m *Mutation) SetInboundForm(i inboundadapter.Form) {
-	m.inbound_form = &i
-}
-
-// InboundForm returns the value of the "inbound_form" field in the mutation.
-func (m *Mutation) InboundForm() (r inboundadapter.Form, exists bool) {
-	v := m.inbound_form
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearInboundForm clears the value of the "inbound_form" field.
-func (m *Mutation) ClearInboundForm() {
-	m.inbound_form = nil
-	m.clearedFields[FieldInboundForm] = struct{}{}
-}
-
-// InboundFormCleared returns if the "inbound_form" field was cleared in this mutation.
-func (m *Mutation) InboundFormCleared() bool {
-	_, ok := m.clearedFields[FieldInboundForm]
-	return ok
-}
-
-// ResetInboundForm resets all changes to the "inbound_form" field.
-func (m *Mutation) ResetInboundForm() {
-	m.inbound_form = nil
-	delete(m.clearedFields, FieldInboundForm)
 }
 
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
@@ -1010,7 +977,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1043,9 +1010,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.inbound_adapter != nil {
 		fields = append(fields, FieldInboundAdapter)
-	}
-	if m.inbound_form != nil {
-		fields = append(fields, FieldInboundForm)
 	}
 	if m.inbound_settings_encrypted != nil {
 		fields = append(fields, FieldInboundSettingsEncrypted)
@@ -1095,8 +1059,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectionID()
 	case FieldInboundAdapter:
 		return m.InboundAdapter()
-	case FieldInboundForm:
-		return m.InboundForm()
 	case FieldInboundSettingsEncrypted:
 		return m.InboundSettingsEncrypted()
 	case FieldIngestKey:
@@ -1201,13 +1163,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetInboundAdapter(v)
-		return nil
-	case FieldInboundForm:
-		v, ok := value.(inboundadapter.Form)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetInboundForm(v)
 		return nil
 	case FieldInboundSettingsEncrypted:
 		v, ok := value.(string)
@@ -1329,9 +1284,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldInboundAdapter) {
 		fields = append(fields, FieldInboundAdapter)
 	}
-	if m.FieldCleared(FieldInboundForm) {
-		fields = append(fields, FieldInboundForm)
-	}
 	if m.FieldCleared(FieldInboundSettingsEncrypted) {
 		fields = append(fields, FieldInboundSettingsEncrypted)
 	}
@@ -1363,9 +1315,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldInboundAdapter:
 		m.ClearInboundAdapter()
-		return nil
-	case FieldInboundForm:
-		m.ClearInboundForm()
 		return nil
 	case FieldInboundSettingsEncrypted:
 		m.ClearInboundSettingsEncrypted()
@@ -1416,9 +1365,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldInboundAdapter:
 		m.ResetInboundAdapter()
-		return nil
-	case FieldInboundForm:
-		m.ResetInboundForm()
 		return nil
 	case FieldInboundSettingsEncrypted:
 		m.ResetInboundSettingsEncrypted()

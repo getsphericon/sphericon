@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Inbound adapter to read provider callbacks with, and its settings.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CreateInboundInput? Inbound
+        public global::Sphericon.Generated.Models.InboundInput? Inbound
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateInboundInput?>("inbound"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundInput?>("inbound"); }
             set { BackingStore?.Set("inbound", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CreateInboundInput Inbound
+        public global::Sphericon.Generated.Models.InboundInput Inbound
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateInboundInput>("inbound"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundInput>("inbound"); }
             set { BackingStore?.Set("inbound", value); }
         }
 #endif
@@ -135,7 +135,7 @@ namespace Sphericon.Generated.Models
             {
                 { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>(global::Sphericon.Generated.Models.CreateIntegrationConfigInput.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
-                { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.CreateInboundInput>(global::Sphericon.Generated.Models.CreateInboundInput.CreateFromDiscriminatorValue); } },
+                { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.InboundInput>(global::Sphericon.Generated.Models.InboundInput.CreateFromDiscriminatorValue); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
                 { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>(global::Sphericon.Generated.Models.MaxPerSecond.CreateFromDiscriminatorValue); } },
@@ -151,7 +151,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>("config", Config);
             writer.WriteBoolValue("enabled", Enabled);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateInboundInput>("inbound", Inbound);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundInput>("inbound", Inbound);
             writer.WriteBoolValue("isDefault", IsDefault);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond", MaxPerSecond);

@@ -116,7 +116,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         deserializerMap.put("hookUrl", (n) -> { this.setHookUrl(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("inbound", (n) -> { this.setInbound(n.getObjectValue(InboundResource::createFromDiscriminatorValue)); });
-        deserializerMap.put("inboundAdapters", (n) -> { this.setInboundAdapters(n.getCollectionOfEnumValues(InboundAdapterName::forValue)); });
+        deserializerMap.put("inboundAdapters", (n) -> { this.setInboundAdapters(n.getCollectionOfPrimitiveValues(String.class)); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(IntegrationResourceMaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(IntegrationResourceMaxPerSecond::createFromDiscriminatorValue)); });
@@ -153,11 +153,11 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("inbound");
     }
     /**
-     * Gets the inboundAdapters property value. The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)
-     * @return a {@link java.util.List<InboundAdapterName>}
+     * Gets the inboundAdapters property value. The names of the Inbound adapters this Integration&apos;s provider lets a caller choose among, as its Provider&apos;s manifest lists them: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)
+     * @return a {@link java.util.List<String>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<InboundAdapterName> getInboundAdapters() {
+    public java.util.List<String> getInboundAdapters() {
         return this.backingStore.get("inboundAdapters");
     }
     /**
@@ -246,7 +246,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         writer.writeStringValue("hookUrl", this.getHookUrl());
         writer.writeStringValue("id", this.getId());
         writer.writeObjectValue("inbound", this.getInbound());
-        writer.writeCollectionOfEnumValues("inboundAdapters", this.getInboundAdapters());
+        writer.writeCollectionOfPrimitiveValues("inboundAdapters", this.getInboundAdapters());
         writer.writeBooleanValue("isDefault", this.getIsDefault());
         writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
         writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
@@ -330,10 +330,10 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("inbound", value);
     }
     /**
-     * Sets the inboundAdapters property value. The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)
+     * Sets the inboundAdapters property value. The names of the Inbound adapters this Integration&apos;s provider lets a caller choose among, as its Provider&apos;s manifest lists them: empty where its adapter is fixed (a Telegram bot&apos;s) or it takes none (the Test inbox)
      * @param value Value to set for the inboundAdapters property.
      */
-    public void setInboundAdapters(@jakarta.annotation.Nullable final java.util.List<InboundAdapterName> value) {
+    public void setInboundAdapters(@jakarta.annotation.Nullable final java.util.List<String> value) {
         this.backingStore.set("inboundAdapters", value);
     }
     /**
