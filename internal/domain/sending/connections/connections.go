@@ -398,10 +398,9 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err := m.lockOAuthAccount(ctx, scope, id); err != nil {
 			return err
 		}
-		current, err := scope.Connection().Get(ctx, id)
-		if ent.IsNotFound(err) {
-			return ErrNotFound
-		}
+		// A deleted Connection is read-only to its owner (ADR 0100) and this module's reads hide it:
+		// deleting it again is not found, where Discard would find no kept row to stamp.
+		current, err := readConnection(ctx, scope, id, metadataFields)
 		if err != nil {
 			return err
 		}

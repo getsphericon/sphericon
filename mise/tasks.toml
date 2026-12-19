@@ -1077,8 +1077,14 @@ depends = ["db:migrate"]
 run = "schemalens check --dsn \"$SPHERICON_DATABASE_URL\" --adapter ent"
 
 ["check:vulns"]
-description = "No call to a known-vulnerable dependency or stdlib function (network: the vulnerability database). Not part of check: a new advisory fails it with no change on our side, so the nightly workflow runs it"
-run = "go tool govulncheck ./..."
+description = "No known-vulnerable dependency or stdlib function linked into the sphericon binary (network: the vulnerability database). Not part of check: a new advisory fails it with no change on our side, so the nightly workflow runs it"
+# The binary is what ships, and its symbols are what the linker kept. A source scan of ./... builds
+# the call graph of the whole program: a live heap over 10 GB, which outgrew the 16 GB runner of the
+# nightly (killed by the OOM killer). The release build's tags only embed files.
+run = [
+  "go build -o .bin/govulncheck-sphericon ./cmd/sphericon",
+  "go tool govulncheck -mode=binary .bin/govulncheck-sphericon",
+]
 
 ["check:ast"]
 description = "Project-specific syntax rules (sgconfig.yml, ast-grep/): tests, path tests (ast-grep/path-tests: files and ignores), then scan"
@@ -1209,9 +1215,11 @@ run = [
 ]
 
 ["check:contract:stop"]
-description = "Stop the contract daemon; a 500 tells the client nothing, so show what the server logged for failed requests"
+description = "Stop the contract daemon; a 500 tells the client nothing, so show what the server logged for failed requests and recovered panics"
+# pitchfork stores a JSON line reformatted (msg:request failed), so the message is matched by its
+# words, through pitchfork's own filter, and never by its JSON.
 run = '''
-mise daemons logs contract | grep '"msg":"request failed"' | sort -u | head -20 || true
+mise daemons logs contract --grep 'request failed' --grep 'panic recovered' | head -20 || true
 mise daemons stop contract contractsmtp
 '''
 
