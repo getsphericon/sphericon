@@ -56,6 +56,11 @@
   workspace_id: 1130002
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# AttentionKept observed its subscribed endpoints a day ago (attentionobservation).
+- id: 1130001
+  workspace_id: 1130003
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 # JcStatementObserved observed its subscribed endpoint a day ago and stored no item.
 - id: 928001
   workspace_id: 928001
