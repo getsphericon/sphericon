@@ -266,9 +266,11 @@ proxy = false
 # log gets one line per error, and the server keeps the full events for its SSE stream and the
 # viewer at https://local.sentry.dev (docs/agents/dev-environment.md). -A lets the app's origin send
 # to it. The base sits above the DNS range, clear of every other base + offset. The CLI's own
-# telemetry and update check are off: the dev stack sends nothing to sentry.io.
+# telemetry and update check are off: the dev stack sends nothing to sentry.io. The CLI runs a
+# Sentry SDK of its own, which reads SENTRY_SPOTLIGHT: left set, it sends the spans of its own
+# server to that server, each request making the next (about a hundred a second), so it is unset.
 [daemons.spotlight]
-run = "SENTRY_CLI_NO_TELEMETRY=1 SENTRY_CLI_NO_UPDATE_CHECK=1 exec sentry local serve -H 127.0.0.1 -p $SPOTLIGHT_PORT -A $SPHERICON_APP_URL"
+run = "SENTRY_CLI_NO_TELEMETRY=1 SENTRY_CLI_NO_UPDATE_CHECK=1 exec env -u SENTRY_SPOTLIGHT sentry local serve -H 127.0.0.1 -p $SPOTLIGHT_PORT -A $SPHERICON_APP_URL"
 port = { auto = true, base = 18969 }
 ready_cmd = "nc -z 127.0.0.1 $SPOTLIGHT_PORT"
 proxy = false
