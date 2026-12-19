@@ -100,5 +100,5 @@ func sessionProof(ctx context.Context, password string) users.IdentityProof {
 // passwordStanding is whether the User has a password and whether the session's proof of identity
 // is fresh enough to stand in for it: what a security screen reads to ask for one or not.
 func (h *Handlers) passwordStanding(ctx context.Context, u *ent.User) (passwordSet, proofFresh bool) {
-	return u.PasswordHash != "", sessionProof(ctx, "").StandsInFor(u, h.Clock())
+	return sessionProof(ctx, "").StandingOf(u, h.Clock())
 }
