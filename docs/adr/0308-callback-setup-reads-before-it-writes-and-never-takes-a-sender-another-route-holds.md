@@ -60,6 +60,6 @@ doing it for one Provider in the core is not.
   write.
 - **A manifest field with the events and scope a registration covers.** What a registration covers
   differs by sender within one Provider, and delivery reports already travel with each message; scope
-  waits for the first Provider that registers account-wide (SMS.ru, Bird).
+  waits for the first Provider that registers account-wide (Bird, Infobip).
 - **Overwriting on repair.** It would take a number another system answers, and the user would learn it
   from the replies that stopped arriving there.
