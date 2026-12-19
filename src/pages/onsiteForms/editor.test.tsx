@@ -87,7 +87,7 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
     destinations: [{ route: editRoute, ui: <OnsiteFormEditorPage /> }],
   })
   await browser.getByRole('button', { name: 'Add on-site form' }).click()
-  const create = browser.getByRole('dialog', { name: 'Create email popup' })
+  const create = browser.getByRole('dialog', { name: 'Create on-site form' })
   await expectAccessible()
   await create.getByRole('button', { name: 'Continue' }).click()
   await expect.element(create.getByRole('textbox', { name: 'Name' })).toBeInvalid()
