@@ -73,8 +73,9 @@ errors)
   # Every daemon's warnings and errors since the stack started (`dev` empties the logs of a
   # stopped stack), then new ones as they come, each line led by its time and daemon only.
   # Both are filtered by grep: pitchfork's --regex drops every new line under --follow and takes
-  # no \b.
-  pattern='\b(WRN|ERR|WARN|ERROR)\b|\[vite\].*(error|failed)'
+  # no \b. `[vite] (client)` is what the browser sent (vite.config.ts forwardConsole): its unhandled
+  # errors and rejections and its console.error/warn, whatever words they hold.
+  pattern='\b(WRN|ERR|WARN|ERROR)\b|\[vite\].*(error|failed)|\[vite\] \(client\)|outside of Vite serving allow list'
   if [ "$once" = 1 ]; then
     mise daemons logs --group stack --no-pager | grep -E "$pattern" |
       sed -E 's/^[0-9-]+ ([0-9:]+) \[[^]]*\/([a-z]+)\] /\1 \2 /'
