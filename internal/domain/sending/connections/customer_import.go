@@ -28,7 +28,8 @@ const maxSelectedFields = 500
 // IsStoreProperty tells whether key names a store property that a customer import may carry.
 func IsStoreProperty(key string) bool { return storeProperty.MatchString(key) }
 
-// CustomerImportFields are the keys of a store customer's own fields.
+// CustomerImportFields are the keys of a store customer's own fields: the one list, which the
+// customer import use case reads its values by.
 var CustomerImportFields = []string{"email", "phone", "firstName", "lastName", "locale"}
 
 // CustomerImportSettings is the saved policy for a store's customer fields.

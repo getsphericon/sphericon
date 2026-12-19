@@ -68,9 +68,9 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 	if err != nil {
 		return Preview{}, err
 	}
-	examples := make(map[string]string, len(customerFields))
-	for _, field := range customerFields {
-		examples[field.key] = ""
+	examples := make(map[string]string, len(connections.CustomerImportFields))
+	for _, key := range connections.CustomerImportFields {
+		examples[key] = ""
 	}
 	for _, customer := range page.GetCustomers() {
 		for key, value := range fields(customer) {
@@ -165,24 +165,20 @@ func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor stri
 	}
 }
 
-type customerField struct {
-	key  string
-	read func(*v1.Customer) string
-}
-
-var customerFields = []customerField{
-	{"email", (*v1.Customer).GetEmail},
-	{"phone", (*v1.Customer).GetPhone},
-	{"firstName", (*v1.Customer).GetFirstName},
-	{"lastName", (*v1.Customer).GetLastName},
-	{"locale", (*v1.Customer).GetLocale},
+// customerReaders reads each key of connections.CustomerImportFields, the one list of them, from a customer.
+var customerReaders = map[string]func(*v1.Customer) string{
+	"email":     (*v1.Customer).GetEmail,
+	"phone":     (*v1.Customer).GetPhone,
+	"firstName": (*v1.Customer).GetFirstName,
+	"lastName":  (*v1.Customer).GetLastName,
+	"locale":    (*v1.Customer).GetLocale,
 }
 
 func fields(customer *v1.Customer) map[string]any {
-	values := make(map[string]any, len(customer.GetProperties())+len(customerFields))
-	for _, field := range customerFields {
-		if value := field.read(customer); value != "" {
-			values[field.key] = value
+	values := make(map[string]any, len(customer.GetProperties())+len(connections.CustomerImportFields))
+	for _, key := range connections.CustomerImportFields {
+		if value := customerReaders[key](customer); value != "" {
+			values[key] = value
 		}
 	}
 	for key, value := range customer.GetProperties() {
