@@ -5442,7 +5442,7 @@ const (
 	// ConfirmingOwnerPassword is from fixtures/users.
 	ConfirmingOwnerPassword = "password"
 	// ConnectionAcmeDeletedID is from fixtures/connections.
-	ConnectionAcmeDeletedID = 985007
+	ConnectionAcmeDeletedID = 985008
 	// ConnectionAcmeDeletedName is from fixtures/connections.
 	ConnectionAcmeDeletedName = "Acme old Vonage account"
 	// ConnectionAcmeSesID is from fixtures/connections.

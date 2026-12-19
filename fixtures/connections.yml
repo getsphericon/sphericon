@@ -137,7 +137,7 @@
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
 # Deleted: Delete dropped its credentials and discarded it (ADR 0100), so its owner no longer finds it.
-- id: 985007 # fixture: ConnectionAcmeDeleted
+- id: 985008 # fixture: ConnectionAcmeDeleted
   workspace_id: 1
   name: Acme old Vonage account
   managed: false
