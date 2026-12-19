@@ -149,7 +149,7 @@ const (
 var Tables = []Table{
 	ServiceScopes, ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
 	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, SystemEventCatalogue, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
-	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
+	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, ErasureKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
 	StaffRateLimits, StaffPermissionsMap, StaffeePermissionsMap, SiteLinks, APILinks,
 	sendingWebhookData, contactWebhookData, orchestrationWebhookData,

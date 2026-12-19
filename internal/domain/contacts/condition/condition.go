@@ -73,7 +73,7 @@ type textField struct {
 // attribute outside the contract.
 func textFieldOf(a conditiontree.Attribute) (textField, error) {
 	switch a {
-	case conditiontree.AttributeSubjectId:
+	case conditiontree.AttributeSubjectID:
 		return textField{contact.SubjectIDEQ, contact.SubjectIDNEQ, contact.SubjectIDContainsFold, contact.SubjectIDHasPrefix, contact.SubjectIDIsNil(), contact.SubjectIDNotNil()}, nil
 	case conditiontree.AttributeEmail:
 		return textField{emailIs(contact.EmailEQ, noContact()), emailIs(contact.EmailNEQ, contact.EmailNotNil()), emailPart(sql.FieldContainsFold), emailPart(sql.FieldHasPrefix), contact.EmailIsNil(), contact.EmailNotNil()}, nil

@@ -34,7 +34,7 @@ func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *ent.Scoped, in P
 	products := make([]any, 0, len(in.Order.GetLines()))
 	for _, line := range in.Order.GetLines() {
 		products = append(products, map[string]any{
-			string(conditiontree.LineKeyProductId): line.GetProductId(), string(conditiontree.LineKeyVariant): line.GetVariantId(),
+			string(conditiontree.LineKeyProductID): line.GetProductId(), string(conditiontree.LineKeyVariant): line.GetVariantId(),
 			string(conditiontree.LineKeyName): line.GetName(), string(conditiontree.LineKeySku): line.GetSku(),
 			string(conditiontree.LineKeyQuantity): line.GetQuantity(), string(conditiontree.LineKeyPrice): json.Number(line.GetUnitPrice()),
 		})
