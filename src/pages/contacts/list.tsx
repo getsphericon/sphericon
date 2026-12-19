@@ -57,9 +57,6 @@ import { useContactActions } from './useContactActions.ts'
 
 // The filter of the Tags column: the Workspace's Tags (the first hundred), fetched once the chip
 // first opens, and the Tags of the URL, so a link to a Tag the first page misses still shows it.
-// The `importId` search param is the id of an import, or this while a file is being chosen for a new one.
-const NEW_IMPORT = 'new'
-
 function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
   const [opened, setOpened] = useState(false)
   const tags = useQuery({
@@ -148,20 +145,46 @@ function ChannelStates({
   )
 }
 
+// The `importId` search param is the id of an import, or NEW_IMPORT while a file is being chosen
+// for a new one. The page reads it once as an ImportView, so no branch compares the string.
+const NEW_IMPORT = 'new'
+
+type ImportView = { kind: 'upload' } | { kind: 'details'; importId: string }
+
+function importViewOf(importId: string | undefined): ImportView | undefined {
+  if (!importId) {
+    return undefined
+  }
+  return importId === NEW_IMPORT ? { kind: 'upload' } : { kind: 'details', importId }
+}
+
+function importIdOf(view: ImportView | undefined): string | undefined {
+  if (!view) {
+    return undefined
+  }
+  return view.kind === 'upload' ? NEW_IMPORT : view.importId
+}
+
 export function ContactsListPage() {
   const queryClient = useQueryClient()
   const navigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
   const search = contactsRoute.useSearch()
-  const { importId } = search
+  const importView = importViewOf(search.importId)
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
-  const showImport = (next: string | undefined) =>
-    void navigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
+  const showImport = (next: ImportView | undefined) =>
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        importId: importIdOf(next),
+      }),
+      replace: true,
+    })
   const stateLabel = (state: ChannelState) => t(($) => $.channelStates[state])
   const stateOptions = zChannelState.options.map((state) => ({
     value: state,
@@ -171,24 +194,27 @@ export function ContactsListPage() {
   return (
     <Stack flex={1}>
       <Modal
-        opened={Boolean(importId)}
+        opened={importView !== undefined}
         onClose={() => {
           showImport(undefined)
-          if (importId && importId !== NEW_IMPORT) {
+          if (importView?.kind === 'details') {
             void queryClient.invalidateQueries({
               queryKey: siteContactsListQueryKey({ path: { workspaceId } }),
             })
           }
         }}
-        size={importId === NEW_IMPORT ? 'md' : 'xl'}
+        size={importView?.kind === 'upload' ? 'md' : 'xl'}
         title={t(($) => $.contactImports.uploadTitle)}
       >
-        {importId &&
-          (importId === NEW_IMPORT ? (
-            <ContactImportUpload workspaceId={workspaceId} onUploaded={showImport} />
-          ) : (
-            <ContactImportDetails workspaceId={workspaceId} importId={importId} />
-          ))}
+        {importView?.kind === 'upload' && (
+          <ContactImportUpload
+            workspaceId={workspaceId}
+            onUploaded={(importId) => showImport({ kind: 'details', importId })}
+          />
+        )}
+        {importView?.kind === 'details' && (
+          <ContactImportDetails workspaceId={workspaceId} importId={importView.importId} />
+        )}
       </Modal>
       <ContactCreateModal opened={createOpened} onClose={closeCreate} />
       <ContactCsvExportModal
@@ -213,7 +239,7 @@ export function ContactsListPage() {
               {can(workspace, 'contacts:import') && (
                 <Menu.Item
                   leftSection={<IconUpload size={16} />}
-                  onClick={() => showImport(NEW_IMPORT)}
+                  onClick={() => showImport({ kind: 'upload' })}
                 >
                   {t(($) => $.contacts.importCsv)}
                 </Menu.Item>
