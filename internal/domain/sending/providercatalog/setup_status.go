@@ -52,3 +52,33 @@ func setupOf(s providerexecutor.Status) SetupStatus {
 	}
 	panic("providercatalog: unknown executor status " + string(s))
 }
+
+// SetupKind is how an account of a Provider is set up, whatever the Provider is.
+type SetupKind string
+
+const (
+	KindAccountSchema SetupKind = "accountSchema"
+	KindOAuth         SetupKind = "oauth"
+	KindGuideOnly     SetupKind = "guideOnly"
+	KindEventSource   SetupKind = "eventSource"
+	KindUnsupported   SetupKind = "unsupported"
+	KindUnavailable   SetupKind = "unavailable"
+)
+
+// Kind is the generic setup of the entry: the per-Provider flows share one account schema.
+func (e Entry) Kind() SetupKind {
+	switch {
+	case UsesAccountSettings(e.Setup):
+		return KindAccountSchema
+	case e.Setup == SetupOAuth:
+		return KindOAuth
+	case e.Setup == SetupGuideOnly:
+		return KindGuideOnly
+	case e.Setup == SetupEventSource:
+		return KindEventSource
+	case e.Setup == SetupUnsupportedProvider, e.Setup == SetupUpgradeRequired, e.Setup == SetupSettingsIncompatible:
+		return KindUnsupported
+	default:
+		return KindUnavailable
+	}
+}

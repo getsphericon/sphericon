@@ -61056,6 +61056,49 @@ func (s *ProviderSchemaProblem) UnmarshalText(data []byte) error {
 	}
 }
 
+// How many senders one account of a Provider takes.
+// Ref: #/components/schemas/ProviderSendersPerAccount
+type ProviderSendersPerAccount string
+
+const (
+	ProviderSendersPerAccountOne  ProviderSendersPerAccount = "one"
+	ProviderSendersPerAccountMany ProviderSendersPerAccount = "many"
+)
+
+// AllValues returns all ProviderSendersPerAccount values.
+func (ProviderSendersPerAccount) AllValues() []ProviderSendersPerAccount {
+	return []ProviderSendersPerAccount{
+		ProviderSendersPerAccountOne,
+		ProviderSendersPerAccountMany,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderSendersPerAccount) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderSendersPerAccountOne:
+		return []byte(s), nil
+	case ProviderSendersPerAccountMany:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderSendersPerAccount) UnmarshalText(data []byte) error {
+	switch ProviderSendersPerAccount(data) {
+	case ProviderSendersPerAccountOne:
+		*s = ProviderSendersPerAccountOne
+		return nil
+	case ProviderSendersPerAccountMany:
+		*s = ProviderSendersPerAccountMany
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app
 // understands, or the reason the adapter's manifest or its executor holds it back.
 // Ref: #/components/schemas/ProviderSetup
@@ -61199,6 +61242,77 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderSetupSettingsIncompatible:
 		*s = ProviderSetupSettingsIncompatible
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How an account of a Provider is set up, whatever the Provider is.
+// Ref: #/components/schemas/ProviderSetupKind
+type ProviderSetupKind string
+
+const (
+	ProviderSetupKindAccountSchema ProviderSetupKind = "accountSchema"
+	ProviderSetupKindOAuth         ProviderSetupKind = "oauth"
+	ProviderSetupKindGuideOnly     ProviderSetupKind = "guideOnly"
+	ProviderSetupKindEventSource   ProviderSetupKind = "eventSource"
+	ProviderSetupKindUnsupported   ProviderSetupKind = "unsupported"
+	ProviderSetupKindUnavailable   ProviderSetupKind = "unavailable"
+)
+
+// AllValues returns all ProviderSetupKind values.
+func (ProviderSetupKind) AllValues() []ProviderSetupKind {
+	return []ProviderSetupKind{
+		ProviderSetupKindAccountSchema,
+		ProviderSetupKindOAuth,
+		ProviderSetupKindGuideOnly,
+		ProviderSetupKindEventSource,
+		ProviderSetupKindUnsupported,
+		ProviderSetupKindUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderSetupKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderSetupKindAccountSchema:
+		return []byte(s), nil
+	case ProviderSetupKindOAuth:
+		return []byte(s), nil
+	case ProviderSetupKindGuideOnly:
+		return []byte(s), nil
+	case ProviderSetupKindEventSource:
+		return []byte(s), nil
+	case ProviderSetupKindUnsupported:
+		return []byte(s), nil
+	case ProviderSetupKindUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderSetupKind) UnmarshalText(data []byte) error {
+	switch ProviderSetupKind(data) {
+	case ProviderSetupKindAccountSchema:
+		*s = ProviderSetupKindAccountSchema
+		return nil
+	case ProviderSetupKindOAuth:
+		*s = ProviderSetupKindOAuth
+		return nil
+	case ProviderSetupKindGuideOnly:
+		*s = ProviderSetupKindGuideOnly
+		return nil
+	case ProviderSetupKindEventSource:
+		*s = ProviderSetupKindEventSource
+		return nil
+	case ProviderSetupKindUnsupported:
+		*s = ProviderSetupKindUnsupported
+		return nil
+	case ProviderSetupKindUnavailable:
+		*s = ProviderSetupKindUnavailable
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -87896,6 +88010,18 @@ type SiteProviderCatalogEntry struct {
 	AccountSchema   string                 `json:"accountSchema"`
 	SmsSendSchema   string                 `json:"smsSendSchema"`
 	SenderSetupMode OptSenderSetupMode     `json:"senderSetupMode"`
+	// The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by
+	// Capability.
+	UseSchemas        SiteProviderCatalogEntryUseSchemas `json:"useSchemas"`
+	SendersPerAccount ProviderSendersPerAccount          `json:"sendersPerAccount"`
+	// The Provider's word for an account, singular.
+	AccountNoun       string `json:"accountNoun"`
+	AccountNounPlural string `json:"accountNounPlural"`
+	// The app implements the Provider itself: it has no account to connect.
+	BuiltIn         bool                         `json:"builtIn"`
+	InboundAdapters []SiteProviderInboundAdapter `json:"inboundAdapters"`
+	// How an account is set up, in place of the per-Provider `setup`.
+	SetupKind ProviderSetupKind `json:"setupKind"`
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash         string                  `json:"logoHash"`
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
@@ -87983,6 +88109,41 @@ func (s *SiteProviderCatalogEntry) GetSmsSendSchema() string {
 // GetSenderSetupMode returns the value of SenderSetupMode.
 func (s *SiteProviderCatalogEntry) GetSenderSetupMode() OptSenderSetupMode {
 	return s.SenderSetupMode
+}
+
+// GetUseSchemas returns the value of UseSchemas.
+func (s *SiteProviderCatalogEntry) GetUseSchemas() SiteProviderCatalogEntryUseSchemas {
+	return s.UseSchemas
+}
+
+// GetSendersPerAccount returns the value of SendersPerAccount.
+func (s *SiteProviderCatalogEntry) GetSendersPerAccount() ProviderSendersPerAccount {
+	return s.SendersPerAccount
+}
+
+// GetAccountNoun returns the value of AccountNoun.
+func (s *SiteProviderCatalogEntry) GetAccountNoun() string {
+	return s.AccountNoun
+}
+
+// GetAccountNounPlural returns the value of AccountNounPlural.
+func (s *SiteProviderCatalogEntry) GetAccountNounPlural() string {
+	return s.AccountNounPlural
+}
+
+// GetBuiltIn returns the value of BuiltIn.
+func (s *SiteProviderCatalogEntry) GetBuiltIn() bool {
+	return s.BuiltIn
+}
+
+// GetInboundAdapters returns the value of InboundAdapters.
+func (s *SiteProviderCatalogEntry) GetInboundAdapters() []SiteProviderInboundAdapter {
+	return s.InboundAdapters
+}
+
+// GetSetupKind returns the value of SetupKind.
+func (s *SiteProviderCatalogEntry) GetSetupKind() ProviderSetupKind {
+	return s.SetupKind
 }
 
 // GetLogoHash returns the value of LogoHash.
@@ -88095,6 +88256,41 @@ func (s *SiteProviderCatalogEntry) SetSenderSetupMode(val OptSenderSetupMode) {
 	s.SenderSetupMode = val
 }
 
+// SetUseSchemas sets the value of UseSchemas.
+func (s *SiteProviderCatalogEntry) SetUseSchemas(val SiteProviderCatalogEntryUseSchemas) {
+	s.UseSchemas = val
+}
+
+// SetSendersPerAccount sets the value of SendersPerAccount.
+func (s *SiteProviderCatalogEntry) SetSendersPerAccount(val ProviderSendersPerAccount) {
+	s.SendersPerAccount = val
+}
+
+// SetAccountNoun sets the value of AccountNoun.
+func (s *SiteProviderCatalogEntry) SetAccountNoun(val string) {
+	s.AccountNoun = val
+}
+
+// SetAccountNounPlural sets the value of AccountNounPlural.
+func (s *SiteProviderCatalogEntry) SetAccountNounPlural(val string) {
+	s.AccountNounPlural = val
+}
+
+// SetBuiltIn sets the value of BuiltIn.
+func (s *SiteProviderCatalogEntry) SetBuiltIn(val bool) {
+	s.BuiltIn = val
+}
+
+// SetInboundAdapters sets the value of InboundAdapters.
+func (s *SiteProviderCatalogEntry) SetInboundAdapters(val []SiteProviderInboundAdapter) {
+	s.InboundAdapters = val
+}
+
+// SetSetupKind sets the value of SetupKind.
+func (s *SiteProviderCatalogEntry) SetSetupKind(val ProviderSetupKind) {
+	s.SetupKind = val
+}
+
 // SetLogoHash sets the value of LogoHash.
 func (s *SiteProviderCatalogEntry) SetLogoHash(val string) {
 	s.LogoHash = val
@@ -88128,6 +88324,58 @@ func (s *SiteProviderCatalogEntry) SetCanAuthorizeAccount(val OptBool) {
 // SetSetupSections sets the value of SetupSections.
 func (s *SiteProviderCatalogEntry) SetSetupSections(val []SiteProviderSetupSection) {
 	s.SetupSections = val
+}
+
+// The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by
+// Capability.
+type SiteProviderCatalogEntryUseSchemas map[string]string
+
+func (s *SiteProviderCatalogEntryUseSchemas) init() SiteProviderCatalogEntryUseSchemas {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// An inbound callback adapter a Provider accepts.
+// Ref: #/components/schemas/SiteProviderInboundAdapter
+type SiteProviderInboundAdapter struct {
+	Name          string `json:"name"`
+	SigningScheme string `json:"signingScheme"`
+	// JSON Schema of the adapter's secret fields.
+	SecretSchema string `json:"secretSchema"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteProviderInboundAdapter) GetName() string {
+	return s.Name
+}
+
+// GetSigningScheme returns the value of SigningScheme.
+func (s *SiteProviderInboundAdapter) GetSigningScheme() string {
+	return s.SigningScheme
+}
+
+// GetSecretSchema returns the value of SecretSchema.
+func (s *SiteProviderInboundAdapter) GetSecretSchema() string {
+	return s.SecretSchema
+}
+
+// SetName sets the value of Name.
+func (s *SiteProviderInboundAdapter) SetName(val string) {
+	s.Name = val
+}
+
+// SetSigningScheme sets the value of SigningScheme.
+func (s *SiteProviderInboundAdapter) SetSigningScheme(val string) {
+	s.SigningScheme = val
+}
+
+// SetSecretSchema sets the value of SecretSchema.
+func (s *SiteProviderInboundAdapter) SetSecretSchema(val string) {
+	s.SecretSchema = val
 }
 
 // Ordered, plain-text instructions supplied by the Provider.

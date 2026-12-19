@@ -89,7 +89,69 @@ type Entry struct {
 	Unsupported   *Unsupported
 	AccountSchema string
 	SmsSendSchema string
-	settings      Setup
+	// UseSchemas are the sender schemas of the sending Capabilities, keyed by Capability.
+	UseSchemas        map[Capability]string
+	SendersPerAccount SendersPerAccount
+	AccountNoun       string
+	AccountNounPlural string
+	BuiltIn           bool
+	InboundAdapters   []InboundAdapter
+	settings          Setup
+}
+
+// SendersPerAccount is how many senders one account of a Provider takes.
+type SendersPerAccount string
+
+const (
+	SendersOne  SendersPerAccount = "one"
+	SendersMany SendersPerAccount = "many"
+)
+
+// InboundAdapter is an inbound callback adapter a Provider accepts.
+type InboundAdapter struct {
+	Name          string
+	SigningScheme string
+	SecretSchema  string
+}
+
+// sendingCapabilities are the Capabilities whose use schema is a sender's fields.
+var sendingCapabilities = []integrationv1.Capability{
+	integrationv1.Capability_CAPABILITY_EMAIL_SEND,
+	integrationv1.Capability_CAPABILITY_SMS_SEND,
+	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT,
+}
+
+func useSchemas(manifest *integrationv1.ProviderManifest) map[Capability]string {
+	schemas := make(map[Capability]string)
+	for _, capability := range sendingCapabilities {
+		if schema := manifest.GetUseSchemasJson()[capability.String()]; schema != "" {
+			schemas[capabilityNames[capability]] = schema
+		}
+	}
+	return schemas
+}
+
+func inboundAdapters(manifest *integrationv1.ProviderManifest) []InboundAdapter {
+	adapters := make([]InboundAdapter, 0, len(manifest.GetInboundAdapters()))
+	for _, adapter := range manifest.GetInboundAdapters() {
+		adapters = append(adapters, InboundAdapter{
+			Name: adapter.GetName(), SigningScheme: adapter.GetSigningScheme(), SecretSchema: adapter.GetSecretSchemaJson(),
+		})
+	}
+	return adapters
+}
+
+// accountNouns are the Provider's words for an account, "account" and "accounts" when it names none.
+func accountNouns(manifest *integrationv1.ProviderManifest) (string, string) {
+	singular := cmp.Or(manifest.GetAccountNoun(), "account")
+	plural := manifest.GetAccountNounPlural()
+	if plural == "" {
+		plural = singular + "s"
+		if manifest.GetAccountNoun() == "" {
+			plural = "accounts"
+		}
+	}
+	return singular, plural
 }
 
 // SenderOptionsRequired reports whether selecting the SMS sender requires a saved account.
@@ -172,6 +234,15 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		} else if !UsesAccountSettings(status) {
 			accountJSON, smsJSON = "", ""
 		}
+		uses := useSchemas(manifest)
+		if status != SetupOAuth && !UsesAccountSettings(status) {
+			uses = map[Capability]string{}
+		}
+		sendersPerAccount := SendersMany
+		if manifest.GetSendersPerAccount() == integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE {
+			sendersPerAccount = SendersOne
+		}
+		noun, nounPlural := accountNouns(manifest)
 		var eventSetup *SetupStatus
 		if isEventSource {
 			eventStatus := eventSourceSetup(manifest)
@@ -213,6 +284,12 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			Unsupported:          unsupported,
 			AccountSchema:        accountJSON,
 			SmsSendSchema:        smsJSON,
+			UseSchemas:           uses,
+			SendersPerAccount:    sendersPerAccount,
+			AccountNoun:          noun,
+			AccountNounPlural:    nounPlural,
+			BuiltIn:              manifest.GetBuiltIn(),
+			InboundAdapters:      inboundAdapters(manifest),
 			settings:             settings,
 		})
 	}
@@ -426,6 +503,16 @@ type manifestReading struct {
 func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	account, accountErr := parseSchema(manifest.GetAccountSchemaJson())
 	sms, smsErr := parseSchema(manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()])
+	var useErrs []error
+	for _, capability := range sendingCapabilities {
+		if capability == integrationv1.Capability_CAPABILITY_SMS_SEND {
+			continue
+		}
+		if _, err := parseSchema(manifest.GetUseSchemasJson()[capability.String()]); err != nil {
+			useErrs = append(useErrs, err)
+		}
+	}
+	smsErr = errors.Join(append(useErrs, smsErr)...)
 	settings := Setup{
 		ProviderID:        ManifestID(manifest),
 		Account:           account,
