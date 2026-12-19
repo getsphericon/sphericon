@@ -209,6 +209,15 @@ Instance activity a fact, a pure mapping the consumer's filter and its use case 
 Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.
+The Enterprise Edition's domain modules (`ee/domain/<context>/<module>`, ADR 0102) sit in the core's contexts
+and import the core's modules of their context and of those below, never one above. Identity
+(`ee-domain-identity`): `servicecredentials`, the Service credentials, the machine identity of the
+service endpoints, which the command line issues, rotates and revokes (ADR 0026). Insights
+(`ee-domain-insights`): `auditentries` (the Audit entries and their consumer, ADR 0022) and `usages` (the Usage
+rows, ADR 0009), which own their tables, `abusedetector` (the Abuse detector's limits and its
+reading of a Workspace's standing, ADR 0026) and `workspaceoversight`, the Staff console's look across
+Workspaces, at the top of the context: it owns no rows, since each change goes through the module that does.
+An Enterprise `<module>unchecked` subpackage is imported only by an Enterprise use case; none exists today.
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of
