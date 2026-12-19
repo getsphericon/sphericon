@@ -41,15 +41,6 @@ module Sphericon
           @backing_store.set("configurationSet", value)
         end
 
-        # True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-        def configuration_set_missing
-          @backing_store.get("configurationSetMissing")
-        end
-
-        def configuration_set_missing=(value)
-          @backing_store.set("configurationSetMissing", value)
-        end
-
         # The from property
         def from
           @backing_store.get("from")
@@ -108,7 +99,6 @@ module Sphericon
           {
             "accessKeyIdLast4" => ->(n) { @backing_store.set("accessKeyIdLast4", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigAccessKeyIdLast4.create_from_discriminator_value(pn) })) },
             "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigurationSetName.create_from_discriminator_value(pn) })) },
-            "configurationSetMissing" => ->(n) { @backing_store.set("configurationSetMissing", n.get_boolean_value) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
             "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigFromName.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SesConfigKind)) },
@@ -124,7 +114,6 @@ module Sphericon
 
           writer.write_object_value("accessKeyIdLast4", @backing_store.get("accessKeyIdLast4"))
           writer.write_object_value("configurationSet", @backing_store.get("configurationSet"))
-          writer.write_boolean_value("configurationSetMissing", @backing_store.get("configurationSetMissing"))
           writer.write_string_value("from", @backing_store.get("from"))
           writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_enum_value("kind", @backing_store.get("kind"))

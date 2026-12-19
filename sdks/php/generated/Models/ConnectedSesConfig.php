@@ -80,18 +80,6 @@ class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the configurationSetMissing property value. The configurationSetMissing property
-     * @return bool|null
-    */
-    public function getConfigurationSetMissing(): ?bool {
-        $val = $this->getBackingStore()->get('configurationSetMissing');
-        if (is_null($val) || is_bool($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'configurationSetMissing'");
-    }
-
-    /**
      * Gets the connectionId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
      * @return string|null
     */
@@ -112,7 +100,6 @@ class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'compatible' => fn(ParseNode $n) => $o->setCompatible($n->getBooleanValue()),
             'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getObjectValue([SesConfigurationSetName::class, 'createFromDiscriminatorValue'])),
-            'configurationSetMissing' => fn(ParseNode $n) => $o->setConfigurationSetMissing($n->getBooleanValue()),
             'connectionId' => fn(ParseNode $n) => $o->setConnectionId($n->getStringValue()),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
@@ -163,7 +150,6 @@ class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeBooleanValue('compatible', $this->getCompatible());
         $writer->writeObjectValue('configurationSet', $this->getConfigurationSet());
-        $writer->writeBooleanValue('configurationSetMissing', $this->getConfigurationSetMissing());
         $writer->writeStringValue('connectionId', $this->getConnectionId());
         $writer->writeStringValue('from', $this->getFrom());
         $writer->writeStringValue('fromName', $this->getFromName());
@@ -201,14 +187,6 @@ class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setConfigurationSet(?SesConfigurationSetName $value): void {
         $this->getBackingStore()->set('configurationSet', $value);
-    }
-
-    /**
-     * Sets the configurationSetMissing property value. The configurationSetMissing property
-     * @param bool|null $value Value to set for the configurationSetMissing property.
-    */
-    public function setConfigurationSetMissing(?bool $value): void {
-        $this->getBackingStore()->set('configurationSetMissing', $value);
     }
 
     /**

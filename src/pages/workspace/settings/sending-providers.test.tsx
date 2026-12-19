@@ -423,7 +423,6 @@ test('offers a test send only on the email account when a bot is ready too', asy
       from: 'news@example.com',
       fromName: '',
       configurationSet: 'missing-configuration-set',
-      configurationSetMissing: true,
       compatible: false,
     },
   })
@@ -471,6 +470,7 @@ test('opens settings for a bot that has no account yet', async () => {
     provider: 'telegram',
     config: { kind: 'telegram', token: '', botId: 7, username: 'study_bot' },
     inbound: { adapter: 'telegram' },
+    warnings: [],
     inboundAdapters: [],
     attachmentSettings: { kind: 'connectedTelegram' },
   })
@@ -505,7 +505,9 @@ test('opens and submits a Telegram repair from the affected account', async () =
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsGet({ body: bot }),
-    handleSiteConnectionsCheck({ body: { access: 'available', permissions: [], features: [] } }),
+    handleSiteConnectionsCheck({
+      body: { access: 'available', permissions: [], features: [], warnings: [] },
+    }),
     handleSiteIntegrationsList({ body: [] }),
     handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS([], undefined))),
     handleSiteSendingSetupRepairStatus(({ params }) => {

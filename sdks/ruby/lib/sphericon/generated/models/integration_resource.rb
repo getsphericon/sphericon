@@ -177,6 +177,15 @@ module Sphericon
           @backing_store.set("updatedAt", value)
         end
 
+        # What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+        def warnings
+          @backing_store.get("warnings")
+        end
+
+        def warnings=(value)
+          @backing_store.set("warnings", value)
+        end
+
         # Instantiates a new IntegrationResource and sets the default values.
         # @return a void
         def initialize
@@ -213,7 +222,8 @@ module Sphericon
             "provider" => ->(n) { @backing_store.set("provider", n.get_string_value) },
             "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
+            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) },
+            "warnings" => ->(n) { @backing_store.set("warnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SenderWarning.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -240,6 +250,7 @@ module Sphericon
           writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
+          writer.write_collection_of_object_values("warnings", @backing_store.get("warnings"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

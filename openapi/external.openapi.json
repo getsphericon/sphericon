@@ -25352,15 +25352,7 @@
       },
       "ConnectedSesConfig": {
         "type": "object",
-        "required": [
-          "kind",
-          "connectionId",
-          "from",
-          "fromName",
-          "configurationSet",
-          "configurationSetMissing",
-          "compatible"
-        ],
+        "required": ["kind", "connectionId", "from", "fromName", "configurationSet", "compatible"],
         "properties": {
           "kind": {
             "type": "string",
@@ -25384,9 +25376,6 @@
                 "type": "null"
               }
             ]
-          },
-          "configurationSetMissing": {
-            "type": "boolean"
           },
           "compatible": {
             "type": "boolean"
@@ -25554,7 +25543,7 @@
       },
       "ConnectionCheck": {
         "type": "object",
-        "required": ["access", "permissions", "features"],
+        "required": ["access", "permissions", "features", "warnings"],
         "properties": {
           "access": {
             "$ref": "#/components/schemas/ConnectionCheckState"
@@ -25575,6 +25564,13 @@
               "$ref": "#/components/schemas/ConnectionFeatureCheck"
             }
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderWarning"
+            },
+            "description": "What the check found wrong with a setting, by code and property."
+          },
           "accountBalance": {
             "$ref": "#/components/schemas/ConnectionAccountBalance"
           }
@@ -25584,7 +25580,8 @@
           {
             "access": "available",
             "permissions": [],
-            "features": []
+            "features": [],
+            "warnings": []
           }
         ]
       },
@@ -36144,6 +36141,7 @@
                   "from": "hello@example.com",
                   "fromName": "Example"
                 },
+                "warnings": [],
                 "inbound": null,
                 "inboundAdapters": ["ses", "postmark", "mailgun"],
                 "hookUrl": "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
@@ -36182,6 +36180,7 @@
           "maxPerDay",
           "providerLimit",
           "config",
+          "warnings",
           "inbound",
           "inboundAdapters",
           "hookUrl",
@@ -36247,6 +36246,13 @@
           "config": {
             "$ref": "#/components/schemas/IntegrationConfig",
             "description": "Provider config (secrets redacted)"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenderWarning"
+            },
+            "description": "What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is."
           },
           "inbound": {
             "anyOf": [
@@ -36323,6 +36329,7 @@
               "from": "hello@example.com",
               "fromName": "Example"
             },
+            "warnings": [],
             "inbound": null,
             "inboundAdapters": ["ses", "postmark", "mailgun"],
             "hookUrl": "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
@@ -43376,6 +43383,25 @@
         ],
         "additionalProperties": false
       },
+      "SenderWarning": {
+        "type": "object",
+        "required": ["code", "property"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SenderWarningCode"
+          },
+          "property": {
+            "type": "string",
+            "description": "The property of the Provider's use schema (or account schema) the warning concerns."
+          }
+        },
+        "description": "A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns."
+      },
+      "SenderWarningCode": {
+        "type": "string",
+        "enum": ["settingNotFound"],
+        "description": "What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property."
+      },
       "SendingDomainEnvelope": {
         "type": "object",
         "required": [
@@ -43975,8 +44001,7 @@
           "from",
           "fromName",
           "accessKeyIdLast4",
-          "configurationSet",
-          "configurationSetMissing"
+          "configurationSet"
         ],
         "properties": {
           "kind": {
@@ -44024,25 +44049,13 @@
               }
             ],
             "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
-          },
-          "configurationSetMissing": {
-            "type": "boolean",
-            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
           }
         },
         "description": "An SES-compatible service's config without the secret access key"
       },
       "SesConfig": {
         "type": "object",
-        "required": [
-          "kind",
-          "region",
-          "from",
-          "fromName",
-          "accessKeyIdLast4",
-          "configurationSet",
-          "configurationSetMissing"
-        ],
+        "required": ["kind", "region", "from", "fromName", "accessKeyIdLast4", "configurationSet"],
         "properties": {
           "kind": {
             "type": "string",
@@ -44085,10 +44098,6 @@
               }
             ],
             "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
-          },
-          "configurationSetMissing": {
-            "type": "boolean",
-            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
           }
         },
         "description": "Amazon SES config without the secret access key"

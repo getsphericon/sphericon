@@ -3247,7 +3247,6 @@ export type ConnectedSesConfig = {
   from: EmailAddress;
   fromName: string;
   configurationSet: SesConfigurationSetName | null;
-  configurationSetMissing: boolean;
   compatible: boolean;
 };
 
@@ -3335,6 +3334,10 @@ export type ConnectionCheck = {
   issue?: ConnectionCheckIssue;
   permissions: Array<ConnectionPermissionCheck>;
   features: Array<ConnectionFeatureCheck>;
+  /**
+   * What the check found wrong with a setting, by code and property.
+   */
+  warnings: Array<SenderWarning>;
   accountBalance?: ConnectionAccountBalance;
 };
 
@@ -11893,6 +11896,27 @@ export const SenderSetupMode = { KNOWN: 'known', AFTER_ACCOUNT: 'afterAccount' }
 export type SenderSetupMode = typeof SenderSetupMode[keyof typeof SenderSetupMode];
 
 /**
+ * A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns.
+ */
+export type SenderWarning = {
+  code: SenderWarningCode;
+  /**
+   * The property of the Provider's use schema (or account schema) the warning concerns.
+   */
+  property: string;
+};
+
+/**
+ * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ */
+export const SenderWarningCode = { SETTING_NOT_FOUND: 'settingNotFound' } as const;
+
+/**
+ * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ */
+export type SenderWarningCode = typeof SenderWarningCode[keyof typeof SenderWarningCode];
+
+/**
  * The envelope one email Integration of the Workspace sends the Sending domain's mail with
  * (ADR 0184), read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by
  * the person, never by the app.
@@ -12395,10 +12419,6 @@ export type SesCompatibleConfig = {
    * The SES configuration set every send names; empty when sends go through the account's default pool
    */
   configurationSet: SesConfigurationSetName | null;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
 };
 
 /**
@@ -12417,10 +12437,6 @@ export type SesConfig = {
    * The SES configuration set every send names; empty when sends go through the account's default pool
    */
   configurationSet: SesConfigurationSetName | null;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
 };
 
 /**
@@ -15045,7 +15061,6 @@ export type SiteConnectedSesConfig = {
   from: EmailAddress;
   fromName: string;
   configurationSet: SiteSesConfigurationSet;
-  configurationSetMissing: boolean;
   compatible: boolean;
 };
 
@@ -17035,6 +17050,10 @@ export type SiteIntegrationResource = {
    * Provider config, its secrets blank
    */
   config: SiteIntegrationConfig;
+  /**
+   * What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+   */
+  warnings: Array<SenderWarning>;
   /**
    * Current sender settings in the save operation's shape, when this Member may edit them.
    */
@@ -20105,10 +20124,6 @@ export type SiteSesCompatibleConfig = {
    * The SES configuration set every send names; `''` when sends go through the account's default pool
    */
   configurationSet: SiteSesConfigurationSet;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
 };
 
 /**
@@ -20144,10 +20159,6 @@ export type SiteSesConfig = {
    * The SES configuration set every send names; `''` when sends go through the account's default pool
    */
   configurationSet: SiteSesConfigurationSet;
-  /**
-   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-   */
-  configurationSetMissing: boolean;
 };
 
 /**
@@ -22374,6 +22385,10 @@ export type SiteUpdateIntegrationInput = {
    * The resource's `config` as read: taken and ignored
    */
   config?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
   /**
    * The resource's `editableSettings` as read: taken and ignored
    */

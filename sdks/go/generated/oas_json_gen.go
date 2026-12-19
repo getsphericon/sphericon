@@ -27476,23 +27476,18 @@ func (s *ConnectedSesConfig) encodeFields(e *jx.Encoder) {
 		s.ConfigurationSet.Encode(e)
 	}
 	{
-		e.FieldStart("configurationSetMissing")
-		e.Bool(s.ConfigurationSetMissing)
-	}
-	{
 		e.FieldStart("compatible")
 		e.Bool(s.Compatible)
 	}
 }
 
-var jsonFieldsNameOfConnectedSesConfig = [7]string{
+var jsonFieldsNameOfConnectedSesConfig = [6]string{
 	0: "kind",
 	1: "connectionId",
 	2: "from",
 	3: "fromName",
 	4: "configurationSet",
-	5: "configurationSetMissing",
-	6: "compatible",
+	5: "compatible",
 }
 
 // Decode decodes ConnectedSesConfig from json.
@@ -27556,20 +27551,8 @@ func (s *ConnectedSesConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"configurationSet\"")
 			}
-		case "configurationSetMissing":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := d.Bool()
-				s.ConfigurationSetMissing = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"configurationSetMissing\"")
-			}
 		case "compatible":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.Compatible = bool(v)
@@ -27590,7 +27573,7 @@ func (s *ConnectedSesConfig) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -29044,6 +29027,14 @@ func (s *ConnectionCheck) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		e.FieldStart("warnings")
+		e.ArrStart()
+		for _, elem := range s.Warnings {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		if s.AccountBalance.Set {
 			e.FieldStart("accountBalance")
 			s.AccountBalance.Encode(e)
@@ -29051,12 +29042,13 @@ func (s *ConnectionCheck) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionCheck = [5]string{
+var jsonFieldsNameOfConnectionCheck = [6]string{
 	0: "access",
 	1: "issue",
 	2: "permissions",
 	3: "features",
-	4: "accountBalance",
+	4: "warnings",
+	5: "accountBalance",
 }
 
 // Decode decodes ConnectionCheck from json.
@@ -29124,6 +29116,24 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"features\"")
 			}
+		case "warnings":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.Warnings = make([]SenderWarning, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SenderWarning
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Warnings = append(s.Warnings, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"warnings\"")
+			}
 		case "accountBalance":
 			if err := func() error {
 				s.AccountBalance.Reset()
@@ -29144,7 +29154,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001101,
+		0b00011101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -60217,10 +60227,6 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				s.ConfigurationSet.Encode(e)
 			}
 			{
-				e.FieldStart("configurationSetMissing")
-				e.Bool(s.ConfigurationSetMissing)
-			}
-			{
 				e.FieldStart("compatible")
 				e.Bool(s.Compatible)
 			}
@@ -60276,10 +60282,6 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				e.FieldStart("configurationSet")
 				s.ConfigurationSet.Encode(e)
 			}
-			{
-				e.FieldStart("configurationSetMissing")
-				e.Bool(s.ConfigurationSetMissing)
-			}
 		}
 	case SesCompatibleConfigIntegrationConfigSum:
 		e.FieldStart("kind")
@@ -60309,10 +60311,6 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("configurationSet")
 				s.ConfigurationSet.Encode(e)
-			}
-			{
-				e.FieldStart("configurationSetMissing")
-				e.Bool(s.ConfigurationSetMissing)
 			}
 		}
 	case InboxConfigIntegrationConfigSum:
@@ -60763,6 +60761,14 @@ func (s *IntegrationResource) encodeFields(e *jx.Encoder) {
 		s.Config.Encode(e)
 	}
 	{
+		e.FieldStart("warnings")
+		e.ArrStart()
+		for _, elem := range s.Warnings {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("inbound")
 		s.Inbound.Encode(e)
 	}
@@ -60796,7 +60802,7 @@ func (s *IntegrationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfIntegrationResource = [17]string{
+var jsonFieldsNameOfIntegrationResource = [18]string{
 	0:  "id",
 	1:  "name",
 	2:  "channel",
@@ -60807,13 +60813,14 @@ var jsonFieldsNameOfIntegrationResource = [17]string{
 	7:  "maxPerDay",
 	8:  "providerLimit",
 	9:  "config",
-	10: "inbound",
-	11: "inboundAdapters",
-	12: "hookUrl",
-	13: "discardedAt",
-	14: "revision",
-	15: "createdAt",
-	16: "updatedAt",
+	10: "warnings",
+	11: "inbound",
+	12: "inboundAdapters",
+	13: "hookUrl",
+	14: "discardedAt",
+	15: "revision",
+	16: "createdAt",
+	17: "updatedAt",
 }
 
 // Decode decodes IntegrationResource from json.
@@ -60933,8 +60940,26 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"config\"")
 			}
-		case "inbound":
+		case "warnings":
 			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				s.Warnings = make([]SenderWarning, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SenderWarning
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Warnings = append(s.Warnings, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"warnings\"")
+			}
+		case "inbound":
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Inbound.Decode(d); err != nil {
 					return err
@@ -60944,7 +60969,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inbound\"")
 			}
 		case "inboundAdapters":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.InboundAdapters = make([]InboundAdapterName, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -60962,7 +60987,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inboundAdapters\"")
 			}
 		case "hookUrl":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.HookUrl = string(v)
@@ -60974,7 +60999,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
 			}
 		case "discardedAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.DiscardedAt.Decode(d); err != nil {
 					return err
@@ -60984,7 +61009,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -60994,7 +61019,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -61004,7 +61029,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -61025,7 +61050,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -94667,6 +94692,155 @@ func (s *SendTransactionalEmailInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SenderWarning) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SenderWarning) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("code")
+		s.Code.Encode(e)
+	}
+	{
+		e.FieldStart("property")
+		e.Str(s.Property)
+	}
+}
+
+var jsonFieldsNameOfSenderWarning = [2]string{
+	0: "code",
+	1: "property",
+}
+
+// Decode decodes SenderWarning from json.
+func (s *SenderWarning) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SenderWarning to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "code":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Code.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"code\"")
+			}
+		case "property":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Property = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"property\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SenderWarning")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSenderWarning) {
+					name = jsonFieldsNameOfSenderWarning[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SenderWarning) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SenderWarning) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SenderWarningCode as json.
+func (s SenderWarningCode) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SenderWarningCode from json.
+func (s *SenderWarningCode) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SenderWarningCode to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SenderWarningCode(v) {
+	case SenderWarningCodeSettingNotFound:
+		*s = SenderWarningCodeSettingNotFound
+	default:
+		*s = SenderWarningCode(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SenderWarningCode) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SenderWarningCode) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SendingDomainEnvelope) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -96894,13 +97068,9 @@ func (s *SesCompatibleConfig) encodeFields(e *jx.Encoder) {
 		e.FieldStart("configurationSet")
 		s.ConfigurationSet.Encode(e)
 	}
-	{
-		e.FieldStart("configurationSetMissing")
-		e.Bool(s.ConfigurationSetMissing)
-	}
 }
 
-var jsonFieldsNameOfSesCompatibleConfig = [8]string{
+var jsonFieldsNameOfSesCompatibleConfig = [7]string{
 	0: "kind",
 	1: "endpoint",
 	2: "region",
@@ -96908,7 +97078,6 @@ var jsonFieldsNameOfSesCompatibleConfig = [8]string{
 	4: "fromName",
 	5: "accessKeyIdLast4",
 	6: "configurationSet",
-	7: "configurationSetMissing",
 }
 
 // Decode decodes SesCompatibleConfig from json.
@@ -96994,18 +97163,6 @@ func (s *SesCompatibleConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"configurationSet\"")
 			}
-		case "configurationSetMissing":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				v, err := d.Bool()
-				s.ConfigurationSetMissing = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"configurationSetMissing\"")
-			}
 		default:
 			return d.Skip()
 		}
@@ -97016,7 +97173,7 @@ func (s *SesCompatibleConfig) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b11111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -97133,20 +97290,15 @@ func (s *SesConfig) encodeFields(e *jx.Encoder) {
 		e.FieldStart("configurationSet")
 		s.ConfigurationSet.Encode(e)
 	}
-	{
-		e.FieldStart("configurationSetMissing")
-		e.Bool(s.ConfigurationSetMissing)
-	}
 }
 
-var jsonFieldsNameOfSesConfig = [7]string{
+var jsonFieldsNameOfSesConfig = [6]string{
 	0: "kind",
 	1: "region",
 	2: "from",
 	3: "fromName",
 	4: "accessKeyIdLast4",
 	5: "configurationSet",
-	6: "configurationSetMissing",
 }
 
 // Decode decodes SesConfig from json.
@@ -97220,18 +97372,6 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"configurationSet\"")
 			}
-		case "configurationSetMissing":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				v, err := d.Bool()
-				s.ConfigurationSetMissing = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"configurationSetMissing\"")
-			}
 		default:
 			return d.Skip()
 		}
@@ -97242,7 +97382,7 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

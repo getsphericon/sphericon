@@ -276,6 +276,7 @@ test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast 
       from: 'news@example.com',
       fromName: 'Newsletter',
     },
+    warnings: [],
     inboundAdapters: [],
   })
   const verified: SendingDomainResource = {

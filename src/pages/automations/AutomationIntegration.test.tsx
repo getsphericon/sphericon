@@ -140,6 +140,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
       from: 'news@example.com',
       fromName: 'Newsletter',
     },
+    warnings: [],
     inboundAdapters: [],
   })
   const senderPending: SiteSetupSender = {

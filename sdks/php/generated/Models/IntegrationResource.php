@@ -144,6 +144,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
+            'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfObjectValues([SenderWarning::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -294,6 +295,20 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the warnings property value. What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+     * @return array<SenderWarning>|null
+    */
+    public function getWarnings(): ?array {
+        $val = $this->getBackingStore()->get('warnings');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, SenderWarning::class);
+            /** @var array<SenderWarning>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'warnings'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -315,6 +330,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
+        $writer->writeCollectionOfObjectValues('warnings', $this->getWarnings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -468,6 +484,14 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setUpdatedAt(?DateTime $value): void {
         $this->getBackingStore()->set('updatedAt', $value);
+    }
+
+    /**
+     * Sets the warnings property value. What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is.
+     * @param array<SenderWarning>|null $value Value to set for the warnings property.
+    */
+    public function setWarnings(?array $value): void {
+        $this->getBackingStore()->set('warnings', $value);
     }
 
 }
