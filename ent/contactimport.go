@@ -32,9 +32,9 @@ type ContactImport struct {
 	// MemberName holds the value of the "member_name" field.
 	MemberName string `json:"member_name,omitempty"`
 	// ProgressState holds the value of the "progress_state" field.
-	ProgressState contactimport.ProgressState `json:"progress_state,omitempty"`
+	ProgressState csvimport.ProgressState `json:"progress_state,omitempty"`
 	// Delimiter holds the value of the "delimiter" field.
-	Delimiter contactimport.Delimiter `json:"delimiter,omitempty"`
+	Delimiter csvimport.Delimiter `json:"delimiter,omitempty"`
 	// Header holds the value of the "header" field.
 	Header []string `json:"header,omitempty"`
 	// Size holds the value of the "size" field.
@@ -213,13 +213,13 @@ func (_m *ContactImport) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field progress_state", values[i])
 			} else if value.Valid {
-				_m.ProgressState = contactimport.ProgressState(value.String)
+				_m.ProgressState = csvimport.ProgressState(value.String)
 			}
 		case contactimport.FieldDelimiter:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field delimiter", values[i])
 			} else if value.Valid {
-				_m.Delimiter = contactimport.Delimiter(value.String)
+				_m.Delimiter = csvimport.Delimiter(value.String)
 			}
 		case contactimport.FieldHeader:
 			if value, ok := values[i].(*[]byte); !ok {

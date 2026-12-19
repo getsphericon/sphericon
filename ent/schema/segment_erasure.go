@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -30,7 +32,7 @@ func (SegmentErasure) Fields() []ent.Field {
 		field.Int64("user_id").Immutable().Annotations(NoKey{Reason: "The initiating User is a snapshot and can be erased."}),
 		field.String("actor_name").Optional().Immutable(),
 		field.JSON("condition", conditiontree.Segment{}).Immutable(),
-		field.Enum("progress_state").Values("running", "completed", "stopping", "stopped").Annotations(Machine()),
+		field.Enum("progress_state").GoType(erasureprogress.State("")).Annotations(Machine()),
 		field.Int("batch").NonNegative(),
 		field.Int("recoveries").NonNegative().Default(0),
 		field.Int64("batch_upper_candidate_id").Optional().Nillable().Annotations(NoKey{Reason: "The admitted batch's upper bound must survive independent candidate Erasures."}),

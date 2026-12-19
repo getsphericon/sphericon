@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 // StoreOrderEvent is the model entity for the StoreOrderEvent schema.
@@ -32,7 +33,7 @@ type StoreOrderEvent struct {
 	// NormalizedOrder holds the value of the "normalized_order" field.
 	NormalizedOrder []byte `json:"-"`
 	// ProcessingState holds the value of the "processing_state" field.
-	ProcessingState storeorderevent.ProcessingState `json:"processing_state,omitempty"`
+	ProcessingState storeorderprocessing.State `json:"processing_state,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the StoreOrderEventQuery when eager-loading is set.
 	Edges        StoreOrderEventEdges `json:"edges"`
@@ -146,7 +147,7 @@ func (_m *StoreOrderEvent) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field processing_state", values[i])
 			} else if value.Valid {
-				_m.ProcessingState = storeorderevent.ProcessingState(value.String)
+				_m.ProcessingState = storeorderprocessing.State(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

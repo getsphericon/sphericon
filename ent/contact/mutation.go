@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -32,7 +33,7 @@ type Mutation struct {
 	birthday            *time.Time
 	city                *string
 	avatar              *string
-	source              *Source
+	source              *contactsource.Source
 	custom_fields       *map[string]interface{}
 	clearedFields       map[string]struct{}
 	workspace           *int64
@@ -558,12 +559,12 @@ func (m *Mutation) ResetAvatar() {
 }
 
 // SetSource sets the "source" field.
-func (m *Mutation) SetSource(c Source) {
+func (m *Mutation) SetSource(c contactsource.Source) {
 	m.source = &c
 }
 
 // Source returns the value of the "source" field in the mutation.
-func (m *Mutation) Source() (r Source, exists bool) {
+func (m *Mutation) Source() (r contactsource.Source, exists bool) {
 	v := m.source
 	if v == nil {
 		return
@@ -1302,7 +1303,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetAvatar(v)
 		return nil
 	case FieldSource:
-		v, ok := value.(Source)
+		v, ok := value.(contactsource.Source)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // mailAt is a resolver in which only the domains named have mail; every other domain is unreachable
@@ -51,7 +52,7 @@ func TestAnIdentifyOfAnUnknownPersonCreatesItsContactAsAnEventSourceClaim(t *tes
 
 	deliverSegmentOK(t, env, "identify_new_user")
 	c := starkContact(t, env, "user-ada")
-	assert.Equal(t, contact.SourceEventSource, c.Source)
+	assert.Equal(t, contactsource.EventSource, c.Source)
 	assert.Equal(t, "ada.lovelace@example.com", c.Email.String())
 	assert.Equal(t, "+14155550142", *c.Phone)
 	assert.Equal(t, "Ada", *c.FirstName)
@@ -72,7 +73,7 @@ func TestAnIdentifyOfAKnownContactFillsOnlyWhatIsEmptyAndMovesNoAliasKey(t *test
 	assert.Equal(t, "Clear", *c.FirstName, "a set attribute is left")
 	assert.Equal(t, fixtures.ContactStarkFullEmail, c.Email.String())
 	assert.Equal(t, fixtures.ContactStarkFullPhone, *c.Phone)
-	assert.Equal(t, contact.SourceManual, c.Source)
+	assert.Equal(t, contactsource.Manual, c.Source)
 }
 
 func TestAnIdentifyWithAnAddressWithoutMailCreatesTheContactWithoutIt(t *testing.T) {

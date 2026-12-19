@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // HeldOrderEventCreate is the builder for creating a HeldOrderEvent entity.
@@ -78,7 +79,7 @@ func (_c *HeldOrderEventCreate) SetNillableOriginKey(v *string) *HeldOrderEventC
 }
 
 // SetKind sets the "kind" field.
-func (_c *HeldOrderEventCreate) SetKind(v heldorderevent.Kind) *HeldOrderEventCreate {
+func (_c *HeldOrderEventCreate) SetKind(v orderfactkind.Held) *HeldOrderEventCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }

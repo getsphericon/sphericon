@@ -16,7 +16,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
@@ -31,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // Input is an Identify call: the device and what it asserts about its Contact.
@@ -134,7 +134,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		// The token's keys are the customer's server vouching for them (ADR 0265).
-		res, err := u.contacts.UpsertIn(ctx, ts, contact.SourceTracker, contacts.UpsertInput{
+		res, err := u.contacts.UpsertIn(ctx, ts, contactsource.Tracker, contacts.UpsertInput{
 			SubjectID:       input.SubjectID,
 			Email:           input.Email,
 			Phone:           input.Phone,

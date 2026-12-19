@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
@@ -94,7 +95,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role memberro
 		if err := mayRecord(imp.Mapping, role); err != nil {
 			return err
 		}
-		if imp.ProgressState == contactimport.ProgressStateReady {
+		if imp.ProgressState == csvimport.ProgressStateReady {
 			if _, err := m.checkedMapping(ctx, ts, imp, imp.Mapping); err != nil {
 				return err
 			}
@@ -126,7 +127,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role memberro
 // longer running is left as it is.
 func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
 	imp, err := load(ctx, s, id)
-	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
+	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return err
 	}
 	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
@@ -138,7 +139,7 @@ func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
 			return errRecoveriesSpent
 		}
 		n, err := ts.ContactImport().Update().
-			Where(contactimport.ID(id), contactimport.ProgressStateEQ(contactimport.ProgressStateRunning), contactimport.Recoveries(imp.Recoveries)).
+			Where(contactimport.ID(id), contactimport.ProgressStateEQ(csvimport.ProgressStateRunning), contactimport.Recoveries(imp.Recoveries)).
 			AddRecoveries(1).
 			Save(ctx)
 		if err == nil && n == 0 {
@@ -172,7 +173,7 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, err
 	}
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.ContactImport().Update().
-			Where(contactimport.ID(imp.ID), contactimport.ProgressStateEQ(contactimport.ProgressStateRunning), contactimport.CancelRequestedAtIsNil()).
+			Where(contactimport.ID(imp.ID), contactimport.ProgressStateEQ(csvimport.ProgressStateRunning), contactimport.CancelRequestedAtIsNil()).
 			SetCancelRequestedAt(m.now()).
 			Save(ctx)
 		return n == 1, err
@@ -241,7 +242,7 @@ func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.O
 // work is Work's try, without the failure of the last.
 func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd, error) {
 	imp, err := load(ctx, s, in.ImportID)
-	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
+	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return tryEnded, err
 	}
 	rd, err := m.readingOf(ctx, s, imp.Header, imp.Mapping)
@@ -296,7 +297,7 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd,
 // is true.
 func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, bool, error) {
 	imp, err := load(ctx, s, id)
-	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
+	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return batchRun{}, true, err
 	}
 	ms, member, err := m.membership(ctx, s, imp)
@@ -313,7 +314,7 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, b
 // the Workspace; an import no longer running is left as it is.
 func (m *Module) fail(ctx context.Context, s *ent.Scoped, id int64) error {
 	imp, err := load(ctx, s, id)
-	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
+	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return err
 	}
 	_, member, err := m.membership(ctx, s, imp)
@@ -486,7 +487,7 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 			}
 		}
 		return ts.ContactImport().Update().
-			Where(contactimport.ID(b.imp.ID), contactimport.ProgressStateEQ(contactimport.ProgressStateRunning)).
+			Where(contactimport.ID(b.imp.ID), contactimport.ProgressStateEQ(csvimport.ProgressStateRunning)).
 			SetCheckpointRow(last.row).
 			SetCheckpointChunk(int(last.next / ChunkSize)).
 			SetCheckpointOffset(last.next).
@@ -526,7 +527,7 @@ func (t *tally) add(b batchRun, r readRecord, item batch.Item[contacts.Result]) 
 	}
 	res := item.Value
 	id := res.Contact.ID
-	if res.Created || (res.Contact.Source == contact.SourceImport && id > b.imp.CheckpointContactFloor && !t.seen[id]) {
+	if res.Created || (res.Contact.Source == contactsource.Import && id > b.imp.CheckpointContactFloor && !t.seen[id]) {
 		t.created++
 	} else {
 		t.updated++

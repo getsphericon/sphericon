@@ -15,8 +15,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -25,6 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // matrixDay is when the eligibility matrix's opt-outs, Suppressions and Confirmations were made
@@ -61,7 +61,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 	assert.Equal(t, eligibility.ContactStates{
 		channels.Email: eligibility.ChannelState{
 			Destination: fixtures.TyrellMatrixSuppressedEmail, State: eligibility.StateSuppressed,
-			Suppression: &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
+			Suppression: &eligibility.SuppressionFact{Reason: suppressionfact.Bounce, At: matrixDay},
 		},
 		channels.SMS:      none,
 		channels.Telegram: none,
@@ -93,7 +93,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 	}, states[fixtures.TyrellMatrixUnsubAutomationID][channels.Email], "an opt-out of one Automation leaves Broadcasts")
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixConfirmedSuppressedEmail, State: eligibility.StateSuppressed,
-		Suppression:  &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
+		Suppression:  &eligibility.SuppressionFact{Reason: suppressionfact.Bounce, At: matrixDay},
 		Confirmation: &eligibility.ConfirmationFact{Provenance: provenance.DoubleOptIn, At: matrixDay},
 	}, states[fixtures.TyrellMatrixConfirmedSuppressedID][channels.Email])
 }
@@ -112,7 +112,7 @@ func TestChannelStateOfADestinationOptedOutAndSuppressed(t *testing.T) {
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.OverlapSuppressedEmail, State: eligibility.StateSuppressed,
 		OptOuts:     []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: matrixDay}},
-		Suppression: &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
+		Suppression: &eligibility.SuppressionFact{Reason: suppressionfact.Bounce, At: matrixDay},
 	}, states[fixtures.OverlapSuppressedID][channels.Email])
 }
 
@@ -124,7 +124,7 @@ func TestChannelStateTellsWhenTheOptOutOccurred(t *testing.T) {
 
 	states := statesOf(t, env, fixtures.TimedConsentID)
 
-	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: stopped, Via: new(unsubscribe.ViaLink)}},
+	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: stopped, Via: new(unsubscribevia.Link)}},
 		states[fixtures.TimedConsentOlgaID][channels.Email].OptOuts)
 }
 
@@ -165,7 +165,7 @@ func TestChannelStatesOnTelegram(t *testing.T) {
 	assert.Equal(t, eligibility.ChannelState{Destination: "77401", State: eligibility.StateMayReceive},
 		states[fixtures.ContactLacunaTwoChatsID][channels.Telegram])
 	stopped := eligibility.OptOut{
-		Scope: sendingsource.Broadcasts(), At: time.Date(2026, 2, 2, 0, 0, 0, 0, time.UTC), Via: new(unsubscribe.ViaManual),
+		Scope: sendingsource.Broadcasts(), At: time.Date(2026, 2, 2, 0, 0, 0, 0, time.UTC), Via: new(unsubscribevia.Manual),
 	}
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: "77407", State: eligibility.StateOptedOut, OptOuts: []eligibility.OptOut{stopped}, OptedOutBy: &stopped,
@@ -401,7 +401,7 @@ func TestChannelStateOfANumberKeptUnderBothKeysReadsEachFactOnce(t *testing.T) {
 		"the same scope under both keys is one opt-out, and one that follows it is read")
 	assert.Equal(t, &everything, optedOut.OptedOutBy, "the opt-out of everything is first among the scopes that stop a Broadcast")
 	standing := states[fixtures.HashedSuppressedID][channels.SMS]
-	assert.Equal(t, &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay}, standing.Suppression,
+	assert.Equal(t, &eligibility.SuppressionFact{Reason: suppressionfact.Bounce, At: matrixDay}, standing.Suppression,
 		"the Suppression of the number comes before that of its hash")
 	require.NotNil(t, standing.Confirmation)
 	assert.Equal(t, provenance.ImportedConfirmation, standing.Confirmation.Provenance,
@@ -417,6 +417,6 @@ func TestOptedOutByIsTheOptOutOfEverythingAmongOthers(t *testing.T) {
 	got := statesOf(t, env, fixtures.TimedConsentID)[fixtures.TimedConsentUlaID][channels.Email]
 
 	everything := eligibility.OptOut{Scope: sendingsource.Everything(), At: matrixDay}
-	assert.Equal(t, []eligibility.OptOut{{Scope: automation, At: matrixDay, Via: new(unsubscribe.ViaLink)}, everything}, got.OptOuts)
+	assert.Equal(t, []eligibility.OptOut{{Scope: automation, At: matrixDay, Via: new(unsubscribevia.Link)}, everything}, got.OptOuts)
 	assert.Equal(t, &everything, got.OptedOutBy)
 }

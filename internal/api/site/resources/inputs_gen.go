@@ -5,8 +5,6 @@ package resources
 
 import (
 	"fmt"
-	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	site "github.com/getsphericon/sphericon/gen/site"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -60,6 +58,7 @@ import (
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	customfieldtype "github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
@@ -76,6 +75,7 @@ import (
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -795,21 +795,21 @@ func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) e
 	}
 	return eligibilitySetControlGroupInput
 }
-func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfield.Type {
-	var customfieldType customfield.Type
+func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfieldtype.Type {
+	var customfieldtypeType customfieldtype.Type
 	switch source {
 	case site.CustomFieldTypeBool:
-		customfieldType = customfield.TypeBool
+		customfieldtypeType = customfieldtype.Bool
 	case site.CustomFieldTypeDatetime:
-		customfieldType = customfield.TypeDatetime
+		customfieldtypeType = customfieldtype.Datetime
 	case site.CustomFieldTypeNumber:
-		customfieldType = customfield.TypeNumber
+		customfieldtypeType = customfieldtype.Number
 	case site.CustomFieldTypeString:
-		customfieldType = customfield.TypeString
+		customfieldtypeType = customfieldtype.String
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return customfieldType
+	return customfieldtypeType
 }
 func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
@@ -979,17 +979,17 @@ func (c *InputsImpl) EngagementTrackingDefaultSet(source *site.SiteSetEngagement
 	}
 	return workspaceviewSetEngagementTrackingDefaultInput
 }
-func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState) engagementtrackingconsent.State {
-	var engagementtrackingconsentState engagementtrackingconsent.State
+func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState) trackingconsent.State {
+	var trackingconsentState trackingconsent.State
 	switch source {
 	case site.EngagementTrackingStateDenied:
-		engagementtrackingconsentState = engagementtrackingconsent.StateDenied
+		trackingconsentState = trackingconsent.Denied
 	case site.EngagementTrackingStateGranted:
-		engagementtrackingconsentState = engagementtrackingconsent.StateGranted
+		trackingconsentState = trackingconsent.Granted
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return engagementtrackingconsentState
+	return trackingconsentState
 }
 func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.Enroll {
 	var automationstepEnroll automationstep.Enroll

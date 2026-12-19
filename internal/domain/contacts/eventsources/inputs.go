@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 // AddInput gives a connected platform another input with its own initial Key.
@@ -38,7 +39,7 @@ func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, platform Platform,
 
 func createInput(ctx context.Context, s *ent.Scoped, source *ent.EventSource, name string, isDefault bool) (*ent.EventSourceInput, error) {
 	input, err := s.EventSourceInput().Create().SetEventSourceID(source.ID).
-		SetName(name).SetIsDefault(isDefault).SetEnabled(true).SetTrustState(eventsourceinput.TrustStateClaim).Save(ctx)
+		SetName(name).SetIsDefault(isDefault).SetEnabled(true).SetTrustState(inputtrust.Claim).Save(ctx)
 	if err != nil {
 		return nil, err
 	}

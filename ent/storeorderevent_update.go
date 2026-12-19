@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 // StoreOrderEventUpdate is the builder for updating StoreOrderEvent entities.
@@ -48,13 +49,13 @@ func (_u *StoreOrderEventUpdate) ClearNormalizedOrder() *StoreOrderEventUpdate {
 }
 
 // SetProcessingState sets the "processing_state" field.
-func (_u *StoreOrderEventUpdate) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventUpdate {
+func (_u *StoreOrderEventUpdate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpdate {
 	_u.mutation.SetProcessingState(v)
 	return _u
 }
 
 // SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (_u *StoreOrderEventUpdate) SetNillableProcessingState(v *storeorderevent.ProcessingState) *StoreOrderEventUpdate {
+func (_u *StoreOrderEventUpdate) SetNillableProcessingState(v *storeorderprocessing.State) *StoreOrderEventUpdate {
 	if v != nil {
 		_u.SetProcessingState(*v)
 	}
@@ -189,13 +190,13 @@ func (_u *StoreOrderEventUpdateOne) ClearNormalizedOrder() *StoreOrderEventUpdat
 }
 
 // SetProcessingState sets the "processing_state" field.
-func (_u *StoreOrderEventUpdateOne) SetProcessingState(v storeorderevent.ProcessingState) *StoreOrderEventUpdateOne {
+func (_u *StoreOrderEventUpdateOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventUpdateOne {
 	_u.mutation.SetProcessingState(v)
 	return _u
 }
 
 // SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (_u *StoreOrderEventUpdateOne) SetNillableProcessingState(v *storeorderevent.ProcessingState) *StoreOrderEventUpdateOne {
+func (_u *StoreOrderEventUpdateOne) SetNillableProcessingState(v *storeorderprocessing.State) *StoreOrderEventUpdateOne {
 	if v != nil {
 		_u.SetProcessingState(*v)
 	}

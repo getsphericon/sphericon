@@ -6,8 +6,6 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/customfield"
-	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
@@ -16,9 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // The headers a CSV export of Contacts writes beyond the contract's names (ADR 0138), which a
@@ -44,7 +44,7 @@ func exportedRefusals(channel channels.Channel) []csvimport.RefusalValue {
 
 // suppressionReasons are the reasons of a Suppression an export writes, every reason the schema has,
 // each recorded as a Suppression (of the manual reason) in the importing Workspace.
-var suppressionReasons = entsuppression.Reason("").Values()
+var suppressionReasons = suppressionfact.Reason("").Values()
 
 // provenances are the provenances of a Confirmation an export writes, every provenance the schema
 // has, each recorded as an imported Confirmation.
@@ -81,7 +81,7 @@ var timedPart = map[string]string{
 // exported proposes the columns of an export's own headers.
 type exported struct {
 	// fields are the types of the Workspace's Custom fields, by key.
-	fields map[string]customfield.Type
+	fields map[string]customfieldtype.Type
 	// sep is the decimal separator the proposal reads numbers with.
 	sep csvimport.DecimalSeparator
 	// role is the Role of the import's Member: a column it may not save (a new Custom field without
@@ -164,21 +164,21 @@ func (e exported) customField(key string, cells []string) (csvimport.Column, boo
 // newFieldType is the type a new Custom field is proposed in from the sample of its column: a
 // number when every non-blank cell reads as one and none is a code (codeLike), else a boolean, else
 // a datetime in the one format they all read in, else text (also when every cell is blank).
-func newFieldType(cells []string, sep csvimport.DecimalSeparator) (customfield.Type, csvimport.DateFormat) {
+func newFieldType(cells []string, sep csvimport.DecimalSeparator) (customfieldtype.Type, csvimport.DateFormat) {
 	filled := lo.Filter(cells, func(c string, _ int) bool { return strings.TrimSpace(c) != "" })
 	reads := func(read func(string) csvimport.Reason) bool {
 		return len(filled) > 0 && lo.EveryBy(filled, func(c string) bool { return read(c) == "" })
 	}
 	switch {
 	case !lo.SomeBy(filled, codeLike) && reads(func(c string) csvimport.Reason { _, r := contacts.ReadNumber(c, sep); return r }):
-		return customfield.TypeNumber, ""
+		return customfieldtype.Number, ""
 	case reads(func(c string) csvimport.Reason { _, r := contacts.ReadBool(c); return r }):
-		return customfield.TypeBool, ""
+		return customfieldtype.Bool, ""
 	}
 	if f := proposedFormat(filled, ""); f != "" {
-		return customfield.TypeDatetime, f
+		return customfieldtype.Datetime, f
 	}
-	return customfield.TypeString, ""
+	return customfieldtype.String, ""
 }
 
 // codeLike reports whether a cell that may read as a number is a code whose characters count: a

@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A number written with either separator reads back as the number it writes, whatever its sign
@@ -96,7 +96,7 @@ func TestADateReadsInItsFormat(t *testing.T) {
 		assert.Equal(t, day, got)
 		assert.Empty(t, storedReason)
 		assert.Equal(t, day.Format(time.DateOnly), stored)
-		assert.True(t, contacts.TypeReads(customfield.TypeDatetime, stored), "a datetime field reads %q", stored)
+		assert.True(t, contacts.TypeReads(customfieldtype.Datetime, stored), "a datetime field reads %q", stored)
 		assert.Equal(t, csvimport.ReasonNotDate, swappedReason)
 	})
 }
@@ -204,7 +204,7 @@ func TestATagsCellIsOneRecordOfNames(t *testing.T) {
 // Whatever its type, a Custom field's value as read is one its type reads, or none with a reason.
 func TestACustomFieldValueIsOfItsType(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
-		typ := rapid.SampledFrom([]customfield.Type{customfield.TypeNumber, customfield.TypeBool, customfield.TypeDatetime, customfield.TypeString}).Draw(t, "type")
+		typ := rapid.SampledFrom([]customfieldtype.Type{customfieldtype.Number, customfieldtype.Bool, customfieldtype.Datetime, customfieldtype.String}).Draw(t, "type")
 		cell := rapid.SampledFrom([]string{"42", "4,2", "yes", "2024-03-04", "04/03/2024", "2024-03-04T10:00:00Z", "hello"}).Draw(t, "cell")
 		format := rapid.SampledFrom(csvimport.DateFormats).Draw(t, "format")
 
@@ -228,7 +228,7 @@ func FuzzAReaderReturnsAValueOrAReason(f *testing.F) {
 
 		assert.Contains(t, []csvimport.Reason{"", csvimport.ReasonNotNumber}, numberReason)
 		assert.Contains(t, []csvimport.Reason{"", csvimport.ReasonNotDate}, dateReason)
-		assert.True(t, datetimeReason != "" || contacts.TypeReads(customfield.TypeDatetime, datetime), "%q reads as %q", cell, datetime)
+		assert.True(t, datetimeReason != "" || contacts.TypeReads(customfieldtype.Datetime, datetime), "%q reads as %q", cell, datetime)
 		assert.True(t, tagsReason == "" || tags == nil)
 	})
 }

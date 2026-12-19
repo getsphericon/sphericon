@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 // SegmentErasureCreate is the builder for creating a SegmentErasure entity.
@@ -96,7 +97,7 @@ func (_c *SegmentErasureCreate) SetCondition(v conditiontree.Segment) *SegmentEr
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_c *SegmentErasureCreate) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureCreate {
+func (_c *SegmentErasureCreate) SetProgressState(v erasureprogress.State) *SegmentErasureCreate {
 	_c.mutation.SetProgressState(v)
 	return _c
 }

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // eventsOf is the actions of the Events (but the contact.created of the Contact itself) recorded on the Contact of subjectID, in order.
@@ -32,7 +33,7 @@ func eventsOf(t *testing.T, env *testhelper.TestEnv, subjectID string) []string 
 // eventSourceSubjects are the Subject IDs of the Contacts of source event_source, in order.
 func eventSourceSubjects(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.StarkID).Contact().Query().Where(contact.SourceEQ(contact.SourceEventSource)).
+	ids, err := env.DB.Scoped(fixtures.StarkID).Contact().Query().Where(contact.SourceEQ(contactsource.EventSource)).
 		Order(ent.Asc(contact.FieldID)).Select(contact.FieldSubjectID).Strings(t.Context())
 	require.NoError(t, err)
 	return ids
@@ -43,7 +44,7 @@ func TestATrackOfAnUnknownUserCreatesItsContactAsAClaimAndRecordsTheEventOnIt(t 
 
 	deliverSegmentOK(t, env, "track_new_user_email")
 	c := starkContact(t, env, "user-grace")
-	assert.Equal(t, contact.SourceEventSource, c.Source)
+	assert.Equal(t, contactsource.EventSource, c.Source)
 	assert.Equal(t, "grace.hopper@example.com", c.Email.String())
 	got := eventsOf(t, env, "user-grace")
 	assert.Equal(t, []string{"Course Started"}, got)
@@ -66,7 +67,7 @@ func TestATrackOfAnUnknownUserWithoutAnEmailCreatesItsContactAlone(t *testing.T)
 
 	deliverSegmentOK(t, env, "track_unknown_user")
 	c := starkContact(t, env, "nobody-has-this-id")
-	assert.Equal(t, contact.SourceEventSource, c.Source)
+	assert.Equal(t, contactsource.EventSource, c.Source)
 	assert.Nil(t, c.Email)
 }
 
@@ -75,7 +76,7 @@ func TestAPageAndAScreenOfAnUnknownUserCreateItsContact(t *testing.T) {
 
 	deliverSegmentOK(t, env, "screen_new_user")
 	screened := starkContact(t, env, "user-screen")
-	assert.Equal(t, contact.SourceEventSource, screened.Source)
+	assert.Equal(t, contactsource.EventSource, screened.Source)
 	got := eventsOf(t, env, "user-screen")
 	assert.Equal(t, []string{"screen.view"}, got)
 }
@@ -122,5 +123,5 @@ func TestAnIdentifyAfterATrackOfANewUserFillsTheContactsEmptyAttributes(t *testi
 	c := starkContact(t, env, "nobody-has-this-id")
 	assert.Equal(t, "Ada", *c.FirstName)
 	assert.Nil(t, c.Email, "a claim moves no alias key onto a Contact that exists (ADR 0171)")
-	assert.Equal(t, contact.SourceEventSource, c.Source)
+	assert.Equal(t, contactsource.EventSource, c.Source)
 }

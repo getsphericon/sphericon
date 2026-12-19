@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -41,7 +41,7 @@ func addContact(t *testing.T, env *testhelper.TestEnv, email string) int64 {
 	var id int64
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the Contact create is the operation under test: its hook raises the peak by one for an identified Contact and not for an anonymous one, as the callers read from the Usage figure
-		c := tx.Scoped(fixtures.InPeakID).Contact().Create().SetSource(contact.SourceManual)
+		c := tx.Scoped(fixtures.InPeakID).Contact().Create().SetSource(contactsource.Manual)
 		if email != "" {
 			c.SetEmail(emailaddress.Address(email))
 		} else {
@@ -158,7 +158,7 @@ func TestAPlainClientRefusesAContactChangeThatCanMoveThePeak(t *testing.T) {
 	inPeak := env.DB.Scoped(fixtures.InPeakID)
 
 	// test writes: the hook refuses this Contact create before it reaches the table
-	require.ErrorIs(t, inPeak.Contact().Create().SetSource(contact.SourceManual).SetEmail("plain@example.com").Exec(t.Context()), usages.ErrNeedsTransaction)
+	require.ErrorIs(t, inPeak.Contact().Create().SetSource(contactsource.Manual).SetEmail("plain@example.com").Exec(t.Context()), usages.ErrNeedsTransaction)
 	// test writes: the hook refuses this email change before it reaches the table
 	require.ErrorIs(t, inPeak.Contact().UpdateOneID(fixtures.ContactInPeakAnaID).SetEmail("alice-new@example.com").Exec(t.Context()), usages.ErrNeedsTransaction)
 	// test writes: the hook refuses this email clearing before it reaches the table
@@ -177,7 +177,7 @@ func TestContactsPeakIsRaisedInAPlainTransaction(t *testing.T) {
 
 	for _, email := range []string{"tx-a@example.com", "tx-b@example.com"} {
 		// test writes: each Contact create in one plain transaction is the operation under test: the peak is raised once for the Workspace, right before the commit
-		err = tx.Client().Scoped(fixtures.InPeakID).Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context())
+		err = tx.Client().Scoped(fixtures.InPeakID).Contact().Create().SetSource(contactsource.Manual).SetEmail(emailaddress.Address(email)).Exec(t.Context())
 		require.NoError(t, err)
 	}
 	err = tx.Commit()
@@ -193,7 +193,7 @@ func TestAPlainClientLetsAContactChangeThatCannotMoveThePeakThrough(t *testing.T
 	inPeak := env.DB.Scoped(fixtures.InPeakID)
 
 	// test writes: an anonymous Contact, which the hook lets through
-	require.NoError(t, inPeak.Contact().Create().SetSource(contact.SourceManual).SetSubjectID("anonymous-"+t.Name()).Exec(t.Context()))
+	require.NoError(t, inPeak.Contact().Create().SetSource(contactsource.Manual).SetSubjectID("anonymous-"+t.Name()).Exec(t.Context()))
 	// test writes: a name change, which the hook lets through
 	require.NoError(t, inPeak.Contact().UpdateOneID(fixtures.ContactInPeakAnaID).SetFirstName("Alicia").Exec(t.Context()))
 }
@@ -202,7 +202,7 @@ func TestAPlainClientRefusesNoContactChangeWithoutTheStaffLicense(t *testing.T) 
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 
 	// test writes: without the license there is no peak, so the hook lets the write through
-	require.NoError(t, env.DB.Scoped(fixtures.InPeakID).Contact().Create().SetSource(contact.SourceManual).SetEmail("unlicensed@example.com").Exec(t.Context()))
+	require.NoError(t, env.DB.Scoped(fixtures.InPeakID).Contact().Create().SetSource(contactsource.Manual).SetEmail("unlicensed@example.com").Exec(t.Context()))
 }
 
 func TestContactsIsNotMaintainedWithoutTheStaffLicense(t *testing.T) {
@@ -238,7 +238,7 @@ func TestContactsPeakIsNotKeptForAWorkspaceInItsDeletionWindow(t *testing.T) {
 
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the Contact create in a Workspace in its deletion window is the operation under test: the hook keeps no peak for it
-		return tx.Scoped(fixtures.BluthID).Contact().Create().SetSource(contact.SourceManual).SetEmail("late@bluth.test").Exec(t.Context())
+		return tx.Scoped(fixtures.BluthID).Contact().Create().SetSource(contactsource.Manual).SetEmail("late@bluth.test").Exec(t.Context())
 	})
 
 	peaks, err := env.DB.Scoped(fixtures.BluthID).Usage().Query().
@@ -256,7 +256,7 @@ func TestContactsPeakCountsContactsAddedAtOnce(t *testing.T) {
 		return testhelper.Writer{Name: email, Run: func() error {
 			return env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped, _ events.Publisher) error {
 				// test writes: a Contact create in each of two concurrent transactions is the operation under test: each counts and raises the peak behind the Workspace lock
-				return ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context())
+				return ts.Contact().Create().SetSource(contactsource.Manual).SetEmail(emailaddress.Address(email)).Exec(t.Context())
 			})
 		}}
 	}
@@ -304,7 +304,7 @@ func TestContactsPeakLockWaitsForNoRowLock(t *testing.T) {
 func addThenRename(t *testing.T, ts *ent.Scoped, email string, added chan<- struct{}, other <-chan struct{}) error {
 	t.Helper()
 	// test writes: the Contact create is the operation under test: its peak raise must not deadlock with the other side's rename of Ben, whose row it holds
-	if err := ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context()); err != nil {
+	if err := ts.Contact().Create().SetSource(contactsource.Manual).SetEmail(emailaddress.Address(email)).Exec(t.Context()); err != nil {
 		return err
 	}
 	close(added)
@@ -326,7 +326,7 @@ func renameThenAdd(t *testing.T, ts *ent.Scoped, email string, other <-chan stru
 		return err
 	}
 	// test writes: the Contact create is the operation under test: its peak raise must not deadlock with the other side, which waits for Ben's row this side took first
-	if err := ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context()); err != nil {
+	if err := ts.Contact().Create().SetSource(contactsource.Manual).SetEmail(emailaddress.Address(email)).Exec(t.Context()); err != nil {
 		return err
 	}
 	close(added)

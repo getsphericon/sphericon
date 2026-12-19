@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // sweepContactImports works the periodic sweep of the CSV imports, as river runs it, and the
@@ -75,7 +76,7 @@ func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 	done := importOf(t, env, fixtures.JcImportBigID, id)
 
-	assert.Equal(t, contactimport.ProgressStateDone, done.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateDone, done.Import.ProgressState)
 	assert.Equal(t, 1500, done.Import.Processed)
 	assert.Equal(t, 1500, done.Import.Created)
 }
@@ -92,7 +93,7 @@ func TestARunTheSweepResumedIsCancelled(t *testing.T) {
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 
 	cancelled := importOf(t, env, fixtures.JcImportTenID, id)
-	assert.Equal(t, contactimport.ProgressStateCancelled, cancelled.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateCancelled, cancelled.Import.ProgressState)
 }
 
 // A run whose job is still waiting or working is left to it: the sweep queues no second one.
@@ -123,6 +124,6 @@ func TestARunWhoseJobKeepsVanishingEndsFailed(t *testing.T) {
 	}
 
 	failed := importOf(t, env, fixtures.JcImportTenID, id)
-	assert.Equal(t, contactimport.ProgressStateFailed, failed.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateFailed, failed.Import.ProgressState)
 	assert.Equal(t, contactimports.RunRecoveries, failed.Import.Recoveries)
 }

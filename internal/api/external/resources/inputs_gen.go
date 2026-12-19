@@ -5,8 +5,6 @@ package resources
 
 import (
 	"fmt"
-	customfield "github.com/getsphericon/sphericon/ent/customfield"
-	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	external "github.com/getsphericon/sphericon/gen/external"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -34,6 +32,7 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	customfieldtype "github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
@@ -41,6 +40,7 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -423,21 +423,21 @@ func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.P
 	contactsPageInput.Limit = limitIn(source.Limit)
 	return contactsPageInput
 }
-func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfield.Type {
-	var customfieldType customfield.Type
+func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {
+	var customfieldtypeType customfieldtype.Type
 	switch source {
 	case external.CustomFieldTypeBool:
-		customfieldType = customfield.TypeBool
+		customfieldtypeType = customfieldtype.Bool
 	case external.CustomFieldTypeDatetime:
-		customfieldType = customfield.TypeDatetime
+		customfieldtypeType = customfieldtype.Datetime
 	case external.CustomFieldTypeNumber:
-		customfieldType = customfield.TypeNumber
+		customfieldtypeType = customfieldtype.Number
 	case external.CustomFieldTypeString:
-		customfieldType = customfield.TypeString
+		customfieldtypeType = customfieldtype.String
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return customfieldType
+	return customfieldtypeType
 }
 func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput, context string) (contacts.CustomFieldUpdateInput, error) {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
@@ -603,17 +603,17 @@ func (c *InputsImpl) EngagementTrackingObservation(source external.EngagementTra
 	engagementtrackingObservation.OccurredAt = timestampIn(source.OccurredAt)
 	return engagementtrackingObservation
 }
-func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingState) engagementtrackingconsent.State {
-	var engagementtrackingconsentState engagementtrackingconsent.State
+func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingState) trackingconsent.State {
+	var trackingconsentState trackingconsent.State
 	switch source {
 	case external.EngagementTrackingStateDenied:
-		engagementtrackingconsentState = engagementtrackingconsent.StateDenied
+		trackingconsentState = trackingconsent.Denied
 	case external.EngagementTrackingStateGranted:
-		engagementtrackingconsentState = engagementtrackingconsent.StateGranted
+		trackingconsentState = trackingconsent.Granted
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return engagementtrackingconsentState
+	return trackingconsentState
 }
 func (c *InputsImpl) EnrollStepIn(source external.EnrollStepInput) automationstep.Enroll {
 	var automationstepEnroll automationstep.Enroll

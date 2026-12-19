@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // A file saved by a spreadsheet with a byte order mark and semicolons is read as a comma file is,
@@ -18,7 +18,7 @@ func TestAFileWithABOMAndSemicolonsIsRead(t *testing.T) {
 	f, err := contactimports.Inspect([]byte("\xEF\xBB\xBFemail;name\n\"a@example.com\";\"Ann; the first\"\nb@example.com\n"))
 	require.NoError(t, err)
 
-	assert.Equal(t, contactimport.DelimiterSemicolon, f.Delimiter)
+	assert.Equal(t, csvimport.DelimiterSemicolon, f.Delimiter)
 	assert.Equal(t, []string{"email", "name"}, f.Header)
 	assert.Equal(t, 2, f.Rows)
 	assert.Equal(t, 1, f.Malformed)
@@ -29,7 +29,7 @@ func TestATabFileIsRead(t *testing.T) {
 	f, err := contactimports.Inspect([]byte("email\tname\na@example.com\tAnn\n"))
 	require.NoError(t, err)
 
-	assert.Equal(t, contactimport.DelimiterTab, f.Delimiter)
+	assert.Equal(t, csvimport.DelimiterTab, f.Delimiter)
 	assert.Equal(t, []string{"email", "name"}, f.Header)
 }
 

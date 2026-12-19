@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/event"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -31,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -386,7 +386,7 @@ func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsATypeMisma
 	field, err := testhelper.Module[*contacts.Module](env).CustomFieldByKey(ctx, s, "courses_completed")
 	require.NoError(t, err)
 	// test writes: the retype under test, which nothing holds any more
-	_, err = testhelper.Module[*customfieldretyping.UseCase](env).Update(ctx, s, field.ID, contacts.CustomFieldUpdateInput{Type: patch.Set(customfield.TypeString)})
+	_, err = testhelper.Module[*customfieldretyping.UseCase](env).Update(ctx, s, field.ID, contacts.CustomFieldUpdateInput{Type: patch.Set(customfieldtype.String)})
 	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{})

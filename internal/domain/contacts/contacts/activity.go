@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 var _ = db.Declare(
@@ -38,7 +39,7 @@ func (*InternalContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 	}
 	c, err = s.Contact().Create().
 		SetUserID(userID).
-		SetSource(contact.SourceInstance).
+		SetSource(contactsource.Instance).
 		Save(ctx)
 	if err != nil {
 		return 0, err

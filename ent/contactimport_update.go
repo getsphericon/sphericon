@@ -60,13 +60,13 @@ func (_u *ContactImportUpdate) ClearMembershipID() *ContactImportUpdate {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_u *ContactImportUpdate) SetProgressState(v contactimport.ProgressState) *ContactImportUpdate {
+func (_u *ContactImportUpdate) SetProgressState(v csvimport.ProgressState) *ContactImportUpdate {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *ContactImportUpdate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportUpdate {
+func (_u *ContactImportUpdate) SetNillableProgressState(v *csvimport.ProgressState) *ContactImportUpdate {
 	if v != nil {
 		_u.SetProgressState(*v)
 	}
@@ -890,13 +890,13 @@ func (_u *ContactImportUpdateOne) ClearMembershipID() *ContactImportUpdateOne {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (_u *ContactImportUpdateOne) SetProgressState(v contactimport.ProgressState) *ContactImportUpdateOne {
+func (_u *ContactImportUpdateOne) SetProgressState(v csvimport.ProgressState) *ContactImportUpdateOne {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
 // SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *ContactImportUpdateOne) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportUpdateOne {
+func (_u *ContactImportUpdateOne) SetNillableProgressState(v *csvimport.ProgressState) *ContactImportUpdateOne {
 	if v != nil {
 		_u.SetProgressState(*v)
 	}

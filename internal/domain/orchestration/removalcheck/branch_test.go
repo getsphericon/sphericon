@@ -7,11 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A Tag a Branch's Condition tests, in a live version or a draft, is in Definition use: its
@@ -35,10 +35,10 @@ func TestACustomFieldABranchConditionTestsHoldsItsTypeAsARulesDoes(t *testing.T)
 	env := testhelper.Setup(t)
 
 	toNumber := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
-		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsPlanKey, customfield.TypeDatetime)
+		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsPlanKey, customfieldtype.Datetime)
 	})
 	toText := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
-		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsPlanKey, customfield.TypeString)
+		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsPlanKey, customfieldtype.String)
 	})
 
 	holder := liveuse.User{Kind: liveuse.Automation, ID: fixtures.AutomationDefinitionsBranchOnPlanID, Name: fixtures.AutomationDefinitionsBranchOnPlanName}
@@ -51,7 +51,7 @@ func TestACustomFieldABranchConditionTestsHoldsItsTypeAsARulesDoes(t *testing.T)
 func TestACustomFieldABranchsEventFilterNamesHoldsItAgainstAnyRetype(t *testing.T) {
 	env := testhelper.Setup(t)
 	toText := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
-		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsTierKey, customfield.TypeString)
+		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsTierKey, customfieldtype.String)
 	})
 
 	assert.Contains(t, usersOf(toText), liveuse.User{Kind: liveuse.Automation, ID: fixtures.AutomationDefinitionsBranchOnTierChangeID, Name: fixtures.AutomationDefinitionsBranchOnTierChangeName})

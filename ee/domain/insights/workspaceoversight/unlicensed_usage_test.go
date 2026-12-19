@@ -12,11 +12,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // usageRow is what a Usage row holds: its id, Workspace, period, metric and figure.
@@ -41,7 +41,7 @@ func TestWithoutALicenseSendingAndContactChangesWriteNoUsageRows(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 	fixtureRows := usageRows(t, h)
 	// test writes: the contacts-peak hook, unlicensed, writes no usage row on this Contact write
-	require.NoError(t, h.env.DB.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail("new@example.com").Exec(t.Context()))
+	require.NoError(t, h.env.DB.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contactsource.Manual).SetEmail("new@example.com").Exec(t.Context()))
 	h.sendOnAPI(t, "unlicensed@example.com")
 
 	m := usages.New(h.env.DB, nil, time.Now)

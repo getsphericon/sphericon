@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 func TestScopedOverTransaction(t *testing.T) {
@@ -203,7 +204,7 @@ func TestScopedUpsert(t *testing.T) {
 		err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 			var err error
 			// test writes: the scoped upsert updating new values on the unique key is the subject
-			id, err = tx.Scoped(acme).Contact().Create().SetSource(contact.SourceManual).SetEmail(fixtures.ContactAliceEmail).SetFirstName("Alicia").
+			id, err = tx.Scoped(acme).Contact().Create().SetSource(contactsource.Manual).SetEmail(fixtures.ContactAliceEmail).SetFirstName("Alicia").
 				OnConflictColumns(contact.FieldEmail, contact.FieldWorkspaceID).
 				Update(func(u *ent.ContactScopedUpsert) { u.UpdateFirstName() }).
 				ID(ctx)

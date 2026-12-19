@@ -13,10 +13,10 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -33,7 +33,7 @@ func New() *Module { return &Module{} }
 // 0153), which any retype would leave naming a field that is not there, or sets it with a Set field
 // (ADR 0125), whatever the new type, since its literal and its copied value were checked against the
 // type the field has. A deleted Rule acts on nothing, so it does not count.
-func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfield.Type) ([]*ent.Rule, error) {
+func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Rule, error) {
 	kept, err := keptWithVersions(ctx, l)
 	if err != nil {
 		return nil, err

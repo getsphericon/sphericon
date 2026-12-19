@@ -13,7 +13,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // ErrContactNotFound is the refusal of a Contact the Workspace does not have.
@@ -75,7 +75,7 @@ type Channel struct {
 type OptOut struct {
 	Source  sendingsource.Source
 	At      time.Time
-	Via     *unsubscribe.Via
+	Via     *unsubscribevia.Via
 	Message *Message
 }
 

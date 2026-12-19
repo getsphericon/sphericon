@@ -11,6 +11,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // newFieldColumn is a column mapped to a new Custom field of key, label and type t, its dates
@@ -37,7 +38,7 @@ func TestAContactImportCreatesANewCustomFieldOfTheChosenType(t *testing.T) {
 	bob := contactByEmail(t, env, "zed@example.com")
 
 	assert.Equal(t, "Joined on", field.Name)
-	assert.Equal(t, customfield.TypeDatetime, field.Type)
+	assert.Equal(t, customfieldtype.Datetime, field.Type)
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 2, Created: 2, Dropped: 1}, done.Counts)
 	assert.Equal(t, "2024-03-05", ann.CustomFields["joined_on"], "read day first")
 	assert.NotContains(t, bob.CustomFields, "joined_on")

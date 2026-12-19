@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -277,7 +278,7 @@ func TestANumberTwilioSaysIsNoMobileNumberIsSuppressed(t *testing.T) {
 
 	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterConfirmedPhone)).OnlyX(ctx)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, suppressed.Destination)
-	assert.Equal(t, entsuppression.ReasonBounce, suppressed.Reason)
+	assert.Equal(t, suppressionfact.Bounce, suppressed.Reason)
 	assert.Equal(t, int64(fixtures.ContactTexterConfirmedID), lo.FromPtr(suppressed.ContactID))
 	msgs := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).
 		Order(outboundmessage.ByID()).AllX(ctx)

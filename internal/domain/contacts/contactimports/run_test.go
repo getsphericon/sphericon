@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -66,7 +67,7 @@ func TestARunReadsAFileOfSeveralChunksInBatches(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Greater(t, uploaded.Import.Size, int64(contactimports.ChunkSize), "the file is more than one chunk")
-	assert.Equal(t, contactimport.ProgressStateDone, done.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateDone, done.Import.ProgressState)
 	assert.Equal(t, rows, done.Import.Processed)
 	assert.Equal(t, rows, done.Import.Created)
 	assert.Zero(t, done.ReportRows)
@@ -181,11 +182,11 @@ func TestARunStoppedMidFileResumesWithTheCountsOfAnUninterruptedRun(t *testing.T
 	env.TryPerformEnqueuedJobs(t, contactimports.RunArgs{})
 	done, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
-	made, err := acme.Contact().Query().Where(contact.SourceEQ(contact.SourceImport)).Select(contact.FieldEmail).Strings(ctx)
+	made, err := acme.Contact().Query().Where(contact.SourceEQ(contactsource.Import)).Select(contact.FieldEmail).Strings(ctx)
 	require.NoError(t, err)
 	slices.Sort(made)
 
-	assert.Equal(t, contactimport.ProgressStateDone, done.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateDone, done.Import.ProgressState)
 	assert.Equal(t, 2500, done.Import.Processed)
 	assert.Equal(t, 2497, done.Import.Created)
 	assert.Equal(t, 2, done.Import.Updated)
@@ -222,10 +223,10 @@ func TestATryPastItsTimeYieldsAfterABatchAndTheNextResumes(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, jobrun.Outcome{Yield: true}, first, "the try yields")
-	assert.Equal(t, contactimport.ProgressStateRunning, paused.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateRunning, paused.Import.ProgressState)
 	assert.Equal(t, 1000, paused.Import.CheckpointRow)
 	assert.Equal(t, jobrun.Outcome{}, second, "the try is done")
-	assert.Equal(t, contactimport.ProgressStateDone, done.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateDone, done.Import.ProgressState)
 	assert.Equal(t, 1500, done.Import.Created)
 }
 
@@ -268,10 +269,10 @@ func TestACancelledRunStopsAfterItsBatchAndKeepsWhatItWrote(t *testing.T) {
 	require.NoError(t, err)
 	_, linkErr := imports.ReportLink(ctx, acme, id, "a-session")
 
-	assert.Equal(t, contactimport.ProgressStateRunning, asked.Import.ProgressState, "the job stops it")
+	assert.Equal(t, csvimport.ProgressStateRunning, asked.Import.ProgressState, "the job stops it")
 	require.ErrorIs(t, again, contactimports.ErrNotRunning)
 	assert.Equal(t, jobrun.Outcome{}, out, "the try is done")
-	assert.Equal(t, contactimport.ProgressStateCancelled, ended.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateCancelled, ended.Import.ProgressState)
 	assert.Equal(t, 1000, ended.Import.Processed)
 	assert.Equal(t, 999, ended.Import.Created)
 	assert.Equal(t, 1, ended.ReportRows)
@@ -301,7 +302,7 @@ func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 	ended, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
 
-	assert.Equal(t, contactimport.ProgressStateCancelled, ended.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateCancelled, ended.Import.ProgressState)
 	assert.Equal(t, 1000, ended.Import.Processed)
 	unwritten := contactEmails(t, env, "r1001@example.com")
 	assert.Empty(t, unwritten)
@@ -326,11 +327,11 @@ func TestARunWhoseMemberLeftEndsCancelledWithItsAuditEntry(t *testing.T) {
 		return e.Action == events.ActionContactImport
 	})
 
-	assert.Equal(t, contactimport.ProgressStateCancelled, ended.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateCancelled, ended.Import.ProgressState)
 	members := lo.Map(entries, func(e *events.AuditEntry, _ int) any { return e.Diff["member"] })
 	require.Equal(t, []any{fixtures.AdminAliceName}, members, "one entry, naming the Member who ran it")
 	assert.Equal(t, events.ActorSystem, entries[0].Actor.Kind)
-	assert.Equal(t, string(contactimport.ProgressStateCancelled), entries[0].Diff[contactimport.FieldProgressState])
+	assert.Equal(t, string(csvimport.ProgressStateCancelled), entries[0].Diff[contactimport.FieldProgressState])
 }
 
 // A second import of the Workspace is not run while one runs.
@@ -429,7 +430,7 @@ func TestARunWhoseBatchKeepsFailingEndsFailedAfterItsTries(t *testing.T) {
 	require.NoError(t, err)
 	_, linkErr := imports.ReportLink(ctx, acme, id, "a-session")
 
-	assert.Equal(t, contactimport.ProgressStateFailed, ended.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateFailed, ended.Import.ProgressState)
 	assert.Equal(t, 1000, ended.Import.Processed)
 	assert.Equal(t, 999, ended.Import.Created)
 	assert.Empty(t, chunks, "the file is deleted")
@@ -462,5 +463,5 @@ func TestARunStoppedByARefusalEndsFailedAtOnce(t *testing.T) {
 	require.NoError(t, getErr)
 
 	require.ErrorIs(t, out.Err, refusal)
-	assert.Equal(t, contactimport.ProgressStateFailed, ended.Import.ProgressState)
+	assert.Equal(t, csvimport.ProgressStateFailed, ended.Import.ProgressState)
 }

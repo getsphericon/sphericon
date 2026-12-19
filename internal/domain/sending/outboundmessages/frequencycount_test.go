@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // The count of the Frequency cap (ADR 0178), observed at the Outbound send seam: every Broadcast's
@@ -180,7 +180,7 @@ func TestAMessageSkippedAfterItsClaimFreesItsPlace(t *testing.T) {
 	// test writes: the opt-out is the step under test: a message skipped after its claim must free its place
 	_, err = testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), acme(env), unsubscribes.OptOut{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(),
-		ContactID: fixtures.ContactAliceID, Via: unsubscribe.ViaManual, At: consentorder.At(time.Now()),
+		ContactID: fixtures.ContactAliceID, Via: unsubscribevia.Manual, At: consentorder.At(time.Now()),
 	})
 	require.NoError(t, err)
 	res, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:skipped-claim", fixtures.ContactAliceID))

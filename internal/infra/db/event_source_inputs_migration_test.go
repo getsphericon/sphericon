@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 func TestEventSourceUpgradePreservesAccessTrustAndDeliveryHistory(t *testing.T) {
@@ -35,7 +36,7 @@ func TestEventSourceUpgradePreservesAccessTrustAndDeliveryHistory(t *testing.T) 
 	connected, disconnected := inputs[0], inputs[1]
 	assert.Equal(t, "Default", connected.Name)
 	assert.True(t, connected.Enabled)
-	assert.Equal(t, eventsourceinput.TrustStateServerOnly, connected.TrustState)
+	assert.Equal(t, inputtrust.ServerOnly, connected.TrustState)
 	require.NotNil(t, connected.LastDeliveredAt)
 	assert.Equal(t, time.Date(2026, 1, 3, 0, 0, 0, 0, time.UTC), connected.LastDeliveredAt.UTC())
 	prefixes := lo.Map(connected.Edges.Keys, func(key *ent.EventSourceKey, _ int) string { return key.Prefix })

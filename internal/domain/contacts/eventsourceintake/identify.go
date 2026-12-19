@@ -6,7 +6,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -14,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // identify creates or fills the Contact its alias keys name (ADR 0236): the `userId` as the Subject
@@ -75,7 +75,7 @@ func (u *Module) identify(ctx context.Context, s *ent.Scoped, in Input) (Result,
 			trackingintake.Duplicate(ctx)
 			return nil
 		}
-		res, err := u.contacts.UpsertIn(ctx, ts, contact.SourceEventSource, asserted)
+		res, err := u.contacts.UpsertIn(ctx, ts, contactsource.EventSource, asserted)
 		if err != nil {
 			return err
 		}

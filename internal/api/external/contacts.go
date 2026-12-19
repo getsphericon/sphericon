@@ -5,8 +5,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -22,7 +22,7 @@ func (h *Handlers) ContactsList(ctx context.Context, params externalapi.Contacts
 }
 
 func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateContactInput, _ externalapi.ContactsCreateParams) (*externalapi.ContactResourceHeaders, error) {
-	c, err := h.Contacts.Create(ctx, auth.TokenScoped(ctx), contact.SourceAPI, inputs.ContactCreate(req))
+	c, err := h.Contacts.Create(ctx, auth.TokenScoped(ctx), contactsource.API, inputs.ContactCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +51,7 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 	if err != nil {
 		return nil, err
 	}
-	in.Origin = contact.SourceAPI
+	in.Origin = contactsource.API
 	c, err := h.Contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
@@ -89,7 +89,7 @@ func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.C
 // ContactsBatchUpsert upserts each Contact independently and reports a per-item result.
 func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResult, error) {
 	rows := inputs.ContactIntakes(req.Contacts)
-	upserted, err := h.Contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contact.SourceAPI, rows)
+	upserted, err := h.Contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contactsource.API, rows)
 	if err != nil {
 		return nil, err
 	}

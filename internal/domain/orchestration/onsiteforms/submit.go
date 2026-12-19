@@ -6,13 +6,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 
 	altcha "github.com/altcha-org/altcha-lib-go"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -166,7 +166,7 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 		input.FirstName = patch.Set(firstName)
 		ev.Properties["firstName"] = firstName
 	}
-	res, err := m.contacts.UpsertIn(ctx, s, contact.SourceOnsiteForm, input)
+	res, err := m.contacts.UpsertIn(ctx, s, contactsource.OnsiteForm, input)
 	if err != nil {
 		return err
 	}

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // UnsubscribeUpdate is the builder for updating Unsubscribe entities.
@@ -123,13 +124,13 @@ func (_u *UnsubscribeUpdate) ClearTopicID() *UnsubscribeUpdate {
 }
 
 // SetVia sets the "via" field.
-func (_u *UnsubscribeUpdate) SetVia(v unsubscribe.Via) *UnsubscribeUpdate {
+func (_u *UnsubscribeUpdate) SetVia(v unsubscribevia.Via) *UnsubscribeUpdate {
 	_u.mutation.SetVia(v)
 	return _u
 }
 
 // SetNillableVia sets the "via" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableVia(v *unsubscribe.Via) *UnsubscribeUpdate {
+func (_u *UnsubscribeUpdate) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeUpdate {
 	if v != nil {
 		_u.SetVia(*v)
 	}
@@ -498,13 +499,13 @@ func (_u *UnsubscribeUpdateOne) ClearTopicID() *UnsubscribeUpdateOne {
 }
 
 // SetVia sets the "via" field.
-func (_u *UnsubscribeUpdateOne) SetVia(v unsubscribe.Via) *UnsubscribeUpdateOne {
+func (_u *UnsubscribeUpdateOne) SetVia(v unsubscribevia.Via) *UnsubscribeUpdateOne {
 	_u.mutation.SetVia(v)
 	return _u
 }
 
 // SetNillableVia sets the "via" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableVia(v *unsubscribe.Via) *UnsubscribeUpdateOne {
+func (_u *UnsubscribeUpdateOne) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeUpdateOne {
 	if v != nil {
 		_u.SetVia(*v)
 	}

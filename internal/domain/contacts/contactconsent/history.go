@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -23,6 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // HistoryKind is what a fact of a Destination's Consent history is.
@@ -62,10 +64,10 @@ type HistoryEntry struct {
 	// evidence was gathered, not a Sending source.
 	Wording, EvidenceSource, Brand *string
 	SendingSource                  *sendingsource.Source
-	Via                            *unsubscribe.Via
+	Via                            *unsubscribevia.Via
 	ReturnVia                      string
 	Message                        *Message
-	SuppressionReason              *suppression.Reason
+	SuppressionReason              *suppressionfact.Reason
 	TrackingProvenance             *provenance.Tracking
 }
 
@@ -333,7 +335,7 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 			if everything != nil && everything.EngagementTrackingOccurredAt != nil {
 				at = *everything.EngagementTrackingOccurredAt
 			}
-			kind := lo.Ternary(consent.State == engagementtrackingconsent.StateGranted, HistoryTrackingGranted, HistoryTrackingDenied)
+			kind := lo.Ternary(consent.State == trackingconsent.Granted, HistoryTrackingGranted, HistoryTrackingDenied)
 			out = append(out, HistoryEntry{Kind: kind, OccurredAt: at.UTC(), TrackingProvenance: new(consent.Provenance)})
 		}
 	}

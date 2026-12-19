@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -30,9 +31,9 @@ func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publi
 		if err != nil || !qualifies {
 			return err
 		}
-		reason = entsuppression.ReasonSoftBounceRun
+		reason = suppressionfact.SoftBounceRun
 	}
-	_, changed, err := add(ctx, s, pub, Entry{Origin: entsuppression.OriginProvider, Channel: channels.Email, Destination: address.String(), ContactID: e.ContactID, Reason: reason}, observedAt)
+	_, changed, err := add(ctx, s, pub, Entry{Origin: suppressionfact.OriginProvider, Channel: channels.Email, Destination: address.String(), ContactID: e.ContactID, Reason: reason}, observedAt)
 	if err != nil || !changed {
 		return err
 	}

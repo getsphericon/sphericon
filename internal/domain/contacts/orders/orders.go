@@ -206,13 +206,13 @@ func (m *Module) hold(ctx context.Context, s *ent.Scoped, in OrderEvent) error {
 	return nil
 }
 
-func actionOf(k heldorderevent.Kind) string {
+func actionOf(k orderfactkind.Held) string {
 	switch k {
-	case heldorderevent.KindUpdated:
+	case orderfactkind.HeldUpdated:
 		return ActionUpdated
-	case heldorderevent.KindRefunded:
+	case orderfactkind.HeldRefunded:
 		return ActionRefunded
-	case heldorderevent.KindCancelled:
+	case orderfactkind.HeldCancelled:
 		return ActionCancelled
 	}
 	panic("orders: unknown held Event kind " + string(k))
@@ -235,14 +235,14 @@ func kindOf(action string) orderfactkind.Kind {
 
 // heldKindOf is the kind a fact of the given kind is held as while its Order is unknown; the
 // purchase is never held.
-func heldKindOf(k orderfactkind.Kind) heldorderevent.Kind {
+func heldKindOf(k orderfactkind.Kind) orderfactkind.Held {
 	switch k {
 	case orderfactkind.Updated:
-		return heldorderevent.KindUpdated
+		return orderfactkind.HeldUpdated
 	case orderfactkind.Refunded:
-		return heldorderevent.KindRefunded
+		return orderfactkind.HeldRefunded
 	case orderfactkind.Cancelled:
-		return heldorderevent.KindCancelled
+		return orderfactkind.HeldCancelled
 	case orderfactkind.Completed:
 		panic("orders: the purchase is never held")
 	}
@@ -251,13 +251,13 @@ func heldKindOf(k orderfactkind.Kind) heldorderevent.Kind {
 
 // factKindOf is the kind of the financial fact a held Event becomes once its Order exists: a held
 // Event is never the purchase, which is the Order's own.
-func factKindOf(k heldorderevent.Kind) orderfactkind.Kind {
+func factKindOf(k orderfactkind.Held) orderfactkind.Kind {
 	switch k {
-	case heldorderevent.KindUpdated:
+	case orderfactkind.HeldUpdated:
 		return orderfactkind.Updated
-	case heldorderevent.KindRefunded:
+	case orderfactkind.HeldRefunded:
 		return orderfactkind.Refunded
-	case heldorderevent.KindCancelled:
+	case orderfactkind.HeldCancelled:
 		return orderfactkind.Cancelled
 	}
 	panic("orders: unknown held Event kind " + string(k))

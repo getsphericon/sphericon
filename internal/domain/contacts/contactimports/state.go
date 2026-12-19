@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // trigger is a move of an import's state.
@@ -34,15 +35,15 @@ const (
 // a Member hears (ADR 0208): a run before a mapping is saved, a mapping or a run once the import
 // started.
 func (m *Module) machine(ts *ent.Scoped, id int64, set func(*ent.ContactImportScopedUpdate)) *stateless.StateMachine {
-	mach := lifecycle.New(lifecycle.Storage[contactimport.ProgressState]{
-		Read: func(ctx context.Context) (contactimport.ProgressState, error) {
+	mach := lifecycle.New(lifecycle.Storage[csvimport.ProgressState]{
+		Read: func(ctx context.Context) (csvimport.ProgressState, error) {
 			imp, err := ts.ContactImport().Get(ctx, id)
 			if err != nil {
 				return "", err
 			}
 			return imp.ProgressState, nil
 		},
-		Write: func(ctx context.Context, from, to contactimport.ProgressState) (bool, error) {
+		Write: func(ctx context.Context, from, to csvimport.ProgressState) (bool, error) {
 			q := ts.ContactImport().Update().
 				Where(contactimport.ID(id), contactimport.ProgressStateEQ(from)).
 				SetProgressState(to)
@@ -52,17 +53,17 @@ func (m *Module) machine(ts *ent.Scoped, id int64, set func(*ent.ContactImportSc
 		},
 	})
 	refuse := lifecycle.Refusing(mach)
-	mach.Configure(contactimport.ProgressStateUploaded).
-		Permit(triggerSaveMapping, contactimport.ProgressStateReady).
+	mach.Configure(csvimport.ProgressStateUploaded).
+		Permit(triggerSaveMapping, csvimport.ProgressStateReady).
 		Ignore(triggerRun, refuse.Refuse(ErrNoMapping))
-	mach.Configure(contactimport.ProgressStateReady).
+	mach.Configure(csvimport.ProgressStateReady).
 		PermitReentry(triggerSaveMapping).
-		Permit(triggerRun, contactimport.ProgressStateRunning)
-	mach.Configure(contactimport.ProgressStateRunning).
-		Permit(triggerFinish, contactimport.ProgressStateDone).
-		Permit(triggerCancel, contactimport.ProgressStateCancelled).
-		Permit(triggerFail, contactimport.ProgressStateFailed)
-	for _, started := range []contactimport.ProgressState{contactimport.ProgressStateRunning, contactimport.ProgressStateDone, contactimport.ProgressStateCancelled, contactimport.ProgressStateFailed} {
+		Permit(triggerRun, csvimport.ProgressStateRunning)
+	mach.Configure(csvimport.ProgressStateRunning).
+		Permit(triggerFinish, csvimport.ProgressStateDone).
+		Permit(triggerCancel, csvimport.ProgressStateCancelled).
+		Permit(triggerFail, csvimport.ProgressStateFailed)
+	for _, started := range []csvimport.ProgressState{csvimport.ProgressStateRunning, csvimport.ProgressStateDone, csvimport.ProgressStateCancelled, csvimport.ProgressStateFailed} {
 		mach.Configure(started).
 			Ignore(triggerSaveMapping, refuse.Refuse(ErrStarted)).
 			Ignore(triggerRun, refuse.Refuse(ErrStarted))

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
@@ -43,7 +44,7 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	assert.Equal(t, fixtures.ContactAliceEmail, stored.Email.String(), "an absent email is left alone")
 	field, err := env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("seats")).Only(ctx)
 	require.NoError(t, err, "the field is declared by use")
-	assert.Equal(t, customfield.TypeNumber, field.Type, "the field is declared by use, typed")
+	assert.Equal(t, customfieldtype.Number, field.Type, "the field is declared by use, typed")
 }
 
 // Isolated: the unique violation aborts this test's transaction.

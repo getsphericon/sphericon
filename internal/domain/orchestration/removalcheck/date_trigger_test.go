@@ -6,11 +6,11 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // A datetime Custom field a date Trigger names, in a draft not yet published, is in Definition use
@@ -19,7 +19,7 @@ import (
 func TestACustomFieldADateTriggerNamesIsRefusedItsRetypeNamingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	refused := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
-		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsTrialEndsAtKey, customfield.TypeString)
+		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsTrialEndsAtKey, customfieldtype.String)
 	})
 
 	assert.Equal(t, &liveuse.Error{What: liveuse.SubjectCustomField, Users: []liveuse.User{

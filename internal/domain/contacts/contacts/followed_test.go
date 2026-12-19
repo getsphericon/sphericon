@@ -9,9 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -22,8 +20,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 func channelOf(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64, ch channels.Channel) contactconsent.Channel {
@@ -40,8 +40,8 @@ func channelOf(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64, c
 }
 
 // viasBySource is the way each standing opt-out of the Channel came, by its Sending source.
-func viasBySource(c contactconsent.Channel) map[sendingsource.Source]unsubscribe.Via {
-	out := map[sendingsource.Source]unsubscribe.Via{}
+func viasBySource(c contactconsent.Channel) map[sendingsource.Source]unsubscribevia.Via {
+	out := map[sendingsource.Source]unsubscribevia.Via{}
 	for _, o := range c.OptOuts {
 		out[o.Source] = lo.FromPtr(o.Via)
 	}
@@ -56,15 +56,15 @@ func TestAnEmailChangeCarriesTheOldAddressUnsubscribesToTheNewOne(t *testing.T) 
 	id := int64(fixtures.ContactFollowedEmailID)
 	welcome := sendingsource.Automation(fixtures.AutomationStarkRenewalsID)
 
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set("new@followed.example.com")})
 	require.NoError(t, err)
 
 	email := channelOf(t, env, s, id, channels.Email)
 	assert.Equal(t, "new@followed.example.com", *email.Destination)
 	assert.Equal(t, eligibility.StateOptedOut, email.State)
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{
-		sendingsource.Broadcasts(): unsubscribe.ViaLink, welcome: unsubscribe.ViaLink, sendingsource.Everything(): unsubscribe.ViaLink,
+	assert.Equal(t, map[sendingsource.Source]unsubscribevia.Via{
+		sendingsource.Broadcasts(): unsubscribevia.Link, welcome: unsubscribevia.Link, sendingsource.Everything(): unsubscribevia.Link,
 	}, viasBySource(email), "every scope follows, keeping the way the person stopped (ADR 0270)")
 	assert.Empty(t, email.Confirmation, "no Confirmation moves to the new address")
 	assert.Nil(t, email.Suppression)
@@ -86,7 +86,7 @@ func TestAnEmailChangeCarriesTheOldAddressUnsubscribesToTheNewOne(t *testing.T) 
 
 	old, err := testhelper.Module[*unsubscribes.Module](env).Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: fixtures.ContactFollowedEmailEmail, Source: sendingsource.Everything()})
 	require.NoError(t, err)
-	assert.Equal(t, unsubscribe.ViaLink, *old.Via, "the old destination keeps its own row")
+	assert.Equal(t, unsubscribevia.Link, *old.Via, "the old destination keeps its own row")
 }
 
 func TestAPhoneChangeCarriesTheSMSUnsubscribe(t *testing.T) {
@@ -96,14 +96,14 @@ func TestAPhoneChangeCarriesTheSMSUnsubscribe(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedPhoneID)
 
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Phone: patch.Set("+14155572791")})
 	require.NoError(t, err)
 
 	sms := channelOf(t, env, s, id, channels.SMS)
 	assert.Equal(t, "+14155572791", *sms.Destination)
 	assert.Equal(t, eligibility.StateOptedOut, sms.State)
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{sendingsource.Everything(): unsubscribe.ViaLink}, viasBySource(sms))
+	assert.Equal(t, map[sendingsource.Source]unsubscribevia.Via{sendingsource.Everything(): unsubscribevia.Link}, viasBySource(sms))
 	carried := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.StarkID), event.Action(systemevent.ContactOptOutsCarried), event.ContactID(id)).AllX(ctx)
 	assert.Equal(t, []string{"+14155572791"}, lo.Map(carried, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Phone) }), "one Event for the Channel names the new number")
 	unsubscribed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.StarkID), event.Action(systemevent.SmsUnsubscribed), event.ContactID(id)).AllX(ctx)
@@ -119,12 +119,12 @@ func TestANewDestinationThatOptedOutAlreadyKeepsASingleUnsubscribe(t *testing.T)
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedTwiceID)
 
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set(fixtures.UnsubscribeFollowedTwiceBDestination)})
 	require.NoError(t, err)
 
 	email := channelOf(t, env, s, id, channels.Email)
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{sendingsource.Everything(): unsubscribe.ViaLink}, viasBySource(email), "the row the address held stays as it was")
+	assert.Equal(t, map[sendingsource.Source]unsubscribevia.Via{sendingsource.Everything(): unsubscribevia.Link}, viasBySource(email), "the row the address held stays as it was")
 }
 
 func TestFillingOrClearingAnAliasKeyCarriesNothing(t *testing.T) {
@@ -135,10 +135,10 @@ func TestFillingOrClearingAnAliasKeyCarriesNothing(t *testing.T) {
 	id := int64(fixtures.ContactFollowedOnlyID)
 
 	// Filling a phone the Contact lacked, and clearing the email.
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Phone: patch.Set("+14155572792"), Email: patch.Clear[string]()})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set("filled@nothing.example.com")})
 	require.NoError(t, err)
 
@@ -160,16 +160,16 @@ func TestAnEmailChangeCarriesATopicOptOutToTheNewAddress(t *testing.T) {
 	// test writes: the opt-out of a Topic that the address change must carry is the input of the test, and no fixture holds one
 	_, err := testhelper.Module[*unsubscribes.Module](env).Add(ctx, s, unsubscribes.OptOut{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: promotions, ContactID: id,
-		Via: unsubscribe.ViaManual, At: consentorder.At(time.Now()),
+		Via: unsubscribevia.Manual, At: consentorder.At(time.Now()),
 	})
 	require.NoError(t, err)
 
-	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set("alice.new@example.com")})
 	require.NoError(t, err)
 
 	email := channelOf(t, env, s, id, channels.Email)
 	assert.Equal(t, "alice.new@example.com", *email.Destination)
 	assert.Equal(t, eligibility.StateMayReceive, email.State, "an opt-out of a Topic changes no Channel state")
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{promotions: unsubscribe.ViaManual}, viasBySource(email))
+	assert.Equal(t, map[sendingsource.Source]unsubscribevia.Via{promotions: unsubscribevia.Manual}, viasBySource(email))
 }

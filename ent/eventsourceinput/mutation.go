@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 // Mutation represents an operation that mutates the EventSourceInput nodes in the graph.
@@ -22,7 +23,7 @@ type Mutation struct {
 	name                *string
 	is_default          *bool
 	enabled             *bool
-	trust_state         *TrustState
+	trust_state         *inputtrust.State
 	last_delivered_at   *time.Time
 	clearedFields       map[string]struct{}
 	workspace           *int64
@@ -215,12 +216,12 @@ func (m *Mutation) ResetEnabled() {
 }
 
 // SetTrustState sets the "trust_state" field.
-func (m *Mutation) SetTrustState(es TrustState) {
-	m.trust_state = &es
+func (m *Mutation) SetTrustState(i inputtrust.State) {
+	m.trust_state = &i
 }
 
 // TrustState returns the value of the "trust_state" field in the mutation.
-func (m *Mutation) TrustState() (r TrustState, exists bool) {
+func (m *Mutation) TrustState() (r inputtrust.State, exists bool) {
 	v := m.trust_state
 	if v == nil {
 		return
@@ -539,7 +540,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetEnabled(v)
 		return nil
 	case FieldTrustState:
-		v, ok := value.(TrustState)
+		v, ok := value.(inputtrust.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

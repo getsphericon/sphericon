@@ -5,9 +5,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 // Every combination of labels reports 0 from the start, so an idle Instance shows its series
@@ -38,5 +38,5 @@ func TestThirdPartyPlatformMetricsShareABoundedLabel(t *testing.T) {
 }
 
 func TestContactOriginLabelsFollowTheSchema(t *testing.T) {
-	assert.ElementsMatch(t, contact.Source("").Values(), intakemetrics.Origins.Values())
+	assert.ElementsMatch(t, contactsource.Source("").Values(), intakemetrics.Origins.Values())
 }

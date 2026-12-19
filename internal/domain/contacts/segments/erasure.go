@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 var _ = db.Declare(
@@ -38,7 +39,7 @@ func (s *Module) LatestErasure(ctx context.Context, ws *ent.Scoped, segmentID in
 // HasActiveErasure reports whether the Workspace has reserved its Erasure slot.
 func (s *Module) HasActiveErasure(ctx context.Context, ws *ent.Scoped) (bool, error) {
 	return ws.SegmentErasure().Query().Where(segmenterasure.ProgressStateIn(
-		segmenterasure.ProgressStateRunning, segmenterasure.ProgressStateStopping,
+		erasureprogress.Running, erasureprogress.Stopping,
 	)).Exist(ctx)
 }
 
@@ -55,7 +56,7 @@ func (s *Module) CaptureErasure(ctx context.Context, locked *ent.WorkspaceLocked
 	job, err := ws.SegmentErasure().Create().SetSegmentID(in.Segment.ID).
 		SetMemberID(in.Actor.MemberID).SetUserID(in.Actor.UserID).SetActorName(ws.Actor().Name).
 		SetCondition(in.Segment.Condition).SetTotal(len(in.CandidateIDs)).SetBatch(0).SetErased(0).SetKept(0).
-		SetProgressState(segmenterasure.ProgressStateRunning).Save(ctx)
+		SetProgressState(erasureprogress.Running).Save(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -131,27 +132,27 @@ func (s *Module) StopErasure(ctx context.Context, ws *ent.Scoped, job *ent.Segme
 	if _, err := ws.SegmentErasureCandidate().Delete().Where(segmenterasurecandidate.SegmentErasureID(job.ID)).Exec(ctx); err != nil {
 		return nil, err
 	}
-	return moveErasure(ctx, ws, job, segmenterasure.ProgressStateStopped, job.Total-job.Erased)
+	return moveErasure(ctx, ws, job, erasureprogress.Stopped, job.Total-job.Erased)
 }
 
 // RequestErasureStop leaves the admitted batch in place and prevents admission of another.
 func (s *Module) RequestErasureStop(ctx context.Context, ws *ent.Scoped, job *ent.SegmentErasure) (*ent.SegmentErasure, error) {
-	return moveErasure(ctx, ws, job, segmenterasure.ProgressStateStopping, job.Kept)
+	return moveErasure(ctx, ws, job, erasureprogress.Stopping, job.Kept)
 }
 
 // CompleteErasure records that the job processed every candidate.
 func (s *Module) CompleteErasure(ctx context.Context, ws *ent.Scoped, job *ent.SegmentErasure) (*ent.SegmentErasure, error) {
-	return moveErasure(ctx, ws, job, segmenterasure.ProgressStateCompleted, job.Kept)
+	return moveErasure(ctx, ws, job, erasureprogress.Completed, job.Kept)
 }
 
 // moveErasure performs a transition and stores its counts under the state the caller read.
-func moveErasure(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure, target segmenterasure.ProgressState, kept int) (*ent.SegmentErasure, error) {
+func moveErasure(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure, target erasureprogress.State, kept int) (*ent.SegmentErasure, error) {
 	var result *ent.SegmentErasure
-	machine := lifecycle.New(lifecycle.Storage[segmenterasure.ProgressState]{
-		Read: func(context.Context) (segmenterasure.ProgressState, error) { return job.ProgressState, nil },
-		Write: func(ctx context.Context, before, after segmenterasure.ProgressState) (bool, error) {
+	machine := lifecycle.New(lifecycle.Storage[erasureprogress.State]{
+		Read: func(context.Context) (erasureprogress.State, error) { return job.ProgressState, nil },
+		Write: func(ctx context.Context, before, after erasureprogress.State) (bool, error) {
 			update := s.SegmentErasure().UpdateOneID(job.ID).Where(segmenterasure.ProgressStateEQ(before)).SetProgressState(after)
-			if after != segmenterasure.ProgressStateStopping {
+			if after != erasureprogress.Stopping {
 				update.SetKept(kept).ClearBatchUpperCandidateID()
 			}
 			var err error
@@ -162,12 +163,12 @@ func moveErasure(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure, ta
 			return err == nil, err
 		},
 	})
-	machine.Configure(segmenterasure.ProgressStateRunning).
-		Permit(segmenterasure.ProgressStateStopping, segmenterasure.ProgressStateStopping).
-		Permit(segmenterasure.ProgressStateStopped, segmenterasure.ProgressStateStopped).
-		Permit(segmenterasure.ProgressStateCompleted, segmenterasure.ProgressStateCompleted)
-	machine.Configure(segmenterasure.ProgressStateStopping).
-		Permit(segmenterasure.ProgressStateStopped, segmenterasure.ProgressStateStopped)
+	machine.Configure(erasureprogress.Running).
+		Permit(erasureprogress.Stopping, erasureprogress.Stopping).
+		Permit(erasureprogress.Stopped, erasureprogress.Stopped).
+		Permit(erasureprogress.Completed, erasureprogress.Completed)
+	machine.Configure(erasureprogress.Stopping).
+		Permit(erasureprogress.Stopped, erasureprogress.Stopped)
 	err := machine.FireCtx(ctx, target)
 	return result, err
 }
@@ -175,7 +176,7 @@ func moveErasure(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure, ta
 // ActiveErasures lists every Workspace's unsettled jobs for the recovery sweep.
 func (s *Module) ActiveErasures(ctx context.Context, unscoped *ent.Unscoped) ([]*ent.SegmentErasure, error) {
 	return unscoped.SegmentErasure.Query().Where(segmenterasure.ProgressStateIn(
-		segmenterasure.ProgressStateRunning, segmenterasure.ProgressStateStopping,
+		erasureprogress.Running, erasureprogress.Stopping,
 	)).Select(segmenterasure.FieldID, segmenterasure.FieldWorkspaceID).All(ctx)
 }
 

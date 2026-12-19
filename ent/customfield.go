@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // CustomField is the model entity for the CustomField schema.
@@ -31,7 +32,7 @@ type CustomField struct {
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// Type holds the value of the "type" field.
-	Type customfield.Type `json:"type,omitempty"`
+	Type customfieldtype.Type `json:"type,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the CustomFieldQuery when eager-loading is set.
 	Edges        CustomFieldEdges `json:"edges"`
@@ -130,7 +131,7 @@ func (_m *CustomField) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field type", values[i])
 			} else if value.Valid {
-				_m.Type = customfield.Type(value.String)
+				_m.Type = customfieldtype.Type(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

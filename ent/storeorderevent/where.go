@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 // ID filters vertices based on their ID field.
@@ -321,23 +322,33 @@ func NormalizedOrderNotNil() predicate.StoreOrderEvent {
 }
 
 // ProcessingStateEQ applies the EQ predicate on the "processing_state" field.
-func ProcessingStateEQ(v ProcessingState) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldEQ(FieldProcessingState, v))
+func ProcessingStateEQ(v storeorderprocessing.State) predicate.StoreOrderEvent {
+	vc := v
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldProcessingState, vc))
 }
 
 // ProcessingStateNEQ applies the NEQ predicate on the "processing_state" field.
-func ProcessingStateNEQ(v ProcessingState) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldProcessingState, v))
+func ProcessingStateNEQ(v storeorderprocessing.State) predicate.StoreOrderEvent {
+	vc := v
+	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldProcessingState, vc))
 }
 
 // ProcessingStateIn applies the In predicate on the "processing_state" field.
-func ProcessingStateIn(vs ...ProcessingState) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldIn(FieldProcessingState, vs...))
+func ProcessingStateIn(vs ...storeorderprocessing.State) predicate.StoreOrderEvent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.StoreOrderEvent(sql.FieldIn(FieldProcessingState, v...))
 }
 
 // ProcessingStateNotIn applies the NotIn predicate on the "processing_state" field.
-func ProcessingStateNotIn(vs ...ProcessingState) predicate.StoreOrderEvent {
-	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldProcessingState, vs...))
+func ProcessingStateNotIn(vs ...storeorderprocessing.State) predicate.StoreOrderEvent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldProcessingState, v...))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

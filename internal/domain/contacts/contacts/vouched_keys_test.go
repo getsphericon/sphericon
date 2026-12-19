@@ -8,8 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -18,7 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // vouched is the module and the scope of Stark, whose Contacts hold a subjectId, an email and a phone.
@@ -33,7 +33,7 @@ func TestAVouchedWriteReplacesTheEmailAndPhoneOfAContactFoundBySubjectID(t *test
 	m, acme := vouched(env)
 	id := int64(fixtures.ContactVouched1ID)
 
-	out, err := m.UpsertBatch(t.Context(), acme, contact.SourceAPI, []contacts.IntakeInput{{
+	out, err := m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-1"), Email: new("New.Vouch1@example.com"), Phone: new("(415) 557-2802"), VouchedKeys: true,
 	}})
 	require.NoError(t, err)
@@ -54,7 +54,7 @@ func TestAVouchedWriteThatDoesNotFindTheContactBySubjectIDOnlyFills(t *testing.T
 	m, acme := vouched(env)
 	id := int64(fixtures.ContactVouched2ID)
 
-	_, err := m.UpsertBatch(t.Context(), acme, contact.SourceAPI, []contacts.IntakeInput{
+	_, err := m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{
 		{Email: new("keep.vouch2@example.com"), Phone: new("+14155572812"), VouchedKeys: true},
 		{SubjectID: new("vouch-2-other"), Email: new("keep.vouch2@example.com"), Phone: new("+14155572813"), VouchedKeys: true},
 	})
@@ -90,7 +90,7 @@ func TestAVouchedWriteLeavesOutATakenAddressAndWarns(t *testing.T) {
 	m, acme := vouched(env)
 	id := int64(fixtures.ContactVouched4ID)
 
-	out, err := m.UpsertBatch(t.Context(), acme, contact.SourceAPI, []contacts.IntakeInput{{
+	out, err := m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-4"), Email: new(fixtures.ContactAddress2OtherEmail), FirstName: patch.Set("Written"), VouchedKeys: true,
 	}})
 	require.NoError(t, err)
@@ -111,7 +111,7 @@ func TestAVouchedWriteThatFillsATakenAddressStillFails(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, acme := vouched(env)
 
-	out, err := m.UpsertBatch(t.Context(), acme, contact.SourceAPI, []contacts.IntakeInput{{
+	out, err := m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-5"), Email: new(fixtures.ContactAddress2OtherEmail), VouchedKeys: true,
 	}})
 	require.NoError(t, err)
@@ -126,7 +126,7 @@ func TestAVouchedWriteThatChangesNothingKeepsTheRevision(t *testing.T) {
 	c, err := m.Get(t.Context(), acme, fixtures.ContactVouched6ID)
 	require.NoError(t, err)
 
-	_, err = m.UpsertBatch(t.Context(), acme, contact.SourceAPI, []contacts.IntakeInput{{
+	_, err = m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-6"), Email: new("Same.Vouch6@example.com"), Phone: new("+14155572841"), VouchedKeys: true,
 	}})
 	require.NoError(t, err)
@@ -143,7 +143,7 @@ func TestAVouchedReplacementCarriesTheUnsubscribesOfTheOldAddress(t *testing.T) 
 	m, acme := vouched(env)
 	id := int64(fixtures.ContactVouched7ID)
 
-	_, err := m.UpsertBatch(t.Context(), acme, contact.SourceAPI, []contacts.IntakeInput{{
+	_, err := m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-7"), Email: new("new.vouch7@example.com"), VouchedKeys: true,
 	}})
 	require.NoError(t, err)
@@ -151,7 +151,7 @@ func TestAVouchedReplacementCarriesTheUnsubscribesOfTheOldAddress(t *testing.T) 
 	email := channelOf(t, env, acme, id, channels.Email)
 	assert.Equal(t, "new.vouch7@example.com", *email.Destination)
 	assert.Equal(t, eligibility.StateOptedOut, email.State)
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{sendingsource.Everything(): unsubscribe.ViaLink}, viasBySource(email))
+	assert.Equal(t, map[sendingsource.Source]unsubscribevia.Via{sendingsource.Everything(): unsubscribevia.Link}, viasBySource(email))
 }
 
 // Consent an item carries for an email left out as another Contact's is recorded for no address:
@@ -161,7 +161,7 @@ func TestConsentForAnEmailLeftOutAsTakenIsRecordedForNoAddress(t *testing.T) {
 	m, acme := vouched(env)
 	evidence := &confirmations.Evidence{Wording: "I agree", Source: "form", Brand: "Stark"}
 
-	out, err := m.UpsertBatch(t.Context(), acme, contact.SourceAPI, []contacts.IntakeInput{{
+	out, err := m.UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-8"), Email: new(fixtures.ContactAddress2OtherEmail), VouchedKeys: true,
 		EmailConsent: evidence,
 	}})

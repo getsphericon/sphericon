@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // HeldOrderEvent is the model entity for the HeldOrderEvent schema.
@@ -30,7 +31,7 @@ type HeldOrderEvent struct {
 	// OriginKey holds the value of the "origin_key" field.
 	OriginKey string `json:"origin_key,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind heldorderevent.Kind `json:"kind,omitempty"`
+	Kind orderfactkind.Held `json:"kind,omitempty"`
 	// Properties holds the value of the "properties" field.
 	Properties map[string]interface{} `json:"properties,omitempty"`
 	// EventID holds the value of the "event_id" field.
@@ -133,7 +134,7 @@ func (_m *HeldOrderEvent) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = heldorderevent.Kind(value.String)
+				_m.Kind = orderfactkind.Held(value.String)
 			}
 		case heldorderevent.FieldProperties:
 			if value, ok := values[i].(*[]byte); !ok {

@@ -20,8 +20,8 @@ type Mutation struct {
 	created_at                  *time.Time
 	updated_at                  *time.Time
 	member_name                 *string
-	progress_state              *ProgressState
-	delimiter                   *Delimiter
+	progress_state              *csvimport.ProgressState
+	delimiter                   *csvimport.Delimiter
 	header                      *[]string
 	appendheader                []string
 	size                        *int64
@@ -198,12 +198,12 @@ func (m *Mutation) ResetMemberName() {
 }
 
 // SetProgressState sets the "progress_state" field.
-func (m *Mutation) SetProgressState(cs ProgressState) {
+func (m *Mutation) SetProgressState(cs csvimport.ProgressState) {
 	m.progress_state = &cs
 }
 
 // ProgressState returns the value of the "progress_state" field in the mutation.
-func (m *Mutation) ProgressState() (r ProgressState, exists bool) {
+func (m *Mutation) ProgressState() (r csvimport.ProgressState, exists bool) {
 	v := m.progress_state
 	if v == nil {
 		return
@@ -217,12 +217,12 @@ func (m *Mutation) ResetProgressState() {
 }
 
 // SetDelimiter sets the "delimiter" field.
-func (m *Mutation) SetDelimiter(c Delimiter) {
+func (m *Mutation) SetDelimiter(c csvimport.Delimiter) {
 	m.delimiter = &c
 }
 
 // Delimiter returns the value of the "delimiter" field in the mutation.
-func (m *Mutation) Delimiter() (r Delimiter, exists bool) {
+func (m *Mutation) Delimiter() (r csvimport.Delimiter, exists bool) {
 	v := m.delimiter
 	if v == nil {
 		return
@@ -1459,14 +1459,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetMemberName(v)
 		return nil
 	case FieldProgressState:
-		v, ok := value.(ProgressState)
+		v, ok := value.(csvimport.ProgressState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProgressState(v)
 		return nil
 	case FieldDelimiter:
-		v, ok := value.(Delimiter)
+		v, ok := value.(csvimport.Delimiter)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

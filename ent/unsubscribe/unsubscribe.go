@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 const (
@@ -133,32 +134,10 @@ func SendingSourceValidator(ss sendingsource.Kind) error {
 	}
 }
 
-// Via defines the type for the "via" enum field.
-type Via string
-
-// Via values.
-const (
-	ViaKeyword       Via = "keyword"
-	ViaButton        Via = "button"
-	ViaBlock         Via = "block"
-	ViaLink          Via = "link"
-	ViaOneClick      Via = "one_click"
-	ViaRefusedSend   Via = "refused_send"
-	ViaManual        Via = "manual"
-	ViaAPI           Via = "api"
-	ViaImported      Via = "imported"
-	ViaAddressChange Via = "address_change"
-	ViaAction        Via = "action"
-)
-
-func (v Via) String() string {
-	return string(v)
-}
-
 // ViaValidator is a validator for the "via" field enum values. It is called by the builders before save.
-func ViaValidator(v Via) error {
+func ViaValidator(v unsubscribevia.Via) error {
 	switch v {
-	case ViaKeyword, ViaButton, ViaBlock, ViaLink, ViaOneClick, ViaRefusedSend, ViaManual, ViaAPI, ViaImported, ViaAddressChange, ViaAction:
+	case "keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action":
 		return nil
 	default:
 		return fmt.Errorf("unsubscribe: invalid enum value for via field: %q", v)
@@ -295,8 +274,3 @@ const (
 	ReadsOf_HasTopicWith      = "Topic"
 	ReadsOf_ByTopicField      = "Topic"
 )
-
-// Values is every value of the Via enum, in the schema's order.
-func (Via) Values() []string {
-	return []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action"}
-}

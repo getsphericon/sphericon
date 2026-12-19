@@ -6,16 +6,16 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -340,7 +340,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
-	EngagementTrackingState(source siteapi.EngagementTrackingState) engagementtrackingconsent.State
+	EngagementTrackingState(source siteapi.EngagementTrackingState) trackingconsent.State
 	// Where an email Broadcast's Test send goes. OnlyTo is an Agent connection's (ADR 0132), which /site has
 	// none of.
 	// goverter:ignore OnlyTo
@@ -566,11 +566,11 @@ type Inputs interface {
 	ContactCore(source siteapi.SiteUpdateContactInput) contacts.Core
 
 	CustomFieldUpdate(source *siteapi.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput
-	// goverter:enum:map CustomFieldTypeString TypeString
-	// goverter:enum:map CustomFieldTypeNumber TypeNumber
-	// goverter:enum:map CustomFieldTypeBool TypeBool
-	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
-	CustomFieldType(source siteapi.CustomFieldType) customfield.Type
+	// goverter:enum:map CustomFieldTypeString String
+	// goverter:enum:map CustomFieldTypeNumber Number
+	// goverter:enum:map CustomFieldTypeBool Bool
+	// goverter:enum:map CustomFieldTypeDatetime Datetime
+	CustomFieldType(source siteapi.CustomFieldType) customfieldtype.Type
 
 	// goverter:enum:transform value
 	EnrollmentProgressState(source siteapi.EnrollmentProgressState) runstate.ProgressState
@@ -791,10 +791,10 @@ func nameIn(n siteapi.Name) string                          { return string(n) }
 func namePtrIn(o siteapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type through the enum's method.
-func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfield.Type] {
+func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfieldtype.Type] {
 	v, ok := o.Get()
 	if !ok {
-		return patch.Keep[customfield.Type]()
+		return patch.Keep[customfieldtype.Type]()
 	}
 	return patch.Set(c.CustomFieldType(v))
 }

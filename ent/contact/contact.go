@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 const (
@@ -195,28 +196,10 @@ var (
 	RevisionValidator func(int64) error
 )
 
-// Source defines the type for the "source" enum field.
-type Source string
-
-// Source values.
-const (
-	SourceManual      Source = "manual"
-	SourceAPI         Source = "api"
-	SourceTracker     Source = "tracker"
-	SourceImport      Source = "import"
-	SourceInstance    Source = "instance"
-	SourceEventSource Source = "event_source"
-	SourceOnsiteForm  Source = "onsite_form"
-)
-
-func (s Source) String() string {
-	return string(s)
-}
-
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
-func SourceValidator(s Source) error {
+func SourceValidator(s contactsource.Source) error {
 	switch s {
-	case SourceManual, SourceAPI, SourceTracker, SourceImport, SourceInstance, SourceEventSource, SourceOnsiteForm:
+	case "manual", "api", "tracker", "import", "instance", "event_source", "onsite_form":
 		return nil
 	default:
 		return fmt.Errorf("contact: invalid enum value for source field: %q", s)
@@ -554,8 +537,3 @@ const (
 	ReadsOf_ByContactTagsCount = "ContactTag"
 	ReadsOf_ByContactTags      = "ContactTag"
 )
-
-// Values is every value of the Source enum, in the schema's order.
-func (Source) Values() []string {
-	return []string{"manual", "api", "tracker", "import", "instance", "event_source", "onsite_form"}
-}

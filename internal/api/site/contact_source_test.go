@@ -10,6 +10,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 func TestAContactCreatedByHandInTheSiteCarriesTheManualSource(t *testing.T) {
@@ -22,5 +23,5 @@ func TestAContactCreatedByHandInTheSiteCarriesTheManualSource(t *testing.T) {
 
 	created, err := env.Unscoped.Contact.Query().Where(contact.Email("source-hand@example.com")).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, contact.SourceManual, created.Source)
+	assert.Equal(t, contactsource.Manual, created.Source)
 }

@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 // EventSourceInput owns the trust and delivery history of one feed (ADR 0300).
@@ -30,7 +32,7 @@ func (EventSourceInput) Fields() []ent.Field {
 		field.Bool("is_default").Immutable().Annotations(Attribute(reasonFact)),
 		field.Bool("enabled").Annotations(Attribute(reasonSetting)),
 		// Elevation revokes all existing Keys and issues a replacement.
-		field.Enum("trust_state").Values("claim", "server_only").Annotations(Machine()),
+		field.Enum("trust_state").GoType(inputtrust.State("")).Annotations(Machine()),
 		field.Time("last_delivered_at").Optional().Nillable().Annotations(Attribute(reasonLatest)),
 	}
 }

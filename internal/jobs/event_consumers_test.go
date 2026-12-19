@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -68,7 +69,7 @@ func TestEmailSuppressionCommitsWithTheNotice(t *testing.T) {
 
 	entry, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(entsuppression.Destination(address)).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, entsuppression.ReasonBounce, entry.Reason)
+	assert.Equal(t, suppressionfact.Bounce, entry.Reason)
 }
 
 // jobEnvelopes are the envelopes the event jobs carry, in the order of the jobs.

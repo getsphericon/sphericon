@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
 // EngagementTrackingConsentCreate is the builder for creating a EngagementTrackingConsent entity.
@@ -70,7 +71,7 @@ func (_c *EngagementTrackingConsentCreate) SetDestination(v string) *EngagementT
 }
 
 // SetState sets the "state" field.
-func (_c *EngagementTrackingConsentCreate) SetState(v engagementtrackingconsent.State) *EngagementTrackingConsentCreate {
+func (_c *EngagementTrackingConsentCreate) SetState(v trackingconsent.State) *EngagementTrackingConsentCreate {
 	_c.mutation.SetState(v)
 	return _c
 }

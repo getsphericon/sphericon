@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // CustomField is the workspace-scoped, typed, named definition of a Contact
@@ -45,7 +47,7 @@ func (CustomField) Fields() []ent.Field {
 		// shape is stored as it came and never retypes the field; no change of type rewrites
 		// a stored value.
 		field.Enum("type").
-			Values("string", "number", "bool", "datetime"),
+			GoType(customfieldtype.Type("")),
 	}
 }
 

@@ -10,11 +10,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 const (
@@ -249,11 +249,11 @@ func TestCompileRefusesATestOperatorThatDoesNotFitTheCustomFieldType(t *testing.
 // that type.
 func TestEveryListedTestCompiles(t *testing.T) {
 	env := testhelper.Setup(t)
-	keys := map[customfield.Type]string{
-		customfield.TypeString:   fixtures.CustomFieldWonkaPlanKey,
-		customfield.TypeNumber:   score,
-		customfield.TypeBool:     active,
-		customfield.TypeDatetime: seenAt,
+	keys := map[customfieldtype.Type]string{
+		customfieldtype.String:   fixtures.CustomFieldWonkaPlanKey,
+		customfieldtype.Number:   score,
+		customfieldtype.Bool:     active,
+		customfieldtype.Datetime: seenAt,
 	}
 
 	for typ, key := range keys {
@@ -265,9 +265,9 @@ func TestEveryListedTestCompiles(t *testing.T) {
 }
 
 // listedTests is a test of every operator the listing names, and withinLast when it takes it.
-func listedTests(typ customfield.Type, tests condition.Tests) []leaf {
+func listedTests(typ customfieldtype.Type, tests condition.Tests) []leaf {
 	var out []leaf
-	operand := map[customfield.Type]string{customfield.TypeBool: "true"}[typ]
+	operand := map[customfieldtype.Type]string{customfieldtype.Bool: "true"}[typ]
 	if operand == "" {
 		operand = "1"
 	}

@@ -7,7 +7,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // refuse records the refusals a row brings, after the intake wrote it or refused it: a refusal
@@ -77,7 +77,7 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 // Destination's return (ADR 0154).
 func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest string, contactID int64) (bool, error) {
 	if f.refusal == csvimport.RefusalSuppression {
-		err := b.m.suppressions.Add(ctx, s, suppressions.Entry{Channel: f.channel, Destination: dest, Reason: entsuppression.ReasonManual, Origin: entsuppression.OriginImported, ContactID: contactID})
+		err := b.m.suppressions.Add(ctx, s, suppressions.Entry{Channel: f.channel, Destination: dest, Reason: suppressionfact.Manual, Origin: suppressionfact.OriginImported, ContactID: contactID})
 		return err == nil, err
 	}
 	in := channelstop.HandStop{Destination: dest, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: f.at}

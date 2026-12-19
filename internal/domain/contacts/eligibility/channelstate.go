@@ -9,6 +9,7 @@ import (
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -115,7 +116,7 @@ func bindingStates(dialect string, where func(t *sql.SelectTable) *sql.Predicate
 		firstBlocking(b, ls, stateLabel, string(StateMayReceive))
 	}), bindingStateColumn)
 	return sel.Where(sql.And(
-		sql.EQ(t.C(entbinding.FieldChannel), entbinding.ChannelTelegram.String()),
+		sql.EQ(t.C(entbinding.FieldChannel), string(bindingchannel.Telegram)),
 		where(t),
 	))
 }

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
 // CustomFieldUpdate is the builder for updating CustomField entities.
@@ -71,13 +72,13 @@ func (_u *CustomFieldUpdate) SetNillableName(v *string) *CustomFieldUpdate {
 }
 
 // SetType sets the "type" field.
-func (_u *CustomFieldUpdate) SetType(v customfield.Type) *CustomFieldUpdate {
+func (_u *CustomFieldUpdate) SetType(v customfieldtype.Type) *CustomFieldUpdate {
 	_u.mutation.SetType(v)
 	return _u
 }
 
 // SetNillableType sets the "type" field if the given value is not nil.
-func (_u *CustomFieldUpdate) SetNillableType(v *customfield.Type) *CustomFieldUpdate {
+func (_u *CustomFieldUpdate) SetNillableType(v *customfieldtype.Type) *CustomFieldUpdate {
 	if v != nil {
 		_u.SetType(*v)
 	}
@@ -245,13 +246,13 @@ func (_u *CustomFieldUpdateOne) SetNillableName(v *string) *CustomFieldUpdateOne
 }
 
 // SetType sets the "type" field.
-func (_u *CustomFieldUpdateOne) SetType(v customfield.Type) *CustomFieldUpdateOne {
+func (_u *CustomFieldUpdateOne) SetType(v customfieldtype.Type) *CustomFieldUpdateOne {
 	_u.mutation.SetType(v)
 	return _u
 }
 
 // SetNillableType sets the "type" field if the given value is not nil.
-func (_u *CustomFieldUpdateOne) SetNillableType(v *customfield.Type) *CustomFieldUpdateOne {
+func (_u *CustomFieldUpdateOne) SetNillableType(v *customfieldtype.Type) *CustomFieldUpdateOne {
 	if v != nil {
 		_u.SetType(*v)
 	}

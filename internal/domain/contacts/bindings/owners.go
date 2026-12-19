@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -61,7 +62,7 @@ func (o *Owners) HandOver(ctx context.Context, s *ent.Scoped, vis *ent.Visitor, 
 // BoundAction is the System event a Contact gaining a Binding on ch records: `<channel>.bound`
 // (ADR 0179), which the contract lists among the System events of every Channel of Bindings. An
 // error for a Channel whose bound event the contract does not have.
-func BoundAction(ch binding.Channel) (string, error) {
+func BoundAction(ch bindingchannel.Channel) (string, error) {
 	action := string(ch) + ".bound"
 	if !slices.Contains(systemevent.Actions, action) {
 		return "", fmt.Errorf("no bound event of channel %q", ch)

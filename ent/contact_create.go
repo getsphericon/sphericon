@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -249,7 +250,7 @@ func (_c *ContactCreate) SetNillableAvatar(v *string) *ContactCreate {
 }
 
 // SetSource sets the "source" field.
-func (_c *ContactCreate) SetSource(v contact.Source) *ContactCreate {
+func (_c *ContactCreate) SetSource(v contactsource.Source) *ContactCreate {
 	_c.mutation.SetSource(v)
 	return _c
 }

@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	contactorigin "github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -92,7 +92,7 @@ func TestATopicOptOutCarriedToAChangedAddressSkipsTheEmailAndContinues(t *testin
 
 	// test writes: the Update under test: the address change carries the opt-out
 	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, s, fixtures.ContactBcTopicAliceID, contacts.UpdateInput{
-		Origin: contactorigin.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactBcTopicAliceID)), Email: patch.Set("alice.new@bctopic.example.com"),
+		Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, fixtures.ContactBcTopicAliceID)), Email: patch.Set("alice.new@bctopic.example.com"),
 	})
 	require.NoError(t, err)
 

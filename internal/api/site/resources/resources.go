@@ -12,23 +12,19 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/contactimport"
-	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/segmenterasure"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
-	"github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -116,6 +112,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
@@ -133,6 +130,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -943,7 +942,7 @@ type Converter interface {
 	// goverter:map CreatedAt ReceivedAt
 	StoreOrderEventToResource(source *ent.StoreOrderEvent) siteapi.StoreOrderEvent
 	// goverter:enum:transform value
-	StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) siteapi.StoreOrderEventOutcome
+	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) siteapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []siteapi.StoreOrderEvent
 	ConnectionsToResources(source []*ent.Connection) []siteapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
@@ -1093,9 +1092,9 @@ type Converter interface {
 	ContactImportToResource(source contactimports.View) siteapi.SiteContactImport
 	ContactImportCounts(source *ent.ContactImport) siteapi.ContactImportCounts
 	// goverter:enum:transform value
-	ContactImportState(source contactimport.ProgressState) siteapi.ContactImportProgressState
+	ContactImportState(source csvimport.ProgressState) siteapi.ContactImportProgressState
 	// goverter:enum:transform value
-	ContactImportDelimiter(source contactimport.Delimiter) siteapi.ContactImportDelimiter
+	ContactImportDelimiter(source csvimport.Delimiter) siteapi.ContactImportDelimiter
 	// goverter:enum:transform value
 	ContactImportDateFormat(source csvimport.DateFormat) siteapi.ContactImportDateFormat
 	// goverter:enum:transform value
@@ -1181,7 +1180,7 @@ type Converter interface {
 	SmsLengthLimitToResource(source sms.Limit) siteapi.SiteSmsLengthLimit
 	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SmsOptOut
 	// goverter:enum:transform value
-	OptOutViaToResource(source unsubscribe.Via) siteapi.OptOutVia
+	OptOutViaToResource(source unsubscribevia.Via) siteapi.OptOutVia
 	// goverter:map CreatedAt ConfirmedAt
 	SmsConfirmationToResource(source *ent.Confirmation) siteapi.SmsConfirmation
 	// goverter:enum:transform value
@@ -1688,11 +1687,11 @@ type Converter interface {
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedsurface.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	ContactExportSourceToResource(source contact.Source) siteapi.ContactExportSource
+	ContactExportSourceToResource(source contactsource.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) siteapi.HoldReason
 	// goverter:enum:transform value
-	CustomFieldTypeToResource(source customfield.Type) siteapi.CustomFieldType
+	CustomFieldTypeToResource(source customfieldtype.Type) siteapi.CustomFieldType
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source runstate.FailureKind) siteapi.EnrollmentFailureKind
 	// goverter:enum:transform value
@@ -1769,7 +1768,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	SuppressionChannelToResource(source channels.Channel) siteapi.SuppressionChannel
 	// goverter:enum:transform value
-	SuppressionReasonToResource(source suppression.Reason) siteapi.SuppressionReason
+	SuppressionReasonToResource(source suppressionfact.Reason) siteapi.SuppressionReason
 	// goverter:enum:transform value
 	TrackingReasonToResource(source trackinghost.Reason) siteapi.TrackingReason
 	// goverter:enum:transform value
@@ -1811,7 +1810,7 @@ type Converter interface {
 	SegmentErasureToResource(source contacterasure.SegmentErasureView) siteapi.SiteSegmentErasure
 	SegmentErasureJobToResource(source *ent.SegmentErasure) siteapi.SiteSegmentErasureJob
 	// goverter:enum:transform value
-	SegmentErasureStateToResource(source segmenterasure.ProgressState) siteapi.SiteSegmentErasureState
+	SegmentErasureStateToResource(source erasureprogress.State) siteapi.SiteSegmentErasureState
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
@@ -3026,7 +3025,7 @@ func nilConsentReturnVia(value string) siteapi.NilConsentReturnVia {
 	return siteapi.NewNilConsentReturnVia(via)
 }
 
-func nilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.NilOptOutVia {
+func nilOptOutVia(c Converter, v *unsubscribevia.Via) siteapi.NilOptOutVia {
 	return convert.NilVia[siteapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
 
@@ -3040,7 +3039,7 @@ func nilHoldReason(c Converter, v *holdreason.Reason) siteapi.NilHoldReason {
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the
 // Condition's table, listed so a client offers what the server takes.
-func customFieldConditionTests(c Converter, t customfield.Type) siteapi.CustomFieldConditionTests {
+func customFieldConditionTests(c Converter, t customfieldtype.Type) siteapi.CustomFieldConditionTests {
 	return c.ConditionTestsToResource(condition.CustomFieldTests(t))
 }
 
@@ -3326,7 +3325,7 @@ func nilConfirmationProvenance(c Converter, v *provenance.Confirmation) siteapi.
 	return convert.NilVia[siteapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
 }
 
-func nilSuppressionReason(c Converter, v *suppression.Reason) siteapi.NilSuppressionReason {
+func nilSuppressionReason(c Converter, v *suppressionfact.Reason) siteapi.NilSuppressionReason {
 	return convert.NilVia[siteapi.NilSuppressionReason](v, c.SuppressionReasonToResource)
 }
 

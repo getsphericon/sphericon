@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 // StoreOrderEvent holds a verified, normalized paid-order fact until its effects are committed.
@@ -22,7 +24,7 @@ func (StoreOrderEvent) Fields() []ent.Field {
 		field.Int64("connection_id").Immutable(),
 		field.String("delivery_key").Immutable().Sensitive().Annotations(Sensitive{}),
 		field.Bytes("normalized_order").Optional().Sensitive().Annotations(Sensitive{}),
-		field.Enum("processing_state").Values("pending", "applied", "conflict", "invalid", "failed").Annotations(Machine()),
+		field.Enum("processing_state").GoType(storeorderprocessing.State("")).Annotations(Machine()),
 	}
 }
 

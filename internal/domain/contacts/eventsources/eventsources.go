@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
 var (
@@ -213,7 +214,7 @@ func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, platform Platform
 
 // ServerOnly reports whether an input can vouch for asserted identity.
 func ServerOnly(input *ent.EventSourceInput) bool {
-	return input.TrustState == eventsourceinput.TrustStateServerOnly
+	return input.TrustState == inputtrust.ServerOnly
 }
 
 // SetServerOnlyInput identifies the input and its new trust declaration.
@@ -234,9 +235,9 @@ func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, change SetSer
 			if err != nil {
 				return err
 			}
-			state := eventsourceinput.TrustStateClaim
+			state := inputtrust.Claim
 			if change.ServerOnly {
-				state = eventsourceinput.TrustStateServerOnly
+				state = inputtrust.ServerOnly
 			}
 			if input.TrustState == state {
 				out.Source = inputView(input)

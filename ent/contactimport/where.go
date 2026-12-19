@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 // ID filters vertices based on their ID field.
@@ -381,43 +382,63 @@ func MemberNameContainsFold(v string) predicate.ContactImport {
 }
 
 // ProgressStateEQ applies the EQ predicate on the "progress_state" field.
-func ProgressStateEQ(v ProgressState) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldEQ(FieldProgressState, v))
+func ProgressStateEQ(v csvimport.ProgressState) predicate.ContactImport {
+	vc := v
+	return predicate.ContactImport(sql.FieldEQ(FieldProgressState, vc))
 }
 
 // ProgressStateNEQ applies the NEQ predicate on the "progress_state" field.
-func ProgressStateNEQ(v ProgressState) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNEQ(FieldProgressState, v))
+func ProgressStateNEQ(v csvimport.ProgressState) predicate.ContactImport {
+	vc := v
+	return predicate.ContactImport(sql.FieldNEQ(FieldProgressState, vc))
 }
 
 // ProgressStateIn applies the In predicate on the "progress_state" field.
-func ProgressStateIn(vs ...ProgressState) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldIn(FieldProgressState, vs...))
+func ProgressStateIn(vs ...csvimport.ProgressState) predicate.ContactImport {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ContactImport(sql.FieldIn(FieldProgressState, v...))
 }
 
 // ProgressStateNotIn applies the NotIn predicate on the "progress_state" field.
-func ProgressStateNotIn(vs ...ProgressState) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNotIn(FieldProgressState, vs...))
+func ProgressStateNotIn(vs ...csvimport.ProgressState) predicate.ContactImport {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ContactImport(sql.FieldNotIn(FieldProgressState, v...))
 }
 
 // DelimiterEQ applies the EQ predicate on the "delimiter" field.
-func DelimiterEQ(v Delimiter) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldEQ(FieldDelimiter, v))
+func DelimiterEQ(v csvimport.Delimiter) predicate.ContactImport {
+	vc := v
+	return predicate.ContactImport(sql.FieldEQ(FieldDelimiter, vc))
 }
 
 // DelimiterNEQ applies the NEQ predicate on the "delimiter" field.
-func DelimiterNEQ(v Delimiter) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNEQ(FieldDelimiter, v))
+func DelimiterNEQ(v csvimport.Delimiter) predicate.ContactImport {
+	vc := v
+	return predicate.ContactImport(sql.FieldNEQ(FieldDelimiter, vc))
 }
 
 // DelimiterIn applies the In predicate on the "delimiter" field.
-func DelimiterIn(vs ...Delimiter) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldIn(FieldDelimiter, vs...))
+func DelimiterIn(vs ...csvimport.Delimiter) predicate.ContactImport {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ContactImport(sql.FieldIn(FieldDelimiter, v...))
 }
 
 // DelimiterNotIn applies the NotIn predicate on the "delimiter" field.
-func DelimiterNotIn(vs ...Delimiter) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNotIn(FieldDelimiter, vs...))
+func DelimiterNotIn(vs ...csvimport.Delimiter) predicate.ContactImport {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ContactImport(sql.FieldNotIn(FieldDelimiter, v...))
 }
 
 // SizeEQ applies the EQ predicate on the "size" field.
