@@ -39,7 +39,9 @@ component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, com
 commands in `cmd/sphericon` and their driver package `internal/commandline`, which holds what they
 print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or
 a use case and returns or records the result (review rule 5, analyzer `driverops`), and no core
-tier imports one. A domain module
+tier imports one. A driver reads no table either: the one read it keeps is the scope lookup of a job, a
+row's Workspace id by its id (`Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID)`), and the
+module it then calls reads the row in that scope (`driverops` fails any other read). A domain module
 or a use case writes to no `io.Writer` (ADR 0104, ADR 0111, analyzer `nowriter`): it returns a value or an iterator
 (`iter.Seq2`), which a command prints and an HTTP handler streams (`internal/kernel/seqreader`
 turns the chunks of an export into the response's body). A domain operation is called the way a use
@@ -236,6 +238,15 @@ the harness has two real sides and stays: an outside party's adapter that fills 
 several modules lives in the infrastructure (`releasehost`). The fix of a port in front of a module
 of the core is one of ADR 0102's moves: move the code into the module that needs it, move a shared
 piece below both, or compose the two above in a use case.
+
+**A domain package's API names no entity of a higher context (ADR 0194, analyzer `contextapi`).**
+The order of the contexts holds for types as well as for imports: an exported function, method,
+field, interface method, variable or type of a package of a context that names an `ent` entity
+(as a parameter, a result, a field or an embedded type) whose table a higher context owns fails the
+lint. The analyzer reads the tiers from `tools/analyzers/tier`, the owner of each entity from the
+ownership map of `entityaccess` and the order of the contexts from `layers` in `easement.yml`, and
+keeps no list of its own. A lower module takes the neutral values it needs, and the higher context
+maps its row to them.
 
 ## Table ownership
 

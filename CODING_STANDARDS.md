@@ -364,6 +364,22 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   control-flow graphs are missing fails the run instead of passing unread. The fix is in the core:
   the composition moves into the domain module that owns its rule, or into a use case when it spans
   several, and the driver makes that one call.
+- **Rule 5, `driverops` (the driver read rule).** A driver reads no table: the one `ent` read it keeps is the scope
+  lookup of a job, a row's Workspace id by its id, spelled
+  `Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID).Only(ctx)`, to open the scope the
+  job's module then reads the row in. Any other call of a method the manifest of roles says starts a
+  read (a `Get`, another `Query`, an edge such as `QueryWorkspace`) in a driver other than an HTTP handler
+  is a finding, one per read chain; the handlers' reads are `entityaccess`'s. The fix is a function of
+  the domain module that owns the rows, or a use case, which the driver calls with the row's id.
+- **Rule 5, `contextapi`.** A domain package's API names no entity of a higher context (ADR 0102,
+  ADR 0194). An exported function, method, variable, field (an embedded one included), interface method
+  or type of a package under `internal/domain` or `ee/domain` whose parameters, results, fields or
+  underlying type name an `ent` type (the entity, its edges, its query or client) is a finding when the
+  owner of that entity (`owners` in `tools/analyzers/entityaccess`) sits in a context above the
+  package's, in the order of `layers` in `easement.yml` (`tools/analyzers/tier`). The Workspace, which
+  identity owns, and an entity owned outside the domain (the infrastructure's) never are. What is
+  unexported and the test files are not read. The fix is the one of ADR 0102: take the neutral values
+  the module needs and let the higher context map its row to them, or compose the two in a use case.
 - **Rule 19, `closedenum`.** The closed enums are the list in `tools/analyzers/closedenum`, which holds
   `authorkind.Kind`, `channels.Channel`, `deferralcause.Cause`, `holdreason.Reason`,
   `mailboxprovider.Provider`, `providers.Provider` and `skipreason.Reason`. A `switch` whose tag is of such a type has no `default` clause and names
