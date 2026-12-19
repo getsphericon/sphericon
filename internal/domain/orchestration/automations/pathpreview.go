@@ -324,7 +324,7 @@ func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationst
 	}
 	write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: props}
 	value, err := m.people.PreviewFieldWrite(ctx, s, write)
-	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+	if reason, skipped := rules.FieldWriteSkip(err); skipped {
 		return nil, new(reason), nil
 	}
 	if err != nil {

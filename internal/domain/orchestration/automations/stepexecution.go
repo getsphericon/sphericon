@@ -538,7 +538,7 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: properties}
 		err := m.contacts.WriteFieldIn(ctx, m.out.AsSystem(ts), run.ContactID, write)
-		if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+		if reason, skipped := rules.FieldWriteSkip(err); skipped {
 			return leaving{skipped: reason}, nil
 		}
 		if err != nil {
