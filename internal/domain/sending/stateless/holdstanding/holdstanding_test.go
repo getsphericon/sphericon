@@ -13,7 +13,7 @@ import (
 var (
 	discarded = time.Date(2030, time.March, 4, 10, 0, 0, 0, time.UTC)
 	erase     = discarded.Add(30 * 24 * time.Hour)
-	staff     = []string{"review", "abuse"}
+	staff     = []holdstanding.Hold{{Key: "review"}, {Key: "abuse"}}
 )
 
 func TestOfALiveWorkspaceKeepsItsStaffHolds(t *testing.T) {

@@ -577,7 +577,7 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 			return leaving{}, err
 		}
 		if !out.Queued() {
-			return leaving{skipped: out.Skipped}, nil
+			return leaving{skipped: out.StepReason()}, nil
 		}
 		return leaving{effect: &automationstep.RecordedEffect{RecipientIDs: out.RecipientIDs, Notification: out.Text}}, nil
 	}})
@@ -781,7 +781,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 			var err error
 			arrived, err = arrival.Arrive(next, now, arrival.Facts{
 				Contact: func() (automationstep.Contact, error) { return runCalendar(ctx, ts, runID) },
-				Message: func(a automationstep.AwaitedMessage) (arrival.Heard, error) { return runHeard(ctx, ts, runID, a) },
+				Message: awaitedBy(next, func(a automationstep.AwaitedMessage) (arrival.Heard, error) { return runHeard(ctx, ts, runID, a) }),
 			})
 			if err != nil {
 				return err

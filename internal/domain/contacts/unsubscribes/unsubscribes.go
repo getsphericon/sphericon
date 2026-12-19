@@ -216,7 +216,7 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 // takes over another, and nothing else about the row changes. It is no new opt-out, so the caller
 // counts no second unsubscribe. where names the opt-out.
 func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, via unsubscribevia.Via, where ...predicate.Unsubscribe) error {
-	if !consentorder.TakesOver(true, via == unsubscribevia.API) {
+	if !consentorder.TakesOver(unsubscribevia.API, via) {
 		return nil
 	}
 	_, err := s.Unsubscribe().Update().

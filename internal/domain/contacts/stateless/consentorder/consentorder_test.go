@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // An observation changes a consent state only when it occurred later than the one that set it
@@ -114,8 +115,8 @@ func TestStrongerIsAStrictTotalOrder(t *testing.T) {
 }
 
 func TestAnOptOutByAnotherRouteTakesOverAnAPIOne(t *testing.T) {
-	assert.True(t, consentorder.TakesOver(true, false))
-	assert.False(t, consentorder.TakesOver(true, true), "an API opt-out never takes over another")
-	assert.False(t, consentorder.TakesOver(false, false), "only an API opt-out is taken over")
-	assert.False(t, consentorder.TakesOver(false, true))
+	assert.True(t, consentorder.TakesOver(unsubscribevia.API, unsubscribevia.Link))
+	assert.False(t, consentorder.TakesOver(unsubscribevia.API, unsubscribevia.API), "an API opt-out never takes over another")
+	assert.False(t, consentorder.TakesOver(unsubscribevia.Link, unsubscribevia.Link), "only an API opt-out is taken over")
+	assert.False(t, consentorder.TakesOver(unsubscribevia.Link, unsubscribevia.API))
 }

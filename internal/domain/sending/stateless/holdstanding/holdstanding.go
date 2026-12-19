@@ -21,17 +21,23 @@ type Deletion struct {
 	DiscardedAt, EraseAt time.Time
 }
 
-// Standing is a Workspace's independent freeze sources, never merged. H is the shell's Staff hold.
-type Standing[H any] struct {
+// Hold is what the standing reads of an active Staff hold: its Key, unique among the Workspace's
+// holds, which the shell maps back to the row.
+type Hold struct {
+	Key string
+}
+
+// Standing is a Workspace's independent freeze sources, never merged.
+type Standing struct {
 	Deletion    *Deletion
 	SuspendedAt *time.Time
-	Staff       []H
+	Staff       []Hold
 }
 
 // Of is the standing of ws and its active Staff holds, which are ignored when staffHonoured is false
 // (the `staff` license): deletion and suspension still count.
-func Of[H any](ws Workspace, staff []H, staffHonoured bool) Standing[H] {
-	st := Standing[H]{SuspendedAt: ws.SuspendedAt}
+func Of(ws Workspace, staff []Hold, staffHonoured bool) Standing {
+	st := Standing{SuspendedAt: ws.SuspendedAt}
 	if ws.DiscardedAt != nil {
 		st.Deletion = &Deletion{DiscardedAt: *ws.DiscardedAt, EraseAt: ws.EraseAt}
 	}

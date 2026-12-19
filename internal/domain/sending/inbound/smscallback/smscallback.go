@@ -131,7 +131,7 @@ func notices(in []*v1.DeliveryNotice) (inboundfacts.Result, error) {
 		}
 		result.Notices = append(result.Notices, inboundfacts.DeliveryNotice{
 			ID: id, MessageID: messageID, Kind: kind, Channel: inboundfacts.SMSChannel,
-			Destination: notice.GetDestination(), ErrorCode: deliverynotice.SafeCode(notice.GetCode()), SMSRefusal: deliverynotice.Refusal(notice.GetFailureKind()),
+			Destination: notice.GetDestination(), ErrorCode: deliverynotice.SafeCode(notice.GetCode()), SMSRefusal: deliverynotice.Refusal(failureKindOf(notice.GetFailureKind())),
 		})
 	}
 	return result, nil
@@ -167,4 +167,16 @@ func allowedHeader(name string) bool {
 	name = strings.ToLower(name)
 	return name == "authorization" || name == "content-type" ||
 		(strings.HasPrefix(name, "x-") && (strings.Contains(name, "signature") || strings.HasSuffix(name, "-nonce")))
+}
+
+// failureKindOf maps the provider's failure kind to the one the Delivery notice policy reads.
+func failureKindOf(kind v1.FailureKind) deliverynotice.FailureKind {
+	switch kind {
+	case v1.FailureKind_FAILURE_KIND_DEAD_NUMBER:
+		return deliverynotice.FailureDeadNumber
+	case v1.FailureKind_FAILURE_KIND_CONTENT:
+		return deliverynotice.FailureContent
+	default:
+		return deliverynotice.FailureOther
+	}
 }

@@ -951,6 +951,8 @@ rules:
         because: a stateless package takes no context (ADR 0312); a costly fact is a `func() (T, error)` the shell binds over its own context
       - name: github.com/riverqueue/river
         because: a stateless package queues nothing (ADR 0312); the shell queues the job from what the rule returned
+      - name: github.com/getsphericon/integrations/gen/**
+        because: a stateless package imports no generated code (ADR 0312), the provider contract's included; the shell maps a generated value to the package's own type
     because: a stateless package holds a domain rule that decides from its inputs alone (ADR 0312, review rule 23); it imports the vocabulary, the kernel, the libraries and other stateless packages, and reads no clock (the time is an argument; the `time.Now` rule of .golangci.yml)
   '*-unchecked':
     because: an unchecked operation belongs to its owner (ADR 0110), so it imports its owner and what its owner's context may import, never a use case
