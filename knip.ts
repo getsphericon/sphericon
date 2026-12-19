@@ -28,8 +28,14 @@ const config: KnipConfig = {
   workspaces: {
     '.': {
       // The scripts that node runs: mise tasks, the CI workflows and the hook of .claude/settings.json.
-      // The TypeSpec decorators, which `typespec/lib/main.tsp` imports.
-      entry: ['i18next.config.ts', 'mise/scripts/*.ts', 'typespec/lib/decorators.ts'],
+      // The TypeSpec decorators, which `typespec/lib/main.tsp` imports, and the enum copy check that
+      // `mise run check:copies` runs.
+      entry: [
+        'i18next.config.ts',
+        'mise/scripts/*.ts',
+        'typespec/lib/decorators.ts',
+        'typespec/lib/check-enum-copies.ts',
+      ],
     },
   },
 }

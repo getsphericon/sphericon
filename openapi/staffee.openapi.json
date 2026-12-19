@@ -1221,6 +1221,11 @@
         ],
         "description": "What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object"
       },
+      "AuditActorKind": {
+        "type": "string",
+        "enum": ["user", "api_token", "staff", "system"],
+        "description": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
+      },
       "AuditCredential": {
         "type": "object",
         "required": ["kind", "tokenId", "tokenName", "clientName", "clientHost"],
@@ -1846,7 +1851,7 @@
       },
       "StaffAuditActorKind": {
         "type": "string",
-        "enum": ["user", "api_token", "staff", "service", "system"],
+        "enum": ["user", "api_token", "staff", "system", "service"],
         "description": "Who performed an audited change, as the Workspace's own team sees it"
       },
       "StaffAuditEntryList": {

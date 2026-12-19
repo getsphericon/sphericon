@@ -3655,7 +3655,8 @@ func (s *AuditActor) SetName(val NilString) {
 	s.Name = val
 }
 
-// Who performed an audited change.
+// Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+// spreads them and names one more.
 // Ref: #/components/schemas/AuditActorKind
 type AuditActorKind string
 
@@ -9183,49 +9184,63 @@ func NewRecordOptOutStepInputAutomationStepInputSum(v RecordOptOutStepInput) Aut
 type AutomationStepKind string
 
 const (
+	AutomationStepKindApplyTag     AutomationStepKind = "apply_tag"
+	AutomationStepKindRemoveTag    AutomationStepKind = "remove_tag"
+	AutomationStepKindEnroll       AutomationStepKind = "enroll"
+	AutomationStepKindHTTP         AutomationStepKind = "http"
+	AutomationStepKindNotify       AutomationStepKind = "notify"
+	AutomationStepKindSetField     AutomationStepKind = "set_field"
+	AutomationStepKindRecordOptOut AutomationStepKind = "record_opt_out"
 	AutomationStepKindEmail        AutomationStepKind = "email"
 	AutomationStepKindTelegram     AutomationStepKind = "telegram"
 	AutomationStepKindSMS          AutomationStepKind = "sms"
 	AutomationStepKindWait         AutomationStepKind = "wait"
 	AutomationStepKindWaitUntil    AutomationStepKind = "wait_until"
-	AutomationStepKindApplyTag     AutomationStepKind = "apply_tag"
-	AutomationStepKindRemoveTag    AutomationStepKind = "remove_tag"
-	AutomationStepKindHTTP         AutomationStepKind = "http"
 	AutomationStepKindEnd          AutomationStepKind = "end"
 	AutomationStepKindBranch       AutomationStepKind = "branch"
 	AutomationStepKindSplit        AutomationStepKind = "split"
 	AutomationStepKindWaitForEvent AutomationStepKind = "wait_for_event"
-	AutomationStepKindEnroll       AutomationStepKind = "enroll"
-	AutomationStepKindSetField     AutomationStepKind = "set_field"
-	AutomationStepKindNotify       AutomationStepKind = "notify"
-	AutomationStepKindRecordOptOut AutomationStepKind = "record_opt_out"
 )
 
 // AllValues returns all AutomationStepKind values.
 func (AutomationStepKind) AllValues() []AutomationStepKind {
 	return []AutomationStepKind{
+		AutomationStepKindApplyTag,
+		AutomationStepKindRemoveTag,
+		AutomationStepKindEnroll,
+		AutomationStepKindHTTP,
+		AutomationStepKindNotify,
+		AutomationStepKindSetField,
+		AutomationStepKindRecordOptOut,
 		AutomationStepKindEmail,
 		AutomationStepKindTelegram,
 		AutomationStepKindSMS,
 		AutomationStepKindWait,
 		AutomationStepKindWaitUntil,
-		AutomationStepKindApplyTag,
-		AutomationStepKindRemoveTag,
-		AutomationStepKindHTTP,
 		AutomationStepKindEnd,
 		AutomationStepKindBranch,
 		AutomationStepKindSplit,
 		AutomationStepKindWaitForEvent,
-		AutomationStepKindEnroll,
-		AutomationStepKindSetField,
-		AutomationStepKindNotify,
-		AutomationStepKindRecordOptOut,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s AutomationStepKind) MarshalText() ([]byte, error) {
 	switch s {
+	case AutomationStepKindApplyTag:
+		return []byte(s), nil
+	case AutomationStepKindRemoveTag:
+		return []byte(s), nil
+	case AutomationStepKindEnroll:
+		return []byte(s), nil
+	case AutomationStepKindHTTP:
+		return []byte(s), nil
+	case AutomationStepKindNotify:
+		return []byte(s), nil
+	case AutomationStepKindSetField:
+		return []byte(s), nil
+	case AutomationStepKindRecordOptOut:
+		return []byte(s), nil
 	case AutomationStepKindEmail:
 		return []byte(s), nil
 	case AutomationStepKindTelegram:
@@ -9236,12 +9251,6 @@ func (s AutomationStepKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationStepKindWaitUntil:
 		return []byte(s), nil
-	case AutomationStepKindApplyTag:
-		return []byte(s), nil
-	case AutomationStepKindRemoveTag:
-		return []byte(s), nil
-	case AutomationStepKindHTTP:
-		return []byte(s), nil
 	case AutomationStepKindEnd:
 		return []byte(s), nil
 	case AutomationStepKindBranch:
@@ -9249,14 +9258,6 @@ func (s AutomationStepKind) MarshalText() ([]byte, error) {
 	case AutomationStepKindSplit:
 		return []byte(s), nil
 	case AutomationStepKindWaitForEvent:
-		return []byte(s), nil
-	case AutomationStepKindEnroll:
-		return []byte(s), nil
-	case AutomationStepKindSetField:
-		return []byte(s), nil
-	case AutomationStepKindNotify:
-		return []byte(s), nil
-	case AutomationStepKindRecordOptOut:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -9266,6 +9267,27 @@ func (s AutomationStepKind) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AutomationStepKind) UnmarshalText(data []byte) error {
 	switch AutomationStepKind(data) {
+	case AutomationStepKindApplyTag:
+		*s = AutomationStepKindApplyTag
+		return nil
+	case AutomationStepKindRemoveTag:
+		*s = AutomationStepKindRemoveTag
+		return nil
+	case AutomationStepKindEnroll:
+		*s = AutomationStepKindEnroll
+		return nil
+	case AutomationStepKindHTTP:
+		*s = AutomationStepKindHTTP
+		return nil
+	case AutomationStepKindNotify:
+		*s = AutomationStepKindNotify
+		return nil
+	case AutomationStepKindSetField:
+		*s = AutomationStepKindSetField
+		return nil
+	case AutomationStepKindRecordOptOut:
+		*s = AutomationStepKindRecordOptOut
+		return nil
 	case AutomationStepKindEmail:
 		*s = AutomationStepKindEmail
 		return nil
@@ -9281,15 +9303,6 @@ func (s *AutomationStepKind) UnmarshalText(data []byte) error {
 	case AutomationStepKindWaitUntil:
 		*s = AutomationStepKindWaitUntil
 		return nil
-	case AutomationStepKindApplyTag:
-		*s = AutomationStepKindApplyTag
-		return nil
-	case AutomationStepKindRemoveTag:
-		*s = AutomationStepKindRemoveTag
-		return nil
-	case AutomationStepKindHTTP:
-		*s = AutomationStepKindHTTP
-		return nil
 	case AutomationStepKindEnd:
 		*s = AutomationStepKindEnd
 		return nil
@@ -9301,18 +9314,6 @@ func (s *AutomationStepKind) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationStepKindWaitForEvent:
 		*s = AutomationStepKindWaitForEvent
-		return nil
-	case AutomationStepKindEnroll:
-		*s = AutomationStepKindEnroll
-		return nil
-	case AutomationStepKindSetField:
-		*s = AutomationStepKindSetField
-		return nil
-	case AutomationStepKindNotify:
-		*s = AutomationStepKindNotify
-		return nil
-	case AutomationStepKindRecordOptOut:
-		*s = AutomationStepKindRecordOptOut
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -31178,33 +31179,29 @@ func (s *EnrollmentFailure) SetExcerpt(val OptString) {
 type EnrollmentFailureKind string
 
 const (
-	EnrollmentFailureKindExecution      EnrollmentFailureKind = "execution"
-	EnrollmentFailureKindInvalidBody    EnrollmentFailureKind = "invalid_body"
 	EnrollmentFailureKindTimeout        EnrollmentFailureKind = "timeout"
 	EnrollmentFailureKindBlockedAddress EnrollmentFailureKind = "blocked_address"
 	EnrollmentFailureKindHTTPStatus     EnrollmentFailureKind = "http_status"
 	EnrollmentFailureKindNetwork        EnrollmentFailureKind = "network"
+	EnrollmentFailureKindExecution      EnrollmentFailureKind = "execution"
+	EnrollmentFailureKindInvalidBody    EnrollmentFailureKind = "invalid_body"
 )
 
 // AllValues returns all EnrollmentFailureKind values.
 func (EnrollmentFailureKind) AllValues() []EnrollmentFailureKind {
 	return []EnrollmentFailureKind{
-		EnrollmentFailureKindExecution,
-		EnrollmentFailureKindInvalidBody,
 		EnrollmentFailureKindTimeout,
 		EnrollmentFailureKindBlockedAddress,
 		EnrollmentFailureKindHTTPStatus,
 		EnrollmentFailureKindNetwork,
+		EnrollmentFailureKindExecution,
+		EnrollmentFailureKindInvalidBody,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s EnrollmentFailureKind) MarshalText() ([]byte, error) {
 	switch s {
-	case EnrollmentFailureKindExecution:
-		return []byte(s), nil
-	case EnrollmentFailureKindInvalidBody:
-		return []byte(s), nil
 	case EnrollmentFailureKindTimeout:
 		return []byte(s), nil
 	case EnrollmentFailureKindBlockedAddress:
@@ -31212,6 +31209,10 @@ func (s EnrollmentFailureKind) MarshalText() ([]byte, error) {
 	case EnrollmentFailureKindHTTPStatus:
 		return []byte(s), nil
 	case EnrollmentFailureKindNetwork:
+		return []byte(s), nil
+	case EnrollmentFailureKindExecution:
+		return []byte(s), nil
+	case EnrollmentFailureKindInvalidBody:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -31221,12 +31222,6 @@ func (s EnrollmentFailureKind) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 	switch EnrollmentFailureKind(data) {
-	case EnrollmentFailureKindExecution:
-		*s = EnrollmentFailureKindExecution
-		return nil
-	case EnrollmentFailureKindInvalidBody:
-		*s = EnrollmentFailureKindInvalidBody
-		return nil
 	case EnrollmentFailureKindTimeout:
 		*s = EnrollmentFailureKindTimeout
 		return nil
@@ -31238,6 +31233,12 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 		return nil
 	case EnrollmentFailureKindNetwork:
 		*s = EnrollmentFailureKindNetwork
+		return nil
+	case EnrollmentFailureKindExecution:
+		*s = EnrollmentFailureKindExecution
+		return nil
+	case EnrollmentFailureKindInvalidBody:
+		*s = EnrollmentFailureKindInvalidBody
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -39358,18 +39359,23 @@ type MaxPerDay int32
 
 type MaxPerSecond int32
 
-// Where a Message is in its delivery. Open: a client accepts a value it does not know.
+// Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered; `sent`,
+// accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`; `unconfirmed`)
+// and the provider's reports. `unconfirmed` is final: the provider's answer never came, so the message
+// may or may not have gone out; the app never sends it again, it counts against every send limit as a
+// sent message does, and a client may send it again with a new `Idempotency-Key`. Open: a client
+// accepts a value it does not know.
 // Ref: #/components/schemas/MessageDeliveryState
 type MessageDeliveryState string
 
 const (
 	MessageDeliveryStatePending     MessageDeliveryState = "pending"
 	MessageDeliveryStateSent        MessageDeliveryState = "sent"
-	MessageDeliveryStateDelivered   MessageDeliveryState = "delivered"
-	MessageDeliveryStateBounced     MessageDeliveryState = "bounced"
 	MessageDeliveryStateSkipped     MessageDeliveryState = "skipped"
 	MessageDeliveryStateFailed      MessageDeliveryState = "failed"
 	MessageDeliveryStateUnconfirmed MessageDeliveryState = "unconfirmed"
+	MessageDeliveryStateDelivered   MessageDeliveryState = "delivered"
+	MessageDeliveryStateBounced     MessageDeliveryState = "bounced"
 )
 
 // AllValues returns all MessageDeliveryState values.
@@ -39377,11 +39383,11 @@ func (MessageDeliveryState) AllValues() []MessageDeliveryState {
 	return []MessageDeliveryState{
 		MessageDeliveryStatePending,
 		MessageDeliveryStateSent,
-		MessageDeliveryStateDelivered,
-		MessageDeliveryStateBounced,
 		MessageDeliveryStateSkipped,
 		MessageDeliveryStateFailed,
 		MessageDeliveryStateUnconfirmed,
+		MessageDeliveryStateDelivered,
+		MessageDeliveryStateBounced,
 	}
 }
 
@@ -39392,15 +39398,15 @@ func (s MessageDeliveryState) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case MessageDeliveryStateSent:
 		return []byte(s), nil
-	case MessageDeliveryStateDelivered:
-		return []byte(s), nil
-	case MessageDeliveryStateBounced:
-		return []byte(s), nil
 	case MessageDeliveryStateSkipped:
 		return []byte(s), nil
 	case MessageDeliveryStateFailed:
 		return []byte(s), nil
 	case MessageDeliveryStateUnconfirmed:
+		return []byte(s), nil
+	case MessageDeliveryStateDelivered:
+		return []byte(s), nil
+	case MessageDeliveryStateBounced:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -39416,12 +39422,6 @@ func (s *MessageDeliveryState) UnmarshalText(data []byte) error {
 	case MessageDeliveryStateSent:
 		*s = MessageDeliveryStateSent
 		return nil
-	case MessageDeliveryStateDelivered:
-		*s = MessageDeliveryStateDelivered
-		return nil
-	case MessageDeliveryStateBounced:
-		*s = MessageDeliveryStateBounced
-		return nil
 	case MessageDeliveryStateSkipped:
 		*s = MessageDeliveryStateSkipped
 		return nil
@@ -39430,6 +39430,12 @@ func (s *MessageDeliveryState) UnmarshalText(data []byte) error {
 		return nil
 	case MessageDeliveryStateUnconfirmed:
 		*s = MessageDeliveryStateUnconfirmed
+		return nil
+	case MessageDeliveryStateDelivered:
+		*s = MessageDeliveryStateDelivered
+		return nil
+	case MessageDeliveryStateBounced:
+		*s = MessageDeliveryStateBounced
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Who performed an audited change</summary>
+    /// <summary>Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff consolespreads them and names one more</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AuditActorKind
     {

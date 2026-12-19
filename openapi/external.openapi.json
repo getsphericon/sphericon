@@ -18995,7 +18995,7 @@
       "AuditActorKind": {
         "type": "string",
         "enum": ["user", "api_token", "staff", "system"],
-        "description": "Who performed an audited change"
+        "description": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
       },
       "AuditCredential": {
         "type": "object",
@@ -21819,22 +21819,22 @@
       "AutomationStepKind": {
         "type": "string",
         "enum": [
+          "apply_tag",
+          "remove_tag",
+          "enroll",
+          "http",
+          "notify",
+          "set_field",
+          "record_opt_out",
           "email",
           "telegram",
           "sms",
           "wait",
           "wait_until",
-          "apply_tag",
-          "remove_tag",
-          "http",
           "end",
           "branch",
           "split",
-          "wait_for_event",
-          "enroll",
-          "set_field",
-          "notify",
-          "record_opt_out"
+          "wait_for_event"
         ],
         "description": "A Step's kind: its `type` in the automation."
       },
@@ -33892,12 +33892,12 @@
       "EnrollmentFailureKind": {
         "type": "string",
         "enum": [
-          "execution",
-          "invalid_body",
           "timeout",
           "blocked_address",
           "http_status",
-          "network"
+          "network",
+          "execution",
+          "invalid_body"
         ],
         "description": "Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render\nto valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address\nthis instance does not permit), `http_status` (a non-2xx answer, see `status`) and\n`network` (any other transport failure) and `execution` (another Step execution failure)."
       },
@@ -37147,8 +37147,8 @@
       },
       "MessageDeliveryState": {
         "type": "string",
-        "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed", "unconfirmed"],
-        "description": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
+        "enum": ["pending", "sent", "skipped", "failed", "unconfirmed", "delivered", "bounced"],
+        "description": "Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;\n`sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;\n`unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never\ncame, so the message may or may not have gone out; the app never sends it again, it counts\nagainst every send limit as a sent message does, and a client may send it again with a new\n`Idempotency-Key`. Open: a client accepts a value it does not know."
       },
       "MessageDeliveryWebhookData": {
         "type": "object",
@@ -38318,7 +38318,7 @@
       },
       "MessageSurface": {
         "type": "string",
-        "enum": ["broadcast", "automation", "transactional", "confirmation", "preference", "test"],
+        "enum": ["broadcast", "automation", "transactional", "confirmation", "test", "preference"],
         "description": "The part of the product that asked for a send: the kind of its Outbound message, or a Test send"
       },
       "MessageUnconfirmedHistoryEvent": {

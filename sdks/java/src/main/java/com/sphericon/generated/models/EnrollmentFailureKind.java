@@ -8,12 +8,12 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum EnrollmentFailureKind implements ValuedEnum {
-    Execution("execution"),
-    Invalid_body("invalid_body"),
     Timeout("timeout"),
     Blocked_address("blocked_address"),
     Http_status("http_status"),
-    Network("network");
+    Network("network"),
+    Execution("execution"),
+    Invalid_body("invalid_body");
     public final String value;
     EnrollmentFailureKind(final String value) {
         this.value = value;
@@ -24,12 +24,12 @@ public enum EnrollmentFailureKind implements ValuedEnum {
     public static EnrollmentFailureKind forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
-            case "execution": return Execution;
-            case "invalid_body": return Invalid_body;
             case "timeout": return Timeout;
             case "blocked_address": return Blocked_address;
             case "http_status": return Http_status;
             case "network": return Network;
+            case "execution": return Execution;
+            case "invalid_body": return Invalid_body;
             default: return null;
         }
     }

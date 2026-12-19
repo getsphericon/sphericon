@@ -1090,7 +1090,7 @@ run = [
 
 ["check:copies"]
 description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
-run = "go run ./tools/contractcopy"
+run = ["go run ./tools/contractcopy", "node typespec/lib/check-enum-copies.ts"]
 
 ["check:generated"]
 description = "Generated files and .gitattributes agree: every file with a generated header is marked linguist-generated, every linguist-generated pattern matches a tracked file"

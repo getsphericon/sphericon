@@ -77,12 +77,8 @@ model ContactErasedWebhookData {
 
 /** The part of the product that asked for a send: the kind of its Outbound message, or a Test send */
 enum MessageSurface {
-  broadcast,
-  automation,
-  transactional,
-  confirmation,
+  ...CapturedMessageSurface,
   preference,
-  test,
 }
 
 /** The data of `email.opened`, which `email.unsubscribed` extends */

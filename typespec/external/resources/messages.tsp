@@ -5,28 +5,22 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Where a Message is in its delivery. Open: a client accepts a value it does not know. */
+/**
+ * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
+ * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
+ * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
+ * came, so the message may or may not have gone out; the app never sends it again, it counts
+ * against every send limit as a sent message does, and a client may send it again with a new
+ * `Idempotency-Key`. Open: a client accepts a value it does not know.
+ */
 enum MessageDeliveryState {
-  /** Claimed, the provider has not answered yet */
-  pending,
-
-  /** The provider accepted the message; no report of its delivery has come */
-  sent,
+  ...StepMessageState,
 
   /** The provider reported the message delivered */
   delivered,
 
   /** The provider reported the message bounced */
   bounced,
-
-  /** Not sent, for good: `skippedReason` says why */
-  skipped,
-
-  /** Failed for good: `failure` says with what */
-  failed,
-
-  /** The message was handed to the provider and the provider's answer never came (a timeout, a broken connection, a lost worker), so it may or may not have gone out. Final: the app never sends it again, and it counts against every send limit as a sent message does. A client may send it again with a new `Idempotency-Key`. */
-  unconfirmed,
 }
 
 /**

@@ -12,14 +12,7 @@ enum ContactImportKey {
 
 /** A core attribute a column of an import writes, by the contract's name (ADR 0072) */
 enum ContactImportAttribute {
-  firstName,
-  lastName,
-  timeZone,
-  country,
-  locale,
-  city,
-  avatar,
-  birthday,
+  ...ContactCoreField,
 }
 
 /**

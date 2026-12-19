@@ -3202,10 +3202,10 @@ func (s *StaffAuditActorKind) Decode(d *jx.Decoder) error {
 		*s = StaffAuditActorKindAPIToken
 	case StaffAuditActorKindStaff:
 		*s = StaffAuditActorKindStaff
-	case StaffAuditActorKindService:
-		*s = StaffAuditActorKindService
 	case StaffAuditActorKindSystem:
 		*s = StaffAuditActorKindSystem
+	case StaffAuditActorKindService:
+		*s = StaffAuditActorKindService
 	default:
 		*s = StaffAuditActorKind(v)
 	}

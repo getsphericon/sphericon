@@ -4196,7 +4196,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "Who performed an audited change"
+						"text": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
 					}
 				]
 			},
@@ -97765,7 +97765,79 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
+						"text": "Where a Message is in its delivery: a send Step's states ("
+					},
+					{
+						"kind": "code",
+						"text": "`pending`"
+					},
+					{
+						"kind": "text",
+						"text": ", claimed and unanswered;\n"
+					},
+					{
+						"kind": "code",
+						"text": "`sent`"
+					},
+					{
+						"kind": "text",
+						"text": ", accepted by the provider; "
+					},
+					{
+						"kind": "code",
+						"text": "`skipped`"
+					},
+					{
+						"kind": "text",
+						"text": ", see "
+					},
+					{
+						"kind": "code",
+						"text": "`skippedReason`"
+					},
+					{
+						"kind": "text",
+						"text": "; "
+					},
+					{
+						"kind": "code",
+						"text": "`failed`"
+					},
+					{
+						"kind": "text",
+						"text": ", see "
+					},
+					{
+						"kind": "code",
+						"text": "`failure`"
+					},
+					{
+						"kind": "text",
+						"text": ";\n"
+					},
+					{
+						"kind": "code",
+						"text": "`unconfirmed`"
+					},
+					{
+						"kind": "text",
+						"text": ") and the provider's reports. "
+					},
+					{
+						"kind": "code",
+						"text": "`unconfirmed`"
+					},
+					{
+						"kind": "text",
+						"text": " is final: the provider's answer never\ncame, so the message may or may not have gone out; the app never sends it again, it counts\nagainst every send limit as a sent message does, and a client may send it again with a new\n"
+					},
+					{
+						"kind": "code",
+						"text": "`Idempotency-Key`"
+					},
+					{
+						"kind": "text",
+						"text": ". Open: a client accepts a value it does not know."
 					}
 				]
 			},
@@ -177552,7 +177624,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "Who performed an audited change"
+						"text": "Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console\nspreads them and names one more"
 					}
 				]
 			},
@@ -179482,7 +179554,7 @@
 					"flags": {},
 					"children": [
 						{
-							"id": 2097,
+							"id": 2092,
 							"name": "APPLY_TAG",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179496,7 +179568,7 @@
 							"defaultValue": "'apply_tag'"
 						},
 						{
-							"id": 2101,
+							"id": 2105,
 							"name": "BRANCH",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179510,7 +179582,7 @@
 							"defaultValue": "'branch'"
 						},
 						{
-							"id": 2092,
+							"id": 2099,
 							"name": "EMAIL",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179524,7 +179596,7 @@
 							"defaultValue": "'email'"
 						},
 						{
-							"id": 2100,
+							"id": 2104,
 							"name": "END",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179538,7 +179610,7 @@
 							"defaultValue": "'end'"
 						},
 						{
-							"id": 2104,
+							"id": 2094,
 							"name": "ENROLL",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179552,7 +179624,7 @@
 							"defaultValue": "'enroll'"
 						},
 						{
-							"id": 2099,
+							"id": 2095,
 							"name": "HTTP",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179566,7 +179638,7 @@
 							"defaultValue": "'http'"
 						},
 						{
-							"id": 2106,
+							"id": 2096,
 							"name": "NOTIFY",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179580,7 +179652,7 @@
 							"defaultValue": "'notify'"
 						},
 						{
-							"id": 2107,
+							"id": 2098,
 							"name": "RECORD_OPT_OUT",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179594,7 +179666,7 @@
 							"defaultValue": "'record_opt_out'"
 						},
 						{
-							"id": 2098,
+							"id": 2093,
 							"name": "REMOVE_TAG",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179608,7 +179680,7 @@
 							"defaultValue": "'remove_tag'"
 						},
 						{
-							"id": 2105,
+							"id": 2097,
 							"name": "SET_FIELD",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179622,7 +179694,7 @@
 							"defaultValue": "'set_field'"
 						},
 						{
-							"id": 2094,
+							"id": 2101,
 							"name": "SMS",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179636,7 +179708,7 @@
 							"defaultValue": "'sms'"
 						},
 						{
-							"id": 2102,
+							"id": 2106,
 							"name": "SPLIT",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179650,7 +179722,7 @@
 							"defaultValue": "'split'"
 						},
 						{
-							"id": 2093,
+							"id": 2100,
 							"name": "TELEGRAM",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179664,7 +179736,7 @@
 							"defaultValue": "'telegram'"
 						},
 						{
-							"id": 2095,
+							"id": 2102,
 							"name": "WAIT",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179678,7 +179750,7 @@
 							"defaultValue": "'wait'"
 						},
 						{
-							"id": 2103,
+							"id": 2107,
 							"name": "WAIT_FOR_EVENT",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179692,7 +179764,7 @@
 							"defaultValue": "'wait_for_event'"
 						},
 						{
-							"id": 2096,
+							"id": 2103,
 							"name": "WAIT_UNTIL",
 							"variant": "declaration",
 							"kind": 1024,
@@ -179710,22 +179782,22 @@
 						{
 							"title": "Properties",
 							"children": [
+								2092,
+								2105,
+								2099,
+								2104,
+								2094,
+								2095,
+								2096,
+								2098,
+								2093,
 								2097,
 								2101,
-								2092,
-								2100,
-								2104,
-								2099,
 								2106,
-								2107,
-								2098,
-								2105,
-								2094,
+								2100,
 								2102,
-								2093,
-								2095,
-								2103,
-								2096
+								2107,
+								2103
 							]
 						}
 					]
@@ -185136,7 +185208,7 @@
 					"flags": {},
 					"children": [
 						{
-							"id": 5509,
+							"id": 5507,
 							"name": "BLOCKED_ADDRESS",
 							"variant": "declaration",
 							"kind": 1024,
@@ -185150,7 +185222,7 @@
 							"defaultValue": "'blocked_address'"
 						},
 						{
-							"id": 5506,
+							"id": 5510,
 							"name": "EXECUTION",
 							"variant": "declaration",
 							"kind": 1024,
@@ -185164,7 +185236,7 @@
 							"defaultValue": "'execution'"
 						},
 						{
-							"id": 5510,
+							"id": 5508,
 							"name": "HTTP_STATUS",
 							"variant": "declaration",
 							"kind": 1024,
@@ -185178,7 +185250,7 @@
 							"defaultValue": "'http_status'"
 						},
 						{
-							"id": 5507,
+							"id": 5511,
 							"name": "INVALID_BODY",
 							"variant": "declaration",
 							"kind": 1024,
@@ -185192,7 +185264,7 @@
 							"defaultValue": "'invalid_body'"
 						},
 						{
-							"id": 5511,
+							"id": 5509,
 							"name": "NETWORK",
 							"variant": "declaration",
 							"kind": 1024,
@@ -185206,7 +185278,7 @@
 							"defaultValue": "'network'"
 						},
 						{
-							"id": 5508,
+							"id": 5506,
 							"name": "TIMEOUT",
 							"variant": "declaration",
 							"kind": 1024,
@@ -185224,12 +185296,12 @@
 						{
 							"title": "Properties",
 							"children": [
-								5509,
-								5506,
-								5510,
 								5507,
+								5510,
+								5508,
 								5511,
-								5508
+								5509,
+								5506
 							]
 						}
 					]
@@ -188003,7 +188075,79 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
+						"text": "Where a Message is in its delivery: a send Step's states ("
+					},
+					{
+						"kind": "code",
+						"text": "`pending`"
+					},
+					{
+						"kind": "text",
+						"text": ", claimed and unanswered;\n"
+					},
+					{
+						"kind": "code",
+						"text": "`sent`"
+					},
+					{
+						"kind": "text",
+						"text": ", accepted by the provider; "
+					},
+					{
+						"kind": "code",
+						"text": "`skipped`"
+					},
+					{
+						"kind": "text",
+						"text": ", see "
+					},
+					{
+						"kind": "code",
+						"text": "`skippedReason`"
+					},
+					{
+						"kind": "text",
+						"text": "; "
+					},
+					{
+						"kind": "code",
+						"text": "`failed`"
+					},
+					{
+						"kind": "text",
+						"text": ", see "
+					},
+					{
+						"kind": "code",
+						"text": "`failure`"
+					},
+					{
+						"kind": "text",
+						"text": ";\n"
+					},
+					{
+						"kind": "code",
+						"text": "`unconfirmed`"
+					},
+					{
+						"kind": "text",
+						"text": ") and the provider's reports. "
+					},
+					{
+						"kind": "code",
+						"text": "`unconfirmed`"
+					},
+					{
+						"kind": "text",
+						"text": " is final: the provider's answer never\ncame, so the message may or may not have gone out; the app never sends it again, it counts\nagainst every send limit as a sent message does, and a client may send it again with a new\n"
+					},
+					{
+						"kind": "code",
+						"text": "`Idempotency-Key`"
+					},
+					{
+						"kind": "text",
+						"text": ". Open: a client accepts a value it does not know."
 					}
 				]
 			},
@@ -188017,7 +188161,7 @@
 					"flags": {},
 					"children": [
 						{
-							"id": 6555,
+							"id": 6558,
 							"name": "BOUNCED",
 							"variant": "declaration",
 							"kind": 1024,
@@ -188031,7 +188175,7 @@
 							"defaultValue": "'bounced'"
 						},
 						{
-							"id": 6554,
+							"id": 6557,
 							"name": "DELIVERED",
 							"variant": "declaration",
 							"kind": 1024,
@@ -188045,7 +188189,7 @@
 							"defaultValue": "'delivered'"
 						},
 						{
-							"id": 6557,
+							"id": 6555,
 							"name": "FAILED",
 							"variant": "declaration",
 							"kind": 1024,
@@ -188087,7 +188231,7 @@
 							"defaultValue": "'sent'"
 						},
 						{
-							"id": 6556,
+							"id": 6554,
 							"name": "SKIPPED",
 							"variant": "declaration",
 							"kind": 1024,
@@ -188101,7 +188245,7 @@
 							"defaultValue": "'skipped'"
 						},
 						{
-							"id": 6558,
+							"id": 6556,
 							"name": "UNCONFIRMED",
 							"variant": "declaration",
 							"kind": 1024,
@@ -188119,13 +188263,13 @@
 						{
 							"title": "Properties",
 							"children": [
-								6555,
-								6554,
+								6558,
 								6557,
+								6555,
 								6552,
 								6553,
-								6556,
-								6558
+								6554,
+								6556
 							]
 						}
 					]
@@ -188589,7 +188733,7 @@
 							"defaultValue": "'confirmation'"
 						},
 						{
-							"id": 6763,
+							"id": 6764,
 							"name": "PREFERENCE",
 							"variant": "declaration",
 							"kind": 1024,
@@ -188603,7 +188747,7 @@
 							"defaultValue": "'preference'"
 						},
 						{
-							"id": 6764,
+							"id": 6763,
 							"name": "TEST",
 							"variant": "declaration",
 							"kind": 1024,
@@ -188638,8 +188782,8 @@
 								6760,
 								6759,
 								6762,
-								6763,
 								6764,
+								6763,
 								6761
 							]
 						}
@@ -226472,82 +226616,82 @@
 		"2092": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.EMAIL"
+			"qualifiedName": "__object.APPLY_TAG"
 		},
 		"2093": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.TELEGRAM"
+			"qualifiedName": "__object.REMOVE_TAG"
 		},
 		"2094": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.SMS"
+			"qualifiedName": "__object.ENROLL"
 		},
 		"2095": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.WAIT"
+			"qualifiedName": "__object.HTTP"
 		},
 		"2096": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.WAIT_UNTIL"
+			"qualifiedName": "__object.NOTIFY"
 		},
 		"2097": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.APPLY_TAG"
+			"qualifiedName": "__object.SET_FIELD"
 		},
 		"2098": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.REMOVE_TAG"
+			"qualifiedName": "__object.RECORD_OPT_OUT"
 		},
 		"2099": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.HTTP"
+			"qualifiedName": "__object.EMAIL"
 		},
 		"2100": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.END"
+			"qualifiedName": "__object.TELEGRAM"
 		},
 		"2101": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.BRANCH"
+			"qualifiedName": "__object.SMS"
 		},
 		"2102": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.SPLIT"
+			"qualifiedName": "__object.WAIT"
 		},
 		"2103": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.WAIT_FOR_EVENT"
+			"qualifiedName": "__object.WAIT_UNTIL"
 		},
 		"2104": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.ENROLL"
+			"qualifiedName": "__object.END"
 		},
 		"2105": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.SET_FIELD"
+			"qualifiedName": "__object.BRANCH"
 		},
 		"2106": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.NOTIFY"
+			"qualifiedName": "__object.SPLIT"
 		},
 		"2107": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.RECORD_OPT_OUT"
+			"qualifiedName": "__object.WAIT_FOR_EVENT"
 		},
 		"2108": {
 			"packageName": "@sphericon/node",
@@ -241342,32 +241486,32 @@
 		"5506": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.EXECUTION"
+			"qualifiedName": "__object.TIMEOUT"
 		},
 		"5507": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.INVALID_BODY"
+			"qualifiedName": "__object.BLOCKED_ADDRESS"
 		},
 		"5508": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.TIMEOUT"
+			"qualifiedName": "__object.HTTP_STATUS"
 		},
 		"5509": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.BLOCKED_ADDRESS"
+			"qualifiedName": "__object.NETWORK"
 		},
 		"5510": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.HTTP_STATUS"
+			"qualifiedName": "__object.EXECUTION"
 		},
 		"5511": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.NETWORK"
+			"qualifiedName": "__object.INVALID_BODY"
 		},
 		"5512": {
 			"packageName": "@sphericon/node",
@@ -246037,27 +246181,27 @@
 		"6554": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.DELIVERED"
+			"qualifiedName": "__object.SKIPPED"
 		},
 		"6555": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.BOUNCED"
+			"qualifiedName": "__object.FAILED"
 		},
 		"6556": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.SKIPPED"
+			"qualifiedName": "__object.UNCONFIRMED"
 		},
 		"6557": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.FAILED"
+			"qualifiedName": "__object.DELIVERED"
 		},
 		"6558": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.UNCONFIRMED"
+			"qualifiedName": "__object.BOUNCED"
 		},
 		"6559": {
 			"packageName": "@sphericon/node",
@@ -246992,12 +247136,12 @@
 		"6763": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.PREFERENCE"
+			"qualifiedName": "__object.TEST"
 		},
 		"6764": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/types.gen.ts",
-			"qualifiedName": "__object.TEST"
+			"qualifiedName": "__object.PREFERENCE"
 		},
 		"6765": {
 			"packageName": "@sphericon/node",

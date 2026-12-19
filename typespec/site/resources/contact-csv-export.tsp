@@ -18,17 +18,10 @@ namespace Sphericon;
  * export maps onto an import by itself.
  */
 enum ContactCsvColumn {
+  ...ContactCoreField,
   subjectId,
   email,
   phone,
-  firstName,
-  lastName,
-  timeZone,
-  country,
-  locale,
-  birthday,
-  city,
-  avatar,
   source,
   createdAt,
   updatedAt,

@@ -6,6 +6,15 @@ import "../lib/main.tsp";
 
 namespace Sphericon;
 
+/** Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more */
+enum AuditActorKind {
+  user,
+  api_token,
+  staff,
+  system,
+}
+
 /** What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
  * own, or the create, update or delete of an audited object */
 enum AuditAction {

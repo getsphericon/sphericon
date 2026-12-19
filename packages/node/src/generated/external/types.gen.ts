@@ -849,7 +849,8 @@ export type AuditActor = {
 };
 
 /**
- * Who performed an audited change
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
  */
 export const AuditActorKind = {
   USER: 'user',
@@ -859,7 +860,8 @@ export const AuditActorKind = {
 } as const;
 
 /**
- * Who performed an audited change
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
  */
 export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
 
@@ -2526,22 +2528,22 @@ export type AutomationStepInput = ({
  * A Step's kind: its `type` in the automation.
  */
 export const AutomationStepKind = {
+  APPLY_TAG: 'apply_tag',
+  REMOVE_TAG: 'remove_tag',
+  ENROLL: 'enroll',
+  HTTP: 'http',
+  NOTIFY: 'notify',
+  SET_FIELD: 'set_field',
+  RECORD_OPT_OUT: 'record_opt_out',
   EMAIL: 'email',
   TELEGRAM: 'telegram',
   SMS: 'sms',
   WAIT: 'wait',
   WAIT_UNTIL: 'wait_until',
-  APPLY_TAG: 'apply_tag',
-  REMOVE_TAG: 'remove_tag',
-  HTTP: 'http',
   END: 'end',
   BRANCH: 'branch',
   SPLIT: 'split',
-  WAIT_FOR_EVENT: 'wait_for_event',
-  ENROLL: 'enroll',
-  SET_FIELD: 'set_field',
-  NOTIFY: 'notify',
-  RECORD_OPT_OUT: 'record_opt_out'
+  WAIT_FOR_EVENT: 'wait_for_event'
 } as const;
 
 /**
@@ -9043,12 +9045,12 @@ export type EnrollmentFailure = {
  * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 export const EnrollmentFailureKind = {
-  EXECUTION: 'execution',
-  INVALID_BODY: 'invalid_body',
   TIMEOUT: 'timeout',
   BLOCKED_ADDRESS: 'blocked_address',
   HTTP_STATUS: 'http_status',
-  NETWORK: 'network'
+  NETWORK: 'network',
+  EXECUTION: 'execution',
+  INVALID_BODY: 'invalid_body'
 } as const;
 
 /**
@@ -11202,20 +11204,30 @@ export type MessageDeliveryEventProperties = {
 };
 
 /**
- * Where a Message is in its delivery. Open: a client accepts a value it does not know.
+ * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
+ * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
+ * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
+ * came, so the message may or may not have gone out; the app never sends it again, it counts
+ * against every send limit as a sent message does, and a client may send it again with a new
+ * `Idempotency-Key`. Open: a client accepts a value it does not know.
  */
 export const MessageDeliveryState = {
   PENDING: 'pending',
   SENT: 'sent',
-  DELIVERED: 'delivered',
-  BOUNCED: 'bounced',
   SKIPPED: 'skipped',
   FAILED: 'failed',
-  UNCONFIRMED: 'unconfirmed'
+  UNCONFIRMED: 'unconfirmed',
+  DELIVERED: 'delivered',
+  BOUNCED: 'bounced'
 } as const;
 
 /**
- * Where a Message is in its delivery. Open: a client accepts a value it does not know.
+ * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
+ * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
+ * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
+ * came, so the message may or may not have gone out; the app never sends it again, it counts
+ * against every send limit as a sent message does, and a client may send it again with a new
+ * `Idempotency-Key`. Open: a client accepts a value it does not know.
  */
 export type MessageDeliveryState = typeof MessageDeliveryState[keyof typeof MessageDeliveryState];
 
@@ -11648,8 +11660,8 @@ export const MessageSurface = {
   AUTOMATION: 'automation',
   TRANSACTIONAL: 'transactional',
   CONFIRMATION: 'confirmation',
-  PREFERENCE: 'preference',
-  TEST: 'test'
+  TEST: 'test',
+  PREFERENCE: 'preference'
 } as const;
 
 /**

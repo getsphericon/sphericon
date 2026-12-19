@@ -481,7 +481,8 @@ export type AuditActor = {
 };
 
 /**
- * Who performed an audited change
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
  */
 export const AuditActorKind = {
   USER: 'user',
@@ -491,7 +492,8 @@ export const AuditActorKind = {
 } as const;
 
 /**
- * Who performed an audited change
+ * Who performed an audited change: the kinds of actor /site, /staff and /api share; the Staff console
+ * spreads them and names one more
  */
 export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
 
@@ -1881,22 +1883,22 @@ export type AutomationStepInput = ({
  * A Step's kind: its `type` in the automation.
  */
 export const AutomationStepKind = {
+  APPLY_TAG: 'apply_tag',
+  REMOVE_TAG: 'remove_tag',
+  ENROLL: 'enroll',
+  HTTP: 'http',
+  NOTIFY: 'notify',
+  SET_FIELD: 'set_field',
+  RECORD_OPT_OUT: 'record_opt_out',
   EMAIL: 'email',
   TELEGRAM: 'telegram',
   SMS: 'sms',
   WAIT: 'wait',
   WAIT_UNTIL: 'wait_until',
-  APPLY_TAG: 'apply_tag',
-  REMOVE_TAG: 'remove_tag',
-  HTTP: 'http',
   END: 'end',
   BRANCH: 'branch',
   SPLIT: 'split',
-  WAIT_FOR_EVENT: 'wait_for_event',
-  ENROLL: 'enroll',
-  SET_FIELD: 'set_field',
-  NOTIFY: 'notify',
-  RECORD_OPT_OUT: 'record_opt_out'
+  WAIT_FOR_EVENT: 'wait_for_event'
 } as const;
 
 /**
@@ -3798,9 +3800,6 @@ export type ContactCreatedHistoryEvent = {
  * export maps onto an import by itself.
  */
 export const ContactCsvColumn = {
-  SUBJECT_ID: 'subjectId',
-  EMAIL: 'email',
-  PHONE: 'phone',
   FIRST_NAME: 'firstName',
   LAST_NAME: 'lastName',
   TIME_ZONE: 'timeZone',
@@ -3809,6 +3808,9 @@ export const ContactCsvColumn = {
   BIRTHDAY: 'birthday',
   CITY: 'city',
   AVATAR: 'avatar',
+  SUBJECT_ID: 'subjectId',
+  EMAIL: 'email',
+  PHONE: 'phone',
   SOURCE: 'source',
   CREATED_AT: 'createdAt',
   UPDATED_AT: 'updatedAt',
@@ -4380,9 +4382,9 @@ export const ContactImportAttribute = {
   TIME_ZONE: 'timeZone',
   COUNTRY: 'country',
   LOCALE: 'locale',
+  BIRTHDAY: 'birthday',
   CITY: 'city',
-  AVATAR: 'avatar',
-  BIRTHDAY: 'birthday'
+  AVATAR: 'avatar'
 } as const;
 
 /**
@@ -7067,12 +7069,12 @@ export type EnrollmentFailure = {
  * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 export const EnrollmentFailureKind = {
-  EXECUTION: 'execution',
-  INVALID_BODY: 'invalid_body',
   TIMEOUT: 'timeout',
   BLOCKED_ADDRESS: 'blocked_address',
   HTTP_STATUS: 'http_status',
-  NETWORK: 'network'
+  NETWORK: 'network',
+  EXECUTION: 'execution',
+  INVALID_BODY: 'invalid_body'
 } as const;
 
 /**
