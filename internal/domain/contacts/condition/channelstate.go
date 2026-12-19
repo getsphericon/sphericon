@@ -2,7 +2,6 @@ package condition
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
