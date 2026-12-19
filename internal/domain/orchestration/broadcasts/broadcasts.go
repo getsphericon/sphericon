@@ -405,7 +405,7 @@ func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *en
 // ADR 0010). The send's own gate answers it (outboundmessages.Module.RequireVerifiedFrom), so the
 // start and the send cannot drift; a Broadcast through a Test inbox is never refused.
 func (m *Module) requireVerifiedFrom(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
-	content, err := outboundmessages.BroadcastContent(b)
+	content, err := contentOf(b)
 	if err != nil {
 		return err
 	}
@@ -420,7 +420,7 @@ func (m *Module) requireVerifiedFrom(ctx context.Context, s *ent.Scoped, b *ent.
 // Automation's Publish applies to its send steps: content with nothing to send is ErrTextBlank,
 // a text over its Channel's limit as written ErrTextTooLong.
 func checkWritten(b *ent.Broadcast) error {
-	content, err := outboundmessages.BroadcastContent(b)
+	content, err := contentOf(b)
 	if err != nil {
 		return err
 	}
@@ -874,7 +874,11 @@ func (m *Module) SendEmailTest(ctx context.Context, s *ent.Scoped, id int64, to 
 	if err != nil {
 		return outboundmessages.Result{}, err
 	}
-	return m.out.SendEmailBroadcastTest(ctx, s, b, to)
+	test, err := broadcastTest(b)
+	if err != nil {
+		return outboundmessages.Result{}, err
+	}
+	return m.out.SendEmailBroadcastTest(ctx, s, test, to)
 }
 
 // SendSMSTest sends the SMS Broadcast id of the Workspace to the one phone number an author names,
@@ -887,7 +891,11 @@ func (m *Module) SendSMSTest(ctx context.Context, s *ent.Scoped, id int64, to ou
 	if err != nil {
 		return err
 	}
-	return m.out.SendSMSBroadcastTest(ctx, s, b, to)
+	test, err := broadcastTest(b)
+	if err != nil {
+		return err
+	}
+	return m.out.SendSMSBroadcastTest(ctx, s, test, to)
 }
 
 // ListFilter narrows the Broadcast list and orders it: the archived ones instead of the kept ones,

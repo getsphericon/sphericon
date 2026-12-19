@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
@@ -53,6 +54,8 @@ import (
 // Surfaces are the handlers the container builds for New to mount beside the ogen servers it builds
 // itself.
 type Surfaces struct {
+	// Workspaces resolves the collect key of the Collect API and the On-site form endpoints.
+	Workspaces *workspaces.Module
 	// Links serves the tracked links (`/e/`, `/c/`, internal/api/tracking).
 	Links http.Handler
 	// Hooks serves the Ingest hook (`/hooks/`, internal/api/hooks).
@@ -139,7 +142,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 
 	// Collect API — /collect (x-collect-key via generated SecurityHandler).
 	observer := intakeObserver{now: site.Clock}
-	collectKeys := apiauth.NewCollectSecurityHandler(client)
+	collectKeys := apiauth.NewCollectSecurityHandler(surfaces.Workspaces)
 	colSrv, err := collectapi.NewServer(
 		collectErrors{Handler: collect, observer: observer},
 		collectKeys,

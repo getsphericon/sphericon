@@ -3,6 +3,7 @@ package staffmembers
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
@@ -10,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // InvitationLink identifies a specific issue of an invitation without disclosing its activation link.
@@ -119,11 +121,16 @@ func (m *Module) DeliverInvitation(ctx context.Context, args DeliverInvitationAr
 	return deliveryErr
 }
 
+// errInvitationUndeliverable is a delivery the System sender refuses for good, or a sender that is
+// not configured: a refusal, so the job ends (the job runner cancels a refusal) and the failure shows
+// on the invitation. It wraps the sender's word.
+var errInvitationUndeliverable = validation.Unavailable("staff invitation delivery: the System sender refused it", i18n.ErrorsStaffInvitationUndeliverable)
+
 // mailInvitation mails the link through the System sender. Provider errors can echo the body, so
 // only their delivery classification is kept.
 func (m *Module) mailInvitation(ctx context.Context, recipient, link string) error {
 	if m.invitationSender == nil {
-		return messaging.ErrSenderConfiguration
+		return fmt.Errorf("%w: %w", errInvitationUndeliverable, messaging.ErrSenderConfiguration)
 	}
 	_, err := m.invitationSender.Send(ctx, messaging.EmailMessage{
 		Unsigned: true,
@@ -135,9 +142,9 @@ func (m *Module) mailInvitation(ctx context.Context, recipient, link string) err
 	case err == nil:
 		return nil
 	case errors.Is(err, messaging.ErrMessageRefused):
-		return messaging.ErrMessageRefused
+		return fmt.Errorf("%w: %w", errInvitationUndeliverable, messaging.ErrMessageRefused)
 	case errors.Is(err, messaging.ErrRefused), errors.Is(err, messaging.ErrSenderConfiguration):
-		return messaging.ErrSenderConfiguration
+		return fmt.Errorf("%w: %w", errInvitationUndeliverable, messaging.ErrSenderConfiguration)
 	default:
 		return errors.New("staff invitation delivery failed at the System sender")
 	}

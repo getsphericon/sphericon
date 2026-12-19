@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 )
 
 // SiteWebhooksRegenerateSecret replaces the endpoint's signing secret and returns the
@@ -25,12 +24,8 @@ func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params site
 func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhookInput, params siteapi.SiteWebhooksTestParams) (*siteapi.WebhookTestResult, error) {
 	scoped := workspaceScope(ctx)
 	eventType := resources.WebhookEventType(req.EventType)
-	if webhookendpoints.IsSuppressionAction(eventType) {
-		if err := requireSuppressionSubscription(ctx); err != nil {
-			return nil, err
-		}
-	}
-	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), eventType)
+	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), eventType,
+		func() error { return requireSuppressionSubscription(ctx) })
 	if err != nil {
 		return nil, err
 	}

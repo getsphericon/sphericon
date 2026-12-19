@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -88,8 +89,7 @@ func (m *Module) SilentIngestHooks(ctx context.Context, s *ent.Scoped) ([]*ent.I
 	err = s.OutboundMessage().Query().Where(
 		outboundmessage.IntegrationIDIn(ids...),
 		outboundmessage.ChannelEQ(channels.Email),
-		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
-		outboundmessage.Captured(false),
+		handedover.Counted(),
 		outboundmessage.SentAtGTE(start),
 		outboundmessage.SentAtLTE(now.Add(-24*time.Hour)),
 	).GroupBy(outboundmessage.FieldIntegrationID).Aggregate(ent.Count()).Scan(ctx, &sent)

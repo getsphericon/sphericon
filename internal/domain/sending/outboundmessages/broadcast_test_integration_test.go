@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -62,7 +61,7 @@ func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string
 		outboundmessages.Config{},
 		time.Now,
 	)
-	b := &ent.Broadcast{WorkspaceID: workspaceID, Channel: channels.Email, Subject: new("Launch"), Body: new(htmlBody), FromEmail: &address, IntegrationID: integrationID}
+	b := outboundmessages.BroadcastTest{Content: outboundmessages.EmailContent{Subject: "Launch", Body: htmlBody, FromEmail: address}, IntegrationID: integrationID}
 	// test writes: SendEmailBroadcastTest is the operation under test: every caller asserts which Integration sends the test and its result
 	return m.SendEmailBroadcastTest(context.Background(), asJane(env, workspaceID), b, outboundmessages.EmailTestAddress{Email: to})
 }

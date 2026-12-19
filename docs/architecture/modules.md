@@ -133,7 +133,7 @@ context's reason. Every module of the core is in its context. Identity, the bott
 Memberships (`domain-identity-base`, which imports no other domain module: every module may read a
 Workspace, ask a Permission or tell the Owners something), the raw-client holders `apitokens`, `consentrecords`,
 `invitations`, `joindomains`, `noticedelivery` (Notice delivery, which has no table: the Notices
-a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `signup` (the Sign-up,
+a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `sessions` (the console session's policy: how a session began, which are strong, how one falls back when a proof is gone, the epoch a token must carry; the site driver only signs it into the cookie), `signup` (the Sign-up,
 which has no table: every step that makes a User Verified with its first Workspace), `signupitems`,
 `signupsurveyresponses`, `signupswitch` (the sign-up switch, ADR 0237, which `instancestates` changes and audits and the Sign-up and `users` read in the transaction that creates a User), `staffmembers`, `suspension`, `users`, `usertombstones` and `workspacefeed`,
 and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `downloadlinks` (the one-time

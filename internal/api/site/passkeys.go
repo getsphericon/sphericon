@@ -88,9 +88,7 @@ func (h *Handlers) SitePasskeysFinishCheck(ctx context.Context, req *siteapi.Sit
 	if err := h.Passkeys.Check(ctx, u, login.PasskeyAssertion{Ceremony: params.PASSKEY.Or(""), Response: response}); err != nil {
 		return nil, err
 	}
-	sess := auth.GetSiteAuth(ctx).Session
-	sess.PasskeyCheckAt = h.Clock()
-	cookie, err := h.Sessions.Issue(u, sess)
+	cookie, err := h.Sessions.Issue(u, auth.GetSiteAuth(ctx).Session.WithPasskeyCheck(h.Clock()))
 	if err != nil {
 		return nil, err
 	}
@@ -133,11 +131,7 @@ func (h *Handlers) SitePasskeysRemove(ctx context.Context, req *siteapi.SitePass
 	if err != nil {
 		return nil, err
 	}
-	sess := auth.GetSiteAuth(ctx).Session
-	if removal.NoneLeft {
-		sess = sess.WithoutPasskeys()
-	}
-	cookie, err := h.Sessions.Issue(removal.User, sess)
+	cookie, err := h.Sessions.Issue(removal.User, removal.Session(auth.GetSiteAuth(ctx).Session))
 	if err != nil {
 		return nil, err
 	}
