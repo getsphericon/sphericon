@@ -2,6 +2,7 @@ import { Alert, Badge, Stack, Text } from '@mantine/core'
 import { useQuery, useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { DetailsBadge } from '../../../components/DetailsBadge.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
@@ -47,7 +48,7 @@ function AccountStatus({
   refused: boolean
 }) {
   const { t } = useTranslation()
-  const { state, checking } = access
+  const { state, report, checking } = access
   if (paused) {
     return (
       <Badge variant="light" color="yellow">
@@ -55,7 +56,8 @@ function AccountStatus({
       </Badge>
     )
   }
-  if (checking) {
+  // Only the first check has no status to keep; a check again keeps the last one on screen.
+  if (checking && !report) {
     return (
       <Badge variant="light" color="gray">
         {t(($) => $.settings.sendingProviders.account.checking)}
@@ -74,9 +76,17 @@ function AccountStatus({
       : { color: 'gray', label: t(($) => $.settings.sendingProviders.authorizationConfigured) },
   }
   return (
-    <Badge variant="light" color={statuses[state].color}>
+    <DetailsBadge
+      variant="light"
+      color={statuses[state].color}
+      details={
+        state === 'unconfirmed'
+          ? [t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint)]
+          : []
+      }
+    >
       {statuses[state].label}
-    </Badge>
+    </DetailsBadge>
   )
 }
 
@@ -125,12 +135,19 @@ function SendingAccount() {
 
 // The sections under the header, each a component over the account (SendingAccountSectionProps): a
 // new part of the setup adds one here.
-function AccountSections({
+export function AccountSections({
   workspace,
   connection,
   provider,
   senders,
-}: Omit<SendingAccountSectionProps, 'canManage'> & { senders: SiteIntegrationResource[] }) {
+  onAddSender,
+  onOpenSender,
+}: Omit<SendingAccountSectionProps, 'canManage'> & {
+  senders: SiteIntegrationResource[]
+  // PROTOTYPE: add and open a sender in the prototype's modals.
+  onAddSender?: () => void
+  onOpenSender?: (record: SiteIntegrationResource) => void
+}) {
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
   const section = { workspace, connection, provider, canManage }
@@ -151,7 +168,7 @@ function AccountSections({
   )?.hookState
   const refused = senders.some((record) => record.authorizationRefused)
   return (
-    <Stack gap="lg">
+    <Stack gap="xl">
       <StatusLine
         status={<AccountStatus access={access} paused={connection.paused} refused={refused} />}
       >
@@ -197,7 +214,7 @@ function AccountSections({
           >
             <SenderSetupSections workspace={workspace} senders={senders} />
           </QueryBoundary>
-          <SendingAccountSenders {...section} />
+          <SendingAccountSenders {...section} onAdd={onAddSender} onOpen={onOpenSender} />
         </>
       )}
     </Stack>

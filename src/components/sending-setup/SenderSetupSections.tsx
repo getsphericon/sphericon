@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Button, DataList, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { uniq } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
+import { headerControl } from '../headerControl.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { BusinessDetailsSetup } from './BusinessDetailsSetup.tsx'
@@ -49,7 +50,7 @@ export function SenderSetupSections({
     </QueryBoundary>
   )
   return (
-    <Stack gap="lg">
+    <Stack gap="xl">
       {email.length > 0 &&
         section(
           'readiness',
@@ -103,47 +104,92 @@ function ReadinessSection({
       : [],
   )
   return (
-    <SetupSection title={t(($) => $.settings.sendingProviders.setup.readinessTitle)}>
-      <Stack gap="xs">
-        <Text size="sm" c={marketing ? 'teal' : 'dimmed'}>
-          {marketing
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.marketingReady)
-            : t(($) => $.settings.sendingProviders.setup.marketingNotReady)}
-        </Text>
-        <Text size="sm" c={transactional ? 'teal' : 'dimmed'}>
-          {transactional
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalReady)
-            : t(($) => $.settings.sendingProviders.setup.transactionalNotReady)}
-        </Text>
-      </Stack>
-      {readiness
-        .filter(({ routeReady }) => !routeReady)
-        .map(({ id, name, routeHold }) => (
-          <Alert key={id} color="red" title={name}>
-            {routeHold
-              ? t(($) => $.holdReasons[routeHold])
-              : t(($) => $.settings.sendingProviders.emailSetupDetails.routeUnavailable)}
-          </Alert>
-        ))}
-      {!transactional && readiness.some(({ routeReady }) => routeReady) && (
-        <Alert color="yellow">
-          {t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalDefaultRequired)}
-        </Alert>
-      )}
-      {/* A sender whose Provider offers no way to set up delivery notifications has no section for
-          them, and still says that bounces and complaints do not come back. */}
-      {senders
-        .filter((sender) => deliveryFeedback(sender)?.warning === 'noAdapter')
-        .map((sender) => (
-          <Alert key={sender.id} color="yellow" title={sender.name}>
-            {t(($) => $.settings.integrations.feedback.missing)}
-          </Alert>
-        ))}
-      {canTest &&
-        ready.map((sender) => (
-          <TestSend key={sender.id} workspaceId={workspace.id} sender={sender} />
-        ))}
+    <SetupSection
+      title={t(($) => $.settings.sendingProviders.setup.readinessTitle)}
+      actions={
+        canTest &&
+        ready.length > 0 && (
+          <Button.Group>
+            {ready.map((sender) => (
+              <TestSend key={sender.id} workspaceId={workspace.id} sender={sender} />
+            ))}
+          </Button.Group>
+        )
+      }
+    >
+      <DataList>
+        <ReadinessRow
+          label={t(($) => $.settings.sendingProviders.setup.marketingTitle)}
+          ready={marketing}
+        />
+        <ReadinessRow
+          label={t(($) => $.settings.sendingProviders.setup.transactionalTitle)}
+          ready={transactional}
+          why={
+            !transactional && readiness.some(({ routeReady }) => routeReady)
+              ? t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalDefaultRequired)
+              : undefined
+          }
+        />
+        {readiness
+          .filter(({ routeReady }) => !routeReady)
+          .map(({ id, name, routeHold }) => (
+            <ReadinessRow
+              key={id}
+              label={name}
+              ready={false}
+              why={
+                routeHold
+                  ? t(($) => $.holdReasons[routeHold])
+                  : t(($) => $.settings.sendingProviders.emailSetupDetails.routeUnavailable)
+              }
+            />
+          ))}
+        {/* A sender whose Provider offers no way to set up delivery notifications has no section for
+            them, and still says that bounces and complaints do not come back. */}
+        {senders
+          .filter((sender) => deliveryFeedback(sender)?.warning === 'noAdapter')
+          .map((sender) => (
+            <ReadinessRow
+              key={sender.id}
+              label={sender.name}
+              ready
+              why={t(($) => $.settings.integrations.feedback.missing)}
+            />
+          ))}
+      </DataList>
     </SetupSection>
+  )
+}
+
+function ReadinessRow({
+  label,
+  ready,
+  why,
+}: {
+  label: string
+  ready: boolean
+  why?: string | undefined
+}) {
+  const { t } = useTranslation()
+  return (
+    <DataList.Item>
+      <DataList.ItemLabel>{label}</DataList.ItemLabel>
+      <DataList.ItemValue>
+        <Stack gap={2}>
+          <Text size="sm" c={ready ? 'teal' : 'dimmed'}>
+            {ready
+              ? t(($) => $.settings.sendingProviders.setup.ready)
+              : t(($) => $.settings.sendingProviders.setup.notReady)}
+          </Text>
+          {why && (
+            <Text size="sm" c="dimmed">
+              {why}
+            </Text>
+          )}
+        </Stack>
+      </DataList.ItemValue>
+    </DataList.Item>
   )
 }
 
@@ -159,30 +205,21 @@ function TestSend({
     mutation: siteIntegrationsTestSendMutation(),
     errorTitle: t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
     invalidate: false,
+    // The outcome of the send is a toast (ui.md "Errors"), not an alert left on the page.
+    successMessage: (result) =>
+      result.sender === 'system'
+        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, {
+            from: result.from,
+          })
+        : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, { from: result.from }),
   })
-  const result = test.data
   return (
-    <Stack gap="xs" align="start">
-      <Group>
-        <Button
-          variant="default"
-          loading={test.isPending}
-          onClick={() => test.mutate({ path: { workspaceId, id: sender.id } })}
-        >
-          {t(($) => $.settings.sendingProviders.setup.sendTestFrom, { name: sender.name })}
-        </Button>
-      </Group>
-      {result && (
-        <Alert color={result.sender === 'system' ? 'yellow' : 'green'}>
-          {result.sender === 'system'
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, {
-                from: result.from,
-              })
-            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, {
-                from: result.from,
-              })}
-        </Alert>
-      )}
-    </Stack>
+    <Button
+      {...headerControl}
+      loading={test.isPending}
+      onClick={() => test.mutate({ path: { workspaceId, id: sender.id } })}
+    >
+      {t(($) => $.settings.sendingProviders.setup.sendTestFrom, { name: sender.name })}
+    </Button>
   )
 }

@@ -1,9 +1,11 @@
-import { Alert, Button, DataList, Group, Loader, Stack, Text } from '@mantine/core'
+import { Button, DataList, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { headerControl } from '../../../components/headerControl.ts'
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
+import { useNotify } from '../../../hooks/useNotify.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
@@ -25,6 +27,7 @@ export function SendingAccountAccess({
   refused: boolean
 }) {
   const { t } = useTranslation()
+  const notify = useNotify()
   const { state, report, checking } = access
   const errorTitle = t(($) => $.settings.connections.loadError)
   const schema =
@@ -37,8 +40,37 @@ export function SendingAccountAccess({
   const unchecked = refused
     ? t(($) => $.settings.sendingProviders.account.accessRefusedStored)
     : t(($) => $.settings.sendingProviders.account.accessConfigured)
+  // The check's outcome is a toast (ui.md "Errors"): the report changes in place and says little.
+  const onCheck = async () => {
+    const found = await access.recheck()
+    const outcomes = {
+      working: {
+        outcome: 'success',
+        message: t(($) => $.settings.sendingProviders.account.accessWorks),
+      },
+      refused: {
+        outcome: 'error',
+        message: t(($) => $.settings.sendingProviders.account.accessRefused),
+      },
+      unconfirmed: {
+        outcome: 'warning',
+        message: t(($) => $.settings.sendingProviders.account.accessUnconfirmed),
+      },
+      unchecked: { outcome: 'info', message: unchecked },
+    } as const
+    notify(outcomes[found])
+  }
   return (
-    <SendingAccountSection title={t(($) => $.settings.sendingProviders.account.accessHeading)}>
+    <SendingAccountSection
+      title={t(($) => $.settings.sendingProviders.account.accessHeading)}
+      actions={
+        canManage && (
+          <Button {...headerControl} loading={checking} onClick={() => void onCheck()}>
+            {t(($) => $.settings.sendingProviders.account.checkAgain)}
+          </Button>
+        )
+      }
+    >
       <DataList>
         <Setting
           label={t(($) => $.settings.connections.name)}
@@ -75,35 +107,17 @@ export function SendingAccountAccess({
                 onCancel={close}
                 onDone={() => {
                   close()
-                  access.recheck()
+                  void access.recheck()
                 }}
               />
             )}
           />
         )}
       </DataList>
-      <Stack gap="xs" aria-live="polite">
-        {checking && (
-          <Group gap="xs">
-            <Loader size="sm" />
-            <Text>{t(($) => $.settings.sendingProviders.account.checking)}</Text>
-          </Group>
-        )}
-        {!checking && state === 'unchecked' && <Text>{unchecked}</Text>}
-        {!checking && state === 'unconfirmed' && (
-          <Alert color="yellow">
-            {t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint)}
-          </Alert>
-        )}
-        {!checking && report && <ConnectionCheckReport report={report} separateWebhook />}
-      </Stack>
-      {canManage && (
-        <Group>
-          <Button variant="default" loading={checking} onClick={access.recheck}>
-            {t(($) => $.settings.sendingProviders.account.checkAgain)}
-          </Button>
-        </Group>
-      )}
+      {/* A check under way keeps the last report on screen (ui.md "Loading": a refresh keeps the
+          current data); its button spins. */}
+      {state === 'unchecked' && !report && <Text size="sm">{unchecked}</Text>}
+      {report && <ConnectionCheckReport report={report} separateWebhook />}
     </SendingAccountSection>
   )
 }

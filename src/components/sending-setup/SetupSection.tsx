@@ -12,17 +12,20 @@ export function SetupSection({
   title,
   done,
   doneText,
+  actions,
   children,
 }: {
   title: string
   done?: boolean
-  doneText?: string
+  doneText?: ReactNode
+  // The section's controls, at the right of its header (ui.md "Page header").
+  actions?: ReactNode
   children?: ReactNode
 }) {
   const { t } = useTranslation()
   const headingId = useId()
   return (
-    <Stack component="section" aria-labelledby={headingId} gap="sm">
+    <Stack component="section" aria-labelledby={headingId} gap="md">
       <PageHeader
         order={4}
         title={title}
@@ -36,7 +39,9 @@ export function SetupSection({
             </Badge>
           )
         }
-      />
+      >
+        {actions}
+      </PageHeader>
       {done && doneText ? <Text size="sm">{doneText}</Text> : children}
     </Stack>
   )

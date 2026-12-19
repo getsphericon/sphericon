@@ -265,6 +265,22 @@
   workspace_id: 20
   created_at: '{{daysAgo 110}}'
   updated_at: '{{daysAgo 110}}'
+# PROTOTYPE (sending providers): the native Amazon SES account's sender.
+- id: 20004
+  revision: 1
+  ingest_key: omik_test_brightpath_20004
+  name: 'Amazon SES · newsletters'
+  channel: email
+  provider: ses
+  connection_id: 20004
+  config_encrypted: '{{ encrypt "{\"from\":\"news@mail.brightpath.localhost\",\"fromName\":\"Brightpath\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 14
+  max_per_day: 50000
+  workspace_id: 20
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
 # The default is the dev Mailpit, so a broadcast or automation sent from Brightpath arrives in
 # the Mailpit UI. 127.0.0.1 because the daemon runs on the host (a bare `mailpit` name does not
 # resolve there); 1025 is the primary checkout's SMTP port, a linked worktree's is offset.

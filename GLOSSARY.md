@@ -1384,6 +1384,11 @@ _Avoid_: Dependency check, in-use check
 An external service or protocol available in the catalog. A Provider can offer several Capabilities
 and appear in several Categories. SMTP is a Provider in the same sense as Amazon SES.
 
+**Built-in provider**:
+A Provider the app supplies itself, used with no Connection: nothing to authorize, no account to add.
+A Workspace sets up its Integrations directly. The Test inbox is one.
+_Avoid_: Accountless provider, system provider
+
 **Category**:
 A catalog grouping that helps a Member find a Provider. Membership alone grants no Capability.
 
@@ -1433,7 +1438,7 @@ connect its provider first and verify its domain after; no send through it start
 _Avoid_: Provider (alone), ESP, sender, connector
 
 **Test inbox**:
-An Integration provider that sends nothing outside: the messages of an Outbound send through it are
+A Built-in provider that sends nothing outside: the messages of an Outbound send through it are
 kept as Captured messages and read in the app. It is chosen, set as default and rate-limited like any
 other Integration, and the send path has no case of its own for it. The way to see what a Workspace's
 mail would look like and do before any real provider or DNS exists.

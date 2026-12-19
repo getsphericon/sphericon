@@ -23,6 +23,10 @@ import { can } from '../../../utils/permissions.ts'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import {
+  SendingProvidersPrototype,
+  SendingProvidersSwitcher,
+} from './sendingProvidersPrototype/SendingProvidersPrototype.tsx'
 
 // Whether a capability sends messages, which makes the account's Provider a sending one.
 const SENDS: Record<ProviderCapability, boolean> = {
@@ -36,7 +40,18 @@ const SENDS: Record<ProviderCapability, boolean> = {
   smsCallbackSetup: false,
 }
 
+// PROTOTYPE: `?variant=` flips between the throwaway layouts; `current` is today's page.
 export function SendingProvidersPage() {
+  const { variant } = Route.useSearch()
+  return (
+    <>
+      {variant === 'current' ? <CurrentSendingProvidersPage /> : <SendingProvidersPrototype />}
+      {import.meta.env.DEV && <SendingProvidersSwitcher />}
+    </>
+  )
+}
+
+function CurrentSendingProvidersPage() {
   const { workspaceId } = Route.useParams()
   const { setup } = Route.useSearch()
   const navigate = Route.useNavigate()

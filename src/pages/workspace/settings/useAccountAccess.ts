@@ -53,16 +53,25 @@ export function useAccountAccess({
     }),
   )
   const report: ConnectionCheck | undefined = canCheck && !check.isError ? check.data : undefined
+  const state = canCheck ? stateOf(report) : 'unchecked'
+  // A check again resolves to the state it found, for the toast that says it.
+  const recheck = async (): Promise<AccessState> => {
+    const result = await check.refetch()
+    return stateOf(result.isError ? undefined : result.data)
+  }
+  return { state, report, checking: check.isFetching, recheck }
+}
+
+export type AccessState = 'working' | 'refused' | 'unconfirmed' | 'unchecked'
+
+// The access a check found: working or refused when the Provider answered, else unconfirmed.
+function stateOf(report: ConnectionCheck | undefined): AccessState {
   const answered =
     report !== undefined && report.access !== 'unknown' && report.issue !== 'temporarilyUnavailable'
-  let state: 'working' | 'refused' | 'unconfirmed' | 'unchecked' = 'unchecked'
-  if (canCheck) {
-    state = 'unconfirmed'
-    if (answered) {
-      state = report.access === 'available' ? 'working' : 'refused'
-    }
+  if (!answered) {
+    return 'unconfirmed'
   }
-  return { state, report, checking: check.isFetching, recheck: () => void check.refetch() }
+  return report.access === 'available' ? 'working' : 'refused'
 }
 
 export type AccountAccess = ReturnType<typeof useAccountAccess>

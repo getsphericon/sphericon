@@ -97,7 +97,8 @@ function SenderDetails({ workspaceId, id }: { workspaceId: string; id: string })
   )
 }
 
-function SenderHealth({
+// PROTOTYPE: exported for the prototype's sender modal.
+export function SenderHealth({
   workspaceId,
   sender,
   canManage,

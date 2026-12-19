@@ -96,6 +96,11 @@
   workspace_id: 20
   created_at: '{{daysAgo 110}}'
   updated_at: '{{daysAgo 110}}'
+- id: 20004 # PROTOTYPE (sending providers)
+  integration_id: 20004
+  workspace_id: 20
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
 - id: 21001
   integration_id: 21001
   workspace_id: 20

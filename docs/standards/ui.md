@@ -79,6 +79,11 @@ tables and controls use the width their layout provides.
   under it, so a second title never sits right under the page's with the Add beside it instead of
   beside the page's name. The sections after it (Confirmed opt-in) keep their `order={4}` headers.
   A page of sections of equal weight (API access's API tokens and Personal tokens) gives each its own `order={4}` header, with its Add when it has one.
+- Every control of a section sits at the right of its `order={4}` header (Check again, Send a test
+  email, Regenerate URL, Skip, Add sender), none at the left of its body: the header is where a
+  person looks for what the section can do. A form's own Cancel and Save stay at its end, and a
+  setting's pencil beside its value. What a control did is a toast (`useNotify`), not an alert left
+  in the section.
 - Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
   between them.
 - A header control is the theme's `quiet` button (`headerControl`,
@@ -170,6 +175,27 @@ tables and controls use the width their layout provides.
 - A departure from Cloudscape, which shows a resource's actions as buttons up to four and Delete
   among them: a destructive action is always in the menu, and an export of one resource's data is
   too, so the header holds what is done often and nothing that can do harm by a slip.
+
+## Spacing
+
+[Content layout](https://cloudscape.design/patterns/general/layout/) and Mantine's spacing scale.
+
+Three steps, each for one level of the page, so a section reads apart from the next and a block
+apart from the one under it. A page never sets a gap of its own between blocks.
+
+- **Between sections**: `xl`. A page's body under its header is one `Stack gap="xl"` of its sections
+  (an account's Access, Readiness, each setup step, Senders).
+- **Inside a section**: `md` between its blocks: its `order={4}` header, a `DataList`, a table, a
+  form, a row of buttons, a value to copy.
+- **Inside a block**: `xs` or less between what reads as one thing: a field's label and its input, a
+  value and the dimmed line under it (2px), a status and the text beside it.
+
+## Values to copy
+
+A value a person copies somewhere else (a hook URL, a key, a DNS record, a snippet) is
+`ReadOnlyValue` (`src/components/ReadOnlyValue.tsx`): Mantine's `CodeHighlight` with its copy button
+inside the block, named for the value ("Copy Hook URL"). No Copy button beside or under a block. A
+control that acts on the value (Regenerate URL) is a control of its section, in the section's header.
 
 ## Deleting
 
@@ -447,6 +473,10 @@ line, follows them.
   details and nothing to act on.
 - A dimmed line that is not about a status stays: a secondary value (an email under a name, a
   count under a figure) or an instruction.
+- A status is not an alert. A part of a page with a state (an account's access, a setup step's To
+  do, a Readiness line) shows it as its badge or its value; why, and what to do, is the badge's
+  popover or a dimmed line under the value, never an alert beside it that says the state again. A
+  checked thing is a row of the section's `DataList`, its finding a dimmed line under the value.
 
 This is `DetailsBadge` (`src/components/DetailsBadge.tsx`): a badge, and with `details` a button
 that opens them in a popover, by click, tap or keyboard. Cloudscape draws a status as an icon and
@@ -614,6 +644,15 @@ Every string in the app, a message, a button, a hint:
 - No "please", "thank you", ellipses, ampersands, "e.g.", "i.e." or "etc.".
 - "Select" or "choose", not "click". "Previous" and "following", not "above" and "below".
 - English only, a string in the `en` catalog (`src/AGENTS.md`).
+- A value set into a sentence stands out from the words around it, so the eye finds what is
+  particular to this case. A literal value, one a person types, pastes or matches character by
+  character (a domain, an email address, a URL, a key, a header, a field name), is inline code:
+  the string marks it `<code>{{domain}}</code>` and `Trans` renders it with
+  `components={{ code: <Code /> }}`, as API events' authentication does. A name a person gave (a
+  sender's, a contact's, a Broadcast's) is bold: `<strong>{{name}}</strong>`, which `Trans` renders
+  with no `components` (react-i18next's `transKeepBasicHtmlNodesFor`), as Cloudscape bolds the
+  resource's name in its delete modal. A value that stands alone (a heading, a label, a button, a
+  table cell, a field) is neither: nothing around it to stand out from.
 
 ## Not covered
 

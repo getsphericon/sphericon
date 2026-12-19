@@ -1,5 +1,5 @@
-import { EmptyState, Menu } from '@mantine/core'
-import { IconAdjustments, IconKey, IconStar, IconTrash } from '@tabler/icons-react'
+import { Button, EmptyState, Menu } from '@mantine/core'
+import { IconAdjustments, IconKey, IconPlus, IconStar, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,16 +20,23 @@ import { Route as editSenderRoute } from '../../../routes/workspaces/$workspaceI
 import { ProviderLimitModal } from '../ProviderLimitModal.tsx'
 import { useSenderActions } from '../useSenderActions.ts'
 import { accountSenders } from './accountSenders.ts'
+import { RowButton } from '../../../components/RowLink.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 
 // The account's senders with their Channel and default.
+// PROTOTYPE: `onAdd` adds a sender in the prototype's modal instead of today's page.
 export function SendingAccountSenders({
   workspace,
   connection,
   provider,
   canManage,
-}: SendingAccountSectionProps) {
+  onAdd,
+  onOpen,
+}: SendingAccountSectionProps & {
+  onAdd?: (() => void) | undefined
+  onOpen?: ((record: SiteIntegrationResource) => void) | undefined
+}) {
   const { t } = useTranslation()
   const listOptions = siteIntegrationsListOptions({ path: { workspaceId: workspace.id } })
   const { data: all } = useSuspenseQuery(listOptions)
@@ -49,27 +56,38 @@ export function SendingAccountSenders({
       title={t(($) => $.settings.sendingProviders.account.sendersHeading)}
       actions={
         canAdd &&
-        rows.length > 0 && (
+        rows.length > 0 &&
+        (onAdd ? (
+          <Button variant="default" leftSection={<IconPlus size={16} />} onClick={onAdd}>
+            {t(($) => $.settings.sendingProviders.addSender)}
+          </Button>
+        ) : (
           <AddButtonLink
             label={t(($) => $.settings.sendingProviders.addSender)}
             to={newSenderRoute.to}
             params={params}
           />
-        )
+        ))
       }
     >
       <DataTable
         refreshQueryKey={listOptions.queryKey}
         data={rows}
         getRowId={(record) => record.id}
-        rowClick="none"
+        rowClick={onOpen ? { open: onOpen } : 'none'}
         emptyState={
           <EmptyState title={t(($) => $.settings.sendingProviders.account.noSenders)}>
             {canAdd && (
               <EmptyState.Actions>
-                <ButtonLink variant="default" to={newSenderRoute.to} params={params}>
-                  {t(($) => $.settings.sendingProviders.addSender)}
-                </ButtonLink>
+                {onAdd ? (
+                  <Button variant="default" onClick={onAdd}>
+                    {t(($) => $.settings.sendingProviders.addSender)}
+                  </Button>
+                ) : (
+                  <ButtonLink variant="default" to={newSenderRoute.to} params={params}>
+                    {t(($) => $.settings.sendingProviders.addSender)}
+                  </ButtonLink>
+                )}
               </EmptyState.Actions>
             )}
           </EmptyState>
@@ -78,14 +96,17 @@ export function SendingAccountSenders({
           {
             accessorKey: 'name',
             header: t(($) => $.settings.integrations.nameLabel),
-            cell: ({ row: { original: record } }) => (
-              <AnchorLink
-                to={senderRoute.to}
-                params={{ workspaceId: workspace.id, senderId: record.id }}
-              >
-                {record.name}
-              </AnchorLink>
-            ),
+            cell: ({ row: { original: record } }) =>
+              onOpen ? (
+                <RowButton onClick={() => onOpen(record)}>{record.name}</RowButton>
+              ) : (
+                <AnchorLink
+                  to={senderRoute.to}
+                  params={{ workspaceId: workspace.id, senderId: record.id }}
+                >
+                  {record.name}
+                </AnchorLink>
+              ),
           },
           {
             id: 'sender',

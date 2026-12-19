@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import { headerControl } from '../headerControl.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
-import { InboundForm, SmsCallbackDetails } from './InboundForm.tsx'
+import { InboundForm, RegenerateHookUrlButton, SmsCallbackDetails } from './InboundForm.tsx'
 import { deliveryNoticesSet, isConnectedSms } from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
 import { useProviderName } from './useProviderName.ts'
@@ -33,6 +34,7 @@ export function DeliveryNoticesSetup({
         : t(($) => $.settings.integrations.smsCallbacks.registered, { provider })
   }
   let body
+  let actions
   if (!canManage) {
     body = <Alert>{t(($) => $.settings.sendingProviders.setup.noticesPermission)}</Alert>
   } else if (isConnectedSms(sender)) {
@@ -47,6 +49,16 @@ export function DeliveryNoticesSetup({
       </Stack>
     )
   } else {
+    actions = (
+      <Button.Group>
+        <RegenerateHookUrlButton workspaceId={workspaceId} id={sender.id} telegram={false} />
+        {!done && (
+          <Button {...headerControl} onClick={() => setLeft(true)}>
+            {t(($) => $.settings.integrations.feedback.skip)}
+          </Button>
+        )}
+      </Button.Group>
+    )
     body = (
       <QueryBoundary
         fallback={<BlockSkeleton />}
@@ -58,6 +70,7 @@ export function DeliveryNoticesSetup({
           onClose={() => setLeft(true)}
           onSaved={() => undefined}
           onSkip={() => setLeft(true)}
+          mode="setting"
         />
       </QueryBoundary>
     )
@@ -67,6 +80,7 @@ export function DeliveryNoticesSetup({
       title={t(($) => $.settings.sendingProviders.setup.noticesTitle, { name: sender.name })}
       done={done}
       doneText={doneText}
+      actions={actions}
     >
       {body}
     </SetupSection>

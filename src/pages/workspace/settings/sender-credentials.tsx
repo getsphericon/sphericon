@@ -109,7 +109,8 @@ function SenderTaskDetails({ workspaceId, senderId, repair }: SenderTask) {
   )
 }
 
-function SenderTaskForm({
+// PROTOTYPE: exported for the prototype's sender modal.
+export function SenderTaskForm({
   workspaceId,
   sender,
   repair,

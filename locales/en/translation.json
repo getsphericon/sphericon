@@ -4231,7 +4231,8 @@
         "sesUserHint": "The user name the sender posts with: your EventBridge API destination's connection, or your own forwarder. Point it at the hook URL above.",
         "telegramDescription": "Telegram posts the bot's updates here. sphericon set the bot's webhook to this URL and checks its secret itself.",
         "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one",
-        "title": "Inbound callbacks: {{name}}"
+        "title": "Inbound callbacks: {{name}}",
+        "editAdapter": "Edit inbound adapter"
       },
       "inboxExplanation": "The Test inbox keeps every message it is given and delivers none. Read them on the Captured messages page. A workspace has one.",
       "issuesTitle": "Provider issues: {{name}}",
@@ -4703,7 +4704,7 @@
         "businessDetailsDone": "The postal address and the Consent statement are in place.",
         "businessDetailsTitle": "Business details for marketing email",
         "domainTitle": "Sending domain {{domain}}",
-        "domainVerified": "{{domain}} is verified. Every sender on it shares it.",
+        "domainVerified": "<code>{{domain}}</code> is verified. Every sender on it shares it.",
         "done": "Done",
         "marketingNotReady": "Not ready for marketing email",
         "noticesDone": "Delivery notifications are set up.",
@@ -4712,7 +4713,11 @@
         "readinessTitle": "Readiness",
         "sendTestFrom": "Send a test email from {{name}}",
         "toDo": "To do",
-        "transactionalNotReady": "Not ready for transactional email"
+        "transactionalNotReady": "Not ready for transactional email",
+        "marketingTitle": "Marketing email",
+        "transactionalTitle": "Transactional email",
+        "ready": "Ready",
+        "notReady": "Not ready"
       },
       "setupRepair": "Repair sender setup",
       "setupRepairNotRequired": "This account has no unresolved sender setup",

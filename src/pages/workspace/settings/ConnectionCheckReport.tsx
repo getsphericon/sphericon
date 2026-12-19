@@ -1,4 +1,5 @@
-import { Alert, Group, Stack, Text } from '@mantine/core'
+import { DataList, Stack, Text } from '@mantine/core'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -56,44 +57,75 @@ export function ConnectionCheckReport({
       report.accountBalance.amount,
     )
 
+  const issue = (value: ConnectionCheckIssue | undefined) =>
+    value && (
+      <Text size="sm" c="dimmed">
+        {issues[value]}
+      </Text>
+    )
+
   return (
-    <Stack gap="sm" aria-live="polite">
-      <Group justify="space-between">
-        <Text>{t(($) => $.settings.connectionCheck.access)}</Text>
-        <Text fw={500}>{state(report.access)}</Text>
-      </Group>
-      {report.issue && <Alert color="yellow">{issues[report.issue]}</Alert>}
+    <DataList aria-live="polite">
+      <ReportRow
+        label={t(($) => $.settings.connectionCheck.access)}
+        value={state(report.access)}
+        below={issue(report.issue)}
+      />
       {report.permissions.map((permission) => (
-        <Group key={permission.permission} justify="space-between">
-          <Text>
-            {permission.permission === ACCOUNT_BALANCE_READ_PERMISSION
+        <ReportRow
+          key={permission.permission}
+          label={
+            permission.permission === ACCOUNT_BALANCE_READ_PERMISSION
               ? t(($) => $.settings.connectionCheck.balancePermission)
-              : permission.permission}
-          </Text>
-          <Text fw={500}>{state(permission.availability)}</Text>
-        </Group>
+              : permission.permission
+          }
+          value={state(permission.availability)}
+        />
       ))}
       {balance && (
-        <Group justify="space-between">
-          <Text>{t(($) => $.settings.connectionCheck.balance)}</Text>
-          <Text fw={500}>{balance}</Text>
-        </Group>
+        <ReportRow label={t(($) => $.settings.connectionCheck.balance)} value={balance} />
       )}
-      {report.features.map(
-        (feature) =>
-          capabilities[feature.capability] && (
-            <Stack key={feature.capability} gap={4}>
-              <Group justify="space-between">
-                <Text>{capabilities[feature.capability]}</Text>
-                <Text fw={500}>{state(feature.availability)}</Text>
-              </Group>
-              {feature.hookState && !(separateWebhook && feature.capability === 'telegramBot') && (
-                <Text size="sm">{hooks[feature.hookState]}</Text>
-              )}
-              {feature.issue && <Text size="sm">{issues[feature.issue]}</Text>}
-            </Stack>
-          ),
-      )}
-    </Stack>
+      {report.features.map((feature) => {
+        const label = capabilities[feature.capability]
+        if (!label) {
+          return null
+        }
+        const hook =
+          feature.hookState && !(separateWebhook && feature.capability === 'telegramBot') ? (
+            <Text size="sm" c="dimmed">
+              {hooks[feature.hookState]}
+            </Text>
+          ) : null
+        return (
+          <ReportRow
+            key={feature.capability}
+            label={label}
+            value={state(feature.availability)}
+            below={
+              <>
+                {hook}
+                {issue(feature.issue)}
+              </>
+            }
+          />
+        )
+      })}
+    </DataList>
+  )
+}
+
+// ReportRow is one checked thing of the report, as a row of the settings' DataList; what the check
+// found wrong with it is a line under its value, not an alert.
+function ReportRow({ label, value, below }: { label: string; value: string; below?: ReactNode }) {
+  return (
+    <DataList.Item>
+      <DataList.ItemLabel>{label}</DataList.ItemLabel>
+      <DataList.ItemValue>
+        <Stack gap={2}>
+          <Text size="sm">{value}</Text>
+          {below}
+        </Stack>
+      </DataList.ItemValue>
+    </DataList.Item>
   )
 }

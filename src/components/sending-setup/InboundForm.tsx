@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Alert, Button, DataList, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -25,9 +25,10 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { CodeBlock } from '../CodeBlock.tsx'
-import { CopyTextButton } from '../CopyTextButton.tsx'
+import { Setting } from '../../pages/workspace/settings/Setting.tsx'
+import { headerControl } from '../headerControl.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
+import { ReadOnlyValue } from '../ReadOnlyValue.tsx'
 import { useProviderName } from './useProviderName.ts'
 
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206). The
@@ -90,12 +91,16 @@ export function InboundForm({
   onClose,
   onSaved = onClose,
   onSkip,
+  mode = 'inline',
 }: {
   workspaceId: string
   id: string
   onClose: () => void
   onSaved?: (sender: SiteIntegrationResource) => void
   onSkip?: (sender: SiteIntegrationResource) => void
+  // PROTOTYPE: 'setting' shows the adapter as a setting whose pencil opens 'adapterForm' in a modal
+  // (ui.md "Settings"); 'inline' is today's form on the page.
+  mode?: 'inline' | 'setting' | 'adapterForm'
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
@@ -308,13 +313,52 @@ export function InboundForm({
     })
   }
 
+  const adapterSelect =
+    adapters.length === 0 ? null : (
+      <form.AppField name="inbound">
+        {(field) => (
+          <field.SelectOfField<SiteInboundInput | null | undefined>
+            label={t(($) => $.settings.integrations.inbound.adapter)}
+            placeholder={t(($) => $.settings.integrations.inbound.noAdapter)}
+            data={adapters.map((a) => ({ value: a, label: adapterLabels[a] }))}
+            toOption={(value) => value?.adapter ?? null}
+            // A newly chosen adapter starts blank: nothing of another carries over.
+            fromOption={(option) => {
+              const chosen = adapters.find((a) => a === option)
+              return chosen === undefined ? null : BLANK[chosen]()
+            }}
+            clearable
+          />
+        )}
+      </form.AppField>
+    )
+
+  if (mode === 'adapterForm') {
+    return (
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack>
+          {adapterSelect}
+          {adapterFields()}
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose}>
+              {t(($) => $.actions.cancel)}
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              {t(($) => $.settings.integrations.inbound.save)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+    )
+  }
+
   return (
     <>
       <Stack>
         {onSkip && !saved && (
-          <Alert color="yellow" title={t(($) => $.settings.integrations.feedback.missing)}>
+          <Text c="dimmed" size="sm">
             {t(($) => $.settings.integrations.feedback.missingBody)}
-          </Alert>
+          </Text>
         )}
         <Text c="dimmed" size="sm">
           {texts.description}
@@ -323,19 +367,25 @@ export function InboundForm({
           <Text size="sm" fw={500}>
             {t(($) => $.settings.integrations.inbound.hookUrl)}
           </Text>
-          <CodeBlock>{data.hookUrl}</CodeBlock>
-          <Group>
-            <CopyTextButton value={data.hookUrl} size="compact-sm" />
-            <Button
-              size="compact-sm"
-              variant="light"
-              loading={regenerate.isPending}
-              disabled={busy}
-              onClick={onRegenerate}
-            >
-              {t(($) => $.settings.integrations.inbound.regenerate)}
-            </Button>
-          </Group>
+          <ReadOnlyValue
+            value={data.hookUrl}
+            copyLabel={t(($) => $.settings.copyValue, {
+              value: t(($) => $.settings.integrations.inbound.hookUrl),
+            })}
+          />
+          {mode !== 'setting' && (
+            <Group>
+              <Button
+                size="compact-sm"
+                variant="light"
+                loading={regenerate.isPending}
+                disabled={busy}
+                onClick={onRegenerate}
+              >
+                {t(($) => $.settings.integrations.inbound.regenerate)}
+              </Button>
+            </Group>
+          )}
         </Stack>
         {data.channel !== 'telegram' && (
           <DeliveryNoticeStatus lastReceivedAt={data.lastDeliveryNoticeAt} />
@@ -364,27 +414,29 @@ export function InboundForm({
             </Stack>
           </Alert>
         ) : null}
-        {telegram ? null : (
+        {mode === 'setting' && !telegram && adapters.length > 0 && (
+          <DataList>
+            <Setting
+              label={t(($) => $.settings.integrations.inbound.adapter)}
+              value={data.inbound ? adapterLabels[data.inbound.adapter] : undefined}
+              editLabel={t(($) => $.settings.integrations.inbound.editAdapter)}
+              errorTitle={saveError}
+              renderForm={(close) => (
+                <InboundForm
+                  workspaceId={workspaceId}
+                  id={id}
+                  mode="adapterForm"
+                  onClose={close}
+                  onSaved={close}
+                />
+              )}
+            />
+          </DataList>
+        )}
+        {telegram || mode === 'setting' ? null : (
           <SaveForm form={form} pending={mutation.isPending}>
             <Stack>
-              {adapters.length === 0 ? null : (
-                <form.AppField name="inbound">
-                  {(field) => (
-                    <field.SelectOfField<SiteInboundInput | null | undefined>
-                      label={t(($) => $.settings.integrations.inbound.adapter)}
-                      placeholder={t(($) => $.settings.integrations.inbound.noAdapter)}
-                      data={adapters.map((a) => ({ value: a, label: adapterLabels[a] }))}
-                      toOption={(value) => value?.adapter ?? null}
-                      // A newly chosen adapter starts blank: nothing of another carries over.
-                      fromOption={(option) => {
-                        const chosen = adapters.find((a) => a === option)
-                        return chosen === undefined ? null : BLANK[chosen]()
-                      }}
-                      clearable
-                    />
-                  )}
-                </form.AppField>
-              )}
+              {adapterSelect}
               {adapterFields()}
               <Group justify="flex-end">
                 {onSkip && (
@@ -438,8 +490,12 @@ export function SmsCallbackDetails({
           <Text size="sm" fw={500}>
             {t(($) => $.settings.integrations.inbound.hookUrl)}
           </Text>
-          <CodeBlock maw="100%">{sender.hookUrl}</CodeBlock>
-          <CopyTextButton value={sender.hookUrl} size="compact-sm" />
+          <ReadOnlyValue
+            value={sender.hookUrl}
+            copyLabel={t(($) => $.settings.copyValue, {
+              value: t(($) => $.settings.integrations.inbound.hookUrl),
+            })}
+          />
         </Stack>
       )}
       <DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />
@@ -462,5 +518,43 @@ export function DeliveryNoticeStatus({
           })
         : t(($) => $.settings.integrations.inbound.noDeliveryNotice)}
     </Text>
+  )
+}
+
+// PROTOTYPE: RegenerateHookUrlButton is the hook URL's Regenerate as a header control of the
+// Delivery notifications step: it confirms, then gives the sender a new hook key.
+export function RegenerateHookUrlButton({
+  workspaceId,
+  id,
+  telegram,
+}: {
+  workspaceId: string
+  id: string
+  telegram: boolean
+}) {
+  const { t } = useTranslation()
+  const confirm = useConfirmation()
+  const texts = useInboundTexts(telegram)
+  const regenerateError = t(($) => $.settings.integrations.inbound.regenerateError)
+  const regenerate = useResourceMutation({
+    mutation: siteIntegrationsRegenerateKeyMutation(),
+    successMessage: t(($) => $.settings.integrations.inbound.regenerated),
+    errorTitle: regenerateError,
+  })
+  return (
+    <Button
+      {...headerControl}
+      loading={regenerate.isPending}
+      onClick={() =>
+        confirm({
+          title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
+          description: texts.regenerateConfirm,
+          confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
+          onConfirm: () => regenerate.mutate({ path: { workspaceId, id } }),
+        })
+      }
+    >
+      {t(($) => $.settings.integrations.inbound.regenerate)}
+    </Button>
   )
 }

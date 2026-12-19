@@ -113,14 +113,18 @@ function ConnectSendingProvider() {
   )
 }
 
-function ProviderSetup({
+// PROTOTYPE: exported, and `startNew` skips the choice of a saved account, for the prototype's
+// /sending-providers/$providerId/accounts/new.
+export function ProviderSetup({
   workspaceId,
   provider,
   tile,
+  startNew = false,
 }: {
   workspaceId: string
   provider: SiteProviderCatalogEntry
   tile: ConnectTile
+  startNew?: boolean
 }) {
   const { providerId } = provider
   const { t } = useTranslation()
@@ -130,7 +134,7 @@ function ProviderSetup({
     queries: [siteConnectionsListOptions({ path }), siteIntegrationsListOptions({ path })],
   })
   const { data: connections } = connectionList
-  const [newAccount, setNewAccount] = useState(false)
+  const [newAccount, setNewAccount] = useState(startNew)
   const operation = provider.senderSetupMode === 'afterAccount' ? 'account' : 'knownSender'
   const [submissionId, setSubmissionId, removeSubmissionId] = useSessionStorage({
     key: `sending-${operation}-setup:${workspaceId}:${providerId}`,

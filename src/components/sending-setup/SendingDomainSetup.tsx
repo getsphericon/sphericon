@@ -1,6 +1,6 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Alert, Button, Code, Group, Stack, Text } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { siteSendingDomainsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
@@ -43,7 +43,14 @@ export function SendingDomainSetup({
     <SetupSection
       title={t(($) => $.settings.sendingProviders.setup.domainTitle, { domain })}
       done={record?.verified === true}
-      doneText={t(($) => $.settings.sendingProviders.setup.domainVerified, { domain })}
+      doneText={
+        <Trans
+          t={t}
+          i18nKey={($) => $.settings.sendingProviders.setup.domainVerified}
+          values={{ domain }}
+          components={{ code: <Code /> }}
+        />
+      }
     >
       <Stack>
         {record && (
