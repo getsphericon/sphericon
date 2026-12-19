@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -28,9 +27,9 @@ func holdout(env *testhelper.TestEnv) *ent.Scoped {
 }
 
 // setControlGroup changes Holdout's Control group through its settings, on the revision it reads.
-func setControlGroup(t *testing.T, env *testhelper.TestEnv, in workspaces.SetControlGroupInput) {
+func setControlGroup(t *testing.T, env *testhelper.TestEnv, in eligibility.SetControlGroupInput) {
 	t.Helper()
-	m := testhelper.Module[*workspaces.Module](env)
+	m := testhelper.Module[*eligibility.ControlGroups](env)
 	read, err := m.ControlGroup(t.Context(), holdout(env))
 	require.NoError(t, err)
 	in.Revision = new(read.Revision)
@@ -80,7 +79,7 @@ func TestTheReportComparesThePeriodsGroupsByHand(t *testing.T) {
 // read: 100 expected of 2,000, and 60 to 140 is ±4 standard deviations of a random draw.
 func TestTheControlGroupHoldsAboutItsShareAndKeepsIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	setControlGroup(t, env, workspaces.SetControlGroupInput{Enabled: new(true), Share: new(5)})
+	setControlGroup(t, env, eligibility.SetControlGroupInput{Enabled: new(true), Share: new(5)})
 
 	first := report(t, env)[0]
 	again := report(t, env)[0]
@@ -95,8 +94,8 @@ func TestTheControlGroupHoldsAboutItsShareAndKeepsIt(t *testing.T) {
 // A reset draws another group and starts a new period; the earlier one keeps its own report.
 func TestAResetDrawsAnotherGroupAndKeepsTheEarlierPeriod(t *testing.T) {
 	env := testhelper.Setup(t)
-	setControlGroup(t, env, workspaces.SetControlGroupInput{Enabled: new(true), Share: new(5)})
-	setControlGroup(t, env, workspaces.SetControlGroupInput{Reset: true})
+	setControlGroup(t, env, eligibility.SetControlGroupInput{Enabled: new(true), Share: new(5)})
+	setControlGroup(t, env, eligibility.SetControlGroupInput{Reset: true})
 
 	periods := report(t, env)
 	rows, err := holdout(env).ControlGroupPeriod().Query().

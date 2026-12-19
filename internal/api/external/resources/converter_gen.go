@@ -36,7 +36,6 @@ import (
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -44,6 +43,7 @@ import (
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -54,6 +54,8 @@ import (
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -2590,7 +2592,7 @@ func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) e
 	}
 	return externalapiFrequencyCapChannel
 }
-func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) external.FrequencyCap {
+func (c *ConverterImpl) FrequencyCapToResource(source frequencycap.Setting) external.FrequencyCap {
 	var externalapiFrequencyCap external.FrequencyCap
 	externalapiFrequencyCap.Channel = c.FrequencyCapChannelToResource(source.Channel)
 	externalapiFrequencyCap.Country = nilCountry(source.Country)
@@ -4103,7 +4105,7 @@ func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) exte
 	externalapiSendingDomainResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime8)
 	return externalapiSendingDomainResource
 }
-func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) external.SendingRules {
+func (c *ConverterImpl) SendingRulesToResource(source sendingrules.Rules) external.SendingRules {
 	var externalapiSendingRules external.SendingRules
 	externalapiSendingRules.FrequencyCaps = make([]external.FrequencyCap, len(source.FrequencyCaps))
 	for i := 0; i < len(source.FrequencyCaps); i++ {
@@ -4152,7 +4154,7 @@ func (c *ConverterImpl) SendingWindowHoursToResource(source window.OpenHours) ex
 	externalapiSendingWindowHours.EndMinute = minuteOfDay(source.EndMinute)
 	return externalapiSendingWindowHours
 }
-func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) external.SendingWindow {
+func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) external.SendingWindow {
 	var externalapiSendingWindow external.SendingWindow
 	externalapiSendingWindow.Channel = c.SendingWindowChannelToResource(source.Channel)
 	externalapiSendingWindow.Country = nilCountry(source.Country)

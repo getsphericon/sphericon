@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
@@ -60,6 +61,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -1162,14 +1165,14 @@ type Converter interface {
 	InboundAdapterNameToResource(source inboundadapter.Adapter) externalapi.InboundAdapterName
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	// goverter:useEmptyOnNil:slice
-	SendingRulesToResource(source workspaces.SendingRules) externalapi.SendingRules
-	FrequencyCapToResource(source workspaces.FrequencyCap) externalapi.FrequencyCap
+	SendingRulesToResource(source sendingrules.Rules) externalapi.SendingRules
+	FrequencyCapToResource(source frequencycap.Setting) externalapi.FrequencyCap
 	// goverter:useEmptyOnNil:slice
-	SendingWindowToResource(source workspaces.SendingWindow) externalapi.SendingWindow
+	SendingWindowToResource(source sendingwindow.Setting) externalapi.SendingWindow
 	SendingWindowHoursToResource(source window.OpenHours) externalapi.SendingWindowHours
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) externalapi.FrequencyCapChannel
-	// Only SMS has a Sending window (workspaces.HasSendingWindow).
+	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic

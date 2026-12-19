@@ -48,9 +48,12 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -769,15 +772,15 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) cont
 	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
 	return contactsFilter
 }
-func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput {
-	var workspacesSetControlGroupInput workspaces.SetControlGroupInput
+func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) eligibility.SetControlGroupInput {
+	var eligibilitySetControlGroupInput eligibility.SetControlGroupInput
 	if source != nil {
-		workspacesSetControlGroupInput.Revision = noRevision((*source).Revision)
-		workspacesSetControlGroupInput.Enabled = boolPtrIn((*source).Enabled)
-		workspacesSetControlGroupInput.Share = controlGroupSharePtrIn((*source).Share)
-		workspacesSetControlGroupInput.Reset = boolIn((*source).Reset)
+		eligibilitySetControlGroupInput.Revision = noRevision((*source).Revision)
+		eligibilitySetControlGroupInput.Enabled = boolPtrIn((*source).Enabled)
+		eligibilitySetControlGroupInput.Share = controlGroupSharePtrIn((*source).Share)
+		eligibilitySetControlGroupInput.Reset = boolIn((*source).Reset)
 	}
-	return workspacesSetControlGroupInput
+	return eligibilitySetControlGroupInput
 }
 func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfield.Type {
 	var customfieldType customfield.Type
@@ -1046,13 +1049,13 @@ func (c *InputsImpl) FrequencyCapChannelIn(source site.FrequencyCapChannel) chan
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) FrequencyCapIn(source site.FrequencyCapInput) workspaces.FrequencyCap {
-	var workspacesFrequencyCap workspaces.FrequencyCap
-	workspacesFrequencyCap.Channel = c.FrequencyCapChannelIn(source.Channel)
-	workspacesFrequencyCap.Country = nilCountryIn(source.Country)
-	workspacesFrequencyCap.MaxMessages = frequencyCapMaxMessagesIn(source.MaxMessages)
-	workspacesFrequencyCap.PeriodMinutes = frequencyCapPeriodMinutesIn(source.PeriodMinutes)
-	return workspacesFrequencyCap
+func (c *InputsImpl) FrequencyCapIn(source site.FrequencyCapInput) frequencycap.Setting {
+	var frequencycapSetting frequencycap.Setting
+	frequencycapSetting.Channel = c.FrequencyCapChannelIn(source.Channel)
+	frequencycapSetting.Country = nilCountryIn(source.Country)
+	frequencycapSetting.MaxMessages = frequencyCapMaxMessagesIn(source.MaxMessages)
+	frequencycapSetting.PeriodMinutes = frequencyCapPeriodMinutesIn(source.PeriodMinutes)
+	return frequencycapSetting
 }
 func (c *InputsImpl) HttpStepIn(source site.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
@@ -1813,24 +1816,24 @@ func (c *InputsImpl) SendingDomainsListFilter(source site.SiteSendingDomainsList
 	sendingdomainsListFilter.Verified = boolPtrIn(source.Verified)
 	return sendingdomainsListFilter
 }
-func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput {
-	var workspacesReplaceSendingRulesInput workspaces.ReplaceSendingRulesInput
+func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInput) sendingrules.ReplaceInput {
+	var sendingrulesReplaceInput sendingrules.ReplaceInput
 	if source != nil {
-		workspacesReplaceSendingRulesInput.Revision = noRevision((*source).Revision)
+		sendingrulesReplaceInput.Revision = noRevision((*source).Revision)
 		if (*source).FrequencyCaps != nil {
-			workspacesReplaceSendingRulesInput.FrequencyCaps = make([]workspaces.FrequencyCap, len((*source).FrequencyCaps))
+			sendingrulesReplaceInput.FrequencyCaps = make([]frequencycap.Setting, len((*source).FrequencyCaps))
 			for i := 0; i < len((*source).FrequencyCaps); i++ {
-				workspacesReplaceSendingRulesInput.FrequencyCaps[i] = c.FrequencyCapIn((*source).FrequencyCaps[i])
+				sendingrulesReplaceInput.FrequencyCaps[i] = c.FrequencyCapIn((*source).FrequencyCaps[i])
 			}
 		}
 		if (*source).SendingWindows != nil {
-			workspacesReplaceSendingRulesInput.SendingWindows = make([]workspaces.SendingWindowInput, len((*source).SendingWindows))
+			sendingrulesReplaceInput.SendingWindows = make([]sendingwindow.SettingInput, len((*source).SendingWindows))
 			for j := 0; j < len((*source).SendingWindows); j++ {
-				workspacesReplaceSendingRulesInput.SendingWindows[j] = c.SendingWindowIn((*source).SendingWindows[j])
+				sendingrulesReplaceInput.SendingWindows[j] = c.SendingWindowIn((*source).SendingWindows[j])
 			}
 		}
 	}
-	return workspacesReplaceSendingRulesInput
+	return sendingrulesReplaceInput
 }
 func (c *InputsImpl) SendingSetupOperation(source site.SendingSetupOperation) sendingsetupsubmission.Operation {
 	var sendingsetupsubmissionOperation sendingsetupsubmission.Operation
@@ -1872,12 +1875,12 @@ func (c *InputsImpl) SendingWindowChannelIn(source site.SendingWindowChannel) ch
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) SendingWindowIn(source site.SendingWindowInput) workspaces.SendingWindowInput {
-	var workspacesSendingWindowInput workspaces.SendingWindowInput
-	workspacesSendingWindowInput.Channel = c.SendingWindowChannelIn(source.Channel)
-	workspacesSendingWindowInput.Country = nilCountryIn(source.Country)
-	workspacesSendingWindowInput.Days = c.siteapiSendingWindowWeekInputToWorkspacesWindowWeek(source.Days)
-	return workspacesSendingWindowInput
+func (c *InputsImpl) SendingWindowIn(source site.SendingWindowInput) sendingwindow.SettingInput {
+	var sendingwindowSettingInput sendingwindow.SettingInput
+	sendingwindowSettingInput.Channel = c.SendingWindowChannelIn(source.Channel)
+	sendingwindowSettingInput.Country = nilCountryIn(source.Country)
+	sendingwindowSettingInput.Days = c.siteapiSendingWindowWeekInputToSendingwindowWeek(source.Days)
+	return sendingwindowSettingInput
 }
 func (c *InputsImpl) SignUp(source *site.SiteSignUpInput) signup.SignUpInput {
 	var signupSignUpInput signup.SignUpInput
@@ -2504,23 +2507,23 @@ func (c *InputsImpl) siteapiIntegrationOptionDependenciesToMapStringString(sourc
 func (c *InputsImpl) siteapiLocalTimeToString(source site.LocalTime) string {
 	return string(source)
 }
-func (c *InputsImpl) siteapiSendingWindowDayInputToWorkspacesWindowDay(source site.SendingWindowDayInput) workspaces.WindowDay {
-	var workspacesWindowDay workspaces.WindowDay
-	workspacesWindowDay.Open = source.Open
-	workspacesWindowDay.Opens = c.siteapiLocalTimeToString(source.Opens)
-	workspacesWindowDay.Closes = c.siteapiLocalTimeToString(source.Closes)
-	return workspacesWindowDay
+func (c *InputsImpl) siteapiSendingWindowDayInputToSendingwindowDay(source site.SendingWindowDayInput) sendingwindow.Day {
+	var sendingwindowDay sendingwindow.Day
+	sendingwindowDay.Open = source.Open
+	sendingwindowDay.Opens = c.siteapiLocalTimeToString(source.Opens)
+	sendingwindowDay.Closes = c.siteapiLocalTimeToString(source.Closes)
+	return sendingwindowDay
 }
-func (c *InputsImpl) siteapiSendingWindowWeekInputToWorkspacesWindowWeek(source site.SendingWindowWeekInput) workspaces.WindowWeek {
-	var workspacesWindowWeek workspaces.WindowWeek
-	workspacesWindowWeek.Monday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Monday)
-	workspacesWindowWeek.Tuesday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Tuesday)
-	workspacesWindowWeek.Wednesday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Wednesday)
-	workspacesWindowWeek.Thursday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Thursday)
-	workspacesWindowWeek.Friday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Friday)
-	workspacesWindowWeek.Saturday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Saturday)
-	workspacesWindowWeek.Sunday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Sunday)
-	return workspacesWindowWeek
+func (c *InputsImpl) siteapiSendingWindowWeekInputToSendingwindowWeek(source site.SendingWindowWeekInput) sendingwindow.Week {
+	var sendingwindowWeek sendingwindow.Week
+	sendingwindowWeek.Monday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Monday)
+	sendingwindowWeek.Tuesday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Tuesday)
+	sendingwindowWeek.Wednesday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Wednesday)
+	sendingwindowWeek.Thursday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Thursday)
+	sendingwindowWeek.Friday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Friday)
+	sendingwindowWeek.Saturday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Saturday)
+	sendingwindowWeek.Sunday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Sunday)
+	return sendingwindowWeek
 }
 func (c *InputsImpl) siteapiSiteOrderFeedRuleInputToOrderoriginRule(source site.SiteOrderFeedRuleInput) orderorigin.Rule {
 	var orderoriginRule orderorigin.Rule

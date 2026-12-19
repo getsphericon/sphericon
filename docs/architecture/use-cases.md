@@ -4,6 +4,8 @@
 
 ## Operation placement and call contract
 
+`workspaces` owns the Workspace's columns and its creation defaults, and identity writes no row of another context. A setting of the Workspace that another context's rows stand for is edited by the module that owns the rule, which moves the Workspace's revision through `workspaces.Module.EditSettingsIn`: the sending rules (`sendingrules`, over `frequencycap` and `sendingwindow`) and the Control group (`eligibility.ControlGroups`).
+
 **Use cases (ADR 0102, ADR 0112, component `usecase`).** An operation belongs to the domain module
 that owns its subject, which may compose the modules of its own context and of the contexts below.
 It is a use case only when that owner would have to call a module above it (a base module knows no

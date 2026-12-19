@@ -123,6 +123,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
@@ -1129,6 +1131,16 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*frequencycap.Module, error) {
 		return frequencycap.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
+	// The Workspace's sending rules (ADR 0134, ADR 0137), the caps and windows of their owners read
+	// and replaced as one setting on the Workspace's revision.
+	do.Lazy(func(i do.Injector) (*sendingrules.Module, error) {
+		return sendingrules.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
+			do.MustInvoke[*frequencycap.Module](i), sendingwindow.New()), nil
+	}),
+	// The Workspace's Control group as a setting (ADR 0163).
+	do.Lazy(func(i do.Injector) (*eligibility.ControlGroups, error) {
+		return eligibility.NewControlGroups(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
 	// The Outbound send module (ADR 0015): the one place an email leaves sphericon on a
 	// Workspace's behalf, for every send surface.
 	do.Lazy(func(i do.Injector) (*outboundmessages.Module, error) {
@@ -1647,6 +1659,8 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Workspaces:           do.MustInvoke[*workspaces.Module](i),
 		WorkspaceView:        do.MustInvoke[*workspaceview.UseCase](i),
 		Revenues:             do.MustInvoke[*orders.Revenues](i),
+		SendingRules:         do.MustInvoke[*sendingrules.Module](i),
+		ControlGroups:        do.MustInvoke[*eligibility.ControlGroups](i),
 		Contacts:             do.MustInvoke[*contacts.Module](i),
 		Erasure:              do.MustInvoke[*contacterasure.UseCase](i),
 		Segments:             do.MustInvoke[*segments.Module](i),
