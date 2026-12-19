@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 )
 
 // The consumers of the domain events that core owns (ADR 0101). Each is an entry of EventConsumers,
@@ -254,25 +255,24 @@ func isOrder(p events.Published) bool {
 }
 
 // OrderEventWorker reads an order Event into the Workspace's Orders. Jobs run concurrently and in
-// any order: Bus.RecordOrder takes a lock per Workspace, and an Event that arrives before the
+// any order: orderrecording.UseCase.RecordFromEvent takes a lock per Workspace, and an Event that arrives before the
 // Order Completed it names is held until that one comes.
 type OrderEventWorker struct {
 	river.WorkerDefaults[OrderEventArgs]
 
 	ent      *ent.Client
-	bus      *events.Bus
-	recorder events.OrderRecorder
+	recorder *orderrecording.UseCase
 }
 
-// NewOrderEventWorker is the orders consumer's worker over the raw client, which RecordOrder
-// opens the Event's transaction on through the bus, and the Orders module.
-func NewOrderEventWorker(client *ent.Client, bus *events.Bus, recorder events.OrderRecorder) *OrderEventWorker {
-	return &OrderEventWorker{ent: client, bus: bus, recorder: recorder}
+// NewOrderEventWorker is the orders consumer's worker over the raw client, whose scope of the Event's
+// Workspace the recording use case opens the Event's transaction on through the bus.
+func NewOrderEventWorker(client *ent.Client, recorder *orderrecording.UseCase) *OrderEventWorker {
+	return &OrderEventWorker{ent: client, recorder: recorder}
 }
 
 func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventArgs]) error {
 	args := job.Args
-	return w.bus.RecordOrder(ctx, w.ent, w.recorder, args.WorkspaceID, args.SourceRowID, args.OrderEvent(),
+	return w.recorder.RecordFromEvent(ctx, w.ent.Scoped(args.WorkspaceID), args.SourceRowID, args.OrderEvent(),
 		func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error {
 			return queueReactions(ctx, s, q, args)
 		})

@@ -236,7 +236,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	// calls for queue it through the client itself, which exists once the workers are registered.
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
-	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Bus, deps.Orders))
+	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
 	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.Connections))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))

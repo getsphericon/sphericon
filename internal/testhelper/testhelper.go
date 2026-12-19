@@ -722,7 +722,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
-		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*orderrecording.UseCase](injector)))
+		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		unscoped := do.MustInvoke[*ent.Unscoped](injector)
 		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSweepStoreOrdersWorker(unscoped, do.MustInvoke[*connections.Module](injector)))

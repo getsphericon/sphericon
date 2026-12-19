@@ -212,7 +212,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 		return args.Action
 	})
 	require.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, listedActions)
-	worker := jobs.NewOrderEventWorker(client, bus, testhelper.Module[*orderrecording.UseCase](env))
+	worker := jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env))
 
 	// Each job is worked in a transaction of its own, opened before either starts.
 	txs := make([]*sql.Tx, len(listed.Jobs))

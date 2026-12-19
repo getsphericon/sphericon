@@ -1347,7 +1347,7 @@ var usecasePackage = do.Package(
 		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
-		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+		return orderrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
 	// The Instance activity (ADR 0231): the one consumer that records the facts of adoption.
 	do.Lazy(func(i do.Injector) (*instanceactivity.UseCase, error) {

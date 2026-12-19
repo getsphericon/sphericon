@@ -37,8 +37,8 @@ const day = 24 * time.Hour
 func ago(d time.Duration) time.Time { return time.Now().Add(-d) }
 
 // completed is an Order Completed of 20.00 USD by the Contact at the given time.
-func completed(id string, contactID int64, at time.Time) events.OrderEvent {
-	return events.OrderEvent{
+func completed(id string, contactID int64, at time.Time) orders.OrderEvent {
+	return orders.OrderEvent{
 		Action:     orders.ActionCompleted,
 		Properties: map[string]any{"order_id": id, "total": 20.0, "currency": "USD"},
 		ContactID:  contactID, OccurredAt: at, EventID: "completed-" + id,
@@ -47,13 +47,13 @@ func completed(id string, contactID int64, at time.Time) events.OrderEvent {
 
 // record hands the order Event to the module in Emporium, as the orders subscriber does, and
 // returns the Order it is about.
-func record(t *testing.T, env *testhelper.TestEnv, ev events.OrderEvent) *ent.Order {
+func record(t *testing.T, env *testhelper.TestEnv, ev orders.OrderEvent) *ent.Order {
 	t.Helper()
 	return recordIn(t, env, fixtures.EmporiumID, ev)
 }
 
 // recordIn is record in the Workspace.
-func recordIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ev events.OrderEvent) *ent.Order {
+func recordIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ev orders.OrderEvent) *ent.Order {
 	t.Helper()
 	s := env.DB.Scoped(workspaceID)
 	// test writes: Prepare is the operation under test: every caller asserts the attribution of the Order it records
@@ -274,7 +274,7 @@ func TestAnOrderOfNoKnownContactIsUnattributed(t *testing.T) {
 func TestAnEarlyRefundMovesTheRevenueOfTheMessageTheOrderIsCreditedTo(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.EmporiumID)
-	refund := events.OrderEvent{
+	refund := orders.OrderEvent{
 		Action:     orders.ActionRefunded,
 		Properties: map[string]any{"order_id": "C-1", "total": 5.0, "currency": "USD"},
 		ContactID:  fixtures.ContactClickerBroadcastID, OccurredAt: ago(time.Hour), EventID: "refunded-C-1",
