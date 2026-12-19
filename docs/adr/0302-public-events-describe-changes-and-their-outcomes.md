@@ -8,7 +8,8 @@ build: [3085, 3093, 3094, 3095, 3096, 3097, 3098, 3099]
 Applies [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]].
 Amends ADRs 0053, 0079, 0083, 0123, 0153, 0185 and 0211 for common message actions,
 0013 and 0077 for email Confirmation naming, 0133 for field references, 0138 for
-Suppression provenance and 0165 and 0212 for Enrollment identity and outcomes.
+Suppression provenance, 0165 and 0212 for Enrollment identity and outcomes and 0263 for
+the registry's aliases.
 
 ## A message has one send outcome and can have many observations
 
