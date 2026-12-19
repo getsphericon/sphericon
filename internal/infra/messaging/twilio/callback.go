@@ -69,6 +69,7 @@ func (c *NumberCallbacks) Read(ctx context.Context, authorization map[string]str
 	var page struct {
 		Numbers []struct {
 			NumberCallback
+
 			Account string `json:"account_sid"`
 			Number  string `json:"phone_number"`
 			SID     string `json:"sid"`

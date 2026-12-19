@@ -253,5 +253,4 @@ func TestAccountSetupRecordsOnlyADefiniteCredentialRefusal(t *testing.T) {
 	saved, err := owner.SiteSendingSetupCreateAccount(ctx, input, post)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SendingSetupSavedSendingSetupOutcomeSum, saved.OneOf.Type)
-
 }
