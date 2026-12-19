@@ -37,8 +37,9 @@ const (
 )
 
 // RecordSendOutcome counts one send outcome for a provider on the global meter
-// provider (a no-op when telemetry is disabled).
-func RecordSendOutcome(ctx context.Context, provider providers.Provider, status SendStatus) {
+// provider (a no-op when telemetry is disabled). The provider is a label, not a member of a set: a
+// send names its Provider, a bounce or a complaint the Inbound adapter that reported it.
+func RecordSendOutcome(ctx context.Context, provider string, status SendStatus) {
 	counter, err := otel.Meter(otelScope).Int64Counter(
 		"email.send.outcomes",
 		metric.WithDescription("Email send outcomes by provider and status."),
@@ -47,7 +48,7 @@ func RecordSendOutcome(ctx context.Context, provider providers.Provider, status 
 		return
 	}
 	counter.Add(ctx, 1, metric.WithAttributes(
-		attribute.String("provider", string(provider)),
+		attribute.String("provider", provider),
 		attribute.String("status", string(status)),
 	))
 }
@@ -83,7 +84,7 @@ var _ DefaultFromer = (*instrumentedSender)(nil)
 
 func (s instrumentedSender) Send(ctx context.Context, msg EmailMessage) (Receipt, error) {
 	receipt, err := s.EmailSender.Send(ctx, msg)
-	RecordSendOutcome(ctx, s.provider, sendStatusOf(err))
+	RecordSendOutcome(ctx, string(s.provider), sendStatusOf(err))
 	return receipt, err
 }
 

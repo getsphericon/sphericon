@@ -109,14 +109,15 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 	if err != nil {
 		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or invalid src claim")
 	}
-	if !channels.Channel(c.Channel).Valid() {
+	channel, ok := channels.Parse(c.Channel)
+	if !ok {
 		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or unknown ch claim")
 	}
 	if c.WorkspaceID == 0 {
 		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing ws claim")
 	}
 	return linktarget.Unsubscribe{
-		Channel: channels.Channel(c.Channel), Source: source, Destination: c.Destination,
+		Channel: channel, Source: source, Destination: c.Destination,
 		WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, BroadcastID: c.BroadcastID,
 		OutboundMessageID: c.MessageID,
 	}, nil

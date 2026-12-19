@@ -54,3 +54,7 @@ func All() []Reason { return order.Members() }
 
 // Values is every reason, as an ent enum column takes them.
 func (Reason) Values() []string { return order.Values() }
+
+// Parse reads s as a Reason, the one way a stored or received string becomes one: ok is false for
+// a value that names none.
+func Parse(s string) (Reason, bool) { return order.Parse(s) }

@@ -3,25 +3,25 @@ package onsiteformdef
 
 // Rules hold the public conditions the browser uses to schedule display.
 type Rules struct {
-	Placement          string        `json:"placement,omitempty"`
-	DelaySeconds       int32         `json:"delaySeconds,omitempty"`
-	URLInclude         URLRule       `json:"urlInclude,omitzero"`
-	URLExclude         URLRule       `json:"urlExclude,omitzero"`
-	Device             string        `json:"device,omitempty"`
-	Visitor            string        `json:"visitor,omitempty"`
-	EntryCampaign      EntryCampaign `json:"entryCampaign,omitzero"`
-	EntryReferrer      URLRule       `json:"entryReferrer,omitzero"`
-	Manual             bool          `json:"manual,omitempty"`
-	ShowPopupDirectly  bool          `json:"showPopupDirectly,omitempty"`
-	Schedule           Schedule      `json:"schedule,omitzero"`
-	ScrollPercent      int32         `json:"scrollPercent,omitempty"`
-	ExitIntent         bool          `json:"exitIntent,omitempty"`
-	ClickSelector      string        `json:"clickSelector,omitempty"`
-	MinPages           int32         `json:"minPages,omitempty"`
-	Event              string        `json:"event,omitempty"`
-	Priority           string        `json:"priority,omitempty"`
-	CloseFrequency     string        `json:"closeFrequency,omitempty"`
-	CloseFrequencyDays int32         `json:"closeFrequencyDays,omitempty"`
+	Placement          string         `json:"placement,omitempty"`
+	DelaySeconds       int32          `json:"delaySeconds,omitempty"`
+	URLInclude         URLRule        `json:"urlInclude,omitzero"`
+	URLExclude         URLRule        `json:"urlExclude,omitzero"`
+	Device             Device         `json:"device,omitempty"`
+	Visitor            Visit          `json:"visitor,omitempty"`
+	EntryCampaign      EntryCampaign  `json:"entryCampaign,omitzero"`
+	EntryReferrer      URLRule        `json:"entryReferrer,omitzero"`
+	Manual             bool           `json:"manual,omitempty"`
+	ShowPopupDirectly  bool           `json:"showPopupDirectly,omitempty"`
+	Schedule           Schedule       `json:"schedule,omitzero"`
+	ScrollPercent      int32          `json:"scrollPercent,omitempty"`
+	ExitIntent         bool           `json:"exitIntent,omitempty"`
+	ClickSelector      string         `json:"clickSelector,omitempty"`
+	MinPages           int32          `json:"minPages,omitempty"`
+	Event              string         `json:"event,omitempty"`
+	Priority           Priority       `json:"priority,omitempty"`
+	CloseFrequency     CloseFrequency `json:"closeFrequency,omitempty"`
+	CloseFrequencyDays int32          `json:"closeFrequencyDays,omitempty"`
 }
 
 // EntryCampaign is the optional set of visit-entry marketing values a form matches.
@@ -41,8 +41,8 @@ type Schedule struct {
 
 // URLRule compares the current page URL using an operator in the site contract.
 type URLRule struct {
-	Operator string `json:"operator"`
-	Value    string `json:"value"`
+	Operator URLMatch `json:"operator"`
+	Value    string   `json:"value"`
 }
 
 // Audience tells the browser whether the form requires a private eligibility answer.

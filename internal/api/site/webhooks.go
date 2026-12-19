@@ -12,7 +12,7 @@ import (
 )
 
 // webhookResource maps the endpoint with its decrypted signing secret.
-func webhookResource(e webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointResource {
+func webhookResource(e webhookendpoints.Endpoint) (siteapi.SiteWebhookEndpointResource, error) {
 	return mapper.WebhookEndpointToResource(e)
 }
 
@@ -23,7 +23,11 @@ func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebh
 	if err != nil {
 		return nil, err
 	}
-	return mapper.WebhooksListPage(page.Map(webhookResource)), nil
+	listed, err := page.MapErr(webhookResource)
+	if err != nil {
+		return nil, err
+	}
+	return mapper.WebhooksListPage(listed), nil
 }
 
 func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWebhookInput, _ siteapi.SiteWebhooksCreateParams) (*siteapi.SiteWebhookEndpointResource, error) {
@@ -35,7 +39,11 @@ func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWe
 	if err != nil {
 		return nil, err
 	}
-	return new(webhookResource(e)), nil
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	return &resource, nil
 }
 
 func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebhooksGetParams) (*siteapi.SiteWebhookEndpointResource, error) {
@@ -46,7 +54,11 @@ func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebho
 	if err != nil {
 		return nil, err
 	}
-	return new(webhookResource(e)), nil
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	return &resource, nil
 }
 
 func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpdateWebhookInput, params siteapi.SiteWebhooksUpdateParams) (*siteapi.SiteWebhookEndpointResource, error) {
@@ -60,7 +72,11 @@ func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpda
 	if err != nil {
 		return nil, err
 	}
-	return new(webhookResource(e)), nil
+	resource, err := webhookResource(e)
+	if err != nil {
+		return nil, err
+	}
+	return &resource, nil
 }
 
 func (h *Handlers) SiteWebhooksDelete(ctx context.Context, params siteapi.SiteWebhooksDeleteParams) error {

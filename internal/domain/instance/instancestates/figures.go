@@ -78,7 +78,8 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	f.UsedExternalAPI = q.exists(client.ApiToken.Query().Where(apitoken.LastUsedAtGTE(since)).Exist(ctx))
 	f.WebhooksConfigured = q.exists(client.WebhookEndpoint.Query().Exist(ctx))
 	// The providers in use are those of kept Integrations: a deleted one is not set up (ADR 0099).
-	inUse, err := client.Integration.Query().Where(integration.DiscardedAtIsNil()).Unique(true).Select(integration.FieldProvider).Strings(ctx)
+	var inUse []providers.Provider
+	err = client.Integration.Query().Where(integration.DiscardedAtIsNil()).Unique(true).Select(integration.FieldProvider).Scan(ctx, &inUse)
 	if err != nil {
 		return figures{}, err
 	}
@@ -89,9 +90,7 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 	if err != nil {
 		return figures{}, err
 	}
-	for _, p := range inUse {
-		f.Providers = append(f.Providers, providers.Provider(p))
-	}
+	f.Providers = append(f.Providers, inUse...)
 	return f, nil
 }
 

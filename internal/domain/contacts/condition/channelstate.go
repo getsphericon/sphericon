@@ -2,7 +2,6 @@ package condition
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -11,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -25,12 +25,12 @@ type channelStateLeaf struct {
 // decodeChannelState reads a `channelState` leaf: the Channel, is or isNot, and at least one of the
 // contract's Channel states.
 func decodeChannelState(e entry) (node, error) {
-	channel, err := stateChannelOf(conditiontree.StateChannel(e.Channel))
+	channel, err := stateChannelOf(e.Channel)
 	if err != nil {
 		return nil, err
 	}
-	op := conditiontree.ChannelStateOperator(e.Operator)
-	if !slices.Contains(conditiontree.ChannelStateOperators, op) {
+	op, ok := closedset.Parse(e.Operator, conditiontree.ChannelStateOperators)
+	if !ok {
 		return nil, fmt.Errorf("a channel state is compared by one of %v, not %q", conditiontree.ChannelStateOperators, e.Operator)
 	}
 	if err := validation.MinItems(fieldname.States, len(e.States), conditionbounds.ChannelStatesMinItems); err != nil {
@@ -38,18 +38,35 @@ func decodeChannelState(e entry) (node, error) {
 	}
 	states := make([]eligibility.State, 0, len(e.States))
 	for _, st := range e.States {
-		if !slices.Contains(conditiontree.ChannelStates, st) {
-			return nil, fmt.Errorf("unknown channel state %q", st)
+		state, err := eligibilityStateOf(st)
+		if err != nil {
+			return nil, err
 		}
-		// The contract's states are Send eligibility's by value: the converters map the two member
-		// by member, so a state added on one side alone fails generation.
-		states = append(states, eligibility.State(st))
+		states = append(states, state)
 	}
 	return channelStateLeaf{channel: channel, states: states, negated: op == conditiontree.IsNot}, nil
 }
 
+// eligibilityStateOf is the Send eligibility state the contract's channel state names.
+func eligibilityStateOf(st conditiontree.ChannelState) (eligibility.State, error) {
+	switch st {
+	case conditiontree.ChannelStateNone:
+		return eligibility.StateNone, nil
+	case conditiontree.ChannelStateMayReceive:
+		return eligibility.StateMayReceive, nil
+	case conditiontree.ChannelStateNeedsConfirmation:
+		return eligibility.StateNeedsConfirmation, nil
+	case conditiontree.ChannelStateOptedOut:
+		return eligibility.StateOptedOut, nil
+	case conditiontree.ChannelStateSuppressed:
+		return eligibility.StateSuppressed, nil
+	}
+	return "", fmt.Errorf("unknown channel state %q", st)
+}
+
 // stateChannelOf is the Channel a channelState leaf names, or a refusal of one outside the contract.
-func stateChannelOf(c conditiontree.StateChannel) (channels.Channel, error) {
+func stateChannelOf(raw string) (channels.Channel, error) {
+	c, _ := closedset.Parse(raw, conditiontree.StateChannels)
 	switch c {
 	case conditiontree.StateEmail:
 		return channels.Email, nil
@@ -58,7 +75,7 @@ func stateChannelOf(c conditiontree.StateChannel) (channels.Channel, error) {
 	case conditiontree.StateTelegram:
 		return channels.Telegram, nil
 	}
-	return "", fmt.Errorf("unknown channel state channel %q", c)
+	return "", fmt.Errorf("unknown channel state channel %q", raw)
 }
 
 // contact is the leaf as a predicate, read live through Send eligibility's one expression of the

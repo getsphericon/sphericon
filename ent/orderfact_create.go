@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // OrderFactCreate is the builder for creating a OrderFact entity.
@@ -78,7 +79,7 @@ func (_c *OrderFactCreate) SetOrderKey(v string) *OrderFactCreate {
 }
 
 // SetKind sets the "kind" field.
-func (_c *OrderFactCreate) SetKind(v orderfact.Kind) *OrderFactCreate {
+func (_c *OrderFactCreate) SetKind(v orderfactkind.Kind) *OrderFactCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // financialKey keeps a customer-supplied identifier out of financial history. Quoting each
@@ -40,15 +41,15 @@ type balance struct {
 	cancelled bool
 }
 
-func (b *balance) apply(kind orderfact.Kind, amount *int64) {
+func (b *balance) apply(kind orderfactkind.Kind, amount *int64) {
 	switch kind {
-	case orderfact.KindCompleted, orderfact.KindUpdated:
+	case orderfactkind.Completed, orderfactkind.Updated:
 		b.purchase = *amount
-	case orderfact.KindRefunded:
+	case orderfactkind.Refunded:
 		// No purchase can exceed MaxMinor. Cap only the running sum to prevent overflow;
 		// every individual refund is retained in full.
 		b.refunded = min(money.MaxMinor, b.refunded+*amount)
-	case orderfact.KindCancelled:
+	case orderfactkind.Cancelled:
 		b.cancelled = true
 	}
 }
@@ -79,7 +80,7 @@ type restatement struct {
 
 // retain inserts one fact of the Order. A redelivery, under any of its Event, completion and
 // refund identities, inserts nothing and widens nothing.
-func (r *restatement) retain(ctx context.Context, s *ent.Scoped, kind orderfact.Kind, p Parsed, eventKey string, at time.Time) error {
+func (r *restatement) retain(ctx context.Context, s *ent.Scoped, kind orderfactkind.Kind, p Parsed, eventKey string, at time.Time) error {
 	micro, nanos := sourceTime(at)
 	create := s.OrderFact().Create().SetOrderKey(orderKeyOf(s, r.ord)).SetKind(kind).
 		SetCurrency(r.ord.Currency).SetEventKey(eventKey).SetOccurredAt(micro).SetSubmicroNanos(nanos)
@@ -133,7 +134,7 @@ func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time
 	}
 	var opening int64
 	for _, fact := range facts {
-		if fact.Kind == orderfact.KindCompleted {
+		if fact.Kind == orderfactkind.Completed {
 			opening = *fact.Amount
 			break
 		}
@@ -152,10 +153,10 @@ func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time
 			continue
 		}
 		delta := b.net() - before
-		if fact.Kind == orderfact.KindCompleted {
+		if fact.Kind == orderfactkind.Completed {
 			delta += opening
 		}
-		movements = append(movements, newMovement(s, ord).SetKind(ordermovement.Kind(fact.Kind)).
+		movements = append(movements, newMovement(s, ord).SetKind(fact.Kind).
 			SetAmount(delta).SetOccurredAt(fact.OccurredAt))
 	}
 	if newLines {

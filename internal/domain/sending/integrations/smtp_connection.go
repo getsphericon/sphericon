@@ -46,7 +46,11 @@ func (m *Module) validateSMTPConnection(ctx context.Context, s *ent.Scoped, id i
 		return err
 	}
 	if adapter != nil {
-		return (adapterRule{takes: []inboundadapter.Adapter{inboundadapter.Adapter(account.Provider)}}).fits(*adapter)
+		var takes []inboundadapter.Adapter
+		if named, ok := inboundadapter.Named(account.Provider); ok {
+			takes = append(takes, named)
+		}
+		return (adapterRule{takes: takes}).fits(*adapter)
 	}
 	return nil
 }

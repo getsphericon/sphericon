@@ -65,7 +65,11 @@ func (m *Module) recordSMSStop(ctx context.Context, s *ent.Scoped, stop smsStop)
 	if err != nil {
 		return err
 	}
-	change, err := m.stopSMS(ctx, s, number, unsubscribe.Via(stop.Via), consentstamps.At(stop.At))
+	via, err := viaOf(stop.Via)
+	if err != nil {
+		return err
+	}
+	change, err := m.stopSMS(ctx, s, number, via, consentstamps.At(stop.At))
 	if err != nil {
 		return err
 	}

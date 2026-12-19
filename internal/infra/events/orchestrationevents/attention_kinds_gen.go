@@ -34,6 +34,36 @@ const (
 	AttentionStaffHold                           AttentionKind = "staffHold"
 )
 
+// AttentionKinds is every AttentionKind, in the contract's order.
+var AttentionKinds = []AttentionKind{
+	AttentionSendingDomainVerificationLost,
+	AttentionSendingDomainEnvelopeBroken,
+	AttentionIntegrationProviderStopped,
+	AttentionIntegrationProviderRefused,
+	AttentionBroadcastHeld,
+	AttentionAutomationCannotSend,
+	AttentionDeliverabilityWarning,
+	AttentionSendCapSpent,
+	AttentionProviderLimitSpent,
+	AttentionScheduledBroadcastOverSendCap,
+	AttentionIntegrationProviderProbation,
+	AttentionIntegrationProviderSandbox,
+	AttentionEnrollmentsFailed,
+	AttentionBroadcastFailed,
+	AttentionWebhookDisabled,
+	AttentionSendingDomainNotBulkReady,
+	AttentionIntegrationNoInboundAdapter,
+	AttentionIntegrationSilentIngestHook,
+	AttentionPostalAddressMissing,
+	AttentionConsentStatementMissing,
+	AttentionNotifyCapReached,
+	AttentionMailboxProviderRejectsSendingDomain,
+	AttentionEventSourceQuiet,
+	AttentionAutomationTriggerQuiet,
+	AttentionWorkspaceSuspended,
+	AttentionStaffHold,
+}
+
 type AttentionObjectType string
 
 // The values of the contract's AttentionWebhookObjectType enum, in its order.
@@ -47,3 +77,15 @@ const (
 	AttentionObjectEventSource           AttentionObjectType = "eventSource"
 	AttentionObjectWorkspace             AttentionObjectType = "workspace"
 )
+
+// AttentionObjectTypes is every AttentionObjectType, in the contract's order.
+var AttentionObjectTypes = []AttentionObjectType{
+	AttentionObjectSendingDomain,
+	AttentionObjectSendingDomainEnvelope,
+	AttentionObjectIntegration,
+	AttentionObjectBroadcast,
+	AttentionObjectAutomation,
+	AttentionObjectWebhookEndpoint,
+	AttentionObjectEventSource,
+	AttentionObjectWorkspace,
+}

@@ -20,6 +20,7 @@ import {
   siteSendingSetupTwilioRepairStatusOptions,
   siteSendingSetupTelegramRepairStatusOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
@@ -173,7 +174,8 @@ function AccountSections({
       <SendingAccountAccess {...section} access={access} refused={refused} />
       {canManage &&
         !connection.paused &&
-        (connection.providerId === 'twilio' || connection.providerId === 'telegram') && (
+        (connection.providerId === IntegrationProvider.TWILIO ||
+          connection.providerId === IntegrationProvider.TELEGRAM) && (
           <QueryBoundary fallback={null} errorTitle={t(($) => $.settings.integrations.loadError)}>
             <SenderRepairLink
               workspaceId={workspace.id}

@@ -155,6 +155,9 @@ func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, 
 // Owner identifies exactly one Contact or Visitor that holds a Binding or a Start token.
 type Owner struct{ ContactID, VisitorID *int64 }
 
+// StartCommand is the command a Telegram user sends to bind a chat, `/start <token>`.
+const StartCommand = "/start"
+
 // startToken is the token of a `/start <token>` message: `/start`, optionally addressed to a bot
 // (`/start@name`), then one word of what a Start token may be.
 func startToken(text string) (string, bool) {
@@ -162,7 +165,7 @@ func startToken(text string) (string, bool) {
 	if !found {
 		return "", false
 	}
-	if name, _, _ := strings.Cut(command, "@"); name != "/start" {
+	if name, _, _ := strings.Cut(command, "@"); name != StartCommand {
 		return "", false
 	}
 	token := strings.TrimSpace(rest)

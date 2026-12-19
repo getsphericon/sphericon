@@ -13,16 +13,19 @@ import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
+import { isOneOf } from '../../utils/oneOf.ts'
 import { AudienceChoices } from './AudienceChoices.tsx'
 import type { BroadcastValues } from './broadcastValues.ts'
 import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
+import { checklistRowIds } from './checklistRows.ts'
+import type { ChecklistRowId } from './checklistRows.ts'
 
 // What the edit page hands every Channel's form besides it (withForm's props, typed by these
 // examples): the open row, and the Send row of a draft, whose time is Schedule's own form.
 export interface ChecklistProps {
-  open: string | null
-  onOpen: (row: string | null) => void
+  open: ChecklistRowId | null
+  onOpen: (row: ChecklistRowId | null) => void
   sendRow: ChecklistRow | null
 }
 export const checklistProps: ChecklistProps = { open: null, onOpen: noop, sendRow: null }
@@ -199,7 +202,7 @@ export const BroadcastShell = withFieldGroup({
           variant="contained"
           styles={{ label: { paddingBlock: 6 } }}
           value={open}
-          onChange={onOpen}
+          onChange={(row) => onOpen(isOneOf(checklistRowIds, row) ? row : null)}
           keepMounted
           keepMountedMode="display-none"
         >

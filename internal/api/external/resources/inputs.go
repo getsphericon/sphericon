@@ -9,6 +9,7 @@ import (
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -138,6 +139,9 @@ import (
 // goverter:extend timeIn
 // goverter:extend enrollmentProgressStateIn
 type Inputs interface {
+	// goverter:enum:transform value
+	EnrollmentProgressState(source externalapi.EnrollmentProgressState) automationrun.ProgressState
+
 	// goverter:enum:transform value
 	PreviewWaitOutcome(source externalapi.PreviewWaitOutcome) automations.WaitOutcome
 
@@ -522,9 +526,13 @@ func stringPatch(o externalapi.OptString) patch.Field[string]   { return convert
 func namePatch(o externalapi.OptName) patch.Field[string]       { return convert.StringPatch(o) }
 func namePtrIn(o externalapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
-// customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
-func customFieldTypePatch(o externalapi.OptCustomFieldType) patch.Field[string] {
-	return convert.StringPatch(o)
+// customFieldTypePatch is a Custom field's new type through the enum's method.
+func customFieldTypePatch(c Inputs, o externalapi.OptCustomFieldType) patch.Field[customfield.Type] {
+	v, ok := o.Get()
+	if !ok {
+		return patch.Keep[customfield.Type]()
+	}
+	return patch.Set(c.CustomFieldType(v))
 }
 func nilStringPatch(o externalapi.OptNilString) patch.Field[string] { return convert.Patch(o) }
 func nilEmailPatch(o externalapi.OptNilEmailAddress) patch.Field[string] {
@@ -575,8 +583,12 @@ func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64 {
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
-func enrollmentProgressStateIn(o externalapi.OptEnrollmentProgressState) string {
-	return string(o.Or(""))
+func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressState) automationrun.ProgressState {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.EnrollmentProgressState(v)
 }
 
 func boolIn(o externalapi.OptBool) bool                       { return o.Or(false) }

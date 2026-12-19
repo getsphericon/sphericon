@@ -125,7 +125,7 @@ func (a *Module) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in I
 // User by its proof of the address (sessionEmail) passes none.
 func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address) error {
 	at := a.now()
-	role := membership.Role(inv.Role)
+	role := memberships.InvitedRole(inv.Role)
 	u, byInvitation, err := a.invitee(ctx, tx, inv, account, sessionEmail, at)
 	if err != nil {
 		return err

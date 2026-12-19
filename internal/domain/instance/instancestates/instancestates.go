@@ -113,6 +113,12 @@ func Effective(env Environment, stored bool) Setting {
 // it to the contract's enum.
 type LicenseFeature string
 
+const (
+	LicenseAudit     LicenseFeature = "audit"
+	LicenseRetention LicenseFeature = "retention"
+	LicenseStaff     LicenseFeature = "staff"
+)
+
 // License is what a Staff member sees about the Instance's License key.
 type License struct {
 	// Features are the License features in effect: none without a key or once it has lapsed

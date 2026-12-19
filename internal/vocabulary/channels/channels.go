@@ -34,3 +34,7 @@ func (Channel) Values() []string { return rank.Values() }
 
 // Valid reports whether c is a Channel: one a stored or signed value may name.
 func (c Channel) Valid() bool { return rank.Has(c) }
+
+// Parse reads s as a Channel, the one way a stored or received string becomes one: ok is false for
+// a value that names none.
+func Parse(s string) (Channel, bool) { return rank.Parse(s) }

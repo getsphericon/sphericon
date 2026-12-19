@@ -13,6 +13,7 @@ import {
   siteIntegrationsRegenerateKeyMutation,
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { IntegrationProvider } from '../../generated/site/types.gen.ts'
 import type {
   InboundAdapterName,
   SiteInbound,
@@ -102,7 +103,7 @@ export function InboundForm({
   const confirm = useConfirmation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
-  const telegram = data.provider === 'telegram'
+  const telegram = data.provider === IntegrationProvider.TELEGRAM
   // The read is the write's shape: its secrets are blank and its secretsSet and secretsRetiring
   // are taken and ignored by a write.
   const values: InboundValues = data

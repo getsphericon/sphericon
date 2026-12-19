@@ -53,12 +53,12 @@ func (c *ConverterImpl) Device(source forms.SiteOnsiteFormDevice) onsiteformdail
 func (c *ConverterImpl) DisplayRules(source onsiteformdef.Rules) forms.FormDisplayRules {
 	var formsapiFormDisplayRules forms.FormDisplayRules
 	formsapiFormDisplayRules.DelaySeconds = formOptInt(source.DelaySeconds)
-	formsapiFormDisplayRules.UrlInclude = formOptURLRule(source.URLInclude)
-	formsapiFormDisplayRules.UrlExclude = formOptURLRule(source.URLExclude)
-	formsapiFormDisplayRules.Device = formOptDevice(source.Device)
-	formsapiFormDisplayRules.Visitor = formOptVisit(source.Visitor)
+	formsapiFormDisplayRules.UrlInclude = formOptURLRule(c, source.URLInclude)
+	formsapiFormDisplayRules.UrlExclude = formOptURLRule(c, source.URLExclude)
+	formsapiFormDisplayRules.Device = formOptDevice(c, source.Device)
+	formsapiFormDisplayRules.Visitor = formOptVisit(c, source.Visitor)
 	formsapiFormDisplayRules.EntryCampaign = formOptCampaign(source.EntryCampaign)
-	formsapiFormDisplayRules.EntryReferrer = formOptURLRule(source.EntryReferrer)
+	formsapiFormDisplayRules.EntryReferrer = formOptURLRule(c, source.EntryReferrer)
 	formsapiFormDisplayRules.Manual = formOptBool(source.Manual)
 	formsapiFormDisplayRules.ShowPopupDirectly = formOptBool(source.ShowPopupDirectly)
 	formsapiFormDisplayRules.ScrollPercent = formOptInt(source.ScrollPercent)
@@ -67,8 +67,8 @@ func (c *ConverterImpl) DisplayRules(source onsiteformdef.Rules) forms.FormDispl
 	formsapiFormDisplayRules.MinPages = formOptInt(source.MinPages)
 	formsapiFormDisplayRules.Event = formOptString(source.Event)
 	formsapiFormDisplayRules.Placement = formOptString(source.Placement)
-	formsapiFormDisplayRules.Priority = formOptPriority(source.Priority)
-	formsapiFormDisplayRules.CloseFrequency = formOptFrequency(source.CloseFrequency)
+	formsapiFormDisplayRules.Priority = formOptPriority(c, source.Priority)
+	formsapiFormDisplayRules.CloseFrequency = formOptFrequency(c, source.CloseFrequency)
 	formsapiFormDisplayRules.CloseFrequencyDays = formOptInt(source.CloseFrequencyDays)
 	return formsapiFormDisplayRules
 }
@@ -124,6 +124,74 @@ func (c *ConverterImpl) ResponseContext(source forms.FormResponseContext) onsite
 	onsiteformsResponseContext.EntryReferrer = optionalString(source.EntryReferrer)
 	onsiteformsResponseContext.EntryCampaign = c.formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source.EntryCampaign.Value)
 	return onsiteformsResponseContext
+}
+func (c *ConverterImpl) RuleCloseFrequency(source onsiteformdef.CloseFrequency) forms.SiteOnsiteFormCloseFrequency {
+	var formsapiSiteOnsiteFormCloseFrequency forms.SiteOnsiteFormCloseFrequency
+	switch source {
+	case onsiteformdef.CloseAfterDays:
+		formsapiSiteOnsiteFormCloseFrequency = forms.SiteOnsiteFormCloseFrequencyAfterDays
+	case onsiteformdef.CloseNever:
+		formsapiSiteOnsiteFormCloseFrequency = forms.SiteOnsiteFormCloseFrequencyNever
+	case onsiteformdef.CloseNextVisit:
+		formsapiSiteOnsiteFormCloseFrequency = forms.SiteOnsiteFormCloseFrequencyNextVisit
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiSiteOnsiteFormCloseFrequency
+}
+func (c *ConverterImpl) RuleDevice(source onsiteformdef.Device) forms.SiteOnsiteFormDevice {
+	var formsapiSiteOnsiteFormDevice forms.SiteOnsiteFormDevice
+	switch source {
+	case onsiteformdef.DeviceDesktop:
+		formsapiSiteOnsiteFormDevice = forms.SiteOnsiteFormDeviceDesktop
+	case onsiteformdef.DeviceMobile:
+		formsapiSiteOnsiteFormDevice = forms.SiteOnsiteFormDeviceMobile
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiSiteOnsiteFormDevice
+}
+func (c *ConverterImpl) RulePriority(source onsiteformdef.Priority) forms.SiteOnsiteFormPriority {
+	var formsapiSiteOnsiteFormPriority forms.SiteOnsiteFormPriority
+	switch source {
+	case onsiteformdef.PriorityHigh:
+		formsapiSiteOnsiteFormPriority = forms.SiteOnsiteFormPriorityHigh
+	case onsiteformdef.PriorityLow:
+		formsapiSiteOnsiteFormPriority = forms.SiteOnsiteFormPriorityLow
+	case onsiteformdef.PriorityNormal:
+		formsapiSiteOnsiteFormPriority = forms.SiteOnsiteFormPriorityNormal
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiSiteOnsiteFormPriority
+}
+func (c *ConverterImpl) RuleURLMatch(source onsiteformdef.URLMatch) forms.SiteOnsiteFormURLMatch {
+	var formsapiSiteOnsiteFormURLMatch forms.SiteOnsiteFormURLMatch
+	switch source {
+	case onsiteformdef.MatchContains:
+		formsapiSiteOnsiteFormURLMatch = forms.SiteOnsiteFormURLMatchContains
+	case onsiteformdef.MatchEquals:
+		formsapiSiteOnsiteFormURLMatch = forms.SiteOnsiteFormURLMatchEquals
+	case onsiteformdef.MatchStartsWith:
+		formsapiSiteOnsiteFormURLMatch = forms.SiteOnsiteFormURLMatchStartsWith
+	case onsiteformdef.MatchWildcard:
+		formsapiSiteOnsiteFormURLMatch = forms.SiteOnsiteFormURLMatchWildcard
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiSiteOnsiteFormURLMatch
+}
+func (c *ConverterImpl) RuleVisit(source onsiteformdef.Visit) forms.FormVisitKind {
+	var formsapiFormVisitKind forms.FormVisitKind
+	switch source {
+	case onsiteformdef.VisitNew:
+		formsapiFormVisitKind = forms.FormVisitKindNew
+	case onsiteformdef.VisitReturning:
+		formsapiFormVisitKind = forms.FormVisitKindReturning
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiFormVisitKind
 }
 func (c *ConverterImpl) formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source forms.FormEntryCampaign) onsiteformdef.EntryCampaign {
 	var onsiteformdefEntryCampaign onsiteformdef.EntryCampaign

@@ -102,10 +102,23 @@ type DeliveryNotice struct {
 type Channel string
 
 // SMSChannel is the Channel of a notice about a text message.
-const SMSChannel = Channel(kernelchannels.SMS)
+const SMSChannel Channel = "sms"
 
 // TelegramChannel is the Channel of a message to a Telegram bot.
-const TelegramChannel = Channel(kernelchannels.Telegram)
+const TelegramChannel Channel = "telegram"
+
+// ChannelOf is the Inbound Channel of a Channel sphericon builds.
+func ChannelOf(c kernelchannels.Channel) Channel {
+	switch c {
+	case kernelchannels.Email:
+		return EmailChannel
+	case kernelchannels.SMS:
+		return SMSChannel
+	case kernelchannels.Telegram:
+		return TelegramChannel
+	}
+	panic("inbound: unknown Channel " + string(c))
+}
 
 // channels are the Channels of ADR 0074. A Channel sphericon does not build yet is still read
 // here: the Ingest hook drops a message whose Channel is not its Integration's.

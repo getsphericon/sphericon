@@ -80,8 +80,12 @@ func logChange(next ent.Mutator) ent.Mutator {
 			}
 			workspaceID, _ := mu.WorkspaceID()
 			host, _ := mu.Host()
-			state, _ := mu.ServingState()
-			return v, record(ctx, c, change{workspaceID: workspaceID, host: host, state: trackinghostchange.State(state)})
+			serving, _ := mu.ServingState()
+			state, ok := enteredState(serving)
+			if !ok {
+				return v, nil
+			}
+			return v, record(ctx, c, change{workspaceID: workspaceID, host: host, state: state})
 		}
 
 		ids, err := mu.IDs(ctx)
@@ -142,6 +146,20 @@ func Serves(d *entclient.TrackingDomain) bool {
 	return d != nil && active(d.ServingState)
 }
 
+// enteredState is the log's state for a host that entered serving state s; false for pending, which
+// the log does not record.
+func enteredState(s trackingdomain.ServingState) (trackinghostchange.State, bool) {
+	switch s {
+	case trackingdomain.ServingStateDNSVerified:
+		return trackinghostchange.StateDNSVerified, true
+	case trackingdomain.ServingStateServing:
+		return trackinghostchange.StateServing, true
+	case trackingdomain.ServingStatePending:
+		return "", false
+	}
+	return "", false
+}
+
 // diff is the log entries one row's change produces; now is nil when the row is gone.
 func diff(old, now *entclient.TrackingDomain) []change {
 	var out []change
@@ -149,7 +167,9 @@ func diff(old, now *entclient.TrackingDomain) []change {
 		out = append(out, change{workspaceID: old.WorkspaceID, host: old.Host, state: trackinghostchange.StateRemoved})
 	}
 	if Serves(now) && (!Serves(old) || now.ServingState != old.ServingState) {
-		out = append(out, change{workspaceID: now.WorkspaceID, host: now.Host, state: trackinghostchange.State(now.ServingState)})
+		if state, ok := enteredState(now.ServingState); ok {
+			out = append(out, change{workspaceID: now.WorkspaceID, host: now.Host, state: state})
+		}
 	}
 	return out
 }

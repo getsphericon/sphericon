@@ -124,12 +124,8 @@ func automationStructuralWarnings(c Converter, v *ent.AutomationVersion) []exter
 	return c.AutomationStructuralWarningsToResources(automations.StructuralWarnings(v))
 }
 
-func structuralWarningCode(code string) externalapi.AutomationStructuralWarningCode {
-	return externalapi.AutomationStructuralWarningCode(code)
-}
-
-func structuralWarningSetting(setting string) externalapi.OptAutomationWarningSetting {
-	return convert.OptNonZero[externalapi.OptAutomationWarningSetting](externalapi.AutomationWarningSetting(setting))
+func structuralWarningSetting(c Converter, setting automations.WarningSetting) externalapi.OptAutomationWarningSetting {
+	return convert.OptVia[externalapi.OptAutomationWarningSetting](lo.EmptyableToPtr(setting), c.AutomationWarningSetting)
 }
 
 // automationPath maps a version's steps into the typed path DTO, through the automations module's
@@ -1002,7 +998,10 @@ type Converter interface {
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (externalapi.AutomationExitMatcher, error)
-	// goverter:map Code | structuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningCode(source automations.WarningCode) externalapi.AutomationStructuralWarningCode
+	// goverter:enum:transform value
+	AutomationWarningSetting(source automations.WarningSetting) externalapi.AutomationWarningSetting
 	// goverter:map Setting | structuralWarningSetting
 	// goverter:map StepID StepId | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) externalapi.AutomationStructuralWarning
@@ -1282,7 +1281,7 @@ type Converter interface {
 	// goverter:map . Failure | webhookFailure
 	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map EventTypes EventTypes | webhookSelections
-	WebhookToResource(source *ent.WebhookEndpoint) externalapi.WebhookResource
+	WebhookToResource(source *ent.WebhookEndpoint) (externalapi.WebhookResource, error)
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
 	// read. The private key is never exposed.

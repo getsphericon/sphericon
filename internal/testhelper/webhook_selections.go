@@ -6,16 +6,16 @@ import (
 )
 
 // SiteSystemWebhook selects a system action on /site.
-func SiteSystemWebhook(action string) siteapi.WebhookEventSelectionInput {
+func SiteSystemWebhook(action siteapi.SystemEventAction) siteapi.WebhookEventSelectionInput {
 	return siteapi.WebhookEventSelectionInput{OneOf: siteapi.NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(siteapi.SystemWebhookSelectionInput{
-		Kind: siteapi.SystemWebhookSelectionInputKindSystem, Action: siteapi.SystemEventAction(action),
+		Kind: siteapi.SystemWebhookSelectionInputKindSystem, Action: action,
 	})}
 }
 
 // SiteOperationalWebhook selects a operational action on /site.
-func SiteOperationalWebhook(action string) siteapi.WebhookEventSelectionInput {
+func SiteOperationalWebhook(action siteapi.WebhookOperationalAction) siteapi.WebhookEventSelectionInput {
 	return siteapi.WebhookEventSelectionInput{OneOf: siteapi.NewOperationalWebhookSelectionInputWebhookEventSelectionInputSum(siteapi.OperationalWebhookSelectionInput{
-		Kind: siteapi.OperationalWebhookSelectionInputKindOperational, Action: siteapi.WebhookOperationalAction(action),
+		Kind: siteapi.OperationalWebhookSelectionInputKindOperational, Action: action,
 	})}
 }
 
@@ -27,16 +27,16 @@ func SiteCustomerWebhook(action string) siteapi.WebhookEventSelectionInput {
 }
 
 // ExternalSystemWebhook selects a system action on /api.
-func ExternalSystemWebhook(action string) externalapi.WebhookEventSelectionInput {
+func ExternalSystemWebhook(action externalapi.SystemEventAction) externalapi.WebhookEventSelectionInput {
 	return externalapi.WebhookEventSelectionInput{OneOf: externalapi.NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(externalapi.SystemWebhookSelectionInput{
-		Kind: externalapi.SystemWebhookSelectionInputKindSystem, Action: externalapi.SystemEventAction(action),
+		Kind: externalapi.SystemWebhookSelectionInputKindSystem, Action: action,
 	})}
 }
 
 // ExternalOperationalWebhook selects a operational action on /api.
-func ExternalOperationalWebhook(action string) externalapi.WebhookEventSelectionInput {
+func ExternalOperationalWebhook(action externalapi.WebhookOperationalAction) externalapi.WebhookEventSelectionInput {
 	return externalapi.WebhookEventSelectionInput{OneOf: externalapi.NewOperationalWebhookSelectionInputWebhookEventSelectionInputSum(externalapi.OperationalWebhookSelectionInput{
-		Kind: externalapi.OperationalWebhookSelectionInputKindOperational, Action: externalapi.WebhookOperationalAction(action),
+		Kind: externalapi.OperationalWebhookSelectionInputKindOperational, Action: action,
 	})}
 }
 

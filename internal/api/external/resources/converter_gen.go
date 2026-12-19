@@ -826,8 +826,8 @@ func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind)
 }
 func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations.StructuralWarning) external.AutomationStructuralWarning {
 	var externalapiAutomationStructuralWarning external.AutomationStructuralWarning
-	externalapiAutomationStructuralWarning.Code = structuralWarningCode(source.Code)
-	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(source.Setting)
+	externalapiAutomationStructuralWarning.Code = c.AutomationWarningCode(source.Code)
+	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(c, source.Setting)
 	externalapiAutomationStructuralWarning.StepId = optStepID(source.StepID)
 	return externalapiAutomationStructuralWarning
 }
@@ -924,6 +924,32 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 		externalapiAutomationVersion.StructuralWarnings = automationStructuralWarnings(c, source)
 	}
 	return externalapiAutomationVersion, nil
+}
+func (c *ConverterImpl) AutomationWarningCode(source automations.WarningCode) external.AutomationStructuralWarningCode {
+	var externalapiAutomationStructuralWarningCode external.AutomationStructuralWarningCode
+	switch source {
+	case automations.WarningPurchaseEndingMissing:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodePurchaseEndingMissing
+	case automations.WarningRepeatOrderSkipped:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodeRepeatOrderSkipped
+	case automations.WarningSendBeforeWait:
+		externalapiAutomationStructuralWarningCode = external.AutomationStructuralWarningCodeSendBeforeWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationStructuralWarningCode
+}
+func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetting) external.AutomationWarningSetting {
+	var externalapiAutomationWarningSetting external.AutomationWarningSetting
+	switch source {
+	case automations.SettingEntryPolicy:
+		externalapiAutomationWarningSetting = external.AutomationWarningSettingEntryPolicy
+	case automations.SettingExitEvents:
+		externalapiAutomationWarningSetting = external.AutomationWarningSettingExitEvents
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationWarningSetting
 }
 func (c *ConverterImpl) AutomationsToResources(source []*ent.Automation) ([]external.AutomationResource, error) {
 	var externalapiAutomationResourceList []external.AutomationResource
@@ -5196,12 +5222,16 @@ func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.Test
 	externalapiWebhookTestResult.Kind = optWebhookErrorKindOf(c, source.Kind)
 	return externalapiWebhookTestResult
 }
-func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.WebhookResource {
+func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external.WebhookResource, error) {
 	var externalapiWebhookResource external.WebhookResource
 	if source != nil {
 		externalapiWebhookResource.ID = EntityID((*source).ID)
 		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookResource.EventTypes = webhookSelections((*source).EventTypes)
+		externalapiWebhookEventSelectionList, err := webhookSelections((*source).EventTypes)
+		if err != nil {
+			return externalapiWebhookResource, err
+		}
+		externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
 		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
 		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
@@ -5211,7 +5241,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.
 		externalapiWebhookResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiWebhookResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
-	return externalapiWebhookResource
+	return externalapiWebhookResource, nil
 }
 func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external.Weekday {
 	var externalapiWeekday external.Weekday

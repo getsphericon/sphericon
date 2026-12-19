@@ -1175,8 +1175,8 @@ func (c *ConverterImpl) AutomationStepsWarningsToResource(source []automations.S
 }
 func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations.StructuralWarning) site.AutomationStructuralWarning {
 	var siteapiAutomationStructuralWarning site.AutomationStructuralWarning
-	siteapiAutomationStructuralWarning.Code = structuralWarningCode(source.Code)
-	siteapiAutomationStructuralWarning.Setting = structuralWarningSetting(source.Setting)
+	siteapiAutomationStructuralWarning.Code = c.AutomationWarningCode(source.Code)
+	siteapiAutomationStructuralWarning.Setting = structuralWarningSetting(c, source.Setting)
 	siteapiAutomationStructuralWarning.StepId = optStepID(source.StepID)
 	return siteapiAutomationStructuralWarning
 }
@@ -1277,6 +1277,32 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 		siteapiAutomationVersion.StructuralWarnings = automationStructuralWarnings(c, source)
 	}
 	return siteapiAutomationVersion, nil
+}
+func (c *ConverterImpl) AutomationWarningCode(source automations.WarningCode) site.AutomationStructuralWarningCode {
+	var siteapiAutomationStructuralWarningCode site.AutomationStructuralWarningCode
+	switch source {
+	case automations.WarningPurchaseEndingMissing:
+		siteapiAutomationStructuralWarningCode = site.AutomationStructuralWarningCodePurchaseEndingMissing
+	case automations.WarningRepeatOrderSkipped:
+		siteapiAutomationStructuralWarningCode = site.AutomationStructuralWarningCodeRepeatOrderSkipped
+	case automations.WarningSendBeforeWait:
+		siteapiAutomationStructuralWarningCode = site.AutomationStructuralWarningCodeSendBeforeWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAutomationStructuralWarningCode
+}
+func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetting) site.AutomationWarningSetting {
+	var siteapiAutomationWarningSetting site.AutomationWarningSetting
+	switch source {
+	case automations.SettingEntryPolicy:
+		siteapiAutomationWarningSetting = site.AutomationWarningSettingEntryPolicy
+	case automations.SettingExitEvents:
+		siteapiAutomationWarningSetting = site.AutomationWarningSettingExitEvents
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAutomationWarningSetting
 }
 func (c *ConverterImpl) AutomationsListPage(source pagination.Page[automations.Listed]) (*site.SiteAutomationsListOK, error) {
 	var siteapiSiteAutomationsListOK site.SiteAutomationsListOK
@@ -2296,6 +2322,18 @@ func (c *ConverterImpl) ContactImportDateFormat(source csvimport.DateFormat) sit
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiContactImportDateFormat
+}
+func (c *ConverterImpl) ContactImportDecimalSeparator(source csvimport.DecimalSeparator) site.ContactImportDecimalSeparator {
+	var siteapiContactImportDecimalSeparator site.ContactImportDecimalSeparator
+	switch source {
+	case csvimport.DecimalComma:
+		siteapiContactImportDecimalSeparator = site.ContactImportDecimalSeparatorComma
+	case csvimport.DecimalPoint:
+		siteapiContactImportDecimalSeparator = site.ContactImportDecimalSeparatorPoint
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiContactImportDecimalSeparator
 }
 func (c *ConverterImpl) ContactImportDelimiter(source contactimport.Delimiter) site.ContactImportDelimiter {
 	var siteapiContactImportDelimiter site.ContactImportDelimiter
@@ -4598,6 +4636,20 @@ func (c *ConverterImpl) OnsiteFormAudience(source onsiteformdef.Audience) site.S
 	}
 	return siteapiSiteOnsiteFormAudience
 }
+func (c *ConverterImpl) OnsiteFormCloseFrequency(source onsiteformdef.CloseFrequency) site.SiteOnsiteFormCloseFrequency {
+	var siteapiSiteOnsiteFormCloseFrequency site.SiteOnsiteFormCloseFrequency
+	switch source {
+	case onsiteformdef.CloseAfterDays:
+		siteapiSiteOnsiteFormCloseFrequency = site.SiteOnsiteFormCloseFrequencyAfterDays
+	case onsiteformdef.CloseNever:
+		siteapiSiteOnsiteFormCloseFrequency = site.SiteOnsiteFormCloseFrequencyNever
+	case onsiteformdef.CloseNextVisit:
+		siteapiSiteOnsiteFormCloseFrequency = site.SiteOnsiteFormCloseFrequencyNextVisit
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormCloseFrequency
+}
 func (c *ConverterImpl) OnsiteFormDetail(source *ent.OnsiteForm) *site.SiteOnsiteFormDetail {
 	var pSiteapiSiteOnsiteFormDetail *site.SiteOnsiteFormDetail
 	if source != nil {
@@ -4614,6 +4666,18 @@ func (c *ConverterImpl) OnsiteFormDetail(source *ent.OnsiteForm) *site.SiteOnsit
 		pSiteapiSiteOnsiteFormDetail = &siteapiSiteOnsiteFormDetail
 	}
 	return pSiteapiSiteOnsiteFormDetail
+}
+func (c *ConverterImpl) OnsiteFormDevice(source onsiteformdef.Device) site.SiteOnsiteFormDevice {
+	var siteapiSiteOnsiteFormDevice site.SiteOnsiteFormDevice
+	switch source {
+	case onsiteformdef.DeviceDesktop:
+		siteapiSiteOnsiteFormDevice = site.SiteOnsiteFormDeviceDesktop
+	case onsiteformdef.DeviceMobile:
+		siteapiSiteOnsiteFormDevice = site.SiteOnsiteFormDeviceMobile
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormDevice
 }
 func (c *ConverterImpl) OnsiteFormFormat(source onsiteform.Format) site.SiteOnsiteFormFormat {
 	var siteapiSiteOnsiteFormFormat site.SiteOnsiteFormFormat
@@ -4645,6 +4709,20 @@ func (c *ConverterImpl) OnsiteFormListItem(source onsiteforms.ListItem) site.Sit
 	siteapiSiteOnsiteFormListItem.SubmitRate = site.NewNilFloat64FromPtr(source.SubmitRate)
 	siteapiSiteOnsiteFormListItem.NewContacts = source.NewContacts
 	return siteapiSiteOnsiteFormListItem
+}
+func (c *ConverterImpl) OnsiteFormPriority(source onsiteformdef.Priority) site.SiteOnsiteFormPriority {
+	var siteapiSiteOnsiteFormPriority site.SiteOnsiteFormPriority
+	switch source {
+	case onsiteformdef.PriorityHigh:
+		siteapiSiteOnsiteFormPriority = site.SiteOnsiteFormPriorityHigh
+	case onsiteformdef.PriorityLow:
+		siteapiSiteOnsiteFormPriority = site.SiteOnsiteFormPriorityLow
+	case onsiteformdef.PriorityNormal:
+		siteapiSiteOnsiteFormPriority = site.SiteOnsiteFormPriorityNormal
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormPriority
 }
 func (c *ConverterImpl) OnsiteFormReport(source onsiteforms.Report) site.OnsiteFormReport {
 	var siteapiOnsiteFormReport site.OnsiteFormReport
@@ -4688,6 +4766,34 @@ func (c *ConverterImpl) OnsiteFormToResource(source *ent.OnsiteForm) site.SiteOn
 		siteapiSiteOnsiteFormResource.Revision = revision((*source).Revision)
 	}
 	return siteapiSiteOnsiteFormResource
+}
+func (c *ConverterImpl) OnsiteFormURLMatch(source onsiteformdef.URLMatch) site.SiteOnsiteFormURLMatch {
+	var siteapiSiteOnsiteFormURLMatch site.SiteOnsiteFormURLMatch
+	switch source {
+	case onsiteformdef.MatchContains:
+		siteapiSiteOnsiteFormURLMatch = site.SiteOnsiteFormURLMatchContains
+	case onsiteformdef.MatchEquals:
+		siteapiSiteOnsiteFormURLMatch = site.SiteOnsiteFormURLMatchEquals
+	case onsiteformdef.MatchStartsWith:
+		siteapiSiteOnsiteFormURLMatch = site.SiteOnsiteFormURLMatchStartsWith
+	case onsiteformdef.MatchWildcard:
+		siteapiSiteOnsiteFormURLMatch = site.SiteOnsiteFormURLMatchWildcard
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormURLMatch
+}
+func (c *ConverterImpl) OnsiteFormVisit(source onsiteformdef.Visit) site.FormVisitKind {
+	var siteapiFormVisitKind site.FormVisitKind
+	switch source {
+	case onsiteformdef.VisitNew:
+		siteapiFormVisitKind = site.FormVisitKindNew
+	case onsiteformdef.VisitReturning:
+		siteapiFormVisitKind = site.FormVisitKindReturning
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiFormVisitKind
 }
 func (c *ConverterImpl) OnsiteFormsListPage(source pagination.Page[onsiteforms.ListItem]) *site.SiteOnsiteFormsListOK {
 	var siteapiSiteOnsiteFormsListOK site.SiteOnsiteFormsListOK
@@ -8075,7 +8181,7 @@ func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.D
 	}
 	return siteapiWebhookDisabledReason
 }
-func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoint) site.SiteWebhookEndpointResource {
+func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoint) (site.SiteWebhookEndpointResource, error) {
 	var siteapiSiteWebhookEndpointResource site.SiteWebhookEndpointResource
 	var pInt64 *int64
 	if source.WebhookEndpoint != nil {
@@ -8092,7 +8198,11 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		siteapiSiteWebhookEndpointResource.URL = *pString
 	}
 	siteapiSiteWebhookEndpointResource.Secret = source.Secret
-	siteapiSiteWebhookEndpointResource.EventTypes = webhookSelections(source.WebhookEndpoint)
+	siteapiWebhookEventSelectionList, err := webhookSelections(source.WebhookEndpoint)
+	if err != nil {
+		return siteapiSiteWebhookEndpointResource, err
+	}
+	siteapiSiteWebhookEndpointResource.EventTypes = siteapiWebhookEventSelectionList
 	siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
 	var pTimeTime *time.Time
 	if source.WebhookEndpoint != nil {
@@ -8123,7 +8233,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		pTimeTime3 = &source.WebhookEndpoint.UpdatedAt
 	}
 	siteapiSiteWebhookEndpointResource.UpdatedAt = timestampOf(pTimeTime3)
-	return siteapiSiteWebhookEndpointResource
+	return siteapiSiteWebhookEndpointResource, nil
 }
 func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) site.WebhookErrorKind {
 	var siteapiWebhookErrorKind site.WebhookErrorKind

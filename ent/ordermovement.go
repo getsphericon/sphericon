@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 // OrderMovement is the model entity for the OrderMovement schema.
@@ -28,7 +29,7 @@ type OrderMovement struct {
 	// OrderID holds the value of the "order_id" field.
 	OrderID int64 `json:"order_id,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind ordermovement.Kind `json:"kind,omitempty"`
+	Kind orderfactkind.Kind `json:"kind,omitempty"`
 	// Currency holds the value of the "currency" field.
 	Currency string `json:"currency,omitempty"`
 	// Amount holds the value of the "amount" field.
@@ -134,7 +135,7 @@ func (_m *OrderMovement) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = ordermovement.Kind(value.String)
+				_m.Kind = orderfactkind.Kind(value.String)
 			}
 		case ordermovement.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {

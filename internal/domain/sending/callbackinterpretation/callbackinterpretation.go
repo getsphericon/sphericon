@@ -164,7 +164,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	var keys []int64
 	for i := range res.Notices {
 		n := &res.Notices[i]
-		if n.Channel != inbound.Channel(row.Channel) {
+		if n.Channel != inbound.ChannelOf(row.Channel) {
 			continue
 		}
 		switch row.Channel {

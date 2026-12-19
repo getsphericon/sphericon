@@ -21,11 +21,15 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
+import { isOneOf } from '../../../utils/oneOf.ts'
 import { can } from '../../../utils/permissions.ts'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+
+const sendingProvidersTabs = ['accounts', 'channel'] as const
+type SendingProvidersTab = (typeof sendingProvidersTabs)[number]
 
 // Whether a capability sends messages, which makes the account's Provider a sending one.
 const SENDS: Record<ProviderCapability, boolean> = {
@@ -50,7 +54,7 @@ export function SendingProvidersPage() {
       void navigate({ search: (previous) => ({ ...previous, setup: undefined }), replace: true })
     }
   }
-  const [tab, setTab] = useState<string | null>('accounts')
+  const [tab, setTab] = useState<SendingProvidersTab>('accounts')
   return (
     <SettingsFrame
       workspaceId={workspaceId}
@@ -63,7 +67,15 @@ export function SendingProvidersPage() {
       }
     >
       {(workspace) => (
-        <Tabs value={tab} onChange={setTab} keepMounted={false}>
+        <Tabs
+          value={tab}
+          onChange={(next) => {
+            if (isOneOf(sendingProvidersTabs, next)) {
+              setTab(next)
+            }
+          }}
+          keepMounted={false}
+        >
           <Tabs.List aria-label={t(($) => $.settings.sendingProviders.title)}>
             <Tabs.Tab value="accounts">{t(($) => $.settings.sendingProviders.accounts)}</Tabs.Tab>
             <Tabs.Tab value="channel">

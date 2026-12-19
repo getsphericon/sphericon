@@ -154,6 +154,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -23992,7 +23993,7 @@ func (m *OrderFactMutation) OldOrderKey(ctx context.Context) (v string, err erro
 // OldKind returns the old "kind" field's value of the OrderFact entity.
 // If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrderFactMutation) OldKind(ctx context.Context) (v orderfact.Kind, err error) {
+func (m *OrderFactMutation) OldKind(ctx context.Context) (v orderfactkind.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}
@@ -24614,7 +24615,7 @@ func (m *OrderMovementMutation) OldOrderID(ctx context.Context) (v int64, err er
 // OldKind returns the old "kind" field's value of the OrderMovement entity.
 // If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrderMovementMutation) OldKind(ctx context.Context) (v ordermovement.Kind, err error) {
+func (m *OrderMovementMutation) OldKind(ctx context.Context) (v orderfactkind.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}

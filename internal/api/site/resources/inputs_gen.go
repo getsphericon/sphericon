@@ -5,6 +5,7 @@ package resources
 
 import (
 	"fmt"
+	automationrun "github.com/getsphericon/sphericon/ent/automationrun"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	connection "github.com/getsphericon/sphericon/ent/connection"
@@ -16,6 +17,7 @@ import (
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	sendingsetupsubmission "github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
+	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	site "github.com/getsphericon/sphericon/gen/site"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -651,6 +653,18 @@ func (c *InputsImpl) ContactImportDateFormatIn(source site.ContactImportDateForm
 	}
 	return csvimportDateFormat
 }
+func (c *InputsImpl) ContactImportDecimalSeparatorIn(source site.ContactImportDecimalSeparator) csvimport.DecimalSeparator {
+	var csvimportDecimalSeparator csvimport.DecimalSeparator
+	switch source {
+	case site.ContactImportDecimalSeparatorComma:
+		csvimportDecimalSeparator = csvimport.DecimalComma
+	case site.ContactImportDecimalSeparatorPoint:
+		csvimportDecimalSeparator = csvimport.DecimalPoint
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return csvimportDecimalSeparator
+}
 func (c *InputsImpl) ContactImportMapping(source *site.ContactImportMappingInput) contactimports.MappingInput {
 	var contactimportsMappingInput contactimports.MappingInput
 	if source != nil {
@@ -800,7 +814,7 @@ func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) 
 	if source != nil {
 		contactsCustomFieldUpdateInput.Revision = noRevision((*source).Revision)
 		contactsCustomFieldUpdateInput.Name = namePatch((*source).Name)
-		contactsCustomFieldUpdateInput.Type = customFieldTypePatch((*source).Type)
+		contactsCustomFieldUpdateInput.Type = customFieldTypePatch(c, (*source).Type)
 	}
 	return contactsCustomFieldUpdateInput
 }
@@ -980,6 +994,24 @@ func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.En
 	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
 	return automationstepEnroll
 }
+func (c *InputsImpl) EnrollmentProgressState(source site.EnrollmentProgressState) automationrun.ProgressState {
+	var automationrunProgressState automationrun.ProgressState
+	switch source {
+	case site.EnrollmentProgressStateActive:
+		automationrunProgressState = automationrun.ProgressStateActive
+	case site.EnrollmentProgressStateCompleted:
+		automationrunProgressState = automationrun.ProgressStateCompleted
+	case site.EnrollmentProgressStateExited:
+		automationrunProgressState = automationrun.ProgressStateExited
+	case site.EnrollmentProgressStateFailed:
+		automationrunProgressState = automationrun.ProgressStateFailed
+	case site.EnrollmentProgressStateGoalReached:
+		automationrunProgressState = automationrun.ProgressStateGoalReached
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return automationrunProgressState
+}
 func (c *InputsImpl) EnrollmentTargetFilter(source site.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter {
 	var automationsEnrollmentTargetFilter automations.EnrollmentTargetFilter
 	automationsEnrollmentTargetFilter.SourceAutomationID = entityIDIn(source.SourceAutomationId)
@@ -990,7 +1022,7 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
 	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(source.ProgressState)
+	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(c, source.ProgressState)
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
@@ -1200,7 +1232,7 @@ func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) even
 	eventlogpageAttemptFilter.Outcome = trackingOutcomeIn(source.Outcome)
 	eventlogpageAttemptFilter.Action = stringIn(source.Action)
 	eventlogpageAttemptFilter.Identifier = stringIn(source.Identifier)
-	eventlogpageAttemptFilter.Call = trackingCallIn(source.Call)
+	eventlogpageAttemptFilter.Call = trackingCallIn(c, source.Call)
 	eventlogpageAttemptFilter.InputID = entityIDIn(source.InputId)
 	return eventlogpageAttemptFilter
 }
@@ -1267,6 +1299,20 @@ func (c *InputsImpl) OnsiteFormAudience(source site.SiteOnsiteFormAudience) onsi
 	}
 	return onsiteformdefAudience
 }
+func (c *InputsImpl) OnsiteFormCloseFrequency(source site.SiteOnsiteFormCloseFrequency) onsiteformdef.CloseFrequency {
+	var onsiteformdefCloseFrequency onsiteformdef.CloseFrequency
+	switch source {
+	case site.SiteOnsiteFormCloseFrequencyAfterDays:
+		onsiteformdefCloseFrequency = onsiteformdef.CloseAfterDays
+	case site.SiteOnsiteFormCloseFrequencyNever:
+		onsiteformdefCloseFrequency = onsiteformdef.CloseNever
+	case site.SiteOnsiteFormCloseFrequencyNextVisit:
+		onsiteformdefCloseFrequency = onsiteformdef.CloseNextVisit
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefCloseFrequency
+}
 func (c *InputsImpl) OnsiteFormCreate(source *site.SiteOnsiteFormCreateInput) onsiteforms.CreateInput {
 	var onsiteformsCreateInput onsiteforms.CreateInput
 	if source != nil {
@@ -1275,6 +1321,18 @@ func (c *InputsImpl) OnsiteFormCreate(source *site.SiteOnsiteFormCreateInput) on
 		onsiteformsCreateInput.Definition = onsiteFormCreateDefinition(c, source)
 	}
 	return onsiteformsCreateInput
+}
+func (c *InputsImpl) OnsiteFormDevice(source site.SiteOnsiteFormDevice) onsiteformdef.Device {
+	var onsiteformdefDevice onsiteformdef.Device
+	switch source {
+	case site.SiteOnsiteFormDeviceDesktop:
+		onsiteformdefDevice = onsiteformdef.DeviceDesktop
+	case site.SiteOnsiteFormDeviceMobile:
+		onsiteformdefDevice = onsiteformdef.DeviceMobile
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefDevice
 }
 func (c *InputsImpl) OnsiteFormDraft(source *site.SiteOnsiteFormInput) onsiteforms.UpdateInput {
 	var onsiteformsUpdateInput onsiteforms.UpdateInput
@@ -1306,6 +1364,48 @@ func (c *InputsImpl) OnsiteFormList(source site.SiteOnsiteFormsListParams) onsit
 	onsiteformsListInput.Search = stringIn(source.Search)
 	onsiteformsListInput.Archived = boolIn(source.Archived)
 	return onsiteformsListInput
+}
+func (c *InputsImpl) OnsiteFormPriority(source site.SiteOnsiteFormPriority) onsiteformdef.Priority {
+	var onsiteformdefPriority onsiteformdef.Priority
+	switch source {
+	case site.SiteOnsiteFormPriorityHigh:
+		onsiteformdefPriority = onsiteformdef.PriorityHigh
+	case site.SiteOnsiteFormPriorityLow:
+		onsiteformdefPriority = onsiteformdef.PriorityLow
+	case site.SiteOnsiteFormPriorityNormal:
+		onsiteformdefPriority = onsiteformdef.PriorityNormal
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefPriority
+}
+func (c *InputsImpl) OnsiteFormURLMatch(source site.SiteOnsiteFormURLMatch) onsiteformdef.URLMatch {
+	var onsiteformdefURLMatch onsiteformdef.URLMatch
+	switch source {
+	case site.SiteOnsiteFormURLMatchContains:
+		onsiteformdefURLMatch = onsiteformdef.MatchContains
+	case site.SiteOnsiteFormURLMatchEquals:
+		onsiteformdefURLMatch = onsiteformdef.MatchEquals
+	case site.SiteOnsiteFormURLMatchStartsWith:
+		onsiteformdefURLMatch = onsiteformdef.MatchStartsWith
+	case site.SiteOnsiteFormURLMatchWildcard:
+		onsiteformdefURLMatch = onsiteformdef.MatchWildcard
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefURLMatch
+}
+func (c *InputsImpl) OnsiteFormVisit(source site.FormVisitKind) onsiteformdef.Visit {
+	var onsiteformdefVisit onsiteformdef.Visit
+	switch source {
+	case site.FormVisitKindNew:
+		onsiteformdefVisit = onsiteformdef.VisitNew
+	case site.FormVisitKindReturning:
+		onsiteformdefVisit = onsiteformdef.VisitReturning
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefVisit
 }
 func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput {
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
@@ -2314,6 +2414,22 @@ func (c *InputsImpl) TrackerConsentSet(source *site.SiteSetTrackerConsentInput) 
 		workspaceviewSetTrackerConsentInput.RequireTrackerConsent = (*source).RequireTrackerConsent
 	}
 	return workspaceviewSetTrackerConsentInput
+}
+func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingattempt.Call {
+	var trackingattemptCall trackingattempt.Call
+	switch source {
+	case site.SiteTrackingCallAlias:
+		trackingattemptCall = trackingattempt.CallAlias
+	case site.SiteTrackingCallEvent:
+		trackingattemptCall = trackingattempt.CallEvent
+	case site.SiteTrackingCallGroup:
+		trackingattemptCall = trackingattempt.CallGroup
+	case site.SiteTrackingCallIdentify:
+		trackingattemptCall = trackingattempt.CallIdentify
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return trackingattemptCall
 }
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter

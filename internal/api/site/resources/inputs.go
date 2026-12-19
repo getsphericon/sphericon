@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"github.com/go-faster/jx"
-
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -171,6 +172,16 @@ type Inputs interface {
 
 	// goverter:enum:transform value
 	OnsiteFormAudience(source siteapi.SiteOnsiteFormAudience) onsiteformdef.Audience
+	// goverter:enum:transform value
+	OnsiteFormDevice(source siteapi.SiteOnsiteFormDevice) onsiteformdef.Device
+	// goverter:enum:transform value
+	OnsiteFormVisit(source siteapi.FormVisitKind) onsiteformdef.Visit
+	// goverter:enum:transform value
+	OnsiteFormPriority(source siteapi.SiteOnsiteFormPriority) onsiteformdef.Priority
+	// goverter:enum:transform value
+	OnsiteFormCloseFrequency(source siteapi.SiteOnsiteFormCloseFrequency) onsiteformdef.CloseFrequency
+	// goverter:enum:transform value
+	OnsiteFormURLMatch(source siteapi.SiteOnsiteFormURLMatch) onsiteformdef.URLMatch
 
 	// goverter:map . Definition | onsiteFormCreateDefinition
 	// goverter:map Format | onsiteFormFormatIn
@@ -551,6 +562,11 @@ type Inputs interface {
 	// goverter:enum:map CustomFieldTypeDatetime TypeDatetime
 	CustomFieldType(source siteapi.CustomFieldType) customfield.Type
 
+	// goverter:enum:transform value
+	EnrollmentProgressState(source siteapi.EnrollmentProgressState) automationrun.ProgressState
+	// goverter:enum:transform value
+	TrackingCall(source siteapi.SiteTrackingCall) trackingattempt.Call
+
 	IntegrationCreate(source *siteapi.SiteCreateIntegrationInput) (integrations.CreateInput, error)
 	// The credentials are saved apart (IntegrationCredentials): an update keeps them.
 	// goverter:ignore Config
@@ -678,6 +694,8 @@ type Inputs interface {
 	// goverter:enum:transform value
 	ContactImportDateFormatIn(source siteapi.ContactImportDateFormat) csvimport.DateFormat
 	// goverter:enum:transform value
+	ContactImportDecimalSeparatorIn(source siteapi.ContactImportDecimalSeparator) csvimport.DecimalSeparator
+	// goverter:enum:transform value
 	ContactImportRefusalIn(source siteapi.ContactImportRefusal) csvimport.Refusal
 	// goverter:enum:transform value
 	ContactImportRefusalChannelIn(source siteapi.ContactImportRefusalChannel) channels.Channel
@@ -762,9 +780,13 @@ func namePatch(o siteapi.OptName) patch.Field[string]       { return convert.Str
 func nameIn(n siteapi.Name) string                          { return string(n) }
 func namePtrIn(o siteapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
-// customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
-func customFieldTypePatch(o siteapi.OptCustomFieldType) patch.Field[string] {
-	return convert.StringPatch(o)
+// customFieldTypePatch is a Custom field's new type through the enum's method.
+func customFieldTypePatch(c Inputs, o siteapi.OptCustomFieldType) patch.Field[customfield.Type] {
+	v, ok := o.Get()
+	if !ok {
+		return patch.Keep[customfield.Type]()
+	}
+	return patch.Set(c.CustomFieldType(v))
 }
 func boolPatch(o siteapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
@@ -1629,7 +1651,13 @@ func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Ch
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
-func enrollmentProgressStateIn(o siteapi.OptEnrollmentProgressState) string { return string(o.Or("")) }
+func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) automationrun.ProgressState {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.EnrollmentProgressState(v)
+}
 
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {
@@ -1694,7 +1722,14 @@ func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
 
 func trackingSourceIn(o siteapi.OptString) string { return o.Or("") }
 
-func trackingCallIn(o siteapi.OptSiteTrackingCall) string { return string(o.Or("")) }
+// trackingCallIn is the call the live event list is narrowed to: empty for every one.
+func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingattempt.Call {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.TrackingCall(v)
+}
 
 func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }
 
@@ -1766,19 +1801,19 @@ func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) ons
 		Content: onsiteformdef.ContentFromJSON(json.RawMessage(input.Content)),
 		DisplayRules: onsiteformdef.Rules{
 			Placement:          input.Placement.Or(""),
-			Priority:           string(input.Priority.Or("")),
-			CloseFrequency:     string(input.CloseFrequency.Or("")),
+			Priority:           lo.FromPtr(convert.PtrVia(input.Priority, c.OnsiteFormPriority)),
+			CloseFrequency:     lo.FromPtr(convert.PtrVia(input.CloseFrequency, c.OnsiteFormCloseFrequency)),
 			CloseFrequencyDays: input.CloseFrequencyDays.Or(0),
 			DelaySeconds:       input.DelaySeconds.Or(0),
-			URLInclude:         onsiteFormURLRule(input.UrlInclude),
-			URLExclude:         onsiteFormURLRule(input.UrlExclude),
-			Device:             string(input.Device.Or("")),
-			Visitor:            string(input.Visitor.Or("")),
+			URLInclude:         onsiteFormURLRule(c, input.UrlInclude),
+			URLExclude:         onsiteFormURLRule(c, input.UrlExclude),
+			Device:             lo.FromPtr(convert.PtrVia(input.Device, c.OnsiteFormDevice)),
+			Visitor:            lo.FromPtr(convert.PtrVia(input.Visitor, c.OnsiteFormVisit)),
 			EntryCampaign: onsiteformdef.EntryCampaign{
 				Source: campaign.Source.Or(""), Medium: campaign.Medium.Or(""), Campaign: campaign.Campaign.Or(""),
 				Term: campaign.Term.Or(""), Content: campaign.Content.Or(""),
 			},
-			EntryReferrer:     onsiteFormURLRule(input.EntryReferrer),
+			EntryReferrer:     onsiteFormURLRule(c, input.EntryReferrer),
 			Manual:            input.Manual.Or(false),
 			ShowPopupDirectly: input.ShowPopupDirectly.Or(false),
 			Schedule:          onsiteformdef.Schedule{StartsAt: schedule.StartsAt, EndsAt: schedule.EndsAt},
@@ -1793,9 +1828,12 @@ func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) ons
 	}
 }
 
-func onsiteFormURLRule(input siteapi.OptSiteOnsiteFormURLRule) onsiteformdef.URLRule {
-	rule, _ := input.Get()
-	return onsiteformdef.URLRule{Operator: string(rule.Operator), Value: rule.Value}
+func onsiteFormURLRule(c Inputs, input siteapi.OptSiteOnsiteFormURLRule) onsiteformdef.URLRule {
+	rule, ok := input.Get()
+	if !ok {
+		return onsiteformdef.URLRule{}
+	}
+	return onsiteformdef.URLRule{Operator: c.OnsiteFormURLMatch(rule.Operator), Value: rule.Value}
 }
 
 // providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the

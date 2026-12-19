@@ -769,6 +769,17 @@ func trackedIn(workspaceColumn, destination string, channel channels.Channel, df
 	return exists(recordedOf(workspaceColumn, destination, channel, state))
 }
 
+// readingOf is how a recorded consent reads.
+func readingOf(s engagementtrackingconsent.State) Reading {
+	switch s {
+	case engagementtrackingconsent.StateGranted:
+		return ReadingGranted
+	case engagementtrackingconsent.StateDenied:
+		return ReadingDenied
+	}
+	panic("engagementtracking: unknown consent state " + string(s))
+}
+
 // consentOf is the Consent of destination on channel whose row is row, nil when none is recorded.
 func consentOf(channel channels.Channel, destination string, row *ent.EngagementTrackingConsent, dflt Decision) Consent {
 	out := Consent{Channel: channel, Destination: destination, State: ReadingDefault, Effective: Effective(nil, dflt)}
@@ -776,7 +787,7 @@ func consentOf(channel channels.Channel, destination string, row *ent.Engagement
 		return out
 	}
 	out.ID = row.ID
-	out.State = Reading(row.State)
+	out.State = readingOf(row.State)
 	out.Provenance = &row.Provenance
 	out.Effective = Effective(&row.State, dflt)
 	out.UpdatedAt = &row.UpdatedAt

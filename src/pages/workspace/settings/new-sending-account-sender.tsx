@@ -21,6 +21,7 @@ import {
   siteSendingSetupTelegramRepairStatusOptions,
   siteSendingSetupTwilioRepairStatusOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { IntegrationProvider } from '../../../generated/site/types.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
 import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
@@ -97,12 +98,17 @@ function NewSendingAccountSender({
     removeSubmissionId()
     setEditing(false)
   }
-  const repairProvider = connection.providerId === 'twilio' ? 'twilio' : 'telegram'
+  const repairProvider =
+    connection.providerId === IntegrationProvider.TWILIO
+      ? IntegrationProvider.TWILIO
+      : IntegrationProvider.TELEGRAM
   const provider = catalog.find(({ providerId }) => providerId === connection.providerId)
   const tile = provider && sendingProviderTile(provider)
   const unavailable =
     !tile ||
-    (repair && connection.providerId !== 'twilio' && connection.providerId !== 'telegram') ||
+    (repair &&
+      connection.providerId !== IntegrationProvider.TWILIO &&
+      connection.providerId !== IntegrationProvider.TELEGRAM) ||
     connection.paused ||
     (tile === 'connectedTelegram' && accountSenders(senders, connectionId).length > 0)
   const toAccount = () => void navigate({ to: accountRoute.to, params })
@@ -190,13 +196,13 @@ function RepairStatusGate({
   children,
 }: {
   params: { workspaceId: string; connectionId: string }
-  provider: 'twilio' | 'telegram'
+  provider: typeof IntegrationProvider.TWILIO | typeof IntegrationProvider.TELEGRAM
   children: ReactElement
 }) {
   const { t } = useTranslation()
   const path = { workspaceId: params.workspaceId, id: params.connectionId }
   const status = useQuery({
-    ...(provider === 'twilio'
+    ...(provider === IntegrationProvider.TWILIO
       ? siteSendingSetupTwilioRepairStatusOptions({ path })
       : siteSendingSetupTelegramRepairStatusOptions({ path })),
     refetchOnMount: 'always',

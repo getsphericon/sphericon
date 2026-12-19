@@ -25,7 +25,7 @@ const (
 type parameter struct {
 	name     string // as the request carries it: the header's own name (`If-Match`)
 	argument string // as the tool takes it: a header's name in camelCase (`ifMatch`)
-	in       string // path | query | header
+	in       string // an openapi3.ParameterIn…: path, query or header
 }
 
 const (

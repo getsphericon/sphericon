@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -150,8 +151,18 @@ func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 			if err != nil || !first {
 				return err
 			}
-			return recordFiguresIn(ctx, s, form.ID, form.VersionID, onsiteformdailyfigures.Device(form.Device), env.OccurredAt,
+			return recordFiguresIn(ctx, s, form.ID, form.VersionID, deviceOf(form.Device), env.OccurredAt,
 				Figures{EmailConfirmations: 1})
 		},
 	}
+}
+
+// deviceOf is the figures' device of the one a form was filled on: a value outside the enum is
+// counted as unknown, since the report keeps no row it cannot name.
+func deviceOf(text string) onsiteformdailyfigures.Device {
+	device, ok := closedset.ParseValid(text, onsiteformdailyfigures.DeviceValidator)
+	if !ok {
+		return onsiteformdailyfigures.DeviceUnknown
+	}
+	return device
 }

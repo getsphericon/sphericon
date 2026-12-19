@@ -125,10 +125,11 @@ func consentFactOf(e *ent.Event) (consentFact, bool) {
 // Channel and observation; false when either is not one it knows.
 func (f *consentFact) superseded(channel, observation, scope string) bool {
 	f.ChangedNothing = true
-	f.Channel = channels.Channel(channel)
-	if !f.Channel.Valid() {
+	ch, ok := channels.Parse(channel)
+	if !ok {
 		return false
 	}
+	f.Channel = ch
 	// SMS covers everything. Telegram stops can record a narrower scope, and an email
 	// observation that changed nothing names no source.
 	var source *sendingsource.Source
