@@ -9,6 +9,7 @@ import { Route as connectRoute } from '../../routes/workspaces/$workspaceId/sett
 import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { ChoiceLink } from '../ChoiceTile.tsx'
 import { SendingProviderLogo, TestInboxLogo } from './ProviderHeader.tsx'
+import { useUnsupportedMessage } from './UnsupportedMessage.tsx'
 
 // ProviderPicker offers the providers of each Channel on a tab of its own, or under a heading when
 // there is one Channel to choose from. A choice opens the Provider's page (ADR 0299).
@@ -28,6 +29,7 @@ export function ProviderPicker({
   onTabChange: (tab: string | null) => void
 }) {
   const { t } = useTranslation()
+  const unsupportedMessage = useUnsupportedMessage()
   const channelLabels: Record<IntegrationChannel, string> = {
     email: t(($) => $.settings.integrations.channels.email),
     sms: t(($) => $.settings.integrations.channels.sms),
@@ -60,7 +62,7 @@ export function ProviderPicker({
           name: provider.displayName,
           description:
             provider.setup === 'unsupportedProvider'
-              ? t(($) => $.settings.providerCatalog.unsupported)
+              ? unsupportedMessage(provider.unsupported, 'short')
               : provider.description,
         }
         return (

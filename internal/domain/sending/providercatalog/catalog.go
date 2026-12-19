@@ -70,9 +70,11 @@ type Entry struct {
 	Categories           []Category
 	Capabilities         []Capability
 	Setup                SetupStatus
-	AccountSchema        string
-	SmsSendSchema        string
-	settings             Setup
+	// Unsupported is why Setup is SetupUnsupportedProvider, when a setup schema is the cause.
+	Unsupported   *Unsupported
+	AccountSchema string
+	SmsSendSchema string
+	settings      Setup
 }
 
 // SenderOptionsRequired reports whether selecting the SMS sender requires a saved account.
@@ -134,9 +136,14 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
 		reading := readManifest(manifest)
 		settings, status := reading.settings, reading.status
+		var unsupported *Unsupported
+		if status == SetupUnsupportedProvider {
+			if cause, ok := errors.AsType[*schemaError](reading.problem); ok {
+				unsupported = &cause.reason
+			}
+		}
 		if reading.problem != nil && refresh {
-			// The reason stays with the operator: the Member sees the Provider as one that cannot be
-			// set up, which is all they can act on (ADR 0307).
+			// The contract carries the reason; the log keeps the validator's own text for the operator.
 			slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
 		}
 		if status == SetupOAuth {
@@ -173,6 +180,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			EventSourceAvailable: observation.Status == "" && supportsEventSource(manifest),
 			Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
 			Setup:                status,
+			Unsupported:          unsupported,
 			AccountSchema:        accountJSON,
 			SmsSendSchema:        smsJSON,
 			settings:             settings,
@@ -363,7 +371,7 @@ func ManifestSetup(manifest *integrationv1.ProviderManifest) (Setup, SetupStatus
 type manifestReading struct {
 	settings Setup
 	status   SetupStatus
-	problem  error
+	problem  error // a *schemaError for the account schema or the SMS use schema, joined
 }
 
 func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {

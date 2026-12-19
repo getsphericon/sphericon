@@ -167,6 +167,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
             'setup' => fn(ParseNode $n) => $o->setSetup($n->getEnumValue(ProviderSetup::class)),
             'setupInstructions' => fn(ParseNode $n) => $o->setSetupInstructions($n->getStringValue()),
             'smsSendSchema' => fn(ParseNode $n) => $o->setSmsSendSchema($n->getStringValue()),
+            'unsupported' => fn(ParseNode $n) => $o->setUnsupported($n->getObjectValue([ProviderUnsupported::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -243,6 +244,18 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
+     * Gets the unsupported property value. Present when `setup` is `unsupportedProvider` because of a setup schema.
+     * @return ProviderUnsupported|null
+    */
+    public function getUnsupported(): ?ProviderUnsupported {
+        $val = $this->getBackingStore()->get('unsupported');
+        if (is_null($val) || $val instanceof ProviderUnsupported) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'unsupported'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -260,6 +273,7 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         $writer->writeEnumValue('setup', $this->getSetup());
         $writer->writeStringValue('setupInstructions', $this->getSetupInstructions());
         $writer->writeStringValue('smsSendSchema', $this->getSmsSendSchema());
+        $writer->writeObjectValue('unsupported', $this->getUnsupported());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -381,6 +395,14 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function setSmsSendSchema(?string $value): void {
         $this->getBackingStore()->set('smsSendSchema', $value);
+    }
+
+    /**
+     * Sets the unsupported property value. Present when `setup` is `unsupportedProvider` because of a setup schema.
+     * @param ProviderUnsupported|null $value Value to set for the unsupported property.
+    */
+    public function setUnsupported(?ProviderUnsupported $value): void {
+        $this->getBackingStore()->set('unsupported', $value);
     }
 
 }

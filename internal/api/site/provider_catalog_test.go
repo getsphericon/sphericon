@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"strings"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -219,6 +220,50 @@ func TestSiteProviderCatalogRejectsSchemasTheAppCannotTake(t *testing.T) {
 	assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, setups["does-not-compile"])
 	assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, setups["not-a-string"])
 	assert.NotEqual(t, siteapi.ProviderSetupUnsupportedProvider, setups["fine"])
+}
+
+func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
+	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema",`
+	cases := []struct {
+		id       string
+		schema   string
+		problem  siteapi.ProviderSchemaProblem
+		property string
+	}{
+		{"does-not-compile", `{` + draft + `"type":"object","properties":{"a":{"type":"string","pattern":"("}}}`, siteapi.ProviderSchemaProblemDoesNotCompile, ""},
+		{"too-large", `{` + draft + `"description":"` + strings.Repeat("x", 33<<10) + `","type":"object","properties":{"a":{"type":"string"}}}`, siteapi.ProviderSchemaProblemTooLarge, ""},
+		{"root-not-object", `{` + draft + `"type":"object"}`, siteapi.ProviderSchemaProblemRootNotObject, ""},
+		{"root-not-closed", `{` + draft + `"type":"object","additionalProperties":true,"properties":{"a":{"type":"string"}}}`, siteapi.ProviderSchemaProblemRootNotClosed, ""},
+		{"not-a-string", `{` + draft + `"type":"object","properties":{"a":{"type":"integer"}}}`, siteapi.ProviderSchemaProblemPropertyNotString, "a"},
+		{"odd-name", `{` + draft + `"type":"object","properties":{"bad-name":{"type":"string"}}}`, siteapi.ProviderSchemaProblemPropertyNameNotPlain, "bad-name"},
+		{"ghost-required", `{` + draft + `"type":"object","required":["ghost"],"properties":{"a":{"type":"string"}}}`, siteapi.ProviderSchemaProblemRequiredNotDeclared, "ghost"},
+	}
+	manifests := make([]*integrationv1.ProviderManifest, 0, len(cases)+1)
+	for _, c := range cases {
+		manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
+		manifest.ProviderId, manifest.AccountSchemaJson = c.id, c.schema
+		manifests = append(manifests, manifest)
+	}
+	fine := proto.CloneOf(vonage.New(nil, "").Manifest())
+	fine.ProviderId, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","properties":{"a":{"type":"string"}}}`
+	manifests = append(manifests, fine)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, manifests)))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	require.NoError(t, err)
+	entries := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.SiteProviderCatalogEntry) {
+		return entry.ProviderId, entry
+	})
+	for _, c := range cases {
+		entry := entries[c.id]
+		assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, entry.Setup, c.id)
+		reason, present := entry.Unsupported.Get()
+		require.True(t, present, c.id)
+		assert.Equal(t, c.problem, reason.Problem, c.id)
+		assert.Equal(t, c.property, reason.Property.Or(""), c.id)
+	}
+	_, present := entries["fine"].Unsupported.Get()
+	assert.False(t, present)
 }
 
 func providerCatalogID(entry siteapi.SiteProviderCatalogEntry, _ int) string {

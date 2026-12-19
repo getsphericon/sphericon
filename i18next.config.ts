@@ -21,6 +21,7 @@ export default defineConfig({
       'broadcasts.createTitles.*',
       'capturedMessages.surfaces.*',
       'channelStates.*',
+      'settings.providerCatalog.problems.*',
       'conditions.attributes.*',
       'conditions.booleanPropertyOperators.*',
       'conditions.channelStateFields.*',

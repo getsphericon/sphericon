@@ -200,6 +200,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("smsSendSchema", value); }
         }
 #endif
+        /// <summary>Present when `setup` is `unsupportedProvider` because of a setup schema.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ProviderUnsupported? Unsupported
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderUnsupported?>("unsupported"); }
+            set { BackingStore?.Set("unsupported", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ProviderUnsupported Unsupported
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderUnsupported>("unsupported"); }
+            set { BackingStore?.Set("unsupported", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ProviderCatalogEntry"/> and sets the default values.
         /// </summary>
@@ -239,6 +255,7 @@ namespace Sphericon.Generated.Models
                 { "setup", n => { Setup = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderSetup>(); } },
                 { "setupInstructions", n => { SetupInstructions = n.GetStringValue(); } },
                 { "smsSendSchema", n => { SmsSendSchema = n.GetStringValue(); } },
+                { "unsupported", n => { Unsupported = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderUnsupported>(global::Sphericon.Generated.Models.ProviderUnsupported.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -261,6 +278,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderSetup>("setup", Setup);
             writer.WriteStringValue("setupInstructions", SetupInstructions);
             writer.WriteStringValue("smsSendSchema", SmsSendSchema);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderUnsupported>("unsupported", Unsupported);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -4084,6 +4084,19 @@ export const zProviderMaturity = z.enum([
 ]);
 
 /**
+ * Why the app cannot take a Provider's setup schema; the console words each itself.
+ */
+export const zProviderSchemaProblem = z.enum([
+  'doesNotCompile',
+  'tooLarge',
+  'rootNotObject',
+  'rootNotClosed',
+  'propertyNotString',
+  'propertyNameNotPlain',
+  'requiredNotDeclared'
+]);
+
+/**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export const zProviderSetup = z.enum([
@@ -4106,6 +4119,14 @@ export const zProviderSetup = z.enum([
 ]);
 
 /**
+ * Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema.
+ */
+export const zProviderUnsupported = z.object({
+  problem: zProviderSchemaProblem,
+  property: z.string().exactOptional()
+});
+
+/**
  * Installed Provider metadata independent of any connected account.
  */
 export const zProviderCatalogEntry = z.object({
@@ -4120,6 +4141,7 @@ export const zProviderCatalogEntry = z.object({
   categories: z.array(zProviderCategory),
   capabilities: z.array(zProviderCapability),
   setup: zProviderSetup,
+  unsupported: zProviderUnsupported.exactOptional(),
   accountSchema: z.string(),
   smsSendSchema: z.string()
 });
@@ -6549,6 +6571,7 @@ export const zSiteProviderCatalogEntry = z.object({
   categories: z.array(zProviderCategory),
   capabilities: z.array(zProviderCapability),
   setup: zProviderSetup,
+  unsupported: zProviderUnsupported.exactOptional(),
   accountSchema: z.string(),
   smsSendSchema: z.string(),
   senderSetupMode: zSenderSetupMode.exactOptional(),

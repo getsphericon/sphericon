@@ -19,6 +19,50 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
+// SchemaProblem is why the app cannot take a setup schema, a closed set the console words itself.
+type SchemaProblem string
+
+const (
+	ProblemDoesNotCompile       SchemaProblem = "doesNotCompile"
+	ProblemTooLarge             SchemaProblem = "tooLarge"
+	ProblemRootNotObject        SchemaProblem = "rootNotObject"
+	ProblemRootNotClosed        SchemaProblem = "rootNotClosed"
+	ProblemPropertyNotString    SchemaProblem = "propertyNotString"
+	ProblemPropertyNameNotPlain SchemaProblem = "propertyNameNotPlain"
+	ProblemRequiredNotDeclared  SchemaProblem = "requiredNotDeclared"
+)
+
+// Unsupported is the problem a setup schema has and the property it concerns, empty when it concerns
+// the schema as a whole. It is the contract's reason; the validator's own text, which can name a
+// value, stays in the log (cause).
+type Unsupported struct {
+	Problem  SchemaProblem
+	Property string
+}
+
+// schemaError is an Unsupported as an error, with the validator's own text.
+type schemaError struct {
+	reason Unsupported
+	cause  error
+}
+
+func schemaProblem(problem SchemaProblem, property string, cause error) error {
+	return &schemaError{reason: Unsupported{Problem: problem, Property: property}, cause: cause}
+}
+
+func (u *schemaError) Error() string {
+	text := "setup schema unsupported: " + string(u.reason.Problem)
+	if u.reason.Property != "" {
+		text += " at " + u.reason.Property
+	}
+	if u.cause != nil {
+		text += ": " + u.cause.Error()
+	}
+	return text
+}
+
+func (u *schemaError) Unwrap() error { return u.cause }
+
 // Schema is a manifest's setup schema: standard JSON Schema 2020-12, compiled for the values it
 // checks, and the vendor annotations the server acts on, read from the same document. What the
 // console draws from it is the schema itself (ADR 0066), which the catalog entry carries as JSON.
@@ -121,11 +165,11 @@ func parseSchema(raw string) (*Schema, error) {
 		return nil, nil
 	}
 	if len(raw) > 32<<10 {
-		return nil, errors.New("schema too large")
+		return nil, schemaProblem(ProblemTooLarge, "", nil)
 	}
 	doc, err := jsonschema.UnmarshalJSON(strings.NewReader(raw))
 	if err != nil {
-		return nil, err
+		return nil, schemaProblem(ProblemDoesNotCompile, "", err)
 	}
 	compiler := jsonschema.NewCompiler()
 	compiler.DefaultDraft(jsonschema.Draft2020)
@@ -133,40 +177,41 @@ func parseSchema(raw string) (*Schema, error) {
 	// The console's validator asserts `format`, and the server answers the same (ADR 0307).
 	compiler.AssertFormat()
 	if err := compiler.AddResource(schemaResource, doc); err != nil {
-		return nil, err
+		return nil, schemaProblem(ProblemDoesNotCompile, "", err)
 	}
 	compiled, err := compiler.Compile(schemaResource)
 	if err != nil {
-		return nil, err
+		return nil, schemaProblem(ProblemDoesNotCompile, "", err)
 	}
 	if err := checkAppRules(compiled); err != nil {
 		return nil, err
 	}
 	schema := Schema{compiled: compiled}
 	if err := json.Unmarshal([]byte(raw), &schema); err != nil {
-		return nil, err
+		return nil, schemaProblem(ProblemDoesNotCompile, "", err)
 	}
 	return &schema, nil
 }
 
 func checkAppRules(root *jsonschema.Schema) error {
 	if root.Types == nil || !slices.Equal(root.Types.ToStrings(), []string{"object"}) || len(root.Properties) == 0 {
-		return errors.New("the root is not an object with properties")
+		return schemaProblem(ProblemRootNotObject, "", nil)
 	}
 	if open, _ := root.AdditionalProperties.(bool); open {
-		return errors.New("the root takes undeclared properties")
+		return schemaProblem(ProblemRootNotClosed, "", nil)
 	}
-	for name, property := range root.Properties {
+	for _, name := range slices.Sorted(maps.Keys(root.Properties)) {
+		property := root.Properties[name]
 		if !fieldIdentifier.MatchString(name) || name == "constructor" || name == "prototype" {
-			return fmt.Errorf("property %q is not a plain identifier", name)
+			return schemaProblem(ProblemPropertyNameNotPlain, name, nil)
 		}
 		if property.Types == nil || !slices.Equal(property.Types.ToStrings(), []string{"string"}) {
-			return fmt.Errorf("property %q is not a string", name)
+			return schemaProblem(ProblemPropertyNotString, name, nil)
 		}
 	}
 	for _, name := range root.Required {
 		if _, exists := root.Properties[name]; !exists {
-			return fmt.Errorf("required %q is not a property", name)
+			return schemaProblem(ProblemRequiredNotDeclared, name, nil)
 		}
 	}
 	return nil

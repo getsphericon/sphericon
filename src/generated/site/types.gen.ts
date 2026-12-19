@@ -10648,6 +10648,10 @@ export type ProviderCatalogEntry = {
   categories: Array<ProviderCategory>;
   capabilities: Array<ProviderCapability>;
   setup: ProviderSetup;
+  /**
+   * Present when `setup` is `unsupportedProvider` because of a setup schema.
+   */
+  unsupported?: ProviderUnsupported;
   accountSchema: string;
   smsSendSchema: string;
 };
@@ -10747,6 +10751,24 @@ export const ProviderMaturity = {
 export type ProviderMaturity = typeof ProviderMaturity[keyof typeof ProviderMaturity];
 
 /**
+ * Why the app cannot take a Provider's setup schema; the console words each itself.
+ */
+export const ProviderSchemaProblem = {
+  DOES_NOT_COMPILE: 'doesNotCompile',
+  TOO_LARGE: 'tooLarge',
+  ROOT_NOT_OBJECT: 'rootNotObject',
+  ROOT_NOT_CLOSED: 'rootNotClosed',
+  PROPERTY_NOT_STRING: 'propertyNotString',
+  PROPERTY_NAME_NOT_PLAIN: 'propertyNameNotPlain',
+  REQUIRED_NOT_DECLARED: 'requiredNotDeclared'
+} as const;
+
+/**
+ * Why the app cannot take a Provider's setup schema; the console words each itself.
+ */
+export type ProviderSchemaProblem = typeof ProviderSchemaProblem[keyof typeof ProviderSchemaProblem];
+
+/**
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export const ProviderSetup = {
@@ -10772,6 +10794,17 @@ export const ProviderSetup = {
  * How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back.
  */
 export type ProviderSetup = typeof ProviderSetup[keyof typeof ProviderSetup];
+
+/**
+ * Why a Provider's setup is `unsupportedProvider`: the problem found in its setup schema.
+ */
+export type ProviderUnsupported = {
+  problem: ProviderSchemaProblem;
+  /**
+   * The property the problem concerns, absent when it concerns the schema as a whole.
+   */
+  property?: string;
+};
 
 /**
  * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
@@ -18478,6 +18511,10 @@ export type SiteProviderCatalogEntry = {
   categories: Array<ProviderCategory>;
   capabilities: Array<ProviderCapability>;
   setup: ProviderSetup;
+  /**
+   * Present when `setup` is `unsupportedProvider` because of a setup schema.
+   */
+  unsupported?: ProviderUnsupported;
   accountSchema: string;
   smsSendSchema: string;
   senderSetupMode?: SenderSetupMode;

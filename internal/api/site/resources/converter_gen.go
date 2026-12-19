@@ -5497,6 +5497,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 		}
 	}
 	siteapiSiteProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
+	siteapiSiteProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
@@ -5593,6 +5594,28 @@ func (c *ConverterImpl) ProviderMaturityToResource(source providercatalog.Maturi
 	}
 	return siteapiProviderMaturity
 }
+func (c *ConverterImpl) ProviderSchemaProblemToResource(source providercatalog.SchemaProblem) site.ProviderSchemaProblem {
+	var siteapiProviderSchemaProblem site.ProviderSchemaProblem
+	switch source {
+	case providercatalog.ProblemDoesNotCompile:
+		siteapiProviderSchemaProblem = site.ProviderSchemaProblemDoesNotCompile
+	case providercatalog.ProblemPropertyNameNotPlain:
+		siteapiProviderSchemaProblem = site.ProviderSchemaProblemPropertyNameNotPlain
+	case providercatalog.ProblemPropertyNotString:
+		siteapiProviderSchemaProblem = site.ProviderSchemaProblemPropertyNotString
+	case providercatalog.ProblemRequiredNotDeclared:
+		siteapiProviderSchemaProblem = site.ProviderSchemaProblemRequiredNotDeclared
+	case providercatalog.ProblemRootNotClosed:
+		siteapiProviderSchemaProblem = site.ProviderSchemaProblemRootNotClosed
+	case providercatalog.ProblemRootNotObject:
+		siteapiProviderSchemaProblem = site.ProviderSchemaProblemRootNotObject
+	case providercatalog.ProblemTooLarge:
+		siteapiProviderSchemaProblem = site.ProviderSchemaProblemTooLarge
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSchemaProblem
+}
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) site.ProviderSetup {
 	var siteapiProviderSetup site.ProviderSetup
 	switch source {
@@ -5632,6 +5655,12 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiProviderSetup
+}
+func (c *ConverterImpl) ProviderUnsupportedToResource(source providercatalog.Unsupported) site.ProviderUnsupported {
+	var siteapiProviderUnsupported site.ProviderUnsupported
+	siteapiProviderUnsupported.Problem = c.ProviderSchemaProblemToResource(source.Problem)
+	siteapiProviderUnsupported.Property = optNonZeroString(source.Property)
+	return siteapiProviderUnsupported
 }
 func (c *ConverterImpl) PublicBrandToResource(source brandkits.Kit) site.SitePublicBrand {
 	var siteapiSitePublicBrand site.SitePublicBrand

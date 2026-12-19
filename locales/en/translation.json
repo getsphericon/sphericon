@@ -4495,10 +4495,21 @@
         "required": "{{field}} is required. Fill it in."
       },
       "loadError": "Could not load installed providers",
+      "problems": {
+        "doesNotCompile": "its settings description is not valid, so Sphericon cannot read it",
+        "propertyNameNotPlain": "its setting \"{{property}}\" has a name Sphericon cannot use",
+        "propertyNotString": "its setting \"{{property}}\" is not text, and Sphericon stores every setting as text",
+        "requiredNotDeclared": "its settings description requires \"{{property}}\", which it does not describe",
+        "rootNotClosed": "its settings description accepts settings it does not describe",
+        "rootNotObject": "its settings description lists no settings",
+        "tooLarge": "its settings description is too large"
+      },
       "setupFailed": "The setup form of this provider could not be shown. Reload the page, and if it fails again, ask your administrator to check the provider's setup.",
       "setupUnavailable": "Setup is unavailable for this provider.",
       "smsSend": "Send SMS",
       "unsupported": "This provider cannot be set up from the console: its setup form is not one this version of Sphericon can draw. Pick another provider, or ask your administrator to update Sphericon or the provider's adapter.",
+      "unsupportedBecause": "This provider cannot be set up from the console: {{reason}}. Pick another provider, or ask your administrator to fix the provider's adapter or update Sphericon.",
+      "unsupportedShort": "Cannot be set up here: {{reason}}.",
       "upgradeRequired": "This provider requires a newer version of Sphericon."
     },
     "revenue": {

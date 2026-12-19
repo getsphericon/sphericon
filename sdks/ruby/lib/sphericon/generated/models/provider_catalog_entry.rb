@@ -140,6 +140,15 @@ module Sphericon
           @backing_store.set("smsSendSchema", value)
         end
 
+        # Present when `setup` is `unsupportedProvider` because of a setup schema.
+        def unsupported
+          @backing_store.get("unsupported")
+        end
+
+        def unsupported=(value)
+          @backing_store.set("unsupported", value)
+        end
+
         # Instantiates a new ProviderCatalogEntry and sets the default values.
         # @return a void
         def initialize
@@ -172,7 +181,8 @@ module Sphericon
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
             "setup" => ->(n) { @backing_store.set("setup", n.get_enum_value(Sphericon::Generated::Models::ProviderSetup)) },
             "setupInstructions" => ->(n) { @backing_store.set("setupInstructions", n.get_string_value) },
-            "smsSendSchema" => ->(n) { @backing_store.set("smsSendSchema", n.get_string_value) }
+            "smsSendSchema" => ->(n) { @backing_store.set("smsSendSchema", n.get_string_value) },
+            "unsupported" => ->(n) { @backing_store.set("unsupported", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderUnsupported.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -195,6 +205,7 @@ module Sphericon
           writer.write_enum_value("setup", @backing_store.get("setup"))
           writer.write_string_value("setupInstructions", @backing_store.get("setupInstructions"))
           writer.write_string_value("smsSendSchema", @backing_store.get("smsSendSchema"))
+          writer.write_object_value("unsupported", @backing_store.get("unsupported"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end
