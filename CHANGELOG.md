@@ -1,5 +1,125 @@
 # Changelog
 
+## [0.18.0](https://github.com/getsphericon/sphericon/compare/v0.17.0...v0.18.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **settings:** manage data source connections by service ([#3301](https://github.com/getsphericon/sphericon/issues/3301))
+* **events:** queued jobs and journal entries under a retired event name no longer decode.
+* **connections:** POST /connections rejects a body without providerId. Upgrade: send providerId (for example "vonage") in every Connection create request.
+* **sending:** the provider executor contract makes the callback result a oneof. Upgrade: run a remote provider executor of the integrations release this version pins, updated together with the app.
+* SitePreferenceTrackingGrant is renamed SitePreferenceGrant and types the preference page's widening; SitePreferenceWidening no longer has fresh_link.
+* EnrollmentTimelineStep.reason is replaced by skipReason, failure and httpFailure, and its outcome no longer carries the message's state, which moves to messageState; PathPreviewSend.reason is replaced by skippedReason, holdReason, deferralCause and renderError; entryVerdict is enrolled or skipped, with the reason in skipReason or effectReason; ProviderCatalogEntry.maturity is absent instead of empty.
+* Event counts, webhook subscriptions and Automation starts use structural selections. Upgrade: Update integrations to send an action kind and the selected Channels with each Event selection.
+* ConnectionCheck.issue and ConnectionFeatureCheck.issue and hookState are absent instead of an empty string, and ProviderCatalogEntry.setup and capabilities, the connection check states, PathPreviewStep.effectReason and the contact.erased identifierKind and requesterKind are closed enums.
+* Event source configuration and Keys move to input-specific resources and management routes.
+* **settings:** a Mailgun Connection takes a region and a Postmark Connection a message type in place of an SMTP host.
+* Event sources require stable message IDs and SDK platform IDs are open strings. Upgrade: Map messageId on track, page, screen and identify. Replace SDK platform and Visitor namespace enum constants with their string IDs.
+* The Form host serves the browser SDK and the Tracking domain receives events. Upgrade: Route SPHERICON_FORM_URL to the app or use the app origin by default. Replace the site snippet from Tracking and allow both origins in CSP.
+* Sender writes require Connections. SMS over HTTP and generic Ingest are removed. Upgrade: Drain old sends, move routes, configure provider feedback and use Connection IDs in clients.
+
+### Features
+
+* **automations:** show the figures of the Steps that send nothing ([#2962](https://github.com/getsphericon/sphericon/issues/2962)) ([ed606bb](https://github.com/getsphericon/sphericon/commit/ed606bbf08558440561b7963c2fe1937ff5783fa))
+* **broadcasts:** pick a new broadcast's channel from a select with none picked ([#3231](https://github.com/getsphericon/sphericon/issues/3231)) ([bd8cc09](https://github.com/getsphericon/sphericon/commit/bd8cc090ccca272d6bb24fdaeec0d91704f5607f))
+* **broadcasts:** show the Channel as an icon and list every Channel flat ([#3273](https://github.com/getsphericon/sphericon/issues/3273)) ([f905d3b](https://github.com/getsphericon/sphericon/commit/f905d3b627b2ea8a1c5d890894e9a687bde09dea))
+* **checks:** check:copies flags a TypeSpec enum that repeats another ([#3170](https://github.com/getsphericon/sphericon/issues/3170)) ([01f81aa](https://github.com/getsphericon/sphericon/commit/01f81aaf203848f3d947d31294e9f3618f0eadd3))
+* connect CDP Event sources through adapters and retry batches safely ([#2991](https://github.com/getsphericon/sphericon/issues/2991)) ([df789bf](https://github.com/getsphericon/sphericon/commit/df789bf3d6daeee3e7328d3edd8f7050f30c8652))
+* **connections:** require providerId and close the SMS and callback review findings ([#3158](https://github.com/getsphericon/sphericon/issues/3158)) ([7f1c0ba](https://github.com/getsphericon/sphericon/commit/7f1c0ba69675e593d2a1eb92f421028d816485a4))
+* **consent:** give the customer's server a Preference page link that only narrows ([#2920](https://github.com/getsphericon/sphericon/issues/2920)) ([aa693a4](https://github.com/getsphericon/sphericon/commit/aa693a4e236b18b0cea3a084b9f926a2ece20b31))
+* **consent:** show Topics with what is under them on the Preference page ([#2918](https://github.com/getsphericon/sphericon/issues/2918)) ([05859ad](https://github.com/getsphericon/sphericon/commit/05859ad82d195a91163a5b0a16d5e36a04dc3e5c))
+* **console:** list data sources in a table and give each one a resource page ([d5ac626](https://github.com/getsphericon/sphericon/commit/d5ac62666d336c8ff62ef8c35bc86a35966073d8))
+* **console:** pick a sending provider from tabs of logos and head its forms with it ([a4cae67](https://github.com/getsphericon/sphericon/commit/a4cae6722df6bfb141c4f14082d4e7939f29a566))
+* **console:** show when, recipients and click rate in the broadcast list ([78ddd14](https://github.com/getsphericon/sphericon/commit/78ddd14e717d8d6c0ca2b4b3596811d50e117936))
+* **console:** show whether each Automation works on the Automation list ([#3108](https://github.com/getsphericon/sphericon/issues/3108)) ([1eecdc9](https://github.com/getsphericon/sphericon/commit/1eecdc93a96cfc04140e7a4866516f0cbf8765be))
+* **demo:** show the Brightpath on-site forms on pages of their own ([4c2073e](https://github.com/getsphericon/sphericon/commit/4c2073ed73fe07ec894682e73a01a0bb8f036e11))
+* **dev:** send browser errors with their context to a Sentry local server ([#3277](https://github.com/getsphericon/sphericon/issues/3277)) ([e6a8fca](https://github.com/getsphericon/sphericon/commit/e6a8fca7cb963591ccb7bcc9ba2ead34a8a8c4af))
+* display locally served adapter logos in the connections catalog ([f9da18b](https://github.com/getsphericon/sphericon/commit/f9da18ba0b783639848e3bea789dcddebbbd4bfa))
+* draw and check a Provider's settings as standard JSON Schema ([#3172](https://github.com/getsphericon/sphericon/issues/3172)) ([2054584](https://github.com/getsphericon/sphericon/commit/2054584800ebcb27513c014af9430bd3505cb596))
+* **forms:** build, publish and measure email capture popups ([#3083](https://github.com/getsphericon/sphericon/issues/3083)) ([139c61e](https://github.com/getsphericon/sphericon/commit/139c61eaf91144e8aff8b568d4f1b353bc5034e3))
+* link catalog cards to Sphericon setup guides ([2dc9fbc](https://github.com/getsphericon/sphericon/commit/2dc9fbcd55d1b28ffbf30c77e9c9e806f7dd32ea))
+* manage access and delivery for named event source inputs ([1aa8ced](https://github.com/getsphericon/sphericon/commit/1aa8cedaaa4be543303a03fcaef01c1301a1c92c))
+* manage sending accounts and connect and verify each Telegram bot separately ([#3111](https://github.com/getsphericon/sphericon/issues/3111)) ([b64064e](https://github.com/getsphericon/sphericon/commit/b64064e50e0abbf1f1bfe0f679bb5ee6589b6afa))
+* **mise:** add pr:wait --now and ci:wait for merges and pushes without CI ([#3164](https://github.com/getsphericon/sphericon/issues/3164)) ([eaebf45](https://github.com/getsphericon/sphericon/commit/eaebf453fd9463f8e506f35dc19e720083a1586a))
+* preserve console selections and recover sender setup after a lost response ([#3154](https://github.com/getsphericon/sphericon/issues/3154)) ([32cba1a](https://github.com/getsphericon/sphericon/commit/32cba1a98a0dd814b32ad43c49f59e508c3d9a06))
+* respect Tracker consent and refresh live On-site forms ([#2990](https://github.com/getsphericon/sphericon/issues/2990)) ([dd84dfc](https://github.com/getsphericon/sphericon/commit/dd84dfcf8b94db139fe0184a360593b147d8da5f))
+* **rules:** show what a rule does and when it last fired on the list ([75b87ee](https://github.com/getsphericon/sphericon/commit/75b87ee8c044be12acb1fa7508b40199ded99e61))
+* select System events by use, report outcomes and start Automations on Segment entry ([#3107](https://github.com/getsphericon/sphericon/issues/3107)) ([cdf7482](https://github.com/getsphericon/sphericon/commit/cdf7482a6c5656abe35e9a2a9177bb84470f5a41))
+* **sending:** name the Provider and its error code in callback setup ([#3254](https://github.com/getsphericon/sphericon/issues/3254)) ([39ac245](https://github.com/getsphericon/sphericon/commit/39ac245f42b4af3bfe66b0db7063757079bf43da))
+* **sending:** set up callbacks for every SMS Provider whose adapter declares it ([#3185](https://github.com/getsphericon/sphericon/issues/3185)) ([bab311f](https://github.com/getsphericon/sphericon/commit/bab311fc44298f5cb213e5103d0fe0877f5a18e8))
+* set up a sending Provider on a page of its own ([#3054](https://github.com/getsphericon/sphericon/issues/3054)) ([ddfbf16](https://github.com/getsphericon/sphericon/commit/ddfbf16b44c4fe97b21398286ef4218d269887ba))
+* set up sending in one flow and complete onboarding on the first real send ([#3012](https://github.com/getsphericon/sphericon/issues/3012)) ([c6853fb](https://github.com/getsphericon/sphericon/commit/c6853fbd0cb26f9b27ab830668c0471e03b40b02))
+* **settings:** explain connection fields, offer known values and link to the setup guide ([16a3b24](https://github.com/getsphericon/sphericon/commit/16a3b24181d4d491bbcb2f36c2c5bed4dec23e14))
+* **settings:** manage data source connections by service ([#3301](https://github.com/getsphericon/sphericon/issues/3301)) ([b714691](https://github.com/getsphericon/sphericon/commit/b714691f19a721ff0d6ccfb23e9eeeb1c0f59c14))
+* share provider connections across senders, events and imports ([#2959](https://github.com/getsphericon/sphericon/issues/2959)) ([efd6112](https://github.com/getsphericon/sphericon/commit/efd6112f7966eaa610c99179b29ac9818b564fbf))
+* show why a Provider's setup is unsupported ([#3177](https://github.com/getsphericon/sphericon/issues/3177)) ([8fa7904](https://github.com/getsphericon/sphericon/commit/8fa790400da63a417051e36f94a1d3757d15bd4f))
+
+
+### Bug Fixes
+
+* **apitokens:** start the invalid token comment with its name ([9593e0e](https://github.com/getsphericon/sphericon/commit/9593e0ea61fc4e5e064ff493e64a87a5fa66a72f))
+* **attention:** clear the observation in the transaction that may begin a subscription ([#3286](https://github.com/getsphericon/sphericon/issues/3286)) ([d1ba1f2](https://github.com/getsphericon/sphericon/commit/d1ba1f249adf2ef3eb1140d98ad7c00e61a54358))
+* **auth:** show password refusals under the field and preserve both entries ([#3021](https://github.com/getsphericon/sphericon/issues/3021)) ([7f4f92c](https://github.com/getsphericon/sphericon/commit/7f4f92cd9eee5c8997181fc2a7f2a552d43bc458))
+* **auth:** show sign-in and authenticator errors under the named fields ([#2963](https://github.com/getsphericon/sphericon/issues/2963)) ([cc790d3](https://github.com/getsphericon/sphericon/commit/cc790d32f6ef29c3db05836223e109509b0cb5d9))
+* **automations:** decide a Segment trigger's entry rule in one place ([#3116](https://github.com/getsphericon/sphericon/issues/3116)) ([32a774f](https://github.com/getsphericon/sphericon/commit/32a774f7d55c8afcb03c80a6930b03d23373244d))
+* **automations:** mask the signing secret of an HTTP step ([dc81f8c](https://github.com/getsphericon/sphericon/commit/dc81f8ca7c10fd0fa055feedfaf57152f8a75fae))
+* **automations:** name the Topic a Record opt-out step lacks ([f5ac78a](https://github.com/getsphericon/sphericon/commit/f5ac78a3320ac881f18edf87a106284e1a6309b0))
+* **automations:** read Steps inside forks in the report, and review the draft Publish arms ([#3033](https://github.com/getsphericon/sphericon/issues/3033)) ([835b0c9](https://github.com/getsphericon/sphericon/commit/835b0c91d088d79e20e6433903838adc4593a36d))
+* **automations:** respect entry and ending rules and keep reports and previews accurate ([#2988](https://github.com/getsphericon/sphericon/issues/2988)) ([7532fe9](https://github.com/getsphericon/sphericon/commit/7532fe964513041d4ca81190eeb9e3da22ec6635))
+* **broadcasts:** enforce bounce holds, freeze local audiences and report scheduling refusals ([#2989](https://github.com/getsphericon/sphericon/issues/2989)) ([607f613](https://github.com/getsphericon/sphericon/commit/607f61342e699c31b93542a93ee546db5ffc3d35))
+* **ci:** route contract test email to a local Mailpit relay ([#3022](https://github.com/getsphericon/sphericon/issues/3022)) ([a3158a4](https://github.com/getsphericon/sphericon/commit/a3158a4bec937c78be4733fdb79cafef0188bbca)), refs [#2916](https://github.com/getsphericon/sphericon/issues/2916)
+* **console:** clear the region an SMS sender shows when its Connection changes ([#3056](https://github.com/getsphericon/sphericon/issues/3056)) ([3bfe751](https://github.com/getsphericon/sphericon/commit/3bfe751a444be1688b261d3fdc42350aeea27fcf))
+* **console:** offer archived Topics and Automations a saved opt-out Action or Step names ([#3013](https://github.com/getsphericon/sphericon/issues/3013)) ([9e814f9](https://github.com/getsphericon/sphericon/commit/9e814f945f6143f8491893867aee235485fb8011))
+* **console:** put Send test event beside the webhook actions chevron ([5e269c5](https://github.com/getsphericon/sphericon/commit/5e269c59c6d1ac64124af1253b10130cc93d20ff))
+* **console:** remove the webhook back link and compact the copy button ([4f2b79e](https://github.com/getsphericon/sphericon/commit/4f2b79ed239c85e6a90abcead373c8a27caf0475))
+* **console:** save an edited sender on an SMS, SES or Telegram Connection ([#3028](https://github.com/getsphericon/sphericon/issues/3028)) ([a46d70a](https://github.com/getsphericon/sphericon/commit/a46d70ac0259d8e018782e19da4fa22ce0f42b53))
+* **console:** simplify webhook rows and move secret copying to the endpoint page ([#3057](https://github.com/getsphericon/sphericon/issues/3057)) ([abd6163](https://github.com/getsphericon/sphericon/commit/abd61630c3a3b2bad453c6e06ab2b46723dd1d91))
+* **contacts:** import a store's customer without a phone it cannot take ([9438427](https://github.com/getsphericon/sphericon/commit/9438427713203991ec9e208381d5dd8e16316c91))
+* **contacts:** keep the import preview reachable by keyboard while a save is pending ([#3182](https://github.com/getsphericon/sphericon/issues/3182)) ([cf3f7c7](https://github.com/getsphericon/sphericon/commit/cf3f7c7f3561682041941df63006adc8002e67ff)), refs [#3175](https://github.com/getsphericon/sphericon/issues/3175)
+* count complete SMS characters per segment and validate DKIM records before matching keys ([#3113](https://github.com/getsphericon/sphericon/issues/3113)) ([48cfaa3](https://github.com/getsphericon/sphericon/commit/48cfaa35eab89a7e3d0c77e6ffc732884e209e8c))
+* **dev:** forward the browser's errors to the dev log and show them in the errors pane ([#3232](https://github.com/getsphericon/sphericon/issues/3232)) ([23ad518](https://github.com/getsphericon/sphericon/commit/23ad518778bac1ac5e6a5d127154d788a95c7fb6))
+* **dev:** keep the Sentry local server from reporting its own spans to itself ([a7736be](https://github.com/getsphericon/sphericon/commit/a7736be8f9edd55d0bec9ed17da0dfecd90be52c))
+* **dev:** make dev readiness, stack errors and the sign-in recipe agent-friendly ([#3169](https://github.com/getsphericon/sphericon/issues/3169)) ([bdfb5d9](https://github.com/getsphericon/sphericon/commit/bdfb5d98c366d7dd060341ef767114589080c23a))
+* **dev:** serve the TanStack Devtools fonts from the dev server ([a65f9d9](https://github.com/getsphericon/sphericon/commit/a65f9d9ffbbfe396f78dd9f8a5fdec3b73775659))
+* **events:** record an Erasure's anonymization and derive contact enrichment from one change set ([#3145](https://github.com/getsphericon/sphericon/issues/3145)) ([67fc86b](https://github.com/getsphericon/sphericon/commit/67fc86bb0aa37fb572b1187b28f1ebd924ece17f))
+* **fixtures:** give ConnectionAcmeDeleted an id of its own ([a1acf23](https://github.com/getsphericon/sphericon/commit/a1acf2387c084e1fce2683c18fae05d9844ac8d2))
+* **fixtures:** satisfy the linters in the default SMS rules of fixture Workspaces ([#3299](https://github.com/getsphericon/sphericon/issues/3299)) ([b622aa5](https://github.com/getsphericon/sphericon/commit/b622aa5160aefcab662bee45cb6e3a884f9ee892))
+* **forms:** take internationalized email addresses, and refuse a mistyped one at password recovery ([#2992](https://github.com/getsphericon/sphericon/issues/2992)) ([48bdb11](https://github.com/getsphericon/sphericon/commit/48bdb11880c1f19050b43fe28fd95f4139f78d8e))
+* **forms:** validate client event IDs through the visitor module ([55c1521](https://github.com/getsphericon/sphericon/commit/55c15216dadaf37863754abd76d348846ff21ea6))
+* hide the redundant sending domains toolbar title ([3e611b4](https://github.com/getsphericon/sphericon/commit/3e611b4f8d45a152b10e8d523fd1ab98f52aaace))
+* **integrations:** resume sending once a Connection gets new credentials ([b64bac9](https://github.com/getsphericon/sphericon/commit/b64bac9a17325a378e58649b451dfa75d431bd46))
+* **integrations:** warn once when a provider quota lookup starts failing ([0a0f038](https://github.com/getsphericon/sphericon/commit/0a0f038cd60d775875750c06093fb55a17b27578))
+* **logs:** keep recorded outcomes of the application out of the error log ([#3267](https://github.com/getsphericon/sphericon/issues/3267)) ([dac79eb](https://github.com/getsphericon/sphericon/commit/dac79eb837bf2fd449b9916c96bd415a993a1ef6))
+* name the message-links import and stop shadowing the sms package ([#3157](https://github.com/getsphericon/sphericon/issues/3157)) ([d89c5fa](https://github.com/getsphericon/sphericon/commit/d89c5fa277d2988bdf4c18a963b1992ed730a619))
+* **onsite-forms:** call the create dialog an on-site form, not an email popup ([60a8e82](https://github.com/getsphericon/sphericon/commit/60a8e8289134f1edc84325e32426524ee5b8a899))
+* preserve catalog filters on return and clarify unavailable connections ([0769d45](https://github.com/getsphericon/sphericon/commit/0769d456a5892e567f3175928963c2be8a1576ec))
+* refuse non-idempotency cases without 422 and tidy [#3233](https://github.com/getsphericon/sphericon/issues/3233) leftovers ([#3274](https://github.com/getsphericon/sphericon/issues/3274)) ([d9be832](https://github.com/getsphericon/sphericon/commit/d9be83231be17d03e84c7c8136e6d869832a7873))
+* remove obsolete list converter directives from both API surfaces ([fa3e602](https://github.com/getsphericon/sphericon/commit/fa3e60291e5be71015856bbf4a43e044ded8522f))
+* resolve nightly API failures and stabilize concurrent and browser tests ([#2994](https://github.com/getsphericon/sphericon/issues/2994)) ([6564a81](https://github.com/getsphericon/sphericon/commit/6564a81818eb46b1f548faa50e410645a22b5cb2))
+* **rules:** offer no Automation a date starts in an Enroll Action ([e157c9d](https://github.com/getsphericon/sphericon/commit/e157c9d06dfd7a6e48e354c02e1abe030601bbac))
+* say so when the app's modules fail to load instead of a blank page ([ee631b2](https://github.com/getsphericon/sphericon/commit/ee631b285b7538a32fe0877a60ac17b1d8eeadd7))
+* schedule quota checks only for providers that request them ([#2993](https://github.com/getsphericon/sphericon/issues/2993)) ([98f25e8](https://github.com/getsphericon/sphericon/commit/98f25e8f41b623f94dee701880c1d902301fc66e))
+* **sending:** retry a deferred confirmation email and Preference link by the one policy ([#3055](https://github.com/getsphericon/sphericon/issues/3055)) ([3192d7e](https://github.com/getsphericon/sphericon/commit/3192d7e1e45ae7cf6722c1c20caa071d9c901507))
+* **ses:** keep the cause of a failed provider check in its error ([7bbedec](https://github.com/getsphericon/sphericon/commit/7bbedecf6704671024442b6b8a75470b045b1f52))
+* share message link detection and SMS measurement across the editor and server ([#3119](https://github.com/getsphericon/sphericon/issues/3119)) ([ec7efa4](https://github.com/getsphericon/sphericon/commit/ec7efa497667c9e8e734bd1b251f4a3da1a3fea6))
+* simplify connection catalog filters and align card actions ([ae362f8](https://github.com/getsphericon/sphericon/commit/ae362f82d26db1e50283ec21aa8b6c2b45132872))
+* **topics:** review findings of spec [#2845](https://github.com/getsphericon/sphericon/issues/2845) ([#2921](https://github.com/getsphericon/sphericon/issues/2921)) ([7fbb217](https://github.com/getsphericon/sphericon/commit/7fbb217f71c99bddbd32bf6c84c427897dc2d4f9))
+* turn the nightly green and keep its failures readable ([#3179](https://github.com/getsphericon/sphericon/issues/3179)) ([877c147](https://github.com/getsphericon/sphericon/commit/877c14718e0243d4e057c578a264eecb9bdd9920))
+* **ui:** open the privacy request lookup in a modal ([#3305](https://github.com/getsphericon/sphericon/issues/3305)) ([04b8e8a](https://github.com/getsphericon/sphericon/commit/04b8e8a04720b48d1e56cbc07c6108d19474aac9))
+* use a documentation icon and right-align catalog actions ([9d6f212](https://github.com/getsphericon/sphericon/commit/9d6f212cf2a0db1c6704e172d0177d23b7ac8fe8))
+* validate event decoders and keep late delivery timestamps inside the outcome latch ([8615d74](https://github.com/getsphericon/sphericon/commit/8615d742d32f06d5db612fe6ff9a0b02d952d1e6))
+* **webhooks:** carry the Guard in the write's input and give the tests' writes their reason ([#3304](https://github.com/getsphericon/sphericon/issues/3304)) ([ac8149c](https://github.com/getsphericon/sphericon/commit/ac8149cb5fcba74903053659384f64cec408f475))
+
+
+### Code Refactoring
+
+* **events:** drop decode aliases of retired event names ([#3230](https://github.com/getsphericon/sphericon/issues/3230)) ([0abe070](https://github.com/getsphericon/sphericon/commit/0abe070cc5ba9ce85c85417d881ba07c5eeac964))
+* **sending:** switch on the callback result case instead of checking the other fields are empty ([#3117](https://github.com/getsphericon/sphericon/issues/3117)) ([14e702c](https://github.com/getsphericon/sphericon/commit/14e702c8f788615232e5d983f62490946324a2ad))
+* split the preference grant in the contract and finish the review's typing ([2aa9db7](https://github.com/getsphericon/sphericon/commit/2aa9db74197d71cc8c2ed3b150c50531bd89e37a))
+* type the path preview, timeline and provider catalog fields ([b0bca5f](https://github.com/getsphericon/sphericon/commit/b0bca5f4a1504ad4ddee0774873c9a389510ced4))
+* type the provider setup, connection check, preview skip reason and erasure identifier ([6e73114](https://github.com/getsphericon/sphericon/commit/6e7311423a9c6013157aa1337b9ccac326870f63))
+
 ## [0.17.0](https://github.com/getsphericon/sphericon/compare/v0.16.0...v0.17.0) (2026-12-16)
 
 
