@@ -1,4 +1,4 @@
-package channelstop
+package channelstop_test
 
 import (
 	"testing"
@@ -6,15 +6,23 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-func TestViaOfReadsAWayOfStoppingAndRefusesAnyOtherValue(t *testing.T) {
-	got, err := viaOf(events.UnsubscribedByLink)
+// An opt-out names how it was made, and a value that is no way of stopping is refused before
+// anything is written.
+func TestAnEmailStopRefusesAWayOfStoppingThatIsNone(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	stops := testhelper.Module[*channelstop.Module](env)
+	address, err := emailaddress.Parse(fixtures.ContactAliceEmail)
 	require.NoError(t, err)
-	assert.Equal(t, unsubscribe.ViaLink, got)
 
-	_, err = viaOf("carrier-pigeon")
+	_, err = stops.StopEmail(t.Context(), acme, channelstop.EmailStop{Destination: address, Source: sendingsource.Everything(), Via: "carrier-pigeon"})
+
 	assert.Error(t, err)
 }
