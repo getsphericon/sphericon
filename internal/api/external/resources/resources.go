@@ -1583,6 +1583,9 @@ type Converter interface {
 	// goverter:enum:map SkipNotifyCap @panic
 	// goverter:enum:map SkipRenderFailed @panic
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
+	// goverter:map . Kind | genericConfigKind
+	// goverter:map ConnectionID ConnectionId | optEntityID
+	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value
 	IntegrationChannelToResource(source channels.Channel) externalapi.IntegrationChannel
 	// goverter:enum:transform value
@@ -2799,7 +2802,7 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 	case integrations.KindSES:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
 	case integrations.KindGeneric:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(genericConfigResource(*cfg.Generic))}, nil
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewGenericConfigIntegrationConfigSum(c.GenericConfigToResource(*cfg.Generic))}, nil
 	case integrations.KindTelegram:
 		if cfg.Telegram.ConnectionID != 0 {
 			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
@@ -2809,18 +2812,6 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	}
 	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
-}
-
-// genericConfigResource is a generic sender as the external API reads it.
-func genericConfigResource(cfg integrations.RedactedGeneric) externalapi.GenericConfig {
-	out := externalapi.GenericConfig{
-		Kind: externalapi.GenericConfigKindGeneric, ProviderId: string(cfg.ProviderID),
-		Channel: externalapi.IntegrationChannel(cfg.Channel), Values: externalapi.SenderValues(cfg.Values), Address: cfg.Address,
-	}
-	if cfg.ConnectionID != nil {
-		out.ConnectionId = externalapi.NewOptEntityId(EntityID(*cfg.ConnectionID))
-	}
-	return out
 }
 
 // broadcastFigures are the figures every Channel reports of a Broadcast.
@@ -3032,4 +3023,8 @@ func providerIDOut(v providers.ID) string { return string(v) }
 // nilUseChannel is the Channel of a Broadcast use, null for an Automation and an On-site form.
 func nilUseChannel(c Converter, v *channels.Channel) externalapi.NilBroadcastChannel {
 	return convert.NilVia[externalapi.NilBroadcastChannel](v, c.BroadcastChannelToResource)
+}
+
+func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKind {
+	return externalapi.GenericConfigKindGeneric
 }
