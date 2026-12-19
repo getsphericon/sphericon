@@ -1981,8 +1981,11 @@ func emailContentChannel(channels.Channel) siteapi.SiteEmailBroadcastContentChan
 
 // eventChannel is the Channel a recorded System event applies to.
 func eventChannel(e *ent.Event) siteapi.OptChannelStateChannel {
-	channel := siteapi.ChannelStateChannel(systemevent.ChannelOf(e.Action, e.Properties["channel"]))
-	return siteapi.NewOptChannelStateChannelFromPtr(lo.EmptyableToPtr(channel))
+	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
+	if channel == "" {
+		return siteapi.OptChannelStateChannel{}
+	}
+	return siteapi.NewOptChannelStateChannel(channelStateChannelOut(channel))
 }
 
 // eventSystem decodes the stored public projection into the generated action variant. The
