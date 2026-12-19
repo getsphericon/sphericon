@@ -36,7 +36,7 @@ var (
 	ErrNotFound            = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
 	errSettingsChanged     = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
 	errDifferentAccount    = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
-	errReplacementRejected = validation.Unprocessable("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
+	errReplacementRejected = validation.Conflict("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
 	// errAuthorizationRejected is the refusal of credentials the Provider's check rejected when they
 	// were to be saved (ADR 0299).
 	errAuthorizationRejected   = validation.RefuseField(fieldname.Authorization, "connections: authorization rejected by the provider", i18n.ErrorsConnectionAuthorizationRejected)
