@@ -13,9 +13,9 @@ to change that Contact. This amends ADRs 0073, 0100, 0164, 0236, 0258, 0260, 026
 
 ## One source, independently authorized inputs
 
-Keep one Event source per platform in a Workspace. On first connection, create an input named
-`Default` and issue its Key without requiring a name. Users can rename it and add other inputs
-such as Website and Backend. Each has independent access, trust and activity. The Key identifies
+Keep one Event source per platform in a Workspace. Members with management access name every
+input, such as Website or Backend, when creating it. The first input creates the platform's Event
+source. Each input has independent access, trust and activity. The Key identifies
 the input. The source keeps its Visitors and history even when all inputs are disconnected.
 Archive an input to remove it from active use and revoke all its Keys. Unarchive restores
 the same input with its history. Issue a fresh Key before receiving data again. Only deleting

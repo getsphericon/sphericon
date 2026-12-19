@@ -2,6 +2,7 @@ import {
   Alert,
   Box,
   Button,
+  Code,
   EmptyState,
   Group,
   Menu,
@@ -9,6 +10,7 @@ import {
   Stack,
   Switch,
   Text,
+  Title,
 } from '@mantine/core'
 import { IconEye, IconPencil, IconPlugOff } from '@tabler/icons-react'
 import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
@@ -16,6 +18,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -30,7 +33,6 @@ import { StatusLine } from '../../../components/StatusLine.tsx'
 import {
   siteAttentionGetOptions,
   siteConnectionsCatalogOptions,
-  siteEventSourcesIssueKeyMutation,
   siteEventSourcesListOptions,
   siteEventSourcesReissueKeyMutation,
   siteEventSourcesRevokeKeyMutation,
@@ -38,8 +40,10 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteEventSourceKeyResponse,
+  SiteEventSourcePaths,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
+  SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
@@ -47,8 +51,10 @@ import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceI
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
+import { AddPlatformConnection } from './AddPlatformConnection.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import {
   EventSourceLifecycleActions,
@@ -59,11 +65,20 @@ import { EventSourceRotationActions, PreviousKeyMetadata } from './EventSourceRo
 import { EventSourceStatus } from './EventSourceStatus.tsx'
 import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
 import { PlatformSetup } from './PlatformSetup.tsx'
+import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
+import { AddStoreConnection, StoreConnections } from './StoreConnections.tsx'
 
 export function PlatformSourcePage() {
   const { workspaceId, platform } = platformRoute.useParams()
-  const { inputId } = platformRoute.useSearch()
-  return <PlatformPage workspaceId={workspaceId} platform={platform} inputId={inputId} />
+  const { inputId, connectionId } = platformRoute.useSearch()
+  return (
+    <PlatformPage
+      workspaceId={workspaceId}
+      platform={platform}
+      inputId={inputId}
+      connectionId={connectionId}
+    />
+  )
 }
 
 export function PlatformInputPage() {
@@ -75,9 +90,10 @@ interface PlatformAddress {
   workspaceId: string
   platform: string
   inputId?: string | undefined
+  connectionId?: string | undefined
 }
 
-function PlatformPage({ workspaceId, platform, inputId }: PlatformAddress) {
+function PlatformPage({ workspaceId, platform, inputId, connectionId }: PlatformAddress) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
@@ -85,18 +101,23 @@ function PlatformPage({ workspaceId, platform, inputId }: PlatformAddress) {
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.settings.eventSources.loadError)}
     >
-      <PlatformSource workspaceId={workspaceId} platform={platform} inputId={inputId} />
+      <PlatformSource
+        workspaceId={workspaceId}
+        platform={platform}
+        inputId={inputId}
+        connectionId={connectionId}
+      />
     </QueryBoundary>
   )
 }
 
-type PlatformProps = Omit<PlatformAddress, 'inputId'> & {
+type PlatformProps = Pick<PlatformAddress, 'workspaceId' | 'platform'> & {
   entry: SiteProviderCatalogEntry | undefined
   inputs: SiteEventSourceResource[]
   canManage: boolean
 }
 
-function PlatformSource({ workspaceId, platform, inputId }: PlatformAddress) {
+function PlatformSource({ workspaceId, platform, inputId, connectionId }: PlatformAddress) {
   const { t } = useTranslation()
   const path = { workspaceId }
   const [{ data: workspace }, { data: catalog }, { data: sources }] = useSuspenseQueries({
@@ -124,10 +145,17 @@ function PlatformSource({ workspaceId, platform, inputId }: PlatformAddress) {
     inputs,
     canManage: can(workspace, 'event_sources:manage'),
   }
-  if (!entry && inputs.length === 0) {
+  if (!workspace || (!entry && inputs.length === 0)) {
     return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
   }
-  return <PlatformOverview {...props} inputId={inputId} />
+  return (
+    <PlatformOverview
+      {...props}
+      workspace={workspace}
+      inputId={inputId}
+      connectionId={connectionId}
+    />
+  )
 }
 
 function PlatformOverview({
@@ -137,15 +165,16 @@ function PlatformOverview({
   inputs,
   canManage,
   inputId,
-}: PlatformProps & Pick<PlatformAddress, 'inputId'>) {
+  connectionId,
+  workspace,
+}: PlatformProps &
+  Pick<PlatformAddress, 'inputId' | 'connectionId'> & { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const navigate = platformRoute.useNavigate()
-  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
   const available = entry?.eventSourceAvailable === true
   const active = inputs.filter((input) => input.archivedAt === null)
   const archived = inputs.filter((input) => input.archivedAt !== null)
   const selected = inputs.find((input) => input.inputId === inputId)
-  const connected = inputs.find((input) => input.inputId === issuedKey?.resource.inputId)
   const showInput = (input?: SiteEventSourceResource) =>
     void navigate({
       to: platformRoute.to,
@@ -154,26 +183,19 @@ function PlatformOverview({
       replace: input === undefined,
       resetScroll: false,
     })
-  const openInput = (input: SiteEventSourceResource) => {
-    setIssuedKey(null)
-    showInput(input)
-  }
+  const openInput = (input: SiteEventSourceResource) => showInput(input)
   const closeInput = () => showInput()
 
   return (
     <Stack>
       <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
-        {canManage &&
-          (inputs.length === 0 ? (
-            <ConnectPlatform
-              workspaceId={workspaceId}
-              platform={platform}
-              available={available}
-              onKeyChange={setIssuedKey}
-            />
-          ) : (
-            <PlatformInputNameAction workspaceId={workspaceId} platform={platform} />
-          ))}
+        {canManage && (
+          <AddPlatformConnection
+            workspaceId={workspaceId}
+            platform={platform}
+            canAdd={entry?.canAddEventSourceInput === true}
+          />
+        )}
       </PlatformHeader>
       <DataTable
         striped
@@ -219,22 +241,12 @@ function PlatformOverview({
             header: t(($) => $.table.actions),
             meta: { type: 'actions' },
             cell: ({ row: { original } }) => (
-              <RowActionsMenu>
-                <Menu.Item
-                  leftSection={<IconPencil size={16} />}
-                  onClick={() => openInput(original)}
-                >
-                  {t(($) => $.settings.eventSources.connectionSettings)}
-                </Menu.Item>
-                <MenuItemLink
-                  leftSection={<IconEye size={16} />}
-                  to={liveEventsRoute.to}
-                  params={{ workspaceId }}
-                  search={{ inputId: original.inputId }}
-                >
-                  {t(($) => $.liveEvents.title)}
-                </MenuItemLink>
-              </RowActionsMenu>
+              <PlatformInputRowActions
+                path={{ workspaceId, platform, inputId: original.inputId }}
+                source={original}
+                canManage={canManage}
+                onEdit={() => openInput(original)}
+              />
             ),
           },
         ]}
@@ -253,8 +265,32 @@ function PlatformOverview({
           </Group>
         </Stack>
       )}
-      {!available && <Alert>{t(($) => $.settings.eventSources.executorUnavailable)}</Alert>}
-      {canManage && <CurrentInputSecret source={connected} issued={issuedKey} />}
+      {entry && isStoreProvider(entry) && (
+        <Stack gap="xs">
+          <PageHeader order={2} title={t(($) => $.settings.store.connections)}>
+            <AddStoreConnection
+              workspaceId={workspaceId}
+              provider={entry}
+              label={t(($) => $.settings.store.addConnection)}
+            />
+          </PageHeader>
+          <StoreConnections
+            workspace={workspace}
+            provider={entry}
+            connectionId={inputId === undefined ? connectionId : undefined}
+            onSelect={(id) =>
+              void navigate({
+                to: platformRoute.to,
+                params: { workspaceId, platform },
+                search: { connectionId: id },
+                replace: id === undefined,
+                resetScroll: false,
+              })
+            }
+          />
+        </Stack>
+      )}
+      {!available && <ProviderSetupNotice entry={entry} eventSource />}
       <PlatformSetup entry={entry} />
       <Modal
         opened={inputId !== undefined}
@@ -269,6 +305,7 @@ function PlatformOverview({
             canManage={canManage}
             source={selected}
             available={available}
+            paths={entry?.eventSourcePaths}
           />
         ) : (
           <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
@@ -278,15 +315,71 @@ function PlatformOverview({
   )
 }
 
+function PlatformInputRowActions({
+  path,
+  source,
+  canManage,
+  onEdit,
+}: {
+  path: EventSourceInputPath
+  source: SiteEventSourceResource
+  canManage: boolean
+  onEdit: () => void
+}) {
+  const { t } = useTranslation()
+  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
+  return (
+    <>
+      <RowActionsMenu>
+        <MenuItemLink
+          leftSection={<IconEye size={16} />}
+          to={liveEventsRoute.to}
+          params={{ workspaceId: path.workspaceId }}
+          search={{ inputId: path.inputId }}
+        >
+          {t(($) => $.liveEvents.title)}
+        </MenuItemLink>
+        <Menu.Item
+          leftSection={canManage ? <IconPencil size={16} /> : <IconEye size={16} />}
+          onClick={onEdit}
+        >
+          {canManage
+            ? t(($) => $.actions.edit)
+            : t(($) => $.settings.eventSources.connectionSettings)}
+        </Menu.Item>
+        {canManage && (
+          <>
+            {source.keyPrefix !== null && !source.previousKey && (
+              <EventSourceRotationActions source={source} path={path} onKeyChange={setIssuedKey} />
+            )}
+            <EventSourceLifecycleActions path={path} source={source} />
+          </>
+        )}
+      </RowActionsMenu>
+      <Modal
+        opened={
+          canManage && issuedKey !== null && source.keyPrefix === issuedKey.resource.keyPrefix
+        }
+        onClose={() => setIssuedKey(null)}
+        title={source.inputName}
+      >
+        <CurrentInputSecret source={source} issued={issuedKey} />
+      </Modal>
+    </>
+  )
+}
+
 function PlatformInput({
   workspaceId,
   platform,
   canManage,
   source,
   available,
+  paths,
 }: Pick<PlatformProps, 'workspaceId' | 'platform' | 'canManage'> & {
   source: SiteEventSourceResource
   available: boolean
+  paths: SiteEventSourcePaths | undefined
 }) {
   const { t } = useTranslation()
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
@@ -325,6 +418,34 @@ function PlatformInput({
         source={source}
         canManage={canManage && !archived}
         onKeyChange={setIssuedKey}
+      />
+      {paths && source.enabled && source.keyPrefix && (
+        <PlatformInputDiagnostics paths={paths} name={source.inputName} />
+      )}
+    </Stack>
+  )
+}
+
+function PlatformInputDiagnostics({ paths, name }: { paths: SiteEventSourcePaths; name: string }) {
+  const { t } = useTranslation()
+  return (
+    <Stack gap="xs">
+      <Title order={2} size="h4">
+        {t(($) => $.settings.eventSources.testSetup)}
+      </Title>
+      <Text size="sm">{t(($) => $.settings.eventSources.inputTestAuthorization, { name })}</Text>
+      <Text size="sm">
+        <Code>{'Authorization: Bearer <key>'}</Code>
+      </Text>
+      <CopyField
+        label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
+        description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
+        value={new URL(paths.testAuth, window.location.origin).href}
+      />
+      <CopyField
+        label={t(($) => $.settings.eventSources.testDeliveryUrl)}
+        description={t(($) => $.settings.eventSources.testDeliveryDescription)}
+        value={new URL(paths.testDelivery, window.location.origin).href}
       />
     </Stack>
   )
@@ -428,32 +549,6 @@ function KeyMetadata({ source, prefix }: { source: SiteEventSourceResource; pref
         )}
       </Text>
     </Stack>
-  )
-}
-
-function ConnectPlatform({
-  workspaceId,
-  platform,
-  available,
-  onKeyChange,
-}: Omit<PlatformAddress, 'inputId'> & {
-  available: boolean
-  onKeyChange: (issued: SiteEventSourceKeyResponse) => void
-}) {
-  const { t } = useTranslation()
-  const issue = useResourceMutation({
-    mutation: siteEventSourcesIssueKeyMutation(),
-    errorTitle: t(($) => $.settings.eventSources.issueError),
-    onDone: onKeyChange,
-  })
-  return (
-    <Button
-      loading={issue.isPending}
-      disabled={!available}
-      onClick={() => issue.mutate({ path: { workspaceId, platform } })}
-    >
-      {t(($) => $.settings.eventSources.addConnection)}
-    </Button>
   )
 }
 

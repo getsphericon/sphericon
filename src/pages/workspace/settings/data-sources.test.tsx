@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, onTestFinished, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteAttentionGet,
@@ -16,6 +17,7 @@ import type {
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
+import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
@@ -36,6 +38,7 @@ import { DataSourcesPage } from './data-sources.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
 import { PlatformSourcePage } from './platform-source.tsx'
 import { WebsiteSourcePage } from './website-source.tsx'
+import { WorkflowGuidePage } from './workflow-guide.tsx'
 
 const segment: SiteProviderCatalogEntry = {
   providerId: 'segment',
@@ -55,6 +58,20 @@ const segment: SiteProviderCatalogEntry = {
     testAuth: '/sources/segment/test-auth',
     testDelivery: '/sources/segment/test',
   },
+}
+
+const workflow: SiteProviderCatalogEntry = {
+  providerId: 'workflow-guide',
+  displayName: 'Workflow guide',
+  categories: ['eventSources'],
+  capabilities: [],
+  accountSchema: '',
+  smsSendSchema: '',
+  logoHash: '',
+  description: '',
+  documentationUrl: '',
+  setup: 'guideOnly',
+  setupInstructions: 'Send the next event from your workflow.',
 }
 
 beforeEach(() => {
@@ -99,7 +116,7 @@ test('groups the available ways to add a data source', async () => {
     handleSiteConnectionsList({ body: [] }),
     handleSiteEventSourcesList({ body: [] }),
     handleSiteConnectionsCatalog({
-      body: [segment, SHOPIFY_SETUP_PROVIDER],
+      body: [segment, SHOPIFY_SETUP_PROVIDER, workflow],
     }),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
@@ -115,6 +132,7 @@ test('groups the available ways to add a data source', async () => {
     .toBeVisible()
   await expect.element(catalog.getByRole('heading', { name: 'Ecommerce' })).toBeVisible()
   await expect.element(catalog.getByRole('heading', { name: 'Custom sources' })).toBeVisible()
+  await expect.element(catalog.getByRole('heading', { name: 'Workflow tools' })).toBeVisible()
   await expect
     .element(catalog.getByRole('link', { name: /^Segment/ }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
@@ -122,11 +140,11 @@ test('groups the available ways to add a data source', async () => {
     .element(catalog.getByRole('link', { name: /^Shopify/ }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
   await expect
-    .element(catalog.getByRole('link', { name: /^Make/ }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/make')
+    .element(catalog.getByRole('link', { name: 'Workflow guide' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/guides/workflow-guide')
   await expectAccessible()
 
-  await catalog.getByRole('link', { name: /^HTTP API/ }).click()
+  await catalog.getByRole('link', { name: /^Backend/ }).click()
   await expect.element(screen.getByRole('heading', { name: 'HTTP API' })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Read the API guide' }))
@@ -152,12 +170,112 @@ test('a Member can open the one platform guide from the catalog without granting
   await expect.element(screen.getByRole('link', { name: 'Website and Mobile' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
-  await expect.element(catalog.getByRole('link', { name: /^HTTP API/ })).toBeVisible()
+  await expect.element(catalog.getByRole('link', { name: /^Backend/ })).toBeVisible()
   await catalog.getByRole('link', { name: /^Segment/ }).click()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect
     .element(screen.getByRole('button', { name: 'Add connection' }))
     .not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('a connected service with several Capabilities has one catalog link and one destination', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [{ ...segment, capabilities: ['eventSource', 'commerceSync', 'businessEvents'] }],
+    }),
+    handleSiteEventSourcesList({
+      body: [
+        {
+          id: testId(7),
+          platform: 'segment',
+          inputId: testId(70),
+          inputName: 'Website feed',
+          enabled: true,
+          archivedAt: null,
+          keyExpiresAt: null,
+          keyLastUsedAt: null,
+          keyPrefix: 'abcdefghij12',
+          keyIssuedAt: '2026-01-01T00:00:00Z',
+          serverOnly: false,
+          lastDeliveredAt: null,
+          createdAt: '2026-01-01T00:00:00Z',
+        },
+      ],
+    }),
+  )
+  const requests: Request[] = []
+  const recordRequest = ({ request }: { request: Request }) => {
+    requests.push(request)
+  }
+  worker.events.on('request:start', recordRequest)
+  onTestFinished(() => {
+    worker.events.removeListener('request:start', recordRequest)
+  })
+  const { screen, router } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
+  })
+
+  const destination = '/workspaces/101/settings/data-sources/platforms/segment'
+  await expect
+    .element(screen.getByRole('row', { name: /Segment/ }).getByRole('link', { name: 'Segment' }))
+    .toHaveAttribute('href', destination)
+  const addSource = screen.getByRole('button', { name: 'Add source' })
+  const catalog = screen.getByRole('dialog', { name: 'Add source' })
+  await addSource.click()
+  await expect
+    .element(catalog.getByRole('link', { name: /^Segment/ }))
+    .toHaveAttribute('href', destination)
+  await expect.element(catalog.getByText('Connected', { exact: true })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(catalog).not.toBeInTheDocument()
+  await addSource.click()
+  const tile = catalog.getByRole('link', { name: /^Segment/ })
+  tile.element().focus()
+  await userEvent.keyboard('{Enter}')
+
+  await expect.element(screen.getByRole('heading', { name: 'Segment' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(destination)
+  expect(router.state.location.search).toEqual({})
+  const writes = requests.filter(
+    ({ method, url }) => method !== 'GET' && new URL(url).pathname.startsWith('/site/'),
+  )
+  expect(writes).toEqual([])
+})
+
+test('a guide-only service opens the catalog instructions and API access', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [workflow],
+    }),
+  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: guideRoute, ui: <WorkflowGuidePage /> }],
+  })
+  await screen.getByRole('button', { name: 'Add source' }).click()
+  const catalog = screen.getByRole('dialog', { name: 'Add source' })
+  const guide = catalog.getByRole('link', { name: 'Workflow guide' })
+  await expect.element(guide).toBeVisible()
+  await expect.element(catalog.getByText('Connected', { exact: true })).not.toBeInTheDocument()
+  await guide.click()
+
+  await expect.element(screen.getByRole('heading', { name: 'Workflow guide' })).toBeVisible()
+  await expect.element(screen.getByText('Send the next event from your workflow.')).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'API access' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+  await expect
+    .element(screen.getByRole('button', { name: 'Add connection' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -307,7 +425,7 @@ test('shows the store’s live subscription and latest observed activity', async
   const store = screen.getByRole('row', { name: /Test store/ })
   await expect
     .element(store.getByRole('link', { name: 'Test store' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/data-sources/stores/${testId(45)}`)
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
   await expect.element(store.getByText('Live orders are on')).toBeVisible()
   await expect.element(store.getByText('Accepted', { exact: true })).toBeVisible()
   await expectAccessible()

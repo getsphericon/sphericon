@@ -459,14 +459,14 @@ func WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId(workspaceId,
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/connect-store/{providerId}").Link(workspaceId, providerId)
 }
 
+// WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/guides/$providerId.
+func WorkspacesWorkspaceIdSettingsDataSourcesGuidesProviderId(workspaceId, providerId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/guides/{providerId}").Link(workspaceId, providerId)
+}
+
 // WorkspacesWorkspaceIdSettingsDataSourcesHttpApi is the link of the app's page /workspaces/$workspaceId/settings/data-sources/http-api.
 func WorkspacesWorkspaceIdSettingsDataSourcesHttpApi(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/http-api").Link(workspaceId)
-}
-
-// WorkspacesWorkspaceIdSettingsDataSourcesMake is the link of the app's page /workspaces/$workspaceId/settings/data-sources/make.
-func WorkspacesWorkspaceIdSettingsDataSourcesMake(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/make").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform.
@@ -477,11 +477,6 @@ func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform(workspaceId, plat
 // WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform/$inputId.
 func WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformInputId(workspaceId, platform, inputId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/platforms/{platform}/{inputId}").Link(workspaceId, platform, inputId)
-}
-
-// WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionId is the link of the app's page /workspaces/$workspaceId/settings/data-sources/stores/$connectionId.
-func WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionId(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/stores/{connectionId}").Link(workspaceId, connectionId)
 }
 
 // WorkspacesWorkspaceIdSettingsDataSourcesWebsite is the link of the app's page /workspaces/$workspaceId/settings/data-sources/website.

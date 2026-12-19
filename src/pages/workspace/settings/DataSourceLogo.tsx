@@ -10,7 +10,7 @@ import {
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
 
-const providerIcons = { platform: IconDatabase, store: IconShoppingBag }
+const providerIcons = { platform: IconDatabase, store: IconShoppingBag, guide: IconRoute }
 
 // The mark of a source a Provider supplies. Without iconUrl: a remote icon loads through a button
 // of its own, which neither a tile nor a row that is itself a link can hold.
@@ -38,7 +38,6 @@ export function DataSourceLogo({
 const ownIcons = {
   website: IconWorldWww,
   httpApi: IconApi,
-  make: IconRoute,
 }
 
 // The mark of a source the app supplies itself.

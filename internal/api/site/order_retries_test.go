@@ -175,7 +175,7 @@ func TestRevenueUsesTheSelectedFeedForEachStore(t *testing.T) {
 	env, shop := setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the key enables a forwarded copy of the order whose revenue the test asserts
-	key, err := owner.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{
+	key, err := owner.SiteEventSourcesAddInput(t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"}, siteapi.SiteEventSourcesAddInputParams{
 		WorkspaceId: acme(), Platform: "segment",
 	})
 	require.NoError(t, err)

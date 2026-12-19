@@ -12,24 +12,39 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
-// AddInput gives a connected platform another input with its own initial Key.
-func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, platform Platform, name string) (Issued, error) {
-	name, err := validation.Name(name)
+// NewInput describes a named feed and its initial trust declaration.
+type NewInput struct {
+	Platform   Platform
+	Name       string
+	ServerOnly bool
+}
+
+// AddInput makes a named input and its first Key, alongside the platform source if needed.
+func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, change NewInput) (Issued, error) {
+	name, err := validation.Name(change.Name)
 	if err != nil {
+		return Issued{}, err
+	}
+	if err := m.checkPlatform(ctx, change.Platform); err != nil {
 		return Issued{}, err
 	}
 	var out Issued
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
-			source, err := ts.EventSource().Query().Where(eventsource.Platform(platform)).Only(ctx)
-			if err != nil {
-				return db.NotFoundAs(err, ErrNotFound)
+			source, err := ts.EventSource().Query().Where(eventsource.Platform(change.Platform)).Only(ctx)
+			if ent.IsNotFound(err) {
+				source, err = ts.EventSource().Create().SetPlatform(change.Platform).Save(ctx)
 			}
-			input, err := createInput(ctx, ts, source, name, false)
 			if err != nil {
 				return err
 			}
+			input, err := ts.EventSourceInput().Create().SetEventSourceID(source.ID).
+				SetName(name).SetIsDefault(false).SetEnabled(true).SetTrustState(inputTrust(change.ServerOnly)).Save(ctx)
+			if err != nil {
+				return err
+			}
+			input.Edges.EventSource = source
 			out, err = issueIn(ctx, ts, input, m.now())
 			return err
 		})
@@ -37,14 +52,11 @@ func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, platform Platform,
 	return out, err
 }
 
-func createInput(ctx context.Context, s *ent.Scoped, source *ent.EventSource, name string, isDefault bool) (*ent.EventSourceInput, error) {
-	input, err := s.EventSourceInput().Create().SetEventSourceID(source.ID).
-		SetName(name).SetIsDefault(isDefault).SetEnabled(true).SetTrustState(inputtrust.Claim).Save(ctx)
-	if err != nil {
-		return nil, err
+func inputTrust(serverOnly bool) inputtrust.State {
+	if serverOnly {
+		return inputtrust.ServerOnly
 	}
-	input.Edges.EventSource = source
-	return input, nil
+	return inputtrust.Claim
 }
 
 // InputRef identifies an input on the platform in the request path.

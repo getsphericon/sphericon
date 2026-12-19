@@ -83,14 +83,14 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	params := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), Platform: "segment"}
+	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
 	// test writes: a new connection needs an available adapter.
-	_, err = actor.SiteEventSourcesIssueKey(ctx, params)
+	_, err = actor.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 
 	params.Platform = "not-a-platform"
 	// test writes: an unknown platform is an invalid reference.
-	_, err = actor.SiteEventSourcesIssueKey(ctx, params)
+	_, err = actor.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.ProblemCodeInvalidReference, problem.Code)
 

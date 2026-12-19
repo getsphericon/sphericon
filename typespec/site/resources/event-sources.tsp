@@ -56,6 +56,13 @@ model SiteEventSourceInputName {
   name: EventSourceInputLabel;
 }
 
+model SiteCreateEventSourceInput {
+  ...SiteEventSourceInputName;
+
+  /** True only when all senders for this input run on servers. Their Identify calls can prove identity. Defaults to false. */
+  serverOnly?: boolean;
+}
+
 /** The predecessor during a Key rotation. */
 model SiteEventSourcePreviousKey {
   /** Public prefix of the previous Key */
@@ -99,28 +106,14 @@ namespace SiteEventSources {
   @requiresPermissions(#[])
   op list(@path workspaceId: EntityId): SiteEventSourceResource[] | Problem;
 
-  /** Connect a platform, create Default and issue its Key once. Concurrent connects cannot replace the winning Key. */
-  @post
-  @route("/{platform}/key")
-  @requiresPermissions(#[Permission.eventSourcesManage])
-  op issueKey(
-    @path workspaceId: EntityId,
-    @path platform: EventSourcePlatform,
-  ):
-    | {
-        @statusCode statusCode: 201;
-        @body body: SiteEventSourceKeyResponse;
-      }
-    | Problem;
-
-  /** Add a named input under a connected platform and issue its first Key. */
+  /** Create a named input with its first Key, creating the platform source when needed. */
   @post
   @route("/{platform}/inputs")
   @requiresPermissions(#[Permission.eventSourcesManage])
   op addInput(
     @path workspaceId: EntityId,
     @path platform: EventSourcePlatform,
-    @body body: SiteEventSourceInputName,
+    @body body: SiteCreateEventSourceInput,
   ):
     | {
         @statusCode statusCode: 201;

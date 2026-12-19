@@ -13,14 +13,14 @@ import { zSiteStartConnectionOAuthInput } from '../../../generated/site/zod.gen.
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
 export function OAuthConnectionForm({
-  onBack,
+  onCancel,
   draft,
   onRedirect,
   workspaceId,
   providerId,
   accountSchema,
 }: {
-  onBack?: () => void
+  onCancel?: () => void
   draft?: { name: string; account: string } | undefined
   onRedirect?: (authorizationUrl: string, draft: { name: string; account: string }) => void
   workspaceId: string
@@ -76,9 +76,9 @@ export function OAuthConnectionForm({
             )}
           </form.AppField>
           <Group justify="end">
-            {onBack && (
-              <Button type="button" variant="default" disabled={start.isPending} onClick={onBack}>
-                {t(($) => $.settings.connections.back)}
+            {onCancel && (
+              <Button type="button" variant="default" disabled={start.isPending} onClick={onCancel}>
+                {t(($) => $.actions.cancel)}
               </Button>
             )}
             <Button type="submit" loading={start.isPending}>

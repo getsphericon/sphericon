@@ -665,7 +665,7 @@ func encodeSiteEngagementTrackingCreateRequest(
 }
 
 func encodeSiteEventSourcesAddInputRequest(
-	req *SiteEventSourceInputName,
+	req *SiteCreateEventSourceInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

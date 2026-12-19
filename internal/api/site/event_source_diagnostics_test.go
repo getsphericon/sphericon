@@ -25,7 +25,7 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	website := issueKey(t, admin, "segment")
 	// test writes: the new input starts without activity and has independent delivery diagnostics.
-	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Backend"},
+	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Backend"},
 		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"})
 	require.NoError(t, err)
 

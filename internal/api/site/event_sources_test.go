@@ -20,13 +20,13 @@ import (
 
 func acme() siteapi.EntityId { return testhelper.EID[siteapi.EntityId](fixtures.AcmeID) }
 
-// issueKey opens access to the Default input.
+// issueKey opens access to a Website input.
 func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEventSourceKeyResponse {
 	t.Helper()
 	listed := listEventSources(t, c)
 	for i := range listed {
 		source := &listed[i]
-		if source.Platform == platform && source.InputName == "Default" {
+		if source.Platform == platform && source.InputName == "Website" {
 			// test writes: reissuing is the operation under test and callers check the Key or resulting access.
 			res, err := c.SiteEventSourcesReissueKey(t.Context(), siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: acme(), Platform: platform, InputId: source.InputId})
 			require.NoError(t, err)
@@ -34,7 +34,8 @@ func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEve
 		}
 	}
 	// test writes: first connection is the operation under test and callers check the Key or resulting access.
-	res, err := c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), Platform: platform})
+	res, err := c.SiteEventSourcesAddInput(t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"},
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: platform})
 	require.NoError(t, err)
 	return res
 }
@@ -75,7 +76,7 @@ func TestAnOwnerAndAnAdminIssueAKeyAndReadItOnce(t *testing.T) {
 		assert.Equal(t, parsed.Prefix, issued.Resource.KeyPrefix.Value)
 		assert.False(t, issued.Resource.KeyIssuedAt.Null)
 		assert.Equal(t, platform, issued.Resource.Platform)
-		assert.Equal(t, "Default", issued.Resource.InputName)
+		assert.Equal(t, "Website", issued.Resource.InputName)
 		assert.True(t, issued.Resource.KeyExpiresAt.Null)
 		assert.True(t, issued.Resource.KeyLastUsedAt.Null)
 		issuedPrefixes[issued.Resource.InputId] = parsed.Prefix
@@ -104,7 +105,7 @@ func TestIssuingAKeyAgainCannotReplaceTheActiveKey(t *testing.T) {
 	assert.Equal(t, testhelper.Key(first.Resource.ID), got.ID)
 	assert.Equal(t, int64(fixtures.AcmeID), got.WorkspaceID)
 
-	_, err = c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), Platform: "segment"})
+	_, err = c.SiteEventSourcesReissueKey(t.Context(), siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: acme(), Platform: "segment", InputId: first.Resource.InputId})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = sources.Resolve(t.Context(), first.Key)
 	require.NoError(t, err)
@@ -154,7 +155,8 @@ func TestAMemberCanReadEventSourcesAndCannotManageThem(t *testing.T) {
 
 	read := segmentSource(t, c)
 	assert.Equal(t, issued.Resource, read)
-	_, err := c.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), Platform: "rudderstack"})
+	_, err := c.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"},
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "rudderstack"})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	err = c.SiteEventSourcesRevokeKey(ctx, siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: acme(), Platform: "segment", InputId: issued.Resource.InputId})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)

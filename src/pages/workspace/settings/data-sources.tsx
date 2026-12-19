@@ -29,10 +29,9 @@ import type {
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as storeSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { isStoreProvider } from '../../../utils/storeProvider.ts'
+import { isStoreProvider, storeServiceLink } from '../../../utils/storeProvider.ts'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 import { EventSourceStatus } from './EventSourceStatus.tsx'
@@ -164,10 +163,7 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
     logo: (
       <DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" size={ROW_LOGO} />
     ),
-    link: linkOptions({
-      to: storeSourceRoute.to,
-      params: { workspaceId, connectionId: store.id },
-    }),
+    link: storeServiceLink(workspaceId, store.providerId, provider),
     status: <StoreStatus store={store} tracksOrders={tracksOrders} />,
     lastActivity: showsOrders ? (
       <StoreLastActivity workspaceId={workspaceId} connectionId={store.id} />

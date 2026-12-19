@@ -30,6 +30,7 @@ const SENDS: Record<ProviderCapability, boolean> = {
   smsSend: true,
   telegramBot: true,
   eventSource: false,
+  httpApiGuide: false,
   commerceSync: false,
   businessEvents: false,
   deliveryCallbacks: false,

@@ -18,16 +18,6 @@ func (h *Handlers) SiteEventSourcesList(ctx context.Context, _ siteapi.SiteEvent
 	return mapper.EventSourcesToResources(rows), nil
 }
 
-// SiteEventSourcesIssueKey issues the platform's Key, making its Event source on the first connect, and
-// answers the Key once.
-func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.SiteEventSourcesIssueKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.EventSources.IssueKey(ctx, workspaceScope(ctx), params.Platform)
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.EventSourceIssuedToResource(issued)), nil
-}
-
 // SiteEventSourcesRevokeKey revokes the platform's Key; its Event source stays.
 func (h *Handlers) SiteEventSourcesRevokeKey(ctx context.Context, params siteapi.SiteEventSourcesRevokeKeyParams) error {
 	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), params.Platform, resources.EntityKey(params.InputId))

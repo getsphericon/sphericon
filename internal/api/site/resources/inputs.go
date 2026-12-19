@@ -163,6 +163,10 @@ type Inputs interface {
 	// goverter:enum:transform value
 	PreviewWaitOutcome(source siteapi.PreviewWaitOutcome) automations.WaitOutcome
 
+	// goverter:ignore Platform
+	// goverter:map ServerOnly.Value ServerOnly
+	CreateEventSourceInput(source *siteapi.SiteCreateEventSourceInput) eventsources.NewInput
+
 	// goverter:ignore Platform InputID
 	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
 
