@@ -193,7 +193,7 @@ func (m *Module) hold(ctx context.Context, s *ent.Scoped, in events.OrderEvent) 
 	}
 	err := s.HeldOrderEvent().Create().
 		SetOrderID(orderID).SetOriginKey(in.OriginKey).
-		SetKind(heldKindOf(in.Action)).
+		SetKind(heldKindOf(kindOf(in.Action))).
 		SetProperties(props).
 		SetEventID(in.EventID).
 		SetOccurredAt(micro).
@@ -212,31 +212,41 @@ func actionOf(k heldorderevent.Kind) string {
 		return ActionUpdated
 	case heldorderevent.KindRefunded:
 		return ActionRefunded
-	default:
+	case heldorderevent.KindCancelled:
 		return ActionCancelled
 	}
+	panic("orders: unknown held Event kind " + string(k))
 }
 
+// kindOf is the kind of the financial fact an Updated, Refunded or Cancelled Event retains: the
+// one decision per action, which heldKindOf reads again for a held Event. The purchase is the
+// Order's own and is never read from an Event here.
 func kindOf(action string) orderfactkind.Kind {
 	switch action {
 	case ActionUpdated:
 		return orderfactkind.Updated
 	case ActionRefunded:
 		return orderfactkind.Refunded
-	default:
+	case ActionCancelled:
 		return orderfactkind.Cancelled
 	}
+	panic("orders: no retained kind for the action " + action)
 }
 
-func heldKindOf(action string) heldorderevent.Kind {
-	switch action {
-	case ActionUpdated:
+// heldKindOf is the kind a fact of the given kind is held as while its Order is unknown; the
+// purchase is never held.
+func heldKindOf(k orderfactkind.Kind) heldorderevent.Kind {
+	switch k {
+	case orderfactkind.Updated:
 		return heldorderevent.KindUpdated
-	case ActionRefunded:
+	case orderfactkind.Refunded:
 		return heldorderevent.KindRefunded
-	default:
+	case orderfactkind.Cancelled:
 		return heldorderevent.KindCancelled
+	case orderfactkind.Completed:
+		panic("orders: the purchase is never held")
 	}
+	panic("orders: unknown fact kind " + string(k))
 }
 
 // factKindOf is the kind of the financial fact a held Event becomes once its Order exists: a held
