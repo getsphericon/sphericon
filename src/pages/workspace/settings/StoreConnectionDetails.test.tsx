@@ -324,7 +324,7 @@ test('a store the catalog declares by capabilities and setup gets the same scree
     .click()
   await screen.getByRole('button', { name: 'Add connection' }).click()
   const add = screen.getByRole('dialog', { name: 'Add connection' })
-  await expect.element(add.getByRole('textbox', { name: 'Account' })).toBeVisible()
+  await expect.element(add.getByRole('textbox', { name: 'store' })).toBeVisible()
   await expect.element(add.getByText('Enter your account slug.')).toBeVisible()
   await expect.element(add.getByRole('button', { name: 'Continue to authorization' })).toBeVisible()
 })
