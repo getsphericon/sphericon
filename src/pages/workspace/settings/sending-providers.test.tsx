@@ -36,6 +36,7 @@ import {
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
+  siteProvider,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -69,7 +70,7 @@ function sender(id: number, name: string, from: string) {
 
 const catalog = handleSiteConnectionsCatalog({
   body: [
-    {
+    siteProvider({
       providerId: 'smtp',
       displayName: 'SMTP',
       description: '',
@@ -84,7 +85,7 @@ const catalog = handleSiteConnectionsCatalog({
       }),
       smsSendSchema: '',
       logoHash: '',
-    },
+    }),
   ],
 })
 
@@ -518,7 +519,7 @@ test('opens and submits a Telegram repair from the affected account', async () =
     }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'telegram',
           displayName: 'Telegram',
           description: '',
@@ -534,7 +535,7 @@ test('opens and submits a Telegram repair from the affected account', async () =
           }),
           smsSendSchema: '',
           logoHash: '',
-        },
+        }),
       ],
     }),
   )

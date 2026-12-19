@@ -10,7 +10,7 @@ import {
 import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { emailIntegration, testId, workspace } from '../../test/payloads.ts'
+import { emailIntegration, testId, workspace, siteProvider } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
@@ -127,7 +127,7 @@ async function open(
     }),
     handleSiteConnectionsCatalog({
       body: [
-        {
+        siteProvider({
           providerId: 'twilio',
           displayName: 'Twilio',
           description: '',
@@ -146,7 +146,7 @@ async function open(
             },
             required: ['from'],
           }),
-        },
+        }),
       ],
     }),
   )
