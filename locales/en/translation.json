@@ -4010,8 +4010,8 @@
       "webTagManager": "Google Tag Manager",
       "webTagManagerInstructions": "Create a Custom HTML tag in your website container and paste this snippet. Set it to fire once per page on the pages you want to track, then use Preview before publishing.",
       "webVerify": "On a page with the snippet installed, grant consent if required, then run <code>window._omq.push(['track', 'setup.web_test'])</code> in your browser console and look for the event in Live Events.",
-      "workflowSampleInstructions": "Set the method, URL and headers on your HTTP action. Use your saved token in place of WORKSPACE_API_TOKEN and map your workflow fields into the JSON body.",
-      "workflows": "Workflow tools"
+      "workflows": "Workflow tools",
+      "workflowSampleInstructions": "Set the method, URL and headers on your HTTP action. Use your saved token in place of WORKSPACE_API_TOKEN and map your workflow fields into the JSON body."
     },
     "editName": "Edit workspace name",
     "editPostalAddress": "Edit postal address",
