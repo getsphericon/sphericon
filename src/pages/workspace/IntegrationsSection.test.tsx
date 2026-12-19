@@ -1203,11 +1203,11 @@ test('moving an SMS sender to another Connection clears its sender and region', 
   const screen = await render()
   const dialog = await openCredentials(screen)
   const region = dialog.getByRole('combobox', { name: /^Region/ })
-  const sender = dialog.getByLabelText(/^Approved sender/)
+  const sender = dialog.getByRole('combobox', { name: /^Approved sender/ })
   await expect.element(region).toHaveValue('East')
   await expect.element(sender).toHaveValue('EastShop')
 
-  await dialog.getByLabelText(/^Connection/).click()
+  await dialog.getByRole('combobox', { name: /^Connection/ }).click()
   await expect.element(screen.getByRole('option', { name: spare.name })).toBeVisible()
   await expect
     .element(screen.getByRole('option', { name: relayConnection.name }))
