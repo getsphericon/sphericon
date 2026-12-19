@@ -203,7 +203,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 	}
 
 	if len(ids) == 0 {
-		if err := finalize(ctx, s, d.bus, b.ID, d.now()); err != nil {
+		if err := finalize(ctx, s, d.bus, d.segments, b.ID, d.now()); err != nil {
 			return nil, err
 		}
 	}

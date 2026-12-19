@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -57,7 +57,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	if err != nil {
 		return Review{}, err
 	}
-	segmentAuthor, err := lastSegmentAuthor(ctx, s, b.SegmentID)
+	segmentAuthor, err := lastSegmentAuthor(ctx, m.segments, s, b.SegmentID)
 	if err != nil {
 		return Review{}, err
 	}
@@ -95,7 +95,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	counted := *b
 	var recipients *int
 	if b.Condition == nil {
-		seg, err := keptAudience(ctx, s, b)
+		seg, err := keptAudience(ctx, m.segments, s, b)
 		if err := refuse(err); err != nil {
 			return nil, nil, err
 		}
@@ -125,22 +125,25 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 
 // lastSegmentAuthor is the author of the Segment id with the latest write: nil without a Segment
 // or when nobody wrote it (a Segment is never approved, so every author since it was made counts).
-func lastSegmentAuthor(ctx context.Context, s *ent.Scoped, id *int64) (*ent.AuthorRecord, error) {
+func lastSegmentAuthor(ctx context.Context, owner *segments.Module, s *ent.Scoped, id *int64) (*ent.AuthorRecord, error) {
 	if id == nil {
 		return nil, nil
 	}
-	row, err := s.SegmentAuthor().Query().
-		Where(segmentauthor.SegmentID(*id)).
-		Order(ent.Desc(segmentauthor.FieldUpdatedAt), ent.Desc(segmentauthor.FieldID)).
-		First(ctx)
-	if ent.IsNotFound(err) {
+	seg, err := owner.Get(ctx, s, *id)
+	if errors.Is(err, segments.ErrNotFound) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	r := row.Record()
-	return &r, nil
+	var last *ent.AuthorRecord
+	for _, a := range seg.Edges.Authors {
+		r := a.Record()
+		if last == nil || !r.LastWriteAt.Before(last.LastWriteAt) {
+			last = &r
+		}
+	}
+	return last, nil
 }
 
 // approve stamps the Broadcast's unapproved authors approved, in the transaction of the Schedule or

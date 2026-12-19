@@ -27,8 +27,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -129,6 +130,10 @@ type Module struct {
 	hosts *knownhosts.Module
 	// rates reads the busiest day of a Sending domain, the measure a jump in volume is judged by (ADR 0272).
 	rates *reputation.Module
+	// segments and topics are the owners of the rows a Broadcast points at: their Get and RefuseArchived
+	// decide which one new work takes.
+	segments *segments.Module
+	topics   *topics.Module
 }
 
 // New builds the module. The bus runs a claim and its send job in one transaction; out is Outbound
@@ -137,7 +142,7 @@ type Module struct {
 // reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
 // review lists new (ADR 0132); revenues reads what its Broadcasts earned.
 func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues, rates *reputation.Module, now func() time.Time) *Module {
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(now), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates}
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(now), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates, segments: segments.New(bus, now), topics: topics.New(now)}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -436,7 +441,7 @@ func checkWritten(b *ent.Broadcast) error {
 // delayed job stays queued; when it fires it finds a draft and does nothing. Anything but a
 // scheduled Broadcast is ErrNotScheduled.
 func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerUnschedule}, m.now(), clearSchedule)
+	err := tableOn(m.bus, m.segments).fire(ctx, s, id, change{trigger: triggerUnschedule}, m.now(), clearSchedule)
 	if err != nil {
 		return nil, err
 	}
@@ -460,7 +465,7 @@ type Cancelled struct {
 // reach hand-over (ADR 0290). Anything but a sending Broadcast is ErrNotSending. Read the Unsent
 // count after the move from the Recipients already placed by its plan.
 func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled, error) {
-	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerCancel}, m.now(), func(u *ent.BroadcastScopedUpdate) {
+	err := tableOn(m.bus, m.segments).fire(ctx, s, id, change{trigger: triggerCancel}, m.now(), func(u *ent.BroadcastScopedUpdate) {
 		u.SetCancelledAt(m.now()).ClearHoldReason()
 	})
 	if err != nil {
@@ -543,7 +548,7 @@ func (m *Module) arm(ctx context.Context, wl *ent.WorkspaceLocked, id, revision 
 			set(u)
 		}
 	}
-	return tableOn(m.bus).fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.now(), fenced)
+	return tableOn(m.bus, m.segments).fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.now(), fenced)
 }
 
 // --- Authoring (ADR 0016): drafts, Segment, report ---
@@ -747,12 +752,12 @@ type refs struct {
 // Integration of another Channel than the Broadcast's never sends it (ADR 0074) and is refused too.
 func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.Channel, r refs) error {
 	if r.topicID != nil {
-		if err := keptTopic(ctx, s, *r.topicID); err != nil {
+		if err := keptTopic(ctx, m.topics, s, *r.topicID); err != nil {
 			return err
 		}
 	}
 	if r.segmentID != nil {
-		if _, err := keptSegment(ctx, s, *r.segmentID); err != nil {
+		if _, err := keptSegment(ctx, m.segments, s, *r.segmentID); err != nil {
 			return err
 		}
 	}
@@ -780,12 +785,15 @@ func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.
 // armed), refusing one that is missing from the Workspace (ErrTopicNotFound) or archived
 // (ErrTopicArchived): an archived Topic takes no new sender (ADR 0276). A Broadcast already pointing
 // at one keeps it as history.
-func keptTopic(ctx context.Context, s *ent.Scoped, id int64) error {
-	t, err := s.Topic().QueryWithArchived().Where(topic.ID(id)).Only(ctx)
-	if err != nil {
-		return db.NotFoundAs(err, ErrTopicNotFound)
+func keptTopic(ctx context.Context, owner *topics.Module, s *ent.Scoped, id int64) error {
+	t, err := owner.Get(ctx, s, id)
+	if errors.Is(err, topics.ErrNotFound) {
+		return ErrTopicNotFound
 	}
-	if t.ArchivedAt != nil {
+	if err != nil {
+		return err
+	}
+	if topics.RefuseArchived(t) != nil {
 		return ErrTopicArchived.With(t.Name)
 	}
 	return nil
@@ -799,29 +807,32 @@ func (m *Module) requireKeptTopic(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	if b.TopicID == nil {
 		return nil
 	}
-	return keptTopic(ctx, s, *b.TopicID)
+	return keptTopic(ctx, m.topics, s, *b.TopicID)
 }
 
 // keptAudience is the Segment a draft Broadcast goes to, which leaving draft copies the Condition
 // of: ErrAudienceNotChosen while it names none (ADR 0202), the refusal of keptSegment for one that is
 // gone or archived. The move out of draft and the review both ask it, so they cannot drift.
-func keptAudience(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*ent.Segment, error) {
+func keptAudience(ctx context.Context, owner *segments.Module, s *ent.Scoped, b *ent.Broadcast) (*ent.Segment, error) {
 	if b.SegmentID == nil {
 		return nil, ErrAudienceNotChosen
 	}
-	return keptSegment(ctx, s, *b.SegmentID)
+	return keptSegment(ctx, owner, s, *b.SegmentID)
 }
 
 // keptSegment returns the Segment new work of a Broadcast takes (a write that sets it, a draft that
 // is armed), refusing one that is missing from the Workspace (ErrSegmentNotFound) or archived
 // (ErrSegmentArchived, naming it): an archived Segment leaves new work (ADR 0100). A Broadcast
 // already pointing at one keeps it as history.
-func keptSegment(ctx context.Context, s *ent.Scoped, id int64) (*ent.Segment, error) {
-	seg, err := s.Segment().Get(ctx, id)
-	if err != nil {
-		return nil, db.NotFoundAs(err, ErrSegmentNotFound)
+func keptSegment(ctx context.Context, owner *segments.Module, s *ent.Scoped, id int64) (*ent.Segment, error) {
+	seg, err := owner.Get(ctx, s, id)
+	if errors.Is(err, segments.ErrNotFound) {
+		return nil, ErrSegmentNotFound
 	}
-	if seg.ArchivedAt != nil {
+	if err != nil {
+		return nil, err
+	}
+	if segments.RefuseArchived(seg) != nil {
 		return nil, ErrSegmentArchived.With(seg.Name)
 	}
 	return seg, nil
@@ -1047,7 +1058,7 @@ type SetSegmentInput struct {
 // SetSegment points a draft at a Segment, which chooses its audience (ADR 0202). It never schedules
 // or sends.
 func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in SetSegmentInput) (*ent.Broadcast, error) {
-	if _, err := keptSegment(ctx, s, in.SegmentID); err != nil {
+	if _, err := keptSegment(ctx, m.segments, s, in.SegmentID); err != nil {
 		// A foreign or unknown broadcast is still reported as such first.
 		if _, getErr := m.Get(ctx, s, id); getErr != nil {
 			return nil, getErr
