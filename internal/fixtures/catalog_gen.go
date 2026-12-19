@@ -8137,6 +8137,12 @@ const (
 	DomInboxLimitID = 950068
 	// DomInboxLimitName is from fixtures/workspaces.
 	DomInboxLimitName = "DomInboxLimit"
+	// DomInstanceEventsCollectKey is from fixtures/workspaces.
+	DomInstanceEventsCollectKey = "omck_test_dominstanceevents_collect_key"
+	// DomInstanceEventsID is from fixtures/workspaces.
+	DomInstanceEventsID = 950095
+	// DomInstanceEventsName is from fixtures/workspaces.
+	DomInstanceEventsName = "DomInstanceEvents"
 	// DomKeyBreakCollectKey is from fixtures/workspaces.
 	DomKeyBreakCollectKey = "omck_test_keybreak_collect_key"
 	// DomKeyBreakID is from fixtures/workspaces.
@@ -8569,6 +8575,14 @@ const (
 	EventComplainedKeptSubjectEmail = "liam.python@codebasics.dev"
 	// EventComplainedKeptSubjectID is from fixtures/events.
 	EventComplainedKeptSubjectID = 20437
+	// EventDomInstanceCustomersAction is from fixtures/events.
+	EventDomInstanceCustomersAction = "instance_activity.workspace_created"
+	// EventDomInstanceCustomersID is from fixtures/events.
+	EventDomInstanceCustomersID = 950096
+	// EventDomInstanceOwnAction is from fixtures/events.
+	EventDomInstanceOwnAction = "instance_activity.workspace_created"
+	// EventDomInstanceOwnID is from fixtures/events.
+	EventDomInstanceOwnID = 950095
 	// EventEnrolledArchivedAutomationAction is from fixtures/events.
 	EventEnrolledArchivedAutomationAction = "automation.enrolled"
 	// EventEnrolledArchivedAutomationEmail is from fixtures/events.

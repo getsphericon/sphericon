@@ -21,9 +21,7 @@ func TestATemplateATransactionalSendUsedIsRefusedToAnAgentConnectionWithoutMcpSe
 	id := int64(fixtures.TemplateWelcomeID)
 	editing := testhelper.Module[*templateediting.UseCase](env)
 
-	// test writes: the send's Latch, which an Outbound send sets
-	require.NoError(t, templateuse.New().Referenced(t.Context(), s, id))
-
+	// The fixtures hold TemplateWelcome latched: a Transactional send used it.
 	_, err := editing.Update(events.SendLocked(t.Context()), s, id, emailtemplates.UpdateInput{Subject: patch.Set("Changed")})
 	require.ErrorIs(t, err, templateuse.ErrSendLocked)
 

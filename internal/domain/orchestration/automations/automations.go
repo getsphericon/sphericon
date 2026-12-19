@@ -783,13 +783,26 @@ func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automati
 	return nil
 }
 
+// selectionField is the name of the request field of a Selection that a Refusal names.
+func selectionField(f eventmatcher.Field) string {
+	switch f {
+	case eventmatcher.FieldAction:
+		return fieldname.Action
+	case eventmatcher.FieldChannels:
+		return fieldname.Channels
+	case eventmatcher.FieldKind:
+		return fieldname.Kind
+	}
+	return fieldname.Selection
+}
+
 func validateStartMatcher(m eventmatcher.Matcher) error {
 	return validateMatcher(m, systemevent.UseStart, fieldname.Trigger, ErrInvalidTrigger)
 }
 
 func validateMatcher(m eventmatcher.Matcher, use systemevent.Use, at string, refusal *validation.RefusalError) error {
 	if wrong := m.Selection().Check(use); wrong != nil {
-		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), wrong.Field), wrong.Reason, "")
+		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), selectionField(wrong.Field)), wrong.Reason, "")
 	}
 	if m.Filter == nil {
 		return nil

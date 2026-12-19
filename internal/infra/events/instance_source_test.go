@@ -5,7 +5,6 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -40,19 +39,15 @@ func TestACustomersEventNamedLikeAnInstanceActivityReachesNoWebhook(t *testing.T
 }
 
 // The stored source id of an Instance Event starts with InstanceSourceIDPrefix, and a customer's
-// Event of the same action does not.
+// Event of the same action does not (fixtures: DomInstanceEvents).
 func TestInstanceSourceIDPrefixSelectsOnlyTheInstancesEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	for _, source := range []string{events.SourceInstance, events.SourceAPI} {
-		require.NoError(t, env.Bus.Publish(t.Context(), &events.CollectedEvent{
-			WorkspaceID: fixtures.AcmeID, SubjectID: "s-" + source, Action: instanceAction,
-			DedupID: events.DedupKey(source, fixtures.AcmeID, "k1"),
-		}))
-	}
+
 	rows := env.Unscoped.Event.Query().Where(
-		event.WorkspaceID(fixtures.AcmeID), event.Action(instanceAction),
-		event.SourceIDHasPrefix(events.InstanceSourceIDPrefix(fixtures.AcmeID)),
+		event.WorkspaceID(fixtures.DomInstanceEventsID), event.Action(instanceAction),
+		event.SourceIDHasPrefix(events.InstanceSourceIDPrefix(fixtures.DomInstanceEventsID)),
 	).AllX(t.Context())
-	subjects := lo.Map(rows, func(row *ent.Event, _ int) string { return row.SubjectID })
-	assert.Equal(t, []string{"s-" + events.SourceInstance}, subjects)
+
+	ids := lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.ID })
+	assert.Equal(t, []int64{fixtures.EventDomInstanceOwnID}, ids)
 }

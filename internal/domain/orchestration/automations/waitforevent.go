@@ -66,7 +66,7 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		for i, matcher := range a.Matchers {
 			matcher = normalizeMatcher(matcher)
 			if wrong := matcher.Selection().Check(systemevent.UseWait); wrong != nil {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, wrong.Field)), "an awaited event: "+wrong.Reason)
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, selectionField(wrong.Field))), "an awaited event: "+wrong.Reason)
 			}
 			if matcher.Filter != nil {
 				if size := matcher.Filter.Size(); size > rules.MaxConditionNodes {
