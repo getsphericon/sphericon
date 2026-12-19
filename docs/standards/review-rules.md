@@ -144,7 +144,10 @@ or `AGENTS.md`.
     any kind made to prepare it: a module's or an API's call is kept only when its change is what the
     test asserts. A shape the shared set cannot hold (an old schema for a migration, a generated
     volume) is solved by tooling for fixtures, not by an exception.
-11. **A test asserts the result on a real database.** Calls to mocks are not asserted: no test checks
+11. **A test asserts the result on a real database.** A stateless package (rule 23) is the exception:
+    it is tested on values, without the database (ADR 0312). The operation around it keeps a test on
+    the database for each outcome it applies, and a rule's combinations are tested in the stateless
+    package, not again through the operation. Calls to mocks are not asserted: no test checks
     what was called, how often or with which arguments. An outside boundary (mail, a provider's HTTP)
     may be replaced by a stub, as long as the test looks at what was left behind and not at the calls.
     The facts asserted are business facts, not accidents: no row counts of a whole table or raw ids,
@@ -279,3 +282,15 @@ or `AGENTS.md`.
     Write only the remaining interaction logic in the console. Check where the decision
     lives and how many places must agree on it. Counting operators or moving the same
     condition into a helper cannot answer those questions.
+
+## Domain rules
+
+23. **A domain rule lives in a stateless package, and the operation around it is the shell** (ADR 0312).
+    A rule that decides from its inputs alone (a policy, an order of observations, a classifier, a
+    path choice) is an exported function or type of a stateless package of its context, named for
+    the rule, never an unexported helper of a stateful package. A stateless package imports no
+    context, ent, infrastructure, river or bus and reads no clock; a fact that costs a query comes
+    in as a function the shell binds. The stateful operation gathers the facts, calls the rule and
+    applies the result. A decision that turns on a write's outcome (a compare-and-swap won, a
+    conflict, a provider's answer) stays in the shell beside the write, and set-based selection
+    stays SQL.
