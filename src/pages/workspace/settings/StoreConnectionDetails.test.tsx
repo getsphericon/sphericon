@@ -49,7 +49,9 @@ const store: ConnectionDetails = {
 async function openStore(providerId = store.providerId) {
   return renderWithRouter(
     <ConnectStorePage />,
-    withSearch(routeMount(Route, { workspaceId: '101', providerId }), { connectionId: store.id }),
+    withSearch(routeMount(Route, { workspaceId: '101', providerId }), {
+      connectionId: JSON.stringify(store.id),
+    }),
   )
 }
 

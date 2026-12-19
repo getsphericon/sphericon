@@ -4800,7 +4800,7 @@
       "oauthRequired": "Authorize the account to grant access.",
       "oauthSaved": "The Connection has a saved authorization.",
       "open": "Open store connections",
-      "orderCallbackVerification": "For {{provider}} order callbacks, Sphericon verifies the signature of the request body and checks the store domain, topic and callback URL for this Connection.",
+      "orderCallbackVerification": "For {{provider}} order callbacks, Sphericon verifies the signature and matches the event to the Connection for the authorized store.",
       "ordersInactive": "Live orders are off",
       "receivingOrders": "Live orders are on",
       "registrationPending": "Live order registration needs to be retried",

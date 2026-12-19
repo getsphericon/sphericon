@@ -720,7 +720,7 @@ test('previews a store field selection before activating and running the custome
     withSearch(
       routeMount(storeRoute, { workspaceId: workspace.id, providerId: store.providerId }),
       {
-        connectionId: store.id,
+        connectionId: JSON.stringify(store.id),
       },
     ),
   )

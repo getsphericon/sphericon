@@ -36,16 +36,16 @@ export function ProviderOAuthPage() {
     },
   })
   const providerId = finish.data?.providerId ?? pending?.providerId
-  const { data: catalog } = useQuery({
+  const catalog = useQuery({
     ...siteConnectionsCatalogOptions({ path: { workspaceId: workspaceId ?? '' } }),
     enabled: workspaceId !== undefined && providerId !== undefined,
   })
-  const provider = catalog?.find((entry) => entry.providerId === providerId)
+  const provider = catalog.data?.find((entry) => entry.providerId === providerId)
   const interrupted = query.has('error') || finish.isError
 
   function returnLink(id: string) {
     const params = { workspaceId: id }
-    if (providerId) {
+    if (providerId && !catalog.isPending) {
       return (
         <ButtonLink {...storeServiceLink(id, providerId, provider)} variant="default">
           {finish.data ? t(($) => $.settings.store.open) : t(($) => $.settings.store.continue)}

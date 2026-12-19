@@ -63,7 +63,11 @@ function StoreDetails({
   const canManage = can(workspace, 'integrations:manage')
   return (
     <Stack gap="xl">
-      <StoreAuthentication store={store} provider={provider} oauth={oauth} />
+      <StoreAuthentication
+        store={store}
+        provider={provider}
+        oauth={oauth || Boolean(store.oauthMetadata)}
+      />
       {store.paused && <Alert>{t(($) => $.settings.store.connectionPaused)}</Alert>}
       {canManage && (
         <>
