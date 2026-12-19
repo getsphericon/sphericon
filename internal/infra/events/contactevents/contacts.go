@@ -68,8 +68,8 @@ type RequesterKind string
 
 // The requester kinds are the Actor kinds of who asked (events.ActorUser, events.ActorAPIToken).
 const (
-	RequestedByUser     RequesterKind = "user"
-	RequestedByAPIToken RequesterKind = "api_token"
+	RequestedByUser     RequesterKind = RequesterKind(events.ActorUser)
+	RequestedByAPIToken RequesterKind = RequesterKind(events.ActorAPIToken)
 )
 
 func (*ContactErased) EventName() string  { return systemevent.ContactErased }
