@@ -4,6 +4,9 @@ status: accepted
 
 # A live Automation or Rule changes only by Publish, and a scheduled Broadcast holds a copy of its Condition
 
+> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** a Segment keeps a version of its
+> Condition for each edit, and a scheduled Broadcast pins one instead of holding a copy.
+
 > **Amended by [[0303-an-automation-can-start-when-a-contact-enters-a-segment]]**
 > A Segment entry Trigger arms a reviewed copy of its Condition.
 

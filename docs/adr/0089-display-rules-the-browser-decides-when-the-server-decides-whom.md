@@ -5,6 +5,9 @@ build: [3058, 3067, 3068]
 
 # Display rules: the browser decides when, the server decides whom
 
+> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** Publish pins the Segment's version
+> in the form's version instead of copying its Condition.
+
 > **Superseded in part by [[0314-an-on-site-form-shows-on-its-first-trigger-and-only-while-its-conditions-hold]]:** triggers are combined with OR, the page rules, audience and schedule with AND.
 
 An On-site form (ADR 0085) shows on the customer's site by its Display rules. The vendors read for

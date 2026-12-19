@@ -27,8 +27,9 @@ The number on the row of a resource a person edits (a Template, a Contact, a Seg
 settings, …) that every write of the row moves by one, except a write that changes nothing. State
 that background work writes is kept beside the row, not in it. An edit names the revision it was made on, and is refused when the row
 has moved past it: someone wrote it since it was read. A console write may name none, and then the
-last write wins (ADR 0205); `/api`, MCP and an operation a review approved always name one. A version
-of a Versioned definition is not a revision.
+last write wins (ADR 0205); `/api`, MCP and an operation a review approved always name one. A revision
+only guards edits: it never marks content a reader pinned, which is a version (of a Versioned
+definition, or a **Segment version**).
 _Avoid_: version
 
 **Workspace summary**:
@@ -387,12 +388,20 @@ _Avoid_: Lead score (it scores any Contact), rating, points field, engagement sc
 **Segment**:
 A named, reusable Condition: "which contacts match these conditions", the one targeting
 primitive. Membership is never materialized and shifts as data changes. There is no other
-segment kind; a segment is always a Condition.
+segment kind; a segment is always a Condition. Its Condition is kept in **Segment versions**; its name
+is a label, and a rename does not change what any use reaches.
 _Avoid_: List, group, filter, snapshot, and "audience" as a name (it stays prose for who a Broadcast reaches)
 
+**Segment version**:
+One immutable state of a Segment's Condition, numbered within the Segment; every edit of the
+Condition makes the next one, a rename or an archive none. A use pins one when it is armed (a
+Broadcast at Schedule; a Broadcast series, a Segment entry or an On-site form at Publish) and a
+draft follows the latest. A Segment is not a Versioned definition: it has no draft and no Publish.
+_Avoid_: Revision (that guards edits), copy, snapshot
+
 **Segment entry**:
-A Trigger that starts an Automation when a Contact first matches its published copy of a Segment's
-Condition after being outside it. A match already present when observation begins is silent.
+A Trigger that starts an Automation when a Contact first matches the **Segment version** its live
+version pinned after being outside it. A match already present when observation begins is silent.
 _Avoid_: Segment subscription, list membership, Segment event
 
 **Rule**:
@@ -747,9 +756,9 @@ default). It is never converted to another Channel, nor copied into one. A new B
 its Channel first, among the Channels the Workspace has an enabled Integration for, and the
 Broadcasts of every Channel share one list with a Channel column and filter. Its audience is a
 Segment or all Contacts, always chosen as such, never the absence of a choice, reached at the Channel's Destination: a Contact without one is never a
-Recipient. An SMS Broadcast needs an SMS Integration in the Workspace to be created at all. Scheduling takes a **copy of the
-Segment's Condition**, so a later edit of the Segment does not change who the Broadcast reaches;
-the copy is resolved and **frozen into Recipients at send time**, then filtered per-recipient by
+Recipient. An SMS Broadcast needs an SMS Integration in the Workspace to be created at all. Scheduling pins the
+**Segment version** that is latest then, so a later edit of the Segment does not change who the Broadcast reaches;
+the pinned version is resolved and **frozen into Recipients at send time**, then filtered per-recipient by
 Send-eligibility. Sends under the
 shared "broadcasts" unsubscribe scope, or its series' scope inside it, which, like every Unsubscribe, is separate per Channel. There is no "active contacts" audience — eligibility is
 derived, not a contact status. "Audience" is prose for whoever a Broadcast reaches; the thing
@@ -1246,8 +1255,8 @@ _Avoid_: Webhook step, action
 
 **Broadcast series**:
 A Versioned definition that makes an ordinary Broadcast, an **issue**, at each occurrence of its
-weekly or monthly schedule in the Workspace time zone, from the content and the copy of its Segment's
-Condition its live version took at Publish. It is its own Sending source. With a feed, an issue carries the items new since the
+weekly or monthly schedule in the Workspace time zone, from the content and the **Segment version**
+its live version pinned at Publish. It is its own Sending source. With a feed, an issue carries the items new since the
 last one, and an occurrence with none, or with an unreadable feed, is skipped; so is one while the
 previous issue is still sending.
 _Avoid_: Recurring campaign, newsletter, RSS campaign, drip (that is an Automation)
@@ -1361,7 +1370,7 @@ _Avoid_: Dependency, reference, in use
 
 **Definition use**:
 A definition that names a row: a Segment's Condition, the live version or the draft of a kept
-Automation, Rule or Broadcast series, the Condition an armed Broadcast copied from its Segment, or a **Score**. A row in Definition
+Automation, Rule or Broadcast series, a **Segment version** an armed use pinned, or a **Score**. A row in Definition
 use is not deleted, nor changed in a way the definition would stop reading (a Custom field's type).
 _Avoid_: Dependency, reference, in use
 
