@@ -33,7 +33,7 @@ func TestStoredAdapterSettingsDecode(t *testing.T) {
 			require.NoError(t, err, name)
 			assert.Equal(t, adapter, settings.Adapter())
 			_, err = registry.Reporting(settings)
-			assert.Equal(t, adapter != inboundadapter.Twilio, err == nil, "Twilio SMS callbacks run through the provider executor")
+			assert.NoError(t, err, name)
 		}
 	}
 }

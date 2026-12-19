@@ -198,6 +198,22 @@ type Result struct {
 	InboundMessages     []InboundMessage
 	ReachabilityChanges []ReachabilityChange
 	Action              *Action
+	// Answer is what the provider gets back for the request, when it expects more than a status
+	// (a challenge, an empty TwiML reply).
+	Answer *Answer
+}
+
+// Answer is the body the hook answers a provider's callback with.
+type Answer struct {
+	Body        []byte
+	ContentType string
+}
+
+// Account is what the Integration's own configuration adds to what an adapter verifies a request
+// with, for a provider whose account is not part of the adapter's settings (Twilio's Account SID
+// and sender). It is the caller's to fill and an adapter's to read.
+type Account struct {
+	Credentials, Settings map[string]string
 }
 
 // Empty reports whether the request carried no fact.

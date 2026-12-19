@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
@@ -68,7 +67,8 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if in.URL == "" {
 		in.URL = m.integ.HookURL(row)
 	}
-	if row.Provider == providers.SMS {
+	// The callbacks of an Integration on a Connection are the executor's to judge, whatever the method.
+	if m.integ.CallbacksOfConnection(row) {
 		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
 	}
 	if in.Method != http.MethodPost {
@@ -77,12 +77,13 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if row.InboundAdapter == nil {
 		return Answer{}, ErrNoHook
 	}
-	if row.Provider == providers.Twilio {
-		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
-	}
 	adapter, res, err := m.readByAdapter(ctx, row, in, receivedAt)
 	if err != nil {
 		return Answer{}, err
+	}
+	var answer Answer
+	if res.Answer != nil {
+		answer = Answer(*res.Answer)
 	}
 
 	// The action is the adapter's request to its caller: confirm a subscription at a URL.
@@ -100,7 +101,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return Answer{}, err
 	}
-	return Answer{}, nil
+	return answer, nil
 }
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns that adapter with
@@ -112,9 +113,17 @@ func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Cal
 		slog.ErrorContext(ctx, "ingest hook: open the Integration's inbound settings failed", "integration_id", row.ID, "err", err)
 		return adapter, inbound.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
+	account, err := m.integ.CallbackAccount(row)
+	if errors.Is(err, integrations.ErrNoCallbackAccount) {
+		return adapter, inbound.Result{}, ErrNoHook
+	}
+	if err != nil {
+		return adapter, inbound.Result{}, fmt.Errorf("open the account of integration %d: %w", row.ID, err)
+	}
 	res, err := m.integ.Adapters().Handle(ctx, inbound.Input{
 		Request: inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body},
 		Now:     receivedAt,
+		Account: account,
 	}, settings)
 	return adapter, res, m.refused(ctx, row, adapter, err)
 }
