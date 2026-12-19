@@ -30,19 +30,15 @@ import (
 
 const (
 	// orderPlaced starts the Automation keyedAutomation gives under `once`, orderCancelled exits it and
-	// orderPaid reaches its goal; the againOrder ones are those of the Automation under `again`.
+	// orderPaid reaches its goal.
 	orderPlaced    = "keyed_order_placed"
 	orderCancelled = "keyed_order_cancelled"
 	orderPaid      = "keyed_order_paid"
-
-	againOrderPlaced    = "keyed_again_placed"
-	againOrderCancelled = "keyed_again_cancelled"
-	againOrderPaid      = "keyed_again_paid"
 )
 
 // keyedAutomation is the fixture Automation keyed by order_id under the Entry policy: orderPlaced
 // enrolls, orderCancelled exits, orderPaid reaches the goal, and its one Step, a month's wait, keeps
-// an Enrollment active until then. Under `again` its Events are the againOrder ones.
+// an Enrollment active until then.
 func keyedAutomation(policy entrypolicy.EntryPolicy) int64 {
 	return lo.Ternary[int64](policy == entrypolicy.EntryPolicyAgain, fixtures.AutomationKeyedAgainID, fixtures.AutomationKeyedOnceID)
 }
@@ -205,25 +201,6 @@ func TestOnceCountsPerKeyValue(t *testing.T) {
 	assert.Equal(t, 2, runs[1].Ordinal, "the ordinal counts the Contact's Enrollments of every key value")
 }
 
-// A second Event for an order whose Enrollment is active records `active_enrollment`, and under
-// `again` the cooldown counts from the beginning of that order's previous Enrollment only.
-func TestTheActiveEnrollmentAndTheCooldownCountPerKeyValue(t *testing.T) {
-	env := testhelper.Setup(t)
-	automationID := keyedAutomation(entrypolicy.EntryPolicyAgain)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	order(t, env, c.ID, againOrderPlaced, moment(50), keyed("A"))
-	order(t, env, c.ID, againOrderPlaced, moment(45), keyed("A"))
-	order(t, env, c.ID, againOrderCancelled, moment(40), keyed("A"))
-
-	order(t, env, c.ID, againOrderPlaced, moment(30), keyed("A"))
-	order(t, env, c.ID, againOrderPlaced, moment(29), keyed("B"))
-
-	reasons := reasonsOf(t, env, automationID, c.ID)
-	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipActiveEnrollment, automationstep.SkipCooldown}, reasons)
-	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]runstate.ProgressState{"A": runstate.ProgressStateExited, "B": runstate.ProgressStateActive}, statuses)
-}
-
 // A keyed Automation allows a Contact 10 active Enrollments: the 11th concurrent order records
 // `enrollment_ceiling`.
 func TestTheEleventhConcurrentOrderRecordsTheCeiling(t *testing.T) {
@@ -244,31 +221,6 @@ func TestTheEleventhConcurrentOrderRecordsTheCeiling(t *testing.T) {
 	assert.Equal(t, want, statuses)
 	reasons := reasonsOf(t, env, automationID, c.ID)
 	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipEnrollmentCeiling}, reasons)
-}
-
-// A keyed Automation allows a Contact 10 Enrollments begun in 24 hours, ended or not: the 11th
-// records `enrollment_ceiling`, and once a day has passed since they began a new order enrolls.
-func TestTheEleventhOrderBegunInADayRecordsTheCeiling(t *testing.T) {
-	env := testhelper.Setup(t)
-	automationID := keyedAutomation(entrypolicy.EntryPolicyOnce)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	for i := range 10 {
-		order(t, env, c.ID, orderPlaced, moment(200-i), keyed(i))
-	}
-	order(t, env, c.ID, orderCancelled, moment(150), nil)
-
-	order(t, env, c.ID, orderPlaced, moment(100), keyed("eleventh"))
-	order(t, env, c.ID, orderPlaced, moment(-25*60), keyed("next day"))
-
-	reasons := reasonsOf(t, env, automationID, c.ID)
-	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipEnrollmentCeiling}, reasons)
-	want := map[string]runstate.ProgressState{"next day": runstate.ProgressStateActive}
-	for i := range 10 {
-		want[strconv.Itoa(i)] = runstate.ProgressStateExited
-	}
-	byKey := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, want, byKey)
-	assert.Equal(t, runstate.ProgressStateActive, byKey["next day"])
 }
 
 // The key's value is the property's string form, exact for a number however large: two orders

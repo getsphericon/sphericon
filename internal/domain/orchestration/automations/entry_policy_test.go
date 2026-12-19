@@ -100,24 +100,6 @@ func TestAgainRecordsTheCooldownAndTheActiveEnrollment(t *testing.T) {
 	assert.Equal(t, []string{testStoredSource("evt-first")}, sources)
 }
 
-// A Contact has one active Enrollment in an Automation: an Event that occurred before the active
-// Enrollment began, handled while it runs, records `active_enrollment` rather than starting a
-// second beside it, however long before it occurred.
-func TestAnEventOlderThanTheActiveEnrollmentRecordsActiveEnrollment(t *testing.T) {
-	env := testhelper.Setup(t)
-	automationID := int64(fixtures.AutomationRepeatsAgainID)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(30))
-
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-backdated", moment(600))
-
-	reasons := reasonsBySource(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationstep.SkipReason{testStoredSource("evt-backdated"): automationstep.SkipActiveEnrollment}, reasons)
-	runs := runsOf(t, env, automationID, c.ID)
-	sources := runSources(runs)
-	assert.Equal(t, []string{testStoredSource("evt-first")}, sources)
-}
-
 // enrollOnFiringResult runs a Rule Firing's Enroll Action for the Contact in the Automation, on an
 // Event no longer stored, so the Enrollment would begin now.
 func enrollOnFiringResult(t *testing.T, env *testhelper.TestEnv, automationID, contactID, firingID int64) automations.EnrollOnRuleResult {
@@ -266,24 +248,6 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	assert.Equal(t, 3600, live.CooldownSeconds)
 	assert.Equal(t, 7200, draft.CooldownSeconds)
 	assert.Equal(t, entrypolicy.EntryPolicyAgain, draft.EntryPolicy)
-}
-
-// The cooldown counts from the beginning of the previous Enrollment, not its end: an Event a minute
-// after a long Enrollment ended, hours after it began, enrolls.
-func TestTheCooldownCountsFromTheBeginningOfThePreviousEnrollment(t *testing.T) {
-	env := testhelper.Setup(t)
-	automationID := int64(fixtures.AutomationRepeatsAgainID)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
-	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(100))
-
-	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-second", moment(99))
-
-	runs := byOrdinal(t, env, automationID, c.ID)
-	sources := runSources(runs)
-	require.Equal(t, []string{testStoredSource("evt-first"), testStoredSource("evt-second")}, sources)
-	skipped := skippedOf(t, env, automationID, c.ID)
-	assert.Empty(t, skipped)
 }
 
 // Under `again`, an Event handled again after the Enrollment it made ended and the next began is

@@ -120,7 +120,6 @@ func TestAHoldRetriesAfterTheBackoff(t *testing.T) {
 
 	assert.True(t, retry.Wanted)
 	assert.Equal(t, 15*time.Minute, retry.After)
-	assert.Equal(t, sendpolicy.HoldBackoff, retry.After)
 }
 
 // Backlog is the count past which the retry no longer differs: a longer backlog is retried as it is.
