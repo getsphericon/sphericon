@@ -145,7 +145,7 @@ function PlatformSource({ workspaceId, platform, inputId, connectionId }: Platfo
     inputs,
     canManage: can(workspace, 'event_sources:manage'),
   }
-  if (!entry && inputs.length === 0) {
+  if (!workspace || (!entry && inputs.length === 0)) {
     return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
   }
   return (

@@ -30,8 +30,9 @@ export function AddPlatformConnection({
   const label = t(($) => $.settings.eventSources.addConnection)
   const [opened, setOpened] = useState(false)
   const [issuedKey, setIssuedKey] = useState<string | null>(null)
+  const defaultValues: SiteCreateEventSourceInput = { name: '', serverOnly: false }
   const form = useAppForm({
-    defaultValues: { name: '', serverOnly: false },
+    defaultValues,
     validators: {
       onDynamic: zSiteCreateEventSourceInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
