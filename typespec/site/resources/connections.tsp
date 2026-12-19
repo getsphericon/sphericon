@@ -165,9 +165,58 @@ model SiteProviderSetupSection {
   body: string;
 }
 
+/** How many senders one account of a Provider takes. */
+enum ProviderSendersPerAccount {
+  one,
+  many,
+}
+
+/** How an account of a Provider is set up, whatever the Provider is. */
+enum ProviderSetupKind {
+  /** The account is described by `accountSchema`. */
+  accountSchema,
+
+  oauth,
+  guideOnly,
+  eventSource,
+
+  /** The app cannot take the Provider's setup. */
+  unsupported,
+
+  /** The Provider cannot be set up now. */
+  unavailable,
+}
+
+/** An inbound callback adapter a Provider accepts. */
+model SiteProviderInboundAdapter {
+  name: string;
+  signingScheme: string;
+
+  /** JSON Schema of the adapter's secret fields. */
+  secretSchema: string;
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
   senderSetupMode?: SenderSetupMode;
+
+  /** The JSON Schema of a sender's fields for each sending Capability the Provider offers, keyed by Capability. */
+  useSchemas: Record<string>;
+
+  sendersPerAccount: ProviderSendersPerAccount;
+
+  /** The Provider's word for an account, singular. */
+  accountNoun: string;
+
+  accountNounPlural: string;
+
+  /** The app implements the Provider itself: it has no account to connect. */
+  builtIn: boolean;
+
+  inboundAdapters: SiteProviderInboundAdapter[];
+
+  /** How an account is set up, in place of the per-Provider `setup`. */
+  setupKind: ProviderSetupKind;
 
   /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
   logoHash: string;

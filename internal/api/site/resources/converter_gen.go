@@ -5653,6 +5653,18 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
+	siteapiSiteProviderCatalogEntry.UseSchemas = useSchemasOut(source.UseSchemas)
+	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
+	siteapiSiteProviderCatalogEntry.AccountNoun = source.AccountNoun
+	siteapiSiteProviderCatalogEntry.AccountNounPlural = source.AccountNounPlural
+	siteapiSiteProviderCatalogEntry.BuiltIn = source.BuiltIn
+	if source.InboundAdapters != nil {
+		siteapiSiteProviderCatalogEntry.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
+		for k := 0; k < len(source.InboundAdapters); k++ {
+			siteapiSiteProviderCatalogEntry.InboundAdapters[k] = c.ProviderInboundAdapterToResource(source.InboundAdapters[k])
+		}
+	}
+	siteapiSiteProviderCatalogEntry.SetupKind = setupKindOut(c, source)
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
@@ -5661,8 +5673,8 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
 	if source.SetupSections != nil {
 		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
-		for k := 0; k < len(source.SetupSections); k++ {
-			siteapiSiteProviderCatalogEntry.SetupSections[k] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[k])
+		for l := 0; l < len(source.SetupSections); l++ {
+			siteapiSiteProviderCatalogEntry.SetupSections[l] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[l])
 		}
 	}
 	return siteapiSiteProviderCatalogEntry
@@ -5696,6 +5708,13 @@ func (c *ConverterImpl) ProviderCategoryToResource(source providercatalog.Catego
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiProviderCategory
+}
+func (c *ConverterImpl) ProviderInboundAdapterToResource(source providercatalog.InboundAdapter) site.SiteProviderInboundAdapter {
+	var siteapiSiteProviderInboundAdapter site.SiteProviderInboundAdapter
+	siteapiSiteProviderInboundAdapter.Name = source.Name
+	siteapiSiteProviderInboundAdapter.SigningScheme = source.SigningScheme
+	siteapiSiteProviderInboundAdapter.SecretSchema = source.SecretSchema
+	return siteapiSiteProviderInboundAdapter
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
@@ -5777,6 +5796,38 @@ func (c *ConverterImpl) ProviderSchemaProblemToResource(source providercatalog.S
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiProviderSchemaProblem
+}
+func (c *ConverterImpl) ProviderSendersPerAccountToResource(source providercatalog.SendersPerAccount) site.ProviderSendersPerAccount {
+	var siteapiProviderSendersPerAccount site.ProviderSendersPerAccount
+	switch source {
+	case providercatalog.SendersMany:
+		siteapiProviderSendersPerAccount = site.ProviderSendersPerAccountMany
+	case providercatalog.SendersOne:
+		siteapiProviderSendersPerAccount = site.ProviderSendersPerAccountOne
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSendersPerAccount
+}
+func (c *ConverterImpl) ProviderSetupKindToResource(source providercatalog.SetupKind) site.ProviderSetupKind {
+	var siteapiProviderSetupKind site.ProviderSetupKind
+	switch source {
+	case providercatalog.KindAccountSchema:
+		siteapiProviderSetupKind = site.ProviderSetupKindAccountSchema
+	case providercatalog.KindEventSource:
+		siteapiProviderSetupKind = site.ProviderSetupKindEventSource
+	case providercatalog.KindGuideOnly:
+		siteapiProviderSetupKind = site.ProviderSetupKindGuideOnly
+	case providercatalog.KindOAuth:
+		siteapiProviderSetupKind = site.ProviderSetupKindOAuth
+	case providercatalog.KindUnavailable:
+		siteapiProviderSetupKind = site.ProviderSetupKindUnavailable
+	case providercatalog.KindUnsupported:
+		siteapiProviderSetupKind = site.ProviderSetupKindUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiProviderSetupKind
 }
 func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStatus) site.ProviderSetup {
 	var siteapiProviderSetup site.ProviderSetup

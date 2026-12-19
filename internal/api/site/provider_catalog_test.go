@@ -50,7 +50,10 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
 		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
 		Maturity: siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend},
-		Setup: siteapi.ProviderSetupUnsupportedProvider,
+		Setup:      siteapi.ProviderSetupUnsupportedProvider,
+		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany,
+		AccountNoun: "account", AccountNounPlural: "accounts", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
+		SetupKind: siteapi.ProviderSetupKindUnsupported,
 	}, catalog[0])
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
 	assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, catalog[1].Setup)
