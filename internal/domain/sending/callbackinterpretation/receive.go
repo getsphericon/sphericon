@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
@@ -68,7 +67,8 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if in.URL == "" {
 		in.URL = m.integ.HookURL(row)
 	}
-	if row.Provider == providers.SMS {
+	// The callbacks of an Integration on a Connection are the executor's to judge, whatever the method.
+	if m.integ.CallbacksOfConnection(row) {
 		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
 	}
 	if in.Method != http.MethodPost {
@@ -77,7 +77,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if row.InboundAdapter == nil {
 		return Answer{}, ErrNoHook
 	}
-	if row.Provider == providers.Twilio {
+	if m.integ.VerifiedByExecutor(row) {
 		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
 	}
 	adapter, res, err := m.readByAdapter(ctx, row, in, receivedAt)

@@ -39,6 +39,18 @@ type CallbackSetup struct {
 	Headers               []string
 }
 
+// VerifiedByExecutor reports whether the Integration's callbacks are verified and read through the
+// provider executor, not through a built-in Inbound adapter.
+func (m *Module) VerifiedByExecutor(row *ent.Integration) bool {
+	return row.Provider == providers.Twilio || m.CallbacksOfConnection(row)
+}
+
+// CallbacksOfConnection reports whether the Integration is an SMS one whose callbacks come from the
+// account of its Connection.
+func (m *Module) CallbacksOfConnection(row *ent.Integration) bool {
+	return row.Provider == providers.SMS
+}
+
 // SMSCallbackSetup opens only the account fields used for callback verification.
 func (m *Module) SMSCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackSetup, error) {
 	if row.Provider == providers.Twilio {
