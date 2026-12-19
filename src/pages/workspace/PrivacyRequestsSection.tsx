@@ -1,4 +1,5 @@
-import { Box, Button, DownloadTrigger, Group, Stack, Text, Title } from '@mantine/core'
+import { Box, Button, DownloadTrigger, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -198,12 +199,13 @@ function EmailHoldings({
 
 type LookupValues = z.input<typeof zSiteContactsLookupQuery>
 
-// PrivacyRequestsSection answers the first step of a Privacy request: type the address or the
-// phone number the person wrote from and see what the Workspace holds for it. The caller shows it
-// to owners and admins only. The address is a small form of its own (ADR 0203): its schema asks
-// for one, and the server's refusal of it shows under it; a refusal that names no field is the
-// toast. The result is the lookup's query, which the QueryClient reads again after an Erase.
-export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string }) {
+// PrivacyLookup answers the first step of a Privacy request: type the address or the phone number
+// the person wrote from and see what the Workspace holds for it. The address is a small form of
+// its own (ADR 0203): its schema asks for one, and the server's refusal of it shows under it; a
+// refusal that names no field is the toast. The result is the lookup's query, which the
+// QueryClient reads again after an Erase. It mounts with its modal, so the address and what is
+// held for it go when the modal closes.
+function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [address, setAddress] = useState('')
@@ -241,15 +243,13 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
 
   return (
     <Box>
-      <Text variant="description" c="dimmed" size="sm" mb="sm">
-        {t(($) => $.settings.privacy.description)}
-      </Text>
       <SaveForm form={form} pending={lookupMutation.isPending}>
         <form.AppField name="address">
           {(f) => (
             <f.TextField
               label={t(($) => $.settings.privacy.addressLabel)}
               miw={280}
+              data-autofocus
               inputContainer={(input) => (
                 <Group gap="xs" wrap="nowrap">
                   <Box flex={1}>{input}</Box>
@@ -272,5 +272,27 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
         ) : null}
       </Stack>
     </Box>
+  )
+}
+
+// PrivacyRequestsSection offers the lookup of a Privacy request; the caller shows it to owners and
+// admins only. The lookup is a task, not a setting, so it opens in a modal (docs/standards/ui.md,
+// "Settings"), wide enough for the refusals' table.
+export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  const [opened, { open, close }] = useDisclosure(false)
+
+  return (
+    <Stack gap="sm" align="flex-start">
+      <Text variant="description" c="dimmed" size="sm">
+        {t(($) => $.settings.privacy.description)}
+      </Text>
+      <Button variant="light" onClick={open}>
+        {t(($) => $.settings.privacy.open)}
+      </Button>
+      <Modal opened={opened} onClose={close} size="xl" title={t(($) => $.settings.privacy.open)}>
+        <PrivacyLookup workspaceId={workspaceId} />
+      </Modal>
+    </Stack>
   )
 }
