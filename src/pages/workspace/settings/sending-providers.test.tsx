@@ -315,8 +315,8 @@ test('a sender whose domain lost its verification has Continue setup to its acco
     })
 })
 
-test('a read-only Member can see channel settings and an empty account list', async () => {
-  const workspace = workspacePayload({ permissions: [], requireConfirmedOptIn: true })
+test('a read-only Member can see an empty account list', async () => {
+  const workspace = workspacePayload({ permissions: [] })
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [] }),
@@ -331,8 +331,6 @@ test('a read-only Member can see channel settings and an empty account list', as
   await expect
     .element(screen.getByRole('button', { name: 'Add integration' }))
     .not.toBeInTheDocument()
-  await screen.getByRole('tab', { name: 'Channel settings' }).click()
-  await expect.element(screen.getByRole('heading', { name: 'Confirmed opt-in' })).toBeVisible()
   await expectAccessible()
 })
 

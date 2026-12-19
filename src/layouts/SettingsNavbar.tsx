@@ -92,7 +92,6 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       route: privacyRoute,
       label: t(($) => $.settings.nav.privacy),
       icon: <IconLock size={18} />,
-      visible: can(workspace, 'contacts:erase'),
     },
   ]
 
