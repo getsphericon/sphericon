@@ -2586,7 +2586,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# DomNoSendingRules: holds no Frequency cap or Sending window row, so it sends under the ADR 0137 and ADR 0134 defaults (sendingrules_test.go); the one Workspace of the fixtures that does.
+# DomNoSendingRules: holds no Frequency cap or Sending window row, so it sends under the ADR 0137 and ADR 0134 defaults (sendingrules_test.go); the one Workspace of the fixtures that does, listed in fixtures.ReadsDefaultRules (internal/fixtures/rules.go), which the load otherwise leaves unlimited.
 - id: 950094 # fixture: DomNoSendingRules
   revision: 1
   name: DomNoSendingRules
