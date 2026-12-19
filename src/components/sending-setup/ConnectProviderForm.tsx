@@ -1,54 +1,38 @@
 import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import type { AnyFormApi } from '@tanstack/react-form'
-import { omit } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
 
-import { placeRefusals, refusalsAt } from '../../forms/refusals.ts'
+import { placeFieldErrors, placeRefusals, refusalsAt, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import {
-  breaksRules,
-  optionsOf,
-  parseSchema,
-  schemaDefaults,
-  useSchemaParts,
-} from '../../forms/schemaForm.ts'
+import { breaksRules, schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteConnectionsCreateMutation,
-  siteIntegrationsCreateMutation,
+  siteSendingSetupCreateAccountMutation,
+  siteSendingSetupCreateKnownSenderMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  ConnectedTelegramConfig,
-  ConnectionResource,
-  CreateConnectionInput,
+  CreateAccountSetupInput,
+  CreateKnownSenderSetupInput,
+  SendingSetupOutcome,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 import {
-  zCreateConnectionInput,
-  zSiteCreateIntegrationInput,
+  zCreateAccountSetupInput,
+  zCreateKnownSenderSetupInput,
 } from '../../generated/site/zod.gen.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import {
+  getProblemFieldErrors,
+  hasErrorStatus,
+  isIdempotencyKeyReusedError,
+} from '../../utils/apiErrors.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
-import { accountFieldSections, unsavedAccountConfig } from './providerSetup.ts'
+import { accountFieldSections } from './providerSetup.ts'
 import type { ConnectTile } from './providerSetup.ts'
-import {
-  advancedSenderFields,
-  blankSender,
-  SENDER_FIELDS,
-  SenderFields,
-  withConnection,
-} from './SenderFields.tsx'
-import type { SenderValues } from './SenderFields.tsx'
-import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
-
-// The sender's name has a field of its own beside the account's.
-const SENDER_NAME = 'senderName'
-const FORM_SENDER_FIELDS = { ...SENDER_FIELDS, name: SENDER_NAME } as const
+import { advancedSenderFields, blankKnownSender, SenderFields } from './SenderFields.tsx'
+import type { KnownSenderValues } from './SenderFields.tsx'
 
 // The name of the new account: the Provider's, or the first of "Name 2", "Name 3" that none of the
 // Workspace's accounts has.
@@ -61,184 +45,112 @@ function accountNameFor(providerName: string, taken: readonly string[]) {
   return name
 }
 
-// A Provider whose senders its own list offers (SMS numbers) has the sender chosen once the account
-// is saved and checked, since the list is read through the account.
-function senderChosenAfterAccount(tile: ConnectTile, senderSchema: string) {
-  if (tile !== 'connectedSms') {
-    return false
-  }
-  const from = parseSchema(senderSchema).properties?.from
-  return typeof from !== 'object' || optionsOf(from) !== undefined
-}
-
-// The form of a Provider's page before any account: the account and its first sender, written one
-// after the other behind one button (ADR 0299). It asks for the fields the schemas require and
-// leaves the rest under Advanced settings; a Provider that offers its senders from a list asks for
-// the account alone, and the page goes on to the sender once it is saved.
+// This form collects a new account and a first sender whose inputs are already known.
 export function ConnectProviderForm({
   workspaceId,
   provider,
   tile,
   accountNames,
-  activeBots,
+  savedAccountName,
   hasActive,
   onBack,
   onSaved,
-  onUnconfirmedSave,
+  submission,
 }: {
   workspaceId: string
   provider: SiteProviderCatalogEntry
   tile: ConnectTile
   accountNames: readonly string[]
-  activeBots: readonly ConnectedTelegramConfig[]
+  savedAccountName?: string | undefined
   hasActive: boolean
   onBack: (() => void) | undefined
-  // Called with the saved account and where the person goes on: to the account, or, when the sender
-  // is chosen from the account's own list, to the sender's step of this page.
-  onSaved: (account: ConnectionResource, next: 'account' | 'sender') => void
-  onUnconfirmedSave: () => void
+  onSaved: (outcome: SendingSetupOutcome) => void
+  submission: SetupSubmission
 }) {
   const { t } = useTranslation()
-  const notify = useNotify()
+  const schema = provider.accountSchema
   const setup = useSchemaParts()
-  const sections = accountFieldSections(provider.accountSchema)
+  const sections = accountFieldSections(schema)
   const bot = tile === 'connectedTelegram'
-  const deferred = senderChosenAfterAccount(tile, provider.smsSendSchema)
-  const sender = zSiteCreateIntegrationInput.shape
 
   const defaultValues: ConnectValues = {
-    ...omit(blankSender(tile, '', provider.smsSendSchema), ['name']),
-    name: accountNameFor(provider.displayName, accountNames),
-    authorization: schemaDefaults(provider.accountSchema),
-    [SENDER_NAME]: '',
+    name: savedAccountName ?? accountNameFor(provider.displayName, accountNames),
+    authorization: schemaDefaults(schema),
+    sender: blankKnownSender(tile, provider.smsSendSchema),
   }
   const form = useAppForm({
     defaultValues,
     validators: {
-      onDynamic: z
-        .object({
-          name: zCreateConnectionInput.shape.name,
-          authorization: zCreateConnectionInput.shape.authorization,
-          [SENDER_NAME]: sender.name,
-          isDefault: sender.isDefault,
-          maxPerSecond: sender.maxPerSecond,
-          maxPerDay: sender.maxPerDay,
-          config: z.custom<SenderValues['config']>().superRefine((config, ctx) => {
-            // A Provider that lists its senders asks for the sender after the account is saved.
-            if (!deferred) {
-              for (const issue of unsavedAccountConfig(tile).safeParse(config).error?.issues ??
-                []) {
-                ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
-              }
-            }
-          }),
-        })
-        .superRefine((value, ctx) => {
-          // Tokens for the same bot share the numeric prefix, even after rotation. Catch a
-          // known duplicate before writing an unused account. The server still owns the claim.
-          if (bot) {
-            const id = value.authorization.token?.trim().split(':')[0]
-            const existing = activeBots.find(({ botId }) => String(botId) === id)
-            if (existing) {
-              ctx.addIssue({
-                code: 'custom',
-                path: ['authorization', 'token'],
-                message: t(($) => $.settings.sendingProviders.connect.alreadyConnected, {
-                  username: existing.username,
-                }),
-              })
-            }
+      onDynamic: zCreateKnownSenderSetupInput.pick({
+        name: true,
+        authorization: true,
+        sender: true,
+      }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        try {
+          const result = await connect(value)
+          if (result.state === 'senderRequired') {
+            const errors = Object.fromEntries(
+              Object.entries(result.errors).map(([field, reasons]) => [`sender.${field}`, reasons]),
+            )
+            return { form: 'refused', fields: placeFieldErrors(formApi, errors).fields }
           }
-        }),
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => connect(value, formApi),
+          return undefined
+        } catch (error) {
+          return { form: 'refused', fields: placeRefusals(formApi, error).fields }
+        }
+      },
     },
   })
-  const createAccount = useResourceMutation({
-    mutation: siteConnectionsCreateMutation(),
+  const mutation = useResourceMutation({
+    mutation: siteSendingSetupCreateKnownSenderMutation(),
     errorTitle: t(($) => $.settings.connections.createError),
     form,
-    handleError: unconfirmedSaveHandler(onUnconfirmedSave),
+    handleError: (error) => {
+      if (isIdempotencyKeyReusedError(error)) {
+        submission.recover()
+        return false
+      }
+      if (hasErrorStatus(error, [400]) || getProblemFieldErrors(error)) {
+        submission.clear()
+        return false
+      }
+      submission.recover()
+      return true
+    },
   })
-  const createSender = useResourceMutation({
-    mutation: siteIntegrationsCreateMutation(),
-    successMessage: t(($) => $.settings.integrations.saved),
-    errorTitle: t(($) => $.settings.integrations.createError),
-    handleError: unconfirmedSaveHandler(() => {
-      notify({
-        outcome: 'warning',
-        title: t(($) => $.settings.sendingProviders.saveUnconfirmed),
-        message: t(($) => $.settings.sendingProviders.account.saveUnconfirmed),
-      })
-    }),
-  })
-  // The form's submit and the mutations each name the other: a function declaration is hoisted.
-  async function connect(value: ConnectValues, formApi: AnyFormApi): Promise<Refused> {
-    let account: ConnectionResource
-    try {
-      account = await createAccount.mutateAsync({
-        path: { workspaceId },
-        body: {
-          name: value.name,
-          providerId: provider.providerId,
-          authorization: Object.fromEntries(
-            Object.entries(value.authorization).filter(([, text]) => text !== ''),
-          ),
-        },
-      })
-    } catch (error) {
-      return { form: 'refused', fields: placeRefusals(formApi, error).fields }
-    }
-    if (deferred) {
-      onSaved(account, 'sender')
-      return undefined
-    }
-    try {
-      await createSender.mutateAsync({
-        path: { workspaceId },
-        body: {
-          ...omit(value, ['name', 'authorization', SENDER_NAME]),
-          name: bot ? value.name : (value[SENDER_NAME] ?? ''),
-          config: withConnection(value.config, account.id),
-        },
-      })
-    } catch {
-      // The account is saved and stays: the person adds the sender on the account's page, where
-      // the toast of the refusal (or of the lost answer) was shown.
-    }
-    onSaved(account, 'account')
-    return undefined
+  async function connect(value: ConnectValues) {
+    const submissionId = submission.start()
+    const outcome = await mutation.mutateAsync({
+      path: { workspaceId },
+      body: {
+        submissionId,
+        name: value.name,
+        providerId: provider.providerId,
+        authorization: value.authorization,
+        sender: bot ? { ...value.sender, name: value.name } : value.sender,
+      },
+    })
+    onSaved(outcome)
+    return outcome
   }
-  const pending = createAccount.isPending || createSender.isPending
+  const pending = mutation.isPending
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const accountRefusedInAdvanced = useSelector(form.store, (state) =>
-    refusalsAt(state.fieldMeta, 'authorization').some(({ path }) =>
-      sections.advanced.includes(path),
-    ),
-  )
-  // A failed check of the client's own, as a server's refusal, opens Advanced settings after the
-  // first submit (ADR 0228): an error there would otherwise be out of sight.
-  const accountInvalidInAdvanced = useSelector(
-    form.store,
-    (state) =>
-      state.submissionAttempts > 0 &&
-      breaksRules(provider.accountSchema, sections.advanced, state.values.authorization),
+  const refusedInAdvanced = useSelector(form.store, (state) =>
+    advancedAccountRefused(schema, sections.advanced, state),
   )
   const senderProps = {
     form,
-    fields: FORM_SENDER_FIELDS,
+    fields: 'sender' as const,
     workspaceId,
     tile,
     hasActive,
-    smsSetup: { schemaFor: () => provider.smsSendSchema || undefined, ...setup },
+    smsSetup: { ...setup, schemaFor: () => provider.smsSendSchema || undefined },
   }
   const advancedNames = [
     ...(bot ? [] : ['name']),
-    ...(deferred
-      ? []
-      : advancedSenderFields(tile, hasActive).map((name) =>
-          name === 'name' ? SENDER_NAME : name,
-        )),
+    ...advancedSenderFields(tile, hasActive).map((name) => `sender.${name}`),
   ]
 
   return (
@@ -254,19 +166,11 @@ export function ConnectProviderForm({
           )}
           <form.AppField name="authorization" validators={setup.validators}>
             {(field) => (
-              <field.SchemaField
-                schema={provider.accountSchema}
-                parts={setup.parts}
-                names={sections.main}
-              />
+              <field.SchemaField schema={schema} parts={setup.parts} names={sections.main} />
             )}
           </form.AppField>
-          {!deferred && <SenderFields {...senderProps} section="required" />}
-          <AdvancedSettings
-            form={form}
-            fields={advancedNames}
-            refused={accountRefusedInAdvanced || accountInvalidInAdvanced}
-          >
+          <SenderFields {...senderProps} section="required" />
+          <AdvancedSettings form={form} fields={advancedNames} refused={refusedInAdvanced}>
             {!bot && (
               <form.AppField name="name">
                 {(field) => (
@@ -282,7 +186,7 @@ export function ConnectProviderForm({
               <form.AppField name="authorization" validators={setup.validators}>
                 {(field) => (
                   <field.SchemaField
-                    schema={provider.accountSchema}
+                    schema={schema}
                     parts={setup.parts}
                     names={sections.advanced}
                     whole={false}
@@ -290,7 +194,7 @@ export function ConnectProviderForm({
                 )}
               </form.AppField>
             )}
-            {!deferred && <SenderFields {...senderProps} section="advanced" />}
+            <SenderFields {...senderProps} section="advanced" />
           </AdvancedSettings>
           <Group justify="end">
             {onBack && (
@@ -309,7 +213,156 @@ export function ConnectProviderForm({
   )
 }
 
-// The values the form holds: the account's, and the sender's under their own names.
-type ConnectValues = Pick<CreateConnectionInput, 'name' | 'authorization'> & {
-  [SENDER_NAME]?: string
-} & Pick<SenderValues, 'isDefault' | 'maxPerSecond' | 'maxPerDay' | 'config'>
+type ConnectValues = Pick<CreateKnownSenderSetupInput, 'name' | 'authorization'> & {
+  sender: KnownSenderValues
+}
+
+// Advanced settings opens before a refusal under it can be overlooked.
+function advancedAccountRefused(
+  schema: string,
+  names: readonly string[],
+  state: {
+    fieldMeta: Parameters<typeof refusalsAt>[0]
+    submissionAttempts: number
+    values: { authorization: AccountValues['authorization'] }
+  },
+) {
+  if (names.length === 0) {
+    return false
+  }
+  const refused = refusalsAt(state.fieldMeta, 'authorization').some(({ path }) =>
+    names.includes(path),
+  )
+  return (
+    refused ||
+    (state.submissionAttempts > 0 && breaksRules(schema, names, state.values.authorization))
+  )
+}
+
+type AccountValues = Pick<CreateAccountSetupInput, 'name' | 'authorization'>
+
+interface SetupSubmission {
+  start: () => string
+  clear: () => void
+  recover: () => void
+}
+
+export function ConnectAccountForm({
+  workspaceId,
+  provider,
+  accountNames,
+  onBack,
+  onSaved,
+  accountSubmission,
+}: {
+  workspaceId: string
+  provider: SiteProviderCatalogEntry
+  accountNames: readonly string[]
+  onBack: (() => void) | undefined
+  onSaved: (connectionId: string) => void
+  accountSubmission: SetupSubmission
+}) {
+  const { t } = useTranslation()
+  const schema = provider.accountSchema
+  const setup = useSchemaParts()
+  const sections = accountFieldSections(schema)
+  const defaultValues: AccountValues = {
+    name: accountNameFor(provider.displayName, accountNames),
+    authorization: schemaDefaults(schema),
+  }
+  const form = useAppForm({
+    defaultValues,
+    validators: {
+      onDynamic: zCreateAccountSetupInput.pick({ name: true, authorization: true }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
+  })
+  const mutation = useResourceMutation({
+    mutation: siteSendingSetupCreateAccountMutation(),
+    errorTitle: t(($) => $.settings.connections.createError),
+    form,
+    handleError: (error) => {
+      if (hasErrorStatus(error, [400, 422])) {
+        accountSubmission.clear()
+        return false
+      }
+      accountSubmission.recover()
+      return true
+    },
+  })
+  async function save(value: AccountValues) {
+    const result = await mutation.mutateAsync({
+      path: { workspaceId },
+      body: {
+        ...value,
+        providerId: provider.providerId,
+        submissionId: accountSubmission.start(),
+      },
+    })
+    if (result.state === 'saved') {
+      onSaved(result.connectionId)
+      accountSubmission.clear()
+    } else {
+      accountSubmission.recover()
+    }
+  }
+  const submitting = useSelector(form.store, (state) => state.isSubmitting)
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  const refusedInAdvanced = useSelector(form.store, (state) =>
+    advancedAccountRefused(schema, sections.advanced, state),
+  )
+
+  return (
+    <>
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack>
+          <form.AppField name="authorization" validators={setup.validators}>
+            {(field) => (
+              <field.SchemaField schema={schema} parts={setup.parts} names={sections.main} />
+            )}
+          </form.AppField>
+          <AdvancedSettings form={form} fields={['name']} refused={refusedInAdvanced}>
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.sendingProviders.connect.accountName)}
+                  description={t(($) => $.settings.sendingProviders.connect.accountNameHint)}
+                  required
+                />
+              )}
+            </form.AppField>
+            {sections.advanced.length > 0 && (
+              <form.AppField name="authorization" validators={setup.validators}>
+                {(field) => (
+                  <field.SchemaField
+                    schema={schema}
+                    parts={setup.parts}
+                    names={sections.advanced}
+                    whole={false}
+                  />
+                )}
+              </form.AppField>
+            )}
+          </AdvancedSettings>
+          <Group justify="end">
+            {onBack && (
+              <Button
+                type="button"
+                variant="default"
+                disabled={mutation.isPending}
+                onClick={onBack}
+              >
+                {t(($) => $.settings.connections.back)}
+              </Button>
+            )}
+            <Button type="submit" loading={mutation.isPending}>
+              {t(($) => $.settings.sendingProviders.connect.submit)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+      <LeaveDialog dirty={changed && !submitting} message={t(($) => $.leave.message)} />
+    </>
+  )
+}

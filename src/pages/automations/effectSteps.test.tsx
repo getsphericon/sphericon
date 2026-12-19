@@ -1,7 +1,10 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
+  handleSiteAutomationEnrollmentTargetsGet,
+  handleSiteAutomationEnrollmentTargetsList,
   handleSiteAutomationsList,
   handleSiteAutomationsUpdate,
   handleSiteCustomFieldsList,
@@ -10,10 +13,12 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
+  SavedEnrollmentTarget,
   SiteAutomationResource,
   SiteCustomFieldResource,
   SiteTopicResource,
 } from '../../generated/site/types.gen.ts'
+import { answerOf } from '../../test/answers.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -110,6 +115,12 @@ async function editing(steps: AutomationStep[] = [TAG]) {
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
     handleSiteAutomationsList(listing([THIS, NURTURE, BIRTHDAY])),
+    handleSiteAutomationEnrollmentTargetsList({
+      body: pageOf([{ id: NURTURE.id, name: NURTURE.name }]),
+    }),
+    handleSiteAutomationEnrollmentTargetsGet({
+      body: { id: NURTURE.id, name: NURTURE.name, unavailableReason: null },
+    }),
     handleSiteTopicsList(listing([PROMOTIONS])),
   )
 }
@@ -190,7 +201,7 @@ test('a Set field clears its Custom field', async () => {
     .toEqual([[{ id: anyId, type: 'set_field', field: 'plan', value: { kind: 'clear' } }]])
 })
 
-test('an Enroll picks an Automation of the Workspace other than this one, one a date Trigger starts included out', async () => {
+test('an Enroll saves an eligible Automation from the suggestions', async () => {
   const { screen, saved } = await editing()
 
   await screen.getByRole('button', { name: 'Add a step at the end' }).click()
@@ -207,6 +218,47 @@ test('an Enroll picks an Automation of the Workspace other than this one, one a 
   await save(screen)
 
   await expect.poll(saved).toEqual([[TAG, { id: anyId, type: 'enroll', automationId: testId(6) }]])
+})
+
+test('an Enroll searches suggestions and keeps an archived target across searches', async () => {
+  const old = { id: testId(9), name: 'Former automation' }
+  const enroll: AutomationStep = { id: stepId(24), type: 'enroll', automationId: old.id }
+  const params: { source: string | null; search: string | null }[] = []
+  const answers = new Map<string | null, { id: string; name: string }[]>([
+    [null, []],
+    ['absent', []],
+    ['nurt', [{ id: NURTURE.id, name: NURTURE.name }]],
+  ])
+  const targets = new Map<string, SavedEnrollmentTarget>([
+    [old.id, { ...old, unavailableReason: 'archived' }],
+    [NURTURE.id, { id: NURTURE.id, name: NURTURE.name, unavailableReason: null }],
+  ])
+  const { screen, saved } = await renderEditor(
+    draftAutomation([enroll]),
+    handleSiteAutomationEnrollmentTargetsGet(({ params: { targetId } }) =>
+      HttpResponse.json(answerOf(targets, targetId)),
+    ),
+    handleSiteAutomationEnrollmentTargetsList(({ request }) => {
+      const query = new URL(request.url).searchParams
+      params.push({ source: query.get('sourceAutomationId'), search: query.get('search') })
+      return HttpResponse.json(pageOf(answerOf(answers, query.get('search'))))
+    }),
+  )
+  await nodeButton(screen, 'Enroll in an automation').click()
+  const panel = panelOf(screen, 'Enroll in an automation')
+  const choice = panel.getByRole('combobox', { name: 'Automation' })
+  await expect.element(choice).toHaveValue(old.name)
+  await expect.element(panel.getByText(/archived/)).toBeVisible()
+  await choice.fill('absent')
+  await expect.poll(() => params).toContainEqual({ source: THIS.id, search: 'absent' })
+  await userEvent.keyboard('{Escape}')
+  await expect.element(choice).toHaveValue(old.name)
+  await choice.fill('nurt')
+  await expect.element(screen.getByRole('option', { name: NURTURE.name })).toBeVisible()
+  await userEvent.keyboard('{ArrowDown}{Enter}')
+  await expect.element(choice).toHaveValue(NURTURE.name)
+  await save(screen)
+  await expect.poll(saved).toEqual([[{ ...enroll, automationId: NURTURE.id }]])
 })
 
 test('a Notify names Members and a text with merge tags, and saves the Step', async () => {

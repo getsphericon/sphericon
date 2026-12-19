@@ -198,7 +198,6 @@ union SiteIntegrationConfig {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfigInput {
   connectedSmtp: SiteConnectedSmtpConfigInput,
-  inbox: InboxConfigInput,
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
   connectedSes: SiteConnectedSesConfigInput,
@@ -464,6 +463,48 @@ model SiteSaveIntegrationCredentialsInput {
   config: SiteIntegrationConfigInput;
 }
 
+model EditableSmtpSenderSettings {
+  ...SiteConnectedSmtpConfigInput;
+}
+model EditableSesSenderSettings {
+  ...SiteConnectedSesConfigInput;
+}
+model EditableSmsSenderSettings {
+  ...ConnectedSmsConfigInput;
+}
+model EditableTelegramSenderSettings {
+  ...ConnectedTelegramConfigInput;
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EditableSenderConfig {
+  connectedSmtp: EditableSmtpSenderSettings,
+  connectedSes: EditableSesSenderSettings,
+  connectedSms: EditableSmsSenderSettings,
+  connectedTelegram: EditableTelegramSenderSettings,
+}
+
+model EditableSenderSettings {
+  config: EditableSenderConfig;
+}
+
+model SmtpAttachmentSettings {
+  ...SetupSmtpSenderConfig;
+}
+model SesAttachmentSettings {
+  ...SetupSesSenderConfig;
+}
+model TelegramAttachmentSettings {
+  ...SetupTelegramSenderConfig;
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SenderAttachmentSettings {
+  connectedSmtp: SmtpAttachmentSettings,
+  connectedSes: SesAttachmentSettings,
+  connectedTelegram: TelegramAttachmentSettings,
+}
+
 // --- Resource + request bodies ---
 
 /** A workspace sending-provider integration */
@@ -504,6 +545,12 @@ model SiteIntegrationResource {
 
   /** Provider config, its secrets blank */
   config: SiteIntegrationConfig;
+
+  /** Current sender settings in the save operation's shape, when this Member may edit them. */
+  editableSettings?: EditableSenderSettings;
+
+  /** Initial sender settings when the Member must explicitly attach a Connection. */
+  attachmentSettings?: SenderAttachmentSettings;
 
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none */
   inbound: SiteInbound | null;

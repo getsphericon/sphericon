@@ -12,7 +12,7 @@ import type {
   SiteTrackingAttempt,
 } from '../../../generated/site/types.gen.ts'
 import { Route as liveRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../../test/payloads.ts'
@@ -20,7 +20,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { LiveEventsPage } from '../../activity/liveEvents.tsx'
-import { PlatformSourcePage } from './platform-source.tsx'
+import { PlatformInputPage } from './platform-source.tsx'
 
 test('follows the selected input to Live Events and keeps it on refresh', async () => {
   const workspaceId = '101'
@@ -86,8 +86,8 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
       HttpResponse.json(page(answerOf(attempts, new URL(request.url).searchParams.get('inputId')))),
     ),
   )
-  const { screen, router } = await renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId, platform: 'segment' }),
+  const { screen, router } = await renderWithRouter(<PlatformInputPage />, {
+    ...routeMount(platformRoute, { workspaceId, platform: 'segment', inputId: website.inputId }),
     destinations: [{ route: liveRoute, ui: <LiveEventsPage /> }],
   })
 
@@ -101,15 +101,28 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
   await expectAccessible()
   expect(router.state.location.search).toMatchObject({ inputId: website.inputId })
   router.history.back()
+  await expect
+    .element(screen.getByRole('link', { name: 'Website' }))
+    .toHaveAttribute('aria-current', 'page')
   await screen.getByRole('link', { name: 'Backend' }).click()
   await expect.element(screen.getByText('Waiting for events')).toBeVisible()
   await expect.element(screen.getByText('Key has not been used')).toBeVisible()
-  await screen.getByRole('link', { name: 'Live Events' }).click()
-  await expect.element(screen.getByText('No matching records')).toBeVisible()
-  expect(router.state.location.search).toMatchObject({ inputId: backend.inputId })
-
-  const initialPath = router.state.location.href
+  const inputPath = router.state.location.href
   await screen.unmount()
+  const refreshedInput = await renderWithRouter(<PlatformInputPage />, {
+    route: platformRoute,
+    initialPath: inputPath,
+    destinations: [{ route: liveRoute, ui: <LiveEventsPage /> }],
+  })
+  await expect
+    .element(refreshedInput.screen.getByRole('link', { name: 'Backend' }))
+    .toHaveAttribute('aria-current', 'page')
+  await refreshedInput.screen.getByRole('link', { name: 'Live Events' }).click()
+  await expect.element(refreshedInput.screen.getByText('No matching records')).toBeVisible()
+  expect(refreshedInput.router.state.location.search).toMatchObject({ inputId: backend.inputId })
+
+  const initialPath = refreshedInput.router.state.location.href
+  await refreshedInput.screen.unmount()
   const refreshed = await renderWithRouter(<LiveEventsPage />, {
     ...routeMount(liveRoute, { workspaceId }),
     initialPath,

@@ -4,10 +4,14 @@ import type { UseMutationOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { SitePublicationDecision } from '../generated/site/types.gen.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { draftState } from '../utils/draftState.ts'
-import type { ActivityState } from '../utils/draftState.ts'
+import {
+  offersPublication,
+  publicationLabel,
+  publicationUnavailable,
+} from '../utils/publicationDecision.ts'
 import { headerControl } from './headerControl.ts'
 
 // Publish names the revision its review was read on (ADR 0205), which `beforePublish` hands it;
@@ -36,13 +40,12 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   handlePublishError,
   beforePublish,
   reviewing,
-  publishUnavailable,
   children,
 }: {
   workspaceId: string
   resource: {
     id: string
-    activityState: ActivityState
+    publicationDecision: SitePublicationDecision
     live: object | null
     draft: object | null
   }
@@ -53,7 +56,6 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   handlePublishError?: (error: TPublishError) => boolean
   beforePublish: (publish: (revision: number) => void) => void
   reviewing: boolean
-  publishUnavailable?: string | undefined
   children?: ReactNode
 }) {
   const path = { workspaceId, id: resource.id }
@@ -68,18 +70,11 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     successMessage: messages.reverted,
     errorTitle: messages.errorTitle,
   })
-  const { pending, publishable } = draftState({
-    active: resource.activityState === 'active',
-    hasLive: resource.live !== null,
-    hasDraft: resource.draft !== null,
-    dirty: false,
-  })
 
   return (
     <DraftActions
-      pending={pending}
-      publishable={publishable}
-      publishUnavailable={publishUnavailable}
+      pending={resource.live !== null && resource.draft !== null}
+      decision={resource.publicationDecision}
       publishing={publish.isPending || reviewing}
       reverting={revert.isPending}
       onPublish={() => beforePublish((revision) => publish.mutate({ path, body: { revision } }))}
@@ -95,27 +90,26 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
 // (docs/standards/ui.md, "Deleting").
 export function DraftActions({
   pending,
-  publishable,
+  decision,
   publishing,
   reverting,
   disabled = false,
-  publishUnavailable,
   onPublish,
   onRevert,
   children,
 }: {
   pending: boolean
-  publishable: boolean
+  decision: SitePublicationDecision
   publishing: boolean
   reverting: boolean
   disabled?: boolean
-  publishUnavailable?: string | undefined
   onPublish: () => void
   onRevert: () => void
   children?: ReactNode
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
+  const unavailable = publicationUnavailable(t, decision)
   const revert = () =>
     confirm({
       title: t(($) => $.draft.revertTitle),
@@ -135,27 +129,25 @@ export function DraftActions({
           nothing to publish it stays in view, looks disabled and says when it is available
           (docs/standards/ui.md, "Disabled actions"): `data-disabled` rather than `disabled`, so
           the Tooltip shows on hover and focus (Mantine's "Disabled button with Tooltip"). */}
-      {publishUnavailable === undefined && (publishable || disabled) ? (
+      {unavailable === undefined && offersPublication(decision) ? (
         <Button
           leftSection={<IconUpload size={14} aria-hidden />}
           disabled={disabled}
           loading={publishing}
           onClick={onPublish}
         >
-          {t(($) => $.draft.publish)}
+          {publicationLabel(t, decision)}
         </Button>
       ) : (
-        <Tooltip
-          label={publishUnavailable ?? t(($) => $.draft.nothingToPublish)}
-          events={{ hover: true, focus: true, touch: true }}
-        >
+        <Tooltip label={unavailable} events={{ hover: true, focus: true, touch: true }}>
           <Button
             leftSection={<IconUpload size={14} aria-hidden />}
+            disabled={disabled}
             data-disabled
             aria-disabled
             onClick={(event) => event.preventDefault()}
           >
-            {t(($) => $.draft.publish)}
+            {publicationLabel(t, decision)}
           </Button>
         </Tooltip>
       )}

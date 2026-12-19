@@ -12,7 +12,6 @@
 package rules
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -35,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
@@ -1117,36 +1117,36 @@ func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []rul
 	return nil
 }
 
-// requireAutomations refuses an enroll Action whose Automation is not a kept Automation of the
-// Workspace, or whose live version starts on a date (ADR 0126, decision 4 of #1613): such an
-// Automation enrolls a Contact once per occurrence of its date, and only its scheduler does
-// (ErrInvalid, naming it). Only the live version counts: the Automation's own Publish refuses a
-// date Trigger while an active Rule enrolls into it. Both read under the Workspace lock, which l
-// stands for, so neither slips past the other.
+// requireAutomations rechecks each Enroll target under the Workspace lock. A Rule requires
+// a kept Automation both when saving and when publishing.
 func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []ruleaction.Action) error {
 	s := l.Scope()
 	named := lo.FilterMap(actions, func(a ruleaction.Action, _ int) (int64, bool) { return a.AutomationID, a.Type == ruleaction.Enroll })
 	if len(named) == 0 {
 		return nil
 	}
-	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).WithLiveAndDraftVersions().All(ctx)
+	found, err := s.Automation().QueryWithArchived().Where(automation.IDIn(lo.Uniq(named)...)).WithLiveAndDraftVersions().All(ctx)
 	if err != nil {
 		return err
 	}
-	kept := lo.SliceToMap(found, func(a *ent.Automation) (int64, *ent.Automation) { return a.ID, a })
+	targets := lo.SliceToMap(found, func(a *ent.Automation) (int64, *ent.Automation) { return a.ID, a })
 	for i := range actions {
 		a := &actions[i]
 		if a.Type != ruleaction.Enroll {
 			continue
 		}
-		target, ok := kept[a.AutomationID]
+		target, ok := targets[a.AutomationID]
 		if !ok {
 			return refuseAction(i, "automationId", fmt.Sprintf("automation %d not found", a.AutomationID))
 		}
-		if version := cmp.Or(target.LiveVersion(), target.DraftVersion()); version != nil && version.TriggerSegment != nil {
+		switch enrollmenttarget.Unavailable(target, 0) {
+		case enrollmenttarget.Self:
+			return refuseAction(i, "automationId", "an automation cannot enroll into itself")
+		case enrollmenttarget.Archived:
+			return refuseAction(i, "automationId", fmt.Sprintf("automation %q is archived", target.Name))
+		case enrollmenttarget.SegmentEntry:
 			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on Segment entry, and a rule cannot enroll into it", target.Name))
-		}
-		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
+		case enrollmenttarget.DateTrigger:
 			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on a date, and a rule cannot enroll into it", target.Name))
 		}
 	}

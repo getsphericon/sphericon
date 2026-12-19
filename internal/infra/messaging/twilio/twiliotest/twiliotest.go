@@ -75,13 +75,16 @@ type Server struct {
 	srv   *httptest.Server
 	start sync.Once
 
-	mu        sync.Mutex
-	accounts  map[string]Account
-	keys      map[string]struct{ account, secret string }
-	numbers   map[string]*sender // by SID
-	services  map[string]*sender // by SID
-	forbidden map[string]bool    // sender SIDs the credentials may read but not change
-	messages  []Message
+	mu                     sync.Mutex
+	accounts               map[string]Account
+	keys                   map[string]struct{ account, secret string }
+	numbers                map[string]*sender // by SID
+	services               map[string]*sender // by SID
+	forbidden              map[string]bool    // sender SIDs the credentials may read but not change
+	messages               []Message
+	numberUpdates          map[string]int
+	loseNumberReply        string
+	failNumberCallbackRead bool
 	// refusal is what the next message create answers instead of accepting it, nil to accept;
 	// refuseOnce answers it once.
 	refusal    *Refusal
@@ -262,6 +265,34 @@ func (s *Server) Forbid(senderSID string) {
 	s.forbidden[senderSID] = true
 }
 
+// LoseNumberUpdateReplyOnce applies the next update but returns an unavailable response.
+func (s *Server) LoseNumberUpdateReplyOnce(sid string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.loseNumberReply = sid
+}
+
+// FailNumberCallbackReadOnce makes the next callback read unavailable.
+func (s *Server) FailNumberCallbackReadOnce() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.failNumberCallbackRead = true
+}
+
+// SetNumberCallback places a callback directly as a separate Twilio administrator would.
+func (s *Server) SetNumberCallback(sid, callback string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.numbers[sid].webhooks.Inbound = callback
+}
+
+// NumberUpdates counts the callback writes applied to the number.
+func (s *Server) NumberUpdates(sid string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.numberUpdates[sid]
+}
+
 // Webhooks is where Twilio posts for the number or Messaging Service of that SID.
 func (s *Server) Webhooks(senderSID string) Webhooks {
 	s.mu.Lock()
@@ -358,6 +389,15 @@ func (s *Server) updateNumber(w http.ResponseWriter, account, numberSID string, 
 	}
 	if v := form.Get("SmsUrl"); v != "" {
 		n.webhooks.Inbound = v
+		if s.numberUpdates == nil {
+			s.numberUpdates = make(map[string]int)
+		}
+		s.numberUpdates[numberSID]++
+	}
+	if s.loseNumberReply == numberSID {
+		s.loseNumberReply = ""
+		fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
+		return
 	}
 	answer(w, numberJSON(n))
 }
@@ -401,6 +441,11 @@ func (s *Server) authenticate(r *http.Request) (string, bool) {
 }
 
 func (s *Server) listNumbers(w http.ResponseWriter, account string, form url.Values) {
+	if s.failNumberCallbackRead && form.Get("PageSize") == "2" {
+		s.failNumberCallbackRead = false
+		fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
+		return
+	}
 	out := []map[string]any{}
 	for _, n := range s.numbers {
 		if n.account != account || (form.Get("PhoneNumber") != "" && form.Get("PhoneNumber") != n.number) {

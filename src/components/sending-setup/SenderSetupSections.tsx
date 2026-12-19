@@ -16,7 +16,7 @@ import { BlockSkeleton } from '../Skeletons.tsx'
 import { BusinessDetailsSetup } from './BusinessDetailsSetup.tsx'
 import { DeliveryNoticesSetup } from './DeliveryNoticesSetup.tsx'
 import { senderDomain } from './senderDomain.ts'
-import { missingSenderFeedback, senderSetupOptions, takesDeliveryNotices } from './senderSetup.ts'
+import { deliveryFeedback, senderSetupOptions, takesDeliveryNotices } from './senderSetup.ts'
 import { SendingDomainSetup } from './SendingDomainSetup.tsx'
 import { SetupSection } from './SetupSection.tsx'
 
@@ -133,7 +133,7 @@ function ReadinessSection({
       {/* A sender whose Provider offers no way to set up delivery notifications has no section for
           them, and still says that bounces and complaints do not come back. */}
       {senders
-        .filter((sender) => missingSenderFeedback(sender) && !takesDeliveryNotices(sender))
+        .filter((sender) => deliveryFeedback(sender)?.warning === 'noAdapter')
         .map((sender) => (
           <Alert key={sender.id} color="yellow" title={sender.name}>
             {t(($) => $.settings.integrations.feedback.missing)}

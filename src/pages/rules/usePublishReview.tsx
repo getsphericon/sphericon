@@ -20,17 +20,20 @@ export function usePublishReview() {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { open, reading, modal } = useReviewModal({
-    title: t(($) => $.rules.publishReview.title),
+    title: (snapshot) =>
+      snapshot.publicationDecision === 'resume'
+        ? t(($) => $.rules.publishReview.resumeTitle)
+        : t(($) => $.rules.publishReview.title),
     review: (request: PublishRequest) =>
       siteRulesReviewOptions({ path: { workspaceId, id: request.ruleId } }),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
-    render: (request, { revision }, close) => (
+    render: (request, snapshot, close) => (
       <PublishReview
-        ruleId={request.ruleId}
+        snapshot={snapshot}
         onCancel={close}
         onConfirm={() => {
           close()
-          request.publish(revision)
+          request.publish(snapshot.revision)
         }}
       />
     ),

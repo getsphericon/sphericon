@@ -1,36 +1,41 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
-import { siteRulesReviewOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import type { SiteRuleDraftReview } from '../../generated/site/types.gen.ts'
+import {
+  offersPublication,
+  publicationLabel,
+  publicationUnavailable,
+} from '../../utils/publicationDecision.ts'
 
 // PublishReview is what a Rule's Publish confirms: the review of its draft.
 export function PublishReview({
-  ruleId,
+  snapshot,
+  blocked = false,
   onCancel,
   onConfirm,
 }: {
-  ruleId: string
+  snapshot: SiteRuleDraftReview
+  blocked?: boolean
   onCancel: () => void
   onConfirm: () => void
 }) {
   const { t } = useTranslation()
+  const decision = snapshot.publicationDecision
   return (
     <ReviewConfirmation
-      consequence={t(($) => $.rules.publishReview.consequence)}
-      review={<Review ruleId={ruleId} />}
-      confirmLabel={t(($) => $.draft.publish)}
+      consequence={
+        publicationUnavailable(t, decision) ??
+        (decision === 'resume'
+          ? t(($) => $.rules.publishReview.resumeConsequence)
+          : t(($) => $.rules.publishReview.consequence))
+      }
+      review={<ReviewBlock authors={snapshot.authors} hosts={snapshot.hosts} />}
+      confirmLabel={publicationLabel(t, decision)}
+      confirmDisabled={blocked || !offersPublication(decision)}
       onCancel={onCancel}
       onConfirm={onConfirm}
     />
   )
-}
-
-// The review of the stored draft, read afresh just before the confirmation opens.
-function Review({ ruleId }: { ruleId: string }) {
-  const { workspaceId } = workspaceRoute.useParams()
-  const { data } = useSuspenseQuery(siteRulesReviewOptions({ path: { workspaceId, id: ruleId } }))
-  return <ReviewBlock authors={data.authors} hosts={data.hosts} />
 }

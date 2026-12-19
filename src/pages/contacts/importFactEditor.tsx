@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import type {
-  ContactImportColumnInput,
   ContactImportRefusal,
   ContactImportRefusalChannel,
 } from '../../generated/site/types.gen.ts'
@@ -19,15 +18,23 @@ import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
 import { blankMapping, columnHeading } from './importMapping.ts'
+import type { MappingColumn } from './importMapping.ts'
 
 // A column's index as a Select's option, and back: null while none is chosen.
 const indexOption = (at: number | null) => (at === null ? null : String(at))
 const indexOf = (option: string | null) => (option === null ? null : Number(option))
 
+function allowsRefusal(channel: ContactImportRefusalChannel, refusal: ContactImportRefusal | null) {
+  return (
+    (refusal !== 'unsubscribeBroadcasts' || keepsBroadcasts[channel]) &&
+    (refusal !== 'unsubscribeTopic' || takesNarrowSource[channel])
+  )
+}
+
 const factProps: {
   // The column's place in the file and its column as the form holds it.
   at: number
-  column: ContactImportColumnInput
+  column: MappingColumn
   // The column's name in the file, which labels its controls.
   name: string
   // The file's header, to name the column a time times and the columns evidence is read from.
@@ -71,7 +78,27 @@ export const FactColumnFields = withForm({
       telegram: t(($) => $.contactImports.facts.channels.telegram),
     }
     const channelSelect = (channels: readonly ContactImportRefusalChannel[]) => (
-      <form.AppField name={`columns[${at}].channel`}>
+      <form.AppField
+        name={`columns[${at}].channel`}
+        listeners={{
+          onChange: ({ value: channel }) => {
+            const current = form.getFieldValue(`columns[${at}]`)
+            if (
+              current.kind === 'refusal' &&
+              current.values.some(({ refusal }) => !allowsRefusal(channel, refusal))
+            ) {
+              form.setFieldValue(
+                `columns[${at}].values`,
+                current.values.map((value) =>
+                  allowsRefusal(channel, value.refusal)
+                    ? value
+                    : { ...value, refusal: null, topicId: null },
+                ),
+              )
+            }
+          },
+        }}
+      >
         {(field) => (
           <field.SelectField
             label={t(($) => $.contactImports.facts.channel)}
@@ -111,9 +138,7 @@ export const FactColumnFields = withForm({
         value,
         label: refusalLabels[value],
         disabled:
-          (value === 'suppression' && !canSuppress) ||
-          (value === 'unsubscribeBroadcasts' && !keepsBroadcasts[column.channel]) ||
-          (value === 'unsubscribeTopic' && !takesNarrowSource[column.channel]),
+          (value === 'suppression' && !canSuppress) || !allowsRefusal(column.channel, value),
       }))
       return (
         <Stack gap="xs">
@@ -147,8 +172,10 @@ export const FactColumnFields = withForm({
                       column: name,
                       at: i + 1,
                     })}
+                    placeholder={t(($) => $.contactImports.facts.chooseRefusal)}
                     data={refusals}
                     allowDeselect={false}
+                    required
                     inputContainer={(input) => (
                       <Group gap="xs" wrap="nowrap">
                         <Box flex={1}>{input}</Box>

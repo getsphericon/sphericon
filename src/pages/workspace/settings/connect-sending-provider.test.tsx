@@ -5,28 +5,39 @@ import { userEvent } from 'vitest/browser'
 import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
-  handleSiteConnectionsCreate,
+  handleSiteConnectionsGet,
   handleSiteConnectionsList,
   handleSiteConnectionsSenderOptions,
-  handleSiteIntegrationsCreate,
   handleSiteIntegrationsList,
+  handleSiteSendingSetupCreateAccount,
+  handleSiteSendingSetupCreateKnownSender,
+  handleSiteSendingSetupCreateSender,
+  handleSiteIntegrationsGet,
+  handleSiteSendingSetupOutcome,
+  handleSiteSendingSetupTwilioRepair,
+  handleSiteSendingSetupTwilioRepairStatus,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   Permission,
-  SiteCreateIntegrationInput,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
+import { Route as repairRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/repair.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { linkTarget, routeMount, withSearch } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
+import {
+  NewSendingAccountSenderPage,
+  RepairSendingAccountSenderPage,
+} from './new-sending-account-sender.tsx'
 
 const smtp: SiteProviderCatalogEntry = {
   providerId: 'smtp',
@@ -37,6 +48,7 @@ const smtp: SiteProviderCatalogEntry = {
   categories: ['email'],
   capabilities: ['emailSend'],
   setup: 'smtp',
+  senderSetupMode: 'known',
   accountSchema: JSON.stringify({
     type: 'object',
     required: ['host', 'port'],
@@ -76,13 +88,18 @@ const sender = emailIntegration(testId(1), 'news@example.com', {
 
 const workspaceId = '101'
 
+function accountPath(account: ConnectionResource) {
+  return `/workspaces/${workspaceId}/settings/sending-providers/accounts/${account.id}`
+}
+
+function newSenderPath(account: ConnectionResource) {
+  return `${accountPath(account)}/senders/new`
+}
+
 async function mount(
   permissions: Permission[],
   extra: Parameters<typeof worker.use> = [],
-  {
-    providerId = 'smtp',
-    search = {},
-  }: { providerId?: string; search?: Record<string, string> } = {},
+  { providerId = 'smtp', connectionId }: { providerId?: string; connectionId?: string } = {},
 ) {
   // The test's own answers come first: the first handler that matches answers.
   worker.use(
@@ -93,25 +110,30 @@ async function mount(
     handleSiteIntegrationsList({ body: [] }),
     handleSiteAuditList(() => problem(402)),
   )
-  return renderWithRouter(
-    <ConnectSendingProviderPage />,
-    withSearch(routeMount(Route, { workspaceId, providerId }), search),
-  )
+  if (connectionId) {
+    return renderWithRouter(
+      <NewSendingAccountSenderPage />,
+      routeMount(newSenderRoute, { workspaceId, connectionId }),
+    )
+  }
+  return renderWithRouter(<ConnectSendingProviderPage />, {
+    ...routeMount(Route, { workspaceId, providerId }),
+    destinations: [{ route: newSenderRoute, ui: <NewSendingAccountSenderPage /> }],
+  })
 }
 
 test('connects the account and its first sender from one short form and opens the account', async () => {
-  const accounts: unknown[] = []
-  const senders: unknown[] = []
+  const submissions: unknown[] = []
   const { screen, router } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCreate(async ({ request }) => {
-        accounts.push(await request.json())
-        return HttpResponse.json(relay, { status: 201 })
-      }),
-      handleSiteIntegrationsCreate(async ({ request }) => {
-        senders.push(await request.json())
-        return HttpResponse.json(sender, { status: 201 })
+      handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
+        submissions.push(await request.json())
+        return HttpResponse.json({
+          state: 'connected',
+          connectionId: relay.id,
+          senderId: sender.id,
+        })
       }),
     ],
   )
@@ -130,17 +152,23 @@ test('connects the account and its first sender from one short form and opens th
   await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
   await screen.getByRole('button', { name: 'Connect' }).click()
 
-  await expect.poll(() => senders).toMatchObject([{ config: { kind: 'connectedSmtp' } }])
-  expect(accounts).toMatchObject([
-    {
-      name: 'SMTP',
-      providerId: 'smtp',
-      authorization: { host: 'relay.example.com', port: '587' },
-    },
-  ])
-  expect(senders).toMatchObject([
-    { config: { kind: 'connectedSmtp', connectionId: relay.id, from: 'news@example.com' } },
-  ])
+  await expect
+    .poll(() => submissions)
+    .toEqual([
+      {
+        submissionId: expect.any(String),
+        name: 'SMTP',
+        providerId: 'smtp',
+        authorization: { host: 'relay.example.com', port: '587' },
+        sender: {
+          name: '',
+          isDefault: false,
+          maxPerSecond: null,
+          maxPerDay: null,
+          config: { kind: 'connectedSmtp', from: 'news@example.com', fromName: '' },
+        },
+      },
+    ])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(`/workspaces/${workspaceId}/settings/sending-providers/accounts/${relay.id}`)
@@ -170,7 +198,7 @@ test('shows a refused credential under Advanced settings, opened, and keeps what
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCreate(async ({ request }) => {
+      handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
         const body = await request.json()
         return answerOf(answers, body.authorization.host ?? '')()
       }),
@@ -252,11 +280,14 @@ test('shows a description on a text field, a closed list and a secret, and sends
     ['integrations:manage'],
     [
       handleSiteConnectionsCatalog({ body: [described] }),
-      handleSiteConnectionsCreate(async ({ request }) => {
+      handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
         accounts.push(await request.json())
-        return HttpResponse.json(relay, { status: 201 })
+        return HttpResponse.json({
+          state: 'connected',
+          connectionId: relay.id,
+          senderId: sender.id,
+        })
       }),
-      handleSiteIntegrationsCreate({ body: sender, status: 201 }),
     ],
   )
   await expect.element(screen.getByText('The name of your relay.')).toBeVisible()
@@ -301,11 +332,14 @@ async function connectKnown(accounts: unknown[]) {
     ['integrations:manage'],
     [
       handleSiteConnectionsCatalog({ body: [known] }),
-      handleSiteConnectionsCreate(async ({ request }) => {
+      handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
         accounts.push(await request.json())
-        return HttpResponse.json(relay, { status: 201 })
+        return HttpResponse.json({
+          state: 'connected',
+          connectionId: relay.id,
+          senderId: sender.id,
+        })
       }),
-      handleSiteIntegrationsCreate({ body: sender, status: 201 }),
     ],
   )
   await mounted.screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
@@ -363,7 +397,7 @@ test('shows a refusal of the whole account on the form, and one of a field under
     ['integrations:manage'],
     [
       handleSiteConnectionsCatalog({ body: [described] }),
-      handleSiteConnectionsCreate(() => {
+      handleSiteSendingSetupCreateKnownSender(() => {
         return problem(400, {
           detail: 'Refused.',
           errors: {
@@ -407,11 +441,14 @@ test('names the account after the Provider unless the Workspace has one of that 
     ['integrations:manage'],
     [
       handleSiteConnectionsList({ body: [relay, { ...relay, id: testId(11), name: 'SMTP 2' }] }),
-      handleSiteConnectionsCreate(async ({ request }) => {
+      handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
         bodies.push(await request.json())
-        return HttpResponse.json({ ...relay, id: testId(12) }, { status: 201 })
+        return HttpResponse.json({
+          state: 'connected',
+          connectionId: testId(12),
+          senderId: sender.id,
+        })
       }),
-      handleSiteIntegrationsCreate({ body: sender, status: 201 }),
     ],
   )
   await screen.getByRole('button', { name: 'Connect a new account' }).click()
@@ -428,24 +465,25 @@ test('offers the accounts first and adds a sender to the one chosen', async () =
   const senders: unknown[] = []
   const { screen, router } = await mount(
     ['integrations:manage'],
-    [handleSiteConnectionsList({ body: [relay] })],
+    [handleSiteConnectionsList({ body: [relay] }), handleSiteConnectionsGet({ body: relay })],
   )
   const choice = screen.getByRole('link', { name: relay.name })
   await expect.element(choice).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'Server host' })).not.toBeInTheDocument()
-  expect(linkTarget(choice.element()).search).toEqual({ account: relay.id })
+  expect(linkTarget(choice.element()).path).toBe(newSenderPath(relay))
   await expect.element(screen.getByRole('button', { name: 'Connect a new account' })).toBeVisible()
   await expectAccessible()
 
   worker.use(
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      senders.push(await request.json())
-      return HttpResponse.json(sender, { status: 201 })
+    handleSiteSendingSetupCreateSender(async ({ request }) => {
+      const { sender: input } = await request.json()
+      senders.push(input)
+      return HttpResponse.json({ state: 'connected', connectionId: relay.id, senderId: sender.id })
     }),
   )
   await choice.click()
   // The account is in the address: a reload keeps the step.
-  await expect.poll(() => router.state.location.search).toEqual({ account: relay.id })
+  await expect.poll(() => router.state.location.pathname).toBe(newSenderPath(relay))
   await screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
   await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.poll(() => senders).toMatchObject([{ config: { connectionId: relay.id } }])
@@ -455,78 +493,173 @@ test('offers the accounts first and adds a sender to the one chosen', async () =
   await expect.poll(() => router.state.location.pathname).toBe(accountPage)
 })
 
-test('lands on the account with the sender still to add when the sender is refused', async () => {
+test('corrects a refused sender on the exact saved account', async () => {
+  const corrected: unknown[] = []
+  const reason = 'The address is not allowed.'
   const { screen, router } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCreate({ body: relay, status: 201 }),
-      handleSiteIntegrationsCreate(() =>
-        problem(400, {
-          detail: 'The address is not allowed.',
-          errors: { 'config.from': 'The address is not allowed.' },
-        }),
-      ),
-    ],
-  )
-  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
-  await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
-  await screen.getByRole('button', { name: 'Connect' }).click()
-  await expect.poll(() => router.state.location.pathname).toBe(accountPage)
-  await expect.element(screen.getByText('The address is not allowed.')).toBeVisible()
-})
-
-test('lands on the account and tells the save is unconfirmed when the answer to the sender is lost', async () => {
-  const senders: unknown[] = []
-  const { screen, router } = await mount(
-    ['integrations:manage'],
-    [
-      handleSiteConnectionsCreate({ body: relay, status: 201 }),
-      handleSiteIntegrationsCreate(async ({ request }) => {
-        senders.push(await request.json())
-        return HttpResponse.error()
+      handleSiteConnectionsGet({ body: relay }),
+      handleSiteSendingSetupCreateKnownSender({
+        body: {
+          state: 'senderRequired',
+          connectionId: relay.id,
+          errors: { 'config.from': [reason] },
+        },
       }),
+      recordSenders(corrected),
     ],
   )
   await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
   await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
   await screen.getByRole('button', { name: 'Connect' }).click()
-  // The account is saved and stays: the page goes on to it, where the list of senders shows whether
-  // the lost save landed.
-  await expect.poll(() => router.state.location.pathname).toBe(accountPage)
+  await expect.element(screen.getByText(reason)).toBeVisible()
+  await screen.getByRole('link', { name: 'Correct sender settings' }).click()
+  await expect.poll(() => router.state.location.pathname).toBe(newSenderPath(relay))
+  await screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
+  await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect
-    .element(
-      screen.getByText(
-        'The server did not confirm the save. Check the list of senders before adding it again.',
-      ),
-    )
-    .toBeVisible()
-  expect(senders).toMatchObject([{ config: { kind: 'connectedSmtp', connectionId: relay.id } }])
+    .poll(() => corrected)
+    .toMatchObject([{ config: { connectionId: relay.id, from: 'sales@example.com' } }])
 })
 
-test('finds the saved account when the answer to its save is lost and does not create it twice', async () => {
-  const connections: ConnectionResource[] = []
-  const accounts: unknown[] = []
-  const { screen, router } = await mount(
+test('shows the account for an uncertain Provider change', async () => {
+  const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsList(() => HttpResponse.json(connections)),
-      handleSiteConnectionsCreate(async ({ request }) => {
-        accounts.push(await request.json())
-        connections.push(relay)
-        return HttpResponse.error()
+      handleSiteSendingSetupCreateKnownSender({
+        body: { state: 'unconfirmed', connectionId: relay.id },
       }),
     ],
   )
-  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
-  await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
-  await screen.getByRole('button', { name: 'Connect' }).click()
-  await expect.element(screen.getByText('Save unconfirmed')).toBeVisible()
-  await screen.getByRole('button', { name: 'Check again' }).click()
-  await screen.getByRole('button', { name: relay.name }).click()
-  await expect.poll(() => router.state.location.search).toEqual({ account: relay.id })
-  await expect.element(screen.getByRole('textbox', { name: 'From address' })).toBeVisible()
-  // The account was written once: the lost answer did not lead to a second write.
-  expect(accounts).toMatchObject([{ name: 'SMTP' }])
+  const storageKey = `sending-knownSender-setup:${workspaceId}:smtp`
+  try {
+    await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+    await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+    await screen.getByRole('button', { name: 'Connect' }).click()
+    const link = screen.getByRole('link', { name: 'Inspect the account and its senders' })
+    await expect.element(link).toBeVisible()
+    expect(linkTarget(link.element()).path).toBe(accountPage)
+  } finally {
+    sessionStorage.removeItem(storageKey)
+  }
+})
+
+test('reload recovers a known sender after a lost reply without another write', async () => {
+  const submissions: string[] = []
+  const reads: string[] = []
+  const handlers = [
+    handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
+      const body = await request.json()
+      submissions.push(body.submissionId)
+      return HttpResponse.error()
+    }),
+    handleSiteSendingSetupOutcome(({ params }) => {
+      reads.push(params.submissionId)
+      return HttpResponse.json({ state: 'connected', connectionId: relay.id, senderId: sender.id })
+    }),
+    handleSiteIntegrationsGet({ body: sender }),
+  ]
+  const storageKey = `sending-knownSender-setup:${workspaceId}:smtp`
+  try {
+    const first = await mount(['integrations:manage'], handlers)
+    await first.screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+    await first.screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+    await first.screen.getByRole('button', { name: 'Advanced settings' }).click()
+    await first.screen.getByLabelText('Password').fill('sentinel-password')
+    await first.screen.getByRole('button', { name: 'Connect' }).click()
+    await expect.element(first.screen.getByRole('link', { name: sender.name })).toBeVisible()
+    await expect
+      .element(first.screen.getByRole('link', { name: sender.name }))
+      .toHaveAttribute(
+        'href',
+        `/workspaces/${workspaceId}/settings/sending-providers/senders/${sender.id}`,
+      )
+    await first.screen.unmount()
+    expect(sessionStorage.getItem(storageKey)).toBe(JSON.stringify(submissions[0]))
+    expect(JSON.stringify(sessionStorage)).not.toContain('sentinel-password')
+    reads.length = 0
+    const second = await mount(['integrations:manage'], handlers)
+    await expect.element(second.screen.getByRole('link', { name: sender.name })).toBeVisible()
+    expect(submissions).toEqual([expect.any(String)])
+    expect(reads).toEqual(submissions)
+  } finally {
+    sessionStorage.removeItem(storageKey)
+  }
+})
+
+test.each([
+  ['missing', 'This submission has no saved account yet.', 'Retry this submission'],
+  [
+    'expired',
+    'This submission has expired. Check your saved accounts before starting over.',
+    'Start a new attempt',
+  ],
+] as const)(
+  'resolves a %s known-sender submission without posting',
+  async (state, message, button) => {
+    const storageKey = `sending-knownSender-setup:${workspaceId}:smtp`
+    const submissionId = crypto.randomUUID()
+    const reads: string[] = []
+    const writes: unknown[] = []
+    sessionStorage.setItem(storageKey, JSON.stringify(submissionId))
+    try {
+      const { screen } = await mount(
+        ['integrations:manage'],
+        [
+          handleSiteSendingSetupOutcome(({ params }) => {
+            reads.push(params.submissionId)
+            return HttpResponse.json({ state })
+          }),
+          handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
+            writes.push(await request.json())
+            return HttpResponse.error()
+          }),
+        ],
+      )
+      await expect.element(screen.getByText(message)).toBeVisible()
+      await screen.getByRole('button', { name: button }).click()
+      await expect.element(screen.getByRole('textbox', { name: 'Server host' })).toBeVisible()
+      expect(reads).toEqual([submissionId])
+      expect(writes).toEqual([])
+    } finally {
+      sessionStorage.removeItem(storageKey)
+    }
+  },
+)
+
+test('reuses the saved account name when retrying a combined submission', async () => {
+  const savedAccount = { ...relay, name: smtp.displayName }
+  const storageKey = `sending-knownSender-setup:${workspaceId}:smtp`
+  const submissionId = crypto.randomUUID()
+  const writes: unknown[] = []
+  sessionStorage.setItem(storageKey, JSON.stringify(submissionId))
+  try {
+    const { screen } = await mount(
+      ['integrations:manage'],
+      [
+        handleSiteConnectionsList({ body: [savedAccount] }),
+        handleSiteSendingSetupOutcome({
+          body: { state: 'retryable', connectionId: savedAccount.id },
+        }),
+        handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
+          writes.push(await request.json())
+          return HttpResponse.json({
+            state: 'connected',
+            connectionId: savedAccount.id,
+            senderId: sender.id,
+          })
+        }),
+      ],
+    )
+    await screen.getByRole('button', { name: 'Retry this submission' }).click()
+    await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+    await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+    await screen.getByRole('button', { name: 'Connect' }).click()
+    await expect.poll(() => writes).toMatchObject([{ name: smtp.displayName, submissionId }])
+  } finally {
+    sessionStorage.removeItem(storageKey)
+  }
 })
 
 test('asks before leaving a form that holds changes', async () => {
@@ -555,6 +688,7 @@ const vonage: SiteProviderCatalogEntry = {
   categories: ['sms'],
   capabilities: ['smsSend'],
   setup: 'sms',
+  senderSetupMode: 'afterAccount',
   accountSchema: JSON.stringify({
     type: 'object',
     required: ['apiKey'],
@@ -568,43 +702,48 @@ const vonage: SiteProviderCatalogEntry = {
     },
   }),
 }
-
-// A Twilio sender is picked from the Provider's own list of numbers.
-const twilioNumbers: SiteProviderCatalogEntry = {
-  ...vonage,
-  providerId: 'twilio',
-  displayName: 'Twilio',
-}
-
-test("asks for a Twilio sender picked from the Provider's own list only once the account is saved", async () => {
+test("asks for a sender picked from the Provider's own list only once the account is saved", async () => {
   const number = '+15550100'
-  const text = { ...relay, providerId: 'twilio', name: 'Twilio' }
+  const text = { ...relay, providerId: 'vonage', name: 'Vonage' }
   const connections: ConnectionResource[] = []
+  const accounts: unknown[] = []
   const senders: unknown[] = []
   const { screen, router } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCatalog({ body: [twilioNumbers] }),
+      handleSiteConnectionsCatalog({ body: [vonage] }),
       handleSiteConnectionsList(() => HttpResponse.json(connections)),
-      handleSiteConnectionsCreate(() => {
+      handleSiteConnectionsGet({ body: text }),
+      handleSiteSendingSetupCreateAccount(async ({ request }) => {
+        accounts.push(await request.json())
         connections.push(text)
-        return HttpResponse.json(text, { status: 201 })
+        return HttpResponse.json({ state: 'saved', connectionId: text.id })
       }),
       handleSiteConnectionsSenderOptions({
         body: { options: [{ value: number, label: number }], nextPageToken: '' },
       }),
-      handleSiteIntegrationsCreate(async ({ request }) => {
-        senders.push(await request.json())
-        return HttpResponse.json(sender, { status: 201 })
+      handleSiteSendingSetupCreateSender(async ({ request }) => {
+        const { sender: input } = await request.json()
+        senders.push(input)
+        return HttpResponse.json({ state: 'connected', connectionId: text.id, senderId: sender.id })
       }),
     ],
-    { providerId: 'twilio' },
+    { providerId: 'vonage' },
   )
   await screen.getByLabelText(/^API key/).fill('secret')
   await expect.element(screen.getByRole('combobox', { name: 'Number' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Connect' }).click()
   // The step is in the address, so a reload keeps it.
-  await expect.poll(() => router.state.location.search).toEqual({ account: text.id })
+  await expect.poll(() => router.state.location.pathname).toBe(newSenderPath(text))
+  expect(accounts).toEqual([
+    {
+      submissionId: expect.any(String),
+      providerId: 'vonage',
+      name: 'Vonage',
+      authorization: expect.any(Object),
+    },
+  ])
+  expect(senders).toEqual([])
   await screen.getByRole('combobox', { name: 'Number' }).click()
   await screen.getByRole('option', { name: number }).click()
   await screen.getByRole('button', { name: 'Add sender' }).click()
@@ -613,6 +752,71 @@ test("asks for a Twilio sender picked from the Provider's own list only once the
     { config: { kind: 'connectedSms', connectionId: text.id, settings: { from: number } } },
   ])
   await expect.poll(() => router.state.location.pathname).toBe(accountPage)
+})
+
+test('reload recovers the exact account submission without writing again or storing credentials', async () => {
+  const saved = { ...relay, id: testId(19), providerId: 'vonage', name: 'Vonage' }
+  const connections: ConnectionResource[] = []
+  const reads: string[] = []
+  const writes: string[] = []
+  const sentinel = 'setup-secret-sentinel'
+  const storageKey = `sending-account-setup:${workspaceId}:vonage`
+  const handlers = [
+    handleSiteConnectionsCatalog({ body: [vonage] }),
+    handleSiteConnectionsList(() => HttpResponse.json(connections)),
+    handleSiteConnectionsGet({ body: saved }),
+    handleSiteSendingSetupCreateAccount(async ({ request }) => {
+      const { submissionId } = await request.json()
+      writes.push(submissionId)
+      connections.push({ ...saved, id: testId(18) }, saved)
+      return HttpResponse.error()
+    }),
+    handleSiteSendingSetupOutcome(({ params }) => {
+      reads.push(params.submissionId)
+      return HttpResponse.json({ state: 'saved', connectionId: saved.id })
+    }),
+    handleSiteConnectionsSenderOptions({ body: { options: [], nextPageToken: '' } }),
+  ]
+  try {
+    const first = await mount(['integrations:manage'], handlers, { providerId: 'vonage' })
+    await first.screen.getByLabelText(/^API key/).fill(sentinel)
+    await first.screen.getByRole('button', { name: 'Connect' }).click()
+    await expect.element(first.screen.getByText('This submission saved an account.')).toBeVisible()
+    await first.screen.unmount()
+    const [submissionId] = writes
+    expect(sessionStorage.getItem(storageKey)).toBe(JSON.stringify(submissionId))
+    expect(JSON.stringify(sessionStorage)).not.toContain(sentinel)
+
+    reads.length = 0
+    const restored = await mount(['integrations:manage'], handlers, { providerId: 'vonage' })
+    await expect
+      .element(restored.screen.getByText('This submission saved an account.'))
+      .toBeVisible()
+    expect(reads).toEqual([submissionId])
+    expect(writes).toEqual([submissionId])
+    await restored.screen.getByRole('button', { name: 'Vonage', exact: true }).click()
+    await expect.poll(() => restored.router.state.location.pathname).toBe(newSenderPath(saved))
+  } finally {
+  }
+})
+
+test('shows the upgrade requirement for an installed Provider with unsupported settings', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsCatalog({ body: [{ ...smtp, setup: 'upgradeRequired' }] })],
+  )
+  await expect
+    .element(screen.getByText('This provider requires a newer version of Sphericon.'))
+    .toBeVisible()
+  await expect.element(screen.getByRole('textbox', { name: 'Server host' })).not.toBeInTheDocument()
+})
+
+test('shows the catalog failure when installed Providers cannot be read', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsCatalog(() => problem(503))],
+  )
+  await expect.element(screen.getByText('Could not load installed providers')).toBeVisible()
 })
 
 test('a Provider the Workspace does not offer has no page', async () => {
@@ -713,18 +917,19 @@ async function addSenderTo(
     ['integrations:manage'],
     [
       handleSiteConnectionsCatalog({ body: [provider] }),
-      handleSiteConnectionsList({ body: [account] }),
+      handleSiteConnectionsGet({ body: account }),
       ...extra,
     ],
-    { providerId: provider.providerId, search: { account: account.id } },
+    { connectionId: account.id },
   )
   return { ...mounted, account }
 }
 
 function recordSenders(bodies: unknown[]) {
-  return handleSiteIntegrationsCreate(async ({ request }) => {
-    bodies.push(await request.json())
-    return HttpResponse.json(sender, { status: 201 })
+  return handleSiteSendingSetupCreateSender(async ({ request }) => {
+    const { sender: input } = await request.json()
+    bodies.push(input)
+    return HttpResponse.json({ state: 'connected', senderId: sender.id })
   })
 }
 
@@ -830,7 +1035,7 @@ test('checks an SES configuration set name at the submit', async () => {
 
 test('reports a refused sender and keeps the form', async () => {
   const { screen } = await addSenderTo(smtp, [
-    handleSiteIntegrationsCreate(() => problem(400, { detail: 'bad host' })),
+    handleSiteSendingSetupCreateSender(() => problem(400, { detail: 'bad host' })),
   ])
 
   await screen.getByRole('textbox', { name: 'From address' }).fill('hi@acme.com')
@@ -855,11 +1060,48 @@ test('adds a sender with a Provider limit', async () => {
   await expect.poll(() => bodies).toMatchObject([{ maxPerSecond: 5, maxPerDay: 1000 }])
 })
 
-function telegramConnectionId(config: SiteCreateIntegrationInput['config']) {
-  if (config.kind !== 'connectedTelegram') {
-    throw new Error('Expected a Telegram sender')
+function duplicateTelegramRefusal(token: string) {
+  if (token === '7:rotated') {
+    return problem(409, {
+      errors: { 'authorization.token': 'This Telegram bot is already connected' },
+    })
   }
-  return config.connectionId
+  return undefined
+}
+
+function recordTelegramSender({
+  accounts,
+  senders,
+  account,
+  input,
+  token,
+  botNames,
+}: {
+  accounts: ConnectionResource[]
+  senders: ReturnType<typeof emailIntegration>[]
+  account: ConnectionResource
+  input: { name?: string; isDefault?: boolean }
+  token: string
+  botNames: Map<string, string>
+}) {
+  accounts.push(account)
+  const saved = emailIntegration(testId(8), input.name ?? '', {
+    channel: 'telegram',
+    provider: 'telegram',
+    isDefault: input.isDefault ?? false,
+    config: {
+      kind: 'connectedTelegram',
+      botId: 123,
+      username: answerOf(botNames, token),
+      connectionId: account.id,
+    },
+  })
+  senders.push(saved)
+  return HttpResponse.json({
+    state: 'connected',
+    connectionId: account.id,
+    senderId: saved.id,
+  })
 }
 
 test('connects a second Telegram bot with its own name and token, leaving the default alone', async () => {
@@ -874,32 +1116,28 @@ test('connects a second Telegram bot with its own name and token, leaving the de
   const accounts = [first]
   const senders = [bot]
   const botNames = new Map([['123:fixture', 'study_bot']])
-  const authorized = new Map<string, string>()
   const { screen, router } = await mount(
     ['integrations:manage'],
     [
       handleSiteConnectionsCatalog({ body: [telegram] }),
       handleSiteConnectionsList(() => HttpResponse.json(accounts)),
       handleSiteIntegrationsList(() => HttpResponse.json(senders)),
-      handleSiteConnectionsCreate(async ({ request }) => {
-        const { name, authorization } = await request.json()
-        const saved = { ...second, name }
-        accounts.push(saved)
-        authorized.set(saved.id, answerOf(botNames, authorization.token))
-        return HttpResponse.json(saved, { status: 201 })
-      }),
-      handleSiteIntegrationsCreate(async ({ request }) => {
-        const { config, name = '', isDefault = false } = await request.json()
-        const accountId = telegramConnectionId(config)
-        const username = answerOf(authorized, accountId)
-        const saved = emailIntegration(testId(8), name, {
-          channel: 'telegram',
-          provider: 'telegram',
-          isDefault,
-          config: { kind: 'connectedTelegram', botId: 123, username, connectionId: accountId },
-        })
-        senders.push(saved)
-        return HttpResponse.json(saved, { status: 201 })
+      handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
+        const { name, authorization, sender: input } = await request.json()
+        const token = authorization.token ?? ''
+        const refused = duplicateTelegramRefusal(token)
+        // A matching token leaves both the account and sender lists unchanged.
+        return (
+          refused ??
+          recordTelegramSender({
+            accounts,
+            senders,
+            account: { ...second, name },
+            input,
+            token,
+            botNames,
+          })
+        )
       }),
     ],
     { providerId: 'telegram' },
@@ -908,7 +1146,7 @@ test('connects a second Telegram bot with its own name and token, leaving the de
   await screen.getByRole('textbox', { name: 'Name' }).fill('Study club')
   await screen.getByLabelText(/^Bot token/).fill('7:rotated')
   await screen.getByRole('button', { name: 'Connect', exact: true }).click()
-  await expect.element(screen.getByText(/@news_bot is already connected/)).toBeVisible()
+  await expect.element(screen.getByText('This Telegram bot is already connected')).toBeVisible()
   await screen.getByLabelText(/^Bot token/).fill('123:fixture')
   await expectAccessible()
   await screen.getByRole('button', { name: 'Connect', exact: true }).click()
@@ -970,7 +1208,7 @@ test('adds a Twilio sender using the account and no credentials', async () => {
 
 test("shows the server's refusal of a sender's setting under that field", async () => {
   const { screen } = await addSenderTo(twilio, [
-    handleSiteIntegrationsCreate(() =>
+    handleSiteSendingSetupCreateSender(() =>
       problem(400, {
         errors: { 'config.settings.from': ['has the wrong format'] },
       }),
@@ -981,6 +1219,64 @@ test("shows the server's refusal of a sender's setting under that field", async 
   await screen.getByRole('button', { name: 'Add sender' }).click()
 
   await expect.element(screen.getByText('has the wrong format')).toBeVisible()
+})
+
+test('repairs a Twilio callback from the saved account with an explicit submission', async () => {
+  const account = accountOf(twilio)
+  const writes: unknown[] = []
+  worker.use(
+    handleSiteWorkspacesList({
+      body: [workspacePayload({ permissions: ['integrations:manage'] })],
+    }),
+    handleSiteConnectionsCatalog({ body: [twilio] }),
+    handleSiteConnectionsGet({ body: account }),
+    handleSiteIntegrationsList({ body: [] }),
+    handleSiteSendingSetupTwilioRepairStatus({ body: { required: true } }),
+    handleSiteSendingSetupTwilioRepair(async ({ params, request }) => {
+      writes.push({ id: params.id, body: await request.json() })
+      return HttpResponse.json({ state: 'unconfirmed', connectionId: account.id })
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <RepairSendingAccountSenderPage />,
+    routeMount(repairRoute, { workspaceId, connectionId: account.id }),
+  )
+
+  await expect.element(screen.getByRole('heading', { name: 'Repair sender setup' })).toBeVisible()
+  expect(writes).toEqual([])
+  await screen.getByLabelText(/^Send from/).fill('+15017250604')
+  await screen.getByRole('button', { name: 'Repair Twilio callback' }).click()
+
+  await expect.element(screen.getByText(/could not confirm a usable callback/)).toBeVisible()
+  expect(writes).toMatchObject([
+    {
+      id: account.id,
+      body: { config: { connectionId: account.id, settings: { from: '+15017250604' } } },
+    },
+  ])
+})
+
+test('does not show a repair form when the saved account has no unresolved setup', async () => {
+  const account = accountOf(twilio)
+  worker.use(
+    handleSiteWorkspacesList({
+      body: [workspacePayload({ permissions: ['integrations:manage'] })],
+    }),
+    handleSiteConnectionsCatalog({ body: [twilio] }),
+    handleSiteConnectionsGet({ body: account }),
+    handleSiteIntegrationsList({ body: [] }),
+    handleSiteSendingSetupTwilioRepairStatus({ body: { required: false } }),
+  )
+  const { screen } = await renderWithRouter(
+    <RepairSendingAccountSenderPage />,
+    routeMount(repairRoute, { workspaceId, connectionId: account.id }),
+  )
+  await expect
+    .element(screen.getByText('This account has no unresolved sender setup'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Repair Twilio callback' }))
+    .not.toBeInTheDocument()
 })
 
 test('replaces the available sender choices when the region changes', async () => {
@@ -1107,4 +1403,106 @@ test('opens Advanced settings for a field there that breaks its own format', asy
   await expect
     .element(screen.getByRole('textbox', { name: 'Contact email' }))
     .toHaveAttribute('aria-invalid', 'true')
+})
+test('opens the sender form from the account ID and closes back to that account', async () => {
+  const account = accountOf(smtp)
+  const { screen, router } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsGet({ body: account })],
+    { connectionId: account.id },
+  )
+  await expect
+    .element(screen.getByRole('heading', { name: 'Add sender to Example account' }))
+    .toBeVisible()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Close' }).click()
+  await expect.poll(() => router.state.location.pathname).toBe(accountPath(account))
+})
+
+test('a missing saved account does not offer another account’s sender form', async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsGet(() => problem(404)), handleSiteConnectionsList({ body: [relay] })],
+    { connectionId: testId(51) },
+  )
+  await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Add sender' })).not.toBeInTheDocument()
+})
+
+test('a member who can read the saved account cannot add a sender without permission', async () => {
+  const { screen } = await mount([], [handleSiteConnectionsGet({ body: relay })], {
+    connectionId: relay.id,
+  })
+  await expect.element(screen.getByRole('heading', { name: 'Add sender to SMTP' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Close' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Add sender' })).not.toBeInTheDocument()
+})
+
+test('shows a refused Provider-owned sender beside the choice', async () => {
+  const number = '+15550100'
+  const reason = 'The Provider no longer offers this number'
+  const { screen, account, router } = await addSenderTo(vonage, [
+    handleSiteConnectionsSenderOptions({
+      body: { options: [{ value: number, label: number }], nextPageToken: '' },
+    }),
+    handleSiteSendingSetupCreateSender(() =>
+      HttpResponse.json({
+        state: 'senderRequired',
+        connectionId: account.id,
+        errors: { 'config.settings.from': [reason] },
+      }),
+    ),
+  ])
+
+  await screen.getByRole('combobox', { name: 'Number' }).click()
+  await screen.getByRole('option', { name: number }).click()
+  await screen.getByRole('button', { name: 'Add sender' }).click()
+
+  await expect.element(screen.getByText(reason)).toBeVisible()
+  expect(router.state.location.pathname).toBe(newSenderPath(account))
+})
+
+test('reload recovers the exact sender after the submit reply is lost', async () => {
+  const submissions: string[] = []
+  const reads: string[] = []
+  const handlers = [
+    handleSiteSendingSetupCreateSender(async ({ request }) => {
+      const body = await request.json()
+      submissions.push(body.submissionId)
+      return HttpResponse.error()
+    }),
+    handleSiteSendingSetupOutcome(({ params }) => {
+      reads.push(params.submissionId)
+      return HttpResponse.json({
+        state: 'connected',
+        connectionId: accountOf(smtp).id,
+        senderId: sender.id,
+      })
+    }),
+    handleSiteIntegrationsGet({ body: sender }),
+  ]
+  const first = await addSenderTo(smtp, handlers)
+  const actualStorageKey = `sending-sender-setup:${workspaceId}:${first.account.id}`
+  try {
+    await first.screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
+    await first.screen.getByRole('button', { name: 'Add sender' }).click()
+    await expect.element(first.screen.getByRole('link', { name: sender.name })).toBeVisible()
+    await expect
+      .element(first.screen.getByRole('link', { name: sender.name }))
+      .toHaveAttribute(
+        'href',
+        `/workspaces/${workspaceId}/settings/sending-providers/senders/${sender.id}`,
+      )
+    expect(submissions).toEqual([expect.any(String)])
+    expect(sessionStorage.getItem(actualStorageKey)).toBe(JSON.stringify(submissions[0]))
+
+    await first.screen.unmount()
+    reads.length = 0
+    const second = await addSenderTo(smtp, handlers)
+    await expect.element(second.screen.getByRole('link', { name: sender.name })).toBeVisible()
+    expect(reads).toEqual(submissions)
+    expect(submissions).toEqual([expect.any(String)])
+  } finally {
+    sessionStorage.removeItem(actualStorageKey)
+  }
 })

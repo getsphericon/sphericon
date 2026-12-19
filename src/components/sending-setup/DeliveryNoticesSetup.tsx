@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
-import { InboundForm, TwilioFeedbackDetails } from './InboundModal.tsx'
+import { InboundForm, TwilioFeedbackDetails } from './InboundForm.tsx'
 import { deliveryNoticesSet, isTwilioSms } from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
 

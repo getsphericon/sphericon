@@ -1,7 +1,10 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
+  handleSiteAutomationEnrollmentTargetsGet,
+  handleSiteAutomationEnrollmentTargetsList,
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
   handleSiteEventsList,
@@ -12,6 +15,7 @@ import {
 import { RuleTriggerAction } from '../../generated/site/types.gen.ts'
 import type { SiteEventResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
@@ -334,4 +338,72 @@ test('offers permitted System triggers before the Workspace records any events',
         ],
       }),
     ])
+})
+
+test('a Rule keeps its target across search and submits a later-page choice even if it was archived', async () => {
+  const old = { id: testId(16), name: 'Welcome automation' }
+  const late = { id: testId(17), name: 'Renewal automation' }
+  const action = ruleAction({ type: 'enroll', automationId: old.id })
+  const rule = ruleRead({
+    ...STORED,
+    draft: {
+      number: 1,
+      condition: STORED.condition,
+      triggerEvents: STORED.triggerEvents,
+      actions: [action],
+    },
+  })
+  const bodies: unknown[] = []
+  const sourceIds: (string | null)[] = []
+  const refusal = 'The selected automation was archived.'
+  const suggestions = new Map([
+    ['1:', { ...page([old], 101), pageSize: 100, totalPages: 2 }],
+    ['1:absent', page([])],
+    ['2:', { ...page([late], 101), page: 2, pageSize: 100, totalPages: 2 }],
+  ])
+  const targets = new Map([
+    [old.id, { ...old, unavailableReason: null }],
+    [late.id, { ...late, unavailableReason: null }],
+  ])
+  serve(rule)
+  worker.use(
+    handleSiteAutomationEnrollmentTargetsGet(({ params }) =>
+      HttpResponse.json(answerOf(targets, params.targetId)),
+    ),
+    handleSiteAutomationEnrollmentTargetsList(({ request }) => {
+      const query = new URL(request.url).searchParams
+      sourceIds.push(query.get('sourceAutomationId'))
+      return HttpResponse.json(
+        answerOf(suggestions, `${query.get('page') ?? '1'}:${query.get('search') ?? ''}`),
+      )
+    }),
+    handleSiteRulesUpdate(
+      recording(bodies, () => problem(400, { errors: { 'actions[0].automationId': refusal } })),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  const picker = screen.getByRole('combobox', { name: 'Automation', exact: true })
+  await expect.element(picker).toHaveValue(old.name)
+  await picker.fill('absent')
+  await expect.element(screen.getByText('No eligible automations found')).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(picker).toHaveValue(old.name)
+
+  await picker.click()
+  await screen.getByRole('option', { name: 'Load more' }).click()
+  await screen.getByRole('option', { name: late.name }).click()
+  await expect.element(picker).toHaveValue(late.name)
+  await expectAccessible()
+  worker.use(
+    handleSiteAutomationEnrollmentTargetsGet({
+      body: { ...late, unavailableReason: 'archived' },
+    }),
+  )
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText(refusal)).toBeVisible()
+  await expect.element(picker).toHaveValue(late.name)
+  expect(bodies).toMatchObject([{ actions: [{ type: 'enroll', automationId: late.id }] }])
+  expect(new Set(sourceIds)).toEqual(new Set([null]))
 })

@@ -69,7 +69,7 @@ import {
   targets,
   writesDate,
 } from './importMapping.ts'
-import type { FieldOption } from './importMapping.ts'
+import type { FieldOption, MappingColumn, MappingDraft } from './importMapping.ts'
 
 // A CSV import's page (ADR 0138): the mapping of its columns and its preview before it runs, its
 // progress while it runs, and what it wrote with its refused rows' report after.
@@ -255,7 +255,7 @@ const ColumnFields = withForm({
                   <Badge variant="light">{decisions[column.kind]}</Badge>
                 </Table.Td>
                 <Table.Td>
-                  <field.SelectOfField<ContactImportMappingInput['columns'][number]>
+                  <field.SelectOfField<MappingColumn>
                     aria-label={t(($) => $.contactImports.writesColumn, { column: name })}
                     data={targetData}
                     allowDeselect={false}
@@ -368,14 +368,13 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canCreateFields = can(workspace, 'custom_fields:manage')
   const path = { workspaceId, importId: imp.id }
-  // The read mapping is the form's values as it is; it is typed as the mapping a save sends.
-  const mapping: ContactImportMappingInput = imp.mapping
+  const mapping: MappingDraft = imp.mapping
   const form = useAppForm({
     defaultValues: mapping,
     validators: {
       onDynamic: zContactImportMappingInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, saveMapping(value)),
+        refusedBy(formApi, saveMapping(zContactImportMappingInput.parse(value))),
     },
   })
   const save = useResourceMutation({

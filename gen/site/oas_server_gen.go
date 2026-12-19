@@ -303,6 +303,18 @@ type Handler interface {
 	//
 	// POST /auth/verify-email
 	SiteAuthVerifyEmail(ctx context.Context, req *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (*SiteVerifyEmailResultHeaders, error)
+	// SiteAutomationEnrollmentTargetsGet implements SiteAutomationEnrollmentTargets_get operation.
+	//
+	// Read a saved target independently of suggestions, with its current availability.
+	//
+	// GET /workspaces/{workspaceId}/automations/enrollment-targets/{targetId}
+	SiteAutomationEnrollmentTargetsGet(ctx context.Context, params SiteAutomationEnrollmentTargetsGetParams) (*SavedEnrollmentTarget, error)
+	// SiteAutomationEnrollmentTargetsList implements SiteAutomationEnrollmentTargets_list operation.
+	//
+	// Search Automations that can be selected as an enrollment target, ordered by name and ID.
+	//
+	// GET /workspaces/{workspaceId}/automations/enrollment-targets
+	SiteAutomationEnrollmentTargetsList(ctx context.Context, params SiteAutomationEnrollmentTargetsListParams) (*SiteAutomationEnrollmentTargetsListOK, error)
 	// SiteAutomationPathPreviewsPreview implements SiteAutomationPathPreviews_preview operation.
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.
@@ -389,7 +401,7 @@ type Handler interface {
 	// would refuse the draft, with the same problem and field (ADR 0203).
 	//
 	// GET /workspaces/{workspaceId}/automations/{id}/review
-	SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*AutomationDraftReview, error)
+	SiteAutomationsReview(ctx context.Context, params SiteAutomationsReviewParams) (*SiteAutomationDraftReview, error)
 	// SiteAutomationsUnarchive implements SiteAutomations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -604,10 +616,10 @@ type Handler interface {
 	SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error
 	// SiteConnectionsDependencies implements SiteConnections_dependencies operation.
 	//
-	// List uses that must be moved or removed before deleting the Connection.
+	// List affected uses and explain what currently blocks deletion.
 	//
 	// GET /workspaces/{workspaceId}/connections/{id}/dependencies
-	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*ConnectionDependencies, error)
+	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*SiteConnectionDependencies, error)
 	// SiteConnectionsGet implements SiteConnections_get operation.
 	//
 	// Read a Connection's metadata.
@@ -1651,7 +1663,7 @@ type Handler interface {
 	// same problem and field (ADR 0203).
 	//
 	// GET /workspaces/{workspaceId}/rules/{id}/review
-	SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*RuleDraftReview, error)
+	SiteRulesReview(ctx context.Context, params SiteRulesReviewParams) (*SiteRuleDraftReview, error)
 	// SiteRulesUpdate implements SiteRules_update operation.
 	//
 	// Update a resource from the site UI.
@@ -1822,6 +1834,54 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
 	SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error)
+	// SiteSendingSetupCreateAccount implements SiteSendingSetup_createAccount operation.
+	//
+	// Save one account for a sender whose choices require authorization first.
+	//
+	// POST /workspaces/{workspaceId}/sending-setup/account-submissions
+	SiteSendingSetupCreateAccount(ctx context.Context, req *CreateAccountSetupInput, params SiteSendingSetupCreateAccountParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupCreateKnownSender implements SiteSendingSetup_createKnownSender operation.
+	//
+	// Save one account and its known first sender.
+	//
+	// POST /workspaces/{workspaceId}/sending-setup/known-sender-submissions
+	SiteSendingSetupCreateKnownSender(ctx context.Context, req *CreateKnownSenderSetupInput, params SiteSendingSetupCreateKnownSenderParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupCreateSender implements SiteSendingSetup_createSender operation.
+	//
+	// Save a sender on an existing Connection.
+	//
+	// POST /workspaces/{workspaceId}/sending-setup/sender-submissions
+	SiteSendingSetupCreateSender(ctx context.Context, req *CreateSenderSetupInput, params SiteSendingSetupCreateSenderParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupOutcome implements SiteSendingSetup_outcome operation.
+	//
+	// Recover the outcome of a sending setup submission made by the current caller.
+	//
+	// GET /workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}
+	SiteSendingSetupOutcome(ctx context.Context, params SiteSendingSetupOutcomeParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupTelegramRepair implements SiteSendingSetup_telegramRepair operation.
+	//
+	// Repair the webhook on this account without clearing updates, and save its sender.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
+	SiteSendingSetupTelegramRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupTelegramRepairParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupTelegramRepairStatus implements SiteSendingSetup_telegramRepairStatus operation.
+	//
+	// Find an unresolved webhook setup on the exact saved Telegram account.
+	//
+	// GET /workspaces/{workspaceId}/connections/{id}/telegram-setup-repair
+	SiteSendingSetupTelegramRepairStatus(ctx context.Context, params SiteSendingSetupTelegramRepairStatusParams) (*TelegramSetupRepairStatus, error)
+	// SiteSendingSetupTwilioRepair implements SiteSendingSetup_twilioRepair operation.
+	//
+	// Reconcile a number's callback on the saved account and save the sender.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
+	SiteSendingSetupTwilioRepair(ctx context.Context, req *SiteCreateIntegrationInput, params SiteSendingSetupTwilioRepairParams) (*SendingSetupOutcome, error)
+	// SiteSendingSetupTwilioRepairStatus implements SiteSendingSetup_twilioRepairStatus operation.
+	//
+	// Find an unresolved callback setup on the exact saved Twilio account.
+	//
+	// GET /workspaces/{workspaceId}/connections/{id}/twilio-setup-repair
+	SiteSendingSetupTwilioRepairStatus(ctx context.Context, params SiteSendingSetupTwilioRepairStatusParams) (*TwilioSetupRepairStatus, error)
 	// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
 	//
 	// Dismiss the checklist for the calling Member.

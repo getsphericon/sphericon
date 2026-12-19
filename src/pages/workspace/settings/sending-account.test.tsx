@@ -7,7 +7,8 @@ import {
   handleSiteConnectionsCheck,
   handleSiteConnectionsGet,
   handleSiteConnectionsUpdate,
-  handleSiteIntegrationsCreate,
+  handleSiteSendingSetupCreateSender,
+  handleSiteSendingSetupTelegramRepairStatus,
   handleSiteIntegrationsDelete,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
@@ -29,6 +30,8 @@ import type {
   SiteSetupSender,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
+import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -42,6 +45,8 @@ import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
+import { NewSendingAccountSenderPage } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
 
 const account: ConnectionResource = {
@@ -110,13 +115,21 @@ async function mount(
     handleSiteAuditList(() => problem(402)),
     ...extra,
     catalog,
+    handleSiteSendingSetupTelegramRepairStatus(({ params }) =>
+      record.providerId === 'telegram' && params.id === record.id
+        ? HttpResponse.json({ required: false })
+        : problem(404),
+    ),
     handleSiteSetupChecklistGet({ body: checklist() }),
     handleSiteSendingDomainsList({ body: page([]) }),
   )
-  return renderWithRouter(
-    <SendingAccountPage />,
-    routeMount(Route, { workspaceId: workspace.id, connectionId: record.id }),
-  )
+  return renderWithRouter(<SendingAccountPage />, {
+    ...routeMount(Route, { workspaceId: workspace.id, connectionId: record.id }),
+    destinations: [
+      { route: newSenderRoute, ui: <NewSendingAccountSenderPage /> },
+      { route: noticesRoute, ui: <DeliveryNotificationsPage /> },
+    ],
+  })
 }
 
 test('shows the Provider, the working access and the senders of the account', async () => {
@@ -275,9 +288,8 @@ test('manages the selected bot as a single sender and opens its webhook', async 
   )
   await screen.getByRole('button', { name: 'Set as default' }).click()
   await expect.element(screen.getByText('Default', { exact: true })).toBeVisible()
-  await screen.getByRole('button', { name: 'View webhook' }).click()
-  const webhook = screen.getByRole('dialog')
-  await expect.element(webhook.getByText(studyBot.hookUrl)).toBeVisible()
+  await screen.getByRole('link', { name: 'View webhook' }).click()
+  await expect.element(screen.getByText(studyBot.hookUrl)).toBeVisible()
   await expectAccessible()
 })
 
@@ -310,6 +322,7 @@ test('promotes one sender and deletes the former default on a shared account', a
       }),
     ],
   )
+  await expect.element(screen.getByText('Available', { exact: true })).toBeVisible()
   const senders = screen.getByRole('region', { name: 'Senders' })
   const row = senders.getByRole('row', { name: /Second/ })
   await row.getByRole('button', { name: 'More actions' }).click()
@@ -355,26 +368,31 @@ test('says that an account without senders has none and adds a sender on the acc
       handleSiteConnectionsCheck({ body: available }),
       handleSiteIntegrationsList(() => HttpResponse.json(records)),
       handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
-      handleSiteIntegrationsCreate(async ({ request }) => {
-        bodies.push(await request.json())
+      handleSiteSendingSetupCreateSender(async ({ request }) => {
+        const { sender: input } = await request.json()
+        bodies.push(input)
         const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
         records.push(added)
-        return HttpResponse.json(added, { status: 201 })
+        return HttpResponse.json({
+          state: 'connected',
+          connectionId: account.id,
+          senderId: added.id,
+        })
       }),
     ],
   )
   const senders = screen.getByRole('region', { name: 'Senders' })
   await expect.element(senders.getByText('This account has no senders yet.')).toBeVisible()
-  await senders.getByRole('button', { name: 'Add sender' }).click()
-  await senders.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
-  await senders.getByRole('button', { name: 'Add sender' }).click()
+  await senders.getByRole('link', { name: 'Add sender' }).click()
+  await screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
+  await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.element(senders.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
   expect(bodies).toMatchObject([
     { config: { kind: 'connectedSmtp', connectionId: account.id, from: 'sales@example.com' } },
   ])
 })
 
-test('does not check the access again after a write that is not about the credentials', async () => {
+test('refreshes the access check when returning to the account after adding a sender', async () => {
   const checked: string[] = []
   const records: ReturnType<typeof sender>[] = []
   const { screen } = await mount(
@@ -386,20 +404,24 @@ test('does not check the access again after a write that is not about the creden
       }),
       handleSiteIntegrationsList(() => HttpResponse.json(records)),
       handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
-      handleSiteIntegrationsCreate(() => {
+      handleSiteSendingSetupCreateSender(() => {
         const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
         records.push(added)
-        return HttpResponse.json(added, { status: 201 })
+        return HttpResponse.json({
+          state: 'connected',
+          connectionId: account.id,
+          senderId: added.id,
+        })
       }),
     ],
   )
   await expect.element(screen.getByText('Access works')).toBeVisible()
   const senders = screen.getByRole('region', { name: 'Senders' })
-  await senders.getByRole('button', { name: 'Add sender' }).click()
-  await senders.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
-  await senders.getByRole('button', { name: 'Add sender' }).click()
+  await senders.getByRole('link', { name: 'Add sender' }).click()
+  await screen.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
+  await screen.getByRole('button', { name: 'Add sender' }).click()
   await expect.element(senders.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
-  expect(checked).toEqual([account.id])
+  await expect.poll(() => checked).toEqual([account.id, account.id])
 })
 
 test('a Member without the permission to manage integrations reads the page and changes nothing', async () => {
@@ -418,7 +440,7 @@ test('a Member without the permission to manage integrations reads the page and 
   const senders = screen.getByRole('region', { name: 'Senders' })
   await expect.element(senders.getByRole('row', { name: /Newsletter/ })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Check again' })).not.toBeInTheDocument()
-  await expect.element(senders.getByRole('button', { name: 'Add sender' })).not.toBeInTheDocument()
+  await expect.element(senders.getByRole('link', { name: 'Add sender' })).not.toBeInTheDocument()
   await expect
     .element(senders.getByRole('button', { name: 'More actions' }))
     .not.toBeInTheDocument()

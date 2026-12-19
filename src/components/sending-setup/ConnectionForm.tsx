@@ -16,21 +16,28 @@ import { ProviderHeader } from './ProviderHeader.tsx'
 
 // ConnectionForm changes an account's name and credentials. An account is made on its Provider's
 // page (ADR 0299), by ConnectProviderForm.
-export function ConnectionForm({
-  workspaceId,
-  accountSchema,
-  record,
-  onDone,
-  onCancel,
-  credentialsOnly = false,
-}: {
+interface ConnectionFormProps {
   workspaceId: string
   accountSchema: string | undefined
   record: ConnectionResource
   onDone: (connection: ConnectionResource) => void
   onCancel?: () => void
   credentialsOnly?: boolean
-}) {
+}
+
+export function ConnectionForm(props: ConnectionFormProps) {
+  const mode = props.credentialsOnly ? 'credentials' : 'edit'
+  return <EditConnection key={`${props.workspaceId}:${props.record.id}:${mode}`} {...props} />
+}
+
+function EditConnection({
+  workspaceId,
+  accountSchema,
+  record,
+  onDone,
+  onCancel,
+  credentialsOnly = false,
+}: ConnectionFormProps) {
   const { t } = useTranslation()
   const bot = record.providerId === 'telegram'
   const setup = useSchemaParts()

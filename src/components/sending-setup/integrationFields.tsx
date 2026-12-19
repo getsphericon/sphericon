@@ -5,7 +5,10 @@ import type * as z from 'zod'
 
 import { schemaDefaults } from '../../forms/schemaForm.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
+import type {
+  zKnownSenderConfigInput,
+  zSiteIntegrationConfigInput,
+} from '../../generated/site/zod.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { senderFieldRequired } from './providerSetup.ts'
@@ -14,9 +17,9 @@ import { SenderConnections } from './SenderConnections.tsx'
 import { SenderGuideLink } from './SetupGuideLink.tsx'
 
 // An Integration's sender configuration as the form holds it.
-type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
+type ConfigValues = z.input<typeof zSiteIntegrationConfigInput | typeof zKnownSenderConfigInput>
 
-const noConfig: { config: ConfigValues } = { config: { kind: 'inbox' } }
+const initialConfig: { config: ConfigValues } = { config: { kind: 'connectedTelegram' } }
 
 // Which of a sender's fields a form draws: the required ones, with no default, up front, the rest
 // under Advanced settings (ADR 0299), or all of them where a form has no such split.
@@ -42,7 +45,7 @@ const connectionProps: Pick<ComponentProps<typeof SenderConnections>, 'workspace
 
 // Shared sender settings for creation and editing. Account authorization lives in Connections.
 export const ConfigFields = withFieldGroup({
-  defaultValues: noConfig,
+  defaultValues: initialConfig,
   props: {
     ...connectionProps,
     ...startingProps,
@@ -50,17 +53,17 @@ export const ConfigFields = withFieldGroup({
   },
   render: function Render({ group, workspaceId, section, fixedConnection, smsSetup }) {
     const { t } = useTranslation()
-    const currentConfig = useSelector(group.store, (state) => state.values.config)
-    const { kind } = currentConfig
-    if (kind === 'inbox') {
-      return null
-    }
+    const currentConfig: ConfigValues & { connectionId?: string } = useSelector(
+      group.store,
+      (state) => state.values.config,
+    )
+    const { kind, connectionId } = currentConfig
     const shows = (name: string) => inSection(section, kind, name)
 
     // The choice of the sender's Connection and the guide to its Provider. The step that fixes the
     // Connection heads the form with both (ProviderHeader).
     const connection = (onChange?: (connectionId: string) => void) =>
-      fixedConnection || !shows('connectionId') ? null : (
+      fixedConnection || connectionId === undefined || !shows('connectionId') ? null : (
         <>
           <QueryBoundary
             fallback={<BlockSkeleton />}
@@ -88,7 +91,7 @@ export const ConfigFields = withFieldGroup({
               )}
             </SenderConnections>
           </QueryBoundary>
-          <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
+          <SenderGuideLink workspaceId={workspaceId} connectionId={connectionId} />
         </>
       )
 
@@ -99,7 +102,7 @@ export const ConfigFields = withFieldGroup({
         // The sender's settings are the fields of the Provider's SMS use schema, drawn as one form
         // (ADR 0307); they start over, from its defaults, with another Connection, whose Provider
         // has its own.
-        const schema = smsSetup?.schemaFor(currentConfig.connectionId)
+        const schema = smsSetup?.schemaFor(connectionId ?? '')
         if (!shows('settings')) {
           return null
         }
@@ -117,7 +120,7 @@ export const ConfigFields = withFieldGroup({
                   <field.SchemaField
                     schema={schema}
                     parts={smsSetup.parts}
-                    connection={{ workspaceId, connectionId: currentConfig.connectionId }}
+                    connection={connectionId ? { workspaceId, connectionId } : undefined}
                   />
                 )}
               </group.AppField>
@@ -183,13 +186,13 @@ const HAS_FROM_NAME: Record<ConnectTile, boolean> = {
 
 // FromNameField renders the From name of an email sender.
 export const FromNameField = withFieldGroup({
-  defaultValues: noConfig,
+  defaultValues: initialConfig,
   props: startingProps,
   render: function Render({ group, section }) {
     const { t } = useTranslation()
     const hasFromName = useSelector(group.store, (state) => {
       const { kind } = state.values.config
-      return kind !== 'inbox' && HAS_FROM_NAME[kind] && inSection(section, kind, 'fromName')
+      return HAS_FROM_NAME[kind] && inSection(section, kind, 'fromName')
     })
     return hasFromName ? (
       <group.AppField name="config.fromName">

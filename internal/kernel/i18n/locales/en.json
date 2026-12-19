@@ -203,6 +203,7 @@
   "errors.order_import_access": "This connection could not read store orders. Check its access to orders and reauthorize it if needed.",
   "errors.order_import_unavailable": "This page of orders could not be imported. Try resuming the import.",
   "errors.provider_catalog_unavailable": "The Provider catalog is unavailable. Try again later.",
+  "errors.sender_setup_repair_mismatch": "Enter the original sender settings to repair this setup",
   "errors.provider_settings_invalid": "Check the settings required by this Provider.",
   "errors.provider_setting_not_offered": "{{.Field}} must be one of the offered values",
   "errors.provider_setting_format": "{{.Field}} must be a valid {{.Format}}",

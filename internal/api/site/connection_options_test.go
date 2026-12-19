@@ -8,6 +8,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -47,6 +48,11 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	catalog, err := actor.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	require.Equal(t, siteapi.NewOptSenderSetupMode(siteapi.SenderSetupModeAfterAccount), catalog[0].SenderSetupMode)
+	assert.Contains(t, catalog[0].SmsSendSchema, `"dependsOn": ["region"]`)
 	// test writes: configure an account for the dependent sender setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
 		ProviderId:    "vonage",

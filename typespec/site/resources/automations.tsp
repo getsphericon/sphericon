@@ -5,6 +5,15 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** The action offered for the saved definition, or why no action is offered. */
+enum SitePublicationDecision {
+  publish,
+  resume,
+  nothingToPublish,
+  archived,
+  discarded,
+}
+
 /** Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
 @takesTheRead(SiteAutomationResource)
 model SiteUpdateAutomationInput {
@@ -21,6 +30,12 @@ model AutomationEnrollmentCounts {
 
   /** Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an archived automation (ADR 0099) */
   failed: int32;
+}
+
+/** The review and its publication decision, read at the same revision. */
+model SiteAutomationDraftReview {
+  ...AutomationDraftReview;
+  publicationDecision: SitePublicationDecision;
 }
 
 /** Automation resource used by the site UI */
@@ -43,6 +58,9 @@ model SiteAutomationResource {
 
   /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
   activityState: AutomationActivityState;
+
+  /** The publication action available for this saved version. */
+  publicationDecision: SitePublicationDecision;
 
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;
@@ -204,7 +222,7 @@ interface SiteAutomations
   @autoRoute
   @requiresPermissions(#[])
   review(...ResourceParameters<SiteAutomationResource>):
-    | AutomationDraftReview
+    | SiteAutomationDraftReview
     | Problem;
 
   /** Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived. */
@@ -293,4 +311,48 @@ namespace SiteAutomationPathPreviews {
     @path id: EntityId,
     @body input: PathPreviewInput,
   ): PathPreviewResult | Problem;
+}
+
+/** An Automation offered as an enrollment target. */
+model EnrollmentTarget {
+  id: EntityId;
+  name: Name;
+}
+
+/** Why a saved target cannot be newly selected. */
+enum EnrollmentTargetUnavailableReason {
+  self,
+  archived,
+  segmentEntry,
+  dateTrigger,
+}
+
+/** A saved target of the Workspace, including one that is no longer offered. */
+model SavedEnrollmentTarget {
+  ...EnrollmentTarget;
+  unavailableReason: EnrollmentTargetUnavailableReason | null;
+}
+
+@route("/workspaces/{workspaceId}/automations/enrollment-targets")
+@tag("Site Automations")
+namespace SiteAutomationEnrollmentTargets {
+  /** Search Automations that can be selected as an enrollment target, ordered by name and ID. */
+  @get
+  @requiresPermissions(#[])
+  op list(
+    @path workspaceId: EntityId,
+    ...PageQuery,
+    @query sourceAutomationId?: EntityId,
+    @query search?: string,
+  ): Page<EnrollmentTarget> | Problem;
+
+  /** Read a saved target independently of suggestions, with its current availability. */
+  @get
+  @route("{targetId}")
+  @requiresPermissions(#[])
+  op get(
+    @path workspaceId: EntityId,
+    @path targetId: EntityId,
+    @query sourceAutomationId?: EntityId,
+  ): SavedEnrollmentTarget | Problem;
 }

@@ -15,6 +15,7 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/getsphericon/integrations/providers/smtp"
+	"github.com/tidwall/sjson"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -74,10 +75,40 @@ type Entry struct {
 	settings             Setup
 }
 
+// SenderOptionsRequired reports whether selecting the SMS sender requires a saved account.
+func (e Entry) SenderOptionsRequired() bool {
+	return e.Setup == SetupSMS && e.settings.SMS.Properties[providers.SMSSenderSetting].Options != nil
+}
+
 // Entries reads only the chosen executor. It never falls back to embedded metadata for
 // remote providers, since the compatibility decision must describe the configured adapter.
 func (m *Module) Entries(ctx context.Context) ([]Entry, error) {
 	return m.entries(ctx, true)
+}
+
+// SetupEntries keeps the manifest's field order and annotations for the console,
+// but a write-only credential must never arrive as a form default. Schema property
+// names are plain identifiers (checkAppRules), so each is one path component.
+func (m *Module) SetupEntries(ctx context.Context) ([]Entry, error) {
+	entries, err := m.Entries(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for i := range entries {
+		entry := &entries[i]
+		if entry.settings.Account == nil || entry.AccountSchema == "" {
+			continue
+		}
+		for name, field := range entry.settings.Account.Properties {
+			if field.WriteOnly {
+				entry.AccountSchema, err = sjson.Delete(entry.AccountSchema, "properties."+name+".default")
+				if err != nil {
+					return nil, errCatalogUnavailable
+				}
+			}
+		}
+	}
+	return entries, nil
 }
 
 func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {

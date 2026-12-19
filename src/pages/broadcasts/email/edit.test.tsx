@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
+import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
   handleSiteBroadcastsList,
@@ -26,11 +26,13 @@ import type {
   BroadcastReview,
   BroadcastSendState,
   SegmentCondition,
+  SiteUpdateEmailBroadcastInput,
   SiteSegmentResource,
 } from '../../../generated/site/types.gen.ts'
+import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
-import { revisionChanged } from '../../../test/answers.ts'
+import { answerOf, inTurn, revisionChanged } from '../../../test/answers.ts'
 import {
   broadcastReads,
   EVERYONE,
@@ -119,13 +121,25 @@ function sendingDomain(domain: string, verified: boolean) {
   return { id: domain, domain, dkimSelector: 'sphericon', verified }
 }
 
-function domainsPage(items: ReturnType<typeof sendingDomain>[]) {
-  return HttpResponse.json({
-    items,
-    page: 1,
-    pageSize: 100,
-    totalItems: items.length,
-    totalPages: 1,
+function domainReads(domains: ReturnType<typeof sendingDomain>[]) {
+  return handleSiteSendingDomainsList(({ request }) => {
+    const query = new URL(request.url).searchParams
+    const domain = query.get('domain')?.toLowerCase()
+    const verified = query.get('verified')
+    const pageNumber = Number(query.get('page') ?? 1)
+    const pageSize = Number(query.get('pageSize') ?? 100)
+    const matching = domains.filter(
+      (item) =>
+        (!domain || item.domain === domain) &&
+        (verified === null || String(item.verified) === verified),
+    )
+    return HttpResponse.json({
+      items: matching.slice((pageNumber - 1) * pageSize, pageNumber * pageSize),
+      page: pageNumber,
+      pageSize,
+      totalItems: matching.length,
+      totalPages: Math.max(1, Math.ceil(matching.length / pageSize)),
+    })
   })
 }
 
@@ -140,7 +154,7 @@ function serve(sendState: BroadcastSendState, domains = [sendingDomain('example.
     handleSiteBroadcastsList(empty),
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast(sendState))),
     handleSiteTemplatesList(empty),
-    handleSiteSendingDomainsList(() => domainsPage(domains)),
+    domainReads(domains),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     ...broadcastReads(),
   )
@@ -315,6 +329,109 @@ test('the From is a local part on a verified Sending domain', async () => {
     .toMatchObject([{ content: { channel: 'email', fromEmail: 'news@news.example.com' } }])
 })
 
+test('a verified domain at row 101 is offered without verifying a different From', async () => {
+  const { bodies } = serve('draft', [
+    sendingDomain('pending.example.com', false),
+    ...Array.from({ length: 99 }, (_, index) =>
+      sendingDomain(`pending-${index}.example.com`, false),
+    ),
+    sendingDomain('ready.example.com', true),
+  ])
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json(broadcast('draft', { fromEmail: 'ada@PENDING.example.com' })),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'From')
+  await expect
+    .element(screen.getByText(/Verify PENDING.example.com to send from this address/i))
+    .toBeVisible()
+  expect(screen.getByText(/A sending domain must be verified to send/).query()).toBeNull()
+
+  await screen.getByRole('button', { name: 'Advanced From override' }).click()
+  const picker = screen.getByRole('combobox', { name: 'Sending domain' })
+  await expect.element(picker).toHaveValue('PENDING.example.com (not verified)')
+  await picker.click()
+  await screen.getByRole('option', { name: 'ready.example.com', exact: true }).click()
+  await expect.element(picker).toHaveValue('ready.example.com')
+  await expect
+    .element(screen.getByText(/Verify .* to send from this address/))
+    .not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([{ content: { fromEmail: 'ada@ready.example.com' } }])
+})
+
+test('a mixed case From stays selected when its exact lookup fails', async () => {
+  serve('draft')
+  const read = Promise.withResolvers<undefined>()
+  const answers = new Map<string | null, () => Response | Promise<Response>>([
+    [null, () => HttpResponse.json(page([sendingDomain('other.example.com', true)]))],
+    [
+      'Example.COM',
+      async () => {
+        await read.promise
+        return new HttpResponse(null, { status: 503 })
+      },
+    ],
+  ])
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json(broadcast('draft', { fromEmail: 'ada@Example.COM' })),
+    ),
+    handleSiteSendingDomainsList(async ({ request }) =>
+      answerOf(answers, new URL(request.url).searchParams.get('domain'))(),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'From')
+  await screen.getByRole('button', { name: 'Advanced From override' }).click()
+  const picker = screen.getByRole('combobox', { name: 'Sending domain' })
+  await expect.element(screen.getByText(/Checking verification for Example.COM/i)).toBeVisible()
+  await expect.element(picker).toHaveValue('Example.COM')
+  read.resolve(undefined)
+  await expect
+    .element(screen.getByText(/Could not check verification for Example.COM/i))
+    .toBeVisible()
+  await expect.element(picker).toHaveValue('Example.COM')
+  expect(screen.getByText(/Verify Example.COM to send/i).query()).toBeNull()
+})
+
+test('a mixed case verified From keeps its address even when it is outside the choices page', async () => {
+  const { bodies } = serve('draft', [
+    ...Array.from({ length: 100 }, (_, index) => sendingDomain(`ready-${index}.example.com`, true)),
+    sendingDomain('second-page.example.com', true),
+    sendingDomain('example.com', true),
+  ])
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json(broadcast('draft', { fromEmail: 'ada@Example.COM' })),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'From')
+  await screen.getByRole('button', { name: 'Advanced From override' }).click()
+  const picker = screen.getByRole('combobox', { name: 'Sending domain' })
+  await expect.element(picker).toHaveValue('Example.COM')
+  await screen.getByRole('button', { name: 'Load more sending domains' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Load more sending domains' }))
+    .not.toBeInTheDocument()
+  await expect.element(picker).toHaveValue('Example.COM')
+  await picker.click()
+  await expect
+    .element(screen.getByRole('option', { name: 'second-page.example.com' }))
+    .toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  expect(screen.getByText(/Verify Example.COM to send/i).query()).toBeNull()
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toMatchObject([{ content: { fromEmail: 'ada@Example.COM' } }])
+})
+
 test('a workspace with no verified Sending domain sees a hint with a link to set one up', async () => {
   serve('draft', [sendingDomain('pending.example.com', false)])
   worker.use(
@@ -336,13 +453,18 @@ test('a workspace with no verified Sending domain sees a hint with a link to set
 
 test('a Broadcast sent through the Test inbox needs no verified Sending domain and shows no hint', async () => {
   serve('draft', [])
+  const lookups: (string | null)[] = []
   worker.use(
+    handleSiteSendingDomainsList(({ request }) => {
+      lookups.push(new URL(request.url).searchParams.get('domain'))
+      return HttpResponse.json(page([]))
+    }),
     handleSiteIntegrationsList({
       body: [...INTEGRATIONS, emailIntegration(testId(40), 'Inbox', { provider: 'inbox' })],
     }),
     handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
-        ...broadcast('draft', { fromName: '', fromEmail: '' }),
+        ...broadcast('draft', { fromEmail: 'ada@pending.example.com' }),
         integrationId: testId(40),
       }),
     ),
@@ -353,6 +475,10 @@ test('a Broadcast sent through the Test inbox needs no verified Sending domain a
 
   await expect.element(screen.getByRole('combobox', { name: 'Sender' })).toBeInTheDocument()
   await expect.element(screen.getByText(/sending domain must be verified/)).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/Verify pending.example.com to send/))
+    .not.toBeInTheDocument()
+  expect(lookups.filter(Boolean)).toEqual([])
 })
 
 test('a Broadcast naming no Integration shows no hint when the Channel default is the Test inbox', async () => {
@@ -724,6 +850,147 @@ const VIP_SEGMENT: SiteSegmentResource = {
   revision: 3,
   ...TIMESTAMPS,
 }
+
+test('a saved audience outside the first page survives search, paging and an unrelated save', async () => {
+  serveDraft()
+  let stored: Omit<ReturnType<typeof broadcast>, 'segmentId'> &
+    Pick<SiteUpdateEmailBroadcastInput, 'segmentId'> = {
+    ...broadcast('draft'),
+    segmentId: VIP_SEGMENT.id,
+  }
+  const saved: unknown[] = []
+  const birthday = { ...EVERYONE, id: testId(110), name: 'Birthday subscribers' }
+  const recentBirthday = { ...EVERYONE, id: testId(111), name: 'Recent birthday subscribers' }
+  const firstPage = Array.from({ length: 25 }, (_, i) => ({
+    ...EVERYONE,
+    id: testId(200 + i),
+    name: `Birthday segment ${i + 1}`,
+  }))
+  const pages = new Map([
+    ['|1', page([EVERYONE, ...firstPage.slice(1)], 102)],
+    ['Birthday|1', page(firstPage, 26)],
+    ['Birthday|2', { ...page([recentBirthday], 26), page: 2 }],
+    ['Recent|1', page([recentBirthday, birthday])],
+  ])
+  worker.use(
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(stored)),
+    handleSiteEmailBroadcastsUpdate(async ({ request }) => {
+      const body = zSiteUpdateEmailBroadcastInput.parse(await request.json())
+      stored = { ...stored, name: body.name, segmentId: body.segmentId }
+      saved.push(body)
+      return HttpResponse.json(stored)
+    }),
+    handleSiteSegmentsGet(({ params }) =>
+      HttpResponse.json(
+        answerOf(
+          new Map([
+            [VIP_SEGMENT.id, VIP_SEGMENT],
+            [recentBirthday.id, recentBirthday],
+          ]),
+          params.id,
+        ),
+      ),
+    ),
+    handleSiteSegmentsList(({ request }) => {
+      const query = new URL(request.url).searchParams
+      return HttpResponse.json(
+        answerOf(pages, `${query.get('search') ?? ''}|${query.get('page') ?? '1'}`),
+      )
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  const audience = screen.getByRole('combobox', { name: 'Audience' })
+  const search = screen.getByRole('searchbox', { name: 'Search segments' })
+  const savedRow = screen.getByRole('button', { name: 'To VIPs' })
+
+  await expect.element(savedRow).toBeVisible()
+  await openRow(screen, 'Name')
+  await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Spring launch')
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(() => saved)
+    .toEqual([expect.objectContaining({ name: 'Spring launch', segmentId: VIP_SEGMENT.id })])
+
+  await savedRow.click()
+  await expect.element(audience).toHaveValue('VIPs')
+  await expectAccessible()
+  await search.fill('Birthday')
+  await screen.getByRole('button', { name: 'Load more segments' }).click()
+  await expect.element(audience).toHaveValue('VIPs')
+  await expect.element(savedRow).toBeVisible()
+  await audience.click()
+  await expect.element(screen.getByRole('option', { name: recentBirthday.name })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await search.fill('')
+  await audience.click()
+  await expect.element(screen.getByRole('option', { name: 'All contacts' })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await search.fill('Recent')
+  await audience.click()
+  await screen.getByRole('option', { name: recentBirthday.name }).click()
+  await expect.element(audience).toHaveValue(recentBirthday.name)
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(() => saved)
+    .toEqual([
+      expect.objectContaining({ name: 'Spring launch', segmentId: VIP_SEGMENT.id }),
+      expect.objectContaining({ name: 'Spring launch', segmentId: recentBirthday.id }),
+    ])
+  await expect.element(screen.getByRole('button', { name: 'Send now…' })).toBeEnabled()
+
+  await screen.unmount()
+  const reopened = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await expect
+    .element(reopened.screen.getByRole('button', { name: `To ${recentBirthday.name}` }))
+    .toBeVisible()
+})
+
+test('an inaccessible saved audience never uses a label from the suggestion page', async () => {
+  serveDraft()
+  worker.use(
+    handleSiteSegmentsGet(() => problem(403, { title: 'Forbidden' })),
+    handleSiteSegmentsList({ body: page([{ ...EVERYONE, name: 'Private segment' }]) }),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await expect.element(screen.getByRole('button', { name: 'To Segment unavailable' })).toBeVisible()
+  await openRow(screen, 'To')
+  const audience = screen.getByRole('combobox', { name: 'Audience' })
+  await expect.element(audience).toHaveValue('Segment unavailable')
+  await audience.click()
+  await expect.element(screen.getByText('Private segment')).not.toBeInTheDocument()
+})
+
+test('a temporarily failed selected audience read can be retried', async () => {
+  serveDraft()
+  const gate = requestGate()
+  const answer = inTurn(
+    () => problem(503, { title: 'Temporarily unavailable' }),
+    () => HttpResponse.json(EVERYONE),
+  )
+  worker.use(
+    handleSiteSegmentsGet(async () => {
+      await gate.hold()
+      return answer()
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await gate.received
+  await expect
+    .element(screen.getByRole('button', { name: 'To Loading selected segment…' }))
+    .toBeVisible()
+  gate.release()
+  await expect
+    .element(screen.getByRole('button', { name: 'To Could not load selected segment' }))
+    .toBeVisible()
+  await openRow(screen, 'To')
+  await screen.getByRole('button', { name: 'Retry loading selected segment' }).click()
+  await expect.element(screen.getByRole('button', { name: 'To All contacts' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Audience' }))
+    .toHaveValue('All contacts')
+})
 
 test("scheduling a Segment's broadcast shows the recipients its review counted", async () => {
   serve('draft')

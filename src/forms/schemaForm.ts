@@ -36,7 +36,12 @@ export function parseSchema(text: string): RJSFSchema {
 // The defaults of a schema, which RJSF fills into the form without telling its `onChange`: the
 // field starts from them, so that what is shown is what is sent.
 export function schemaDefaults(text: string): Values {
-  const schema = parseSchema(text)
+  const schema = partSchema({
+    schema: parseSchema(text),
+    names: undefined,
+    whole: true,
+    editing: undefined,
+  })
   return stringsOf(createSchemaUtils({ validator }, schema).getDefaultFormState(schema))
 }
 
@@ -95,7 +100,7 @@ export function useSchemaParts() {
 }
 
 // The part of the schema a form draws: the properties named (all when none is), and for a form
-// that edits, none required and no default.
+// that edits, none required and no default. Write-only fields never take manifest defaults.
 export function partSchema({
   schema,
   names,
@@ -120,7 +125,13 @@ export function partSchema({
               .filter(Boolean)
               .join(' ')
           : property.description
-        return [name, { ...(editing ? omit(property, ['default']) : property), description }]
+        return [
+          name,
+          {
+            ...(editing || property.writeOnly ? omit(property, ['default']) : property),
+            description,
+          },
+        ]
       }),
   )
   return {

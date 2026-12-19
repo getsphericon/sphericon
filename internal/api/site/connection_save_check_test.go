@@ -23,10 +23,13 @@ type verdictExecutor struct {
 	providerexec.Executor
 
 	verdict func() (*integrationv1.CheckConnectionResponse, error)
+	checked []string
 }
 
 func (e *verdictExecutor) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	if req.GetCredentials()["apiSecret"] == "wrong-secret" {
+	secret := req.GetCredentials()["apiSecret"]
+	e.checked = append(e.checked, secret)
+	if secret == "wrong-secret" {
 		return &integrationv1.CheckConnectionResponse{
 			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
 		}, nil
@@ -102,7 +105,7 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 	}
 }
 
-func TestSiteConnectionKeepsItsCredentialsWhenNewOnesAreRejected(t *testing.T) {
+func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *testing.T) {
 	executor := newVerdictExecutor(t)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -111,18 +114,35 @@ func TestSiteConnectionKeepsItsCredentialsWhenNewOnesAreRejected(t *testing.T) {
 	account := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
 	update := siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: account}
 
-	_, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          fixtures.ConnectionAcmeVonageName,
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "", "apiSecret": "rotated-secret"}),
+	}, update)
+	require.NoError(t, err)
+	assert.Equal(t, account, updated.ID)
+	require.Equal(t, []string{"rotated-secret"}, executor.checked)
+
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+		Name:          "Refused name",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "wrong-secret"}),
 	}, update)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization")
 
 	// The stored credentials are still the ones the check is run on.
-	executor.verdict = nil
+	stored, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams(update))
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Name(fixtures.ConnectionAcmeVonageName), stored.Name)
 	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: account})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	assert.Equal(t, []string{"rotated-secret", "wrong-secret", "rotated-secret"}, executor.checked)
+
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+		Name:          updated.Name,
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "another-account", "apiSecret": "another-secret"}),
+	}, update)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
 func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *testing.T) {
@@ -154,4 +174,12 @@ func TestSiteConnectionIsRenamedWhileEveryCheckIsRefused(t *testing.T) {
 		siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Second name"), renamed.Name)
+
+	renamed, err = owner.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
+		Name:          "Third name",
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "", "apiSecret": ""}),
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: renamed.ID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Name("Third name"), renamed.Name)
+	assert.Empty(t, executor.checked)
 }

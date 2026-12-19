@@ -84,6 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
+	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -6341,6 +6342,81 @@ func ScopedEntities() []*ScopedEntity {
 				case ReplantUpsert:
 					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
 					if err := b.OnConflictColumns(sendingdomainenvelope.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["SendingSetupSubmission"],
+			Name:           "SendingSetupSubmission",
+			Wrapper:        reflect.TypeFor[*SendingSetupSubmissionScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendingSetupSubmissionUpdate](), reflect.TypeFor[*SendingSetupSubmissionUpdateOne](), reflect.TypeFor[*SendingSetupSubmissionScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.SendingSetupSubmission.Query().Where(sendingsetupsubmission.WorkspaceID(ws)).Order(Asc(sendingsetupsubmission.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.SendingSetupSubmission().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SendingSetupSubmission().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SendingSetupSubmission().Update().Where(sendingsetupsubmission.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SendingSetupSubmission().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SendingSetupSubmission().Delete().Where(sendingsetupsubmission.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.SendingSetupSubmission.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.SendingSetupSubmission().Create()
+				b.SetCallerID(src.CallerID)
+				b.SetOperation(src.Operation)
+				b.SetSubmissionKey(src.SubmissionKey)
+				b.SetSealedFingerprint(src.SealedFingerprint)
+				b.SetGeneration(src.Generation)
+				b.SetLeasedAt(src.LeasedAt)
+				if src.ConnectionID != nil {
+					b.SetConnectionID(*src.ConnectionID)
+				}
+				if src.SenderID != nil {
+					b.SetSenderID(*src.SenderID)
+				}
+				if src.RemoteTarget != nil {
+					b.SetRemoteTarget(*src.RemoteTarget)
+				}
+				if src.RemoteHookDigest != nil {
+					b.SetRemoteHookDigest(*src.RemoteHookDigest)
+				}
+				if !reflect.ValueOf(src.SenderErrors).IsZero() {
+					b.SetSenderErrors(src.SenderErrors)
+				}
+				b.SetSetupState(src.SetupState)
+				switch via {
+				case ReplantBulk:
+					created, err := s.SendingSetupSubmission().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(sendingsetupsubmission.FieldID).Ignore().Exec(ctx); err != nil {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil

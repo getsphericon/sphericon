@@ -110,6 +110,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
+	"github.com/getsphericon/sphericon/ent/sendingsetupsubmission"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
@@ -296,6 +297,7 @@ func checkColumn(t, c string) error {
 			sendcaplimiter.Table:                sendcaplimiter.ValidColumn,
 			sendingdomain.Table:                 sendingdomain.ValidColumn,
 			sendingdomainenvelope.Table:         sendingdomainenvelope.ValidColumn,
+			sendingsetupsubmission.Table:        sendingsetupsubmission.ValidColumn,
 			sendingwindow.Table:                 sendingwindow.ValidColumn,
 			servicecredential.Table:             servicecredential.ValidColumn,
 			signupsetting.Table:                 signupsetting.ValidColumn,

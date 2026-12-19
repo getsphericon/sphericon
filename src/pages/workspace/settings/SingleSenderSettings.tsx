@@ -1,12 +1,12 @@
 import { Badge, Button, DataList, Group, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
-import { InboundModal } from '../../../components/sending-setup/InboundModal.tsx'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
 import type {
   ConnectionHookState,
   SiteIntegrationResource,
 } from '../../../generated/site/types.gen.ts'
+import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { ProviderLimitForm } from '../ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from '../ProviderLimitStatus.tsx'
 import { useSenderActions } from '../useSenderActions.ts'
@@ -25,7 +25,6 @@ export function SingleSenderSettings({
   hookState?: ConnectionHookState | undefined
 }) {
   const { t } = useTranslation()
-  const [viewing, webhook] = useDisclosure()
   const { makeDefault, isPending } = useSenderActions(workspaceId)
   const bot = sender.channel === 'telegram'
   let status: string = t(($) => $.settings.sendingProviders.account.hookUnknown)
@@ -64,16 +63,15 @@ export function SingleSenderSettings({
           <Group justify="space-between">
             {bot && <Text c={hookState === 'setupRequired' ? 'orange' : 'inherit'}>{status}</Text>}
             {canManage && (
-              <Button variant="default" onClick={webhook.open}>
+              <ButtonLink
+                variant="default"
+                to={noticesRoute.to}
+                params={{ workspaceId, senderId: sender.id }}
+              >
                 {t(($) => $.settings.sendingProviders.account.viewWebhook)}
-              </Button>
+              </ButtonLink>
             )}
           </Group>
-          <InboundModal
-            workspaceId={workspaceId}
-            integration={viewing && canManage ? sender : null}
-            onClose={webhook.close}
-          />
         </SendingAccountSection>
       )}
     </>

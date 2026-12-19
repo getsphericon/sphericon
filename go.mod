@@ -75,6 +75,7 @@ require (
 	github.com/standard-webhooks/standard-webhooks/libraries v1.4.2
 	github.com/stretchr/testify v1.12.1
 	github.com/tdewolff/parse/v2 v2.25.0
+	github.com/tidwall/sjson v1.2.9
 	github.com/tink-crypto/tink-go/v2 v2.9.0
 	github.com/urfave/cli/v3 v3.16.0
 	github.com/veqryn/slog-context v0.9.0
@@ -240,7 +241,6 @@ require (
 	github.com/tidwall/gjson v1.20.2 // indirect
 	github.com/tidwall/match v1.2.0 // indirect
 	github.com/tidwall/pretty v1.3.0 // indirect
-	github.com/tidwall/sjson v1.2.9 // indirect
 	github.com/tinylib/msgp v1.6.5 // indirect
 	github.com/twilio/twilio-go v1.34.1 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect

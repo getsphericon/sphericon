@@ -168,6 +168,7 @@ test('reviews all affected store and sending uses before pausing the account', a
     handleSiteConnectionsDependencies({
       body: {
         orderSubscription: true,
+        deleteBlockedBy: 'orderSubscription',
         senders: [
           { id: testId(58), name: 'Primary sender' },
           { id: testId(59), name: 'Secondary sender' },

@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -27,8 +27,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 import { CopyTextButton } from '../CopyTextButton.tsx'
 import { LeaveDialog } from '../LeaveDialog.tsx'
-import { QueryBoundary } from '../QueryBoundary.tsx'
-import { BlockSkeleton } from '../Skeletons.tsx'
+import { deliveryFeedback } from './senderSetup.ts'
 
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206). The
 // adapter's secrets are read blank, and a secret left blank keeps the stored one.
@@ -85,7 +84,7 @@ function useInboundTexts(telegram: boolean) {
 // The inbound side of the Integration as read (ADR 0254): its hook URL with the operations on it,
 // and the Inbound adapter its provider callbacks are read with. A Telegram bot's and a Twilio
 // account's adapter are fixed; a Twilio Auth Token is a setting of its adapter to rotate here. A
-// Save the server accepts closes the modal.
+// Save the server accepts calls onSaved.
 export function InboundForm({
   workspaceId,
   id,
@@ -121,7 +120,7 @@ export function InboundForm({
     mutation: siteIntegrationsUpdateMutation(),
     successMessage: t(($) => $.settings.integrations.inbound.saved),
     errorTitle: saveError,
-    // An Integration deleted while the modal was open closes it, and the list drops it.
+    // Leave the form if its Integration was deleted.
     handleError: (error) => gone(error, saveError),
     form,
     onDone: onSaved,
@@ -433,9 +432,11 @@ export function TwilioFeedbackDetails({ sender }: { sender: SiteIntegrationResou
   const { t } = useTranslation()
   return (
     <Stack>
-      <Alert color="yellow" title={t(($) => $.settings.integrations.twilioCallbacks.title)}>
-        {t(($) => $.settings.integrations.twilioCallbacks.body)}
-      </Alert>
+      {deliveryFeedback(sender)?.warning === 'twilioCallbacks' && (
+        <Alert color="yellow" title={t(($) => $.settings.integrations.twilioCallbacks.title)}>
+          {t(($) => $.settings.integrations.twilioCallbacks.body)}
+        </Alert>
+      )}
       <Stack gap={4} align="flex-start">
         <Text size="sm" fw={500}>
           {t(($) => $.settings.integrations.inbound.hookUrl)}
@@ -448,7 +449,7 @@ export function TwilioFeedbackDetails({ sender }: { sender: SiteIntegrationResou
   )
 }
 
-function DeliveryNoticeStatus({
+export function DeliveryNoticeStatus({
   lastReceivedAt,
 }: {
   lastReceivedAt: SiteIntegrationResource['lastDeliveryNoticeAt']
@@ -463,37 +464,5 @@ function DeliveryNoticeStatus({
           })
         : t(($) => $.settings.integrations.inbound.noDeliveryNotice)}
     </Text>
-  )
-}
-
-interface InboundModalProps {
-  workspaceId: string
-  integration: SiteIntegrationResource | null
-  onClose: () => void
-}
-
-// The inbound side of an Integration (ADR 0254) in a modal.
-export function InboundModal({ workspaceId, integration, onClose }: InboundModalProps) {
-  const { t } = useTranslation()
-  return (
-    <Modal
-      opened={integration !== null}
-      onClose={onClose}
-      size="lg"
-      title={t(($) => $.settings.integrations.inbound.title, { name: integration?.name ?? '' })}
-    >
-      {integration ? (
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.settings.integrations.loadError)}
-        >
-          {integration.config.kind === 'connectedSms' ? (
-            <TwilioFeedbackDetails sender={integration} />
-          ) : (
-            <InboundForm workspaceId={workspaceId} id={integration.id} onClose={onClose} />
-          )}
-        </QueryBoundary>
-      ) : null}
-    </Modal>
   )
 }

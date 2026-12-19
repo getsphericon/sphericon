@@ -94,6 +94,9 @@
       "name": "Site Connections"
     },
     {
+      "name": "Site Sending Setup"
+    },
+    {
       "name": "Site Broadcasts"
     },
     {
@@ -6541,6 +6544,206 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/automations/enrollment-targets": {
+      "get": {
+        "operationId": "SiteAutomationEnrollmentTargets_list",
+        "description": "Search Automations that can be selected as an enrollment target, ordered by name and ID.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "name": "sourceAutomationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EnrollmentTarget"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/automations/enrollment-targets/{targetId}": {
+      "get": {
+        "operationId": "SiteAutomationEnrollmentTargets_get",
+        "description": "Read a saved target independently of suggestions, with its current availability.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "sourceAutomationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedEnrollmentTarget"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/automations/unknown-path": {
       "post": {
         "operationId": "SiteAutomations_unknownPath",
@@ -7532,7 +7735,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AutomationDraftReview"
+                  "$ref": "#/components/schemas/SiteAutomationDraftReview"
                 }
               }
             }
@@ -10455,7 +10658,7 @@
     "/workspaces/{workspaceId}/connections/{id}/dependencies": {
       "get": {
         "operationId": "SiteConnections_dependencies",
-        "description": "List uses that must be moved or removed before deleting the Connection.",
+        "description": "List affected uses and explain what currently blocks deletion.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
@@ -10470,7 +10673,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectionDependencies"
+                  "$ref": "#/components/schemas/SiteConnectionDependencies"
                 }
               }
             }
@@ -11242,6 +11445,270 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetConnectionPauseInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair": {
+      "get": {
+        "operationId": "SiteSendingSetup_telegramRepairStatus",
+        "description": "Find an unresolved webhook setup on the exact saved Telegram account.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramSetupRepairStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "x-required-permissions": ["integrations:manage"]
+      },
+      "post": {
+        "operationId": "SiteSendingSetup_telegramRepair",
+        "description": "Repair the webhook on this account without clearing updates, and save its sender.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingSetupOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateIntegrationInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair": {
+      "get": {
+        "operationId": "SiteSendingSetup_twilioRepairStatus",
+        "description": "Find an unresolved callback setup on the exact saved Twilio account.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwilioSetupRepairStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "x-required-permissions": ["integrations:manage"]
+      },
+      "post": {
+        "operationId": "SiteSendingSetup_twilioRepair",
+        "description": "Reconcile a number's callback on the saved account and save the sender.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingSetupOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateIntegrationInput"
               }
             }
           }
@@ -19557,7 +20024,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RuleDraftReview"
+                  "$ref": "#/components/schemas/SiteRuleDraftReview"
                 }
               }
             }
@@ -20732,6 +21199,16 @@
               "type": "string"
             },
             "explode": false
+          },
+          {
+            "name": "verified",
+            "in": "query",
+            "required": false,
+            "description": "Filter by current verification status.",
+            "schema": {
+              "type": "boolean"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -21263,6 +21740,308 @@
           }
         },
         "x-required-permissions": ["workspace:update"]
+      }
+    },
+    "/workspaces/{workspaceId}/sending-setup/account-submissions": {
+      "post": {
+        "operationId": "SiteSendingSetup_createAccount",
+        "description": "Save one account for a sender whose choices require authorization first.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingSetupOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAccountSetupInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/sending-setup/known-sender-submissions": {
+      "post": {
+        "operationId": "SiteSendingSetup_createKnownSender",
+        "description": "Save one account and its known first sender.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingSetupOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKnownSenderSetupInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/sending-setup/sender-submissions": {
+      "post": {
+        "operationId": "SiteSendingSetup_createSender",
+        "description": "Save a sender on an existing Connection.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingSetupOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSenderSetupInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}": {
+      "get": {
+        "operationId": "SiteSendingSetup_outcome",
+        "description": "Recover the outcome of a sending setup submission made by the current caller.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "operation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SendingSetupOperation"
+            }
+          },
+          {
+            "name": "submissionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SendingSetupSubmissionID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingSetupOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Sending Setup"],
+        "x-required-permissions": ["integrations:manage"]
       }
     },
     "/workspaces/{workspaceId}/setup-checklist": {
@@ -29790,6 +30569,11 @@
         "enum": ["available", "unavailable", "unknown"],
         "description": "Whether an account check found the account, a permission or a feature available."
       },
+      "ConnectionDeleteBlocker": {
+        "type": "string",
+        "enum": ["managed", "orderSubscription", "senders"],
+        "description": "The first business rule preventing a Connection from being deleted."
+      },
       "ConnectionDependencies": {
         "type": "object",
         "required": ["senders", "orderSubscription"],
@@ -33272,6 +34056,25 @@
         "pattern": "^[A-Z]{2}$",
         "description": "An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)"
       },
+      "CreateAccountSetupInput": {
+        "type": "object",
+        "required": ["submissionId", "name", "providerId", "authorization"],
+        "properties": {
+          "submissionId": {
+            "$ref": "#/components/schemas/SendingSetupSubmissionID"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateAutomationInput": {
         "type": "object",
         "required": ["name", "trigger"],
@@ -33652,6 +34455,28 @@
           }
         ]
       },
+      "CreateKnownSenderSetupInput": {
+        "type": "object",
+        "required": ["submissionId", "name", "providerId", "authorization", "sender"],
+        "properties": {
+          "submissionId": {
+            "$ref": "#/components/schemas/SendingSetupSubmissionID"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/KnownSenderSetupInput"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateMailgunInboundInput": {
         "type": "object",
         "required": ["adapter", "signingKey"],
@@ -33763,6 +34588,19 @@
             }
           }
         ],
+        "additionalProperties": false
+      },
+      "CreateSenderSetupInput": {
+        "type": "object",
+        "required": ["submissionId", "sender"],
+        "properties": {
+          "submissionId": {
+            "$ref": "#/components/schemas/SendingSetupSubmissionID"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/SiteCreateIntegrationInput"
+          }
+        },
         "additionalProperties": false
       },
       "CreateSendingDomainInput": {
@@ -34704,6 +35542,111 @@
           }
         ],
         "additionalProperties": false
+      },
+      "EditableSenderConfig": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/EditableSmtpSenderSettings"
+          },
+          {
+            "$ref": "#/components/schemas/EditableSesSenderSettings"
+          },
+          {
+            "$ref": "#/components/schemas/EditableSmsSenderSettings"
+          },
+          {
+            "$ref": "#/components/schemas/EditableTelegramSenderSettings"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "connectedSmtp": "#/components/schemas/EditableSmtpSenderSettings",
+            "connectedSes": "#/components/schemas/EditableSesSenderSettings",
+            "connectedSms": "#/components/schemas/EditableSmsSenderSettings",
+            "connectedTelegram": "#/components/schemas/EditableTelegramSenderSettings"
+          }
+        }
+      },
+      "EditableSenderSettings": {
+        "type": "object",
+        "required": ["config"],
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/EditableSenderConfig"
+          }
+        }
+      },
+      "EditableSesSenderSettings": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName", "configurationSet"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet"
+          }
+        }
+      },
+      "EditableSmsSenderSettings": {
+        "type": "object",
+        "required": ["kind", "connectionId", "settings"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSms"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SmsSenderSettings"
+          }
+        }
+      },
+      "EditableSmtpSenderSettings": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        }
+      },
+      "EditableTelegramSenderSettings": {
+        "type": "object",
+        "required": ["kind", "connectionId"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedTelegram"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
       },
       "ElementFilter": {
         "type": "object",
@@ -36452,6 +37395,24 @@
           }
         ]
       },
+      "EnrollmentTarget": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          }
+        },
+        "description": "An Automation offered as an enrollment target."
+      },
+      "EnrollmentTargetUnavailableReason": {
+        "type": "string",
+        "enum": ["self", "archived", "segmentEntry", "dateTrigger"],
+        "description": "Why a saved target cannot be newly selected."
+      },
       "EnrollmentTerminalProperties": {
         "type": "object",
         "properties": {
@@ -37971,6 +38932,77 @@
       "KeptSecret": {
         "type": "string",
         "description": "A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)"
+      },
+      "KnownSenderConfigInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetupSmtpSenderConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SetupSesSenderConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SetupSmsSenderConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SetupTelegramSenderConfig"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "connectedSmtp": "#/components/schemas/SetupSmtpSenderConfig",
+            "connectedSes": "#/components/schemas/SetupSesSenderConfig",
+            "connectedSms": "#/components/schemas/SetupSmsSenderConfig",
+            "connectedTelegram": "#/components/schemas/SetupTelegramSenderConfig"
+          }
+        },
+        "description": "A sender whose Connection will be supplied by this submission."
+      },
+      "KnownSenderSetupInput": {
+        "type": "object",
+        "required": ["config"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether it may be used for sending; true when omitted"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
+          },
+          "maxPerSecond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerSecond"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+          },
+          "maxPerDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerDay"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
+          },
+          "config": {
+            "$ref": "#/components/schemas/KnownSenderConfigInput"
+          }
+        },
+        "additionalProperties": false
       },
       "LegalDocumentLabel": {
         "type": "string",
@@ -42600,6 +43632,29 @@
         },
         "description": "One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions"
       },
+      "SavedEnrollmentTarget": {
+        "type": "object",
+        "required": ["id", "name", "unavailableReason"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "unavailableReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentTargetUnavailableReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "A saved target of the Workspace, including one that is no longer offered."
+      },
       "ScheduleBroadcastInput": {
         "type": "object",
         "required": ["schedule"],
@@ -42906,6 +43961,33 @@
             "scope": "mcp:send"
           }
         ]
+      },
+      "SenderAttachmentSettings": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SmtpAttachmentSettings"
+          },
+          {
+            "$ref": "#/components/schemas/SesAttachmentSettings"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramAttachmentSettings"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "connectedSmtp": "#/components/schemas/SmtpAttachmentSettings",
+            "connectedSes": "#/components/schemas/SesAttachmentSettings",
+            "connectedTelegram": "#/components/schemas/TelegramAttachmentSettings"
+          }
+        }
+      },
+      "SenderSetupMode": {
+        "type": "string",
+        "enum": ["known", "afterAccount"],
+        "description": "When the first sender can be supplied."
       },
       "SendingDomainEnvelope": {
         "type": "object",
@@ -43217,6 +44299,182 @@
           }
         ]
       },
+      "SendingSetupConnected": {
+        "type": "object",
+        "required": ["state", "connectionId", "senderId"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["connected"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "senderId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
+      },
+      "SendingSetupExpired": {
+        "type": "object",
+        "required": ["state"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["expired"]
+          }
+        }
+      },
+      "SendingSetupMissing": {
+        "type": "object",
+        "required": ["state"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["missing"]
+          }
+        }
+      },
+      "SendingSetupOperation": {
+        "type": "string",
+        "enum": ["account", "sender", "knownSender"]
+      },
+      "SendingSetupOutcome": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SendingSetupMissing"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupPending"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupRetryable"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupSaved"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupRejected"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupExpired"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupConnected"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupSenderRequired"
+          },
+          {
+            "$ref": "#/components/schemas/SendingSetupUnconfirmed"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "state",
+          "mapping": {
+            "missing": "#/components/schemas/SendingSetupMissing",
+            "pending": "#/components/schemas/SendingSetupPending",
+            "retryable": "#/components/schemas/SendingSetupRetryable",
+            "saved": "#/components/schemas/SendingSetupSaved",
+            "rejected": "#/components/schemas/SendingSetupRejected",
+            "expired": "#/components/schemas/SendingSetupExpired",
+            "connected": "#/components/schemas/SendingSetupConnected",
+            "senderRequired": "#/components/schemas/SendingSetupSenderRequired",
+            "unconfirmed": "#/components/schemas/SendingSetupUnconfirmed"
+          }
+        }
+      },
+      "SendingSetupPending": {
+        "type": "object",
+        "required": ["state"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["pending"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
+      },
+      "SendingSetupRejected": {
+        "type": "object",
+        "required": ["state"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["rejected"]
+          }
+        }
+      },
+      "SendingSetupRetryable": {
+        "type": "object",
+        "required": ["state"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["retryable"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
+      },
+      "SendingSetupSaved": {
+        "type": "object",
+        "required": ["state", "connectionId"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["saved"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
+      },
+      "SendingSetupSenderRequired": {
+        "type": "object",
+        "required": ["state", "connectionId", "errors"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["senderRequired"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Safe field reasons from a refused sender setup."
+          }
+        }
+      },
+      "SendingSetupSubmissionID": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The opaque ID minted by the console for one sending setup submission."
+      },
+      "SendingSetupUnconfirmed": {
+        "type": "object",
+        "required": ["state", "connectionId"],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["unconfirmed"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
+      },
       "SendingSource": {
         "type": "object",
         "required": ["kind"],
@@ -43476,6 +44734,25 @@
         },
         "description": "A test of what sent the message a message's sent, delivery or engagement System event is about\n(ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the\nEvent carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and\nso does one that names a Broadcast or Automation the Workspace does not have.",
         "additionalProperties": false
+      },
+      "SesAttachmentSettings": {
+        "type": "object",
+        "required": ["kind", "from", "fromName", "configurationSet"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet"
+          }
+        }
       },
       "SesCompatibleConfig": {
         "type": "object",
@@ -44182,6 +45459,72 @@
             "permission": "webhooks:manage"
           }
         ]
+      },
+      "SetupSesSenderConfig": {
+        "type": "object",
+        "required": ["kind", "from", "fromName", "configurationSet"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet"
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "SetupSmsSenderConfig": {
+        "type": "object",
+        "required": ["kind", "settings"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSms"]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SmsSenderSettings"
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "SetupSmtpSenderConfig": {
+        "type": "object",
+        "required": ["kind", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "SetupTelegramSenderConfig": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedTelegram"]
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
       },
       "SigningSecret": {
         "type": "string",
@@ -45864,6 +47207,41 @@
         "description": "A change of how long the Audit log is kept",
         "additionalProperties": false
       },
+      "SiteAutomationDraftReview": {
+        "type": "object",
+        "required": ["revision", "authors", "hosts", "publicationDecision"],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the automation's draft since it was last published, earliest first; none when it has no draft"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL"
+          },
+          "structuralWarnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationStructuralWarning"
+            },
+            "description": "Structural warnings of the definition this review would publish. A warning alone never blocks Publish."
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision"
+          }
+        },
+        "description": "The review and its publication decision, read at the same revision."
+      },
       "SiteAutomationResource": {
         "type": "object",
         "required": [
@@ -45872,6 +47250,7 @@
           "topicId",
           "publicName",
           "activityState",
+          "publicationDecision",
           "live",
           "draft",
           "archivedAt",
@@ -45915,6 +47294,10 @@
           "activityState": {
             "$ref": "#/components/schemas/AutomationActivityState",
             "description": "Whether it acts: active enrolls Contacts, inactive enrolls nobody"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version."
           },
           "live": {
             "anyOf": [
@@ -47199,6 +48582,33 @@
         },
         "description": "The sender settings of an SMTP, Mailgun or Postmark Connection.",
         "additionalProperties": false
+      },
+      "SiteConnectionDependencies": {
+        "type": "object",
+        "required": ["senders", "orderSubscription", "deleteBlockedBy"],
+        "properties": {
+          "senders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSender"
+            }
+          },
+          "orderSubscription": {
+            "type": "boolean",
+            "description": "An order subscription must be released before the Connection can be removed."
+          },
+          "deleteBlockedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionDeleteBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when there is no business blocker."
+          }
+        }
       },
       "SiteConnectionOAuthRedirect": {
         "type": "object",
@@ -50241,9 +51651,6 @@
             "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
           },
           {
-            "$ref": "#/components/schemas/InboxConfigInput"
-          },
-          {
             "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
@@ -50257,7 +51664,6 @@
           "propertyName": "kind",
           "mapping": {
             "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
-            "inbox": "#/components/schemas/InboxConfigInput",
             "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
             "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
             "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput"
@@ -50347,6 +51753,14 @@
           "config": {
             "$ref": "#/components/schemas/SiteIntegrationConfig",
             "description": "Provider config, its secrets blank"
+          },
+          "editableSettings": {
+            "$ref": "#/components/schemas/EditableSenderSettings",
+            "description": "Current sender settings in the save operation's shape, when this Member may edit them."
+          },
+          "attachmentSettings": {
+            "$ref": "#/components/schemas/SenderAttachmentSettings",
+            "description": "Initial sender settings when the Member must explicitly attach a Connection."
           },
           "inbound": {
             "anyOf": [
@@ -52535,6 +53949,9 @@
           "smsSendSchema": {
             "type": "string"
           },
+          "senderSetupMode": {
+            "$ref": "#/components/schemas/SenderSetupMode"
+          },
           "logoHash": {
             "type": "string",
             "description": "SHA-256 of the catalog PNG, empty when the adapter has no usable logo."
@@ -52587,6 +54004,11 @@
           }
         },
         "description": "The Brand kit of a public page, as it stands"
+      },
+      "SitePublicationDecision": {
+        "type": "string",
+        "enum": ["publish", "resume", "nothingToPublish", "archived", "discarded"],
+        "description": "The action offered for the saved definition, or why no action is offered."
       },
       "SiteRecentActivity": {
         "type": "object",
@@ -53472,6 +54894,34 @@
         "description": "One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default",
         "additionalProperties": false
       },
+      "SiteRuleDraftReview": {
+        "type": "object",
+        "required": ["revision", "authors", "hosts", "publicationDecision"],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the rule's draft since it was last published, earliest first; none when it has no draft"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "The host of every HTTP Action URL the draft adds against the live version, each once and by name; none when it has no draft. Only the host is shown, never the URL"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision"
+          }
+        },
+        "description": "The review and its publication decision, read at the same revision."
+      },
       "SiteRuleFields": {
         "type": "object",
         "required": ["name", "triggerEvents", "condition", "actions"],
@@ -53574,6 +55024,7 @@
           "condition",
           "actions",
           "activityState",
+          "publicationDecision",
           "live",
           "draft",
           "activatedAt",
@@ -53613,6 +55064,10 @@
           "activityState": {
             "$ref": "#/components/schemas/RuleActivityState",
             "description": "Whether it acts: active reacts to Events, inactive acts on nothing"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version."
           },
           "live": {
             "anyOf": [
@@ -56821,6 +58276,9 @@
           "activityState": {
             "description": "The resource's `activityState` as read: taken and ignored"
           },
+          "publicationDecision": {
+            "description": "The resource's `publicationDecision` as read: taken and ignored"
+          },
           "live": {
             "description": "The resource's `live` as read: taken and ignored"
           },
@@ -57230,6 +58688,12 @@
           "config": {
             "description": "The resource's `config` as read: taken and ignored"
           },
+          "editableSettings": {
+            "description": "The resource's `editableSettings` as read: taken and ignored"
+          },
+          "attachmentSettings": {
+            "description": "The resource's `attachmentSettings` as read: taken and ignored"
+          },
           "inboundAdapters": {
             "description": "The resource's `inboundAdapters` as read: taken and ignored"
           },
@@ -57404,6 +58868,9 @@
           },
           "activityState": {
             "description": "The resource's `activityState` as read: taken and ignored"
+          },
+          "publicationDecision": {
+            "description": "The resource's `publicationDecision` as read: taken and ignored"
           },
           "live": {
             "description": "The resource's `live` as read: taken and ignored"
@@ -59166,6 +60633,22 @@
           ]
         }
       },
+      "SmtpAttachmentSettings": {
+        "type": "object",
+        "required": ["kind", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        }
+      },
       "SmtpConfig": {
         "type": "object",
         "required": ["kind", "host", "port", "username", "from", "fromName"],
@@ -60081,6 +61564,16 @@
         "description": "A test of whether a Contact has the Tag called `name`",
         "additionalProperties": false
       },
+      "TelegramAttachmentSettings": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedTelegram"]
+          }
+        }
+      },
       "TelegramBoundHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -60554,6 +62047,16 @@
           "automationId": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "TelegramSetupRepairStatus": {
+        "type": "object",
+        "required": ["required"],
+        "properties": {
+          "required": {
+            "type": "boolean",
+            "description": "The account has an unresolved attempt to register its bot's webhook."
           }
         }
       },
@@ -61172,6 +62675,16 @@
         "type": "string",
         "enum": ["authToken"],
         "description": "The name of a secret setting of the Twilio adapter"
+      },
+      "TwilioSetupRepairStatus": {
+        "type": "object",
+        "required": ["required"],
+        "properties": {
+          "required": {
+            "type": "boolean",
+            "description": "The account has an unresolved attempt to configure a sender's callback."
+          }
+        }
       },
       "UpdateAutomationInput": {
         "type": "object",

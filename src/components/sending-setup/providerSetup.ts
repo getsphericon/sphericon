@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { omit } from 'es-toolkit'
-import * as z from 'zod'
+import type * as z from 'zod'
 
 import { parseSchema, useSchemaParts } from '../../forms/schemaForm.ts'
 import type { SchemaParts } from '../../forms/schemaForm.ts'
@@ -64,12 +63,6 @@ export function advancedConfigFields(tile: ConnectTile) {
     .map((name) => `config.${name}`)
 }
 
-// The sender's config as a form checks it before its account is saved: the contract's schema
-// without the account's id, which the first write returns.
-export function unsavedAccountConfig(tile: ConnectTile) {
-  return z.object(omit(senderShapes[tile], ['connectionId']))
-}
-
 export function usesConnectionSettings(setup: ProviderSetup) {
   return senderSetups.has(setup)
 }
@@ -93,13 +86,14 @@ export function sendingProviderTile(provider: SiteProviderCatalogEntry) {
 }
 
 // The account fields up front and the ones under Advanced settings, by the one rule for every
-// Provider: required with no default is up front. What the fields are is for the schema's form
-// (ADR 0307).
+// Provider: required with no default is up front. Defaults for secrets are ignored. The schema
+// determines which fields the form draws (ADR 0307).
 export function accountFieldSections(raw: string) {
   const { required = [], properties = {} } = parseSchema(raw)
   const names = Object.entries(properties)
   const isMain = ([name, field]: (typeof names)[number]) =>
-    required.includes(name) && (typeof field === 'boolean' || field.default === undefined)
+    required.includes(name) &&
+    (typeof field === 'boolean' || field.writeOnly || field.default === undefined)
   return {
     main: names.filter((entry) => isMain(entry)).map(([name]) => name),
     advanced: names.filter((entry) => !isMain(entry)).map(([name]) => name),
@@ -142,7 +136,7 @@ export interface SmsSenderSetup {
   validators: ReturnType<typeof useSchemaParts>['validators']
 }
 
-export function useSmsSenderSetup(workspaceId: string, enabled: boolean): SmsSenderSetup {
+export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
   const query = useQuery({
     ...siteConnectionsCatalogOptions({ path: { workspaceId } }),
     enabled,
@@ -154,7 +148,9 @@ export function useSmsSenderSetup(workspaceId: string, enabled: boolean): SmsSen
   const schemas = useSchemaParts()
   return {
     ...schemas,
-    schemaFor(connectionId) {
+    failed: enabled && (query.isError || connections.isError),
+    loading: enabled && (query.isPending || connections.isPending),
+    schemaFor(connectionId: string) {
       const connection = connections.data?.find((item) => item.id === connectionId)
       const provider = query.data?.find((entry) => entry.providerId === connection?.providerId)
       return provider?.smsSendSchema || undefined

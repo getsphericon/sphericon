@@ -278,8 +278,8 @@ test('a sender with no Connection has no account page: Continue setup opens it i
   await expect
     .poll(() => linkTarget(link.element()))
     .toMatchObject({
-      path: '/workspaces/101/settings/sending-providers',
-      search: { sender: pendingSender.id },
+      path: `/workspaces/101/settings/sending-providers/senders/${pendingSender.id}`,
+      search: {},
     })
 })
 
@@ -547,8 +547,6 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
           categories: ['email'],
           capabilities: ['emailSend'],
           setup: 'smtp',
-          accountSchema: '',
-          smsSendSchema: '',
           logoHash: '',
         },
       ],

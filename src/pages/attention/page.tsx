@@ -16,10 +16,12 @@ import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { Route as platformRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route as platformInputRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
+import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/credentials.tsx'
+import { Route as noticesRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
@@ -43,9 +45,8 @@ const inboundSettings = {
   link: ({ workspaceId, subject }: Subject) =>
     subject?.type === 'integration'
       ? linkOptions({
-          to: sendingProvidersRoute.to,
-          params: { workspaceId },
-          search: { inbound: subject.id },
+          to: noticesRoute.to,
+          params: { workspaceId, senderId: subject.id },
         })
       : undefined,
 }
@@ -69,9 +70,8 @@ const ACTIONS = {
     link: ({ workspaceId, subject }: Subject) =>
       subject?.type === 'integration'
         ? linkOptions({
-            to: sendingProvidersRoute.to,
-            params: { workspaceId },
-            search: { sender: subject.id },
+            to: senderRoute.to,
+            params: { workspaceId, senderId: subject.id },
           })
         : undefined,
   },
@@ -81,9 +81,8 @@ const ACTIONS = {
     link: ({ workspaceId, subject }: Subject) =>
       subject?.type === 'integration'
         ? linkOptions({
-            to: sendingProvidersRoute.to,
-            params: { workspaceId },
-            search: { sender: subject.id, credentials: subject.id },
+            to: credentialsRoute.to,
+            params: { workspaceId, senderId: subject.id },
           })
         : undefined,
   },
@@ -118,9 +117,8 @@ const ACTIONS = {
     link: ({ workspaceId, subject }: Subject) =>
       subject?.type === 'eventSource'
         ? linkOptions({
-            to: platformRoute.to,
-            params: { workspaceId, platform: subject.platform },
-            search: { inputId: subject.inputId },
+            to: platformInputRoute.to,
+            params: { workspaceId, platform: subject.platform, inputId: subject.inputId },
           })
         : undefined,
   },

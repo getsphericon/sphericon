@@ -3173,66 +3173,6 @@ func (s *AutomationCompletedHistoryEventAction) UnmarshalText(data []byte) error
 	}
 }
 
-// What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
-// last published, and the hosts it reaches. It warns and never blocks.
-// Ref: #/components/schemas/AutomationDraftReview
-type AutomationDraftReview struct {
-	// The automation's revision the review was computed on (ADR 0119): Publish names the revision it
-	// approves.
-	Revision Revision `json:"revision"`
-	// Every author of a change to the automation's draft since it was last published, earliest first; none
-	// when it has no draft.
-	Authors []Author `json:"authors"`
-	// Every host the links and images of the draft's messages reach (the live version's when it has no
-	// draft), and the host of every HTTP step URL the draft adds against the live version, each once and
-	// by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never
-	// its URL.
-	Hosts []ReviewHost `json:"hosts"`
-	// Structural warnings of the definition this review would publish. A warning alone never blocks
-	// Publish.
-	StructuralWarnings []AutomationStructuralWarning `json:"structuralWarnings"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *AutomationDraftReview) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetAuthors returns the value of Authors.
-func (s *AutomationDraftReview) GetAuthors() []Author {
-	return s.Authors
-}
-
-// GetHosts returns the value of Hosts.
-func (s *AutomationDraftReview) GetHosts() []ReviewHost {
-	return s.Hosts
-}
-
-// GetStructuralWarnings returns the value of StructuralWarnings.
-func (s *AutomationDraftReview) GetStructuralWarnings() []AutomationStructuralWarning {
-	return s.StructuralWarnings
-}
-
-// SetRevision sets the value of Revision.
-func (s *AutomationDraftReview) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetAuthors sets the value of Authors.
-func (s *AutomationDraftReview) SetAuthors(val []Author) {
-	s.Authors = val
-}
-
-// SetHosts sets the value of Hosts.
-func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
-	s.Hosts = val
-}
-
-// SetStructuralWarnings sets the value of StructuralWarnings.
-func (s *AutomationDraftReview) SetStructuralWarnings(val []AutomationStructuralWarning) {
-	s.StructuralWarnings = val
-}
-
 // Email delivery and engagement for this Automation.
 // Ref: #/components/schemas/AutomationEmailFigures
 type AutomationEmailFigures struct {
@@ -14590,32 +14530,54 @@ func (s *ConnectionCheckState) UnmarshalText(data []byte) error {
 	}
 }
 
-// Dependencies that prevent removal of the Connection.
-// Ref: #/components/schemas/ConnectionDependencies
-type ConnectionDependencies struct {
-	Senders []ConnectionSender `json:"senders"`
-	// An order subscription must be released before the Connection can be removed.
-	OrderSubscription bool `json:"orderSubscription"`
+// The first business rule preventing a Connection from being deleted.
+// Ref: #/components/schemas/ConnectionDeleteBlocker
+type ConnectionDeleteBlocker string
+
+const (
+	ConnectionDeleteBlockerManaged           ConnectionDeleteBlocker = "managed"
+	ConnectionDeleteBlockerOrderSubscription ConnectionDeleteBlocker = "orderSubscription"
+	ConnectionDeleteBlockerSenders           ConnectionDeleteBlocker = "senders"
+)
+
+// AllValues returns all ConnectionDeleteBlocker values.
+func (ConnectionDeleteBlocker) AllValues() []ConnectionDeleteBlocker {
+	return []ConnectionDeleteBlocker{
+		ConnectionDeleteBlockerManaged,
+		ConnectionDeleteBlockerOrderSubscription,
+		ConnectionDeleteBlockerSenders,
+	}
 }
 
-// GetSenders returns the value of Senders.
-func (s *ConnectionDependencies) GetSenders() []ConnectionSender {
-	return s.Senders
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionDeleteBlocker) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionDeleteBlockerManaged:
+		return []byte(s), nil
+	case ConnectionDeleteBlockerOrderSubscription:
+		return []byte(s), nil
+	case ConnectionDeleteBlockerSenders:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
 }
 
-// GetOrderSubscription returns the value of OrderSubscription.
-func (s *ConnectionDependencies) GetOrderSubscription() bool {
-	return s.OrderSubscription
-}
-
-// SetSenders sets the value of Senders.
-func (s *ConnectionDependencies) SetSenders(val []ConnectionSender) {
-	s.Senders = val
-}
-
-// SetOrderSubscription sets the value of OrderSubscription.
-func (s *ConnectionDependencies) SetOrderSubscription(val bool) {
-	s.OrderSubscription = val
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionDeleteBlocker) UnmarshalText(data []byte) error {
+	switch ConnectionDeleteBlocker(data) {
+	case ConnectionDeleteBlockerManaged:
+		*s = ConnectionDeleteBlockerManaged
+		return nil
+	case ConnectionDeleteBlockerOrderSubscription:
+		*s = ConnectionDeleteBlockerOrderSubscription
+		return nil
+	case ConnectionDeleteBlockerSenders:
+		*s = ConnectionDeleteBlockerSenders
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/ConnectionDetails
@@ -22735,6 +22697,54 @@ func (s *CountSystemEventSelectionKind) UnmarshalText(data []byte) error {
 
 type CountryCode string
 
+// Ref: #/components/schemas/CreateAccountSetupInput
+type CreateAccountSetupInput struct {
+	SubmissionId  SendingSetupSubmissionID `json:"submissionId"`
+	Name          Name                     `json:"name"`
+	ProviderId    string                   `json:"providerId"`
+	Authorization ConnectionSettings       `json:"authorization"`
+}
+
+// GetSubmissionId returns the value of SubmissionId.
+func (s *CreateAccountSetupInput) GetSubmissionId() SendingSetupSubmissionID {
+	return s.SubmissionId
+}
+
+// GetName returns the value of Name.
+func (s *CreateAccountSetupInput) GetName() Name {
+	return s.Name
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *CreateAccountSetupInput) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetAuthorization returns the value of Authorization.
+func (s *CreateAccountSetupInput) GetAuthorization() ConnectionSettings {
+	return s.Authorization
+}
+
+// SetSubmissionId sets the value of SubmissionId.
+func (s *CreateAccountSetupInput) SetSubmissionId(val SendingSetupSubmissionID) {
+	s.SubmissionId = val
+}
+
+// SetName sets the value of Name.
+func (s *CreateAccountSetupInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *CreateAccountSetupInput) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetAuthorization sets the value of Authorization.
+func (s *CreateAccountSetupInput) SetAuthorization(val ConnectionSettings) {
+	s.Authorization = val
+}
+
 // Request body for creating an automation (always created inactive).
 // Ref: #/components/schemas/CreateAutomationInput
 type CreateAutomationInput struct {
@@ -22866,6 +22876,65 @@ func (s *CreateConnectionInput) SetAuthorization(val ConnectionSettings) {
 	s.Authorization = val
 }
 
+// Ref: #/components/schemas/CreateKnownSenderSetupInput
+type CreateKnownSenderSetupInput struct {
+	SubmissionId  SendingSetupSubmissionID `json:"submissionId"`
+	Name          Name                     `json:"name"`
+	ProviderId    string                   `json:"providerId"`
+	Authorization ConnectionSettings       `json:"authorization"`
+	Sender        KnownSenderSetupInput    `json:"sender"`
+}
+
+// GetSubmissionId returns the value of SubmissionId.
+func (s *CreateKnownSenderSetupInput) GetSubmissionId() SendingSetupSubmissionID {
+	return s.SubmissionId
+}
+
+// GetName returns the value of Name.
+func (s *CreateKnownSenderSetupInput) GetName() Name {
+	return s.Name
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *CreateKnownSenderSetupInput) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetAuthorization returns the value of Authorization.
+func (s *CreateKnownSenderSetupInput) GetAuthorization() ConnectionSettings {
+	return s.Authorization
+}
+
+// GetSender returns the value of Sender.
+func (s *CreateKnownSenderSetupInput) GetSender() KnownSenderSetupInput {
+	return s.Sender
+}
+
+// SetSubmissionId sets the value of SubmissionId.
+func (s *CreateKnownSenderSetupInput) SetSubmissionId(val SendingSetupSubmissionID) {
+	s.SubmissionId = val
+}
+
+// SetName sets the value of Name.
+func (s *CreateKnownSenderSetupInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *CreateKnownSenderSetupInput) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetAuthorization sets the value of Authorization.
+func (s *CreateKnownSenderSetupInput) SetAuthorization(val ConnectionSettings) {
+	s.Authorization = val
+}
+
+// SetSender sets the value of Sender.
+func (s *CreateKnownSenderSetupInput) SetSender(val KnownSenderSetupInput) {
+	s.Sender = val
+}
+
 // Request body for creating a segment.
 // Ref: #/components/schemas/CreateSegmentInput
 type CreateSegmentInput struct {
@@ -22893,6 +22962,32 @@ func (s *CreateSegmentInput) SetName(val Name) {
 // SetCondition sets the value of Condition.
 func (s *CreateSegmentInput) SetCondition(val SegmentConditionInput) {
 	s.Condition = val
+}
+
+// Ref: #/components/schemas/CreateSenderSetupInput
+type CreateSenderSetupInput struct {
+	SubmissionId SendingSetupSubmissionID   `json:"submissionId"`
+	Sender       SiteCreateIntegrationInput `json:"sender"`
+}
+
+// GetSubmissionId returns the value of SubmissionId.
+func (s *CreateSenderSetupInput) GetSubmissionId() SendingSetupSubmissionID {
+	return s.SubmissionId
+}
+
+// GetSender returns the value of Sender.
+func (s *CreateSenderSetupInput) GetSender() SiteCreateIntegrationInput {
+	return s.Sender
+}
+
+// SetSubmissionId sets the value of SubmissionId.
+func (s *CreateSenderSetupInput) SetSubmissionId(val SendingSetupSubmissionID) {
+	s.SubmissionId = val
+}
+
+// SetSender sets the value of Sender.
+func (s *CreateSenderSetupInput) SetSender(val SiteCreateIntegrationInput) {
+	s.Sender = val
 }
 
 // Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
@@ -24981,6 +25076,467 @@ func (s *DryRunRuleInput) GetEventId() EntityId {
 // SetEventId sets the value of EventId.
 func (s *DryRunRuleInput) SetEventId(val EntityId) {
 	s.EventId = val
+}
+
+// Ref: #/components/schemas/EditableSenderConfig
+type EditableSenderConfig struct {
+	OneOf EditableSenderConfigSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *EditableSenderConfig) GetOneOf() EditableSenderConfigSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *EditableSenderConfig) SetOneOf(val EditableSenderConfigSum) {
+	s.OneOf = val
+}
+
+// EditableSenderConfigSum represents sum type.
+type EditableSenderConfigSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           EditableSenderConfigSumType
+	EditableSmtpSenderSettings     EditableSmtpSenderSettings
+	EditableSesSenderSettings      EditableSesSenderSettings
+	EditableSmsSenderSettings      EditableSmsSenderSettings
+	EditableTelegramSenderSettings EditableTelegramSenderSettings
+}
+
+// EditableSenderConfigSumType is oneOf type of EditableSenderConfigSum.
+type EditableSenderConfigSumType string
+
+// Possible values for EditableSenderConfigSumType.
+const (
+	EditableSmtpSenderSettingsEditableSenderConfigSum     EditableSenderConfigSumType = "connectedSmtp"
+	EditableSesSenderSettingsEditableSenderConfigSum      EditableSenderConfigSumType = "connectedSes"
+	EditableSmsSenderSettingsEditableSenderConfigSum      EditableSenderConfigSumType = "connectedSms"
+	EditableTelegramSenderSettingsEditableSenderConfigSum EditableSenderConfigSumType = "connectedTelegram"
+)
+
+// IsEditableSmtpSenderSettings reports whether EditableSenderConfigSum is EditableSmtpSenderSettings.
+func (s EditableSenderConfigSum) IsEditableSmtpSenderSettings() bool {
+	return s.Type == EditableSmtpSenderSettingsEditableSenderConfigSum
+}
+
+// IsEditableSesSenderSettings reports whether EditableSenderConfigSum is EditableSesSenderSettings.
+func (s EditableSenderConfigSum) IsEditableSesSenderSettings() bool {
+	return s.Type == EditableSesSenderSettingsEditableSenderConfigSum
+}
+
+// IsEditableSmsSenderSettings reports whether EditableSenderConfigSum is EditableSmsSenderSettings.
+func (s EditableSenderConfigSum) IsEditableSmsSenderSettings() bool {
+	return s.Type == EditableSmsSenderSettingsEditableSenderConfigSum
+}
+
+// IsEditableTelegramSenderSettings reports whether EditableSenderConfigSum is EditableTelegramSenderSettings.
+func (s EditableSenderConfigSum) IsEditableTelegramSenderSettings() bool {
+	return s.Type == EditableTelegramSenderSettingsEditableSenderConfigSum
+}
+
+// SetEditableSmtpSenderSettings sets EditableSenderConfigSum to EditableSmtpSenderSettings.
+func (s *EditableSenderConfigSum) SetEditableSmtpSenderSettings(v EditableSmtpSenderSettings) {
+	s.Type = EditableSmtpSenderSettingsEditableSenderConfigSum
+	s.EditableSmtpSenderSettings = v
+}
+
+// GetEditableSmtpSenderSettings returns EditableSmtpSenderSettings and true boolean if EditableSenderConfigSum is EditableSmtpSenderSettings.
+func (s EditableSenderConfigSum) GetEditableSmtpSenderSettings() (v EditableSmtpSenderSettings, ok bool) {
+	if !s.IsEditableSmtpSenderSettings() {
+		return v, false
+	}
+	return s.EditableSmtpSenderSettings, true
+}
+
+// NewEditableSmtpSenderSettingsEditableSenderConfigSum returns new EditableSenderConfigSum from EditableSmtpSenderSettings.
+func NewEditableSmtpSenderSettingsEditableSenderConfigSum(v EditableSmtpSenderSettings) EditableSenderConfigSum {
+	var s EditableSenderConfigSum
+	s.SetEditableSmtpSenderSettings(v)
+	return s
+}
+
+// SetEditableSesSenderSettings sets EditableSenderConfigSum to EditableSesSenderSettings.
+func (s *EditableSenderConfigSum) SetEditableSesSenderSettings(v EditableSesSenderSettings) {
+	s.Type = EditableSesSenderSettingsEditableSenderConfigSum
+	s.EditableSesSenderSettings = v
+}
+
+// GetEditableSesSenderSettings returns EditableSesSenderSettings and true boolean if EditableSenderConfigSum is EditableSesSenderSettings.
+func (s EditableSenderConfigSum) GetEditableSesSenderSettings() (v EditableSesSenderSettings, ok bool) {
+	if !s.IsEditableSesSenderSettings() {
+		return v, false
+	}
+	return s.EditableSesSenderSettings, true
+}
+
+// NewEditableSesSenderSettingsEditableSenderConfigSum returns new EditableSenderConfigSum from EditableSesSenderSettings.
+func NewEditableSesSenderSettingsEditableSenderConfigSum(v EditableSesSenderSettings) EditableSenderConfigSum {
+	var s EditableSenderConfigSum
+	s.SetEditableSesSenderSettings(v)
+	return s
+}
+
+// SetEditableSmsSenderSettings sets EditableSenderConfigSum to EditableSmsSenderSettings.
+func (s *EditableSenderConfigSum) SetEditableSmsSenderSettings(v EditableSmsSenderSettings) {
+	s.Type = EditableSmsSenderSettingsEditableSenderConfigSum
+	s.EditableSmsSenderSettings = v
+}
+
+// GetEditableSmsSenderSettings returns EditableSmsSenderSettings and true boolean if EditableSenderConfigSum is EditableSmsSenderSettings.
+func (s EditableSenderConfigSum) GetEditableSmsSenderSettings() (v EditableSmsSenderSettings, ok bool) {
+	if !s.IsEditableSmsSenderSettings() {
+		return v, false
+	}
+	return s.EditableSmsSenderSettings, true
+}
+
+// NewEditableSmsSenderSettingsEditableSenderConfigSum returns new EditableSenderConfigSum from EditableSmsSenderSettings.
+func NewEditableSmsSenderSettingsEditableSenderConfigSum(v EditableSmsSenderSettings) EditableSenderConfigSum {
+	var s EditableSenderConfigSum
+	s.SetEditableSmsSenderSettings(v)
+	return s
+}
+
+// SetEditableTelegramSenderSettings sets EditableSenderConfigSum to EditableTelegramSenderSettings.
+func (s *EditableSenderConfigSum) SetEditableTelegramSenderSettings(v EditableTelegramSenderSettings) {
+	s.Type = EditableTelegramSenderSettingsEditableSenderConfigSum
+	s.EditableTelegramSenderSettings = v
+}
+
+// GetEditableTelegramSenderSettings returns EditableTelegramSenderSettings and true boolean if EditableSenderConfigSum is EditableTelegramSenderSettings.
+func (s EditableSenderConfigSum) GetEditableTelegramSenderSettings() (v EditableTelegramSenderSettings, ok bool) {
+	if !s.IsEditableTelegramSenderSettings() {
+		return v, false
+	}
+	return s.EditableTelegramSenderSettings, true
+}
+
+// NewEditableTelegramSenderSettingsEditableSenderConfigSum returns new EditableSenderConfigSum from EditableTelegramSenderSettings.
+func NewEditableTelegramSenderSettingsEditableSenderConfigSum(v EditableTelegramSenderSettings) EditableSenderConfigSum {
+	var s EditableSenderConfigSum
+	s.SetEditableTelegramSenderSettings(v)
+	return s
+}
+
+// Ref: #/components/schemas/EditableSenderSettings
+type EditableSenderSettings struct {
+	Config EditableSenderConfig `json:"config"`
+}
+
+// GetConfig returns the value of Config.
+func (s *EditableSenderSettings) GetConfig() EditableSenderConfig {
+	return s.Config
+}
+
+// SetConfig sets the value of Config.
+func (s *EditableSenderSettings) SetConfig(val EditableSenderConfig) {
+	s.Config = val
+}
+
+// Ref: #/components/schemas/EditableSesSenderSettings
+type EditableSesSenderSettings struct {
+	Kind             EditableSesSenderSettingsKind `json:"kind"`
+	ConnectionId     EntityId                      `json:"connectionId"`
+	From             EmailAddress                  `json:"from"`
+	FromName         string                        `json:"fromName"`
+	ConfigurationSet SiteSesConfigurationSet       `json:"configurationSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *EditableSesSenderSettings) GetKind() EditableSesSenderSettingsKind {
+	return s.Kind
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *EditableSesSenderSettings) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// GetFrom returns the value of From.
+func (s *EditableSesSenderSettings) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *EditableSesSenderSettings) GetFromName() string {
+	return s.FromName
+}
+
+// GetConfigurationSet returns the value of ConfigurationSet.
+func (s *EditableSesSenderSettings) GetConfigurationSet() SiteSesConfigurationSet {
+	return s.ConfigurationSet
+}
+
+// SetKind sets the value of Kind.
+func (s *EditableSesSenderSettings) SetKind(val EditableSesSenderSettingsKind) {
+	s.Kind = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *EditableSesSenderSettings) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+// SetFrom sets the value of From.
+func (s *EditableSesSenderSettings) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *EditableSesSenderSettings) SetFromName(val string) {
+	s.FromName = val
+}
+
+// SetConfigurationSet sets the value of ConfigurationSet.
+func (s *EditableSesSenderSettings) SetConfigurationSet(val SiteSesConfigurationSet) {
+	s.ConfigurationSet = val
+}
+
+type EditableSesSenderSettingsKind string
+
+const (
+	EditableSesSenderSettingsKindConnectedSes EditableSesSenderSettingsKind = "connectedSes"
+)
+
+// AllValues returns all EditableSesSenderSettingsKind values.
+func (EditableSesSenderSettingsKind) AllValues() []EditableSesSenderSettingsKind {
+	return []EditableSesSenderSettingsKind{
+		EditableSesSenderSettingsKindConnectedSes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EditableSesSenderSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case EditableSesSenderSettingsKindConnectedSes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EditableSesSenderSettingsKind) UnmarshalText(data []byte) error {
+	switch EditableSesSenderSettingsKind(data) {
+	case EditableSesSenderSettingsKindConnectedSes:
+		*s = EditableSesSenderSettingsKindConnectedSes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EditableSmsSenderSettings
+type EditableSmsSenderSettings struct {
+	Kind         EditableSmsSenderSettingsKind `json:"kind"`
+	ConnectionId EntityId                      `json:"connectionId"`
+	Settings     SmsSenderSettings             `json:"settings"`
+}
+
+// GetKind returns the value of Kind.
+func (s *EditableSmsSenderSettings) GetKind() EditableSmsSenderSettingsKind {
+	return s.Kind
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *EditableSmsSenderSettings) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// GetSettings returns the value of Settings.
+func (s *EditableSmsSenderSettings) GetSettings() SmsSenderSettings {
+	return s.Settings
+}
+
+// SetKind sets the value of Kind.
+func (s *EditableSmsSenderSettings) SetKind(val EditableSmsSenderSettingsKind) {
+	s.Kind = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *EditableSmsSenderSettings) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+// SetSettings sets the value of Settings.
+func (s *EditableSmsSenderSettings) SetSettings(val SmsSenderSettings) {
+	s.Settings = val
+}
+
+type EditableSmsSenderSettingsKind string
+
+const (
+	EditableSmsSenderSettingsKindConnectedSms EditableSmsSenderSettingsKind = "connectedSms"
+)
+
+// AllValues returns all EditableSmsSenderSettingsKind values.
+func (EditableSmsSenderSettingsKind) AllValues() []EditableSmsSenderSettingsKind {
+	return []EditableSmsSenderSettingsKind{
+		EditableSmsSenderSettingsKindConnectedSms,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EditableSmsSenderSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case EditableSmsSenderSettingsKindConnectedSms:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EditableSmsSenderSettingsKind) UnmarshalText(data []byte) error {
+	switch EditableSmsSenderSettingsKind(data) {
+	case EditableSmsSenderSettingsKindConnectedSms:
+		*s = EditableSmsSenderSettingsKindConnectedSms
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EditableSmtpSenderSettings
+type EditableSmtpSenderSettings struct {
+	Kind         EditableSmtpSenderSettingsKind `json:"kind"`
+	ConnectionId EntityId                       `json:"connectionId"`
+	From         EmailAddress                   `json:"from"`
+	FromName     string                         `json:"fromName"`
+}
+
+// GetKind returns the value of Kind.
+func (s *EditableSmtpSenderSettings) GetKind() EditableSmtpSenderSettingsKind {
+	return s.Kind
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *EditableSmtpSenderSettings) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// GetFrom returns the value of From.
+func (s *EditableSmtpSenderSettings) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *EditableSmtpSenderSettings) GetFromName() string {
+	return s.FromName
+}
+
+// SetKind sets the value of Kind.
+func (s *EditableSmtpSenderSettings) SetKind(val EditableSmtpSenderSettingsKind) {
+	s.Kind = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *EditableSmtpSenderSettings) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+// SetFrom sets the value of From.
+func (s *EditableSmtpSenderSettings) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *EditableSmtpSenderSettings) SetFromName(val string) {
+	s.FromName = val
+}
+
+type EditableSmtpSenderSettingsKind string
+
+const (
+	EditableSmtpSenderSettingsKindConnectedSmtp EditableSmtpSenderSettingsKind = "connectedSmtp"
+)
+
+// AllValues returns all EditableSmtpSenderSettingsKind values.
+func (EditableSmtpSenderSettingsKind) AllValues() []EditableSmtpSenderSettingsKind {
+	return []EditableSmtpSenderSettingsKind{
+		EditableSmtpSenderSettingsKindConnectedSmtp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EditableSmtpSenderSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case EditableSmtpSenderSettingsKindConnectedSmtp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EditableSmtpSenderSettingsKind) UnmarshalText(data []byte) error {
+	switch EditableSmtpSenderSettingsKind(data) {
+	case EditableSmtpSenderSettingsKindConnectedSmtp:
+		*s = EditableSmtpSenderSettingsKindConnectedSmtp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/EditableTelegramSenderSettings
+type EditableTelegramSenderSettings struct {
+	Kind         EditableTelegramSenderSettingsKind `json:"kind"`
+	ConnectionId EntityId                           `json:"connectionId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *EditableTelegramSenderSettings) GetKind() EditableTelegramSenderSettingsKind {
+	return s.Kind
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *EditableTelegramSenderSettings) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// SetKind sets the value of Kind.
+func (s *EditableTelegramSenderSettings) SetKind(val EditableTelegramSenderSettingsKind) {
+	s.Kind = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *EditableTelegramSenderSettings) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+type EditableTelegramSenderSettingsKind string
+
+const (
+	EditableTelegramSenderSettingsKindConnectedTelegram EditableTelegramSenderSettingsKind = "connectedTelegram"
+)
+
+// AllValues returns all EditableTelegramSenderSettingsKind values.
+func (EditableTelegramSenderSettingsKind) AllValues() []EditableTelegramSenderSettingsKind {
+	return []EditableTelegramSenderSettingsKind{
+		EditableTelegramSenderSettingsKindConnectedTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EditableTelegramSenderSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case EditableTelegramSenderSettingsKindConnectedTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EditableTelegramSenderSettingsKind) UnmarshalText(data []byte) error {
+	switch EditableTelegramSenderSettingsKind(data) {
+	case EditableTelegramSenderSettingsKindConnectedTelegram:
+		*s = EditableTelegramSenderSettingsKindConnectedTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The tests one list element must pass. The filter can group scalar tests and negate a group.
@@ -29634,6 +30190,90 @@ func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// An Automation offered as an enrollment target.
+// Ref: #/components/schemas/EnrollmentTarget
+type EnrollmentTarget struct {
+	ID   EntityId `json:"id"`
+	Name Name     `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *EnrollmentTarget) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *EnrollmentTarget) GetName() Name {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *EnrollmentTarget) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *EnrollmentTarget) SetName(val Name) {
+	s.Name = val
+}
+
+// Why a saved target cannot be newly selected.
+// Ref: #/components/schemas/EnrollmentTargetUnavailableReason
+type EnrollmentTargetUnavailableReason string
+
+const (
+	EnrollmentTargetUnavailableReasonSelf         EnrollmentTargetUnavailableReason = "self"
+	EnrollmentTargetUnavailableReasonArchived     EnrollmentTargetUnavailableReason = "archived"
+	EnrollmentTargetUnavailableReasonSegmentEntry EnrollmentTargetUnavailableReason = "segmentEntry"
+	EnrollmentTargetUnavailableReasonDateTrigger  EnrollmentTargetUnavailableReason = "dateTrigger"
+)
+
+// AllValues returns all EnrollmentTargetUnavailableReason values.
+func (EnrollmentTargetUnavailableReason) AllValues() []EnrollmentTargetUnavailableReason {
+	return []EnrollmentTargetUnavailableReason{
+		EnrollmentTargetUnavailableReasonSelf,
+		EnrollmentTargetUnavailableReasonArchived,
+		EnrollmentTargetUnavailableReasonSegmentEntry,
+		EnrollmentTargetUnavailableReasonDateTrigger,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnrollmentTargetUnavailableReason) MarshalText() ([]byte, error) {
+	switch s {
+	case EnrollmentTargetUnavailableReasonSelf:
+		return []byte(s), nil
+	case EnrollmentTargetUnavailableReasonArchived:
+		return []byte(s), nil
+	case EnrollmentTargetUnavailableReasonSegmentEntry:
+		return []byte(s), nil
+	case EnrollmentTargetUnavailableReasonDateTrigger:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnrollmentTargetUnavailableReason) UnmarshalText(data []byte) error {
+	switch EnrollmentTargetUnavailableReason(data) {
+	case EnrollmentTargetUnavailableReasonSelf:
+		*s = EnrollmentTargetUnavailableReasonSelf
+		return nil
+	case EnrollmentTargetUnavailableReasonArchived:
+		*s = EnrollmentTargetUnavailableReasonArchived
+		return nil
+	case EnrollmentTargetUnavailableReasonSegmentEntry:
+		*s = EnrollmentTargetUnavailableReasonSegmentEntry
+		return nil
+	case EnrollmentTargetUnavailableReasonDateTrigger:
+		*s = EnrollmentTargetUnavailableReasonDateTrigger
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Step the Enrollment reached, in the order it reached it.
 // Ref: #/components/schemas/EnrollmentTimelineStep
 type EnrollmentTimelineStep struct {
@@ -33861,6 +34501,225 @@ func (s *KeptResponse) SetDropped(val OptHttpBodyDropped) {
 
 type KeptSecret string
 
+// A sender whose Connection will be supplied by this submission.
+// Ref: #/components/schemas/KnownSenderConfigInput
+type KnownSenderConfigInput struct {
+	OneOf KnownSenderConfigInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *KnownSenderConfigInput) GetOneOf() KnownSenderConfigInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *KnownSenderConfigInput) SetOneOf(val KnownSenderConfigInputSum) {
+	s.OneOf = val
+}
+
+// KnownSenderConfigInputSum represents sum type.
+type KnownSenderConfigInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                      KnownSenderConfigInputSumType
+	SetupSmtpSenderConfig     SetupSmtpSenderConfig
+	SetupSesSenderConfig      SetupSesSenderConfig
+	SetupSmsSenderConfig      SetupSmsSenderConfig
+	SetupTelegramSenderConfig SetupTelegramSenderConfig
+}
+
+// KnownSenderConfigInputSumType is oneOf type of KnownSenderConfigInputSum.
+type KnownSenderConfigInputSumType string
+
+// Possible values for KnownSenderConfigInputSumType.
+const (
+	SetupSmtpSenderConfigKnownSenderConfigInputSum     KnownSenderConfigInputSumType = "connectedSmtp"
+	SetupSesSenderConfigKnownSenderConfigInputSum      KnownSenderConfigInputSumType = "connectedSes"
+	SetupSmsSenderConfigKnownSenderConfigInputSum      KnownSenderConfigInputSumType = "connectedSms"
+	SetupTelegramSenderConfigKnownSenderConfigInputSum KnownSenderConfigInputSumType = "connectedTelegram"
+)
+
+// IsSetupSmtpSenderConfig reports whether KnownSenderConfigInputSum is SetupSmtpSenderConfig.
+func (s KnownSenderConfigInputSum) IsSetupSmtpSenderConfig() bool {
+	return s.Type == SetupSmtpSenderConfigKnownSenderConfigInputSum
+}
+
+// IsSetupSesSenderConfig reports whether KnownSenderConfigInputSum is SetupSesSenderConfig.
+func (s KnownSenderConfigInputSum) IsSetupSesSenderConfig() bool {
+	return s.Type == SetupSesSenderConfigKnownSenderConfigInputSum
+}
+
+// IsSetupSmsSenderConfig reports whether KnownSenderConfigInputSum is SetupSmsSenderConfig.
+func (s KnownSenderConfigInputSum) IsSetupSmsSenderConfig() bool {
+	return s.Type == SetupSmsSenderConfigKnownSenderConfigInputSum
+}
+
+// IsSetupTelegramSenderConfig reports whether KnownSenderConfigInputSum is SetupTelegramSenderConfig.
+func (s KnownSenderConfigInputSum) IsSetupTelegramSenderConfig() bool {
+	return s.Type == SetupTelegramSenderConfigKnownSenderConfigInputSum
+}
+
+// SetSetupSmtpSenderConfig sets KnownSenderConfigInputSum to SetupSmtpSenderConfig.
+func (s *KnownSenderConfigInputSum) SetSetupSmtpSenderConfig(v SetupSmtpSenderConfig) {
+	s.Type = SetupSmtpSenderConfigKnownSenderConfigInputSum
+	s.SetupSmtpSenderConfig = v
+}
+
+// GetSetupSmtpSenderConfig returns SetupSmtpSenderConfig and true boolean if KnownSenderConfigInputSum is SetupSmtpSenderConfig.
+func (s KnownSenderConfigInputSum) GetSetupSmtpSenderConfig() (v SetupSmtpSenderConfig, ok bool) {
+	if !s.IsSetupSmtpSenderConfig() {
+		return v, false
+	}
+	return s.SetupSmtpSenderConfig, true
+}
+
+// NewSetupSmtpSenderConfigKnownSenderConfigInputSum returns new KnownSenderConfigInputSum from SetupSmtpSenderConfig.
+func NewSetupSmtpSenderConfigKnownSenderConfigInputSum(v SetupSmtpSenderConfig) KnownSenderConfigInputSum {
+	var s KnownSenderConfigInputSum
+	s.SetSetupSmtpSenderConfig(v)
+	return s
+}
+
+// SetSetupSesSenderConfig sets KnownSenderConfigInputSum to SetupSesSenderConfig.
+func (s *KnownSenderConfigInputSum) SetSetupSesSenderConfig(v SetupSesSenderConfig) {
+	s.Type = SetupSesSenderConfigKnownSenderConfigInputSum
+	s.SetupSesSenderConfig = v
+}
+
+// GetSetupSesSenderConfig returns SetupSesSenderConfig and true boolean if KnownSenderConfigInputSum is SetupSesSenderConfig.
+func (s KnownSenderConfigInputSum) GetSetupSesSenderConfig() (v SetupSesSenderConfig, ok bool) {
+	if !s.IsSetupSesSenderConfig() {
+		return v, false
+	}
+	return s.SetupSesSenderConfig, true
+}
+
+// NewSetupSesSenderConfigKnownSenderConfigInputSum returns new KnownSenderConfigInputSum from SetupSesSenderConfig.
+func NewSetupSesSenderConfigKnownSenderConfigInputSum(v SetupSesSenderConfig) KnownSenderConfigInputSum {
+	var s KnownSenderConfigInputSum
+	s.SetSetupSesSenderConfig(v)
+	return s
+}
+
+// SetSetupSmsSenderConfig sets KnownSenderConfigInputSum to SetupSmsSenderConfig.
+func (s *KnownSenderConfigInputSum) SetSetupSmsSenderConfig(v SetupSmsSenderConfig) {
+	s.Type = SetupSmsSenderConfigKnownSenderConfigInputSum
+	s.SetupSmsSenderConfig = v
+}
+
+// GetSetupSmsSenderConfig returns SetupSmsSenderConfig and true boolean if KnownSenderConfigInputSum is SetupSmsSenderConfig.
+func (s KnownSenderConfigInputSum) GetSetupSmsSenderConfig() (v SetupSmsSenderConfig, ok bool) {
+	if !s.IsSetupSmsSenderConfig() {
+		return v, false
+	}
+	return s.SetupSmsSenderConfig, true
+}
+
+// NewSetupSmsSenderConfigKnownSenderConfigInputSum returns new KnownSenderConfigInputSum from SetupSmsSenderConfig.
+func NewSetupSmsSenderConfigKnownSenderConfigInputSum(v SetupSmsSenderConfig) KnownSenderConfigInputSum {
+	var s KnownSenderConfigInputSum
+	s.SetSetupSmsSenderConfig(v)
+	return s
+}
+
+// SetSetupTelegramSenderConfig sets KnownSenderConfigInputSum to SetupTelegramSenderConfig.
+func (s *KnownSenderConfigInputSum) SetSetupTelegramSenderConfig(v SetupTelegramSenderConfig) {
+	s.Type = SetupTelegramSenderConfigKnownSenderConfigInputSum
+	s.SetupTelegramSenderConfig = v
+}
+
+// GetSetupTelegramSenderConfig returns SetupTelegramSenderConfig and true boolean if KnownSenderConfigInputSum is SetupTelegramSenderConfig.
+func (s KnownSenderConfigInputSum) GetSetupTelegramSenderConfig() (v SetupTelegramSenderConfig, ok bool) {
+	if !s.IsSetupTelegramSenderConfig() {
+		return v, false
+	}
+	return s.SetupTelegramSenderConfig, true
+}
+
+// NewSetupTelegramSenderConfigKnownSenderConfigInputSum returns new KnownSenderConfigInputSum from SetupTelegramSenderConfig.
+func NewSetupTelegramSenderConfigKnownSenderConfigInputSum(v SetupTelegramSenderConfig) KnownSenderConfigInputSum {
+	var s KnownSenderConfigInputSum
+	s.SetSetupTelegramSenderConfig(v)
+	return s
+}
+
+// Ref: #/components/schemas/KnownSenderSetupInput
+type KnownSenderSetupInput struct {
+	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
+	Name OptName `json:"name"`
+	// Whether it may be used for sending; true when omitted.
+	Enabled OptBool `json:"enabled"`
+	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
+	// this says, except a Test inbox.
+	IsDefault OptBool `json:"isDefault"`
+	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an
+	// SES-compatible service (`sesCompatible`), which requires it.
+	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit,
+	// except on an SES-compatible service (`sesCompatible`), which requires it.
+	MaxPerDay OptNilMaxPerDay        `json:"maxPerDay"`
+	Config    KnownSenderConfigInput `json:"config"`
+}
+
+// GetName returns the value of Name.
+func (s *KnownSenderSetupInput) GetName() OptName {
+	return s.Name
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *KnownSenderSetupInput) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// GetIsDefault returns the value of IsDefault.
+func (s *KnownSenderSetupInput) GetIsDefault() OptBool {
+	return s.IsDefault
+}
+
+// GetMaxPerSecond returns the value of MaxPerSecond.
+func (s *KnownSenderSetupInput) GetMaxPerSecond() OptNilMaxPerSecond {
+	return s.MaxPerSecond
+}
+
+// GetMaxPerDay returns the value of MaxPerDay.
+func (s *KnownSenderSetupInput) GetMaxPerDay() OptNilMaxPerDay {
+	return s.MaxPerDay
+}
+
+// GetConfig returns the value of Config.
+func (s *KnownSenderSetupInput) GetConfig() KnownSenderConfigInput {
+	return s.Config
+}
+
+// SetName sets the value of Name.
+func (s *KnownSenderSetupInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *KnownSenderSetupInput) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
+// SetIsDefault sets the value of IsDefault.
+func (s *KnownSenderSetupInput) SetIsDefault(val OptBool) {
+	s.IsDefault = val
+}
+
+// SetMaxPerSecond sets the value of MaxPerSecond.
+func (s *KnownSenderSetupInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
+	s.MaxPerSecond = val
+}
+
+// SetMaxPerDay sets the value of MaxPerDay.
+func (s *KnownSenderSetupInput) SetMaxPerDay(val OptNilMaxPerDay) {
+	s.MaxPerDay = val
+}
+
+// SetConfig sets the value of Config.
+func (s *KnownSenderSetupInput) SetConfig(val KnownSenderConfigInput) {
+	s.Config = val
+}
+
 type LegalDocumentLabel string
 
 type LegalDocumentMarkdown string
@@ -38005,6 +38864,72 @@ func (o NilConfirmationProvenance) Ptr() *ConfirmationProvenance {
 	return &v
 }
 
+// NewNilConnectionDeleteBlocker returns new NilConnectionDeleteBlocker with value set to v.
+func NewNilConnectionDeleteBlocker(v ConnectionDeleteBlocker) NilConnectionDeleteBlocker {
+	return NilConnectionDeleteBlocker{
+		Value: v,
+	}
+}
+
+// NilConnectionDeleteBlocker is nullable ConnectionDeleteBlocker.
+type NilConnectionDeleteBlocker struct {
+	Value ConnectionDeleteBlocker
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConnectionDeleteBlocker) SetTo(v ConnectionDeleteBlocker) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConnectionDeleteBlocker) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConnectionDeleteBlocker) SetToNull() {
+	o.Null = true
+	var v ConnectionDeleteBlocker
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConnectionDeleteBlocker) Get() (v ConnectionDeleteBlocker, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConnectionDeleteBlocker) Or(d ConnectionDeleteBlocker) ConnectionDeleteBlocker {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConnectionDeleteBlockerFromPtr returns new NilConnectionDeleteBlocker with value set to *v.
+//
+// A nil v is null.
+func NewNilConnectionDeleteBlockerFromPtr(v *ConnectionDeleteBlocker) NilConnectionDeleteBlocker {
+	if v == nil {
+		return NilConnectionDeleteBlocker{
+			Null: true,
+		}
+	}
+	return NewNilConnectionDeleteBlocker(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConnectionDeleteBlocker) Ptr() *ConnectionDeleteBlocker {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilConsentReturnVia returns new NilConsentReturnVia with value set to v.
 func NewNilConsentReturnVia(v ConsentReturnVia) NilConsentReturnVia {
 	return NilConsentReturnVia{
@@ -39582,6 +40507,72 @@ func NewNilEnrollmentGoalEventPropertiesFromPtr(v *EnrollmentGoalEventProperties
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilEnrollmentGoalEventProperties) Ptr() *EnrollmentGoalEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEnrollmentTargetUnavailableReason returns new NilEnrollmentTargetUnavailableReason with value set to v.
+func NewNilEnrollmentTargetUnavailableReason(v EnrollmentTargetUnavailableReason) NilEnrollmentTargetUnavailableReason {
+	return NilEnrollmentTargetUnavailableReason{
+		Value: v,
+	}
+}
+
+// NilEnrollmentTargetUnavailableReason is nullable EnrollmentTargetUnavailableReason.
+type NilEnrollmentTargetUnavailableReason struct {
+	Value EnrollmentTargetUnavailableReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEnrollmentTargetUnavailableReason) SetTo(v EnrollmentTargetUnavailableReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEnrollmentTargetUnavailableReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEnrollmentTargetUnavailableReason) SetToNull() {
+	o.Null = true
+	var v EnrollmentTargetUnavailableReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEnrollmentTargetUnavailableReason) Get() (v EnrollmentTargetUnavailableReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEnrollmentTargetUnavailableReason) Or(d EnrollmentTargetUnavailableReason) EnrollmentTargetUnavailableReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEnrollmentTargetUnavailableReasonFromPtr returns new NilEnrollmentTargetUnavailableReason with value set to *v.
+//
+// A nil v is null.
+func NewNilEnrollmentTargetUnavailableReasonFromPtr(v *EnrollmentTargetUnavailableReason) NilEnrollmentTargetUnavailableReason {
+	if v == nil {
+		return NilEnrollmentTargetUnavailableReason{
+			Null: true,
+		}
+	}
+	return NewNilEnrollmentTargetUnavailableReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEnrollmentTargetUnavailableReason) Ptr() *EnrollmentTargetUnavailableReason {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -45934,6 +46925,71 @@ func (o OptDeferralCause) Ptr() *DeferralCause {
 	return &v
 }
 
+// NewOptEditableSenderSettings returns new OptEditableSenderSettings with value set to v.
+func NewOptEditableSenderSettings(v EditableSenderSettings) OptEditableSenderSettings {
+	return OptEditableSenderSettings{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEditableSenderSettings is optional EditableSenderSettings.
+type OptEditableSenderSettings struct {
+	Value EditableSenderSettings
+	Set   bool
+}
+
+// IsSet returns true if OptEditableSenderSettings was set.
+func (o OptEditableSenderSettings) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEditableSenderSettings) Reset() {
+	var v EditableSenderSettings
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEditableSenderSettings) SetTo(v EditableSenderSettings) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEditableSenderSettings) Get() (v EditableSenderSettings, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEditableSenderSettings) Or(d EditableSenderSettings) EditableSenderSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEditableSenderSettingsFromPtr returns new OptEditableSenderSettings with value set to *v.
+//
+// A nil v is not set.
+func NewOptEditableSenderSettingsFromPtr(v *EditableSenderSettings) OptEditableSenderSettings {
+	if v == nil {
+		return OptEditableSenderSettings{}
+	}
+	return NewOptEditableSenderSettings(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEditableSenderSettings) Ptr() *EditableSenderSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEmailAddress returns new OptEmailAddress with value set to v.
 func NewOptEmailAddress(v EmailAddress) OptEmailAddress {
 	return OptEmailAddress{
@@ -50464,6 +51520,136 @@ func NewOptSegmentObservationFromPtr(v *SegmentObservation) OptSegmentObservatio
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSegmentObservation) Ptr() *SegmentObservation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSenderAttachmentSettings returns new OptSenderAttachmentSettings with value set to v.
+func NewOptSenderAttachmentSettings(v SenderAttachmentSettings) OptSenderAttachmentSettings {
+	return OptSenderAttachmentSettings{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSenderAttachmentSettings is optional SenderAttachmentSettings.
+type OptSenderAttachmentSettings struct {
+	Value SenderAttachmentSettings
+	Set   bool
+}
+
+// IsSet returns true if OptSenderAttachmentSettings was set.
+func (o OptSenderAttachmentSettings) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSenderAttachmentSettings) Reset() {
+	var v SenderAttachmentSettings
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSenderAttachmentSettings) SetTo(v SenderAttachmentSettings) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSenderAttachmentSettings) Get() (v SenderAttachmentSettings, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSenderAttachmentSettings) Or(d SenderAttachmentSettings) SenderAttachmentSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSenderAttachmentSettingsFromPtr returns new OptSenderAttachmentSettings with value set to *v.
+//
+// A nil v is not set.
+func NewOptSenderAttachmentSettingsFromPtr(v *SenderAttachmentSettings) OptSenderAttachmentSettings {
+	if v == nil {
+		return OptSenderAttachmentSettings{}
+	}
+	return NewOptSenderAttachmentSettings(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSenderAttachmentSettings) Ptr() *SenderAttachmentSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSenderSetupMode returns new OptSenderSetupMode with value set to v.
+func NewOptSenderSetupMode(v SenderSetupMode) OptSenderSetupMode {
+	return OptSenderSetupMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSenderSetupMode is optional SenderSetupMode.
+type OptSenderSetupMode struct {
+	Value SenderSetupMode
+	Set   bool
+}
+
+// IsSet returns true if OptSenderSetupMode was set.
+func (o OptSenderSetupMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSenderSetupMode) Reset() {
+	var v SenderSetupMode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSenderSetupMode) SetTo(v SenderSetupMode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSenderSetupMode) Get() (v SenderSetupMode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSenderSetupMode) Or(d SenderSetupMode) SenderSetupMode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSenderSetupModeFromPtr returns new OptSenderSetupMode with value set to *v.
+//
+// A nil v is not set.
+func NewOptSenderSetupModeFromPtr(v *SenderSetupMode) OptSenderSetupMode {
+	if v == nil {
+		return OptSenderSetupMode{}
+	}
+	return NewOptSenderSetupMode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSenderSetupMode) Ptr() *SenderSetupMode {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -61104,50 +62290,6 @@ func NewRulePropertyLeafRuleConditionNodeSum(v RulePropertyLeaf) RuleConditionNo
 	return s
 }
 
-// What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last
-// published, and the hosts its HTTP Actions call. It warns and never blocks.
-// Ref: #/components/schemas/RuleDraftReview
-type RuleDraftReview struct {
-	// The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves.
-	Revision Revision `json:"revision"`
-	// Every author of a change to the rule's draft since it was last published, earliest first; none when
-	// it has no draft.
-	Authors []Author `json:"authors"`
-	// The host of every HTTP Action URL the draft adds against the live version, each once and by name;
-	// none when it has no draft. Only the host is shown, never the URL.
-	Hosts []ReviewHost `json:"hosts"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *RuleDraftReview) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetAuthors returns the value of Authors.
-func (s *RuleDraftReview) GetAuthors() []Author {
-	return s.Authors
-}
-
-// GetHosts returns the value of Hosts.
-func (s *RuleDraftReview) GetHosts() []ReviewHost {
-	return s.Hosts
-}
-
-// SetRevision sets the value of Revision.
-func (s *RuleDraftReview) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetAuthors sets the value of Authors.
-func (s *RuleDraftReview) SetAuthors(val []Author) {
-	s.Authors = val
-}
-
-// SetHosts sets the value of Hosts.
-func (s *RuleDraftReview) SetHosts(val []ReviewHost) {
-	s.Hosts = val
-}
-
 // One Action a Rule would run, described without running it.
 // Ref: #/components/schemas/RuleDryRunAction
 type RuleDryRunAction struct {
@@ -62334,6 +63476,44 @@ func (s *RuleTriggerEventInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
+// A saved target of the Workspace, including one that is no longer offered.
+// Ref: #/components/schemas/SavedEnrollmentTarget
+type SavedEnrollmentTarget struct {
+	ID                EntityId                             `json:"id"`
+	Name              Name                                 `json:"name"`
+	UnavailableReason NilEnrollmentTargetUnavailableReason `json:"unavailableReason"`
+}
+
+// GetID returns the value of ID.
+func (s *SavedEnrollmentTarget) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SavedEnrollmentTarget) GetName() Name {
+	return s.Name
+}
+
+// GetUnavailableReason returns the value of UnavailableReason.
+func (s *SavedEnrollmentTarget) GetUnavailableReason() NilEnrollmentTargetUnavailableReason {
+	return s.UnavailableReason
+}
+
+// SetID sets the value of ID.
+func (s *SavedEnrollmentTarget) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SavedEnrollmentTarget) SetName(val Name) {
+	s.Name = val
+}
+
+// SetUnavailableReason sets the value of UnavailableReason.
+func (s *SavedEnrollmentTarget) SetUnavailableReason(val NilEnrollmentTargetUnavailableReason) {
+	s.UnavailableReason = val
+}
+
 // A Segment's Condition: the tree of tests a Contact matches.
 // Ref: #/components/schemas/SegmentCondition
 type SegmentCondition struct {
@@ -63445,6 +64625,161 @@ func (s *SendScope) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SenderAttachmentSettings
+type SenderAttachmentSettings struct {
+	OneOf SenderAttachmentSettingsSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SenderAttachmentSettings) GetOneOf() SenderAttachmentSettingsSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SenderAttachmentSettings) SetOneOf(val SenderAttachmentSettingsSum) {
+	s.OneOf = val
+}
+
+// SenderAttachmentSettingsSum represents sum type.
+type SenderAttachmentSettingsSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                       SenderAttachmentSettingsSumType
+	SmtpAttachmentSettings     SmtpAttachmentSettings
+	SesAttachmentSettings      SesAttachmentSettings
+	TelegramAttachmentSettings TelegramAttachmentSettings
+}
+
+// SenderAttachmentSettingsSumType is oneOf type of SenderAttachmentSettingsSum.
+type SenderAttachmentSettingsSumType string
+
+// Possible values for SenderAttachmentSettingsSumType.
+const (
+	SmtpAttachmentSettingsSenderAttachmentSettingsSum     SenderAttachmentSettingsSumType = "connectedSmtp"
+	SesAttachmentSettingsSenderAttachmentSettingsSum      SenderAttachmentSettingsSumType = "connectedSes"
+	TelegramAttachmentSettingsSenderAttachmentSettingsSum SenderAttachmentSettingsSumType = "connectedTelegram"
+)
+
+// IsSmtpAttachmentSettings reports whether SenderAttachmentSettingsSum is SmtpAttachmentSettings.
+func (s SenderAttachmentSettingsSum) IsSmtpAttachmentSettings() bool {
+	return s.Type == SmtpAttachmentSettingsSenderAttachmentSettingsSum
+}
+
+// IsSesAttachmentSettings reports whether SenderAttachmentSettingsSum is SesAttachmentSettings.
+func (s SenderAttachmentSettingsSum) IsSesAttachmentSettings() bool {
+	return s.Type == SesAttachmentSettingsSenderAttachmentSettingsSum
+}
+
+// IsTelegramAttachmentSettings reports whether SenderAttachmentSettingsSum is TelegramAttachmentSettings.
+func (s SenderAttachmentSettingsSum) IsTelegramAttachmentSettings() bool {
+	return s.Type == TelegramAttachmentSettingsSenderAttachmentSettingsSum
+}
+
+// SetSmtpAttachmentSettings sets SenderAttachmentSettingsSum to SmtpAttachmentSettings.
+func (s *SenderAttachmentSettingsSum) SetSmtpAttachmentSettings(v SmtpAttachmentSettings) {
+	s.Type = SmtpAttachmentSettingsSenderAttachmentSettingsSum
+	s.SmtpAttachmentSettings = v
+}
+
+// GetSmtpAttachmentSettings returns SmtpAttachmentSettings and true boolean if SenderAttachmentSettingsSum is SmtpAttachmentSettings.
+func (s SenderAttachmentSettingsSum) GetSmtpAttachmentSettings() (v SmtpAttachmentSettings, ok bool) {
+	if !s.IsSmtpAttachmentSettings() {
+		return v, false
+	}
+	return s.SmtpAttachmentSettings, true
+}
+
+// NewSmtpAttachmentSettingsSenderAttachmentSettingsSum returns new SenderAttachmentSettingsSum from SmtpAttachmentSettings.
+func NewSmtpAttachmentSettingsSenderAttachmentSettingsSum(v SmtpAttachmentSettings) SenderAttachmentSettingsSum {
+	var s SenderAttachmentSettingsSum
+	s.SetSmtpAttachmentSettings(v)
+	return s
+}
+
+// SetSesAttachmentSettings sets SenderAttachmentSettingsSum to SesAttachmentSettings.
+func (s *SenderAttachmentSettingsSum) SetSesAttachmentSettings(v SesAttachmentSettings) {
+	s.Type = SesAttachmentSettingsSenderAttachmentSettingsSum
+	s.SesAttachmentSettings = v
+}
+
+// GetSesAttachmentSettings returns SesAttachmentSettings and true boolean if SenderAttachmentSettingsSum is SesAttachmentSettings.
+func (s SenderAttachmentSettingsSum) GetSesAttachmentSettings() (v SesAttachmentSettings, ok bool) {
+	if !s.IsSesAttachmentSettings() {
+		return v, false
+	}
+	return s.SesAttachmentSettings, true
+}
+
+// NewSesAttachmentSettingsSenderAttachmentSettingsSum returns new SenderAttachmentSettingsSum from SesAttachmentSettings.
+func NewSesAttachmentSettingsSenderAttachmentSettingsSum(v SesAttachmentSettings) SenderAttachmentSettingsSum {
+	var s SenderAttachmentSettingsSum
+	s.SetSesAttachmentSettings(v)
+	return s
+}
+
+// SetTelegramAttachmentSettings sets SenderAttachmentSettingsSum to TelegramAttachmentSettings.
+func (s *SenderAttachmentSettingsSum) SetTelegramAttachmentSettings(v TelegramAttachmentSettings) {
+	s.Type = TelegramAttachmentSettingsSenderAttachmentSettingsSum
+	s.TelegramAttachmentSettings = v
+}
+
+// GetTelegramAttachmentSettings returns TelegramAttachmentSettings and true boolean if SenderAttachmentSettingsSum is TelegramAttachmentSettings.
+func (s SenderAttachmentSettingsSum) GetTelegramAttachmentSettings() (v TelegramAttachmentSettings, ok bool) {
+	if !s.IsTelegramAttachmentSettings() {
+		return v, false
+	}
+	return s.TelegramAttachmentSettings, true
+}
+
+// NewTelegramAttachmentSettingsSenderAttachmentSettingsSum returns new SenderAttachmentSettingsSum from TelegramAttachmentSettings.
+func NewTelegramAttachmentSettingsSenderAttachmentSettingsSum(v TelegramAttachmentSettings) SenderAttachmentSettingsSum {
+	var s SenderAttachmentSettingsSum
+	s.SetTelegramAttachmentSettings(v)
+	return s
+}
+
+// When the first sender can be supplied.
+// Ref: #/components/schemas/SenderSetupMode
+type SenderSetupMode string
+
+const (
+	SenderSetupModeKnown        SenderSetupMode = "known"
+	SenderSetupModeAfterAccount SenderSetupMode = "afterAccount"
+)
+
+// AllValues returns all SenderSetupMode values.
+func (SenderSetupMode) AllValues() []SenderSetupMode {
+	return []SenderSetupMode{
+		SenderSetupModeKnown,
+		SenderSetupModeAfterAccount,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SenderSetupMode) MarshalText() ([]byte, error) {
+	switch s {
+	case SenderSetupModeKnown:
+		return []byte(s), nil
+	case SenderSetupModeAfterAccount:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SenderSetupMode) UnmarshalText(data []byte) error {
+	switch SenderSetupMode(data) {
+	case SenderSetupModeKnown:
+		*s = SenderSetupModeKnown
+		return nil
+	case SenderSetupModeAfterAccount:
+		*s = SenderSetupModeAfterAccount
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The envelope one email Integration of the Workspace sends the Sending domain's mail with (ADR 0184),
 // read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by the person,
 // never by the app.
@@ -63855,6 +65190,879 @@ func (s *SendingDomainResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// Ref: #/components/schemas/SendingSetupConnected
+type SendingSetupConnected struct {
+	State        SendingSetupConnectedState `json:"state"`
+	ConnectionId EntityId                   `json:"connectionId"`
+	SenderId     EntityId                   `json:"senderId"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupConnected) GetState() SendingSetupConnectedState {
+	return s.State
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SendingSetupConnected) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// GetSenderId returns the value of SenderId.
+func (s *SendingSetupConnected) GetSenderId() EntityId {
+	return s.SenderId
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupConnected) SetState(val SendingSetupConnectedState) {
+	s.State = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SendingSetupConnected) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+// SetSenderId sets the value of SenderId.
+func (s *SendingSetupConnected) SetSenderId(val EntityId) {
+	s.SenderId = val
+}
+
+type SendingSetupConnectedState string
+
+const (
+	SendingSetupConnectedStateConnected SendingSetupConnectedState = "connected"
+)
+
+// AllValues returns all SendingSetupConnectedState values.
+func (SendingSetupConnectedState) AllValues() []SendingSetupConnectedState {
+	return []SendingSetupConnectedState{
+		SendingSetupConnectedStateConnected,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupConnectedState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupConnectedStateConnected:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupConnectedState) UnmarshalText(data []byte) error {
+	switch SendingSetupConnectedState(data) {
+	case SendingSetupConnectedStateConnected:
+		*s = SendingSetupConnectedStateConnected
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupExpired
+type SendingSetupExpired struct {
+	State SendingSetupExpiredState `json:"state"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupExpired) GetState() SendingSetupExpiredState {
+	return s.State
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupExpired) SetState(val SendingSetupExpiredState) {
+	s.State = val
+}
+
+type SendingSetupExpiredState string
+
+const (
+	SendingSetupExpiredStateExpired SendingSetupExpiredState = "expired"
+)
+
+// AllValues returns all SendingSetupExpiredState values.
+func (SendingSetupExpiredState) AllValues() []SendingSetupExpiredState {
+	return []SendingSetupExpiredState{
+		SendingSetupExpiredStateExpired,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupExpiredState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupExpiredStateExpired:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupExpiredState) UnmarshalText(data []byte) error {
+	switch SendingSetupExpiredState(data) {
+	case SendingSetupExpiredStateExpired:
+		*s = SendingSetupExpiredStateExpired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupMissing
+type SendingSetupMissing struct {
+	State SendingSetupMissingState `json:"state"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupMissing) GetState() SendingSetupMissingState {
+	return s.State
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupMissing) SetState(val SendingSetupMissingState) {
+	s.State = val
+}
+
+type SendingSetupMissingState string
+
+const (
+	SendingSetupMissingStateMissing SendingSetupMissingState = "missing"
+)
+
+// AllValues returns all SendingSetupMissingState values.
+func (SendingSetupMissingState) AllValues() []SendingSetupMissingState {
+	return []SendingSetupMissingState{
+		SendingSetupMissingStateMissing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupMissingState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupMissingStateMissing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupMissingState) UnmarshalText(data []byte) error {
+	switch SendingSetupMissingState(data) {
+	case SendingSetupMissingStateMissing:
+		*s = SendingSetupMissingStateMissing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupOperation
+type SendingSetupOperation string
+
+const (
+	SendingSetupOperationAccount     SendingSetupOperation = "account"
+	SendingSetupOperationSender      SendingSetupOperation = "sender"
+	SendingSetupOperationKnownSender SendingSetupOperation = "knownSender"
+)
+
+// AllValues returns all SendingSetupOperation values.
+func (SendingSetupOperation) AllValues() []SendingSetupOperation {
+	return []SendingSetupOperation{
+		SendingSetupOperationAccount,
+		SendingSetupOperationSender,
+		SendingSetupOperationKnownSender,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupOperation) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupOperationAccount:
+		return []byte(s), nil
+	case SendingSetupOperationSender:
+		return []byte(s), nil
+	case SendingSetupOperationKnownSender:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupOperation) UnmarshalText(data []byte) error {
+	switch SendingSetupOperation(data) {
+	case SendingSetupOperationAccount:
+		*s = SendingSetupOperationAccount
+		return nil
+	case SendingSetupOperationSender:
+		*s = SendingSetupOperationSender
+		return nil
+	case SendingSetupOperationKnownSender:
+		*s = SendingSetupOperationKnownSender
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupOutcome
+type SendingSetupOutcome struct {
+	OneOf SendingSetupOutcomeSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SendingSetupOutcome) GetOneOf() SendingSetupOutcomeSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SendingSetupOutcome) SetOneOf(val SendingSetupOutcomeSum) {
+	s.OneOf = val
+}
+
+// SendingSetupOutcomeSum represents sum type.
+type SendingSetupOutcomeSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                       SendingSetupOutcomeSumType
+	SendingSetupMissing        SendingSetupMissing
+	SendingSetupPending        SendingSetupPending
+	SendingSetupRetryable      SendingSetupRetryable
+	SendingSetupSaved          SendingSetupSaved
+	SendingSetupRejected       SendingSetupRejected
+	SendingSetupExpired        SendingSetupExpired
+	SendingSetupConnected      SendingSetupConnected
+	SendingSetupSenderRequired SendingSetupSenderRequired
+	SendingSetupUnconfirmed    SendingSetupUnconfirmed
+}
+
+// SendingSetupOutcomeSumType is oneOf type of SendingSetupOutcomeSum.
+type SendingSetupOutcomeSumType string
+
+// Possible values for SendingSetupOutcomeSumType.
+const (
+	SendingSetupMissingSendingSetupOutcomeSum        SendingSetupOutcomeSumType = "missing"
+	SendingSetupPendingSendingSetupOutcomeSum        SendingSetupOutcomeSumType = "pending"
+	SendingSetupRetryableSendingSetupOutcomeSum      SendingSetupOutcomeSumType = "retryable"
+	SendingSetupSavedSendingSetupOutcomeSum          SendingSetupOutcomeSumType = "saved"
+	SendingSetupRejectedSendingSetupOutcomeSum       SendingSetupOutcomeSumType = "rejected"
+	SendingSetupExpiredSendingSetupOutcomeSum        SendingSetupOutcomeSumType = "expired"
+	SendingSetupConnectedSendingSetupOutcomeSum      SendingSetupOutcomeSumType = "connected"
+	SendingSetupSenderRequiredSendingSetupOutcomeSum SendingSetupOutcomeSumType = "senderRequired"
+	SendingSetupUnconfirmedSendingSetupOutcomeSum    SendingSetupOutcomeSumType = "unconfirmed"
+)
+
+// IsSendingSetupMissing reports whether SendingSetupOutcomeSum is SendingSetupMissing.
+func (s SendingSetupOutcomeSum) IsSendingSetupMissing() bool {
+	return s.Type == SendingSetupMissingSendingSetupOutcomeSum
+}
+
+// IsSendingSetupPending reports whether SendingSetupOutcomeSum is SendingSetupPending.
+func (s SendingSetupOutcomeSum) IsSendingSetupPending() bool {
+	return s.Type == SendingSetupPendingSendingSetupOutcomeSum
+}
+
+// IsSendingSetupRetryable reports whether SendingSetupOutcomeSum is SendingSetupRetryable.
+func (s SendingSetupOutcomeSum) IsSendingSetupRetryable() bool {
+	return s.Type == SendingSetupRetryableSendingSetupOutcomeSum
+}
+
+// IsSendingSetupSaved reports whether SendingSetupOutcomeSum is SendingSetupSaved.
+func (s SendingSetupOutcomeSum) IsSendingSetupSaved() bool {
+	return s.Type == SendingSetupSavedSendingSetupOutcomeSum
+}
+
+// IsSendingSetupRejected reports whether SendingSetupOutcomeSum is SendingSetupRejected.
+func (s SendingSetupOutcomeSum) IsSendingSetupRejected() bool {
+	return s.Type == SendingSetupRejectedSendingSetupOutcomeSum
+}
+
+// IsSendingSetupExpired reports whether SendingSetupOutcomeSum is SendingSetupExpired.
+func (s SendingSetupOutcomeSum) IsSendingSetupExpired() bool {
+	return s.Type == SendingSetupExpiredSendingSetupOutcomeSum
+}
+
+// IsSendingSetupConnected reports whether SendingSetupOutcomeSum is SendingSetupConnected.
+func (s SendingSetupOutcomeSum) IsSendingSetupConnected() bool {
+	return s.Type == SendingSetupConnectedSendingSetupOutcomeSum
+}
+
+// IsSendingSetupSenderRequired reports whether SendingSetupOutcomeSum is SendingSetupSenderRequired.
+func (s SendingSetupOutcomeSum) IsSendingSetupSenderRequired() bool {
+	return s.Type == SendingSetupSenderRequiredSendingSetupOutcomeSum
+}
+
+// IsSendingSetupUnconfirmed reports whether SendingSetupOutcomeSum is SendingSetupUnconfirmed.
+func (s SendingSetupOutcomeSum) IsSendingSetupUnconfirmed() bool {
+	return s.Type == SendingSetupUnconfirmedSendingSetupOutcomeSum
+}
+
+// SetSendingSetupMissing sets SendingSetupOutcomeSum to SendingSetupMissing.
+func (s *SendingSetupOutcomeSum) SetSendingSetupMissing(v SendingSetupMissing) {
+	s.Type = SendingSetupMissingSendingSetupOutcomeSum
+	s.SendingSetupMissing = v
+}
+
+// GetSendingSetupMissing returns SendingSetupMissing and true boolean if SendingSetupOutcomeSum is SendingSetupMissing.
+func (s SendingSetupOutcomeSum) GetSendingSetupMissing() (v SendingSetupMissing, ok bool) {
+	if !s.IsSendingSetupMissing() {
+		return v, false
+	}
+	return s.SendingSetupMissing, true
+}
+
+// NewSendingSetupMissingSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupMissing.
+func NewSendingSetupMissingSendingSetupOutcomeSum(v SendingSetupMissing) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupMissing(v)
+	return s
+}
+
+// SetSendingSetupPending sets SendingSetupOutcomeSum to SendingSetupPending.
+func (s *SendingSetupOutcomeSum) SetSendingSetupPending(v SendingSetupPending) {
+	s.Type = SendingSetupPendingSendingSetupOutcomeSum
+	s.SendingSetupPending = v
+}
+
+// GetSendingSetupPending returns SendingSetupPending and true boolean if SendingSetupOutcomeSum is SendingSetupPending.
+func (s SendingSetupOutcomeSum) GetSendingSetupPending() (v SendingSetupPending, ok bool) {
+	if !s.IsSendingSetupPending() {
+		return v, false
+	}
+	return s.SendingSetupPending, true
+}
+
+// NewSendingSetupPendingSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupPending.
+func NewSendingSetupPendingSendingSetupOutcomeSum(v SendingSetupPending) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupPending(v)
+	return s
+}
+
+// SetSendingSetupRetryable sets SendingSetupOutcomeSum to SendingSetupRetryable.
+func (s *SendingSetupOutcomeSum) SetSendingSetupRetryable(v SendingSetupRetryable) {
+	s.Type = SendingSetupRetryableSendingSetupOutcomeSum
+	s.SendingSetupRetryable = v
+}
+
+// GetSendingSetupRetryable returns SendingSetupRetryable and true boolean if SendingSetupOutcomeSum is SendingSetupRetryable.
+func (s SendingSetupOutcomeSum) GetSendingSetupRetryable() (v SendingSetupRetryable, ok bool) {
+	if !s.IsSendingSetupRetryable() {
+		return v, false
+	}
+	return s.SendingSetupRetryable, true
+}
+
+// NewSendingSetupRetryableSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupRetryable.
+func NewSendingSetupRetryableSendingSetupOutcomeSum(v SendingSetupRetryable) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupRetryable(v)
+	return s
+}
+
+// SetSendingSetupSaved sets SendingSetupOutcomeSum to SendingSetupSaved.
+func (s *SendingSetupOutcomeSum) SetSendingSetupSaved(v SendingSetupSaved) {
+	s.Type = SendingSetupSavedSendingSetupOutcomeSum
+	s.SendingSetupSaved = v
+}
+
+// GetSendingSetupSaved returns SendingSetupSaved and true boolean if SendingSetupOutcomeSum is SendingSetupSaved.
+func (s SendingSetupOutcomeSum) GetSendingSetupSaved() (v SendingSetupSaved, ok bool) {
+	if !s.IsSendingSetupSaved() {
+		return v, false
+	}
+	return s.SendingSetupSaved, true
+}
+
+// NewSendingSetupSavedSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupSaved.
+func NewSendingSetupSavedSendingSetupOutcomeSum(v SendingSetupSaved) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupSaved(v)
+	return s
+}
+
+// SetSendingSetupRejected sets SendingSetupOutcomeSum to SendingSetupRejected.
+func (s *SendingSetupOutcomeSum) SetSendingSetupRejected(v SendingSetupRejected) {
+	s.Type = SendingSetupRejectedSendingSetupOutcomeSum
+	s.SendingSetupRejected = v
+}
+
+// GetSendingSetupRejected returns SendingSetupRejected and true boolean if SendingSetupOutcomeSum is SendingSetupRejected.
+func (s SendingSetupOutcomeSum) GetSendingSetupRejected() (v SendingSetupRejected, ok bool) {
+	if !s.IsSendingSetupRejected() {
+		return v, false
+	}
+	return s.SendingSetupRejected, true
+}
+
+// NewSendingSetupRejectedSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupRejected.
+func NewSendingSetupRejectedSendingSetupOutcomeSum(v SendingSetupRejected) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupRejected(v)
+	return s
+}
+
+// SetSendingSetupExpired sets SendingSetupOutcomeSum to SendingSetupExpired.
+func (s *SendingSetupOutcomeSum) SetSendingSetupExpired(v SendingSetupExpired) {
+	s.Type = SendingSetupExpiredSendingSetupOutcomeSum
+	s.SendingSetupExpired = v
+}
+
+// GetSendingSetupExpired returns SendingSetupExpired and true boolean if SendingSetupOutcomeSum is SendingSetupExpired.
+func (s SendingSetupOutcomeSum) GetSendingSetupExpired() (v SendingSetupExpired, ok bool) {
+	if !s.IsSendingSetupExpired() {
+		return v, false
+	}
+	return s.SendingSetupExpired, true
+}
+
+// NewSendingSetupExpiredSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupExpired.
+func NewSendingSetupExpiredSendingSetupOutcomeSum(v SendingSetupExpired) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupExpired(v)
+	return s
+}
+
+// SetSendingSetupConnected sets SendingSetupOutcomeSum to SendingSetupConnected.
+func (s *SendingSetupOutcomeSum) SetSendingSetupConnected(v SendingSetupConnected) {
+	s.Type = SendingSetupConnectedSendingSetupOutcomeSum
+	s.SendingSetupConnected = v
+}
+
+// GetSendingSetupConnected returns SendingSetupConnected and true boolean if SendingSetupOutcomeSum is SendingSetupConnected.
+func (s SendingSetupOutcomeSum) GetSendingSetupConnected() (v SendingSetupConnected, ok bool) {
+	if !s.IsSendingSetupConnected() {
+		return v, false
+	}
+	return s.SendingSetupConnected, true
+}
+
+// NewSendingSetupConnectedSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupConnected.
+func NewSendingSetupConnectedSendingSetupOutcomeSum(v SendingSetupConnected) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupConnected(v)
+	return s
+}
+
+// SetSendingSetupSenderRequired sets SendingSetupOutcomeSum to SendingSetupSenderRequired.
+func (s *SendingSetupOutcomeSum) SetSendingSetupSenderRequired(v SendingSetupSenderRequired) {
+	s.Type = SendingSetupSenderRequiredSendingSetupOutcomeSum
+	s.SendingSetupSenderRequired = v
+}
+
+// GetSendingSetupSenderRequired returns SendingSetupSenderRequired and true boolean if SendingSetupOutcomeSum is SendingSetupSenderRequired.
+func (s SendingSetupOutcomeSum) GetSendingSetupSenderRequired() (v SendingSetupSenderRequired, ok bool) {
+	if !s.IsSendingSetupSenderRequired() {
+		return v, false
+	}
+	return s.SendingSetupSenderRequired, true
+}
+
+// NewSendingSetupSenderRequiredSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupSenderRequired.
+func NewSendingSetupSenderRequiredSendingSetupOutcomeSum(v SendingSetupSenderRequired) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupSenderRequired(v)
+	return s
+}
+
+// SetSendingSetupUnconfirmed sets SendingSetupOutcomeSum to SendingSetupUnconfirmed.
+func (s *SendingSetupOutcomeSum) SetSendingSetupUnconfirmed(v SendingSetupUnconfirmed) {
+	s.Type = SendingSetupUnconfirmedSendingSetupOutcomeSum
+	s.SendingSetupUnconfirmed = v
+}
+
+// GetSendingSetupUnconfirmed returns SendingSetupUnconfirmed and true boolean if SendingSetupOutcomeSum is SendingSetupUnconfirmed.
+func (s SendingSetupOutcomeSum) GetSendingSetupUnconfirmed() (v SendingSetupUnconfirmed, ok bool) {
+	if !s.IsSendingSetupUnconfirmed() {
+		return v, false
+	}
+	return s.SendingSetupUnconfirmed, true
+}
+
+// NewSendingSetupUnconfirmedSendingSetupOutcomeSum returns new SendingSetupOutcomeSum from SendingSetupUnconfirmed.
+func NewSendingSetupUnconfirmedSendingSetupOutcomeSum(v SendingSetupUnconfirmed) SendingSetupOutcomeSum {
+	var s SendingSetupOutcomeSum
+	s.SetSendingSetupUnconfirmed(v)
+	return s
+}
+
+// Ref: #/components/schemas/SendingSetupPending
+type SendingSetupPending struct {
+	State        SendingSetupPendingState `json:"state"`
+	ConnectionId OptEntityId              `json:"connectionId"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupPending) GetState() SendingSetupPendingState {
+	return s.State
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SendingSetupPending) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupPending) SetState(val SendingSetupPendingState) {
+	s.State = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SendingSetupPending) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+type SendingSetupPendingState string
+
+const (
+	SendingSetupPendingStatePending SendingSetupPendingState = "pending"
+)
+
+// AllValues returns all SendingSetupPendingState values.
+func (SendingSetupPendingState) AllValues() []SendingSetupPendingState {
+	return []SendingSetupPendingState{
+		SendingSetupPendingStatePending,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupPendingState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupPendingStatePending:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupPendingState) UnmarshalText(data []byte) error {
+	switch SendingSetupPendingState(data) {
+	case SendingSetupPendingStatePending:
+		*s = SendingSetupPendingStatePending
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupRejected
+type SendingSetupRejected struct {
+	State SendingSetupRejectedState `json:"state"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupRejected) GetState() SendingSetupRejectedState {
+	return s.State
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupRejected) SetState(val SendingSetupRejectedState) {
+	s.State = val
+}
+
+type SendingSetupRejectedState string
+
+const (
+	SendingSetupRejectedStateRejected SendingSetupRejectedState = "rejected"
+)
+
+// AllValues returns all SendingSetupRejectedState values.
+func (SendingSetupRejectedState) AllValues() []SendingSetupRejectedState {
+	return []SendingSetupRejectedState{
+		SendingSetupRejectedStateRejected,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupRejectedState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupRejectedStateRejected:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupRejectedState) UnmarshalText(data []byte) error {
+	switch SendingSetupRejectedState(data) {
+	case SendingSetupRejectedStateRejected:
+		*s = SendingSetupRejectedStateRejected
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupRetryable
+type SendingSetupRetryable struct {
+	State        SendingSetupRetryableState `json:"state"`
+	ConnectionId OptEntityId                `json:"connectionId"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupRetryable) GetState() SendingSetupRetryableState {
+	return s.State
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SendingSetupRetryable) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupRetryable) SetState(val SendingSetupRetryableState) {
+	s.State = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SendingSetupRetryable) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+type SendingSetupRetryableState string
+
+const (
+	SendingSetupRetryableStateRetryable SendingSetupRetryableState = "retryable"
+)
+
+// AllValues returns all SendingSetupRetryableState values.
+func (SendingSetupRetryableState) AllValues() []SendingSetupRetryableState {
+	return []SendingSetupRetryableState{
+		SendingSetupRetryableStateRetryable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupRetryableState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupRetryableStateRetryable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupRetryableState) UnmarshalText(data []byte) error {
+	switch SendingSetupRetryableState(data) {
+	case SendingSetupRetryableStateRetryable:
+		*s = SendingSetupRetryableStateRetryable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupSaved
+type SendingSetupSaved struct {
+	State        SendingSetupSavedState `json:"state"`
+	ConnectionId EntityId               `json:"connectionId"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupSaved) GetState() SendingSetupSavedState {
+	return s.State
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SendingSetupSaved) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupSaved) SetState(val SendingSetupSavedState) {
+	s.State = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SendingSetupSaved) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+type SendingSetupSavedState string
+
+const (
+	SendingSetupSavedStateSaved SendingSetupSavedState = "saved"
+)
+
+// AllValues returns all SendingSetupSavedState values.
+func (SendingSetupSavedState) AllValues() []SendingSetupSavedState {
+	return []SendingSetupSavedState{
+		SendingSetupSavedStateSaved,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupSavedState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupSavedStateSaved:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupSavedState) UnmarshalText(data []byte) error {
+	switch SendingSetupSavedState(data) {
+	case SendingSetupSavedStateSaved:
+		*s = SendingSetupSavedStateSaved
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SendingSetupSenderRequired
+type SendingSetupSenderRequired struct {
+	State        SendingSetupSenderRequiredState `json:"state"`
+	ConnectionId EntityId                        `json:"connectionId"`
+	// Safe field reasons from a refused sender setup.
+	Errors SendingSetupSenderRequiredErrors `json:"errors"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupSenderRequired) GetState() SendingSetupSenderRequiredState {
+	return s.State
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SendingSetupSenderRequired) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// GetErrors returns the value of Errors.
+func (s *SendingSetupSenderRequired) GetErrors() SendingSetupSenderRequiredErrors {
+	return s.Errors
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupSenderRequired) SetState(val SendingSetupSenderRequiredState) {
+	s.State = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SendingSetupSenderRequired) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+// SetErrors sets the value of Errors.
+func (s *SendingSetupSenderRequired) SetErrors(val SendingSetupSenderRequiredErrors) {
+	s.Errors = val
+}
+
+// Safe field reasons from a refused sender setup.
+type SendingSetupSenderRequiredErrors map[string][]string
+
+func (s *SendingSetupSenderRequiredErrors) init() SendingSetupSenderRequiredErrors {
+	m := *s
+	if m == nil {
+		m = map[string][]string{}
+		*s = m
+	}
+	return m
+}
+
+type SendingSetupSenderRequiredState string
+
+const (
+	SendingSetupSenderRequiredStateSenderRequired SendingSetupSenderRequiredState = "senderRequired"
+)
+
+// AllValues returns all SendingSetupSenderRequiredState values.
+func (SendingSetupSenderRequiredState) AllValues() []SendingSetupSenderRequiredState {
+	return []SendingSetupSenderRequiredState{
+		SendingSetupSenderRequiredStateSenderRequired,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupSenderRequiredState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupSenderRequiredStateSenderRequired:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupSenderRequiredState) UnmarshalText(data []byte) error {
+	switch SendingSetupSenderRequiredState(data) {
+	case SendingSetupSenderRequiredStateSenderRequired:
+		*s = SendingSetupSenderRequiredStateSenderRequired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SendingSetupSubmissionID uuid.UUID
+
+// Ref: #/components/schemas/SendingSetupUnconfirmed
+type SendingSetupUnconfirmed struct {
+	State        SendingSetupUnconfirmedState `json:"state"`
+	ConnectionId EntityId                     `json:"connectionId"`
+}
+
+// GetState returns the value of State.
+func (s *SendingSetupUnconfirmed) GetState() SendingSetupUnconfirmedState {
+	return s.State
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SendingSetupUnconfirmed) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// SetState sets the value of State.
+func (s *SendingSetupUnconfirmed) SetState(val SendingSetupUnconfirmedState) {
+	s.State = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SendingSetupUnconfirmed) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+type SendingSetupUnconfirmedState string
+
+const (
+	SendingSetupUnconfirmedStateUnconfirmed SendingSetupUnconfirmedState = "unconfirmed"
+)
+
+// AllValues returns all SendingSetupUnconfirmedState values.
+func (SendingSetupUnconfirmedState) AllValues() []SendingSetupUnconfirmedState {
+	return []SendingSetupUnconfirmedState{
+		SendingSetupUnconfirmedStateUnconfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSetupUnconfirmedState) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSetupUnconfirmedStateUnconfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSetupUnconfirmedState) UnmarshalText(data []byte) error {
+	switch SendingSetupUnconfirmedState(data) {
+	case SendingSetupUnconfirmedStateUnconfirmed:
+		*s = SendingSetupUnconfirmedStateUnconfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
@@ -64472,6 +66680,88 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	switch SentByLeafKind(data) {
 	case SentByLeafKindSentBy:
 		*s = SentByLeafKindSentBy
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SesAttachmentSettings
+type SesAttachmentSettings struct {
+	Kind             SesAttachmentSettingsKind `json:"kind"`
+	From             EmailAddress              `json:"from"`
+	FromName         string                    `json:"fromName"`
+	ConfigurationSet SiteSesConfigurationSet   `json:"configurationSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SesAttachmentSettings) GetKind() SesAttachmentSettingsKind {
+	return s.Kind
+}
+
+// GetFrom returns the value of From.
+func (s *SesAttachmentSettings) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *SesAttachmentSettings) GetFromName() string {
+	return s.FromName
+}
+
+// GetConfigurationSet returns the value of ConfigurationSet.
+func (s *SesAttachmentSettings) GetConfigurationSet() SiteSesConfigurationSet {
+	return s.ConfigurationSet
+}
+
+// SetKind sets the value of Kind.
+func (s *SesAttachmentSettings) SetKind(val SesAttachmentSettingsKind) {
+	s.Kind = val
+}
+
+// SetFrom sets the value of From.
+func (s *SesAttachmentSettings) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SesAttachmentSettings) SetFromName(val string) {
+	s.FromName = val
+}
+
+// SetConfigurationSet sets the value of ConfigurationSet.
+func (s *SesAttachmentSettings) SetConfigurationSet(val SiteSesConfigurationSet) {
+	s.ConfigurationSet = val
+}
+
+type SesAttachmentSettingsKind string
+
+const (
+	SesAttachmentSettingsKindConnectedSes SesAttachmentSettingsKind = "connectedSes"
+)
+
+// AllValues returns all SesAttachmentSettingsKind values.
+func (SesAttachmentSettingsKind) AllValues() []SesAttachmentSettingsKind {
+	return []SesAttachmentSettingsKind{
+		SesAttachmentSettingsKindConnectedSes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SesAttachmentSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SesAttachmentSettingsKindConnectedSes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SesAttachmentSettingsKind) UnmarshalText(data []byte) error {
+	switch SesAttachmentSettingsKind(data) {
+	case SesAttachmentSettingsKindConnectedSes:
+		*s = SesAttachmentSettingsKindConnectedSes
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -65489,6 +67779,272 @@ func (s *SetupScope) UnmarshalText(data []byte) error {
 		return nil
 	case SetupScopeWebhooksWrite:
 		*s = SetupScopeWebhooksWrite
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The template for omitting properties.
+// Ref: #/components/schemas/SetupSesSenderConfig
+type SetupSesSenderConfig struct {
+	Kind             SetupSesSenderConfigKind `json:"kind"`
+	From             EmailAddress             `json:"from"`
+	FromName         string                   `json:"fromName"`
+	ConfigurationSet SiteSesConfigurationSet  `json:"configurationSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetupSesSenderConfig) GetKind() SetupSesSenderConfigKind {
+	return s.Kind
+}
+
+// GetFrom returns the value of From.
+func (s *SetupSesSenderConfig) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *SetupSesSenderConfig) GetFromName() string {
+	return s.FromName
+}
+
+// GetConfigurationSet returns the value of ConfigurationSet.
+func (s *SetupSesSenderConfig) GetConfigurationSet() SiteSesConfigurationSet {
+	return s.ConfigurationSet
+}
+
+// SetKind sets the value of Kind.
+func (s *SetupSesSenderConfig) SetKind(val SetupSesSenderConfigKind) {
+	s.Kind = val
+}
+
+// SetFrom sets the value of From.
+func (s *SetupSesSenderConfig) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SetupSesSenderConfig) SetFromName(val string) {
+	s.FromName = val
+}
+
+// SetConfigurationSet sets the value of ConfigurationSet.
+func (s *SetupSesSenderConfig) SetConfigurationSet(val SiteSesConfigurationSet) {
+	s.ConfigurationSet = val
+}
+
+type SetupSesSenderConfigKind string
+
+const (
+	SetupSesSenderConfigKindConnectedSes SetupSesSenderConfigKind = "connectedSes"
+)
+
+// AllValues returns all SetupSesSenderConfigKind values.
+func (SetupSesSenderConfigKind) AllValues() []SetupSesSenderConfigKind {
+	return []SetupSesSenderConfigKind{
+		SetupSesSenderConfigKindConnectedSes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetupSesSenderConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetupSesSenderConfigKindConnectedSes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetupSesSenderConfigKind) UnmarshalText(data []byte) error {
+	switch SetupSesSenderConfigKind(data) {
+	case SetupSesSenderConfigKindConnectedSes:
+		*s = SetupSesSenderConfigKindConnectedSes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The template for omitting properties.
+// Ref: #/components/schemas/SetupSmsSenderConfig
+type SetupSmsSenderConfig struct {
+	Kind     SetupSmsSenderConfigKind `json:"kind"`
+	Settings SmsSenderSettings        `json:"settings"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetupSmsSenderConfig) GetKind() SetupSmsSenderConfigKind {
+	return s.Kind
+}
+
+// GetSettings returns the value of Settings.
+func (s *SetupSmsSenderConfig) GetSettings() SmsSenderSettings {
+	return s.Settings
+}
+
+// SetKind sets the value of Kind.
+func (s *SetupSmsSenderConfig) SetKind(val SetupSmsSenderConfigKind) {
+	s.Kind = val
+}
+
+// SetSettings sets the value of Settings.
+func (s *SetupSmsSenderConfig) SetSettings(val SmsSenderSettings) {
+	s.Settings = val
+}
+
+type SetupSmsSenderConfigKind string
+
+const (
+	SetupSmsSenderConfigKindConnectedSms SetupSmsSenderConfigKind = "connectedSms"
+)
+
+// AllValues returns all SetupSmsSenderConfigKind values.
+func (SetupSmsSenderConfigKind) AllValues() []SetupSmsSenderConfigKind {
+	return []SetupSmsSenderConfigKind{
+		SetupSmsSenderConfigKindConnectedSms,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetupSmsSenderConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetupSmsSenderConfigKindConnectedSms:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetupSmsSenderConfigKind) UnmarshalText(data []byte) error {
+	switch SetupSmsSenderConfigKind(data) {
+	case SetupSmsSenderConfigKindConnectedSms:
+		*s = SetupSmsSenderConfigKindConnectedSms
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The template for omitting properties.
+// Ref: #/components/schemas/SetupSmtpSenderConfig
+type SetupSmtpSenderConfig struct {
+	Kind     SetupSmtpSenderConfigKind `json:"kind"`
+	From     EmailAddress              `json:"from"`
+	FromName string                    `json:"fromName"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetupSmtpSenderConfig) GetKind() SetupSmtpSenderConfigKind {
+	return s.Kind
+}
+
+// GetFrom returns the value of From.
+func (s *SetupSmtpSenderConfig) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *SetupSmtpSenderConfig) GetFromName() string {
+	return s.FromName
+}
+
+// SetKind sets the value of Kind.
+func (s *SetupSmtpSenderConfig) SetKind(val SetupSmtpSenderConfigKind) {
+	s.Kind = val
+}
+
+// SetFrom sets the value of From.
+func (s *SetupSmtpSenderConfig) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SetupSmtpSenderConfig) SetFromName(val string) {
+	s.FromName = val
+}
+
+type SetupSmtpSenderConfigKind string
+
+const (
+	SetupSmtpSenderConfigKindConnectedSmtp SetupSmtpSenderConfigKind = "connectedSmtp"
+)
+
+// AllValues returns all SetupSmtpSenderConfigKind values.
+func (SetupSmtpSenderConfigKind) AllValues() []SetupSmtpSenderConfigKind {
+	return []SetupSmtpSenderConfigKind{
+		SetupSmtpSenderConfigKindConnectedSmtp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetupSmtpSenderConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetupSmtpSenderConfigKindConnectedSmtp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetupSmtpSenderConfigKind) UnmarshalText(data []byte) error {
+	switch SetupSmtpSenderConfigKind(data) {
+	case SetupSmtpSenderConfigKindConnectedSmtp:
+		*s = SetupSmtpSenderConfigKindConnectedSmtp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The template for omitting properties.
+// Ref: #/components/schemas/SetupTelegramSenderConfig
+type SetupTelegramSenderConfig struct {
+	Kind SetupTelegramSenderConfigKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetupTelegramSenderConfig) GetKind() SetupTelegramSenderConfigKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *SetupTelegramSenderConfig) SetKind(val SetupTelegramSenderConfigKind) {
+	s.Kind = val
+}
+
+type SetupTelegramSenderConfigKind string
+
+const (
+	SetupTelegramSenderConfigKindConnectedTelegram SetupTelegramSenderConfigKind = "connectedTelegram"
+)
+
+// AllValues returns all SetupTelegramSenderConfigKind values.
+func (SetupTelegramSenderConfigKind) AllValues() []SetupTelegramSenderConfigKind {
+	return []SetupTelegramSenderConfigKind{
+		SetupTelegramSenderConfigKindConnectedTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetupTelegramSenderConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetupTelegramSenderConfigKindConnectedTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetupTelegramSenderConfigKind) UnmarshalText(data []byte) error {
+	switch SetupTelegramSenderConfigKind(data) {
+	case SetupTelegramSenderConfigKindConnectedTelegram:
+		*s = SetupTelegramSenderConfigKindConnectedTelegram
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -69577,6 +72133,140 @@ func (s *SiteAuthSigninStartFound) SetSetCookie(val string) {
 // SiteAuthUndoEmailChangeOK is response for SiteAuthUndoEmailChange operation.
 type SiteAuthUndoEmailChangeOK struct{}
 
+// The review and its publication decision, read at the same revision.
+// Ref: #/components/schemas/SiteAutomationDraftReview
+type SiteAutomationDraftReview struct {
+	// The automation's revision the review was computed on (ADR 0119): Publish names the revision it
+	// approves.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the automation's draft since it was last published, earliest first; none
+	// when it has no draft.
+	Authors []Author `json:"authors"`
+	// Every host the links and images of the draft's messages reach (the live version's when it has no
+	// draft), and the host of every HTTP step URL the draft adds against the live version, each once and
+	// by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never
+	// its URL.
+	Hosts []ReviewHost `json:"hosts"`
+	// Structural warnings of the definition this review would publish. A warning alone never blocks
+	// Publish.
+	StructuralWarnings  []AutomationStructuralWarning `json:"structuralWarnings"`
+	PublicationDecision SitePublicationDecision       `json:"publicationDecision"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteAutomationDraftReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteAutomationDraftReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetHosts returns the value of Hosts.
+func (s *SiteAutomationDraftReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// GetStructuralWarnings returns the value of StructuralWarnings.
+func (s *SiteAutomationDraftReview) GetStructuralWarnings() []AutomationStructuralWarning {
+	return s.StructuralWarnings
+}
+
+// GetPublicationDecision returns the value of PublicationDecision.
+func (s *SiteAutomationDraftReview) GetPublicationDecision() SitePublicationDecision {
+	return s.PublicationDecision
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteAutomationDraftReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteAutomationDraftReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *SiteAutomationDraftReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
+}
+
+// SetStructuralWarnings sets the value of StructuralWarnings.
+func (s *SiteAutomationDraftReview) SetStructuralWarnings(val []AutomationStructuralWarning) {
+	s.StructuralWarnings = val
+}
+
+// SetPublicationDecision sets the value of PublicationDecision.
+func (s *SiteAutomationDraftReview) SetPublicationDecision(val SitePublicationDecision) {
+	s.PublicationDecision = val
+}
+
+// Paginated response.
+type SiteAutomationEnrollmentTargetsListOK struct {
+	// List of items.
+	Items []EnrollmentTarget `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteAutomationEnrollmentTargetsListOK) GetItems() []EnrollmentTarget {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteAutomationEnrollmentTargetsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteAutomationEnrollmentTargetsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteAutomationEnrollmentTargetsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteAutomationEnrollmentTargetsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteAutomationEnrollmentTargetsListOK) SetItems(val []EnrollmentTarget) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteAutomationEnrollmentTargetsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteAutomationEnrollmentTargetsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteAutomationEnrollmentTargetsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteAutomationEnrollmentTargetsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // Automation resource used by the site UI.
 // Ref: #/components/schemas/SiteAutomationResource
 type SiteAutomationResource struct {
@@ -69591,6 +72281,8 @@ type SiteAutomationResource struct {
 	PublicName NilName `json:"publicName"`
 	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
 	ActivityState AutomationActivityState `json:"activityState"`
+	// The publication action available for this saved version.
+	PublicationDecision SitePublicationDecision `json:"publicationDecision"`
 	// What it does now: the version new enrollments begin on; null until first published.
 	Live NilAutomationVersion `json:"live"`
 	// Observation progress and the most recent gap for a live Segment Trigger.
@@ -69645,6 +72337,11 @@ func (s *SiteAutomationResource) GetPublicName() NilName {
 // GetActivityState returns the value of ActivityState.
 func (s *SiteAutomationResource) GetActivityState() AutomationActivityState {
 	return s.ActivityState
+}
+
+// GetPublicationDecision returns the value of PublicationDecision.
+func (s *SiteAutomationResource) GetPublicationDecision() SitePublicationDecision {
+	return s.PublicationDecision
 }
 
 // GetLive returns the value of Live.
@@ -69725,6 +72422,11 @@ func (s *SiteAutomationResource) SetPublicName(val NilName) {
 // SetActivityState sets the value of ActivityState.
 func (s *SiteAutomationResource) SetActivityState(val AutomationActivityState) {
 	s.ActivityState = val
+}
+
+// SetPublicationDecision sets the value of PublicationDecision.
+func (s *SiteAutomationResource) SetPublicationDecision(val SitePublicationDecision) {
+	s.PublicationDecision = val
 }
 
 // SetLive sets the value of Live.
@@ -71654,6 +74356,45 @@ func (s *SiteConnectedSmtpConfigKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/SiteConnectionDependencies
+type SiteConnectionDependencies struct {
+	Senders []ConnectionSender `json:"senders"`
+	// An order subscription must be released before the Connection can be removed.
+	OrderSubscription bool `json:"orderSubscription"`
+	// Null when there is no business blocker.
+	DeleteBlockedBy NilConnectionDeleteBlocker `json:"deleteBlockedBy"`
+}
+
+// GetSenders returns the value of Senders.
+func (s *SiteConnectionDependencies) GetSenders() []ConnectionSender {
+	return s.Senders
+}
+
+// GetOrderSubscription returns the value of OrderSubscription.
+func (s *SiteConnectionDependencies) GetOrderSubscription() bool {
+	return s.OrderSubscription
+}
+
+// GetDeleteBlockedBy returns the value of DeleteBlockedBy.
+func (s *SiteConnectionDependencies) GetDeleteBlockedBy() NilConnectionDeleteBlocker {
+	return s.DeleteBlockedBy
+}
+
+// SetSenders sets the value of Senders.
+func (s *SiteConnectionDependencies) SetSenders(val []ConnectionSender) {
+	s.Senders = val
+}
+
+// SetOrderSubscription sets the value of OrderSubscription.
+func (s *SiteConnectionDependencies) SetOrderSubscription(val bool) {
+	s.OrderSubscription = val
+}
+
+// SetDeleteBlockedBy sets the value of DeleteBlockedBy.
+func (s *SiteConnectionDependencies) SetDeleteBlockedBy(val NilConnectionDeleteBlocker) {
+	s.DeleteBlockedBy = val
 }
 
 // Ref: #/components/schemas/SiteConnectionOAuthRedirect
@@ -77850,7 +80591,6 @@ type SiteIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                         SiteIntegrationConfigInputSumType
 	SiteConnectedSmtpConfigInput SiteConnectedSmtpConfigInput
-	InboxConfigInput             InboxConfigInput
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 	SiteConnectedSesConfigInput  SiteConnectedSesConfigInput
@@ -77862,7 +80602,6 @@ type SiteIntegrationConfigInputSumType string
 // Possible values for SiteIntegrationConfigInputSumType.
 const (
 	SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "connectedSmtp"
-	InboxConfigInputSiteIntegrationConfigInputSum             SiteIntegrationConfigInputSumType = "inbox"
 	ConnectedTelegramConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputSiteIntegrationConfigInputSum      SiteIntegrationConfigInputSumType = "connectedSms"
 	SiteConnectedSesConfigInputSiteIntegrationConfigInputSum  SiteIntegrationConfigInputSumType = "connectedSes"
@@ -77871,11 +80610,6 @@ const (
 // IsSiteConnectedSmtpConfigInput reports whether SiteIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
 func (s SiteIntegrationConfigInputSum) IsSiteConnectedSmtpConfigInput() bool {
 	return s.Type == SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum
-}
-
-// IsInboxConfigInput reports whether SiteIntegrationConfigInputSum is InboxConfigInput.
-func (s SiteIntegrationConfigInputSum) IsInboxConfigInput() bool {
-	return s.Type == InboxConfigInputSiteIntegrationConfigInputSum
 }
 
 // IsConnectedTelegramConfigInput reports whether SiteIntegrationConfigInputSum is ConnectedTelegramConfigInput.
@@ -77911,27 +80645,6 @@ func (s SiteIntegrationConfigInputSum) GetSiteConnectedSmtpConfigInput() (v Site
 func NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum(v SiteConnectedSmtpConfigInput) SiteIntegrationConfigInputSum {
 	var s SiteIntegrationConfigInputSum
 	s.SetSiteConnectedSmtpConfigInput(v)
-	return s
-}
-
-// SetInboxConfigInput sets SiteIntegrationConfigInputSum to InboxConfigInput.
-func (s *SiteIntegrationConfigInputSum) SetInboxConfigInput(v InboxConfigInput) {
-	s.Type = InboxConfigInputSiteIntegrationConfigInputSum
-	s.InboxConfigInput = v
-}
-
-// GetInboxConfigInput returns InboxConfigInput and true boolean if SiteIntegrationConfigInputSum is InboxConfigInput.
-func (s SiteIntegrationConfigInputSum) GetInboxConfigInput() (v InboxConfigInput, ok bool) {
-	if !s.IsInboxConfigInput() {
-		return v, false
-	}
-	return s.InboxConfigInput, true
-}
-
-// NewInboxConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from InboxConfigInput.
-func NewInboxConfigInputSiteIntegrationConfigInputSum(v InboxConfigInput) SiteIntegrationConfigInputSum {
-	var s SiteIntegrationConfigInputSum
-	s.SetInboxConfigInput(v)
 	return s
 }
 
@@ -78345,6 +81058,10 @@ type SiteIntegrationResource struct {
 	AuthorizationRefused OptBool `json:"authorizationRefused"`
 	// Provider config, its secrets blank.
 	Config SiteIntegrationConfig `json:"config"`
+	// Current sender settings in the save operation's shape, when this Member may edit them.
+	EditableSettings OptEditableSenderSettings `json:"editableSettings"`
+	// Initial sender settings when the Member must explicitly attach a Connection.
+	AttachmentSettings OptSenderAttachmentSettings `json:"attachmentSettings"`
 	// The Inbound adapter this Integration's provider callbacks are read with, with its settings; null
 	// when it names none.
 	Inbound NilSiteInbound `json:"inbound"`
@@ -78424,6 +81141,16 @@ func (s *SiteIntegrationResource) GetAuthorizationRefused() OptBool {
 // GetConfig returns the value of Config.
 func (s *SiteIntegrationResource) GetConfig() SiteIntegrationConfig {
 	return s.Config
+}
+
+// GetEditableSettings returns the value of EditableSettings.
+func (s *SiteIntegrationResource) GetEditableSettings() OptEditableSenderSettings {
+	return s.EditableSettings
+}
+
+// GetAttachmentSettings returns the value of AttachmentSettings.
+func (s *SiteIntegrationResource) GetAttachmentSettings() OptSenderAttachmentSettings {
+	return s.AttachmentSettings
 }
 
 // GetInbound returns the value of Inbound.
@@ -78519,6 +81246,16 @@ func (s *SiteIntegrationResource) SetAuthorizationRefused(val OptBool) {
 // SetConfig sets the value of Config.
 func (s *SiteIntegrationResource) SetConfig(val SiteIntegrationConfig) {
 	s.Config = val
+}
+
+// SetEditableSettings sets the value of EditableSettings.
+func (s *SiteIntegrationResource) SetEditableSettings(val OptEditableSenderSettings) {
+	s.EditableSettings = val
+}
+
+// SetAttachmentSettings sets the value of AttachmentSettings.
+func (s *SiteIntegrationResource) SetAttachmentSettings(val OptSenderAttachmentSettings) {
+	s.AttachmentSettings = val
 }
 
 // SetInbound sets the value of Inbound.
@@ -84275,12 +87012,13 @@ type SiteProviderCatalogEntry struct {
 	Description          string  `json:"description"`
 	DocumentationUrl     string  `json:"documentationUrl"`
 	// How far the adapter is along; absent when its manifest names none.
-	Maturity      OptProviderMaturity  `json:"maturity"`
-	Categories    []ProviderCategory   `json:"categories"`
-	Capabilities  []ProviderCapability `json:"capabilities"`
-	Setup         ProviderSetup        `json:"setup"`
-	AccountSchema string               `json:"accountSchema"`
-	SmsSendSchema string               `json:"smsSendSchema"`
+	Maturity        OptProviderMaturity  `json:"maturity"`
+	Categories      []ProviderCategory   `json:"categories"`
+	Capabilities    []ProviderCapability `json:"capabilities"`
+	Setup           ProviderSetup        `json:"setup"`
+	AccountSchema   string               `json:"accountSchema"`
+	SmsSendSchema   string               `json:"smsSendSchema"`
+	SenderSetupMode OptSenderSetupMode   `json:"senderSetupMode"`
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash         string                  `json:"logoHash"`
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
@@ -84349,6 +87087,11 @@ func (s *SiteProviderCatalogEntry) GetAccountSchema() string {
 // GetSmsSendSchema returns the value of SmsSendSchema.
 func (s *SiteProviderCatalogEntry) GetSmsSendSchema() string {
 	return s.SmsSendSchema
+}
+
+// GetSenderSetupMode returns the value of SenderSetupMode.
+func (s *SiteProviderCatalogEntry) GetSenderSetupMode() OptSenderSetupMode {
+	return s.SenderSetupMode
 }
 
 // GetLogoHash returns the value of LogoHash.
@@ -84424,6 +87167,11 @@ func (s *SiteProviderCatalogEntry) SetAccountSchema(val string) {
 // SetSmsSendSchema sets the value of SmsSendSchema.
 func (s *SiteProviderCatalogEntry) SetSmsSendSchema(val string) {
 	s.SmsSendSchema = val
+}
+
+// SetSenderSetupMode sets the value of SenderSetupMode.
+func (s *SiteProviderCatalogEntry) SetSenderSetupMode(val OptSenderSetupMode) {
+	s.SenderSetupMode = val
 }
 
 // SetLogoHash sets the value of LogoHash.
@@ -84530,6 +87278,70 @@ type SitePublicConfirmationsPerformNoContent struct{}
 
 // SitePublicInvitationsAcceptOK is response for SitePublicInvitationsAccept operation.
 type SitePublicInvitationsAcceptOK struct{}
+
+// The action offered for the saved definition, or why no action is offered.
+// Ref: #/components/schemas/SitePublicationDecision
+type SitePublicationDecision string
+
+const (
+	SitePublicationDecisionPublish          SitePublicationDecision = "publish"
+	SitePublicationDecisionResume           SitePublicationDecision = "resume"
+	SitePublicationDecisionNothingToPublish SitePublicationDecision = "nothingToPublish"
+	SitePublicationDecisionArchived         SitePublicationDecision = "archived"
+	SitePublicationDecisionDiscarded        SitePublicationDecision = "discarded"
+)
+
+// AllValues returns all SitePublicationDecision values.
+func (SitePublicationDecision) AllValues() []SitePublicationDecision {
+	return []SitePublicationDecision{
+		SitePublicationDecisionPublish,
+		SitePublicationDecisionResume,
+		SitePublicationDecisionNothingToPublish,
+		SitePublicationDecisionArchived,
+		SitePublicationDecisionDiscarded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePublicationDecision) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePublicationDecisionPublish:
+		return []byte(s), nil
+	case SitePublicationDecisionResume:
+		return []byte(s), nil
+	case SitePublicationDecisionNothingToPublish:
+		return []byte(s), nil
+	case SitePublicationDecisionArchived:
+		return []byte(s), nil
+	case SitePublicationDecisionDiscarded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePublicationDecision) UnmarshalText(data []byte) error {
+	switch SitePublicationDecision(data) {
+	case SitePublicationDecisionPublish:
+		*s = SitePublicationDecisionPublish
+		return nil
+	case SitePublicationDecisionResume:
+		*s = SitePublicationDecisionResume
+		return nil
+	case SitePublicationDecisionNothingToPublish:
+		*s = SitePublicationDecisionNothingToPublish
+		return nil
+	case SitePublicationDecisionArchived:
+		*s = SitePublicationDecisionArchived
+		return nil
+	case SitePublicationDecisionDiscarded:
+		*s = SitePublicationDecisionDiscarded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Ref: #/components/schemas/SiteRecentActivity
 type SiteRecentActivity struct {
@@ -86106,6 +88918,60 @@ func (s *SiteRuleActionInput) SetHasSecret(val OptBool) {
 	s.HasSecret = val
 }
 
+// The review and its publication decision, read at the same revision.
+// Ref: #/components/schemas/SiteRuleDraftReview
+type SiteRuleDraftReview struct {
+	// The rule's revision the review was computed on (ADR 0119): Publish names the revision it approves.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the rule's draft since it was last published, earliest first; none when
+	// it has no draft.
+	Authors []Author `json:"authors"`
+	// The host of every HTTP Action URL the draft adds against the live version, each once and by name;
+	// none when it has no draft. Only the host is shown, never the URL.
+	Hosts               []ReviewHost            `json:"hosts"`
+	PublicationDecision SitePublicationDecision `json:"publicationDecision"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteRuleDraftReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteRuleDraftReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetHosts returns the value of Hosts.
+func (s *SiteRuleDraftReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// GetPublicationDecision returns the value of PublicationDecision.
+func (s *SiteRuleDraftReview) GetPublicationDecision() SitePublicationDecision {
+	return s.PublicationDecision
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteRuleDraftReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteRuleDraftReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *SiteRuleDraftReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
+}
+
+// SetPublicationDecision sets the value of PublicationDecision.
+func (s *SiteRuleDraftReview) SetPublicationDecision(val SitePublicationDecision) {
+	s.PublicationDecision = val
+}
+
 // Paginated response.
 type SiteRuleFiringsListOK struct {
 	// List of items.
@@ -86248,6 +89114,8 @@ type SiteRuleResource struct {
 	Actions []SiteRuleAction `json:"actions"`
 	// Whether it acts: active reacts to Events, inactive acts on nothing.
 	ActivityState RuleActivityState `json:"activityState"`
+	// The publication action available for this saved version.
+	PublicationDecision SitePublicationDecision `json:"publicationDecision"`
 	// What the Rule does now; null until it is first published.
 	Live NilSiteRuleVersion `json:"live"`
 	// Unpublished changes, the one version above live; null when there are none.
@@ -86297,6 +89165,11 @@ func (s *SiteRuleResource) GetActions() []SiteRuleAction {
 // GetActivityState returns the value of ActivityState.
 func (s *SiteRuleResource) GetActivityState() RuleActivityState {
 	return s.ActivityState
+}
+
+// GetPublicationDecision returns the value of PublicationDecision.
+func (s *SiteRuleResource) GetPublicationDecision() SitePublicationDecision {
+	return s.PublicationDecision
 }
 
 // GetLive returns the value of Live.
@@ -86367,6 +89240,11 @@ func (s *SiteRuleResource) SetActions(val []SiteRuleAction) {
 // SetActivityState sets the value of ActivityState.
 func (s *SiteRuleResource) SetActivityState(val RuleActivityState) {
 	s.ActivityState = val
+}
+
+// SetPublicationDecision sets the value of PublicationDecision.
+func (s *SiteRuleResource) SetPublicationDecision(val SitePublicationDecision) {
+	s.PublicationDecision = val
 }
 
 // SetLive sets the value of Live.
@@ -94806,6 +97684,8 @@ type SiteUpdateAutomationInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `activityState` as read: taken and ignored.
 	ActivityState jx.Raw `json:"activityState"`
+	// The resource's `publicationDecision` as read: taken and ignored.
+	PublicationDecision jx.Raw `json:"publicationDecision"`
 	// The resource's `live` as read: taken and ignored.
 	Live jx.Raw `json:"live"`
 	// The resource's `segmentObservation` as read: taken and ignored.
@@ -94873,6 +97753,11 @@ func (s *SiteUpdateAutomationInput) GetID() jx.Raw {
 // GetActivityState returns the value of ActivityState.
 func (s *SiteUpdateAutomationInput) GetActivityState() jx.Raw {
 	return s.ActivityState
+}
+
+// GetPublicationDecision returns the value of PublicationDecision.
+func (s *SiteUpdateAutomationInput) GetPublicationDecision() jx.Raw {
+	return s.PublicationDecision
 }
 
 // GetLive returns the value of Live.
@@ -94973,6 +97858,11 @@ func (s *SiteUpdateAutomationInput) SetID(val jx.Raw) {
 // SetActivityState sets the value of ActivityState.
 func (s *SiteUpdateAutomationInput) SetActivityState(val jx.Raw) {
 	s.ActivityState = val
+}
+
+// SetPublicationDecision sets the value of PublicationDecision.
+func (s *SiteUpdateAutomationInput) SetPublicationDecision(val jx.Raw) {
+	s.PublicationDecision = val
 }
 
 // SetLive sets the value of Live.
@@ -95770,6 +98660,10 @@ type SiteUpdateIntegrationInput struct {
 	AuthorizationRefused jx.Raw `json:"authorizationRefused"`
 	// The resource's `config` as read: taken and ignored.
 	Config jx.Raw `json:"config"`
+	// The resource's `editableSettings` as read: taken and ignored.
+	EditableSettings jx.Raw `json:"editableSettings"`
+	// The resource's `attachmentSettings` as read: taken and ignored.
+	AttachmentSettings jx.Raw `json:"attachmentSettings"`
 	// The resource's `inboundAdapters` as read: taken and ignored.
 	InboundAdapters jx.Raw `json:"inboundAdapters"`
 	// The resource's `hookUrl` as read: taken and ignored.
@@ -95849,6 +98743,16 @@ func (s *SiteUpdateIntegrationInput) GetAuthorizationRefused() jx.Raw {
 // GetConfig returns the value of Config.
 func (s *SiteUpdateIntegrationInput) GetConfig() jx.Raw {
 	return s.Config
+}
+
+// GetEditableSettings returns the value of EditableSettings.
+func (s *SiteUpdateIntegrationInput) GetEditableSettings() jx.Raw {
+	return s.EditableSettings
+}
+
+// GetAttachmentSettings returns the value of AttachmentSettings.
+func (s *SiteUpdateIntegrationInput) GetAttachmentSettings() jx.Raw {
+	return s.AttachmentSettings
 }
 
 // GetInboundAdapters returns the value of InboundAdapters.
@@ -95949,6 +98853,16 @@ func (s *SiteUpdateIntegrationInput) SetAuthorizationRefused(val jx.Raw) {
 // SetConfig sets the value of Config.
 func (s *SiteUpdateIntegrationInput) SetConfig(val jx.Raw) {
 	s.Config = val
+}
+
+// SetEditableSettings sets the value of EditableSettings.
+func (s *SiteUpdateIntegrationInput) SetEditableSettings(val jx.Raw) {
+	s.EditableSettings = val
+}
+
+// SetAttachmentSettings sets the value of AttachmentSettings.
+func (s *SiteUpdateIntegrationInput) SetAttachmentSettings(val jx.Raw) {
+	s.AttachmentSettings = val
 }
 
 // SetInboundAdapters sets the value of InboundAdapters.
@@ -96276,6 +99190,8 @@ type SiteUpdateRuleInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `activityState` as read: taken and ignored.
 	ActivityState jx.Raw `json:"activityState"`
+	// The resource's `publicationDecision` as read: taken and ignored.
+	PublicationDecision jx.Raw `json:"publicationDecision"`
 	// The resource's `live` as read: taken and ignored.
 	Live jx.Raw `json:"live"`
 	// The resource's `draft` as read: taken and ignored.
@@ -96322,6 +99238,11 @@ func (s *SiteUpdateRuleInput) GetID() jx.Raw {
 // GetActivityState returns the value of ActivityState.
 func (s *SiteUpdateRuleInput) GetActivityState() jx.Raw {
 	return s.ActivityState
+}
+
+// GetPublicationDecision returns the value of PublicationDecision.
+func (s *SiteUpdateRuleInput) GetPublicationDecision() jx.Raw {
+	return s.PublicationDecision
 }
 
 // GetLive returns the value of Live.
@@ -96392,6 +99313,11 @@ func (s *SiteUpdateRuleInput) SetID(val jx.Raw) {
 // SetActivityState sets the value of ActivityState.
 func (s *SiteUpdateRuleInput) SetActivityState(val jx.Raw) {
 	s.ActivityState = val
+}
+
+// SetPublicationDecision sets the value of PublicationDecision.
+func (s *SiteUpdateRuleInput) SetPublicationDecision(val jx.Raw) {
+	s.PublicationDecision = val
 }
 
 // SetLive sets the value of Live.
@@ -101016,6 +103942,77 @@ func (s *SmsUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/SmtpAttachmentSettings
+type SmtpAttachmentSettings struct {
+	Kind     SmtpAttachmentSettingsKind `json:"kind"`
+	From     EmailAddress               `json:"from"`
+	FromName string                     `json:"fromName"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SmtpAttachmentSettings) GetKind() SmtpAttachmentSettingsKind {
+	return s.Kind
+}
+
+// GetFrom returns the value of From.
+func (s *SmtpAttachmentSettings) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *SmtpAttachmentSettings) GetFromName() string {
+	return s.FromName
+}
+
+// SetKind sets the value of Kind.
+func (s *SmtpAttachmentSettings) SetKind(val SmtpAttachmentSettingsKind) {
+	s.Kind = val
+}
+
+// SetFrom sets the value of From.
+func (s *SmtpAttachmentSettings) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SmtpAttachmentSettings) SetFromName(val string) {
+	s.FromName = val
+}
+
+type SmtpAttachmentSettingsKind string
+
+const (
+	SmtpAttachmentSettingsKindConnectedSmtp SmtpAttachmentSettingsKind = "connectedSmtp"
+)
+
+// AllValues returns all SmtpAttachmentSettingsKind values.
+func (SmtpAttachmentSettingsKind) AllValues() []SmtpAttachmentSettingsKind {
+	return []SmtpAttachmentSettingsKind{
+		SmtpAttachmentSettingsKindConnectedSmtp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmtpAttachmentSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SmtpAttachmentSettingsKindConnectedSmtp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmtpAttachmentSettingsKind) UnmarshalText(data []byte) error {
+	switch SmtpAttachmentSettingsKind(data) {
+	case SmtpAttachmentSettingsKindConnectedSmtp:
+		*s = SmtpAttachmentSettingsKindConnectedSmtp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type SnsTopicArn string
 
 // A Workspace the User is the only Owner of, which blocks User deletion.
@@ -105326,6 +108323,55 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/TelegramAttachmentSettings
+type TelegramAttachmentSettings struct {
+	Kind TelegramAttachmentSettingsKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *TelegramAttachmentSettings) GetKind() TelegramAttachmentSettingsKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *TelegramAttachmentSettings) SetKind(val TelegramAttachmentSettingsKind) {
+	s.Kind = val
+}
+
+type TelegramAttachmentSettingsKind string
+
+const (
+	TelegramAttachmentSettingsKindConnectedTelegram TelegramAttachmentSettingsKind = "connectedTelegram"
+)
+
+// AllValues returns all TelegramAttachmentSettingsKind values.
+func (TelegramAttachmentSettingsKind) AllValues() []TelegramAttachmentSettingsKind {
+	return []TelegramAttachmentSettingsKind{
+		TelegramAttachmentSettingsKindConnectedTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramAttachmentSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramAttachmentSettingsKindConnectedTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramAttachmentSettingsKind) UnmarshalText(data []byte) error {
+	switch TelegramAttachmentSettingsKind(data) {
+	case TelegramAttachmentSettingsKindConnectedTelegram:
+		*s = TelegramAttachmentSettingsKindConnectedTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The public details of a System event. The containing history row supplies identity and time.
 // Ref: #/components/schemas/TelegramBoundHistoryEvent
 type TelegramBoundHistoryEvent struct {
@@ -106230,6 +109276,22 @@ func (s *TelegramReturnEventProperties) SetTopicId(val OptInt64) {
 // SetAutomationId sets the value of AutomationId.
 func (s *TelegramReturnEventProperties) SetAutomationId(val OptInt64) {
 	s.AutomationId = val
+}
+
+// Ref: #/components/schemas/TelegramSetupRepairStatus
+type TelegramSetupRepairStatus struct {
+	// The account has an unresolved attempt to register its bot's webhook.
+	Required bool `json:"required"`
+}
+
+// GetRequired returns the value of Required.
+func (s *TelegramSetupRepairStatus) GetRequired() bool {
+	return s.Required
+}
+
+// SetRequired sets the value of Required.
+func (s *TelegramSetupRepairStatus) SetRequired(val bool) {
+	s.Required = val
 }
 
 // A Telegram start link: the person who opens it and presses Start binds their chat to the contact it
@@ -107575,6 +110637,22 @@ func (s *TwilioSecret) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/TwilioSetupRepairStatus
+type TwilioSetupRepairStatus struct {
+	// The account has an unresolved attempt to configure a sender's callback.
+	Required bool `json:"required"`
+}
+
+// GetRequired returns the value of Required.
+func (s *TwilioSetupRepairStatus) GetRequired() bool {
+	return s.Required
+}
+
+// SetRequired sets the value of Required.
+func (s *TwilioSetupRepairStatus) SetRequired(val bool) {
+	s.Required = val
 }
 
 // Update the Connection's name. Supplied settings are verified for the same Provider account before

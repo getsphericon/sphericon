@@ -17,7 +17,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   agentConnectionAuthor,
   EMPTY_CONDITION,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   page,
   ruleAction,
   ruleRead,
@@ -196,15 +196,15 @@ test('publishing a draft rule calls publish and refreshes the list', async () =>
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page(listed))
     }),
-    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      const live = {
+      const live = ruleRead({
         ...WELCOME,
         activityState: 'active' as const,
         live: WELCOME.draft,
         draft: null,
-      }
+      })
       listed = [live]
       return HttpResponse.json(live)
     }),
@@ -229,7 +229,7 @@ test('Publish from the row menu names the revision its review was read on, and a
   const bodies: unknown[] = []
   worker.use(
     handleSiteRulesList({ body: page([WELCOME]) }),
-    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
+    handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
     handleSiteRulesPublish(async ({ request }) => {
       bodies.push(await request.json())
       return problem(409, { title: 'Changed', code: 'revision_changed' })
@@ -254,6 +254,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
     handleSiteRulesReview(({ params }) => {
       reviewed.push(params.id)
       return HttpResponse.json({
+        publicationDecision: 'publish',
         revision: 1,
         authors: [agentConnectionAuthor('agent.example')],
         hosts: [{ host: 'hooks.example.net', new: false, uses: [HostUse.HTTP] }],
@@ -322,7 +323,7 @@ test('deactivating an active rule asks first, then calls deactivate', async () =
 test('a failed publish shows the problem', async () => {
   worker.use(
     handleSiteRulesList({ body: page([WELCOME]) }),
-    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteRulesPublish(() => problem(400, { detail: 'a Rule needs an Action' })),
   )
 

@@ -1,4 +1,4 @@
-import { Badge, Box, Button, EmptyState, Group, Menu, Stack, Text, Title } from '@mantine/core'
+import { Badge, Box, EmptyState, Group, Menu, Stack, Text, Title } from '@mantine/core'
 import {
   IconAdjustments,
   IconInbox,
@@ -7,7 +7,7 @@ import {
   IconStar,
   IconTrash,
 } from '@tabler/icons-react'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -15,15 +15,11 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
 import { senderDomain } from '../../components/sending-setup/senderDomain.ts'
-import {
-  missingSenderFeedback,
-  senderSetupOptions,
-} from '../../components/sending-setup/senderSetup.ts'
+import { deliveryFeedback, senderSetupOptions } from '../../components/sending-setup/senderSetup.ts'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteIntegrationsListOptions,
@@ -32,37 +28,23 @@ import {
 import type {
   ConnectionResource,
   IntegrationChannel,
-  SiteIntegrationConfig,
   SiteIntegrationResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
+import { Route as noticesRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
+import { Route as editSenderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
 import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { CredentialsModal } from './CredentialsModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
 import { useSenderActions } from './useSenderActions.ts'
-
-const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
-  smtp: true,
-  connectedSmtp: true,
-  ses: true,
-  sesCompatible: true,
-  connectedSes: true,
-  connectedSms: true,
-  inbox: false,
-  telegram: true,
-  connectedTelegram: false,
-  twilioApiKey: false,
-  twilioAuthToken: false,
-}
 
 // The Workspace's providers, read by the list and by the inbound settings. A deleted one is not listed.
 const integrationsOptions = (workspaceId: string) =>
@@ -81,45 +63,31 @@ function IntegrationsList({
   workspaceId,
   canManage,
   sendingAccounts,
-  senderId,
   onMakeDefault,
   onToggleSender,
   onEditLimits,
-  onInbound,
   onDelete,
 }: {
   workspaceId: string
   canManage: boolean
   sendingAccounts: SendingAccount[]
-  senderId?: string | undefined
   onMakeDefault: (record: SiteIntegrationResource) => void
   onToggleSender: (record: SiteIntegrationResource) => void
   onEditLimits: (record: SiteIntegrationResource) => void
-  onInbound: (record: SiteIntegrationResource) => void
   onDelete: (record: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
   const listOptions = integrationsOptions(workspaceId)
-  const { data } = useSuspenseQuery(listOptions)
-  const records = senderId ? data.filter((record) => record.id === senderId) : data
-  const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
+  const { data: records } = useSuspenseQuery(listOptions)
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const selected = records.find((record) => record.id === issuesId)
-  // A sender without a Connection has its own settings until it is attached to an account.
   const senderLink = (record: SiteIntegrationResource) => {
-    if ('connectionId' in record.config) {
-      return linkOptions({
-        to: accountRoute.to,
-        params: { workspaceId, connectionId: record.config.connectionId },
-      })
-    }
     if (record.config.kind === 'inbox') {
       return linkOptions({ to: testInboxRoute.to, params: { workspaceId } })
     }
     return linkOptions({
-      to: sendingProvidersRoute.to,
-      params: { workspaceId },
-      search: { sender: record.id },
+      to: senderRoute.to,
+      params: { workspaceId, senderId: record.id },
     })
   }
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
@@ -128,18 +96,9 @@ function IntegrationsList({
     sms: t(($) => $.settings.integrations.channels.sms),
     telegram: t(($) => $.settings.integrations.channels.telegram),
   }
-  const groups = accountGroups(sendingAccounts, records).filter(
-    ({ rows }) => !senderId || rows.length > 0,
-  )
+  const groups = accountGroups(sendingAccounts, records)
   return (
     <>
-      {editingSender && canManage && (
-        <CredentialsModal
-          workspaceId={workspaceId}
-          integration={editingSender}
-          onClose={() => setEditingSender(undefined)}
-        />
-      )}
       {groups.map(({ key, account, rows }) => (
         <Stack
           key={key}
@@ -210,21 +169,16 @@ function IntegrationsList({
                           </Badge>
                         }
                       />
-                      {canManage &&
-                        ((record.provider === 'twilio' &&
-                          record.config.kind === 'connectedSms' &&
-                          !record.config.callbacksSet) ||
-                          (record.enabled &&
-                            missingSenderFeedback(record) &&
-                            record.inboundAdapters.length > 0)) && (
-                          <Button
-                            size="compact-xs"
-                            variant="subtle"
-                            onClick={() => onInbound(record)}
-                          >
-                            {t(($) => $.settings.integrations.feedback.repair)}
-                          </Button>
-                        )}
+                      {canManage && deliveryFeedback(record)?.canSetUp && (
+                        <ButtonLink
+                          size="compact-xs"
+                          variant="subtle"
+                          to={noticesRoute.to}
+                          params={{ workspaceId, senderId: record.id }}
+                        >
+                          {t(($) => $.settings.integrations.feedback.repair)}
+                        </ButtonLink>
+                      )}
                     </Stack>
                   ),
                 },
@@ -305,13 +259,14 @@ function IntegrationsList({
                           ) : null}
                           {canManage ? (
                             <>
-                              {HAS_CREDENTIALS[record.config.kind] ? (
-                                <Menu.Item
+                              {(record.editableSettings ?? record.attachmentSettings) ? (
+                                <MenuItemLink
                                   leftSection={<IconKey size={16} />}
-                                  onClick={() => setEditingSender(record)}
+                                  to={editSenderRoute.to}
+                                  params={{ workspaceId, senderId: record.id }}
                                 >
                                   {t(($) => $.settings.integrations.credentials.editSender)}
-                                </Menu.Item>
+                                </MenuItemLink>
                               ) : null}
                               <Menu.Item
                                 leftSection={<IconAdjustments size={16} />}
@@ -329,12 +284,13 @@ function IntegrationsList({
                                     : t(($) => $.settings.integrations.senderStatus.enable)}
                                 </Menu.Item>
                               ) : (
-                                <Menu.Item
+                                <MenuItemLink
                                   leftSection={<IconInbox size={16} />}
-                                  onClick={() => onInbound(record)}
+                                  to={noticesRoute.to}
+                                  params={{ workspaceId, senderId: record.id }}
                                 >
                                   {t(($) => $.settings.integrations.inbound.open)}
-                                </Menu.Item>
+                                </MenuItemLink>
                               )}
                               <Menu.Item
                                 leftSection={<IconTrash size={16} />}
@@ -355,7 +311,11 @@ function IntegrationsList({
         </Stack>
       ))}
       {selected ? (
-        <ProviderIssuesModal record={selected} onClose={() => setIssuesId(null)} />
+        <ProviderIssuesModal
+          record={selected}
+          canManage={canManage}
+          onClose={() => setIssuesId(null)}
+        />
       ) : null}
     </>
   )
@@ -430,27 +390,14 @@ function accountGroups(accounts: SendingAccount[], records: SiteIntegrationResou
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
   sendingAccounts: SendingAccount[]
-  senderId?: string | undefined
-  // The Integration whose inbound settings are open: the page holds that choice in its URL, so that
-  // a link opens them (the Needs attention page does).
-  inbound: { id: string | undefined; onChange: (id: string | undefined) => void }
 }
 
-export function IntegrationsSection({
-  workspace,
-  sendingAccounts,
-  senderId,
-  inbound: { id: inboundId, onChange: setInboundId },
-}: IntegrationsSectionProps) {
+export function IntegrationsSection({ workspace, sendingAccounts }: IntegrationsSectionProps) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
   const canManageIntegrations = can(workspace, 'integrations:manage')
 
-  // The list the boundary below loads, read here only to find the provider the URL names.
-  const integrationsQuery = useQuery(integrationsOptions(workspaceId))
-
   const [editing, setEditing] = useState<SiteIntegrationResource | null>(null)
-  const inbound = (integrationsQuery.data ?? []).find((r) => r.id === inboundId) ?? null
 
   const { makeDefault, deleteIntegration } = useSenderActions(workspaceId)
 
@@ -468,7 +415,6 @@ export function IntegrationsSection({
         <IntegrationsList
           workspaceId={workspaceId}
           sendingAccounts={sendingAccounts}
-          senderId={senderId}
           canManage={canManageIntegrations}
           onMakeDefault={(record) => makeDefault(record.id)}
           onToggleSender={(record) =>
@@ -478,7 +424,6 @@ export function IntegrationsSection({
             })
           }
           onEditLimits={setEditing}
-          onInbound={(record) => setInboundId(record.id)}
           onDelete={(record) => deleteIntegration(record.id, record.name)}
         />
       </QueryBoundary>
@@ -486,11 +431,6 @@ export function IntegrationsSection({
         workspaceId={workspaceId}
         integration={editing}
         onClose={() => setEditing(null)}
-      />
-      <InboundModal
-        workspaceId={workspaceId}
-        integration={canManageIntegrations ? inbound : null}
-        onClose={() => setInboundId(undefined)}
       />
     </Box>
   )

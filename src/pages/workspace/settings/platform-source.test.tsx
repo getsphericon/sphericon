@@ -24,13 +24,14 @@ import type {
   SiteEventSourceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
-import { PlatformSourcePage } from './platform-source.tsx'
+import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 
 function sourceEntry(
   providerId: string,
@@ -45,8 +46,6 @@ function sourceEntry(
     description: '',
     categories: ['eventSources'],
     capabilities: ['eventSource'],
-    accountSchema: '',
-    smsSendSchema: '',
     maturity: 'stable',
     setup: 'eventSource',
     eventSourceAvailable: true,
@@ -58,8 +57,15 @@ function sourceEntry(
   }
 }
 
-const renderPlatform = async (platform: string) =>
-  renderWithRouter(<PlatformSourcePage />, routeMount(Route, { workspaceId: '101', platform }))
+const renderPlatform = async (platform: string, inputId?: string) => {
+  const overview = { route: Route, ui: <PlatformSourcePage /> }
+  const input = { route: inputRoute, ui: <PlatformInputPage /> }
+  const [entry, destination] = inputId ? [input, overview] : [overview, input]
+  return renderWithRouter(entry.ui, {
+    ...routeMount(entry.route, { workspaceId: '101', platform, ...(inputId && { inputId }) }),
+    destinations: [destination],
+  })
+}
 
 beforeEach(() => {
   worker.use(
@@ -128,7 +134,7 @@ test('connects Segment and shows its URL and Key once', async () => {
 test('the Key is not shown again on a fresh load', async () => {
   worker.use(handleSiteEventSourcesList({ body: [segment] }))
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
 
   await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeInTheDocument()
   await expect.element(screen.getByText(/^Copy this Key now/)).not.toBeInTheDocument()
@@ -155,7 +161,7 @@ test('revoking access during overlap keeps the Event source and its declaration'
     }),
   )
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
 
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
@@ -188,7 +194,7 @@ test('confirms elevation and shows its replacement Key once', async () => {
     }),
   )
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
 
   const toggle = screen.getByRole('switch', { name: /^Only server-side sources are connected/ })
   await expect.element(toggle).not.toBeChecked()
@@ -225,11 +231,11 @@ test('says when the platform last delivered, and that a connected one never has'
     }),
   )
 
-  const delivered = await renderPlatform('segment')
+  const delivered = await renderPlatform('segment', segment.inputId)
   await expect.element(delivered.screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
   await delivered.screen.unmount()
 
-  const { screen } = await renderPlatform('rudderstack')
+  const { screen } = await renderPlatform('rudderstack', segment.inputId)
   await expect.element(screen.getByText('Waiting for events')).toBeVisible()
 })
 
@@ -262,7 +268,7 @@ test('a Member can inspect Default and activity without access to controls', asy
     handleSiteEventSourcesList({ body: [segment] }),
   )
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
 
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
   await expect.element(screen.getByText('Default', { exact: true })).toBeVisible()
@@ -316,7 +322,7 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
     }),
   )
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
 
   await expect.element(screen.getByText('Create a webhook with the URL above.')).toBeVisible()
   await screen.getByRole('tab', { name: 'Catalog destination' }).click()
@@ -368,7 +374,7 @@ test('an unavailable executor preserves a connected Event source and its control
     }),
   )
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
 
   await expect.element(screen.getByText('Unavailable', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
@@ -410,7 +416,7 @@ test('adds and renames inputs on one platform page', async () => {
       )
     }),
   )
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
   await screen.getByRole('button', { name: 'Rename input' }).click()
   const rename = screen.getByRole('dialog', { name: 'Rename input' })
   await expect.element(rename.getByRole('textbox', { name: 'Input name' })).toHaveValue('Default')
@@ -472,7 +478,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     }),
   )
 
-  const { screen, router } = await renderPlatform('segment')
+  const { screen, router } = await renderPlatform('segment', segment.inputId)
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Rotate Key' }).click()
   await expect
@@ -494,7 +500,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   await router.navigate({ to: Route.to, params: { workspaceId: '101', platform: 'rudderstack' } })
   await expect.element(screen.getByRole('heading', { name: 'RudderStack' })).toBeVisible()
   await expect.element(screen.getByText(/^Copy this Key now/)).not.toBeInTheDocument()
-  await router.navigate({ to: Route.to, params: { workspaceId: '101', platform: 'segment' } })
+  router.history.back()
   await expect.element(screen.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
   await expect.element(screen.getByText('Previous Key starting omes_abcdefghij12')).toBeVisible()
   await expect.element(screen.getByText(/^Previous Key expires in /)).toBeVisible()
@@ -540,7 +546,7 @@ test('warns about lost deliveries, allows cancellation and preserves the Key dur
     }),
   )
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
   const actions = screen.getByRole('button', { name: 'Source actions' })
   const dialog = screen.getByRole('dialog')
   await actions.click()
@@ -585,7 +591,7 @@ test('archives and restores the same input and then issues a fresh Key', async (
     }),
   )
 
-  const { screen } = await renderPlatform('segment')
+  const { screen } = await renderPlatform('segment', segment.inputId)
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive input' }).click()
   await screen
@@ -608,3 +614,45 @@ test('archives and restores the same input and then issues a fresh Key', async (
     .toHaveValue('omes_klmnopqrst34_fresh')
   await expectAccessible()
 })
+
+test('the platform overview lists inputs without selecting one', async () => {
+  worker.use(handleSiteEventSourcesList({ body: [segment] }))
+  const { screen } = await renderPlatform('segment')
+
+  await expect.element(screen.getByRole('link', { name: 'Default' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Source actions' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Connect Segment' }))
+    .not.toBeInTheDocument()
+})
+
+test.each([testId(99), testId(71)])(
+  'an unknown or wrong-platform input %s cannot change another input',
+  async (inputId) => {
+    const writes: string[] = []
+    function recordWrite(params: { inputId: string }) {
+      writes.push(params.inputId)
+      return new HttpResponse(null, { status: 500 })
+    }
+    worker.use(
+      handleSiteEventSourcesList({
+        body: [segment, { ...segment, platform: 'rudderstack', inputId: testId(71) }],
+      }),
+      handleSiteEventSourcesRotateKey(({ params }) => recordWrite(params)),
+      handleSiteEventSourcesEnable(({ params }) => recordWrite(params)),
+      handleSiteEventSourcesDisable(({ params }) => recordWrite(params)),
+    )
+    const { screen } = await renderPlatform('segment', inputId)
+
+    await expect.element(screen.getByText('This Event source is unavailable.')).toBeVisible()
+    await expect
+      .element(screen.getByRole('button', { name: 'Source actions' }))
+      .not.toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('button', { name: 'Connect Segment' }))
+      .not.toBeInTheDocument()
+    expect(writes).toEqual([])
+  },
+)

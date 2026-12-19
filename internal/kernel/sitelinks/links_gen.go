@@ -117,6 +117,16 @@ func AuthSigninStart(provider string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/auth/signin/{provider}/start").Link(provider)
 }
 
+// AutomationEnrollmentTargetsGet is the link of GET /site/workspaces/{workspaceId}/automations/enrollment-targets/{targetId} (SiteAutomationEnrollmentTargets_get).
+func AutomationEnrollmentTargetsGet(workspaceId, targetId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/enrollment-targets/{targetId}").Link(workspaceId, targetId)
+}
+
+// AutomationEnrollmentTargetsList is the link of GET /site/workspaces/{workspaceId}/automations/enrollment-targets (SiteAutomationEnrollmentTargets_list).
+func AutomationEnrollmentTargetsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/automations/enrollment-targets").Link(workspaceId)
+}
+
 // AutomationReportsGet is the link of GET /site/workspaces/{workspaceId}/automations/{automationId}/report (SiteAutomationReports_get).
 func AutomationReportsGet(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{automationId}/report").Link(workspaceId, automationId)
@@ -490,6 +500,21 @@ func SendingDomainsGet(workspaceId, id string) applink.Link {
 // SendingDomainsList is the link of GET /site/workspaces/{workspaceId}/sending-domains (SiteSendingDomains_list).
 func SendingDomainsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/sending-domains").Link(workspaceId)
+}
+
+// SendingSetupOutcome is the link of GET /site/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId} (SiteSendingSetup_outcome).
+func SendingSetupOutcome(workspaceId, operation, submissionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/sending-setup/submissions/{operation}/{submissionId}").Link(workspaceId, operation, submissionId)
+}
+
+// SendingSetupTelegramRepairStatus is the link of GET /site/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair (SiteSendingSetup_telegramRepairStatus).
+func SendingSetupTelegramRepairStatus(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}/telegram-setup-repair").Link(workspaceId, id)
+}
+
+// SendingSetupTwilioRepairStatus is the link of GET /site/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair (SiteSendingSetup_twilioRepairStatus).
+func SendingSetupTwilioRepairStatus(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}/twilio-setup-repair").Link(workspaceId, id)
 }
 
 // SetupChecklistGet is the link of GET /site/workspaces/{workspaceId}/setup-checklist (SiteSetupChecklist_get).

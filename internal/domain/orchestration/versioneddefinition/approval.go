@@ -45,8 +45,9 @@ func NewApproval[O, V any](authors func(s *ent.Scoped) Authors, hostsOf func(liv
 // that was read on. Publish does not need it read; Lifecycle.Review refuses it as Publish would
 // refuse the draft (ADR 0203).
 type Review struct {
-	Revision int64
-	Authors  []ent.AuthorRecord
+	PublicationDecision PublicationDecision
+	Revision            int64
+	Authors             []ent.AuthorRecord
 	// Hosts are the hosts a Publish would confirm, each marked new unless the Workspace knows it.
 	Hosts []knownhosts.Reviewed
 }
@@ -67,7 +68,7 @@ func (a *Approval[O, V]) review(ctx context.Context, s *ent.Scoped, st ent.Versi
 	if err != nil {
 		return Review{}, err
 	}
-	return Review{Revision: st.Revision, Authors: authors, Hosts: hosts}, nil
+	return Review{Revision: st.Revision, Authors: authors, Hosts: hosts, PublicationDecision: PublicationDecisionFor(st.VersionPosition)}, nil
 }
 
 // approve confirms the hosts version reaches against st.Live, the version that was live before the

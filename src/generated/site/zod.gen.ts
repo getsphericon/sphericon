@@ -1025,6 +1025,15 @@ export const zConnectionCheckState = z.enum([
 ]);
 
 /**
+ * The first business rule preventing a Connection from being deleted.
+ */
+export const zConnectionDeleteBlocker = z.enum([
+  'managed',
+  'orderSubscription',
+  'senders'
+]);
+
+/**
  * Whether the provider's delivery callbacks are set up to reach the app.
  */
 export const zConnectionHookState = z.enum([
@@ -2114,6 +2123,16 @@ export const zEnrollmentProgressState = z.enum([
 ]);
 
 /**
+ * Why a saved target cannot be newly selected.
+ */
+export const zEnrollmentTargetUnavailableReason = z.enum([
+  'self',
+  'archived',
+  'segmentEntry',
+  'dateTrigger'
+]);
+
+/**
  * A primary key, written as a decimal string so JavaScript never rounds it. The pattern
  * says what a key is: positive and written without leading zeros, and eighteen digits is the
  * most it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is
@@ -2252,6 +2271,18 @@ export const zDryRunHttpStepInput = z.strictObject({
  */
 export const zDryRunRuleInput = z.strictObject({
   eventId: zEntityId
+});
+
+export const zEditableSmtpSenderSettings = z.object({
+  kind: z.enum(['connectedSmtp']),
+  connectionId: zEntityId,
+  from: zEmailAddress,
+  fromName: z.string()
+});
+
+export const zEditableTelegramSenderSettings = z.object({
+  kind: z.enum(['connectedTelegram']),
+  connectionId: zEntityId
 });
 
 /**
@@ -3376,6 +3407,14 @@ export const zCreateTopicInput = z.strictObject({
 });
 
 /**
+ * An Automation offered as an enrollment target.
+ */
+export const zEnrollmentTarget = z.object({
+  id: zEntityId,
+  name: zName
+});
+
+/**
  * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
  */
 export const zNewSecret = z.string().min(1);
@@ -4328,6 +4367,15 @@ export const zRuleEventSelectionInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
+ * A saved target of the Workspace, including one that is no longer offered.
+ */
+export const zSavedEnrollmentTarget = z.object({
+  id: zEntityId,
+  name: zName,
+  unavailableReason: zEnrollmentTargetUnavailableReason.nullable()
+});
+
+/**
  * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
  */
 export const zSegmentTriggerInput = z.strictObject({
@@ -4364,6 +4412,11 @@ export const zSendScope = z.enum([
 ]);
 
 /**
+ * When the first sender can be supplied.
+ */
+export const zSenderSetupMode = z.enum(['known', 'afterAccount']);
+
+/**
  * Where an email Integration's envelope domain (MAIL FROM, Return-Path) is set for a Sending
  * domain, and so where SPF is checked for its mail (ADR 0184).
  */
@@ -4382,6 +4435,80 @@ export const zSendingDomainMailFrom = z.object({
   status: zMailFromStatus,
   onMxFailure: zMxFailureBehavior
 });
+
+export const zSendingSetupConnected = z.object({
+  state: z.enum(['connected']),
+  connectionId: zEntityId,
+  senderId: zEntityId
+});
+
+export const zSendingSetupExpired = z.object({
+  state: z.enum(['expired'])
+});
+
+export const zSendingSetupMissing = z.object({
+  state: z.enum(['missing'])
+});
+
+export const zSendingSetupOperation = z.enum([
+  'account',
+  'sender',
+  'knownSender'
+]);
+
+export const zSendingSetupPending = z.object({
+  state: z.enum(['pending']),
+  connectionId: zEntityId.exactOptional()
+});
+
+export const zSendingSetupRejected = z.object({
+  state: z.enum(['rejected'])
+});
+
+export const zSendingSetupRetryable = z.object({
+  state: z.enum(['retryable']),
+  connectionId: zEntityId.exactOptional()
+});
+
+export const zSendingSetupSaved = z.object({
+  state: z.enum(['saved']),
+  connectionId: zEntityId
+});
+
+export const zSendingSetupSenderRequired = z.object({
+  state: z.enum(['senderRequired']),
+  connectionId: zEntityId,
+  errors: z.record(z.string(), z.array(z.string()))
+});
+
+/**
+ * The opaque ID minted by the console for one sending setup submission.
+ */
+export const zSendingSetupSubmissionId = z.uuid();
+
+export const zCreateAccountSetupInput = z.strictObject({
+  submissionId: zSendingSetupSubmissionId,
+  name: zName,
+  providerId: z.string(),
+  authorization: zConnectionSettings
+});
+
+export const zSendingSetupUnconfirmed = z.object({
+  state: z.enum(['unconfirmed']),
+  connectionId: zEntityId
+});
+
+export const zSendingSetupOutcome = z.discriminatedUnion('state', [
+  zSendingSetupMissing.extend({ state: z.literal('missing') }),
+  zSendingSetupPending.extend({ state: z.literal('pending') }),
+  zSendingSetupRetryable.extend({ state: z.literal('retryable') }),
+  zSendingSetupSaved.extend({ state: z.literal('saved') }),
+  zSendingSetupRejected.extend({ state: z.literal('rejected') }),
+  zSendingSetupExpired.extend({ state: z.literal('expired') }),
+  zSendingSetupConnected.extend({ state: z.literal('connected') }),
+  zSendingSetupSenderRequired.extend({ state: z.literal('senderRequired') }),
+  zSendingSetupUnconfirmed.extend({ state: z.literal('unconfirmed') })
+]);
 
 /**
  * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
@@ -4730,6 +4857,22 @@ export const zSetupScope = z.enum([
   'integrations:write',
   'webhooks:write'
 ]);
+
+/**
+ * The template for omitting properties.
+ */
+export const zSetupSmtpSenderConfig = z.strictObject({
+  kind: z.enum(['connectedSmtp']),
+  from: zEmailAddress,
+  fromName: z.string()
+});
+
+/**
+ * The template for omitting properties.
+ */
+export const zSetupTelegramSenderConfig = z.strictObject({
+  kind: z.enum(['connectedTelegram'])
+});
 
 /**
  * A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as
@@ -5354,6 +5497,12 @@ export const zSiteConnectedSmtpConfigInput = z.strictObject({
   connectionId: zEntityId,
   from: zEmailAddress,
   fromName: z.string()
+});
+
+export const zSiteConnectionDependencies = z.object({
+  senders: z.array(zConnectionSender),
+  orderSubscription: z.boolean(),
+  deleteBlockedBy: zConnectionDeleteBlocker.nullable()
 });
 
 export const zSiteConnectionOAuthRedirect = z.object({
@@ -6402,6 +6551,7 @@ export const zSiteProviderCatalogEntry = z.object({
   setup: zProviderSetup,
   accountSchema: z.string(),
   smsSendSchema: z.string(),
+  senderSetupMode: zSenderSetupMode.exactOptional(),
   logoHash: z.string(),
   eventSourcePaths: zSiteEventSourcePaths.exactOptional()
 });
@@ -6443,6 +6593,17 @@ export const zSitePreferencePage = z.object({
   wideningReason: zSitePreferenceWideningReason.exactOptional(),
   tracking: zSitePreferenceTracking.exactOptional()
 });
+
+/**
+ * The action offered for the saved definition, or why no action is offered.
+ */
+export const zSitePublicationDecision = z.enum([
+  'publish',
+  'resume',
+  'nothingToPublish',
+  'archived',
+  'discarded'
+]);
 
 /**
  * An Engagement tracking consent a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`
@@ -6862,6 +7023,31 @@ export const zSiteSendingRulesResource = z.object({
  * An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none
  */
 export const zSiteSesConfigurationSet = z.string().max(64).regex(/^[A-Za-z0-9_-]*$/);
+
+export const zEditableSesSenderSettings = z.object({
+  kind: z.enum(['connectedSes']),
+  connectionId: zEntityId,
+  from: zEmailAddress,
+  fromName: z.string(),
+  configurationSet: zSiteSesConfigurationSet
+});
+
+export const zSesAttachmentSettings = z.object({
+  kind: z.enum(['connectedSes']),
+  from: zEmailAddress,
+  fromName: z.string(),
+  configurationSet: zSiteSesConfigurationSet
+});
+
+/**
+ * The template for omitting properties.
+ */
+export const zSetupSesSenderConfig = z.strictObject({
+  kind: z.enum(['connectedSes']),
+  from: zEmailAddress,
+  fromName: z.string(),
+  configurationSet: zSiteSesConfigurationSet
+});
 
 export const zSiteConnectedSesConfig = z.object({
   kind: z.enum(['connectedSes']),
@@ -7849,6 +8035,23 @@ export const zCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
 ]);
 
+export const zEditableSmsSenderSettings = z.object({
+  kind: z.enum(['connectedSms']),
+  connectionId: zEntityId,
+  settings: zSmsSenderSettings
+});
+
+export const zEditableSenderConfig = z.discriminatedUnion('kind', [
+  zEditableSmtpSenderSettings.extend({ kind: z.literal('connectedSmtp') }),
+  zEditableSesSenderSettings.extend({ kind: z.literal('connectedSes') }),
+  zEditableSmsSenderSettings.extend({ kind: z.literal('connectedSms') }),
+  zEditableTelegramSenderSettings.extend({ kind: z.literal('connectedTelegram') })
+]);
+
+export const zEditableSenderSettings = z.object({
+  config: zEditableSenderConfig
+});
+
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
  */
@@ -7859,6 +8062,41 @@ export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') })
 ]);
+
+/**
+ * The template for omitting properties.
+ */
+export const zSetupSmsSenderConfig = z.strictObject({
+  kind: z.enum(['connectedSms']),
+  settings: zSmsSenderSettings
+});
+
+/**
+ * A sender whose Connection will be supplied by this submission.
+ */
+export const zKnownSenderConfigInput = z.discriminatedUnion('kind', [
+  zSetupSmtpSenderConfig.extend({ kind: z.literal('connectedSmtp') }),
+  zSetupSesSenderConfig.extend({ kind: z.literal('connectedSes') }),
+  zSetupSmsSenderConfig.extend({ kind: z.literal('connectedSms') }),
+  zSetupTelegramSenderConfig.extend({ kind: z.literal('connectedTelegram') })
+]);
+
+export const zKnownSenderSetupInput = z.strictObject({
+  name: zName.exactOptional(),
+  enabled: z.boolean().exactOptional(),
+  isDefault: z.boolean().exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  config: zKnownSenderConfigInput
+});
+
+export const zCreateKnownSenderSetupInput = z.strictObject({
+  submissionId: zSendingSetupSubmissionId,
+  name: zName,
+  providerId: z.string(),
+  authorization: zConnectionSettings,
+  sender: zKnownSenderSetupInput
+});
 
 /**
  * The Connection and sender settings used to create an Integration
@@ -7893,7 +8131,6 @@ export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
  */
 export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSiteConnectedSmtpConfigInput.extend({ kind: z.literal('connectedSmtp') }),
-  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zConnectedTelegramConfigInput.extend({ kind: z.literal('connectedTelegram') }),
   zConnectedSmsConfigInput.extend({ kind: z.literal('connectedSms') }),
   zSiteConnectedSesConfigInput.extend({ kind: z.literal('connectedSes') })
@@ -7914,6 +8151,12 @@ export const zSmsUnsubscribedHistoryEvent = z.object({
   channel: z.enum(['sms']),
   properties: zSmsOptOutEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
+});
+
+export const zSmtpAttachmentSettings = z.object({
+  kind: z.enum(['connectedSmtp']),
+  from: zEmailAddress,
+  fromName: z.string()
 });
 
 /**
@@ -8021,6 +8264,11 @@ export const zSiteCreateIntegrationInput = z.strictObject({
   inbound: zSiteCreateInboundInput.nullable().exactOptional()
 });
 
+export const zCreateSenderSetupInput = z.strictObject({
+  submissionId: zSendingSetupSubmissionId,
+  sender: zSiteCreateIntegrationInput
+});
+
 /**
  * The form SES's callbacks are read in, as an update writes it
  */
@@ -8065,6 +8313,8 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   providerLimit: z.unknown().exactOptional(),
   authorizationRefused: z.unknown().exactOptional(),
   config: z.unknown().exactOptional(),
+  editableSettings: z.unknown().exactOptional(),
+  attachmentSettings: z.unknown().exactOptional(),
   inboundAdapters: z.unknown().exactOptional(),
   hookUrl: z.unknown().exactOptional(),
   lastDeliveryNoticeAt: z.unknown().exactOptional(),
@@ -8888,6 +9138,16 @@ export const zTagLeafInput = z.strictObject({
   operator: zHasOperator
 });
 
+export const zTelegramAttachmentSettings = z.object({
+  kind: z.enum(['connectedTelegram'])
+});
+
+export const zSenderAttachmentSettings = z.discriminatedUnion('kind', [
+  zSmtpAttachmentSettings.extend({ kind: z.literal('connectedSmtp') }),
+  zSesAttachmentSettings.extend({ kind: z.literal('connectedSes') }),
+  zTelegramAttachmentSettings.extend({ kind: z.literal('connectedTelegram') })
+]);
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
@@ -9083,6 +9343,10 @@ export const zTelegramResubscribedHistoryEvent = z.object({
   channel: z.enum(['telegram']),
   properties: zTelegramReturnEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
+});
+
+export const zTelegramSetupRepairStatus = z.object({
+  required: z.boolean()
 });
 
 /**
@@ -10272,6 +10536,17 @@ export const zSiteAttentionList = z.object({
 });
 
 /**
+ * The review and its publication decision, read at the same revision.
+ */
+export const zSiteAutomationDraftReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor),
+  hosts: z.array(zReviewHost),
+  structuralWarnings: z.array(zAutomationStructuralWarning).exactOptional(),
+  publicationDecision: zSitePublicationDecision
+});
+
+/**
  * A Telegram chat a contact is reached through: its own, or that of one of its visitors. Made only by what the bot receives, so it is read here and never written.
  */
 export const zSiteBindingResource = z.object({
@@ -10982,6 +11257,16 @@ export const zSiteRecentActivityItem = z.object({
 export const zSiteRecentActivity = z.object({
   day: z.string(),
   items: z.array(zSiteRecentActivityItem)
+});
+
+/**
+ * The review and its publication decision, read at the same revision.
+ */
+export const zSiteRuleDraftReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor),
+  hosts: z.array(zReviewHost),
+  publicationDecision: zSitePublicationDecision
 });
 
 /**
@@ -11886,6 +12171,8 @@ export const zSiteIntegrationResource = z.object({
   providerLimit: zProviderLimitStatus,
   authorizationRefused: z.boolean().exactOptional(),
   config: zSiteIntegrationConfig,
+  editableSettings: zEditableSenderSettings.exactOptional(),
+  attachmentSettings: zSenderAttachmentSettings.exactOptional(),
   inbound: zSiteInbound.nullable(),
   inboundAdapters: z.array(zInboundAdapterName),
   hookUrl: z.string(),
@@ -11915,6 +12202,10 @@ export const zInboundResource = z.discriminatedUnion('adapter', [
   zTwilioInboundResource.extend({ adapter: z.literal('twilio') }),
   zTelegramInboundResource.extend({ adapter: z.literal('telegram') })
 ]);
+
+export const zTwilioSetupRepairStatus = z.object({
+  required: z.boolean()
+});
 
 /**
  * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
@@ -13770,6 +14061,7 @@ export const zSiteAutomationResource = z.object({
   topicId: zEntityId.nullable(),
   publicName: zName.nullable(),
   activityState: zAutomationActivityState,
+  publicationDecision: zSitePublicationDecision,
   live: zAutomationVersion.nullable(),
   segmentObservation: zSegmentObservation.exactOptional(),
   draft: zAutomationVersion.nullable(),
@@ -13844,6 +14136,7 @@ export const zSiteRuleResource = z.object({
   condition: zRuleCondition,
   actions: z.array(zSiteRuleAction),
   activityState: zRuleActivityState,
+  publicationDecision: zSitePublicationDecision,
   live: z.lazy((): any => zSiteRuleVersion).nullable(),
   draft: z.lazy((): any => zSiteRuleVersion).nullable(),
   activatedAt: zTimestamp.nullable(),
@@ -13891,6 +14184,7 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   steps: zAutomationPathInput.exactOptional(),
   id: z.unknown().exactOptional(),
   activityState: z.unknown().exactOptional(),
+  publicationDecision: z.unknown().exactOptional(),
   live: z.unknown().exactOptional(),
   segmentObservation: z.unknown().exactOptional(),
   draft: z.unknown().exactOptional(),
@@ -13914,6 +14208,7 @@ export const zSiteUpdateRuleInput = z.strictObject({
   actions: z.array(zSiteRuleActionEdit),
   id: z.unknown().exactOptional(),
   activityState: z.unknown().exactOptional(),
+  publicationDecision: z.unknown().exactOptional(),
   live: z.unknown().exactOptional(),
   draft: z.unknown().exactOptional(),
   activatedAt: z.unknown().exactOptional(),
@@ -15618,6 +15913,42 @@ export const zSiteAutomationsDryRunHttpStepPath = z.object({
  */
 export const zSiteAutomationsDryRunHttpStepResponse = zDryRunHttpStepResult;
 
+export const zSiteAutomationEnrollmentTargetsListPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteAutomationEnrollmentTargetsListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  sourceAutomationId: zEntityId.exactOptional(),
+  search: z.string().exactOptional()
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteAutomationEnrollmentTargetsListResponse = z.object({
+  items: z.array(zEnrollmentTarget),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zSiteAutomationEnrollmentTargetsGetPath = z.object({
+  workspaceId: zEntityId,
+  targetId: zEntityId
+});
+
+export const zSiteAutomationEnrollmentTargetsGetQuery = z.object({
+  sourceAutomationId: zEntityId.exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAutomationEnrollmentTargetsGetResponse = zSavedEnrollmentTarget;
+
 export const zSiteEnrollmentsListPath = z.object({
   workspaceId: zEntityId,
   automationId: zEntityId
@@ -15710,7 +16041,7 @@ export const zSiteAutomationsReviewPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteAutomationsReviewResponse = zAutomationDraftReview;
+export const zSiteAutomationsReviewResponse = zSiteAutomationDraftReview;
 
 export const zSiteBrandKitGetPath = z.object({
   workspaceId: zEntityId
@@ -16158,7 +16489,7 @@ export const zSiteConnectionsDependenciesPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteConnectionsDependenciesResponse = zConnectionDependencies;
+export const zSiteConnectionsDependenciesResponse = zSiteConnectionDependencies;
 
 export const zSiteConnectionsListStoreOrderEventsPath = z.object({
   workspaceId: zEntityId,
@@ -16286,6 +16617,50 @@ export const zSiteConnectionsSetPausePath = z.object({
  * The request has succeeded.
  */
 export const zSiteConnectionsSetPauseResponse = zConnectionResource;
+
+export const zSiteSendingSetupTelegramRepairStatusPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupTelegramRepairStatusResponse = zTelegramSetupRepairStatus;
+
+export const zSiteSendingSetupTelegramRepairBody = zSiteCreateIntegrationInput;
+
+export const zSiteSendingSetupTelegramRepairPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupTelegramRepairResponse = zSendingSetupOutcome;
+
+export const zSiteSendingSetupTwilioRepairStatusPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupTwilioRepairStatusResponse = zTwilioSetupRepairStatus;
+
+export const zSiteSendingSetupTwilioRepairBody = zSiteCreateIntegrationInput;
+
+export const zSiteSendingSetupTwilioRepairPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupTwilioRepairResponse = zSendingSetupOutcome;
 
 export const zSiteWorkspacesStateConsentPath = z.object({
   workspaceId: zEntityId
@@ -17526,7 +17901,7 @@ export const zSiteRulesReviewPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteRulesReviewResponse = zRuleDraftReview;
+export const zSiteRulesReviewResponse = zSiteRuleDraftReview;
 
 export const zSiteRuleFiringsListPath = z.object({
   workspaceId: zEntityId,
@@ -17628,7 +18003,8 @@ export const zSiteSendingDomainsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   search: z.string().exactOptional(),
-  domain: z.string().exactOptional()
+  domain: z.string().exactOptional(),
+  verified: z.boolean().exactOptional()
 });
 
 /**
@@ -17714,6 +18090,50 @@ export const zSiteWorkspacesReplaceSendingRulesPath = z.object({
  * The request has succeeded.
  */
 export const zSiteWorkspacesReplaceSendingRulesResponse = zSiteSendingRulesResource;
+
+export const zSiteSendingSetupCreateAccountBody = zCreateAccountSetupInput;
+
+export const zSiteSendingSetupCreateAccountPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupCreateAccountResponse = zSendingSetupOutcome;
+
+export const zSiteSendingSetupCreateKnownSenderBody = zCreateKnownSenderSetupInput;
+
+export const zSiteSendingSetupCreateKnownSenderPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupCreateKnownSenderResponse = zSendingSetupOutcome;
+
+export const zSiteSendingSetupCreateSenderBody = zCreateSenderSetupInput;
+
+export const zSiteSendingSetupCreateSenderPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupCreateSenderResponse = zSendingSetupOutcome;
+
+export const zSiteSendingSetupOutcomePath = z.object({
+  workspaceId: zEntityId,
+  operation: zSendingSetupOperation,
+  submissionId: zSendingSetupSubmissionId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSendingSetupOutcomeResponse = zSendingSetupOutcome;
 
 export const zSiteSetupChecklistGetPath = z.object({
   workspaceId: zEntityId

@@ -37,7 +37,7 @@ export function useReviewModal<
   handleError,
   render,
 }: {
-  title: string
+  title: string | ((snapshot: TReview) => string)
   review: (request: T) => QueryExecuteOptions<TReview, TError, TReview, TReview, TKey>
   also?: (request: T, read: ReadAfresh) => Promise<unknown>
   errorTitle: string
@@ -63,8 +63,14 @@ export function useReviewModal<
   })
   const opened = read.isSuccess
   const close = read.reset
+  const titleFromSnapshot =
+    opened && typeof title === 'function' ? title(read.data.snapshot) : undefined
   const modal = (
-    <Modal opened={opened} onClose={close} title={title}>
+    <Modal
+      opened={opened}
+      onClose={close}
+      title={typeof title === 'string' ? title : titleFromSnapshot}
+    >
       {opened && render(read.data.request, read.data.snapshot, close)}
     </Modal>
   )

@@ -5,13 +5,18 @@ import { useTranslation } from 'react-i18next'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
-import {
-  siteAutomationsGetOptions,
-  siteAutomationsReviewOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
+import { siteAutomationsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type {
+  AutomationStepWarnings,
+  SiteAutomationDraftReview,
+} from '../../generated/site/types.gen.ts'
 import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import {
+  offersPublication,
+  publicationLabel,
+  publicationUnavailable,
+} from '../../utils/publicationDecision.ts'
 import { allSteps } from './definition.ts'
 import type { FlowStep } from './definition.ts'
 import { useStepInfo } from './stepKinds.ts'
@@ -23,19 +28,28 @@ import { editedFlow } from './submission.ts'
 // warnings of the email steps it arms, each step's under its name, when there are any.
 export function PublishReview({
   automationId,
+  snapshot,
   onCancel,
   onConfirm,
 }: {
   automationId: string
+  snapshot: SiteAutomationDraftReview
   onCancel: () => void
   onConfirm: () => void
 }) {
   const { t } = useTranslation()
+  const decision = snapshot.publicationDecision
   return (
     <ReviewConfirmation
-      consequence={t(($) => $.automations.publishReview.consequence)}
-      review={<Review automationId={automationId} />}
-      confirmLabel={t(($) => $.draft.publish)}
+      consequence={
+        publicationUnavailable(t, decision) ??
+        (decision === 'resume'
+          ? t(($) => $.automations.publishReview.resumeConsequence)
+          : t(($) => $.automations.publishReview.consequence))
+      }
+      review={<Review automationId={automationId} data={snapshot} />}
+      confirmLabel={publicationLabel(t, decision)}
+      confirmDisabled={!offersPublication(decision)}
       onCancel={onCancel}
       onConfirm={onConfirm}
     />
@@ -44,12 +58,9 @@ export function PublishReview({
 
 // The review of the stored draft, read afresh just before the confirmation opens, with the warnings
 // of the stored version Publish arms: the Automation as read with the review (usePublishReview).
-function Review({ automationId }: { automationId: string }) {
+function Review({ automationId, data }: { automationId: string; data: SiteAutomationDraftReview }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
-  const { data } = useSuspenseQuery(
-    siteAutomationsReviewOptions({ path: { workspaceId, id: automationId } }),
-  )
   const { data: automation } = useSuspenseQuery(
     siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
   )

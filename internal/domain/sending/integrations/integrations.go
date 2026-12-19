@@ -38,6 +38,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -116,12 +118,14 @@ func (ReleaseWebhookArgs) Kind() string { return "integration_webhook_release" }
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	bus             *events.Bus
-	cipher          *secrets.Cipher
-	catalog         *messaging.Catalog
-	providerCatalog *providercatalog.Module
-	accounts        *connections.Module
-	smsCallbacks    providerexec.SMSCallbackConfigurer
+	bus              *events.Bus
+	cipher           *secrets.Cipher
+	catalog          *messaging.Catalog
+	providerCatalog  *providercatalog.Module
+	accounts         *connections.Module
+	smsCallbacks     providerexec.SMSCallbackConfigurer
+	twilioNumbers    *twilio.NumberCallbacks
+	telegramWebhooks *telegram.Webhooks
 	// adapters are the Inbound adapters the Instance has built in (ADR 0254).
 	adapters *inbound.Registry
 	appURL   origin.Origin
@@ -135,10 +139,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module, twilioNumbers *twilio.NumberCallbacks, telegramWebhooks *telegram.Webhooks) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, adapters: adapters, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog,
+		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog, twilioNumbers: twilioNumbers, telegramWebhooks: telegramWebhooks,
 	}
 }
 
@@ -229,10 +233,10 @@ type UpdateInput struct {
 
 // Create validates and stores an Integration, sealing its credentials, and answers its View.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (View, error) {
-	return m.create(ctx, s, in, nil)
+	return m.create(ctx, s, in, nil, nil)
 }
 
-func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, managed *connections.PreparedManagedVonage) (View, error) {
+func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, managed *connections.PreparedManagedVonage, setup *senderSetup) (View, error) {
 	if err := checkProviderLimit(in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
@@ -274,17 +278,24 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	var undo func()
 
 	var row *ent.Integration
-	insert := func(ts *ent.Scoped, q events.Enqueuer, isDefault bool) error {
+	insert := func(ts *ent.Scoped, q events.Enqueuer, resolveDefault func() (bool, error)) error {
 		if err := m.authorizeEmailSender(ctx, ts, in.Config, inb); err != nil {
 			return err
 		}
-		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: key, settings: settings, enabled: enabled}
-		var err error
-		plaintext, undo, err = m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
+		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled, setup: setup}
+		connected, release, err := m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
 		if err != nil {
 			return err
 		}
-		sealed, err := m.cipher.Encrypt(plaintext)
+		if setup != nil && setup.marked && !setup.remoteAllowed {
+			return errSenderUnconfirmed
+		}
+		undo = release
+		isDefault, err := resolveDefault()
+		if err != nil {
+			return err
+		}
+		sealed, err := m.cipher.Encrypt(connected)
 		if err != nil {
 			return err
 		}
@@ -308,38 +319,76 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 		if err != nil {
 			return err
 		}
-		return m.discoverQuota(ctx, q, row)
+		if err := m.discoverQuota(ctx, q, row); err != nil {
+			return err
+		}
+		if setup != nil {
+			return m.accounts.FinishSenderSetup(ctx, ts, setup.attempt, connections.FinishSenderSetupInput{SenderID: &row.ID})
+		}
+		return nil
 	}
-	if in.IsDefault || provider != providers.Inbox {
-		// Choose the first Integration under the same Workspace lock that serializes new defaults
-		// with promotions and deletions (ADR 0108).
-		err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
-			isDefault, err := prepareDefault(ctx, wl, provider, channel, in.IsDefault)
-			if err != nil {
-				return err
-			}
-			if managed != nil {
-				account, err := m.accounts.InsertManagedVonage(ctx, wl, managed)
-				if err != nil {
-					return err
-				}
-				in.Config.SMS.ConnectionID = account.ID
-			}
-			return insert(wl.Scope(), q, isDefault)
-		})
-	} else {
-		err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-			return insert(ts, q, false)
-		})
-	}
+	err = m.writeSender(ctx, s, senderWrite{
+		input: &in, provider: provider, channel: channel, managed: managed, setup: setup,
+	}, insert)
 	if err != nil {
-		if undo != nil {
+		if undo != nil && setup == nil {
 			// The provider was pointed at a hook that was never saved.
 			undo()
 		}
 		return View{}, err
 	}
+	if setup != nil {
+		setup.outcome.State = connections.SetupConnected
+		setup.outcome.SenderID = &row.ID
+		return View{}, nil
+	}
 	return m.viewOf(ctx, s, row)
+}
+
+type senderWrite struct {
+	input    *CreateInput
+	provider providers.Provider
+	channel  channels.Channel
+	managed  *connections.PreparedManagedVonage
+	setup    *senderSetup
+}
+
+// writeSender holds the Workspace lock while choosing the default and committing the sender.
+// A Test inbox that does not request the default needs only its own transaction.
+func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrite, insert func(*ent.Scoped, events.Enqueuer, func() (bool, error)) error) error {
+	if plan.input.IsDefault || plan.provider != providers.Inbox {
+		// Choose the first Integration under the same Workspace lock that serializes new defaults
+		// with promotions and deletions (ADR 0108).
+		write := func() error {
+			return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+				if plan.managed != nil {
+					account, err := m.accounts.InsertManagedVonage(ctx, wl, plan.managed)
+					if err != nil {
+						return err
+					}
+					plan.input.Config.SMS.ConnectionID = account.ID
+				}
+				err := insert(wl.Scope(), q, func() (bool, error) {
+					return prepareDefault(ctx, wl, plan.provider, plan.channel, plan.input.IsDefault)
+				})
+				if errors.Is(err, errSenderRemotePlanned) {
+					return nil
+				}
+				return err
+			})
+		}
+		err := write()
+		if err == nil && plan.setup != nil && plan.setup.planned {
+			// The first transaction committed only the intent. Reacquire the Provider claim
+			// before applying it and committing the sender with its outcome.
+			plan.setup.marked = true
+			err = write()
+		}
+		return err
+	}
+	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+		return insert(ts, q, func() (bool, error) { return false, nil })
+	})
 }
 
 // Update applies a partial edit and answers the View of the result. An unknown id, or a deleted
@@ -1039,7 +1088,7 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 	if err != nil {
 		return nil, nil, err
 	}
-	plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, c.key)
+	plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, c.key, c.setup)
 	return plaintext, nil, err
 }
 
@@ -1076,7 +1125,7 @@ func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *
 		if err != nil {
 			return err
 		}
-		raw, err = m.prepareSMSSender(ctx, scope, row.ID, account, raw, row.IngestKey)
+		raw, err = m.prepareSMSSender(ctx, scope, row.ID, account, raw, &row.IngestKey, nil)
 		if err != nil {
 			return err
 		}

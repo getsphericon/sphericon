@@ -300,6 +300,9 @@ type SendingDomain func(*sql.Selector)
 // SendingDomainEnvelope is the predicate function for sendingdomainenvelope builders.
 type SendingDomainEnvelope func(*sql.Selector)
 
+// SendingSetupSubmission is the predicate function for sendingsetupsubmission builders.
+type SendingSetupSubmission func(*sql.Selector)
+
 // SendingWindow is the predicate function for sendingwindow builders.
 type SendingWindow func(*sql.Selector)
 

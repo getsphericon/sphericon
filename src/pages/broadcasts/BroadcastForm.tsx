@@ -1,4 +1,4 @@
-import { Accordion, Box, Stack } from '@mantine/core'
+import { Accordion, Box, Button, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { noop } from 'es-toolkit'
@@ -8,12 +8,12 @@ import { useTranslation } from 'react-i18next'
 import { InlineHint } from '../../components/InlineHint.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import { siteSegmentsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
+import { siteSegmentsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
+import { hasErrorStatus } from '../../utils/apiErrors.ts'
+import { AudienceChoices } from './AudienceChoices.tsx'
 import type { BroadcastValues } from './broadcastValues.ts'
 import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
@@ -69,13 +69,29 @@ export const BroadcastShell = withFieldGroup({
     const name = useSelector(group.store, (state) => state.values.name)
     const segmentId = useSelector(group.store, (state) => state.values.segmentId)
 
-    const segments = useQuery(
-      siteSegmentsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteSegmentsListQuery) },
-      }),
-    ).data?.items
-    const audience = segments?.find((s) => s.id === segmentId)?.name
+    const selectedSegment = useQuery({
+      ...siteSegmentsGetOptions({ path: { workspaceId, id: segmentId ?? '' } }),
+      enabled: segmentId !== null,
+      retry: false,
+    })
+    const segment = selectedSegment.data
+    const lookupFailed =
+      selectedSegment.isError && !hasErrorStatus(selectedSegment.error, [401, 403, 404, 410])
+    const unavailable = selectedSegment.isError || Boolean(segment?.archivedAt)
+    let audience: string = t(($) => $.broadcasts.audience.placeholder)
+    let audienceReady = false
+    if (segmentId !== null) {
+      if (lookupFailed) {
+        audience = t(($) => $.broadcasts.audience.lookupFailed)
+      } else if (unavailable) {
+        audience = t(($) => $.broadcasts.audience.unavailable)
+      } else if (segment?.id === segmentId) {
+        audience = segment.name
+        audienceReady = true
+      } else {
+        audience = t(($) => $.broadcasts.audience.loading)
+      }
+    }
     const topicOptions = useTopicOptions(workspaceId)
 
     const checklistRows: ChecklistRow[] = [
@@ -101,32 +117,52 @@ export const BroadcastShell = withFieldGroup({
       {
         value: 'to',
         label: t(($) => $.broadcasts.checklist.to),
-        summary: audience ?? t(($) => $.broadcasts.audience.placeholder),
-        done: audience !== undefined,
+        summary: audience,
+        done: audienceReady,
         form: group.form,
         fields: [group.getFormFieldName('segmentId'), group.getFormFieldName('topicId')],
         panel: (
           <Stack gap="sm">
             {/* It has no default: a draft is made before its audience is chosen (ADR 0202), and
                 Send and Schedule refuse it at this field until it is. */}
-            <group.AppField name="segmentId">
-              {(field) => (
-                <field.SelectField
-                  label={t(($) => $.broadcasts.audience.label)}
-                  placeholder={t(($) => $.broadcasts.audience.placeholder)}
-                  description={
-                    <>
-                      {t(($) => $.broadcasts.audience.description)}{' '}
-                      <AnchorLink size="xs" to={newSegmentRoute.to} params={{ workspaceId }}>
-                        {t(($) => $.broadcasts.audience.create)}
-                      </AnchorLink>
-                    </>
-                  }
-                  data={(segments ?? []).map((s) => ({ value: s.id, label: s.name }))}
-                  allowDeselect={false}
-                />
+            <AudienceChoices
+              workspaceId={workspaceId}
+              opened={open === 'to'}
+              selected={
+                segmentId === null
+                  ? null
+                  : { id: segmentId, label: audience, available: audienceReady }
+              }
+              render={(props) => (
+                <group.AppField name="segmentId">
+                  {(field) => (
+                    <field.SelectField
+                      {...props}
+                      label={t(($) => $.broadcasts.audience.label)}
+                      placeholder={t(($) => $.broadcasts.audience.placeholder)}
+                      description={
+                        <>
+                          {t(($) => $.broadcasts.audience.description)}{' '}
+                          <AnchorLink size="xs" to={newSegmentRoute.to} params={{ workspaceId }}>
+                            {t(($) => $.broadcasts.audience.create)}
+                          </AnchorLink>
+                        </>
+                      }
+                    />
+                  )}
+                </group.AppField>
               )}
-            </group.AppField>
+            />
+            {lookupFailed && (
+              <Button
+                variant="default"
+                size="compact-sm"
+                loading={selectedSegment.isFetching}
+                onClick={() => void selectedSegment.refetch()}
+              >
+                {t(($) => $.broadcasts.audience.retryLookup)}
+              </Button>
+            )}
             {/* The Topic (ADR 0276) only narrows who is reached: a person who left it, or all
                 broadcasts, is not sent this one. A server refusal names it here. */}
             <group.AppField name="topicId">

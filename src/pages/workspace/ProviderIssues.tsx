@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { missingSenderFeedback } from '../../components/sending-setup/senderSetup.ts'
+import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
 import type {
   ProviderLimitWarning,
   SiteIntegrationResource,
@@ -51,10 +51,8 @@ function useProviderIssues(record: SiteIntegrationResource) {
       color: 'yellow',
     })
   }
-  if (
-    (isTwilio(config) || (config.kind === 'connectedSms' && record.provider === 'twilio')) &&
-    !config.callbacksSet
-  ) {
+  const feedback = deliveryFeedback(record)
+  if (feedback?.warning === 'twilioCallbacks') {
     issues.push({
       title: t(($) => $.settings.integrations.twilioCallbacks.title),
       body: t(($) => $.settings.integrations.twilioCallbacks.body),
@@ -79,11 +77,11 @@ function useProviderIssues(record: SiteIntegrationResource) {
     t(($) => $.settings.integrations.providerLimit.badge.probation),
     t(($) => $.settings.integrations.providerLimit.probationWarning),
   )
-  if (missingSenderFeedback(record)) {
+  if (feedback && feedback.warning !== 'twilioCallbacks') {
     issues.push({
       title: t(($) => $.settings.integrations.feedback.missing),
       body:
-        record.inboundAdapters.length > 0
+        feedback.warning === 'missing'
           ? t(($) => $.settings.integrations.feedback.missingBody)
           : t(($) => $.settings.integrations.feedback.noAdapterBody),
       color: 'yellow',
@@ -146,9 +144,11 @@ export function ProviderIssueBadge({
 export function ProviderIssuesModal({
   record,
   onClose,
+  canManage,
 }: {
   record: SiteIntegrationResource
   onClose: () => void
+  canManage: boolean
 }) {
   const { t } = useTranslation()
   const issues = useProviderIssues(record)
@@ -163,7 +163,7 @@ export function ProviderIssuesModal({
           <Stack key={title} gap={4}>
             <Text fw={600}>{title}</Text>
             <Text size="sm">{body}</Text>
-            {hookUrl && (
+            {canManage && hookUrl && (
               <Stack gap="xs" align="flex-start">
                 <CodeBlock maw="100%">{hookUrl}</CodeBlock>
                 <CopyTextButton value={hookUrl} size="compact-sm" />

@@ -287,6 +287,7 @@ func assertPendingSubscription(t *testing.T, owner *siteapi.Client, dependencyPa
 	dependencies, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
 	require.NoError(t, err)
 	assert.True(t, dependencies.OrderSubscription)
+	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerOrderSubscription), dependencies.DeleteBlockedBy)
 	assert.Empty(t, dependencies.Senders)
 	deleteParams := siteapi.SiteConnectionsDeleteParams(dependencyParams)
 	// test writes: an incomplete registration must block deletion until released.

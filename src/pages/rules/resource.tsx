@@ -26,6 +26,7 @@ import {
   siteRulesRevertMutation,
   siteRulesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteRuleDraftReview } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -113,7 +114,7 @@ function RuleEdit() {
   const queryClient = useQueryClient()
   const submits = useSubmitActions<RuleAction>()
   // The revision the confirmed review was read on, while its confirmation is open.
-  const [confirming, setConfirming] = useState<number | null>(null)
+  const [confirming, setConfirming] = useState<SiteRuleDraftReview | null>(null)
   const form = useAppForm({
     defaultValues: rule,
     validators: {
@@ -144,7 +145,7 @@ function RuleEdit() {
           ...siteRulesReviewOptions({ path }),
           staleTime: 0,
         })
-        return reviewed.revision
+        return reviewed
       },
     },
     invalidate: false,
@@ -185,15 +186,20 @@ function RuleEdit() {
       <Modal
         opened={confirming !== null}
         onClose={() => setConfirming(null)}
-        title={t(($) => $.rules.publishReview.title)}
+        title={
+          confirming?.publicationDecision === 'resume'
+            ? t(($) => $.rules.publishReview.resumeTitle)
+            : t(($) => $.rules.publishReview.title)
+        }
       >
         {confirming !== null && (
           <PublishReview
-            ruleId={ruleId}
+            snapshot={confirming}
+            blocked={changed || writing}
             onCancel={() => setConfirming(null)}
             onConfirm={() => {
               setConfirming(null)
-              void submits.submit(form, { action: 'publish', revision: confirming })
+              void submits.submit(form, { action: 'publish', revision: confirming.revision })
             }}
           />
         )}
@@ -206,7 +212,7 @@ function RuleEdit() {
       <PageHeader title={data.name} kind={kind}>
         <DraftActions
           pending={hasLive && data.draft !== null}
-          publishable={data.draft !== null || (hasLive && data.activityState !== 'active')}
+          decision={data.publicationDecision}
           publishing={publish.isPending || review.isPending}
           reverting={revert.isPending}
           disabled={changed || writing}

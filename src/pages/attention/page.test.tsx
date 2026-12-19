@@ -195,8 +195,8 @@ test('a refused integration links to the form that saves its credentials', async
   const link = screen.getByRole('link', { name: 'Save its credentials' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: '/workspaces/101/settings/sending-providers',
-    search: { credentials: testId(8), sender: testId(8) },
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(8)}/credentials`,
+    search: {},
   })
 })
 
@@ -230,12 +230,12 @@ test('refused integrations in one row each link to their own credentials', async
   await expect.element(news).toBeVisible()
   await expect.element(twilio).toBeVisible()
   expect(linkTarget(news.element())).toEqual({
-    path: '/workspaces/101/settings/sending-providers',
-    search: { sender: testId(9), credentials: testId(9) },
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(9)}/credentials`,
+    search: {},
   })
   expect(linkTarget(twilio.element())).toEqual({
-    path: '/workspaces/101/settings/sending-providers',
-    search: { sender: testId(8), credentials: testId(8) },
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(8)}/credentials`,
+    search: {},
   })
 })
 
@@ -264,8 +264,8 @@ test('a silent hook describes both causes and links to the inbound settings', as
   const link = screen.getByRole('link', { name: 'Check its inbound settings' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: '/workspaces/101/settings/sending-providers',
-    search: { inbound: testId(1) },
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}/delivery-notifications`,
+    search: {},
   })
   await expectAccessible()
 })
@@ -281,8 +281,8 @@ test('an integration without an inbound adapter links to its inbound settings', 
   const link = screen.getByRole('link', { name: 'Set its inbound adapter' })
   await expect.element(link).toBeInTheDocument()
   expect(linkTarget(link.element())).toEqual({
-    path: '/workspaces/101/settings/sending-providers',
-    search: { inbound: testId(1) },
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}/delivery-notifications`,
+    search: {},
   })
   await expectAccessible()
 })
@@ -299,8 +299,14 @@ test('integrations without an inbound adapter in one row each link to their own 
   const customSes = screen.getByRole('link', { name: 'Custom SES' })
   const ses = screen.getByRole('link', { name: 'Main SES' })
   await expect.element(customSes).toBeInTheDocument()
-  expect(linkTarget(customSes.element()).search).toEqual({ inbound: testId(1) })
-  expect(linkTarget(ses.element()).search).toEqual({ inbound: testId(2) })
+  expect(linkTarget(customSes.element())).toEqual({
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}/delivery-notifications`,
+    search: {},
+  })
+  expect(linkTarget(ses.element())).toEqual({
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(2)}/delivery-notifications`,
+    search: {},
+  })
 })
 
 test('items of one kind are one row that names every object, with one link', async () => {
@@ -603,8 +609,8 @@ test('a stopped Integration opens its sender in Sending providers', async () => 
   const link = screen.getByRole('link', { name: 'Open sending provider' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: '/workspaces/101/settings/sending-providers',
-    search: { sender: testId(1) },
+    path: `/workspaces/101/settings/sending-providers/senders/${testId(1)}`,
+    search: {},
   })
 })
 
@@ -677,8 +683,6 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
         documentationUrl: '',
         categories: ['eventSources'],
         capabilities: ['eventSource'],
-        accountSchema: '',
-        smsSendSchema: '',
         maturity: 'stable',
         setup: 'eventSource',
       })),
@@ -740,8 +744,8 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
   const link = backend.getByRole('link', { name: 'Open event sources' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: '/workspaces/101/settings/data-sources/platforms/segment',
-    search: { inputId: testId(12) },
+    path: `/workspaces/101/settings/data-sources/platforms/segment/${testId(12)}`,
+    search: {},
   })
   await expect
     .element(screen.getByText('Segment onboarding has a quiet trigger'))

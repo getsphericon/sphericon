@@ -14,6 +14,7 @@ import (
 
 // SMSAccount provides the selected executor and settings for a Connection-backed sender.
 type SMSAccount struct {
+	ID            int64
 	Provider      providers.ID
 	Version       uint32
 	Setup         providercatalog.Setup
@@ -36,7 +37,7 @@ func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forS
 	if err != nil {
 		return SMSAccount{}, err
 	}
-	return SMSAccount{Provider: row.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}, nil
+	return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}, nil
 }
 
 func (account SMSAccount) SendCredentials() map[string]string {

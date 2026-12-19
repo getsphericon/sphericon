@@ -21,7 +21,7 @@ import {
   EMPTY_CONDITION,
   eventActions,
   inAppAuthor,
-  NO_DRAFT_REVIEW,
+  EMPTY_PUBLICATION_REVIEW,
   page,
   ruleAction,
   ruleRead,
@@ -174,7 +174,7 @@ test('publishing the rule calls publish and shows it active', async () => {
   let current = RULE
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(current)),
-    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       current = { ...RULE, activityState: 'active' }
@@ -251,7 +251,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
   const bodies: unknown[] = []
   worker.use(
     handleSiteRulesGet({ body: RULE }),
-    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, revision: REVIEWED } }),
+    handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: REVIEWED } }),
     handleSiteRulesPublish(async ({ request }) => {
       bodies.push(await request.json())
       return problem(409, { title: 'Changed', code: 'revision_changed' })
@@ -276,6 +276,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
     handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRulesReview({
       body: {
+        publicationDecision: 'publish',
         revision: 1,
         authors: [agentConnectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
         hosts: [{ host: 'hooks.example.net', new: true, uses: [HostUse.HTTP] }],
@@ -358,7 +359,7 @@ test('a live rule with a draft shows the live version and the pending changes, a
   let current = EDITED
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(current)),
-    handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       current = afterPublish
@@ -386,7 +387,7 @@ test('Publish waits while its review is read, then asks', async () => {
     handleSiteRulesGet({ body: EDITED }),
     handleSiteRulesReview(async () => {
       await gate.hold()
-      return HttpResponse.json(NO_DRAFT_REVIEW)
+      return HttpResponse.json(EMPTY_PUBLICATION_REVIEW)
     }),
   )
 

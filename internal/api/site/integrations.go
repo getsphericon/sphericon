@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -16,7 +17,7 @@ func (h *Handlers) SiteIntegrationsList(ctx context.Context, _ siteapi.SiteInteg
 	if err != nil {
 		return nil, err
 	}
-	return mapper.IntegrationsToResources(views)
+	return mapper.IntegrationsToResources(views, canManageIntegrations(ctx))
 }
 
 // SiteIntegrationsCreate stores a new provider integration; credentials are
@@ -30,7 +31,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v)
+	res, err := mapper.IntegrationToResource(v, true)
 	if err != nil {
 		return nil, err
 	}
@@ -43,11 +44,15 @@ func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteI
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v)
+	res, err := mapper.IntegrationToResource(v, canManageIntegrations(ctx))
 	if err != nil {
 		return nil, err
 	}
 	return &res, nil
+}
+
+func canManageIntegrations(ctx context.Context) bool {
+	return memberships.Require(callerOf(ctx).Role(), memberships.PermIntegrationsManage) == nil
 }
 
 // SiteIntegrationsUpdate edits an integration's settings, its credentials aside
@@ -61,7 +66,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v)
+	res, err := mapper.IntegrationToResource(v, true)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +83,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v)
+	res, err := mapper.IntegrationToResource(v, true)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +97,7 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v)
+	res, err := mapper.IntegrationToResource(v, true)
 	if err != nil {
 		return nil, err
 	}

@@ -34,6 +34,8 @@ export default defineConfig({
       'conditions.trackingFields.*',
       'conditions.trackingStates.*',
       'console.signupItems.kind.*',
+      'console.workspace.abuse.metrics.*',
+      'console.workspace.actors.*',
       'console.workspaces.reasons.*',
       'console.workspaces.review.*',
       'contactCsvExport.columns.*',

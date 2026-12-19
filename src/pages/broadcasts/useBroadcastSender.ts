@@ -69,6 +69,7 @@ export function useBroadcastSender(channel: BroadcastChannel, integrationId: str
   }
   return {
     selected,
+    resolved: query.isSuccess,
     summary,
     options,
     done: selected !== undefined || (integrationId !== null && query.isSuccess),

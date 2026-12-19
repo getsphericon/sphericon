@@ -60,6 +60,7 @@ import (
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	enrollmenttarget "github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -789,6 +790,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	if pAutomationActivityState != nil {
 		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
 	}
+	siteapiSiteAutomationResource.PublicationDecision = automationPublicationDecision(c, source.Automation)
 	var pEntAutomationVersion *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion = source.Automation.LiveVersion()
@@ -836,16 +838,17 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	siteapiSiteAutomationResource.Ended = endedCount(source.Ended)
 	return siteapiSiteAutomationResource, nil
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) site.AutomationDraftReview {
-	var siteapiAutomationDraftReview site.AutomationDraftReview
-	siteapiAutomationDraftReview.Revision = revision(source.Review.Revision)
-	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Review.Authors)
-	siteapiAutomationDraftReview.Hosts = make([]site.ReviewHost, len(source.Review.Hosts))
+func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) site.SiteAutomationDraftReview {
+	var siteapiSiteAutomationDraftReview site.SiteAutomationDraftReview
+	siteapiSiteAutomationDraftReview.Revision = revision(source.Review.Revision)
+	siteapiSiteAutomationDraftReview.Authors = c.AuthorsToResources(source.Review.Authors)
+	siteapiSiteAutomationDraftReview.Hosts = make([]site.ReviewHost, len(source.Review.Hosts))
 	for i := 0; i < len(source.Review.Hosts); i++ {
-		siteapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Review.Hosts[i])
+		siteapiSiteAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Review.Hosts[i])
 	}
-	siteapiAutomationDraftReview.StructuralWarnings = c.AutomationStructuralWarningsToResources(source.StructuralWarnings)
-	return siteapiAutomationDraftReview
+	siteapiSiteAutomationDraftReview.StructuralWarnings = c.AutomationStructuralWarningsToResources(source.StructuralWarnings)
+	siteapiSiteAutomationDraftReview.PublicationDecision = c.PublicationDecisionToResource(source.Review.PublicationDecision)
+	return siteapiSiteAutomationDraftReview
 }
 func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.ChannelFigures) site.AutomationEmailFigures {
 	var siteapiAutomationEmailFigures site.AutomationEmailFigures
@@ -926,6 +929,7 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 	if pAutomationActivityState != nil {
 		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
 	}
+	siteapiSiteAutomationResource.PublicationDecision = automationPublicationDecision(c, source.Automation)
 	var pEntAutomationVersion *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion = source.Automation.LiveVersion()
@@ -1199,6 +1203,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.TopicId = nilEntityID((*source).TopicID)
 		siteapiSiteAutomationResource.PublicName = automationPublicName((*source).PublicName)
 		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
+		siteapiSiteAutomationResource.PublicationDecision = automationPublicationDecision(c, source)
 		siteapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
 			return siteapiSiteAutomationResource, err
@@ -1955,14 +1960,29 @@ func (c *ConverterImpl) ConnectionCheckStateToResource(source connections.CheckS
 	}
 	return siteapiConnectionCheckState
 }
-func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Dependencies) *site.ConnectionDependencies {
-	var siteapiConnectionDependencies site.ConnectionDependencies
-	siteapiConnectionDependencies.Senders = make([]site.ConnectionSender, len(source.Senders))
-	for i := 0; i < len(source.Senders); i++ {
-		siteapiConnectionDependencies.Senders[i] = c.ConnectionSenderToResource(source.Senders[i])
+func (c *ConverterImpl) ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) site.ConnectionDeleteBlocker {
+	var siteapiConnectionDeleteBlocker site.ConnectionDeleteBlocker
+	switch source {
+	case connections.DeleteBlockerManaged:
+		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerManaged
+	case connections.DeleteBlockerOrderSubscription:
+		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerOrderSubscription
+	case connections.DeleteBlockerSenders:
+		siteapiConnectionDeleteBlocker = site.ConnectionDeleteBlockerSenders
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	siteapiConnectionDependencies.OrderSubscription = source.OrderSubscription
-	return &siteapiConnectionDependencies
+	return siteapiConnectionDeleteBlocker
+}
+func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Dependencies) *site.SiteConnectionDependencies {
+	var siteapiSiteConnectionDependencies site.SiteConnectionDependencies
+	siteapiSiteConnectionDependencies.Senders = make([]site.ConnectionSender, len(source.Senders))
+	for i := 0; i < len(source.Senders); i++ {
+		siteapiSiteConnectionDependencies.Senders[i] = c.ConnectionSenderToResource(source.Senders[i])
+	}
+	siteapiSiteConnectionDependencies.OrderSubscription = source.OrderSubscription
+	siteapiSiteConnectionDependencies.DeleteBlockedBy = connectionDeleteBlocker(c, source.DeleteBlockedBy)
+	return &siteapiSiteConnectionDependencies
 }
 func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) site.ConnectionDetails {
 	var siteapiConnectionDetails site.ConnectionDetails
@@ -3041,6 +3061,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	if pAutomationActivityState != nil {
 		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
 	}
+	siteapiSiteAutomationResource.PublicationDecision = automationPublicationDecision(c, source.Automation)
 	var pEntAutomationVersion *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion = source.Automation.LiveVersion()
@@ -3461,6 +3482,42 @@ func (c *ConverterImpl) EnrollmentProgressStateToResource(source automationrun.P
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiEnrollmentProgressState
+}
+func (c *ConverterImpl) EnrollmentTarget(source *ent.Automation) site.EnrollmentTarget {
+	var siteapiEnrollmentTarget site.EnrollmentTarget
+	if source != nil {
+		siteapiEnrollmentTarget.ID = EntityID((*source).ID)
+		siteapiEnrollmentTarget.Name = site.Name((*source).Name)
+	}
+	return siteapiEnrollmentTarget
+}
+func (c *ConverterImpl) EnrollmentTargetReasonToResource(source enrollmenttarget.Reason) site.EnrollmentTargetUnavailableReason {
+	var siteapiEnrollmentTargetUnavailableReason site.EnrollmentTargetUnavailableReason
+	switch source {
+	case enrollmenttarget.Archived:
+		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonArchived
+	case enrollmenttarget.DateTrigger:
+		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonDateTrigger
+	case enrollmenttarget.SegmentEntry:
+		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonSegmentEntry
+	case enrollmenttarget.Self:
+		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonSelf
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiEnrollmentTargetUnavailableReason
+}
+func (c *ConverterImpl) EnrollmentTargetsListPage(source pagination.Page[*ent.Automation]) *site.SiteAutomationEnrollmentTargetsListOK {
+	var siteapiSiteAutomationEnrollmentTargetsListOK site.SiteAutomationEnrollmentTargetsListOK
+	siteapiSiteAutomationEnrollmentTargetsListOK.Items = make([]site.EnrollmentTarget, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteAutomationEnrollmentTargetsListOK.Items[i] = c.EnrollmentTarget(source.Items[i])
+	}
+	siteapiSiteAutomationEnrollmentTargetsListOK.Page = count(source.Page)
+	siteapiSiteAutomationEnrollmentTargetsListOK.PageSize = count(source.PageSize)
+	siteapiSiteAutomationEnrollmentTargetsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteAutomationEnrollmentTargetsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteAutomationEnrollmentTargetsListOK
 }
 func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.EnrollmentResource {
 	var siteapiEnrollmentResource site.EnrollmentResource
@@ -3979,7 +4036,7 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 	}
 	return siteapiIntegrationProvider
 }
-func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.SiteIntegrationResource, error) {
+func (c *ConverterImpl) IntegrationToResource(source integrations.View, context bool) (site.SiteIntegrationResource, error) {
 	var siteapiSiteIntegrationResource site.SiteIntegrationResource
 	var pInt64 *int64
 	if source.Row != nil {
@@ -4034,6 +4091,8 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.Si
 		return siteapiSiteIntegrationResource, err
 	}
 	siteapiSiteIntegrationResource.Config = siteapiSiteIntegrationConfig
+	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(source, context)
+	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(source, context)
 	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	if source.InboundAdapters != nil {
 		siteapiSiteIntegrationResource.InboundAdapters = make([]site.InboundAdapterName, len(source.InboundAdapters))
@@ -4067,12 +4126,12 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.Si
 	siteapiSiteIntegrationResource.UpdatedAt = timestampOf(pTimeTime3)
 	return siteapiSiteIntegrationResource, nil
 }
-func (c *ConverterImpl) IntegrationsToResources(source []integrations.View) ([]site.SiteIntegrationResource, error) {
+func (c *ConverterImpl) IntegrationsToResources(source []integrations.View, context bool) ([]site.SiteIntegrationResource, error) {
 	var siteapiSiteIntegrationResourceList []site.SiteIntegrationResource
 	if source != nil {
 		siteapiSiteIntegrationResourceList = make([]site.SiteIntegrationResource, len(source))
 		for i := 0; i < len(source); i++ {
-			siteapiSiteIntegrationResource, err := c.IntegrationToResource(source[i])
+			siteapiSiteIntegrationResource, err := c.IntegrationToResource(source[i], context)
 			if err != nil {
 				return nil, err
 			}
@@ -5440,6 +5499,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
+	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
 	return siteapiSiteProviderCatalogEntry
@@ -5583,6 +5643,24 @@ func (c *ConverterImpl) PublicBrandToResource(source brandkits.Kit) site.SitePub
 	siteapiSitePublicBrand.ButtonRadius = count(source.ButtonRadius)
 	siteapiSitePublicBrand.LogoUrl = source.LogoURL
 	return siteapiSitePublicBrand
+}
+func (c *ConverterImpl) PublicationDecisionToResource(source versioneddefinition.PublicationDecision) site.SitePublicationDecision {
+	var siteapiSitePublicationDecision site.SitePublicationDecision
+	switch source {
+	case versioneddefinition.ArchivedPublication:
+		siteapiSitePublicationDecision = site.SitePublicationDecisionArchived
+	case versioneddefinition.DiscardedPublication:
+		siteapiSitePublicationDecision = site.SitePublicationDecisionDiscarded
+	case versioneddefinition.NothingToPublish:
+		siteapiSitePublicationDecision = site.SitePublicationDecisionNothingToPublish
+	case versioneddefinition.PublishDraft:
+		siteapiSitePublicationDecision = site.SitePublicationDecisionPublish
+	case versioneddefinition.ResumeLive:
+		siteapiSitePublicationDecision = site.SitePublicationDecisionResume
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSitePublicationDecision
 }
 func (c *ConverterImpl) RecentActivityItems(source []analyticsreport.RecentActivityItem) []site.SiteRecentActivityItem {
 	var siteapiSiteRecentActivityItemList []site.SiteRecentActivityItem
@@ -5772,15 +5850,16 @@ func (c *ConverterImpl) RuleActivityStateToResource(source rule.ActivityState) s
 	}
 	return siteapiRuleActivityState
 }
-func (c *ConverterImpl) RuleDraftReviewToResource(source versioneddefinition.Review) site.RuleDraftReview {
-	var siteapiRuleDraftReview site.RuleDraftReview
-	siteapiRuleDraftReview.Revision = revision(source.Revision)
-	siteapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
-	siteapiRuleDraftReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+func (c *ConverterImpl) RuleDraftReviewToResource(source versioneddefinition.Review) site.SiteRuleDraftReview {
+	var siteapiSiteRuleDraftReview site.SiteRuleDraftReview
+	siteapiSiteRuleDraftReview.Revision = revision(source.Revision)
+	siteapiSiteRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiSiteRuleDraftReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
-		siteapiRuleDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+		siteapiSiteRuleDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
-	return siteapiRuleDraftReview
+	siteapiSiteRuleDraftReview.PublicationDecision = c.PublicationDecisionToResource(source.PublicationDecision)
+	return siteapiSiteRuleDraftReview
 }
 func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) site.RuleDryRunOutcome {
 	var siteapiRuleDryRunOutcome site.RuleDryRunOutcome
@@ -5883,6 +5962,7 @@ func (c *ConverterImpl) RuleListedToResource(source rules.Listed) (site.SiteRule
 	if pRuleActivityState != nil {
 		siteapiSiteRuleResource.ActivityState = c.RuleActivityStateToResource(*pRuleActivityState)
 	}
+	siteapiSiteRuleResource.PublicationDecision = rulePublicationDecision(c, source.Rule)
 	var pEntRuleVersion *ent.RuleVersion
 	if source.Rule != nil {
 		pEntRuleVersion = source.Rule.LiveVersion()
@@ -5948,6 +6028,7 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 		siteapiSiteRuleResource.Condition = siteapiRuleCondition
 		siteapiSiteRuleResource.Actions = ruleEditedActions(c, source)
 		siteapiSiteRuleResource.ActivityState = c.RuleActivityStateToResource((*source).ActivityState)
+		siteapiSiteRuleResource.PublicationDecision = rulePublicationDecision(c, source)
 		siteapiNilSiteRuleVersion, err := ruleVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
 			return siteapiSiteRuleResource, err
@@ -6020,6 +6101,13 @@ func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) site.
 	siteapiConnectedSmsConfig.Settings = c.mapStringStringToSiteapiSmsSenderSettings(source.Settings)
 	siteapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
 	return siteapiConnectedSmsConfig
+}
+func (c *ConverterImpl) SavedEnrollmentTarget(source automations.SavedEnrollmentTarget) *site.SavedEnrollmentTarget {
+	var siteapiSavedEnrollmentTarget site.SavedEnrollmentTarget
+	siteapiSavedEnrollmentTarget.ID = EntityID(source.ID)
+	siteapiSavedEnrollmentTarget.Name = site.Name(source.Name)
+	siteapiSavedEnrollmentTarget.UnavailableReason = enrollmentTargetReason(c, source.UnavailableReason)
+	return &siteapiSavedEnrollmentTarget
 }
 func (c *ConverterImpl) SavedTemplateToResource(source emailtemplates.Saved) site.SiteEmailTemplateResource {
 	var siteapiSiteEmailTemplateResource site.SiteEmailTemplateResource
@@ -6426,6 +6514,15 @@ func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) s
 	}
 	siteapiSiteSendingRulesResource.Revision = revision(source.Revision)
 	return siteapiSiteSendingRulesResource
+}
+func (c *ConverterImpl) SendingSetupOutcomeToResource(source connections.SetupOutcome) (*site.SendingSetupOutcome, error) {
+	var siteapiSendingSetupOutcome site.SendingSetupOutcome
+	siteapiSendingSetupOutcomeSum, err := sendingSetupOutcome(source)
+	if err != nil {
+		return nil, err
+	}
+	siteapiSendingSetupOutcome.OneOf = siteapiSendingSetupOutcomeSum
+	return &siteapiSendingSetupOutcome, nil
 }
 func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) site.SendingSourceKind {
 	var siteapiSendingSourceKind site.SendingSourceKind

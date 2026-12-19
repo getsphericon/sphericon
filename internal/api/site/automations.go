@@ -160,7 +160,7 @@ func (h *Handlers) SiteAutomationsRevert(ctx context.Context, params siteapi.Sit
 // SiteAutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors
 // of its draft since it was last published and the hosts the version would reach.
 // It is refused as Publish would refuse the draft, at the same field (ADR 0203).
-func (h *Handlers) SiteAutomationsReview(ctx context.Context, params siteapi.SiteAutomationsReviewParams) (*siteapi.AutomationDraftReview, error) {
+func (h *Handlers) SiteAutomationsReview(ctx context.Context, params siteapi.SiteAutomationsReviewParams) (*siteapi.SiteAutomationDraftReview, error) {
 	r, err := h.Automations.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err

@@ -9,6 +9,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
+// PublicationDecision describes the saved Automation's publication action.
+func PublicationDecision(row *ent.Automation) versioneddefinition.PublicationDecision {
+	return versioneddefinition.PublicationDecisionFor(row.VersionState().VersionPosition)
+}
+
 // Review is what a Publish of an Automation would approve (versioneddefinition.Review, ADR 0132): its
 // Hosts are every host its messages reach and the host of every HTTP step URL its draft adds.
 type Review struct {

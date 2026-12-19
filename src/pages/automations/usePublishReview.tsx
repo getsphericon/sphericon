@@ -27,20 +27,24 @@ export function usePublishReview() {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { open, reading, modal } = useReviewModal({
-    title: t(($) => $.automations.publishReview.title),
+    title: (snapshot) =>
+      snapshot.publicationDecision === 'resume'
+        ? t(($) => $.automations.publishReview.resumeTitle)
+        : t(($) => $.automations.publishReview.title),
     review: (request: PublishRequest) =>
       siteAutomationsReviewOptions({ path: { workspaceId, id: request.automationId } }),
     also: async (request, read) =>
       await read(siteAutomationsGetOptions({ path: { workspaceId, id: request.automationId } })),
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
     handleError: usePublishRefusal(workspaceId),
-    render: (request, { revision }, close) => (
+    render: (request, snapshot, close) => (
       <PublishReview
         automationId={request.automationId}
+        snapshot={snapshot}
         onCancel={close}
         onConfirm={() => {
           close()
-          request.publish(revision)
+          request.publish(snapshot.revision)
         }}
       />
     ),

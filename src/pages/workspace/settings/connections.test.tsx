@@ -4,7 +4,7 @@ import { beforeEach, expect, test } from 'vitest'
 import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsCheck,
-  handleSiteConnectionsCreate,
+  handleSiteConnectionsDelete,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
   handleSiteConnectionsGet,
@@ -15,25 +15,28 @@ import {
   handleSiteConnectionsSetCustomerImport,
   handleSiteConnectionsSetPause,
   handleSiteConnectionsUpdate,
-  handleSiteIntegrationsCreate,
+  handleSiteInstanceGetRelease,
   handleSiteIntegrationsList,
+  handleSiteSendingSetupCreateAccount,
+  handleSiteSendingSetupCreateKnownSender,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
+  SiteConnectionDependencies,
 } from '../../../generated/site/types.gen.ts'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
-  emailIntegration,
   SHOPIFY_SETUP_PROVIDER,
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { problem } from '../../../test/problem.ts'
+import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
@@ -50,8 +53,9 @@ const vonage: SiteProviderCatalogEntry = {
   categories: ['sms'],
   capabilities: ['smsSend'],
   setup: 'sms',
-  smsSendSchema: '',
+  senderSetupMode: 'afterAccount',
   accountSchema: '',
+  smsSendSchema: '',
   logoHash: '',
 }
 
@@ -67,7 +71,6 @@ test('validates the manifest fields and connects the account, its sender chosen 
   const records: ConnectionResource[] = []
   const authorization = { apiKey: 'fixture-key', apiSecret: 'fixture-secret', region: 'eu' }
   const requested: unknown[] = []
-  const updated: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList(() => HttpResponse.json(records)),
@@ -82,7 +85,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
           categories: ['messaging', 'sms'],
           capabilities: ['smsSend'],
           setup: 'sms',
-          smsSendSchema: '',
+          senderSetupMode: 'afterAccount',
           logoHash: '',
           accountSchema: JSON.stringify({
             $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -102,10 +105,11 @@ test('validates the manifest fields and connects the account, its sender chosen 
               },
             },
           }),
+          smsSendSchema: '',
         },
       ],
     }),
-    handleSiteConnectionsCreate(async ({ request }) => {
+    handleSiteSendingSetupCreateAccount(async ({ request }) => {
       requested.push(await request.json())
       const record = {
         id: testId(12),
@@ -120,24 +124,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
         canDelete: true,
       }
       records.push(record)
-      return HttpResponse.json(record, { status: 201 })
-    }),
-    handleSiteConnectionsUpdate(async ({ request }) => {
-      updated.push(await request.json())
-      const edited = {
-        id: testId(12),
-        name: 'Renamed account',
-        providerId: 'vonage',
-        settingsVersion: 1,
-        paused: false,
-        managed: false,
-        canChangeAuthorization: true,
-        orderSubscriptionState: 'inactive' as const,
-        canSetPause: true,
-        canDelete: true,
-      }
-      records.splice(0, 1, edited)
-      return HttpResponse.json(edited)
+      return HttpResponse.json({ state: 'saved', connectionId: record.id })
     }),
   )
   const { screen, router } = await renderWithRouter(
@@ -154,7 +141,9 @@ test('validates the manifest fields and connects the account, its sender chosen 
   await key.fill(authorization.apiKey)
   await dialog.getByLabelText(/^API secret/).fill(authorization.apiSecret)
   await dialog.getByRole('button', { name: 'Connect' }).click()
-  await expect.element(dialog.getByText('Account region is required. Fill it in.')).toBeVisible()
+  await expect
+    .element(dialog.getByText('Account region is required. Fill it in.'))
+    .toBeInTheDocument()
   expect(requested).toEqual([])
 
   const region = dialog.getByRole('combobox', { name: 'Account region' })
@@ -163,10 +152,13 @@ test('validates the manifest fields and connects the account, its sender chosen 
   await screen.getByRole('option', { name: 'Europe' }).click()
   await dialog.getByRole('button', { name: 'Connect' }).click()
   await expect
-    .poll(() => requested)
-    .toEqual([{ name: 'Test account', providerId: 'vonage', authorization }])
-  // A Provider with no sender to pick yet is done with the account: its page is next.
-  await expect.poll(() => router.state.location.search).toEqual({ account: testId(12) })
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      `/workspaces/${workspace.id}/settings/sending-providers/accounts/${testId(12)}/senders/new`,
+    )
+  expect(requested).toEqual([
+    { submissionId: expect.any(String), name: 'Test account', providerId: 'vonage', authorization },
+  ])
 })
 
 test('shows a credential the server refused under its field', async () => {
@@ -187,7 +179,7 @@ test('shows a credential the server refused under its field', async () => {
         },
       ],
     }),
-    handleSiteConnectionsCreate(() =>
+    handleSiteSendingSetupCreateAccount(() =>
       HttpResponse.json(
         {
           code: 'invalid_request',
@@ -219,7 +211,7 @@ test('shows a credential the server refused under its field', async () => {
     .toBeVisible()
 })
 
-test('edits an account from the list', async () => {
+test('keeps blank credentials on edit and requires new credentials on creation', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const account: ConnectionResource = {
     id: testId(12),
@@ -234,42 +226,55 @@ test('edits an account from the list', async () => {
     canDelete: true,
   }
   const records = [account]
+  const added = { ...account, id: testId(13), name: 'Vonage' }
   const updated: unknown[] = []
+  const created: unknown[] = []
   worker.use(
+    handleSiteInstanceGetRelease({ body: {} }),
     handleSiteConnectionsCatalog({
       body: [
         {
           ...vonage,
+          senderSetupMode: 'afterAccount',
           accountSchema: JSON.stringify({
             type: 'object',
             required: ['apiKey'],
-            properties: { apiKey: { type: 'string', title: 'API key', writeOnly: true } },
+            properties: {
+              apiKey: {
+                type: 'string',
+                title: 'API key',
+                writeOnly: true,
+                default: 'manifest-default',
+              },
+            },
           }),
         },
       ],
     }),
     handleSiteConnectionsList(() => HttpResponse.json(records)),
+    handleSiteConnectionsGet({ body: added }),
     handleSiteConnectionsUpdate(async ({ request }) => {
       updated.push(await request.json())
       const edited = { ...account, name: 'Renamed account' }
       records.splice(0, 1, edited)
       return HttpResponse.json(edited)
     }),
+    handleSiteSendingSetupCreateAccount(async ({ request }) => {
+      created.push(await request.json())
+      records.push(added)
+      return HttpResponse.json({ state: 'saved', connectionId: added.id })
+    }),
     handleSiteWorkspacesList({ body: [workspace] }),
   )
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
+  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
   await expect.element(screen.getByText('Test account')).toBeVisible()
   await expect.element(screen.getByText('Vonage', { exact: true })).toBeVisible()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Edit connection' }).click()
   const edit = screen.getByRole('dialog', { name: 'Edit connection' })
-  await expect.element(edit.getByLabelText(/^API key/)).toHaveValue('')
-  // A stored secret is never shown, and a blank one is not sent.
   await expect.element(edit.getByText(/Leave blank to keep/)).toBeVisible()
+  await expect.element(edit.getByLabelText(/^API key/)).toHaveValue('')
   await expect
     .element(edit.getByText(/To use a different account, create a new connection/))
     .toBeVisible()
@@ -277,9 +282,32 @@ test('edits an account from the list', async () => {
   await edit.getByRole('button', { name: 'Save changes' }).click()
   await expect.poll(() => updated).toEqual([{ name: 'Renamed account', authorization: {} }])
   await expect.element(screen.getByText('Renamed account')).toBeVisible()
+
+  await screen.getByRole('button', { name: 'Add integration' }).click()
+  await screen.getByRole('tab', { name: 'SMS' }).click()
+  await screen.getByRole('link', { name: 'Vonage' }).click()
+  await screen.getByRole('button', { name: 'Connect a new account' }).click()
+  await expect.element(screen.getByLabelText(/^API key/)).toHaveValue('')
+  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
+  await expect.element(screen.getByText('API key is required. Fill it in.')).toBeVisible()
+  expect(created).toEqual([])
+
+  await screen.getByLabelText(/^API key/).fill('new-key')
+  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
+  await expect
+    .poll(() => created)
+    .toEqual([
+      {
+        name: 'Vonage',
+        providerId: 'vonage',
+        authorization: { apiKey: 'new-key' },
+        submissionId: expect.any(String),
+      },
+    ])
+  await expect.element(screen.getByRole('heading', { name: 'Add sender to Vonage' })).toBeVisible()
 })
 
-test('offers a closed list by name, takes any value for known ones and links to the setup guide', async () => {
+test('offers known values by name, takes another one and links to the setup guide', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const requested: unknown[] = []
   worker.use(
@@ -296,7 +324,6 @@ test('offers a closed list by name, takes any value for known ones and links to 
           categories: ['messaging', 'email'],
           capabilities: ['emailSend'],
           setup: 'ses',
-          smsSendSchema: '',
           logoHash: '',
           accountSchema: JSON.stringify({
             type: 'object',
@@ -318,29 +345,18 @@ test('offers a closed list by name, takes any value for known ones and links to 
               },
             },
           }),
+          smsSendSchema: '',
+          senderSetupMode: 'known',
         },
       ],
     }),
-    handleSiteIntegrationsCreate(() =>
-      HttpResponse.json(emailIntegration(testId(1), 'Sender'), { status: 201 }),
-    ),
-    handleSiteConnectionsCreate(async ({ request }) => {
+    handleSiteSendingSetupCreateKnownSender(async ({ request }) => {
       requested.push(await request.json())
-      return HttpResponse.json(
-        {
-          id: testId(12),
-          name: 'Newsletters',
-          providerId: 'ses',
-          settingsVersion: 1,
-          paused: false,
-          managed: false,
-          canChangeAuthorization: true,
-          orderSubscriptionState: 'inactive' as const,
-          canSetPause: true,
-          canDelete: true,
-        },
-        { status: 201 },
-      )
+      return HttpResponse.json({
+        state: 'connected',
+        connectionId: testId(12),
+        senderId: testId(1),
+      })
     }),
   )
   const { screen } = await renderWithRouter(
@@ -355,7 +371,6 @@ test('offers a closed list by name, takes any value for known ones and links to 
   await dialog.getByLabelText(/^Account name/).fill('Newsletters')
   await expect.element(dialog.getByRole('combobox', { name: 'Port' })).toHaveValue('587 (STARTTLS)')
 
-  // `examples` stay as the form library draws them until the known-values widget: a text field.
   await dialog.getByRole('combobox', { name: 'Port' }).click()
   await screen.getByRole('option', { name: '465 (TLS from the start)' }).click()
   const region = dialog.getByRole('combobox', { name: 'Region' })
@@ -370,6 +385,19 @@ test('offers a closed list by name, takes any value for known ones and links to 
         name: 'Newsletters',
         providerId: 'ses',
         authorization: { region: 'custom-region-9', port: '465' },
+        submissionId: expect.any(String),
+        sender: {
+          name: '',
+          isDefault: false,
+          maxPerSecond: null,
+          maxPerDay: null,
+          config: {
+            kind: 'connectedSes',
+            from: 'hi@example.com',
+            fromName: '',
+            configurationSet: '',
+          },
+        },
       },
     ])
 })
@@ -397,7 +425,11 @@ test('pauses an account and shows senders that block deletion', async () => {
       return HttpResponse.json(connection)
     }),
     handleSiteConnectionsDependencies({
-      body: { orderSubscription: false, senders: [{ id: testId(13), name: 'Main number' }] },
+      body: {
+        orderSubscription: false,
+        deleteBlockedBy: 'senders',
+        senders: [{ id: testId(13), name: 'Main number' }],
+      },
     }),
   )
   const { screen } = await renderWithRouter(
@@ -416,6 +448,91 @@ test('pauses an account and shows senders that block deletion', async () => {
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
   await expect.element(review.getByText('Main number')).toBeVisible()
+  await expect
+    .element(review.getByRole('button', { name: 'Delete connection' }))
+    .not.toBeInTheDocument()
+})
+
+const reviewedAccount: ConnectionResource = {
+  id: testId(12),
+  name: 'Shared account',
+  providerId: 'vonage',
+  settingsVersion: 1,
+  paused: false,
+  managed: false,
+  canChangeAuthorization: true,
+  orderSubscriptionState: 'inactive',
+  canSetPause: true,
+  canDelete: true,
+}
+
+test('refreshes affected uses when deletion is refused after a sender was attached', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const sender = { id: testId(13), name: 'Newly attached sender' }
+  let uses: SiteConnectionDependencies = {
+    orderSubscription: false,
+    deleteBlockedBy: null,
+    senders: [],
+  }
+  worker.use(
+    handleSiteInstanceGetRelease({ body: {} }),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [reviewedAccount] }),
+    handleSiteConnectionsDependencies(() => HttpResponse.json(uses)),
+    handleSiteConnectionsDelete(() => problem(409)),
+  )
+  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+  const review = screen.getByRole('dialog', { name: 'Review uses' })
+  await review.getByRole('button', { name: 'Delete connection' }).click()
+  uses = { orderSubscription: false, deleteBlockedBy: 'senders', senders: [sender] }
+  await screen
+    .getByRole('dialog', { name: 'Are you sure?' })
+    .getByRole('button', { name: 'Delete', exact: true })
+    .click()
+  await expect.element(review.getByText(sender.name)).toBeVisible()
+  await expect
+    .element(review.getByText('Move or remove dependent senders before deleting this connection.'))
+    .toBeVisible()
+  await expect
+    .element(review.getByRole('button', { name: 'Delete connection' }))
+    .not.toBeInTheDocument()
+})
+
+test('shows a failed dependency read without offering removal', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  worker.use(
+    handleSiteInstanceGetRelease({ body: {} }),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [reviewedAccount] }),
+    handleSiteConnectionsDependencies(() => problem(500)),
+  )
+  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+  const review = screen.getByRole('dialog', { name: 'Review uses' })
+  await expect.element(review.getByText('Failed to load connection uses')).toBeVisible()
+  await expect
+    .element(review.getByRole('button', { name: 'Delete connection' }))
+    .not.toBeInTheDocument()
+})
+
+test('lets a read-only Member review a clear account without offering removal', async () => {
+  const workspace = workspacePayload({ permissions: [] })
+  worker.use(
+    handleSiteInstanceGetRelease({ body: {} }),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [reviewedAccount] }),
+    handleSiteConnectionsDependencies({
+      body: { orderSubscription: false, deleteBlockedBy: null, senders: [] },
+    }),
+  )
+  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+  const review = screen.getByRole('dialog', { name: 'Review uses' })
+  await expect.element(review.getByText(reviewedAccount.name)).toBeVisible()
   await expect
     .element(review.getByRole('button', { name: 'Delete connection' }))
     .not.toBeInTheDocument()
@@ -530,7 +647,9 @@ test('shows operator management and only permits the controls granted to the wor
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [connection] }),
     handleSiteConnectionsCatalog({ body: [vonage] }),
-    handleSiteConnectionsDependencies({ body: { orderSubscription: false, senders: [] } }),
+    handleSiteConnectionsDependencies({
+      body: { orderSubscription: false, deleteBlockedBy: 'managed', senders: [] },
+    }),
   )
   const { screen } = await renderWithRouter(
     <SendingProvidersPage />,
@@ -546,6 +665,9 @@ test('shows operator management and only permits the controls granted to the wor
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
   await expect.element(review.getByText('Approved sender account')).toBeVisible()
+  await expect
+    .element(review.getByText('An operator manages whether this connection can be deleted.'))
+    .toBeVisible()
   await expect
     .element(review.getByRole('button', { name: 'Delete connection' }))
     .not.toBeInTheDocument()

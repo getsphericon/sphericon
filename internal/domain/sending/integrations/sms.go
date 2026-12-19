@@ -127,7 +127,7 @@ func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, err
 	return secrets.OpenJSON[smsroute.Config](m.cipher, row.ConfigEncrypted)
 }
 
-func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
+func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key *string, setup *senderSetup) ([]byte, error) {
 	options := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
 	if options == nil || !options.Exclusive {
 		return plaintext, nil
@@ -140,12 +140,17 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 		return nil, err
 	}
 	cfg.ClaimProvider = account.Provider
-	if account.Provider == providers.Twilio.ID() {
+	if setup != nil && setup.repair && !twilioNumberRepair(account, cfg) {
+		return nil, ErrNotFound
+	}
+	if account.Provider == providers.Twilio.ID() && len(account.CallbackCredentials()) != 0 {
 		var err error
-		cfg.CallbacksSet, err = m.configureConnectedTwilio(ctx, account, cfg, key)
+		cfg.CallbacksSet, err = m.prepareTwilioCallback(ctx, s, account, cfg, key, setup)
 		if err != nil {
 			return nil, err
 		}
+	} else if err := m.beginSenderRemote(ctx, s, nil, smsClaimKey(account.Provider, cfg.From()), *key); err != nil {
+		return nil, err
 	}
 	return json.Marshal(cfg)
 }
@@ -153,7 +158,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 // claimSMS holds the resource lock until the sender write commits. A stored Twilio Integration
 // without a Connection claims its sender too.
 func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID, from string) error {
-	key := postgres.DestinationKey("provider-webhook", 0, string(provider), from)
+	key := smsClaimKey(provider, from)
 	if err := m.bus.LockIn(ctx, s, key); err != nil {
 		return err
 	}
@@ -181,4 +186,8 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 		}
 	}
 	return nil
+}
+
+func smsClaimKey(provider providers.ID, from string) int64 {
+	return postgres.DestinationKey("provider-webhook", 0, string(provider), from)
 }

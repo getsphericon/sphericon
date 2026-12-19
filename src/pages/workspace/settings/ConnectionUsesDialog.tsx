@@ -11,10 +11,10 @@ import {
   siteConnectionsSetPauseMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  ConnectionDependencies,
+  SiteConnectionDependencies,
   ConnectionResource,
 } from '../../../generated/site/types.gen.ts'
-import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
+import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
 export type ConnectionUseAction = 'review' | 'pause' | 'resume' | 'revoke'
@@ -65,11 +65,10 @@ function ConnectionUses({
     staleTime: 0,
   })
   const label = useActionLabel(action)
-  const remove = useDeleteResource({
+  const confirm = useConfirmation()
+  const remove = useResourceMutation({
     mutation: siteConnectionsDeleteMutation(),
-    workspaceId,
     errorTitle: t(($) => $.settings.connections.deleteError),
-    consequence: t(($) => $.settings.connections.deleteDescription),
     onDone: () => {
       onClose()
       onDelete?.()
@@ -86,7 +85,6 @@ function ConnectionUses({
     errorTitle: t(($) => $.settings.connectionOAuth.error),
     onDone: onClose,
   })
-  const hasDependencies = data.senders.length > 0 || data.orderSubscription
   const canRevoke =
     action === 'revoke' && connection.canChangeAuthorization && !data.orderSubscription
   const canSetPause = (action === 'pause' || action === 'resume') && connection.canSetPause
@@ -95,8 +93,17 @@ function ConnectionUses({
     <Stack>
       <AffectedUses connection={connection} data={data} action={action} />
       {isRefetchError && <Alert color="red">{t(($) => $.settings.connections.usesError)}</Alert>}
-      {action === 'review' && !hasDependencies && canManage && connection.canDelete && (
-        <Button disabled={isFetching || isRefetchError} onClick={() => remove(connection.id)}>
+      {action === 'review' && data.deleteBlockedBy === null && canManage && (
+        <Button
+          disabled={isFetching || isRefetchError}
+          loading={remove.isPending}
+          onClick={() =>
+            confirm({
+              description: t(($) => $.settings.connections.deleteDescription),
+              onConfirm: () => remove.mutate({ path }),
+            })
+          }
+        >
           {t(($) => $.settings.connections.remove)}
         </Button>
       )}
@@ -131,12 +138,21 @@ function AffectedUses({
   action,
 }: {
   connection: ConnectionResource
-  data: ConnectionDependencies
+  data: SiteConnectionDependencies
   action: ConnectionUseAction
 }) {
   const { t } = useTranslation()
+  const deleteBlocker = {
+    managed: t(($) => $.settings.connections.deleteBlockedManaged),
+    orderSubscription: t(($) => $.settings.connections.deleteBlockedOrders),
+    senders: t(($) => $.settings.connections.deleteBlockedSenders),
+  }
   const storeSync = connection.providerId === 'shopify'
   const hasDependencies = data.senders.length > 0 || data.orderSubscription
+  const noUses =
+    data.deleteBlockedBy === 'senders'
+      ? t(($) => $.settings.connections.pendingSenderSetup)
+      : t(($) => $.settings.connections.unused)
   return (
     <>
       <Text fw={500}>{connection.name}</Text>
@@ -158,10 +174,10 @@ function AffectedUses({
           ))}
         </List>
       ) : (
-        <Text>{t(($) => $.settings.connections.unused)}</Text>
+        <Text>{noUses}</Text>
       )}
-      {action === 'review' && hasDependencies && (
-        <Text>{t(($) => $.settings.connections.removeUsesFirst)}</Text>
+      {action === 'review' && data.deleteBlockedBy !== null && (
+        <Text>{deleteBlocker[data.deleteBlockedBy]}</Text>
       )}
       {action === 'revoke' && data.orderSubscription && (
         <Text>{t(($) => $.settings.connectionOAuth.stopOrdersBeforeRevoke)}</Text>
