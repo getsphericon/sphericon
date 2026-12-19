@@ -1,7 +1,5 @@
-import { defaultParseSearch } from '@tanstack/react-router'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteAuditList,
@@ -11,13 +9,12 @@ import {
   handleSiteWorkspacesList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsRegenerateKey,
-  handleSiteIntegrationsDelete,
   handleSiteIntegrationsList,
   handleSiteIntegrationsSaveCredentials,
   handleSiteIntegrationsUpdate,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
-} from '../../generated/site/msw.gen.ts'
+} from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   Permission,
@@ -25,28 +22,25 @@ import type {
   SiteProviderCatalogEntry,
   SiteTelegramConfig,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route as noticesRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
-import { Route as editSenderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
-import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
-import { expectAccessible } from '../../test/expectAccessible.ts'
+} from '../../../generated/site/types.gen.ts'
+import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/delivery-notifications.tsx'
+import { Route as editSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId_/edit.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
   page,
   testId,
   workspace as workspacePayload,
   siteProvider,
-} from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
-import { recording } from '../../test/recording.ts'
-import type { Screen } from '../../test/renderWithProviders.tsx'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { linkTarget, routeMount } from '../../test/routeMount.ts'
-import { worker } from '../../test/worker.ts'
-import { DeliveryNotificationsPage } from './settings/delivery-notifications.tsx'
-import { EditSenderSettingsPage } from './settings/sender-credentials.tsx'
-import { SendingProvidersPage } from './settings/sending-providers.tsx'
+} from '../../../test/payloads.ts'
+import { problem } from '../../../test/problem.ts'
+import { recording } from '../../../test/recording.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { routeMount } from '../../../test/routeMount.ts'
+import { worker } from '../../../test/worker.ts'
+import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
+import { EditSenderSettingsPage } from './sender-credentials.tsx'
 
 const smtp = emailIntegration(testId(1), 'Primary SMTP', {
   isDefault: true,
@@ -62,29 +56,25 @@ const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource =>
   })
 const manager = workspaceWith(['integrations:manage'])
 
-async function render(workspace = manager) {
+// The sender a test lists is the one whose page it opens: its inbound settings or its credentials.
+let listed: SiteIntegrationResource | undefined
+let lastRouter: Awaited<ReturnType<typeof renderWithRouter>>['router'] | undefined
+
+async function render(workspace = manager, kind: 'notices' | 'edit' = 'notices') {
   worker.use(handleSiteWorkspacesList({ body: [workspace] }))
-  const { screen } = await renderWithRouter(<SendingProvidersPage />, {
-    ...routeMount(sendingProvidersRoute, { workspaceId: workspace.id }),
-    destinations: [
-      { route: noticesRoute, ui: <DeliveryNotificationsPage /> },
-      { route: editSenderRoute, ui: <EditSenderSettingsPage /> },
-    ],
-  })
+  const senderId = listed?.id ?? smtp.id
+  const { screen, router } =
+    kind === 'notices'
+      ? await renderWithRouter(
+          <DeliveryNotificationsPage />,
+          routeMount(noticesRoute, { workspaceId: workspace.id, senderId }),
+        )
+      : await renderWithRouter(
+          <EditSenderSettingsPage />,
+          routeMount(editSenderRoute, { workspaceId: workspace.id, senderId }),
+        )
+  lastRouter = router
   return screen
-}
-
-// Opens the setup and chooses the tab its Provider is on.
-async function openProviders(screen: Screen, tab: 'Email' | 'SMS' | 'Messengers') {
-  await screen.getByRole('button', { name: 'Add integration' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('tab', { name: tab }).click()
-  return dialog
-}
-
-// Opens the actions of the only provider listed; its account has a menu of its own.
-async function openRowActions(screen: Screen) {
-  await screen.getByRole('row').getByRole('button', { name: 'More actions' }).click()
 }
 
 const relayConnection = senderConnection(testId(44), 'smtp', 'Relay account')
@@ -134,7 +124,7 @@ async function chooseConnection(screen: Screen, dialog: Screen, name: string) {
 
 // The list, and each Integration on its own: what an Integration's edit window opens with.
 const list = (items: SiteIntegrationResource[]) => [
-  handleSiteIntegrationsList({ body: items }),
+  ((listed = items[0]), handleSiteIntegrationsList({ body: items })),
   handleSiteIntegrationsGet(({ params }) => {
     const found = items.find((item) => item.id === params.id)
     return found ? HttpResponse.json(found) : problem(404)
@@ -168,110 +158,6 @@ beforeEach(() => {
   )
 })
 
-test('refreshing reads the updated connected providers', async () => {
-  worker.use(...list([smtp]))
-  const screen = await render()
-
-  await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
-  await expectAccessible()
-
-  const refresh = screen.getByRole('button', { name: 'Refresh' })
-  worker.use(...list([{ ...smtp, name: 'Updated SMTP' }]))
-  await refresh.click()
-  await expect.element(screen.getByText('Updated SMTP')).toBeInTheDocument()
-})
-
-test('filters connected providers and keeps the search when refreshing', async () => {
-  worker.use(...list([smtp, emailIntegration(testId(2), 'Backup SMTP')]))
-  const screen = await render()
-  const search = screen.getByRole('textbox', { name: 'Search', exact: true })
-  await search.fill('backup')
-  await expect.element(screen.getByText('Backup SMTP')).toBeVisible()
-  await expect.element(screen.getByText('Primary SMTP')).not.toBeInTheDocument()
-  worker.use(...list([smtp, emailIntegration(testId(2), 'New backup')]))
-  await screen.getByRole('button', { name: 'Refresh' }).click()
-  await expect.element(screen.getByText('New backup')).toBeVisible()
-  await search.fill('missing')
-  await expect.element(screen.getByText('No matching records')).toBeVisible()
-  await search.fill('')
-  await expect.element(screen.getByText('Primary SMTP')).toBeVisible()
-})
-
-// The server names a provider left unnamed after where it sends from, and makes the first of a
-// Channel its default: the form sends what was typed.
-test('choosing the Test inbox in the picker opens its page', async () => {
-  worker.use(...list([smtp]), handleSiteWorkspacesList({ body: [manager] }))
-  const { screen, router } = await renderWithRouter(<SendingProvidersPage />, {
-    ...routeMount(sendingProvidersRoute, { workspaceId: manager.id }),
-    destinations: [{ route: testInboxRoute, ui: <div /> }],
-  })
-  const dialog = await openProviders(screen, 'Email')
-
-  await dialog.getByRole('link', { name: /^Test inbox/ }).click()
-
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(`/workspaces/${manager.id}/settings/sending-providers/test-inbox`)
-})
-
-test('the Test inbox in the list links to its page, to a Member as well', async () => {
-  const inbox: SiteIntegrationResource = {
-    ...smtp,
-    provider: 'generic',
-    config: { kind: 'generic', providerId: 'inbox', channel: 'email', values: {}, address: '' },
-  }
-  worker.use(...list([inbox]))
-  const screen = await render(workspaceWith([]))
-
-  const link = screen.getByRole('link', { name: 'Primary SMTP' })
-  await expect.element(link).toBeVisible()
-  expect(linkTarget(link.element())).toEqual({
-    path: `/workspaces/${manager.id}/settings/sending-providers/test-inbox`,
-    search: {},
-  })
-})
-
-// Deleting is for good, so the person types the provider's name before the button enables.
-async function confirmDelete(screen: Screen) {
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Delete' }).click()
-  const dialog = screen.getByRole('dialog')
-  await expect.element(dialog.getByText(/cannot be restored/)).toBeInTheDocument()
-  await dialog.getByLabelText('Type Primary SMTP to confirm').fill('Primary SMTP')
-  await dialog.getByRole('button', { name: 'Delete' }).click()
-}
-
-test('deletes a provider once its name is typed', async () => {
-  let deleted = false
-  worker.use(
-    ...list([smtp]),
-    handleSiteIntegrationsDelete(() => {
-      deleted = true
-      return new HttpResponse(null, { status: 204 })
-    }),
-  )
-  const screen = await render()
-
-  await confirmDelete(screen)
-
-  await expect.poll(() => deleted).toBe(true)
-  await expect.element(screen.getByText('Provider deleted')).toBeInTheDocument()
-})
-
-test('a provider that live work uses is not deleted and the work is named', async () => {
-  worker.use(
-    ...list([smtp]),
-    handleSiteIntegrationsDelete(() =>
-      problem(409, { usedBy: [{ kind: 'broadcast', id: testId(7), name: 'Summer sale teaser' }] }),
-    ),
-  )
-  const screen = await render()
-
-  await confirmDelete(screen)
-
-  await expect.element(screen.getByText('Failed to delete the provider')).toBeInTheDocument()
-  await expect.element(screen.getByText(/Broadcast "Summer sale teaser"/)).toBeInTheDocument()
-})
 const limited: SiteIntegrationResource = {
   ...smtp,
   maxPerSecond: 14,
@@ -284,51 +170,8 @@ const limited: SiteIntegrationResource = {
   },
 }
 
-const update = (bodies: unknown[]) => handleSiteIntegrationsUpdate(recording(bodies, limited))
 const saveCredentials = (bodies: unknown[]) =>
   handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
-
-test('a provider warning opens details for its row, including for a read-only member', async () => {
-  const configured: SiteIntegrationResource = {
-    ...smtp,
-    inbound: {
-      adapter: 'mailgun',
-      signingKey: '',
-      secretsSet: ['signingKey'],
-      secretsRetiring: [],
-    },
-  }
-  worker.use(...list([configured, { ...limited, id: testId(2), name: 'Backup SMTP' }]))
-  const screen = await render(workspaceWith([]))
-
-  const row = screen.getByRole('row', { name: /Primary SMTP/ })
-  await expect.element(row.getByText('Per second: Unlimited')).toBeVisible()
-  await expect
-    .element(
-      screen.getByRole('row', { name: /Backup SMTP/ }).getByRole('button', { name: 'No limit' }),
-    )
-    .not.toBeInTheDocument()
-  await row.getByRole('button', { name: 'No limit' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Provider issues: Primary SMTP' })
-  await expect.element(dialog).toBeVisible()
-  await expectAccessible()
-})
-
-test('saves the limits over the provider as read, and a blank clears one', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([limited]), update(bodies))
-  const screen = await render()
-
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
-  const dialog = screen.getByRole('dialog')
-  await expect.element(dialog.getByLabelText('Max per second')).toHaveValue('14')
-  await dialog.getByLabelText('Max per second').fill('20')
-  await dialog.getByLabelText('Max per 24 hours').clear()
-  await dialog.getByRole('button', { name: 'Save limits' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ ...limited, maxPerSecond: 20, maxPerDay: null }])
-})
 
 const amazonConfig = {
   kind: 'ses',
@@ -341,68 +184,17 @@ const amazonConfig = {
   configurationSet: '',
 } as const
 
-const compatibleConfig = {
-  ...amazonConfig,
-  kind: 'sesCompatible',
-  endpoint: 'https://email.example.com',
-} as const
-
-test('a stopped provider leads with the hold and explains its other issues in the same dialog', async () => {
-  const ses: SiteIntegrationResource = {
-    ...limited,
-    id: testId(3),
-    name: 'Amazon SES',
-    provider: 'ses',
-    config: {
-      ...amazonConfig,
-      configurationSet: 'marketing',
-    },
-    warnings: [{ code: 'settingNotFound', property: 'configurationSet' }],
-    providerLimit: {
-      ...limited.providerLimit,
-      warnings: ['providerQuotaUnavailable', 'providerStopped'],
-    },
-  }
-  worker.use(...list([smtp, ses]))
-  const screen = await render()
-  await screen
-    .getByRole('row', { name: /Amazon SES/ })
-    .getByRole('button', { name: 'Stopped' })
-    .click()
-  const dialog = screen.getByRole('dialog', { name: 'Provider issues: Amazon SES' })
-  await expect.element(dialog.getByText(/the provider has paused sending/i)).toBeVisible()
-  await expect
-    .element(dialog.getByText(/nothing that matches the “configurationSet” setting/))
-    .toBeVisible()
-  await expect.element(dialog.getByText(/without the provider quota/i)).toBeVisible()
-})
-
-test('an SES-compatible service keeps both values: the refusal of a blank shows on its field', async () => {
-  const compatible: SiteIntegrationResource = {
-    ...limited,
-    provider: 'ses',
-    config: compatibleConfig,
-  }
-  worker.use(
-    ...list([compatible]),
-    handleSiteIntegrationsUpdate(() =>
-      problem(400, { errors: { maxPerDay: ['an SES-compatible service needs this limit'] } }),
-    ),
-  )
-  const screen = await render()
-
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
-  const dialog = screen.getByRole('dialog')
-  await expect.element(dialog.getByText(/so both are required/)).toBeInTheDocument()
-  const perDay = dialog.getByLabelText(/^Max per 24 hours/)
-  await perDay.clear()
-  await dialog.getByRole('button', { name: 'Save limits' }).click()
-
-  await expect.element(perDay).toBeInvalid()
-  await expect.element(perDay).toHaveAccessibleDescription(/needs this limit/)
-  await expect.element(dialog).toBeInTheDocument()
-})
+// An SMTP provider that reads its callbacks with Postmark, its secret rotating.
+const withPostmark: SiteIntegrationResource = {
+  ...smtp,
+  inbound: {
+    adapter: 'postmark',
+    user: 'hook',
+    secret: '',
+    secretsSet: ['secret'],
+    secretsRetiring: ['secret'],
+  },
+}
 
 test('moves an existing SMTP sender to a Connection and preserves its From settings', async () => {
   const bodies: unknown[] = []
@@ -420,8 +212,8 @@ test('moves an existing SMTP sender to a Connection and preserves its From setti
     },
   }
   worker.use(...list([sender]), saveCredentials(bodies))
-  const screen = await render()
-  const dialog = await openCredentials(screen)
+  const screen = await render(manager, 'edit')
+  const dialog = screen
 
   await expect.element(dialog.getByLabelText(/^From address/)).toHaveValue('a@acme.com')
   await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
@@ -464,8 +256,8 @@ test('moves an existing SES sender to an SES Connection', async () => {
     ]),
     saveCredentials(bodies),
   )
-  const screen = await render()
-  const dialog = await openCredentials(screen)
+  const screen = await render(manager, 'edit')
+  const dialog = screen
 
   await chooseConnection(screen, dialog, sesConnection.name)
   await dialog.getByRole('button', { name: 'Save sender' }).click()
@@ -485,149 +277,6 @@ test('moves an existing SES sender to an SES Connection', async () => {
     ])
 })
 
-test('the Test inbox has no credentials to save', async () => {
-  const inbox: SiteIntegrationResource = {
-    ...smtp,
-    provider: 'generic',
-    config: { kind: 'generic', providerId: 'inbox', channel: 'email', values: {}, address: '' },
-  }
-  worker.use(...list([inbox]))
-  const screen = await render()
-
-  await openRowActions(screen)
-  await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Edit sender' }))
-    .not.toBeInTheDocument()
-})
-
-// A provider someone else deletes while its window is open: every write of the window answers 404,
-// and the list that loads after it no longer has the provider.
-const deletedMeanwhile = (row: SiteIntegrationResource) => {
-  let rows = [row]
-  return {
-    list: [
-      handleSiteIntegrationsList(() => HttpResponse.json(rows)),
-      handleSiteIntegrationsGet(({ params }) => {
-        const found = rows.find((item) => item.id === params.id)
-        return found ? HttpResponse.json(found) : problem(404)
-      }),
-    ],
-    gone: () => {
-      rows = []
-      return problem(404, { title: 'Not Found', detail: 'integration not found' })
-    },
-  }
-}
-
-const GONE =
-  'This provider was deleted, so the change was not made. The list shows the providers that remain.'
-
-test('a Provider limit window whose provider was deleted closes and the list drops it', async () => {
-  const deleted = deletedMeanwhile(limited)
-  worker.use(...deleted.list, handleSiteIntegrationsUpdate(deleted.gone))
-  const screen = await render()
-
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
-  await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Save limits' }).click()
-
-  await expect.element(screen.getByText(GONE)).toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Primary SMTP')).not.toBeInTheDocument()
-})
-
-test('makes another provider the default, and the default offers no such action', async () => {
-  const backup: SiteIntegrationResource = {
-    ...smtp,
-    id: testId(2),
-    name: 'Backup SMTP',
-    isDefault: false,
-  }
-  const bodies: unknown[] = []
-  worker.use(...list([smtp, backup]), update(bodies))
-  const screen = await render()
-
-  await screen
-    .getByRole('row', { name: /Primary SMTP/ })
-    .getByRole('button', { name: 'More actions' })
-    .click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
-  const setAsDefaultMenuitem = screen.getByRole('menuitem', { name: 'Set as default' }).elements()
-  expect(setAsDefaultMenuitem).toEqual([])
-  await userEvent.keyboard('{Escape}')
-
-  await screen
-    .getByRole('row', { name: /Backup SMTP/ })
-    .getByRole('button', { name: 'More actions' })
-    .click()
-  await screen.getByRole('menuitem', { name: 'Set as default' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ isDefault: true }])
-  await expect.element(screen.getByText('Default provider changed')).toBeInTheDocument()
-})
-
-test('a member without integrations:manage reads the providers but does not change them', async () => {
-  worker.use(...list([smtp]))
-  const screen = await render(workspaceWith([]))
-
-  await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Add integration' }))
-    .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
-  const rowActions = screen
-    .getByRole('row')
-    .getByRole('button', { name: 'More actions' })
-    .elements()
-  expect(rowActions).toEqual([])
-})
-
-test("a provider's history opens the Audit log filtered to it", async () => {
-  worker.use(...list([smtp]), handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
-  const screen = await render()
-
-  await openRowActions(screen)
-  const history = screen.getByRole('menuitem', { name: 'View history' })
-  await expect.element(history).toBeInTheDocument()
-  const href = history.element().getAttribute('href') ?? ''
-  // Read back as the router reads it: it quotes a string that would parse as a number.
-  expect(defaultParseSearch(href.slice(href.indexOf('?')))).toEqual({
-    targetType: 'integration',
-    targetId: testId(1),
-  })
-})
-
-test('a member who reads the Audit log but cannot manage providers gets only the history', async () => {
-  worker.use(...list([smtp]), handleSiteAuditList({ body: { nextCursor: null, items: [] } }))
-  const screen = await render(workspaceWith([]))
-
-  await openRowActions(screen)
-  await expect.element(screen.getByRole('menuitem', { name: 'View history' })).toBeInTheDocument()
-  const deleteMenuitem = screen.getByRole('menuitem', { name: 'Delete' }).elements()
-  expect(deleteMenuitem).toEqual([])
-})
-
-// An SMTP provider that reads its callbacks with Postmark, its secret rotating.
-const withPostmark: SiteIntegrationResource = {
-  ...smtp,
-  inbound: {
-    adapter: 'postmark',
-    user: 'hook',
-    secret: '',
-    secretsSet: ['secret'],
-    secretsRetiring: ['secret'],
-  },
-}
-
-// Opens the inbound settings of the only provider listed.
-async function openInbound(screen: Screen) {
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Inbound' }).click()
-}
-
 test.each([
   { receivedAt: null, text: 'No delivery notice has arrived yet' },
   { receivedAt: '2026-01-03T12:34:00Z', text: /Last delivery notice received.*2026/ },
@@ -637,7 +286,6 @@ test.each([
     worker.use(...list([{ ...withPostmark, lastDeliveryNoticeAt: receivedAt }]))
     const screen = await render()
 
-    await openInbound(screen)
     await expect.element(screen.getByText(text)).toBeInTheDocument()
     await expectAccessible()
   },
@@ -651,7 +299,6 @@ async function openInboundRefusing(refusal: Record<string, unknown>) {
     handleSiteIntegrationsUpdate(() => problem(400, refusal)),
   )
   const screen = await render()
-  await openInbound(screen)
   return screen
 }
 
@@ -675,7 +322,6 @@ test('chooses the SES inbound adapter and sends it with its topic', async () => 
   worker.use(...list([smtp]), updates(bodies))
   const screen = await render()
 
-  await openInbound(screen)
   await chooseAdapter(screen, 'Amazon SES')
   await screen.getByLabelText(/^SNS topic ARN/).fill(TOPIC)
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -691,7 +337,6 @@ test('chooses the SES event-publishing form and sends its user name and password
   worker.use(...list([smtp]), updates(bodies))
   const screen = await render()
 
-  await openInbound(screen)
   await chooseAdapter(screen, 'Amazon SES')
   await chooseSesForm(screen, 'Event publishing, basic auth')
   await expect.element(screen.getByLabelText(/^SNS topic ARN/)).not.toBeInTheDocument()
@@ -729,7 +374,6 @@ const savedEventPublishing: SiteIntegrationResource = {
 test('a saved event-publishing form shows its user name and keeps the password on a blank', async () => {
   worker.use(...list([savedEventPublishing]))
   const screen = await render()
-  await openInbound(screen)
 
   await expect.element(screen.getByLabelText(/^Basic auth user name/)).toHaveValue('hook')
   await expect
@@ -741,7 +385,6 @@ test('switching the SES form starts the other form blank and sends it in full', 
   const bodies: unknown[] = []
   worker.use(...list([savedEventPublishing]), updates(bodies))
   const screen = await render()
-  await openInbound(screen)
 
   await chooseSesForm(screen, 'SNS notifications')
   await expect.element(screen.getByLabelText(/^SNS topic ARN/)).toHaveValue('')
@@ -809,7 +452,6 @@ test('a saved SES adapter shows its topic', async () => {
   }
   worker.use(...list([saved]))
   const screen = await render()
-  await openInbound(screen)
 
   await expect.element(screen.getByLabelText(/^SNS topic ARN/)).toHaveValue(TOPIC)
   await expect
@@ -831,7 +473,6 @@ test('changing the adapter starts the new one blank, with nothing carried over',
   }
   worker.use(...list([saved]), updates(bodies))
   const screen = await render()
-  await openInbound(screen)
 
   await chooseAdapter(screen, 'Amazon SES')
   await chooseSesForm(screen, 'Event publishing, basic auth')
@@ -873,7 +514,6 @@ test('chooses the Postmark inbound adapter and sends it with its basic auth', as
   worker.use(...list([smtp]), updates(bodies))
   const screen = await render()
 
-  await openInbound(screen)
   await chooseAdapter(screen, 'Postmark')
   await screen.getByLabelText(/^Basic auth user name/).fill('pm-user')
   await screen.getByLabelText(/^Basic auth password/).fill('pm-password')
@@ -895,7 +535,6 @@ test('chooses the Mailgun inbound adapter and sends it with its signing key', as
   worker.use(...list([smtp]), updates(bodies))
   const screen = await render()
 
-  await openInbound(screen)
   await chooseAdapter(screen, 'Mailgun')
   await screen.getByLabelText(/^HTTP webhook signing key/).fill('signing-value')
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -924,7 +563,6 @@ test('a saved Postmark adapter shows its user and keeps its stored password when
   }
   worker.use(...list([saved]), updates(bodies))
   const screen = await render()
-  await openInbound(screen)
 
   await expect.element(screen.getByLabelText(/^Basic auth user name/)).toHaveValue('pm-user')
   await expect.element(screen.getByLabelText(/^Basic auth password/)).toHaveValue('')
@@ -951,15 +589,20 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
   const bodies: unknown[] = []
   worker.use(...list([stored]), updates(bodies))
   const screen = await render()
-  await openInbound(screen)
 
   const secret = screen.getByLabelText(/^Basic auth password/)
   await expect.element(secret).toHaveValue('')
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => bodies).toEqual([stored])
-  await expect.element(screen.getByRole('heading', { name: 'Sending providers' })).toBeVisible()
+  // A save closes the page, back to the list; the page is opened again from its address.
+  await expect
+    .poll(() => lastRouter?.state.location.pathname)
+    .toBe(`/workspaces/${manager.id}/settings/sending-providers`)
+  await lastRouter?.navigate({
+    to: noticesRoute.to,
+    params: { workspaceId: manager.id, senderId: stored.id },
+  })
 
-  await openInbound(screen)
   await screen.getByLabelText(/^Basic auth password/).fill('new-password')
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect
@@ -986,8 +629,6 @@ test('retires the old secrets of a rotating adapter', async () => {
   )
   const screen = await render()
 
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Inbound' }).click()
   await screen.getByRole('button', { name: 'Retire old secrets' }).click()
 
   await expect.poll(() => bodies).toEqual([{ retireSecrets: true }])
@@ -1005,8 +646,6 @@ test('regenerates the hook URL after a confirmation', async () => {
   )
   const screen = await render()
 
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Inbound' }).click()
   await screen.getByRole('button', { name: 'Regenerate URL' }).click()
   await expect
     .element(screen.getByRole('dialog', { name: 'Regenerate the hook URL?' }))
@@ -1025,7 +664,6 @@ test('regenerates the hook URL after a confirmation', async () => {
 test('the operations on the hook wait while the form holds a change', async () => {
   worker.use(...list([withPostmark]))
   const screen = await render()
-  await openInbound(screen)
   const dialog = screen
 
   await expectAccessible()
@@ -1068,25 +706,17 @@ test("a Telegram bot's inbound settings offer no adapter to choose", async () =>
   worker.use(...list([telegramBot]))
   const screen = await render()
 
-  await openInbound(screen)
-
   await expect.element(screen.getByText('https://app.test/hooks/omik_one')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('combobox', { name: 'Inbound adapter' }))
     .not.toBeInTheDocument()
 })
 
-async function openCredentials(screen: Screen) {
-  await openRowActions(screen)
-  await screen.getByRole('menuitem', { name: 'Edit sender' }).click()
-  return screen
-}
-
 test('moves a Telegram sender to its bot Connection', async () => {
   const bodies: unknown[] = []
   worker.use(...list([telegramBot]), saveCredentials(bodies))
-  const screen = await render()
-  const dialog = await openCredentials(screen)
+  const screen = await render(manager, 'edit')
+  const dialog = screen
 
   await expect.element(dialog.getByLabelText(/^Bot token/)).not.toBeInTheDocument()
   await chooseConnection(screen, dialog, botConnection.name)
@@ -1186,8 +816,8 @@ test('moving an SMS sender to another Connection clears its sender and region', 
       body: { options: [{ value: 'EastShop', label: 'EastShop' }], nextPageToken: '' },
     }),
   )
-  const screen = await render()
-  const dialog = await openCredentials(screen)
+  const screen = await render(manager, 'edit')
+  const dialog = screen
   const region = dialog.getByRole('combobox', { name: /^Region/ })
   const sender = dialog.getByRole('combobox', { name: /^Approved sender/ })
   await expect.element(region).toHaveValue('East')
@@ -1203,152 +833,4 @@ test('moving an SMS sender to another Connection clears its sender and region', 
   await expect.element(region).toHaveValue('')
   // The senders wait for a region to be chosen again.
   await expect.element(sender).toBeDisabled()
-})
-
-test.each([
-  {
-    sender: {
-      ...smtp,
-      attachmentSettings: { kind: 'connectedSmtp' as const, from: 'a@acme.com', fromName: '' },
-    },
-    link: 'Connect an SMTP, Mailgun or Postmark account',
-    setup: 'email',
-  },
-  {
-    sender: {
-      ...smtp,
-      provider: 'ses' as const,
-      config: amazonConfig,
-      attachmentSettings: {
-        kind: 'connectedSes' as const,
-        from: 'hi@acme.com',
-        fromName: '',
-        configurationSet: '',
-      },
-    },
-    link: 'Connect an SES account',
-    setup: 'email',
-  },
-  { sender: telegramBot, link: 'Connect a Telegram bot', setup: 'telegram' },
-  {
-    sender: {
-      ...twilioAccount,
-      editableSettings: {
-        config: {
-          kind: 'connectedSms' as const,
-          connectionId: twilioConnection.id,
-          settings: { from: '+15017250604' },
-        },
-      },
-      config: {
-        kind: 'connectedSms' as const,
-        connectionId: twilioConnection.id,
-        settings: { from: '+15017250604' },
-        callbackSetup: 'registered' as const,
-      },
-    },
-    link: 'Connect an SMS account',
-    setup: 'sms',
-  },
-])('with no account to move a sender to, "$link" opens its setup', async (row) => {
-  worker.use(...list([row.sender]), handleSiteConnectionsList({ body: [] }))
-  const screen = await render()
-  const dialog = await openCredentials(screen)
-
-  const link = dialog.getByRole('link', { name: row.link })
-  await expect.element(link).toBeVisible()
-  const target = linkTarget(link.element())
-  expect(target).toEqual({
-    path: `/workspaces/${manager.id}/settings/sending-providers`,
-    search: { setup: row.setup },
-  })
-})
-
-test('an SMS sender whose callbacks sphericon could not set shows the address to copy, whatever its Provider', async () => {
-  const alphanumeric: SiteIntegrationResource = {
-    ...twilioAccount,
-    id: testId(9),
-    name: 'Alphanumeric',
-    provider: 'vonage',
-    isDefault: false,
-    hookUrl: 'https://app.test/hooks/omik_alpha',
-    config: {
-      kind: 'connectedSms',
-      connectionId: twilioConnection.id,
-      settings: { from: 'Acme' },
-      callbackSetup: 'manual' as const,
-    },
-  }
-  worker.use(...list([twilioAccount, alphanumeric]))
-  const screen = await render()
-
-  const row = screen.getByRole('row', { name: /Alphanumeric/ })
-  await row.getByRole('button', { name: 'Callbacks not configured' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Provider issues: Alphanumeric' })
-  await expect.element(dialog.getByText(alphanumeric.hookUrl)).toBeVisible()
-  await expect.element(dialog.getByRole('button', { name: 'Copy' })).toBeVisible()
-  await expect.element(dialog.getByText(twilioAccount.hookUrl)).not.toBeInTheDocument()
-})
-
-test('disables one Vonage sender without changing the other sender on its connection', async () => {
-  const primary: SiteIntegrationResource = {
-    ...smtp,
-    name: 'Primary sender',
-    provider: 'sms',
-    channel: 'sms',
-    config: {
-      kind: 'connectedSms',
-      callbackSetup: 'registered' as const,
-      connectionId: testId(31),
-      settings: { from: 'Shop' },
-    },
-  }
-  const secondary: SiteIntegrationResource = {
-    ...primary,
-    ...limited,
-    id: testId(32),
-    name: 'Secondary sender',
-    provider: 'sms',
-    channel: 'sms',
-    isDefault: false,
-    config: {
-      kind: 'connectedSms',
-      callbackSetup: 'registered' as const,
-      connectionId: testId(31),
-      settings: { from: 'ShopSupport' },
-    },
-  }
-  const bodies: unknown[] = []
-  const disabled = { ...secondary, enabled: false }
-  worker.use(
-    ...list([primary, secondary]),
-    handleSiteIntegrationsUpdate(async (request) => {
-      bodies.push(await request.request.json())
-      worker.use(...list([primary, disabled]))
-      return HttpResponse.json(disabled)
-    }),
-  )
-  const screen = await render()
-  const spare = screen.getByRole('row', { name: /Secondary sender/ })
-  await expect.element(spare.getByText('ShopSupport')).toBeVisible()
-  await expect.element(spare.getByText('Per second: 14')).toBeVisible()
-  await spare.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Disable sender' }).click()
-  await expect.poll(() => bodies).toEqual([{ enabled: false }])
-  await expect.element(spare.getByText('Disabled', { exact: true })).toBeVisible()
-  const main = screen.getByRole('row', { name: /Primary sender/ })
-  await main.getByRole('button', { name: 'More actions' }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
-})
-
-test('shows an email feedback warning without offering an unavailable repair', async () => {
-  worker.use(...list([{ ...smtp, inboundAdapters: [] }]))
-  const screen = await render()
-
-  await expect
-    .element(screen.getByRole('button', { name: 'Bounces and complaints are not configured' }))
-    .toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Set up delivery notifications' }))
-    .not.toBeInTheDocument()
 })

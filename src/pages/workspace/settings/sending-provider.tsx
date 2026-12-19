@@ -1,0 +1,432 @@
+import { Badge, Button, EmptyState, Group, Stack, Text, Title } from '@mantine/core'
+import { IconInbox } from '@tabler/icons-react'
+import { useSuspenseQueries } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+
+import { DataTable } from '../../../components/DataTable.tsx'
+import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
+import { AddButton, AddButtonLink } from '../../../components/PageHeader.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
+import {
+  nounLabel,
+  providerGroups,
+  senderAddress,
+} from '../../../components/sending-setup/providerGroups.ts'
+import type {
+  ProviderAccount,
+  ProviderGroup,
+} from '../../../components/sending-setup/providerGroups.ts'
+import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
+import { senderUseSchema } from '../../../components/sending-setup/providerSetup.ts'
+import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink.tsx'
+import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { schemaDefaults } from '../../../forms/schemaForm.ts'
+import {
+  siteConnectionsCatalogOptions,
+  siteConnectionsListOptions,
+  siteIntegrationsCreateMutation,
+  siteIntegrationsListOptions,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type {
+  SiteIntegrationResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site/types.gen.ts'
+import { zIntegrationChannel } from '../../../generated/site/zod.gen.ts'
+import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
+import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
+import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/senders/$senderId.tsx'
+import { can } from '../../../utils/permissions.ts'
+import { ConnectionActions } from './ConnectionActions.tsx'
+import { SettingsFrame } from './SettingsFrame.tsx'
+import { useChannelLabels } from './useChannelLabels.ts'
+
+// A Provider's page: its accounts under its heading, by the Provider's own word for one, or, for a
+// Built-in provider that has none, its senders (ADR 0319).
+export function SendingProviderPage() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<TableSkeleton />}
+      errorTitle={t(($) => $.settings.providerCatalog.loadError)}
+    >
+      <ProviderPage />
+    </QueryBoundary>
+  )
+}
+
+function ProviderPage() {
+  const { workspaceId, providerId } = Route.useParams()
+  const kind = useResourceKind('sendingProvider')
+  const path = { workspaceId }
+  const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
+    queries: [
+      siteConnectionsCatalogOptions({ path }),
+      siteConnectionsListOptions({ path }),
+      siteIntegrationsListOptions({ path }),
+    ],
+  })
+  const provider = catalog.find((entry) => entry.providerId === providerId)
+  if (!provider) {
+    return <NotFoundPage />
+  }
+  const group = providerGroups(connections, catalog, senders).find(
+    (candidate) => candidate.providerId === providerId,
+  ) ?? {
+    providerId,
+    provider,
+    name: provider.displayName,
+    builtIn: provider.builtIn,
+    accounts: [],
+    senders: [],
+    channels: [],
+    paused: 0,
+    attention: 0,
+  }
+  return (
+    <SettingsFrame
+      workspaceId={workspaceId}
+      title={provider.displayName}
+      kind={kind}
+      logo={<SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
+      renderAdd={(workspace) =>
+        can(workspace, 'integrations:manage') &&
+        (provider.builtIn ? (
+          <AddSender workspaceId={workspaceId} provider={provider} />
+        ) : (
+          <AddAccount workspaceId={workspaceId} provider={provider} />
+        ))
+      }
+    >
+      {(workspace) => (
+        <Stack gap="xl">
+          {provider.builtIn ? (
+            <BuiltInSenders
+              workspaceId={workspaceId}
+              provider={provider}
+              senders={group.senders}
+              canManage={can(workspace, 'integrations:manage')}
+            />
+          ) : (
+            <AccountsTable
+              workspaceId={workspaceId}
+              group={group}
+              provider={provider}
+              canManage={can(workspace, 'integrations:manage')}
+            />
+          )}
+          <HowToConnect workspaceId={workspaceId} provider={provider} />
+        </Stack>
+      )}
+    </SettingsFrame>
+  )
+}
+
+function AddAccount({
+  workspaceId,
+  provider,
+}: {
+  workspaceId: string
+  provider: SiteProviderCatalogEntry
+}) {
+  const { t } = useTranslation()
+  return (
+    <AddButtonLink
+      to={connectRoute.to}
+      params={{ workspaceId, providerId: provider.providerId }}
+      label={t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}
+    />
+  )
+}
+
+// A Built-in provider has no account to connect: its sender is made from its use schema's
+// defaults, which is all it asks for (ADR 0319).
+function AddSender({
+  workspaceId,
+  provider,
+}: {
+  workspaceId: string
+  provider: SiteProviderCatalogEntry
+}) {
+  const { t } = useTranslation()
+  const create = useAddBuiltInSender(workspaceId, provider)
+  return <AddButton label={t(($) => $.settings.sendingProviders.addSender)} onClick={create.add} />
+}
+
+function useAddBuiltInSender(workspaceId: string, provider: SiteProviderCatalogEntry) {
+  const { t } = useTranslation()
+  const mutation = useResourceMutation({
+    mutation: siteIntegrationsCreateMutation(),
+    successMessage: t(($) => $.settings.integrations.saved),
+    errorTitle: t(($) => $.settings.integrations.createError),
+  })
+  const channel = zIntegrationChannel.options.find(
+    (candidate) => senderUseSchema(provider, candidate) !== '',
+  )
+  return {
+    pending: mutation.isPending,
+    add: () => {
+      if (!channel) {
+        return
+      }
+      mutation.mutate({
+        path: { workspaceId },
+        body: {
+          config: {
+            kind: 'generic',
+            providerId: provider.providerId,
+            channel,
+            values: schemaDefaults(senderUseSchema(provider, channel)),
+          },
+        },
+      })
+    },
+  }
+}
+
+function AccountsTable({
+  workspaceId,
+  group,
+  provider,
+  canManage,
+}: {
+  workspaceId: string
+  group: ProviderGroup
+  provider: SiteProviderCatalogEntry
+  canManage: boolean
+}) {
+  const { t } = useTranslation()
+  const channelLabels = useChannelLabels()
+  const path = { workspaceId }
+  const single = provider.sendersPerAccount === 'one'
+  const link = ({ connection }: ProviderAccount) =>
+    linkOptions({ to: accountRoute.to, params: { workspaceId, connectionId: connection.id } })
+  return (
+    <DataTable
+      striped
+      data={group.accounts}
+      getRowId={({ connection }) => connection.id}
+      rowClick={{ link }}
+      refreshQueryKey={siteConnectionsListOptions({ path }).queryKey}
+      refreshAlsoQueryKeys={[siteIntegrationsListOptions({ path }).queryKey]}
+      emptyState={
+        <EmptyState
+          title={t(($) => $.settings.sendingProviders.noNouns, {
+            nouns: provider.accountNounPlural,
+          })}
+        >
+          {canManage && (
+            <EmptyState.Actions>
+              <ButtonLink
+                variant="default"
+                to={connectRoute.to}
+                params={{ workspaceId, providerId: provider.providerId }}
+              >
+                {t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}
+              </ButtonLink>
+            </EmptyState.Actions>
+          )}
+        </EmptyState>
+      }
+      columns={[
+        {
+          id: 'name',
+          header: nounLabel(provider.accountNoun),
+          accessorFn: ({ connection }) => connection.name,
+          cell: ({ row: { original: account } }) => (
+            <Group gap="xs" wrap="nowrap">
+              <RowLink link={link(account)}>{account.connection.name}</RowLink>
+              {account.connection.managed && (
+                <Badge variant="light" color="gray" size="xs">
+                  {t(($) => $.settings.connections.managed)}
+                </Badge>
+              )}
+            </Group>
+          ),
+        },
+        {
+          id: 'senders',
+          header: single
+            ? t(($) => $.settings.sendingProviders.sender)
+            : t(($) => $.settings.sendingProviders.senders),
+          accessorFn: ({ senders }) => senders.map((sender) => senderAddress(sender)).join(' '),
+          cell: ({ row: { original: account } }) =>
+            account.senders.length === 0 ? (
+              <Text size="sm" c="dimmed">
+                {t(($) => $.settings.sendingProviders.noSenders)}
+              </Text>
+            ) : (
+              <Stack gap={0}>
+                {account.senders.map((sender) => (
+                  <Group gap="xs" key={sender.id}>
+                    <Text size="sm">{senderAddress(sender)}</Text>
+                    {!single && (
+                      <Text size="xs" c="dimmed">
+                        {channelLabels[sender.channel]}
+                      </Text>
+                    )}
+                  </Group>
+                ))}
+              </Stack>
+            ),
+        },
+        {
+          id: 'status',
+          header: t(($) => $.settings.sendingProviders.columns.status),
+          cell: ({ row: { original: account } }) => <AccountStatus account={account} />,
+        },
+        {
+          id: 'sent',
+          header: t(($) => $.settings.sendingProviders.sentLast24h),
+          meta: { align: 'end' },
+          accessorFn: ({ senders }) =>
+            senders.reduce((sum, sender) => sum + sender.providerLimit.sentLast24h, 0),
+        },
+        {
+          id: 'actions',
+          header: t(($) => $.table.actions),
+          meta: { type: 'actions' },
+          cell: ({ row: { original: account } }) => (
+            <ConnectionActions
+              workspaceId={workspaceId}
+              connection={account.connection}
+              canManage={canManage}
+            />
+          ),
+        },
+      ]}
+    />
+  )
+}
+
+// The account's one status: what needs the Member first wins (docs/standards/ui.md, "Status and
+// its details"): refused access, then paused, then what the server flags on its senders.
+function AccountStatus({ account }: { account: ProviderAccount }) {
+  const { t } = useTranslation()
+  if (account.senders.some((sender) => sender.authorizationRefused)) {
+    return (
+      <Badge variant="light" color="red">
+        {t(($) => $.settings.sendingProviders.account.accessRefused)}
+      </Badge>
+    )
+  }
+  if (account.connection.paused) {
+    return (
+      <Badge variant="light" color="yellow">
+        {t(($) => $.settings.connections.paused)}
+      </Badge>
+    )
+  }
+  if (account.attention) {
+    return (
+      <Badge variant="light" color="orange">
+        {t(($) => $.settings.sendingProviders.status.needsAttention)}
+      </Badge>
+    )
+  }
+  return (
+    <Badge variant="light" color="green">
+      {t(($) => $.settings.sendingProviders.status.ok)}
+    </Badge>
+  )
+}
+
+function BuiltInSenders({
+  workspaceId,
+  provider,
+  senders,
+  canManage,
+}: {
+  workspaceId: string
+  provider: SiteProviderCatalogEntry
+  senders: SiteIntegrationResource[]
+  canManage: boolean
+}) {
+  const { t } = useTranslation()
+  const channelLabels = useChannelLabels()
+  const create = useAddBuiltInSender(workspaceId, provider)
+  const path = { workspaceId }
+  const link = (sender: SiteIntegrationResource) =>
+    linkOptions({ to: senderRoute.to, params: { workspaceId, senderId: sender.id } })
+  return (
+    <Stack gap="xs">
+      <Group>
+        <ButtonLink
+          variant="default"
+          leftSection={<IconInbox size={16} />}
+          to={capturedMessagesRoute.to}
+          params={{ workspaceId }}
+        >
+          {t(($) => $.nav.capturedMessages)}
+        </ButtonLink>
+      </Group>
+      <DataTable
+        striped
+        data={senders}
+        getRowId={(sender) => sender.id}
+        rowClick={{ link }}
+        refreshQueryKey={siteIntegrationsListOptions({ path }).queryKey}
+        emptyState={
+          <EmptyState title={t(($) => $.settings.sendingProviders.noSenders)}>
+            {canManage && (
+              <EmptyState.Actions>
+                <Button variant="default" loading={create.pending} onClick={create.add}>
+                  {t(($) => $.settings.sendingProviders.addSender)}
+                </Button>
+              </EmptyState.Actions>
+            )}
+          </EmptyState>
+        }
+        columns={[
+          {
+            id: 'name',
+            header: t(($) => $.settings.integrations.nameLabel),
+            accessorFn: (sender) => sender.name,
+            cell: ({ row: { original: sender } }) => (
+              <RowLink link={link(sender)}>{sender.name}</RowLink>
+            ),
+          },
+          {
+            id: 'channel',
+            header: t(($) => $.settings.sendingProviders.channel),
+            accessorFn: (sender) => channelLabels[sender.channel],
+          },
+          {
+            id: 'default',
+            header: t(($) => $.settings.integrations.default),
+            accessorFn: (sender) =>
+              sender.isDefault ? t(($) => $.settings.integrations.default) : '',
+          },
+        ]}
+      />
+    </Stack>
+  )
+}
+
+function HowToConnect({
+  workspaceId,
+  provider,
+}: {
+  workspaceId: string
+  provider: SiteProviderCatalogEntry
+}) {
+  const { t } = useTranslation()
+  return (
+    <Stack gap="xs">
+      <Title order={2} size="h4">
+        {t(($) => $.settings.sendingProviders.howToConnect, { provider: provider.displayName })}
+      </Title>
+      {provider.description && <Text variant="description">{provider.description}</Text>}
+      {provider.setupInstructions && (
+        <Text variant="description">{provider.setupInstructions}</Text>
+      )}
+      <SetupGuideLink workspaceId={workspaceId} providerId={provider.providerId} />
+    </Stack>
+  )
+}

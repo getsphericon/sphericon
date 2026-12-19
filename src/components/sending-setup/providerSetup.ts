@@ -92,19 +92,6 @@ export function usesConnectionSettings(setup: ProviderSetup) {
   return senderSetups.has(setup)
 }
 
-// The Channel of a Provider the app cannot set up (its manifest's setup is one the server refused,
-// ADR 0307), which the catalog still shows with the reason: the Channel of the first sender setup
-// whose capability the Provider has, from the same table that draws a sender's tile.
-export function unsupportedSenderChannel(provider: SiteProviderCatalogEntry) {
-  if (provider.setup !== 'unsupportedProvider') {
-    return undefined
-  }
-  const setup = [...senderSetups.values()].find(({ capability }) =>
-    provider.capabilities.includes(capability),
-  )
-  return setup && CONNECTED_SENDER_CHANNEL[setup.tile]
-}
-
 export function sendingProviderTile(provider: SiteProviderCatalogEntry) {
   const setup = senderSetups.get(provider.setup)
   return setup && provider.capabilities.includes(setup.capability) ? setup.tile : undefined

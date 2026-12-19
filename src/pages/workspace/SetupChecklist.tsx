@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { headerControl } from '../../components/headerControl.ts'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
-import { ProviderPickerModal } from '../../components/sending-setup/ProviderPickerModal.tsx'
+import { ProviderCatalogModal } from '../../components/sending-setup/ProviderCatalogModal.tsx'
 import {
   siteIntegrationsListOptions,
   siteSetupChecklistDismissMutation,
@@ -216,7 +216,7 @@ function ChecklistBlock({
         </Group>
       </Stack>
       {picking && canManage && (
-        <ProviderPickerModal workspaceId={workspaceId} onClose={() => setPicking(false)} />
+        <ProviderCatalogModal workspaceId={workspaceId} onClose={() => setPicking(false)} />
       )}
     </Paper>
   )
