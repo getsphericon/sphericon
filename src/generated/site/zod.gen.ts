@@ -4005,7 +4005,8 @@ export const zProviderCapability = z.enum([
   'deliveryCallbacks',
   'smsCallbackSetup',
   'telegramBot',
-  'emailSend'
+  'emailSend',
+  'httpApiGuide'
 ]);
 
 export const zConnectionFeatureCheck = z.object({
@@ -4106,6 +4107,7 @@ export const zProviderSetup = z.enum([
   'ses',
   'sms',
   'eventSource',
+  'guideOnly',
   'unsupportedProvider',
   'unavailable',
   'upgradeRequired',
@@ -5591,6 +5593,11 @@ export const zSiteCreateEmailBroadcastInput = z.strictObject({
   content: zEmailBroadcastContentInput.exactOptional()
 });
 
+export const zSiteCreateEventSourceInput = z.strictObject({
+  name: zEventSourceInputLabel,
+  serverOnly: z.boolean().exactOptional()
+});
+
 /**
  * Mailgun's Inbound adapter as a create writes it: its signing key is required
  */
@@ -6552,6 +6559,14 @@ export const zSitePreviewTelegramResult = z.object({
   text: z.string()
 });
 
+/**
+ * Ordered, plain-text instructions supplied by the Provider.
+ */
+export const zSiteProviderSetupSection = z.object({
+  title: z.string(),
+  body: z.string()
+});
+
 export const zSiteProviderCatalogEntry = z.object({
   iconUrl: z.string().exactOptional(),
   setupInstructions: z.string().exactOptional(),
@@ -6569,7 +6584,12 @@ export const zSiteProviderCatalogEntry = z.object({
   smsSendSchema: z.string(),
   senderSetupMode: zSenderSetupMode.exactOptional(),
   logoHash: z.string(),
-  eventSourcePaths: zSiteEventSourcePaths.exactOptional()
+  eventSourcePaths: zSiteEventSourcePaths.exactOptional(),
+  eventSourceSetup: zProviderSetup.exactOptional(),
+  storeProvider: z.boolean().exactOptional(),
+  canAddEventSourceInput: z.boolean().exactOptional(),
+  canAuthorizeAccount: z.boolean().exactOptional(),
+  setupSections: z.array(zSiteProviderSetupSection).exactOptional()
 });
 
 /**
@@ -11399,6 +11419,28 @@ export const zSiteSmsBroadcastResource = z.object({
   integrationId: zEntityId.nullable(),
   content: zSiteSmsBroadcastContent,
   contentHeldAt: zTimestamp.exactOptional()
+});
+
+/**
+ * Last activity observed for one connected store.
+ */
+export const zSiteStoreActivity = z.object({
+  connectionId: zEntityId,
+  lastActivityAt: zTimestamp.nullable()
+});
+
+/**
+ * Observable activity and configuration across the current connections of one service.
+ */
+export const zSiteDataSourceSummary = z.object({
+  providerId: z.string(),
+  connectionCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  enabledCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  attentionCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  disabled: z.boolean(),
+  lastActivityAt: zTimestamp.nullable(),
+  canViewLiveEvents: z.boolean(),
+  storeActivity: z.array(zSiteStoreActivity)
 });
 
 /**
@@ -16975,6 +17017,15 @@ export const zSiteCustomFieldsUnreadCountQuery = z.object({
  */
 export const zSiteCustomFieldsUnreadCountResponse = zCustomFieldUnreadCount;
 
+export const zSiteDataSourcesListPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteDataSourcesListResponse = z.array(zSiteDataSourceSummary);
+
 export const zSiteWorkspacesDeleteBody = zSiteDeleteWorkspaceInput;
 
 export const zSiteWorkspacesDeletePath = z.object({
@@ -17037,7 +17088,7 @@ export const zSiteEventSourcesListPath = z.object({
  */
 export const zSiteEventSourcesListResponse = z.array(zSiteEventSourceResource);
 
-export const zSiteEventSourcesAddInputBody = zSiteEventSourceInputName;
+export const zSiteEventSourcesAddInputBody = zSiteCreateEventSourceInput;
 
 export const zSiteEventSourcesAddInputPath = z.object({
   workspaceId: zEntityId,
@@ -17162,16 +17213,6 @@ export const zSiteEventSourcesUnarchivePath = z.object({
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteEventSourcesUnarchiveResponse = z.void();
-
-export const zSiteEventSourcesIssueKeyPath = z.object({
-  workspaceId: zEntityId,
-  platform: z.string()
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteEventSourcesIssueKeyResponse = zSiteEventSourceKeyResponse;
 
 export const zSiteEventsListPath = z.object({
   workspaceId: zEntityId

@@ -4,13 +4,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 
-export function ApiEventAuthentication({
-  workspaceId,
-  target,
-}: {
-  workspaceId: string
-  target?: '_blank'
-}) {
+export function ApiEventAuthentication({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
 
   return (
@@ -23,7 +17,7 @@ export function ApiEventAuthentication({
           components={{ code: <Code /> }}
         />
       </Text>
-      <AnchorLink to={apiKeysRoute.to} params={{ workspaceId }} {...(target && { target })}>
+      <AnchorLink to={apiKeysRoute.to} params={{ workspaceId }}>
         {t(($) => $.settings.nav.apiKeys)}
       </AnchorLink>
     </Stack>

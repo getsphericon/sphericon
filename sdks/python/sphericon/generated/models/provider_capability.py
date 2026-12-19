@@ -9,4 +9,5 @@ class ProviderCapability(str, Enum):
     SmsCallbackSetup = "smsCallbackSetup",
     TelegramBot = "telegramBot",
     EmailSend = "emailSend",
+    HttpApiGuide = "httpApiGuide",
 

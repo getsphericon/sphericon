@@ -35,6 +35,7 @@ type Mutation struct {
 	order_subscription_url       *string
 	order_subscription_state     *ordersubscription.State
 	order_subscription_since     *time.Time
+	last_store_sync_at           *time.Time
 	last_order_conflict_at       *time.Time
 	authorization_encrypted      *string
 	customer_import_mode         *customerimportmode.Mode
@@ -449,6 +450,38 @@ func (m *Mutation) OrderSubscriptionSinceCleared() bool {
 func (m *Mutation) ResetOrderSubscriptionSince() {
 	m.order_subscription_since = nil
 	delete(m.clearedFields, FieldOrderSubscriptionSince)
+}
+
+// SetLastStoreSyncAt sets the "last_store_sync_at" field.
+func (m *Mutation) SetLastStoreSyncAt(t time.Time) {
+	m.last_store_sync_at = &t
+}
+
+// LastStoreSyncAt returns the value of the "last_store_sync_at" field in the mutation.
+func (m *Mutation) LastStoreSyncAt() (r time.Time, exists bool) {
+	v := m.last_store_sync_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastStoreSyncAt clears the value of the "last_store_sync_at" field.
+func (m *Mutation) ClearLastStoreSyncAt() {
+	m.last_store_sync_at = nil
+	m.clearedFields[FieldLastStoreSyncAt] = struct{}{}
+}
+
+// LastStoreSyncAtCleared returns if the "last_store_sync_at" field was cleared in this mutation.
+func (m *Mutation) LastStoreSyncAtCleared() bool {
+	_, ok := m.clearedFields[FieldLastStoreSyncAt]
+	return ok
+}
+
+// ResetLastStoreSyncAt resets all changes to the "last_store_sync_at" field.
+func (m *Mutation) ResetLastStoreSyncAt() {
+	m.last_store_sync_at = nil
+	delete(m.clearedFields, FieldLastStoreSyncAt)
 }
 
 // SetLastOrderConflictAt sets the "last_order_conflict_at" field.
@@ -976,7 +1009,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 26)
+	fields := make([]string, 0, 27)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1024,6 +1057,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.order_subscription_since != nil {
 		fields = append(fields, FieldOrderSubscriptionSince)
+	}
+	if m.last_store_sync_at != nil {
+		fields = append(fields, FieldLastStoreSyncAt)
 	}
 	if m.last_order_conflict_at != nil {
 		fields = append(fields, FieldLastOrderConflictAt)
@@ -1095,6 +1131,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.OrderSubscriptionState()
 	case FieldOrderSubscriptionSince:
 		return m.OrderSubscriptionSince()
+	case FieldLastStoreSyncAt:
+		return m.LastStoreSyncAt()
 	case FieldLastOrderConflictAt:
 		return m.LastOrderConflictAt()
 	case FieldAuthorizationEncrypted:
@@ -1243,6 +1281,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOrderSubscriptionSince(v)
 		return nil
+	case FieldLastStoreSyncAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastStoreSyncAt(v)
+		return nil
 	case FieldLastOrderConflictAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -1382,6 +1427,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldOrderSubscriptionSince) {
 		fields = append(fields, FieldOrderSubscriptionSince)
 	}
+	if m.FieldCleared(FieldLastStoreSyncAt) {
+		fields = append(fields, FieldLastStoreSyncAt)
+	}
 	if m.FieldCleared(FieldLastOrderConflictAt) {
 		fields = append(fields, FieldLastOrderConflictAt)
 	}
@@ -1428,6 +1476,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldOrderSubscriptionSince:
 		m.ClearOrderSubscriptionSince()
+		return nil
+	case FieldLastStoreSyncAt:
+		m.ClearLastStoreSyncAt()
 		return nil
 	case FieldLastOrderConflictAt:
 		m.ClearLastOrderConflictAt()
@@ -1505,6 +1556,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldOrderSubscriptionSince:
 		m.ResetOrderSubscriptionSince()
+		return nil
+	case FieldLastStoreSyncAt:
+		m.ResetLastStoreSyncAt()
 		return nil
 	case FieldLastOrderConflictAt:
 		m.ResetLastOrderConflictAt()

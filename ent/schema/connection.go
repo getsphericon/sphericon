@@ -47,6 +47,8 @@ func (Connection) Fields() []ent.Field {
 		field.Enum("order_subscription_state").GoType(ordersubscription.State("")).Annotations(Machine()),
 		field.Time("order_subscription_since").Optional().Nillable().
 			Annotations(Attribute("start of the paid order subscription's current delivery window")),
+		field.Time("last_store_sync_at").Optional().Nillable().
+			Annotations(Attribute("most recent successful store synchronization for display")),
 		field.Time("last_order_conflict_at").Optional().Nillable().
 			Annotations(Attribute("most recent refusal of a verified order that disagreed with an accepted fact")),
 		field.String("authorization_encrypted").Sensitive().Annotations(Sensitive{}),

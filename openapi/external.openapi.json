@@ -40652,7 +40652,8 @@
           "deliveryCallbacks",
           "smsCallbackSetup",
           "telegramBot",
-          "emailSend"
+          "emailSend",
+          "httpApiGuide"
         ],
         "description": "A capability an installed adapter offers."
       },
@@ -40851,6 +40852,7 @@
           "ses",
           "sms",
           "eventSource",
+          "guideOnly",
           "unsupportedProvider",
           "unavailable",
           "upgradeRequired",

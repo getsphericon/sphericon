@@ -283,12 +283,9 @@ type Environment struct {
 	// Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
 	ProviderExecution string `env:"SPHERICON_PROVIDER_EXECUTION"`
 
-	// Client ID of the standalone Shopify app configured for this Instance.
-	// Register <SPHERICON_APP_URL>/oauth/provider as its redirect URL.
-	ShopifyClientID string `env:"SPHERICON_SHOPIFY_CLIENT_ID"`
-
-	// Client secret for verifying signed Shopify callbacks and authenticating token exchanges.
-	ShopifyClientSecret string `env:"SPHERICON_SHOPIFY_CLIENT_SECRET"`
+	// JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
+	// "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
+	ProviderOAuthApps ProviderOAuthApps `env:"SPHERICON_PROVIDER_OAUTH_SECRETS"`
 
 	// Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
 	// when configuring remote services. Give each app replica its own file.
@@ -557,7 +554,7 @@ const (
 // doctor` redacts. A new secret variable is named to match it.
 var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_DATABASE_URL$`)
 
-// SecretValues lists every secret value of the process environment, plus the password inside
+// SecretValues lists every secret value of the process environment, including OAuth client secrets and the password inside
 // SPHERICON_DATABASE_URL, raw and as the URL spells it. `sphericon doctor` redacts them from
 // everything it prints.
 func SecretValues() []string {
@@ -568,6 +565,15 @@ func SecretValues() []string {
 		}
 		v := os.Getenv(name)
 		values = append(values, v)
+		if name == "SPHERICON_PROVIDER_OAUTH_SECRETS" {
+			var apps ProviderOAuthApps
+			if err := apps.UnmarshalText([]byte(v)); err == nil {
+				for _, app := range apps {
+					values = append(values, app.ClientSecret)
+				}
+			}
+			continue
+		}
 		if u, err := url.Parse(v); err == nil && u.User != nil {
 			if pw, ok := u.User.Password(); ok {
 				values = append(values, pw, url.QueryEscape(pw), url.PathEscape(pw))

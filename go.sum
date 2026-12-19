@@ -197,8 +197,8 @@ github.com/getkin/kin-openapi v0.154.0 h1:hO4Dp5xrMktSYxqHuXNcG0DDiRvYD/yjDa7v4v
 github.com/getkin/kin-openapi v0.154.0/go.mod h1:gsgcqzr7KS9yu2SGRe3RAN/GILJGckDIpqZ8LZsCOzY=
 github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c h1:kIlJMjPArjX7fuQgmT6lF3IovE02qAZWyNoLOms4Sdc=
 github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c/go.mod h1:xe3q6rFAL/v9KX8WaS5zKwKn359eokoI3qtGMzVJzWI=
-github.com/getsphericon/integrations v0.2.1-0.20261219132021-4421180e9baa h1:zulmWobqOhog3QI0Cytb3le64kK4kzYAuYzfn7d+SJ0=
-github.com/getsphericon/integrations v0.2.1-0.20261219132021-4421180e9baa/go.mod h1:xsXzmcHxzLg8j2Ggu3bLSdLS0x4g7Uhq4cmnN1b00kg=
+github.com/getsphericon/integrations v0.2.1-0.20261219182859-73630a0c14c9 h1:GDFjMfgYJdS+5/Hga04e0LchG4pGv1Cc5btYYr+1Lm8=
+github.com/getsphericon/integrations v0.2.1-0.20261219182859-73630a0c14c9/go.mod h1:IM5PG3jYE8xBU6PE4ABtvgHp1fjV1Q7C0Z2y5DUIUck=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=
 github.com/ghodss/yaml v1.0.0/go.mod h1:4dBDuWmgqj2HViK6kFavaiC9ZROes6MMH2rRYeMEF04=
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
@@ -647,8 +647,8 @@ golang.org/x/crypto v0.14.0/go.mod h1:MVFd36DqK4CsrnJYDkBA3VC4m2GkXAM0PvzMCn4JQf
 golang.org/x/crypto v0.15.0/go.mod h1:4ChreQoLWfG3xLDer1WdlH5NdlQ3+mwnQq1YTKY+72g=
 golang.org/x/crypto v0.62.0 h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=
 golang.org/x/crypto v0.62.0/go.mod h1:qywgRrkk8CUzHAezvsBJWGQjrBXHTAgebh8POubonFg=
-golang.org/x/exp v0.0.0-20261218171228-6029d4ebe266 h1:koKwlz2sqhoarY4iDGy3IssCn474iEFSfiscCn4eetg=
-golang.org/x/exp v0.0.0-20261218171228-6029d4ebe266/go.mod h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=
+golang.org/x/exp v0.0.0-20261218190411-d2ce13eaf1d9 h1:M7FThQeYrYFhL8HklGRRHAxamyWjSOKidYFmgLNOEWw=
+golang.org/x/exp v0.0.0-20261218190411-d2ce13eaf1d9/go.mod h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=
 golang.org/x/image v0.48.0 h1:1AvuPcuoOTJpA7s4VZ5umrb90T3So0rkB/bSGmxkxik=
 golang.org/x/image v0.48.0/go.mod h1:mmtg64iqJKGqEgy+r13dfybl85tmxUd2lMnmaiSdWYY=
 golang.org/x/mod v0.4.2/go.mod h1:s0Qsj1ACt9ePp/hMypM3fl4fZqREWJwdYDEqhRiZZUA=

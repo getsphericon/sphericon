@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteConnectionsCatalog,
@@ -7,11 +8,13 @@ import {
   handleSiteConnectionsStartOAuth,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsGet,
+  handleSiteConnectionsList,
   handleSiteConnectionsSetPause,
   handleSiteConnectionsGetOrderImport,
   handleSiteConnectionsListStoreOrderEvents,
   handleSiteConnectionsRunOrderImport,
   handleSiteConnectionsSetOrderSubscription,
+  handleSiteDataSourcesList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -19,13 +22,13 @@ import type {
   ConnectionResource,
   OrderImportProgress,
 } from '../../../generated/site/types.gen.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { StoreSourcePage } from './store-source.tsx'
+import { ConnectStorePage } from './connect-store.tsx'
 
 const store: ConnectionDetails = {
   id: testId(45),
@@ -45,17 +48,25 @@ const store: ConnectionDetails = {
   },
 }
 
+async function openStore(providerId = store.providerId) {
+  worker.use(handleSiteDataSourcesList({ body: [] }))
+  return renderWithRouter(
+    <ConnectStorePage />,
+    withSearch(routeMount(Route, { workspaceId: '101', providerId }), {
+      connectionId: JSON.stringify(store.id),
+    }),
+  )
+}
+
 test('a Member can read store authorization and callback verification rules', async () => {
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
+    handleSiteConnectionsList({ body: [store] }),
     handleSiteConnectionsGet({ body: store }),
   )
 
-  const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
-  )
+  const { screen } = await openStore()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('Account example-store.myshopify.com')).toBeVisible()
   await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
@@ -75,6 +86,7 @@ test('starts live order delivery independently and resumes a failed historical i
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsList(() => HttpResponse.json([record])),
     handleSiteConnectionsGet(() => HttpResponse.json(record)),
     handleSiteConnectionsSetOrderSubscription(async ({ request }) => {
       expect(await request.json()).toEqual({ active: true })
@@ -93,17 +105,16 @@ test('starts live order delivery independently and resumes a failed historical i
     }),
   )
 
-  const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
-  )
-  await expect.element(screen.getByRole('heading', { name: 'Test store' })).toBeVisible()
+  const { screen } = await openStore()
+  await expect.element(screen.getByRole('dialog', { name: 'Test store' })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
   await screen.getByRole('button', { name: 'Start live orders' }).click()
-  await expect.element(screen.getByText('Live orders are on')).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .toBeVisible()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
 
   await screen.getByRole('button', { name: 'Resume import' }).click()
@@ -113,7 +124,9 @@ test('starts live order delivery independently and resumes a failed historical i
   await screen.getByRole('button', { name: 'Resume import' }).click()
   await expect.element(screen.getByText('Import complete')).toBeVisible()
   await expect.element(screen.getByText('16 orders processed')).toBeVisible()
-  await expect.element(screen.getByText('Live orders are on')).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .toBeVisible()
   await expectAccessible()
 })
 
@@ -122,6 +135,7 @@ test('pausing historical import keeps a live subscription and its event history'
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsList({ body: [store] }),
     handleSiteConnectionsGet({ body: { ...store, orderSubscriptionState: 'active' } }),
     handleSiteConnectionsListStoreOrderEvents({
       body: {
@@ -141,11 +155,10 @@ test('pausing historical import keeps a live subscription and its event history'
     handleSiteConnectionsRunOrderImport(async () => nextPage.promise, { once: true }),
   )
 
-  const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
-  )
-  await expect.element(screen.getByText('Live orders are on')).toBeVisible()
+  const { screen } = await openStore()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .toBeVisible()
   await expect.element(screen.getByText('Accepted', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Resume import' }).click()
   await screen.getByRole('button', { name: 'Pause import' }).click()
@@ -153,7 +166,9 @@ test('pausing historical import keeps a live subscription and its event history'
 
   await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeVisible()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
-  await expect.element(screen.getByText('Live orders are on')).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .toBeVisible()
   await expect.element(screen.getByText('Accepted', { exact: true })).toBeVisible()
 })
 
@@ -162,6 +177,7 @@ test('reviews all affected store and sending uses before pausing the account', a
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsList(() => HttpResponse.json([record])),
     handleSiteConnectionsGet(() => HttpResponse.json(record)),
     handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
     handleSiteConnectionsGetOrderImport({
@@ -184,12 +200,12 @@ test('reviews all affected store and sending uses before pausing the account', a
     }),
   )
 
-  const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
-  )
+  const { screen } = await openStore()
   await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
-  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
   const impact = screen.getByRole('dialog', { name: 'Pause all uses' })
   await expect.element(impact.getByText('Order and customer imports')).toBeVisible()
@@ -197,9 +213,19 @@ test('reviews all affected store and sending uses before pausing the account', a
   await expect.element(impact.getByText('Primary sender')).toBeVisible()
   await expect.element(impact.getByText('Secondary sender')).toBeVisible()
   await expectAccessible()
+  await impact.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Stop live orders' })).toBeVisible()
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'More actions' })
+    .click()
+  await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
   await impact.getByRole('button', { name: 'Pause all uses' }).click()
   await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
-  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await expect.element(screen.getByRole('menuitem', { name: 'Resume uses' })).toBeVisible()
 })
 
@@ -208,6 +234,7 @@ test('offers to reauthorize the same store when the connection check reports a m
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsList({ body: [store] }),
     handleSiteConnectionsGet({ body: store }),
     handleSiteConnectionsGetOrderImport({
       body: { started: false, complete: false, processed: 0 },
@@ -231,12 +258,12 @@ test('offers to reauthorize the same store when the connection check reports a m
       )
     }),
   )
-  const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
-  )
+  const { screen } = await openStore()
   await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
-  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Test connection' })
   await expect.element(dialog.getByText(/requests a fixed set of permissions/)).toBeVisible()
@@ -251,10 +278,21 @@ test('a store the catalog declares by capabilities and setup gets the same scree
   worker.use(
     handleSiteConnectionsCatalog({
       body: [
-        { ...SHOPIFY_SETUP_PROVIDER, providerId: 'example-shop', displayName: 'Example Shop' },
+        {
+          ...SHOPIFY_SETUP_PROVIDER,
+          providerId: 'example-shop',
+          displayName: 'Example Shop',
+          canAuthorizeAccount: true,
+          accountSchema: JSON.stringify({
+            type: 'object',
+            required: ['store'],
+            properties: { store: { type: 'string', description: 'Enter your account slug.' } },
+          }),
+        },
       ],
     }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsList({ body: [example] }),
     handleSiteConnectionsGet({ body: example }),
     handleSiteConnectionsGetOrderImport({
       body: { started: false, complete: false, processed: 0 },
@@ -262,16 +300,33 @@ test('a store the catalog declares by capabilities and setup gets the same scree
     handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
   )
 
-  const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
-  )
+  const { screen } = await openStore(example.providerId)
   await expect
     .element(screen.getByText(/For Example Shop order callbacks, Sphericon verifies/))
     .toBeVisible()
+  await expect
+    .element(
+      screen.getByText(
+        'Import paid orders available to this connection without triggering Automations.',
+      ),
+    )
+    .toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Start live orders' })).toBeVisible()
-  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await expect.element(screen.getByRole('menuitem', { name: 'Revoke authorization' })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'Close' })
+    .click()
+  await screen.getByRole('button', { name: 'Add connection' }).click()
+  const add = screen.getByRole('dialog', { name: 'Add connection' })
+  await expect.element(add.getByRole('textbox', { name: 'Account' })).toBeVisible()
+  await expect.element(add.getByText('Enter your account slug.')).toBeVisible()
+  await expect.element(add.getByRole('button', { name: 'Continue to authorization' })).toBeVisible()
 })
 
 test('a store whose setup is not OAuth offers no revoke and no callback verification copy', async () => {
@@ -280,16 +335,14 @@ test('a store whose setup is not OAuth offers no revoke and no callback verifica
       body: [{ ...SHOPIFY_SETUP_PROVIDER, capabilities: ['commerceSync'], setup: 'sms' }],
     }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsList({ body: [store] }),
     handleSiteConnectionsGet({ body: store }),
     handleSiteConnectionsGetOrderImport({
       body: { started: false, complete: false, processed: 0 },
     }),
   )
 
-  const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
-  )
+  const { screen } = await openStore()
   await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
   await expect
     .element(screen.getByText(/order callbacks, Sphericon verifies/))
@@ -297,7 +350,10 @@ test('a store whose setup is not OAuth offers no revoke and no callback verifica
   await expect
     .element(screen.getByRole('button', { name: 'Start live orders' }))
     .not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Test store' })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Revoke authorization' }))
     .not.toBeInTheDocument()

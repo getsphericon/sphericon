@@ -272,6 +272,11 @@ func CustomFieldsUnreadCount(workspaceId, id string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/custom-fields/{id}/unread-count").Link(workspaceId, id)
 }
 
+// DataSourcesList is the link of GET /site/workspaces/{workspaceId}/data-sources (SiteDataSources_list).
+func DataSourcesList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/data-sources").Link(workspaceId)
+}
+
 // DomainJoinGet is the link of GET /site/workspaces/{workspaceId}/domain-join (SiteDomainJoin_get).
 func DomainJoinGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/domain-join").Link(workspaceId)

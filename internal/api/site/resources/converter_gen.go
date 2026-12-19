@@ -68,6 +68,7 @@ import (
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	datasources "github.com/getsphericon/sphericon/internal/usecase/datasources"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -2938,6 +2939,29 @@ func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.Cust
 	}
 	return siteapiCustomerImportSettings
 }
+func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.SiteDataSourceSummary {
+	var siteapiSiteDataSourceSummary site.SiteDataSourceSummary
+	siteapiSiteDataSourceSummary.ProviderId = providerIDOut(source.ProviderID)
+	siteapiSiteDataSourceSummary.ConnectionCount = source.Totals.ConnectionCount
+	siteapiSiteDataSourceSummary.EnabledCount = source.Totals.EnabledCount
+	siteapiSiteDataSourceSummary.AttentionCount = source.Totals.AttentionCount
+	siteapiSiteDataSourceSummary.Disabled = source.Totals.Disabled
+	siteapiSiteDataSourceSummary.LastActivityAt = nilTimestamp(source.Totals.LastActivityAt)
+	siteapiSiteDataSourceSummary.CanViewLiveEvents = source.CanViewLiveEvents
+	siteapiSiteDataSourceSummary.StoreActivity = make([]site.SiteStoreActivity, len(source.StoreActivity))
+	for i := 0; i < len(source.StoreActivity); i++ {
+		siteapiSiteDataSourceSummary.StoreActivity[i] = c.StoreActivityToResource(source.StoreActivity[i])
+	}
+	return siteapiSiteDataSourceSummary
+}
+func (c *ConverterImpl) DataSourcesToResources(source []datasources.Summary) []site.SiteDataSourceSummary {
+	var siteapiSiteDataSourceSummaryList []site.SiteDataSourceSummary
+	siteapiSiteDataSourceSummaryList = make([]site.SiteDataSourceSummary, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteDataSourceSummaryList[i] = c.DataSourceToResource(source[i])
+	}
+	return siteapiSiteDataSourceSummaryList
+}
 func (c *ConverterImpl) DateRecurrenceToResource(source localcalendar.Recurrence) site.DateRecurrence {
 	var siteapiDateRecurrence site.DateRecurrence
 	switch source {
@@ -5580,6 +5604,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		siteapiProviderCapability = site.ProviderCapabilityEmailSend
 	case providercatalog.CapabilityEventSource:
 		siteapiProviderCapability = site.ProviderCapabilityEventSource
+	case providercatalog.CapabilityHTTPAPIGuide:
+		siteapiProviderCapability = site.ProviderCapabilityHttpApiGuide
 	case providercatalog.CapabilitySMSCallbackSetup:
 		siteapiProviderCapability = site.ProviderCapabilitySmsCallbackSetup
 	case providercatalog.CapabilitySMSSend:
@@ -5620,6 +5646,16 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.SenderSetupMode = senderSetupMode(source)
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
+	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
+	siteapiSiteProviderCatalogEntry.StoreProvider = optTrue(source.StoreProvider)
+	siteapiSiteProviderCatalogEntry.CanAddEventSourceInput = optTrue(source.CanAddEventSourceInput)
+	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
+	if source.SetupSections != nil {
+		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
+		for k := 0; k < len(source.SetupSections); k++ {
+			siteapiSiteProviderCatalogEntry.SetupSections[k] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[k])
+		}
+	}
 	return siteapiSiteProviderCatalogEntry
 }
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.SiteProviderCatalogEntry {
@@ -5744,6 +5780,8 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		siteapiProviderSetup = site.ProviderSetupExecutorUnavailable
 	case providercatalog.SetupExecutorUnconfigured:
 		siteapiProviderSetup = site.ProviderSetupExecutorUnconfigured
+	case providercatalog.SetupGuideOnly:
+		siteapiProviderSetup = site.ProviderSetupGuideOnly
 	case providercatalog.SetupOAuth:
 		siteapiProviderSetup = site.ProviderSetupOAuth
 	case providercatalog.SetupOAuthNotConfigured:
@@ -7337,6 +7375,12 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return siteapiStepSkipReason
 }
+func (c *ConverterImpl) StoreActivityToResource(source connections.StoreActivity) site.SiteStoreActivity {
+	var siteapiSiteStoreActivity site.SiteStoreActivity
+	siteapiSiteStoreActivity.ConnectionId = EntityID(source.ConnectionID)
+	siteapiSiteStoreActivity.LastActivityAt = nilTimestamp(source.LastActivityAt)
+	return siteapiSiteStoreActivity
+}
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {
 	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
 	switch source {
@@ -8910,6 +8954,12 @@ func (c *ConverterImpl) postaladdressRegionToSiteapiPostalAddressRegion(source p
 	siteapiPostalAddressRegion.Code = source.Code
 	siteapiPostalAddressRegion.Name = source.Name
 	return siteapiPostalAddressRegion
+}
+func (c *ConverterImpl) providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source providercatalog.SetupSection) site.SiteProviderSetupSection {
+	var siteapiSiteProviderSetupSection site.SiteProviderSetupSection
+	siteapiSiteProviderSetupSection.Title = source.Title
+	siteapiSiteProviderSetupSection.Body = source.Body
+	return siteapiSiteProviderSetupSection
 }
 func (c *ConverterImpl) providerlimitValueToSiteapiProviderLimitValue(source providerlimit.Value) site.ProviderLimitValue {
 	var siteapiProviderLimitValue site.ProviderLimitValue

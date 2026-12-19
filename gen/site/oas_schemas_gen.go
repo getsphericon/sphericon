@@ -51303,6 +51303,71 @@ func (o OptProviderMaturity) Ptr() *ProviderMaturity {
 	return &v
 }
 
+// NewOptProviderSetup returns new OptProviderSetup with value set to v.
+func NewOptProviderSetup(v ProviderSetup) OptProviderSetup {
+	return OptProviderSetup{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptProviderSetup is optional ProviderSetup.
+type OptProviderSetup struct {
+	Value ProviderSetup
+	Set   bool
+}
+
+// IsSet returns true if OptProviderSetup was set.
+func (o OptProviderSetup) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptProviderSetup) Reset() {
+	var v ProviderSetup
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptProviderSetup) SetTo(v ProviderSetup) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptProviderSetup) Get() (v ProviderSetup, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptProviderSetup) Or(d ProviderSetup) ProviderSetup {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptProviderSetupFromPtr returns new OptProviderSetup with value set to *v.
+//
+// A nil v is not set.
+func NewOptProviderSetupFromPtr(v *ProviderSetup) OptProviderSetup {
+	if v == nil {
+		return OptProviderSetup{}
+	}
+	return NewOptProviderSetup(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProviderSetup) Ptr() *ProviderSetup {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptProviderUnsupported returns new OptProviderUnsupported with value set to v.
 func NewOptProviderUnsupported(v ProviderUnsupported) OptProviderUnsupported {
 	return OptProviderUnsupported{
@@ -60122,6 +60187,7 @@ const (
 	ProviderCapabilitySmsCallbackSetup  ProviderCapability = "smsCallbackSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
+	ProviderCapabilityHttpApiGuide      ProviderCapability = "httpApiGuide"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -60135,6 +60201,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilitySmsCallbackSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
+		ProviderCapabilityHttpApiGuide,
 	}
 }
 
@@ -60156,6 +60223,8 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 	case ProviderCapabilityTelegramBot:
 		return []byte(s), nil
 	case ProviderCapabilityEmailSend:
+		return []byte(s), nil
+	case ProviderCapabilityHttpApiGuide:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -60188,6 +60257,9 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+		return nil
+	case ProviderCapabilityHttpApiGuide:
+		*s = ProviderCapabilityHttpApiGuide
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -60602,6 +60674,7 @@ const (
 	ProviderSetupSes                   ProviderSetup = "ses"
 	ProviderSetupSMS                   ProviderSetup = "sms"
 	ProviderSetupEventSource           ProviderSetup = "eventSource"
+	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
 	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
 	ProviderSetupUnavailable           ProviderSetup = "unavailable"
 	ProviderSetupUpgradeRequired       ProviderSetup = "upgradeRequired"
@@ -60623,6 +60696,7 @@ func (ProviderSetup) AllValues() []ProviderSetup {
 		ProviderSetupSes,
 		ProviderSetupSMS,
 		ProviderSetupEventSource,
+		ProviderSetupGuideOnly,
 		ProviderSetupUnsupportedProvider,
 		ProviderSetupUnavailable,
 		ProviderSetupUpgradeRequired,
@@ -60651,6 +60725,8 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 	case ProviderSetupSMS:
 		return []byte(s), nil
 	case ProviderSetupEventSource:
+		return []byte(s), nil
+	case ProviderSetupGuideOnly:
 		return []byte(s), nil
 	case ProviderSetupUnsupportedProvider:
 		return []byte(s), nil
@@ -60698,6 +60774,9 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
+		return nil
+	case ProviderSetupGuideOnly:
+		*s = ProviderSetupGuideOnly
 		return nil
 	case ProviderSetupUnsupportedProvider:
 		*s = ProviderSetupUnsupportedProvider
@@ -76228,6 +76307,34 @@ func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentI
 	s.Content = val
 }
 
+// Ref: #/components/schemas/SiteCreateEventSourceInput
+type SiteCreateEventSourceInput struct {
+	Name EventSourceInputLabel `json:"name"`
+	// True only when all senders for this input run on servers. Their Identify calls can prove identity.
+	// Defaults to false.
+	ServerOnly OptBool `json:"serverOnly"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateEventSourceInput) GetName() EventSourceInputLabel {
+	return s.Name
+}
+
+// GetServerOnly returns the value of ServerOnly.
+func (s *SiteCreateEventSourceInput) GetServerOnly() OptBool {
+	return s.ServerOnly
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateEventSourceInput) SetName(val EventSourceInputLabel) {
+	s.Name = val
+}
+
+// SetServerOnly sets the value of ServerOnly.
+func (s *SiteCreateEventSourceInput) SetServerOnly(val OptBool) {
+	s.ServerOnly = val
+}
+
 // An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a
 // create has no stored one of required (ADR 0234).
 // Ref: #/components/schemas/SiteCreateInboundInput
@@ -77742,6 +77849,101 @@ func (s *SiteCustomFieldsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteCustomFieldsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// Observable activity and configuration across the current connections of one service.
+// Ref: #/components/schemas/SiteDataSourceSummary
+type SiteDataSourceSummary struct {
+	ProviderId      string `json:"providerId"`
+	ConnectionCount int32  `json:"connectionCount"`
+	EnabledCount    int32  `json:"enabledCount"`
+	AttentionCount  int32  `json:"attentionCount"`
+	Disabled        bool   `json:"disabled"`
+	// Latest observed delivery or synchronization, including from paused connections.
+	LastActivityAt NilTimestamp `json:"lastActivityAt"`
+	// Whether the configured Event source can be inspected in Live Events.
+	CanViewLiveEvents bool                `json:"canViewLiveEvents"`
+	StoreActivity     []SiteStoreActivity `json:"storeActivity"`
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *SiteDataSourceSummary) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionCount returns the value of ConnectionCount.
+func (s *SiteDataSourceSummary) GetConnectionCount() int32 {
+	return s.ConnectionCount
+}
+
+// GetEnabledCount returns the value of EnabledCount.
+func (s *SiteDataSourceSummary) GetEnabledCount() int32 {
+	return s.EnabledCount
+}
+
+// GetAttentionCount returns the value of AttentionCount.
+func (s *SiteDataSourceSummary) GetAttentionCount() int32 {
+	return s.AttentionCount
+}
+
+// GetDisabled returns the value of Disabled.
+func (s *SiteDataSourceSummary) GetDisabled() bool {
+	return s.Disabled
+}
+
+// GetLastActivityAt returns the value of LastActivityAt.
+func (s *SiteDataSourceSummary) GetLastActivityAt() NilTimestamp {
+	return s.LastActivityAt
+}
+
+// GetCanViewLiveEvents returns the value of CanViewLiveEvents.
+func (s *SiteDataSourceSummary) GetCanViewLiveEvents() bool {
+	return s.CanViewLiveEvents
+}
+
+// GetStoreActivity returns the value of StoreActivity.
+func (s *SiteDataSourceSummary) GetStoreActivity() []SiteStoreActivity {
+	return s.StoreActivity
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *SiteDataSourceSummary) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionCount sets the value of ConnectionCount.
+func (s *SiteDataSourceSummary) SetConnectionCount(val int32) {
+	s.ConnectionCount = val
+}
+
+// SetEnabledCount sets the value of EnabledCount.
+func (s *SiteDataSourceSummary) SetEnabledCount(val int32) {
+	s.EnabledCount = val
+}
+
+// SetAttentionCount sets the value of AttentionCount.
+func (s *SiteDataSourceSummary) SetAttentionCount(val int32) {
+	s.AttentionCount = val
+}
+
+// SetDisabled sets the value of Disabled.
+func (s *SiteDataSourceSummary) SetDisabled(val bool) {
+	s.Disabled = val
+}
+
+// SetLastActivityAt sets the value of LastActivityAt.
+func (s *SiteDataSourceSummary) SetLastActivityAt(val NilTimestamp) {
+	s.LastActivityAt = val
+}
+
+// SetCanViewLiveEvents sets the value of CanViewLiveEvents.
+func (s *SiteDataSourceSummary) SetCanViewLiveEvents(val bool) {
+	s.CanViewLiveEvents = val
+}
+
+// SetStoreActivity sets the value of StoreActivity.
+func (s *SiteDataSourceSummary) SetStoreActivity(val []SiteStoreActivity) {
+	s.StoreActivity = val
 }
 
 // Confirmation of User deletion (ADR 0050): the User's own email typed in, their password (a User with
@@ -87029,6 +87231,15 @@ type SiteProviderCatalogEntry struct {
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash         string                  `json:"logoHash"`
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
+	// The Event source setup status, independently of other Capabilities.
+	EventSourceSetup OptProviderSetup `json:"eventSourceSetup"`
+	// Whether this service supports store accounts, regardless of current setup availability.
+	StoreProvider OptBool `json:"storeProvider"`
+	// Whether this Member can add an Event source input now.
+	CanAddEventSourceInput OptBool `json:"canAddEventSourceInput"`
+	// Whether this Member can start account authorization now.
+	CanAuthorizeAccount OptBool                    `json:"canAuthorizeAccount"`
+	SetupSections       []SiteProviderSetupSection `json:"setupSections"`
 }
 
 // GetIconUrl returns the value of IconUrl.
@@ -87116,6 +87327,31 @@ func (s *SiteProviderCatalogEntry) GetEventSourcePaths() OptSiteEventSourcePaths
 	return s.EventSourcePaths
 }
 
+// GetEventSourceSetup returns the value of EventSourceSetup.
+func (s *SiteProviderCatalogEntry) GetEventSourceSetup() OptProviderSetup {
+	return s.EventSourceSetup
+}
+
+// GetStoreProvider returns the value of StoreProvider.
+func (s *SiteProviderCatalogEntry) GetStoreProvider() OptBool {
+	return s.StoreProvider
+}
+
+// GetCanAddEventSourceInput returns the value of CanAddEventSourceInput.
+func (s *SiteProviderCatalogEntry) GetCanAddEventSourceInput() OptBool {
+	return s.CanAddEventSourceInput
+}
+
+// GetCanAuthorizeAccount returns the value of CanAuthorizeAccount.
+func (s *SiteProviderCatalogEntry) GetCanAuthorizeAccount() OptBool {
+	return s.CanAuthorizeAccount
+}
+
+// GetSetupSections returns the value of SetupSections.
+func (s *SiteProviderCatalogEntry) GetSetupSections() []SiteProviderSetupSection {
+	return s.SetupSections
+}
+
 // SetIconUrl sets the value of IconUrl.
 func (s *SiteProviderCatalogEntry) SetIconUrl(val OptString) {
 	s.IconUrl = val
@@ -87199,6 +87435,58 @@ func (s *SiteProviderCatalogEntry) SetLogoHash(val string) {
 // SetEventSourcePaths sets the value of EventSourcePaths.
 func (s *SiteProviderCatalogEntry) SetEventSourcePaths(val OptSiteEventSourcePaths) {
 	s.EventSourcePaths = val
+}
+
+// SetEventSourceSetup sets the value of EventSourceSetup.
+func (s *SiteProviderCatalogEntry) SetEventSourceSetup(val OptProviderSetup) {
+	s.EventSourceSetup = val
+}
+
+// SetStoreProvider sets the value of StoreProvider.
+func (s *SiteProviderCatalogEntry) SetStoreProvider(val OptBool) {
+	s.StoreProvider = val
+}
+
+// SetCanAddEventSourceInput sets the value of CanAddEventSourceInput.
+func (s *SiteProviderCatalogEntry) SetCanAddEventSourceInput(val OptBool) {
+	s.CanAddEventSourceInput = val
+}
+
+// SetCanAuthorizeAccount sets the value of CanAuthorizeAccount.
+func (s *SiteProviderCatalogEntry) SetCanAuthorizeAccount(val OptBool) {
+	s.CanAuthorizeAccount = val
+}
+
+// SetSetupSections sets the value of SetupSections.
+func (s *SiteProviderCatalogEntry) SetSetupSections(val []SiteProviderSetupSection) {
+	s.SetupSections = val
+}
+
+// Ordered, plain-text instructions supplied by the Provider.
+// Ref: #/components/schemas/SiteProviderSetupSection
+type SiteProviderSetupSection struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+// GetTitle returns the value of Title.
+func (s *SiteProviderSetupSection) GetTitle() string {
+	return s.Title
+}
+
+// GetBody returns the value of Body.
+func (s *SiteProviderSetupSection) GetBody() string {
+	return s.Body
+}
+
+// SetTitle sets the value of Title.
+func (s *SiteProviderSetupSection) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteProviderSetupSection) SetBody(val string) {
+	s.Body = val
 }
 
 // The Brand kit of a public page, as it stands.
@@ -95083,6 +95371,33 @@ func (s *SiteStartSegmentErasureInput) GetConfirmedCount() uint32 {
 // SetConfirmedCount sets the value of ConfirmedCount.
 func (s *SiteStartSegmentErasureInput) SetConfirmedCount(val uint32) {
 	s.ConfirmedCount = val
+}
+
+// Last activity observed for one connected store.
+// Ref: #/components/schemas/SiteStoreActivity
+type SiteStoreActivity struct {
+	ConnectionId   EntityId     `json:"connectionId"`
+	LastActivityAt NilTimestamp `json:"lastActivityAt"`
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SiteStoreActivity) GetConnectionId() EntityId {
+	return s.ConnectionId
+}
+
+// GetLastActivityAt returns the value of LastActivityAt.
+func (s *SiteStoreActivity) GetLastActivityAt() NilTimestamp {
+	return s.LastActivityAt
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SiteStoreActivity) SetConnectionId(val EntityId) {
+	s.ConnectionId = val
+}
+
+// SetLastActivityAt sets the value of LastActivityAt.
+func (s *SiteStoreActivity) SetLastActivityAt(val NilTimestamp) {
+	s.LastActivityAt = val
 }
 
 // A suppressed destination: the send path skips it on every surface.

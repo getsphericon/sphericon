@@ -55,6 +55,8 @@ type Connection struct {
 	OrderSubscriptionState ordersubscription.State `json:"order_subscription_state,omitempty"`
 	// OrderSubscriptionSince holds the value of the "order_subscription_since" field.
 	OrderSubscriptionSince *time.Time `json:"order_subscription_since,omitempty"`
+	// LastStoreSyncAt holds the value of the "last_store_sync_at" field.
+	LastStoreSyncAt *time.Time `json:"last_store_sync_at,omitempty"`
 	// LastOrderConflictAt holds the value of the "last_order_conflict_at" field.
 	LastOrderConflictAt *time.Time `json:"last_order_conflict_at,omitempty"`
 	// AuthorizationEncrypted holds the value of the "authorization_encrypted" field.
@@ -149,7 +151,7 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldOrderSubscriptionURL, connection.FieldOrderSubscriptionState, connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderImportCursor, connection.FieldOrderReconcileCursor:
 			values[i] = new(sql.NullString)
-		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldOrderSubscriptionSince, connection.FieldLastOrderConflictAt, connection.FieldOrderImportBefore, connection.FieldOrderReconcileFrom, connection.FieldOrderReconcileUntil:
+		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldOrderSubscriptionSince, connection.FieldLastStoreSyncAt, connection.FieldLastOrderConflictAt, connection.FieldOrderImportBefore, connection.FieldOrderReconcileFrom, connection.FieldOrderReconcileUntil:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -271,6 +273,13 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OrderSubscriptionSince = new(time.Time)
 				*_m.OrderSubscriptionSince = value.Time
+			}
+		case connection.FieldLastStoreSyncAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_store_sync_at", values[i])
+			} else if value.Valid {
+				_m.LastStoreSyncAt = new(time.Time)
+				*_m.LastStoreSyncAt = value.Time
 			}
 		case connection.FieldLastOrderConflictAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -444,6 +453,11 @@ func (_m *Connection) String() string {
 	builder.WriteString(", ")
 	if v := _m.OrderSubscriptionSince; v != nil {
 		builder.WriteString("order_subscription_since=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.LastStoreSyncAt; v != nil {
+		builder.WriteString("last_store_sync_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

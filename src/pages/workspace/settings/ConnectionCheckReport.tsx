@@ -34,9 +34,10 @@ export function ConnectionCheckReport({
     temporarilyUnavailable: t(($) => $.settings.connections.checkError),
     unsupported: t(($) => $.settings.connectionCheck.unsupported),
   }
-  // Each capability's label; null for an Event source, which is no feature an account check reports.
+  // Capabilities an account check reports have labels.
   const capabilities: Record<ProviderCapability, string | null> = {
     eventSource: null,
+    httpApiGuide: null,
     commerceSync: t(($) => $.settings.connectionOAuth.commerceSync),
     businessEvents: t(($) => $.settings.connectionOAuth.businessEvents),
     smsSend: t(($) => $.settings.providerCatalog.smsSend),

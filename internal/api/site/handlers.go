@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -111,6 +112,7 @@ type Deps struct {
 	JoinDomains     *joindomains.Module
 	// EventSources keeps the Workspace's Event sources and their Keys (ADR 0236).
 	EventSources *eventsources.Module
+	DataSources  *datasources.UseCase
 	Tracker      *messagetoken.Tracker
 	// SetupChecklist reads the Setup checklist.
 	SetupChecklist *setupchecklist.Module

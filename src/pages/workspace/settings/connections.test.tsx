@@ -15,6 +15,7 @@ import {
   handleSiteConnectionsSetCustomerImport,
   handleSiteConnectionsSetPause,
   handleSiteConnectionsUpdate,
+  handleSiteDataSourcesList,
   handleSiteInstanceGetRelease,
   handleSiteIntegrationsList,
   handleSiteSendingSetupCreateAccount,
@@ -26,7 +27,7 @@ import type {
   SiteProviderCatalogEntry,
   SiteConnectionDependencies,
 } from '../../../generated/site/types.gen.ts'
-import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
+import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -37,12 +38,12 @@ import {
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
 import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
+import { ConnectStorePage } from './connect-store.tsx'
 import { SendingProvidersPage } from './sending-providers.tsx'
-import { StoreSourcePage } from './store-source.tsx'
 
 const vonage: SiteProviderCatalogEntry = {
   providerId: 'vonage',
@@ -676,23 +677,24 @@ test('shows operator management and only permits the controls granted to the wor
 test('previews a store field selection before activating and running the customer import', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage', 'contacts:import'] })
   const saved: unknown[] = []
+  const store = {
+    id: testId(12),
+    name: 'Customer store',
+    providerId: 'shopify',
+    settingsVersion: 1,
+    paused: false,
+    managed: false,
+    canChangeAuthorization: true,
+    orderSubscriptionState: 'inactive' as const,
+    canSetPause: true,
+    canDelete: true,
+  }
   worker.use(
     handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsGet({
-      body: {
-        id: testId(12),
-        name: 'Customer store',
-        providerId: 'shopify',
-        settingsVersion: 1,
-        paused: false,
-        managed: false,
-        canChangeAuthorization: true,
-        orderSubscriptionState: 'inactive' as const,
-        canSetPause: true,
-        canDelete: true,
-      },
-    }),
+    handleSiteDataSourcesList({ body: [] }),
+    handleSiteConnectionsList({ body: [store] }),
+    handleSiteConnectionsGet({ body: store }),
     handleSiteConnectionsGetOrderImport({
       body: { started: false, complete: false, processed: 0 },
     }),
@@ -716,8 +718,13 @@ test('previews a store field selection before activating and running the custome
     }),
   )
   const { screen } = await renderWithRouter(
-    <StoreSourcePage />,
-    routeMount(storeRoute, { workspaceId: workspace.id, connectionId: testId(12) }),
+    <ConnectStorePage />,
+    withSearch(
+      routeMount(storeRoute, { workspaceId: workspace.id, providerId: store.providerId }),
+      {
+        connectionId: JSON.stringify(store.id),
+      },
+    ),
   )
   await screen.getByRole('button', { name: 'Customer import' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Customer import' })

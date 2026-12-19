@@ -13,4 +13,5 @@ class ProviderCapability extends Enum {
     public const SMS_CALLBACK_SETUP = "smsCallbackSetup";
     public const TELEGRAM_BOT = "telegramBot";
     public const EMAIL_SEND = "emailSend";
+    public const HTTP_API_GUIDE = "httpApiGuide";
 }

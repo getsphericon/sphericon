@@ -1256,6 +1256,15 @@ func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteDataSourcesList implements SiteDataSources_list operation.
+//
+// Read the summaries of configured services in the Workspace.
+//
+// GET /workspaces/{workspaceId}/data-sources
+func (UnimplementedHandler) SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams) (r []SiteDataSourceSummary, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteDomainJoinGet implements SiteDomainJoin_get operation.
 //
 // Read the domain join switch (owner and admin only).
@@ -1363,10 +1372,10 @@ func (UnimplementedHandler) SiteEnrollmentsList(ctx context.Context, params Site
 
 // SiteEventSourcesAddInput implements SiteEventSources_addInput operation.
 //
-// Add a named input under a connected platform and issue its first Key.
+// Create a named input with its first Key, creating the platform source when needed.
 //
 // POST /workspaces/{workspaceId}/event-sources/{platform}/inputs
-func (UnimplementedHandler) SiteEventSourcesAddInput(ctx context.Context, req *SiteEventSourceInputName, params SiteEventSourcesAddInputParams) (r *SiteEventSourceKeyResponse, _ error) {
+func (UnimplementedHandler) SiteEventSourcesAddInput(ctx context.Context, req *SiteCreateEventSourceInput, params SiteEventSourcesAddInputParams) (r *SiteEventSourceKeyResponse, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1395,16 +1404,6 @@ func (UnimplementedHandler) SiteEventSourcesDisable(ctx context.Context, params 
 // POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
 func (UnimplementedHandler) SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error {
 	return ht.ErrNotImplemented
-}
-
-// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
-//
-// Connect a platform, create Default and issue its Key once. Concurrent connects cannot replace the
-// winning Key.
-//
-// POST /workspaces/{workspaceId}/event-sources/{platform}/key
-func (UnimplementedHandler) SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (r *SiteEventSourceKeyResponse, _ error) {
-	return r, ht.ErrNotImplemented
 }
 
 // SiteEventSourcesList implements SiteEventSources_list operation.

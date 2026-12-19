@@ -611,7 +611,7 @@ func init() {
 	// connection.DefaultPaused holds the default value on creation for the paused field.
 	connection.DefaultPaused = connectionDescPaused.Default.(bool)
 	// connectionDescOrderImportProcessed is the schema descriptor for order_import_processed field.
-	connectionDescOrderImportProcessed := connectionFields[19].Descriptor()
+	connectionDescOrderImportProcessed := connectionFields[20].Descriptor()
 	// connection.DefaultOrderImportProcessed holds the default value on creation for the order_import_processed field.
 	connection.DefaultOrderImportProcessed = connectionDescOrderImportProcessed.Default.(int64)
 	// connection.OrderImportProcessedValidator is a validator for the "order_import_processed" field. It is called by the builders before save.

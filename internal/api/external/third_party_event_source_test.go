@@ -50,12 +50,12 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	assert.Equal(t, siteapi.ProviderSetupEventSource, entry.Setup)
 
 	// test writes: issue, rotate and revoke Keys and assert permission, intake and reconnection.
-	params := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: workspace, Platform: platform}
+	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspace, Platform: platform}
 	// test writes: a member cannot issue a Key for the discovered platform.
-	_, err = member.SiteEventSourcesIssueKey(ctx, params)
+	_, err = member.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	// test writes: an Owner can connect the discovered platform.
-	first, err := owner.SiteEventSourcesIssueKey(ctx, params)
+	first, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	require.NoError(t, err)
 	// test writes: an Admin can preserve the source trust declaration through the Key lifecycle.
 	rotated, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
@@ -90,7 +90,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	// test writes: deliver through Segment with the same Visitor ID and bind it to the same Contact
 	// so the export can expose both namespaces.
 	// test writes: connecting Segment makes a second namespace for the shared Visitor ID in the privacy checks.
-	builtin, err := owner.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: workspace, Platform: "segment"})
+	builtin, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspace, Platform: "segment"})
 	require.NoError(t, err)
 	// test writes: a trusted Segment Identify binds its Visitor to the same Contact for the export check.
 	trustedBuiltin, err := owner.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},

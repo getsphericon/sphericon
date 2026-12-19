@@ -10,7 +10,7 @@ import (
 )
 
 func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteConnectionsCatalogParams) ([]siteapi.SiteProviderCatalogEntry, error) {
-	entries, err := h.ProviderCatalog.SetupEntries(ctx)
+	entries, err := h.ProviderCatalog.SetupEntries(ctx, callerOf(ctx).Role())
 	if err != nil {
 		return nil, err
 	}

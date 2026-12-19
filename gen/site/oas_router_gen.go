@@ -135,13 +135,13 @@ var (
 	rn80AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn168AllowedHeaders = map[string]string{
+	rn170AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn170AllowedHeaders = map[string]string{
+	rn172AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn171AllowedHeaders = map[string]string{
+	rn173AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn92AllowedHeaders = map[string]string{
@@ -171,10 +171,10 @@ var (
 	rn96AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn404AllowedHeaders = map[string]string{
+	rn403AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn419AllowedHeaders = map[string]string{
+	rn418AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn112AllowedHeaders = map[string]string{
@@ -228,7 +228,7 @@ var (
 	rn104AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn173AllowedHeaders = map[string]string{
+	rn175AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn157AllowedHeaders = map[string]string{
@@ -243,28 +243,28 @@ var (
 	rn364AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn406AllowedHeaders = map[string]string{
+	rn405AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn164AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn403AllowedHeaders = map[string]string{
+	rn402AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn167AllowedHeaders = map[string]string{
+	rn169AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn172AllowedHeaders = map[string]string{
+	rn174AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn420AllowedHeaders = map[string]string{
+	rn419AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
-	}
-	rn180AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
 	}
 	rn182AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn184AllowedHeaders = map[string]string{
 		"PATCH": "Content-Type",
 	}
 	rn191AllowedHeaders = map[string]string{
@@ -288,7 +288,7 @@ var (
 	rn222AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn422AllowedHeaders = map[string]string{
+	rn421AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn231AllowedHeaders = map[string]string{
@@ -315,7 +315,7 @@ var (
 	rn120AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn409AllowedHeaders = map[string]string{
+	rn408AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn293AllowedHeaders = map[string]string{
@@ -330,7 +330,7 @@ var (
 	rn298AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn413AllowedHeaders = map[string]string{
+	rn412AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn319AllowedHeaders = map[string]string{
@@ -351,7 +351,7 @@ var (
 	rn325AllowedHeaders = map[string]string{
 		"PATCH": "Content-Type",
 	}
-	rn410AllowedHeaders = map[string]string{
+	rn409AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn328AllowedHeaders = map[string]string{
@@ -378,7 +378,7 @@ var (
 	rn371AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn423AllowedHeaders = map[string]string{
+	rn422AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn372AllowedHeaders = map[string]string{
@@ -393,7 +393,7 @@ var (
 	rn377AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn425AllowedHeaders = map[string]string{
+	rn424AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn382AllowedHeaders = map[string]string{
@@ -3867,7 +3867,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn168AllowedHeaders,
+													allowedHeaders: rn170AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -3908,7 +3908,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn170AllowedHeaders,
+														allowedHeaders: rn172AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -3936,7 +3936,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn171AllowedHeaders,
+															allowedHeaders: rn173AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -4611,7 +4611,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn404AllowedHeaders,
+													allowedHeaders: rn403AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -4638,7 +4638,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "PUT",
-													allowedHeaders: rn419AllowedHeaders,
+													allowedHeaders: rn418AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -6017,7 +6017,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 															default:
 																s.notAllowed(w, r, notAllowedParams{
 																	allowedMethods: "POST",
-																	allowedHeaders: rn173AllowedHeaders,
+																	allowedHeaders: rn175AllowedHeaders,
 																	acceptPost:     "application/json",
 																	acceptPatch:    "",
 																})
@@ -6225,7 +6225,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn406AllowedHeaders,
+													allowedHeaders: rn405AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -6380,6 +6380,33 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 							switch elem[0] {
+							case 'a': // Prefix: "ata-sources"
+
+								if l := len("ata-sources"); len(elem) >= l && elem[0:l] == "ata-sources" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleSiteDataSourcesListRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: nil,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
 							case 'e': // Prefix: "elete"
 
 								if l := len("elete"); len(elem) >= l && elem[0:l] == "elete" {
@@ -6398,7 +6425,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn403AllowedHeaders,
+											allowedHeaders: rn402AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -6429,7 +6456,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET,PUT",
-											allowedHeaders: rn167AllowedHeaders,
+											allowedHeaders: rn169AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6470,7 +6497,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn172AllowedHeaders,
+											allowedHeaders: rn174AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -6497,7 +6524,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "PUT",
-											allowedHeaders: rn420AllowedHeaders,
+											allowedHeaders: rn419AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -6565,39 +6592,64 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											break
 										}
 										switch elem[0] {
-										case '/': // Prefix: "/"
+										case '/': // Prefix: "/inputs"
 
-											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											if l := len("/inputs"); len(elem) >= l && elem[0:l] == "/inputs" {
 												elem = elem[l:]
 											} else {
 												break
 											}
 
 											if len(elem) == 0 {
-												break
+												switch r.Method {
+												case "POST":
+													s.handleSiteEventSourcesAddInputRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "POST",
+														allowedHeaders: rn182AllowedHeaders,
+														acceptPost:     "application/json",
+														acceptPatch:    "",
+													})
+												}
+
+												return
 											}
 											switch elem[0] {
-											case 'i': // Prefix: "inputs"
+											case '/': // Prefix: "/"
 
-												if l := len("inputs"); len(elem) >= l && elem[0:l] == "inputs" {
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 													elem = elem[l:]
 												} else {
 													break
 												}
 
+												// Param: "inputId"
+												// Match until "/"
+												idx := strings.IndexByte(elem, '/')
+												if idx < 0 {
+													idx = len(elem)
+												}
+												args[2] = elem[:idx]
+												elem = elem[idx:]
+
 												if len(elem) == 0 {
 													switch r.Method {
-													case "POST":
-														s.handleSiteEventSourcesAddInputRequest([2]string{
+													case "PATCH":
+														s.handleSiteEventSourcesUpdateRequest([3]string{
 															args[0],
 															args[1],
+															args[2],
 														}, elemIsEscaped, w, r)
 													default:
 														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "POST",
-															allowedHeaders: rn180AllowedHeaders,
-															acceptPost:     "application/json",
-															acceptPatch:    "",
+															allowedMethods: "PATCH",
+															allowedHeaders: rn184AllowedHeaders,
+															acceptPost:     "",
+															acceptPatch:    "application/json",
 														})
 													}
 
@@ -6612,332 +6664,265 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														break
 													}
 
-													// Param: "inputId"
-													// Match until "/"
-													idx := strings.IndexByte(elem, '/')
-													if idx < 0 {
-														idx = len(elem)
-													}
-													args[2] = elem[:idx]
-													elem = elem[idx:]
-
 													if len(elem) == 0 {
-														switch r.Method {
-														case "PATCH":
-															s.handleSiteEventSourcesUpdateRequest([3]string{
-																args[0],
-																args[1],
-																args[2],
-															}, elemIsEscaped, w, r)
-														default:
-															s.notAllowed(w, r, notAllowedParams{
-																allowedMethods: "PATCH",
-																allowedHeaders: rn182AllowedHeaders,
-																acceptPost:     "",
-																acceptPatch:    "application/json",
-															})
-														}
-
-														return
+														break
 													}
 													switch elem[0] {
-													case '/': // Prefix: "/"
+													case 'a': // Prefix: "archive"
 
-														if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
 															elem = elem[l:]
 														} else {
 															break
 														}
 
 														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "POST":
+																s.handleSiteEventSourcesArchiveRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "POST",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 'd': // Prefix: "disable"
+
+														if l := len("disable"); len(elem) >= l && elem[0:l] == "disable" {
+															elem = elem[l:]
+														} else {
 															break
 														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "POST":
+																s.handleSiteEventSourcesDisableRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "POST",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 'e': // Prefix: "enable"
+
+														if l := len("enable"); len(elem) >= l && elem[0:l] == "enable" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "POST":
+																s.handleSiteEventSourcesEnableRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "POST",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
+													case 'k': // Prefix: "key"
+
+														if l := len("key"); len(elem) >= l && elem[0:l] == "key" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															switch r.Method {
+															case "DELETE":
+																s.handleSiteEventSourcesRevokeKeyRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															case "POST":
+																s.handleSiteEventSourcesReissueKeyRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "DELETE,POST",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
 														switch elem[0] {
-														case 'a': // Prefix: "archive"
+														case '/': // Prefix: "/"
 
-															if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
+															if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 																elem = elem[l:]
 															} else {
 																break
 															}
 
 															if len(elem) == 0 {
-																// Leaf node.
-																switch r.Method {
-																case "POST":
-																	s.handleSiteEventSourcesArchiveRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																default:
-																	s.notAllowed(w, r, notAllowedParams{
-																		allowedMethods: "POST",
-																		allowedHeaders: nil,
-																		acceptPost:     "",
-																		acceptPatch:    "",
-																	})
-																}
-
-																return
-															}
-
-														case 'd': // Prefix: "disable"
-
-															if l := len("disable"); len(elem) >= l && elem[0:l] == "disable" {
-																elem = elem[l:]
-															} else {
 																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch r.Method {
-																case "POST":
-																	s.handleSiteEventSourcesDisableRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																default:
-																	s.notAllowed(w, r, notAllowedParams{
-																		allowedMethods: "POST",
-																		allowedHeaders: nil,
-																		acceptPost:     "",
-																		acceptPatch:    "",
-																	})
-																}
-
-																return
-															}
-
-														case 'e': // Prefix: "enable"
-
-															if l := len("enable"); len(elem) >= l && elem[0:l] == "enable" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch r.Method {
-																case "POST":
-																	s.handleSiteEventSourcesEnableRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																default:
-																	s.notAllowed(w, r, notAllowedParams{
-																		allowedMethods: "POST",
-																		allowedHeaders: nil,
-																		acceptPost:     "",
-																		acceptPatch:    "",
-																	})
-																}
-
-																return
-															}
-
-														case 'k': // Prefix: "key"
-
-															if l := len("key"); len(elem) >= l && elem[0:l] == "key" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																switch r.Method {
-																case "DELETE":
-																	s.handleSiteEventSourcesRevokeKeyRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																case "POST":
-																	s.handleSiteEventSourcesReissueKeyRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																default:
-																	s.notAllowed(w, r, notAllowedParams{
-																		allowedMethods: "DELETE,POST",
-																		allowedHeaders: nil,
-																		acceptPost:     "",
-																		acceptPatch:    "",
-																	})
-																}
-
-																return
 															}
 															switch elem[0] {
-															case '/': // Prefix: "/"
+															case 'p': // Prefix: "previous"
 
-																if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+																if l := len("previous"); len(elem) >= l && elem[0:l] == "previous" {
 																	elem = elem[l:]
 																} else {
 																	break
 																}
 
 																if len(elem) == 0 {
+																	// Leaf node.
+																	switch r.Method {
+																	case "DELETE":
+																		s.handleSiteEventSourcesRetirePreviousKeyRequest([3]string{
+																			args[0],
+																			args[1],
+																			args[2],
+																		}, elemIsEscaped, w, r)
+																	default:
+																		s.notAllowed(w, r, notAllowedParams{
+																			allowedMethods: "DELETE",
+																			allowedHeaders: nil,
+																			acceptPost:     "",
+																			acceptPatch:    "",
+																		})
+																	}
+
+																	return
+																}
+
+															case 'r': // Prefix: "rotate"
+
+																if l := len("rotate"); len(elem) >= l && elem[0:l] == "rotate" {
+																	elem = elem[l:]
+																} else {
 																	break
 																}
-																switch elem[0] {
-																case 'p': // Prefix: "previous"
 
-																	if l := len("previous"); len(elem) >= l && elem[0:l] == "previous" {
-																		elem = elem[l:]
-																	} else {
-																		break
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch r.Method {
+																	case "POST":
+																		s.handleSiteEventSourcesRotateKeyRequest([3]string{
+																			args[0],
+																			args[1],
+																			args[2],
+																		}, elemIsEscaped, w, r)
+																	default:
+																		s.notAllowed(w, r, notAllowedParams{
+																			allowedMethods: "POST",
+																			allowedHeaders: nil,
+																			acceptPost:     "",
+																			acceptPatch:    "",
+																		})
 																	}
 
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch r.Method {
-																		case "DELETE":
-																			s.handleSiteEventSourcesRetirePreviousKeyRequest([3]string{
-																				args[0],
-																				args[1],
-																				args[2],
-																			}, elemIsEscaped, w, r)
-																		default:
-																			s.notAllowed(w, r, notAllowedParams{
-																				allowedMethods: "DELETE",
-																				allowedHeaders: nil,
-																				acceptPost:     "",
-																				acceptPatch:    "",
-																			})
-																		}
-
-																		return
-																	}
-
-																case 'r': // Prefix: "rotate"
-
-																	if l := len("rotate"); len(elem) >= l && elem[0:l] == "rotate" {
-																		elem = elem[l:]
-																	} else {
-																		break
-																	}
-
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch r.Method {
-																		case "POST":
-																			s.handleSiteEventSourcesRotateKeyRequest([3]string{
-																				args[0],
-																				args[1],
-																				args[2],
-																			}, elemIsEscaped, w, r)
-																		default:
-																			s.notAllowed(w, r, notAllowedParams{
-																				allowedMethods: "POST",
-																				allowedHeaders: nil,
-																				acceptPost:     "",
-																				acceptPatch:    "",
-																			})
-																		}
-
-																		return
-																	}
-
+																	return
 																}
 
-															}
-
-														case 'n': // Prefix: "name"
-
-															if l := len("name"); len(elem) >= l && elem[0:l] == "name" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch r.Method {
-																case "PATCH":
-																	s.handleSiteEventSourcesRenameInputRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																default:
-																	s.notAllowed(w, r, notAllowedParams{
-																		allowedMethods: "PATCH",
-																		allowedHeaders: rn191AllowedHeaders,
-																		acceptPost:     "",
-																		acceptPatch:    "application/json",
-																	})
-																}
-
-																return
-															}
-
-														case 'u': // Prefix: "unarchive"
-
-															if l := len("unarchive"); len(elem) >= l && elem[0:l] == "unarchive" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch r.Method {
-																case "POST":
-																	s.handleSiteEventSourcesUnarchiveRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																default:
-																	s.notAllowed(w, r, notAllowedParams{
-																		allowedMethods: "POST",
-																		allowedHeaders: nil,
-																		acceptPost:     "",
-																		acceptPatch:    "",
-																	})
-																}
-
-																return
 															}
 
 														}
 
+													case 'n': // Prefix: "name"
+
+														if l := len("name"); len(elem) >= l && elem[0:l] == "name" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "PATCH":
+																s.handleSiteEventSourcesRenameInputRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "PATCH",
+																	allowedHeaders: rn191AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "application/json",
+																})
+															}
+
+															return
+														}
+
+													case 'u': // Prefix: "unarchive"
+
+														if l := len("unarchive"); len(elem) >= l && elem[0:l] == "unarchive" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch r.Method {
+															case "POST":
+																s.handleSiteEventSourcesUnarchiveRequest([3]string{
+																	args[0],
+																	args[1],
+																	args[2],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "POST",
+																	allowedHeaders: nil,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+
 													}
 
-												}
-
-											case 'k': // Prefix: "key"
-
-												if l := len("key"); len(elem) >= l && elem[0:l] == "key" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													// Leaf node.
-													switch r.Method {
-													case "POST":
-														s.handleSiteEventSourcesIssueKeyRequest([2]string{
-															args[0],
-															args[1],
-														}, elemIsEscaped, w, r)
-													default:
-														s.notAllowed(w, r, notAllowedParams{
-															allowedMethods: "POST",
-															allowedHeaders: nil,
-															acceptPost:     "",
-															acceptPatch:    "",
-														})
-													}
-
-													return
 												}
 
 											}
@@ -7601,7 +7586,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "PUT",
-												allowedHeaders: rn422AllowedHeaders,
+												allowedHeaders: rn421AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8318,7 +8303,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET,PUT",
-											allowedHeaders: rn409AllowedHeaders,
+											allowedHeaders: rn408AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -8665,7 +8650,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "DELETE,PUT",
-												allowedHeaders: rn413AllowedHeaders,
+												allowedHeaders: rn412AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -9108,7 +9093,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn410AllowedHeaders,
+													allowedHeaders: rn409AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9659,7 +9644,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "PUT",
-											allowedHeaders: rn423AllowedHeaders,
+											allowedHeaders: rn422AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -9943,7 +9928,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "PUT",
-													allowedHeaders: rn425AllowedHeaders,
+													allowedHeaders: rn424AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -16061,6 +16046,31 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 							switch elem[0] {
+							case 'a': // Prefix: "ata-sources"
+
+								if l := len("ata-sources"); len(elem) >= l && elem[0:l] == "ata-sources" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = SiteDataSourcesListOperation
+										r.summary = ""
+										r.operationID = "SiteDataSources_list"
+										r.operationGroup = ""
+										r.pathPattern = "/workspaces/{workspaceId}/data-sources"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
 							case 'e': // Prefix: "elete"
 
 								if l := len("elete"); len(elem) >= l && elem[0:l] == "elete" {
@@ -16241,36 +16251,57 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											break
 										}
 										switch elem[0] {
-										case '/': // Prefix: "/"
+										case '/': // Prefix: "/inputs"
 
-											if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+											if l := len("/inputs"); len(elem) >= l && elem[0:l] == "/inputs" {
 												elem = elem[l:]
 											} else {
 												break
 											}
 
 											if len(elem) == 0 {
-												break
+												switch method {
+												case "POST":
+													r.name = SiteEventSourcesAddInputOperation
+													r.summary = ""
+													r.operationID = "SiteEventSources_addInput"
+													r.operationGroup = ""
+													r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
+												}
 											}
 											switch elem[0] {
-											case 'i': // Prefix: "inputs"
+											case '/': // Prefix: "/"
 
-												if l := len("inputs"); len(elem) >= l && elem[0:l] == "inputs" {
+												if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 													elem = elem[l:]
 												} else {
 													break
 												}
 
+												// Param: "inputId"
+												// Match until "/"
+												idx := strings.IndexByte(elem, '/')
+												if idx < 0 {
+													idx = len(elem)
+												}
+												args[2] = elem[:idx]
+												elem = elem[idx:]
+
 												if len(elem) == 0 {
 													switch method {
-													case "POST":
-														r.name = SiteEventSourcesAddInputOperation
+													case "PATCH":
+														r.name = SiteEventSourcesUpdateOperation
 														r.summary = ""
-														r.operationID = "SiteEventSources_addInput"
+														r.operationID = "SiteEventSources_update"
 														r.operationGroup = ""
-														r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs"
+														r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}"
 														r.args = args
-														r.count = 2
+														r.count = 3
 														return r, true
 													default:
 														return
@@ -16285,296 +16316,236 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														break
 													}
 
-													// Param: "inputId"
-													// Match until "/"
-													idx := strings.IndexByte(elem, '/')
-													if idx < 0 {
-														idx = len(elem)
-													}
-													args[2] = elem[:idx]
-													elem = elem[idx:]
-
 													if len(elem) == 0 {
-														switch method {
-														case "PATCH":
-															r.name = SiteEventSourcesUpdateOperation
-															r.summary = ""
-															r.operationID = "SiteEventSources_update"
-															r.operationGroup = ""
-															r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}"
-															r.args = args
-															r.count = 3
-															return r, true
-														default:
-															return
-														}
+														break
 													}
 													switch elem[0] {
-													case '/': // Prefix: "/"
+													case 'a': // Prefix: "archive"
 
-														if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+														if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
 															elem = elem[l:]
 														} else {
 															break
 														}
 
 														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "POST":
+																r.name = SiteEventSourcesArchiveOperation
+																r.summary = ""
+																r.operationID = "SiteEventSources_archive"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive"
+																r.args = args
+																r.count = 3
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'd': // Prefix: "disable"
+
+														if l := len("disable"); len(elem) >= l && elem[0:l] == "disable" {
+															elem = elem[l:]
+														} else {
 															break
 														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "POST":
+																r.name = SiteEventSourcesDisableOperation
+																r.summary = ""
+																r.operationID = "SiteEventSources_disable"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable"
+																r.args = args
+																r.count = 3
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'e': // Prefix: "enable"
+
+														if l := len("enable"); len(elem) >= l && elem[0:l] == "enable" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "POST":
+																r.name = SiteEventSourcesEnableOperation
+																r.summary = ""
+																r.operationID = "SiteEventSources_enable"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable"
+																r.args = args
+																r.count = 3
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'k': // Prefix: "key"
+
+														if l := len("key"); len(elem) >= l && elem[0:l] == "key" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															switch method {
+															case "DELETE":
+																r.name = SiteEventSourcesRevokeKeyOperation
+																r.summary = ""
+																r.operationID = "SiteEventSources_revokeKey"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
+																r.args = args
+																r.count = 3
+																return r, true
+															case "POST":
+																r.name = SiteEventSourcesReissueKeyOperation
+																r.summary = ""
+																r.operationID = "SiteEventSources_reissueKey"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
+																r.args = args
+																r.count = 3
+																return r, true
+															default:
+																return
+															}
+														}
 														switch elem[0] {
-														case 'a': // Prefix: "archive"
+														case '/': // Prefix: "/"
 
-															if l := len("archive"); len(elem) >= l && elem[0:l] == "archive" {
+															if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 																elem = elem[l:]
 															} else {
 																break
 															}
 
 															if len(elem) == 0 {
-																// Leaf node.
-																switch method {
-																case "POST":
-																	r.name = SiteEventSourcesArchiveOperation
-																	r.summary = ""
-																	r.operationID = "SiteEventSources_archive"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																default:
-																	return
-																}
-															}
-
-														case 'd': // Prefix: "disable"
-
-															if l := len("disable"); len(elem) >= l && elem[0:l] == "disable" {
-																elem = elem[l:]
-															} else {
 																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch method {
-																case "POST":
-																	r.name = SiteEventSourcesDisableOperation
-																	r.summary = ""
-																	r.operationID = "SiteEventSources_disable"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																default:
-																	return
-																}
-															}
-
-														case 'e': // Prefix: "enable"
-
-															if l := len("enable"); len(elem) >= l && elem[0:l] == "enable" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch method {
-																case "POST":
-																	r.name = SiteEventSourcesEnableOperation
-																	r.summary = ""
-																	r.operationID = "SiteEventSources_enable"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																default:
-																	return
-																}
-															}
-
-														case 'k': // Prefix: "key"
-
-															if l := len("key"); len(elem) >= l && elem[0:l] == "key" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																switch method {
-																case "DELETE":
-																	r.name = SiteEventSourcesRevokeKeyOperation
-																	r.summary = ""
-																	r.operationID = "SiteEventSources_revokeKey"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																case "POST":
-																	r.name = SiteEventSourcesReissueKeyOperation
-																	r.summary = ""
-																	r.operationID = "SiteEventSources_reissueKey"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																default:
-																	return
-																}
 															}
 															switch elem[0] {
-															case '/': // Prefix: "/"
+															case 'p': // Prefix: "previous"
 
-																if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+																if l := len("previous"); len(elem) >= l && elem[0:l] == "previous" {
 																	elem = elem[l:]
 																} else {
 																	break
 																}
 
 																if len(elem) == 0 {
+																	// Leaf node.
+																	switch method {
+																	case "DELETE":
+																		r.name = SiteEventSourcesRetirePreviousKeyOperation
+																		r.summary = ""
+																		r.operationID = "SiteEventSources_retirePreviousKey"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous"
+																		r.args = args
+																		r.count = 3
+																		return r, true
+																	default:
+																		return
+																	}
+																}
+
+															case 'r': // Prefix: "rotate"
+
+																if l := len("rotate"); len(elem) >= l && elem[0:l] == "rotate" {
+																	elem = elem[l:]
+																} else {
 																	break
 																}
-																switch elem[0] {
-																case 'p': // Prefix: "previous"
 
-																	if l := len("previous"); len(elem) >= l && elem[0:l] == "previous" {
-																		elem = elem[l:]
-																	} else {
-																		break
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch method {
+																	case "POST":
+																		r.name = SiteEventSourcesRotateKeyOperation
+																		r.summary = ""
+																		r.operationID = "SiteEventSources_rotateKey"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate"
+																		r.args = args
+																		r.count = 3
+																		return r, true
+																	default:
+																		return
 																	}
-
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch method {
-																		case "DELETE":
-																			r.name = SiteEventSourcesRetirePreviousKeyOperation
-																			r.summary = ""
-																			r.operationID = "SiteEventSources_retirePreviousKey"
-																			r.operationGroup = ""
-																			r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous"
-																			r.args = args
-																			r.count = 3
-																			return r, true
-																		default:
-																			return
-																		}
-																	}
-
-																case 'r': // Prefix: "rotate"
-
-																	if l := len("rotate"); len(elem) >= l && elem[0:l] == "rotate" {
-																		elem = elem[l:]
-																	} else {
-																		break
-																	}
-
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch method {
-																		case "POST":
-																			r.name = SiteEventSourcesRotateKeyOperation
-																			r.summary = ""
-																			r.operationID = "SiteEventSources_rotateKey"
-																			r.operationGroup = ""
-																			r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate"
-																			r.args = args
-																			r.count = 3
-																			return r, true
-																		default:
-																			return
-																		}
-																	}
-
 																}
 
-															}
-
-														case 'n': // Prefix: "name"
-
-															if l := len("name"); len(elem) >= l && elem[0:l] == "name" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch method {
-																case "PATCH":
-																	r.name = SiteEventSourcesRenameInputOperation
-																	r.summary = ""
-																	r.operationID = "SiteEventSources_renameInput"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																default:
-																	return
-																}
-															}
-
-														case 'u': // Prefix: "unarchive"
-
-															if l := len("unarchive"); len(elem) >= l && elem[0:l] == "unarchive" {
-																elem = elem[l:]
-															} else {
-																break
-															}
-
-															if len(elem) == 0 {
-																// Leaf node.
-																switch method {
-																case "POST":
-																	r.name = SiteEventSourcesUnarchiveOperation
-																	r.summary = ""
-																	r.operationID = "SiteEventSources_unarchive"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																default:
-																	return
-																}
 															}
 
 														}
 
+													case 'n': // Prefix: "name"
+
+														if l := len("name"); len(elem) >= l && elem[0:l] == "name" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "PATCH":
+																r.name = SiteEventSourcesRenameInputOperation
+																r.summary = ""
+																r.operationID = "SiteEventSources_renameInput"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name"
+																r.args = args
+																r.count = 3
+																return r, true
+															default:
+																return
+															}
+														}
+
+													case 'u': // Prefix: "unarchive"
+
+														if l := len("unarchive"); len(elem) >= l && elem[0:l] == "unarchive" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															// Leaf node.
+															switch method {
+															case "POST":
+																r.name = SiteEventSourcesUnarchiveOperation
+																r.summary = ""
+																r.operationID = "SiteEventSources_unarchive"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive"
+																r.args = args
+																r.count = 3
+																return r, true
+															default:
+																return
+															}
+														}
+
 													}
 
-												}
-
-											case 'k': // Prefix: "key"
-
-												if l := len("key"); len(elem) >= l && elem[0:l] == "key" {
-													elem = elem[l:]
-												} else {
-													break
-												}
-
-												if len(elem) == 0 {
-													// Leaf node.
-													switch method {
-													case "POST":
-														r.name = SiteEventSourcesIssueKeyOperation
-														r.summary = ""
-														r.operationID = "SiteEventSources_issueKey"
-														r.operationGroup = ""
-														r.pathPattern = "/workspaces/{workspaceId}/event-sources/{platform}/key"
-														r.args = args
-														r.count = 2
-														return r, true
-													default:
-														return
-													}
 												}
 
 											}

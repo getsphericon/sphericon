@@ -8,7 +8,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/shopify"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -42,7 +41,7 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 	if in.Method != http.MethodPost {
 		return Answer{}, ErrMethod
 	}
-	row, err := m.client.Connection.Query().Where(connection.ID(id), connection.ProviderID(shopify.ID),
+	row, err := m.client.Connection.Query().Where(connection.ID(id), connection.ExternalAccountNotNil(),
 		connection.OrderSubscriptionURLEQ(in.URL), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).Only(ctx)
 	if ent.IsNotFound(err) {
 		return Answer{}, ErrNoHook
@@ -56,16 +55,16 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 	if m.callbacks == nil {
 		return Answer{}, inboundfacts.ErrUnavailable
 	}
-	app, err := m.connections.ShopifyCallbackSetup(ctx, row)
+	setup, err := m.connections.OrderCallbackSetup(ctx, row)
 	if err != nil {
 		return Answer{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: string(row.ProviderID), Method: in.Method, Url: in.URL, Body: in.Body,
-		Settings:    map[string]string{"shop": *row.ExternalAccount, "url": *row.OrderSubscriptionURL},
-		Credentials: map[string]string{"clientSecret": app.ClientSecret},
+		Settings:    map[string]string{setup.AccountField(): *row.ExternalAccount, "url": *row.OrderSubscriptionURL},
+		Credentials: map[string]string{"clientSecret": setup.App.ClientSecret},
 	}
-	for _, name := range []string{"X-Shopify-Hmac-Sha256", "X-Shopify-Shop-Domain", "X-Shopify-Topic"} {
+	for _, name := range setup.CallbackHeaders() {
 		header := &v1.CallbackHeader{Name: name}
 		for _, value := range in.Header.Values(name) {
 			header.Values = append(header.Values, []byte(value))
@@ -86,7 +85,7 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 		if !ok || len(orders.Orders.GetOrders()) != 1 {
 			return Answer{}, inboundfacts.ErrUnreadable
 		}
-		return Answer{}, m.accept(ctx, row, in.Header.Get("X-Shopify-Event-Id"), orders.Orders.GetOrders()[0])
+		return Answer{}, m.accept(ctx, row, orders.Orders.GetDeliveryId(), orders.Orders.GetOrders()[0])
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
 		return Answer{}, nil
 	default:

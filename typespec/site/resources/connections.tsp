@@ -159,6 +159,12 @@ enum SenderSetupMode {
   afterAccount,
 }
 
+/** Ordered, plain-text instructions supplied by the Provider. */
+model SiteProviderSetupSection {
+  title: string;
+  body: string;
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
   senderSetupMode?: SenderSetupMode;
@@ -167,6 +173,20 @@ model SiteProviderCatalogEntry {
   logoHash: string;
 
   eventSourcePaths?: SiteEventSourcePaths;
+
+  /** The Event source setup status, independently of other Capabilities. */
+  eventSourceSetup?: ProviderSetup;
+
+  /** Whether this service supports store accounts, regardless of current setup availability. */
+  storeProvider?: boolean;
+
+  /** Whether this Member can add an Event source input now. */
+  canAddEventSourceInput?: boolean;
+
+  /** Whether this Member can start account authorization now. */
+  canAuthorizeAccount?: boolean;
+
+  setupSections?: SiteProviderSetupSection[];
 }
 
 namespace SiteConnections {
@@ -496,4 +516,41 @@ namespace SiteSendingSetup {
     ...ResourceParameters<ConnectionResource>,
     @body body: SiteCreateIntegrationInput,
   ): SendingSetupOutcome | Problem;
+}
+
+/** Observable activity and configuration across the current connections of one service. */
+model SiteDataSourceSummary {
+  providerId: string;
+  connectionCount: int32;
+  enabledCount: int32;
+  attentionCount: int32;
+  disabled: boolean;
+
+  /** Latest observed delivery or synchronization, including from paused connections. */
+  lastActivityAt: Timestamp | null;
+
+  /** Whether the configured Event source can be inspected in Live Events. */
+  canViewLiveEvents: boolean;
+
+  storeActivity: SiteStoreActivity[];
+}
+
+/** Last activity observed for one connected store. */
+model SiteStoreActivity {
+  connectionId: EntityId;
+  lastActivityAt: Timestamp | null;
+}
+
+@tag("Site Data sources")
+namespace SiteDataSources {
+  /** Read the summaries of configured services in the Workspace. */
+  @route("/workspaces/{workspaceId}/data-sources")
+  @get
+  @requiresPermissions(#[])
+  op list(@path workspaceId: EntityId):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteDataSourceSummary[];
+      }
+    | Problem;
 }

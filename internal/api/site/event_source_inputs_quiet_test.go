@@ -23,7 +23,7 @@ func TestNeedsAttentionTracksEveryEventSourceInputIndependently(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.HushedOwnerEmail)
 	workspaceID := hushed()
 	website := testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentDefaultID)
-	key, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Backend"},
+	key, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Backend"},
 		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspaceID, Platform: "segment"})
 	require.NoError(t, err)
 	backend := key.Resource.InputId

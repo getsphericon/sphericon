@@ -10610,7 +10610,8 @@ export const ProviderCapability = {
   DELIVERY_CALLBACKS: 'deliveryCallbacks',
   SMS_CALLBACK_SETUP: 'smsCallbackSetup',
   TELEGRAM_BOT: 'telegramBot',
-  EMAIL_SEND: 'emailSend'
+  EMAIL_SEND: 'emailSend',
+  HTTP_API_GUIDE: 'httpApiGuide'
 } as const;
 
 /**
@@ -10770,6 +10771,7 @@ export const ProviderSetup = {
   SES: 'ses',
   SMS: 'sms',
   EVENT_SOURCE: 'eventSource',
+  GUIDE_ONLY: 'guideOnly',
   UNSUPPORTED_PROVIDER: 'unsupportedProvider',
   UNAVAILABLE: 'unavailable',
   UPGRADE_REQUIRED: 'upgradeRequired',
@@ -15561,6 +15563,14 @@ export type SiteCreateEmailBroadcastInput = {
   content?: EmailBroadcastContentInput;
 };
 
+export type SiteCreateEventSourceInput = {
+  name: EventSourceInputLabel;
+  /**
+   * True only when all senders for this input run on servers. Their Identify calls can prove identity. Defaults to false.
+   */
+  serverOnly?: boolean;
+};
+
 /**
  * An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
  */
@@ -15913,6 +15923,26 @@ export type SiteCustomFieldResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * Observable activity and configuration across the current connections of one service.
+ */
+export type SiteDataSourceSummary = {
+  providerId: string;
+  connectionCount: number;
+  enabledCount: number;
+  attentionCount: number;
+  disabled: boolean;
+  /**
+   * Latest observed delivery or synchronization, including from paused connections.
+   */
+  lastActivityAt: Timestamp | null;
+  /**
+   * Whether the configured Event source can be inspected in Live Events.
+   */
+  canViewLiveEvents: boolean;
+  storeActivity: Array<SiteStoreActivity>;
 };
 
 /**
@@ -18498,6 +18528,31 @@ export type SiteProviderCatalogEntry = {
    */
   logoHash: string;
   eventSourcePaths?: SiteEventSourcePaths;
+  /**
+   * The Event source setup status, independently of other Capabilities.
+   */
+  eventSourceSetup?: ProviderSetup;
+  /**
+   * Whether this service supports store accounts, regardless of current setup availability.
+   */
+  storeProvider?: boolean;
+  /**
+   * Whether this Member can add an Event source input now.
+   */
+  canAddEventSourceInput?: boolean;
+  /**
+   * Whether this Member can start account authorization now.
+   */
+  canAuthorizeAccount?: boolean;
+  setupSections?: Array<SiteProviderSetupSection>;
+};
+
+/**
+ * Ordered, plain-text instructions supplied by the Provider.
+ */
+export type SiteProviderSetupSection = {
+  title: string;
+  body: string;
 };
 
 /**
@@ -21170,6 +21225,14 @@ export type SiteStartSegmentErasureInput = {
    * The full count typed by the Member. If it differs from the captured count, confirm again.
    */
   confirmedCount: number;
+};
+
+/**
+ * Last activity observed for one connected store.
+ */
+export type SiteStoreActivity = {
+  connectionId: EntityId;
+  lastActivityAt: Timestamp | null;
 };
 
 /**
@@ -33680,6 +33743,38 @@ export type SiteCustomFieldsUnreadCountResponses = {
 
 export type SiteCustomFieldsUnreadCountResponse = SiteCustomFieldsUnreadCountResponses[keyof SiteCustomFieldsUnreadCountResponses];
 
+export type SiteDataSourcesListData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/data-sources';
+};
+
+export type SiteDataSourcesListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteDataSourcesListError = SiteDataSourcesListErrors[keyof SiteDataSourcesListErrors];
+
+export type SiteDataSourcesListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<SiteDataSourceSummary>;
+};
+
+export type SiteDataSourcesListResponse = SiteDataSourcesListResponses[keyof SiteDataSourcesListResponses];
+
 export type SiteWorkspacesDeleteData = {
   body: SiteDeleteWorkspaceInput;
   path: {
@@ -33873,7 +33968,7 @@ export type SiteEventSourcesListResponses = {
 export type SiteEventSourcesListResponse = SiteEventSourcesListResponses[keyof SiteEventSourcesListResponses];
 
 export type SiteEventSourcesAddInputData = {
-  body: SiteEventSourceInputName;
+  body: SiteCreateEventSourceInput;
   path: {
     workspaceId: EntityId;
     platform: string;
@@ -34244,39 +34339,6 @@ export type SiteEventSourcesUnarchiveResponses = {
 };
 
 export type SiteEventSourcesUnarchiveResponse = SiteEventSourcesUnarchiveResponses[keyof SiteEventSourcesUnarchiveResponses];
-
-export type SiteEventSourcesIssueKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/key';
-};
-
-export type SiteEventSourcesIssueKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesIssueKeyError = SiteEventSourcesIssueKeyErrors[keyof SiteEventSourcesIssueKeyErrors];
-
-export type SiteEventSourcesIssueKeyResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEventSourceKeyResponse;
-};
-
-export type SiteEventSourcesIssueKeyResponse = SiteEventSourcesIssueKeyResponses[keyof SiteEventSourcesIssueKeyResponses];
 
 export type SiteEventsListData = {
   body?: never;

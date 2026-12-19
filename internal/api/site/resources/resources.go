@@ -85,6 +85,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -959,8 +960,25 @@ type Converter interface {
 	// goverter:map IconURL IconUrl | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
 	// goverter:map . SenderSetupMode | senderSetupMode
+	// goverter:map EventSourceSetup | optEventSourceSetup
+	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
+	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue
+	// goverter:map StoreProvider StoreProvider | optTrue
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
+
+	// goverter:useEmptyOnNil:slice
+	// goverter:map ProviderID ProviderId | providerIDOut
+	// goverter:map Totals.ConnectionCount ConnectionCount
+	// goverter:map Totals.EnabledCount EnabledCount
+	// goverter:map Totals.AttentionCount AttentionCount
+	// goverter:map Totals.Disabled Disabled
+	// goverter:map Totals.LastActivityAt LastActivityAt
+	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary
+	// goverter:map ConnectionID ConnectionId | EntityID
+	StoreActivityToResource(source connections.StoreActivity) siteapi.SiteStoreActivity
+	// goverter:useEmptyOnNil:slice
+	DataSourcesToResources(source []datasources.Summary) []siteapi.SiteDataSourceSummary
 
 	// The Integration's View: the row by name, and beside it what the integrations module built
 	// (the Inbound adapter, the hook URL and the Provider limit). The config is a oneOf,
@@ -3831,4 +3849,11 @@ func automationPublicationDecision(c Converter, row *ent.Automation) siteapi.Sit
 
 func rulePublicationDecision(c Converter, row *ent.Rule) siteapi.SitePublicationDecision {
 	return c.PublicationDecisionToResource(rules.PublicationDecision(row))
+}
+
+func optEventSourceSetup(c Converter, status *providercatalog.SetupStatus) siteapi.OptProviderSetup {
+	if status == nil {
+		return siteapi.OptProviderSetup{}
+	}
+	return siteapi.NewOptProviderSetup(c.ProviderSetupToResource(*status))
 }

@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -19,6 +20,7 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -60,6 +62,108 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+func TestSiteCatalogOffersWorkflowGuidesToAMember(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+	catalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID),
+	})
+	require.NoError(t, err)
+	entries := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.SiteProviderCatalogEntry) {
+		return entry.ProviderId, entry
+	})
+	for _, want := range []struct {
+		id, name, action string
+	}{
+		{id: "zapier", name: "Zapier", action: "Webhooks by Zapier"},
+		{id: "n8n", name: "n8n", action: "HTTP Request node"},
+		{id: "make", name: "Make", action: "Make a request"},
+	} {
+		entry, found := entries[want.id]
+		require.True(t, found, "%s should be discoverable", want.name)
+		assert.Equal(t, want.name, entry.DisplayName)
+		assert.Equal(t, siteapi.ProviderSetupGuideOnly, entry.Setup)
+		assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilityHttpApiGuide}, entry.Capabilities)
+		assert.False(t, entry.CanAuthorizeAccount.Or(false))
+		assert.False(t, entry.CanAddEventSourceInput.Or(false))
+		require.NotEmpty(t, entry.SetupSections)
+		assert.Contains(t, entry.SetupSections[0].Body, want.action)
+	}
+}
+
+func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
+	multi := &integrationv1.ProviderManifest{
+		ProviderId: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1,
+		DocumentationUrl: "https://example.com/data", Description: "Events and live orders",
+		Capabilities: []integrationv1.Capability{
+			integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
+			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
+		},
+		Oauth:             &integrationv1.OAuthSetup{},
+		AccountSchemaJson: `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["tenant"],"properties":{"tenant":{"type":"string","title":"Tenant name","pattern":"^[A-Za-z]+$"}}}`,
+		SetupSections:     []*integrationv1.SetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}},
+	}
+	incompatible := proto.CloneOf(multi)
+	incompatible.ProviderId = "incompatible-data"
+	incompatible.RequiredCapabilities = []integrationv1.Capability{100}
+	guide := &integrationv1.ProviderManifest{
+		ProviderId: "fixture-guide", DisplayName: "Fixture Guide",
+		Capabilities:  []integrationv1.Capability{integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE},
+		SetupSections: []*integrationv1.SetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}},
+	}
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{multi, incompatible, guide})
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote), testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"fixture-data": {ClientID: "fixture-client", ClientSecret: "fixture-secret"}}
+	}))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: acme()})
+	require.NoError(t, err)
+	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, lo.Map(catalog, providerCatalogID))
+
+	offered, instruction, refused := catalog[0], catalog[1], catalog[2]
+	assert.Equal(t, "Fixture Data", offered.DisplayName)
+	assert.Equal(t, "https://example.com/data", offered.DocumentationUrl)
+	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, offered.SetupSections)
+	assert.Equal(t, siteapi.ProviderSetupOAuth, offered.Setup)
+	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), offered.EventSourceSetup)
+	assert.True(t, offered.StoreProvider.Or(false))
+	assert.True(t, offered.CanAuthorizeAccount.Or(false))
+	assert.True(t, offered.CanAddEventSourceInput.Or(false))
+	assert.False(t, instruction.StoreProvider.Or(false))
+	assert.Equal(t, siteapi.ProviderSetupGuideOnly, instruction.Setup)
+	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}}, instruction.SetupSections)
+	assert.False(t, instruction.CanAuthorizeAccount.Or(false))
+	assert.False(t, instruction.CanAddEventSourceInput.Or(false))
+	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupUpgradeRequired), refused.EventSourceSetup)
+	assert.True(t, refused.StoreProvider.Or(false))
+	assert.False(t, refused.CanAddEventSourceInput.Or(false))
+
+	// test writes: start OAuth for a remotely discovered account and reject an incompatible setup.
+	request := &siteapi.SiteStartConnectionOAuthInput{ProviderId: offered.ProviderId, Name: "Main", Account: "MainTenant"}
+	oauthParams := siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme()}
+	redirect, err := owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
+	require.NoError(t, err)
+	assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationUrl)
+	request.Account = "not a tenant"
+	_, err = owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/account"}, webhookRefusalFields(problem.Errors))
+	request.Account = "main"
+	request.ProviderId = refused.ProviderId
+	_, err = owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+
+	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
+	memberCatalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	require.Equal(t, []string{"fixture-data", "fixture-guide", "incompatible-data"}, lo.Map(memberCatalog, providerCatalogID))
+	assert.Equal(t, offered.SetupSections, memberCatalog[0].SetupSections)
+	assert.Equal(t, instruction.SetupSections, memberCatalog[1].SetupSections)
+	assert.False(t, memberCatalog[0].CanAuthorizeAccount.Or(false))
+	assert.False(t, memberCatalog[0].CanAddEventSourceInput.Or(false))
 }
 
 func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
@@ -278,6 +382,12 @@ type catalogExecutor struct {
 
 func (e catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
+}
+
+func (e catalogExecutor) OAuth(_ context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
+	return &integrationv1.OAuthResponse{
+		AuthorizationUrl: "https://example.com/authorize?account=" + url.QueryEscape(req.GetAccount()),
+	}, nil
 }
 
 func (e catalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {

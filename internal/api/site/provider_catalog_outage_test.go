@@ -24,6 +24,7 @@ import (
 func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *testing.T) {
 	manifest := vonage.New(nil, "").Manifest()
 	manifest.DisplayName = "Remote Vonage"
+	manifest.SetupSections = []*integrationv1.SetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
 	policy := providerexecutor.Policy{
 		Routes:    map[string]string{"vonage": "messaging"},
@@ -48,6 +49,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	assert.Equal(t, siteapi.ProviderSetupExecutorUnavailable, catalog[0].Setup)
 	assert.NotEmpty(t, catalog[0].AccountSchema)
 	assert.NotEmpty(t, catalog[0].SmsSendSchema)
+	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}, catalog[0].SetupSections)
 
 	connection, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
 		WorkspaceId: workspaceID,
@@ -81,18 +83,26 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	params := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), Platform: "segment"}
+	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
 	// test writes: a new connection needs an available adapter.
-	_, err = actor.SiteEventSourcesIssueKey(ctx, params)
+	_, err = actor.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 
 	params.Platform = "not-a-platform"
 	// test writes: an unknown platform is an invalid reference.
-	_, err = actor.SiteEventSourcesIssueKey(ctx, params)
+	_, err = actor.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.ProblemCodeInvalidReference, problem.Code)
 
 	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	summaries, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: globex})
+	require.NoError(t, err)
+	require.Equal(t, []string{"segment"}, lo.Map(summaries, dataSourceProviderID))
+	assert.EqualValues(t, 2, summaries[0].EnabledCount)
+	assert.EqualValues(t, 2, summaries[0].AttentionCount)
+	assert.True(t, summaries[0].LastActivityAt.Null)
+	assert.True(t, summaries[0].CanViewLiveEvents)
+
 	// test writes: replace the Key on elevation while the chosen adapter cannot answer.
 	rotated, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesUpdate(ctx,
 		&siteapi.SiteUpdateEventSourceInput{ServerOnly: true},

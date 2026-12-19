@@ -13141,7 +13141,8 @@ export const ProviderCapability = {
   DELIVERY_CALLBACKS: 'deliveryCallbacks',
   SMS_CALLBACK_SETUP: 'smsCallbackSetup',
   TELEGRAM_BOT: 'telegramBot',
-  EMAIL_SEND: 'emailSend'
+  EMAIL_SEND: 'emailSend',
+  HTTP_API_GUIDE: 'httpApiGuide'
 } as const;
 
 /**
@@ -13312,6 +13313,7 @@ export const ProviderSetup = {
   SES: 'ses',
   SMS: 'sms',
   EVENT_SOURCE: 'eventSource',
+  GUIDE_ONLY: 'guideOnly',
   UNSUPPORTED_PROVIDER: 'unsupportedProvider',
   UNAVAILABLE: 'unavailable',
   UPGRADE_REQUIRED: 'upgradeRequired',

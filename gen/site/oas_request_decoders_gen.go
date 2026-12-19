@@ -3588,7 +3588,7 @@ func (s *Server) decodeSiteEngagementTrackingCreateRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteEventSourcesAddInputRequest(r *http.Request) (
-	req *SiteEventSourceInputName,
+	req *SiteCreateEventSourceInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -3635,7 +3635,7 @@ func (s *Server) decodeSiteEventSourcesAddInputRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SiteEventSourceInputName
+		var request SiteCreateEventSourceInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

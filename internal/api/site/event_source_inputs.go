@@ -8,8 +8,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 )
 
-func (h *Handlers) SiteEventSourcesAddInput(ctx context.Context, req *siteapi.SiteEventSourceInputName, params siteapi.SiteEventSourcesAddInputParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.EventSources.AddInput(ctx, workspaceScope(ctx), params.Platform, string(req.Name))
+func (h *Handlers) SiteEventSourcesAddInput(ctx context.Context, req *siteapi.SiteCreateEventSourceInput, params siteapi.SiteEventSourcesAddInputParams) (*siteapi.SiteEventSourceKeyResponse, error) {
+	change := inputs.CreateEventSourceInput(req)
+	change.Platform = params.Platform
+	issued, err := h.EventSources.AddInput(ctx, workspaceScope(ctx), change)
 	if err != nil {
 		return nil, err
 	}

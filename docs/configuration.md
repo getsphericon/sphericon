@@ -66,12 +66,12 @@ authorization. Restore the previous compatible executor and repair the affected 
 retrying. An unsupported settings version leaves the Provider unavailable. After settings have changed, roll back only to an executor that accepts the
 stored version. If activation is refused, restore the last compatible executor.
 
-## Shopify authorization
+## Provider authorization
 
-Configure one Shopify OAuth application for the Instance. Register the public app URL followed
-by `/oauth/provider` as the redirect URL. Set `SPHERICON_SHOPIFY_CLIENT_ID` and
-`SPHERICON_SHOPIFY_CLIENT_SECRET` on every replica. Store the secret alongside other Instance
-credentials and keep it out of the executor configuration.
+Register the public app URL followed by `/oauth/provider` as the redirect URL for each OAuth
+application. Set `SPHERICON_PROVIDER_OAUTH_APPS` on every replica to a JSON object keyed by
+Provider ID, such as `{"shopify":{"clientId":"example-client","clientSecret":"example-secret"}}`.
+Store this value alongside other Instance credentials.
 
 The Shopify adapter requests the fixed `read_customers` and `read_orders` scope set.
 Historical order import and live order delivery both use `read_orders`. A store can use
@@ -305,9 +305,8 @@ The server certificate must match the host. Route Telegram through SPHERICON_PRO
 "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
 Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
- - `SPHERICON_SHOPIFY_CLIENT_ID` - Client ID of the standalone Shopify app configured for this Instance.
-Register <SPHERICON_APP_URL>/oauth/provider as its redirect URL.
- - `SPHERICON_SHOPIFY_CLIENT_SECRET` - Client secret for verifying signed Shopify callbacks and authenticating token exchanges.
+ - `SPHERICON_PROVIDER_OAUTH_SECRETS` - JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
+"clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
  - `SPHERICON_PROVIDER_CATALOG_CACHE` - Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
 when configuring remote services. Give each app replica its own file.
  - `SPHERICON_TRACKING_CNAME_TARGET` - The edge host a Workspace's Tracking domain (e.g. `t.example.com`) is a CNAME to, such as

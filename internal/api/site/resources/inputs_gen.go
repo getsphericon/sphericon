@@ -795,6 +795,15 @@ func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) e
 	}
 	return eligibilitySetControlGroupInput
 }
+func (c *InputsImpl) CreateEventSourceInput(source *site.SiteCreateEventSourceInput) eventsources.NewInput {
+	var eventsourcesNewInput eventsources.NewInput
+	if source != nil {
+		// eventsourcesNewInput.Platform: ignore
+		eventsourcesNewInput.Name = string((*source).Name)
+		eventsourcesNewInput.ServerOnly = (*source).ServerOnly.Value
+	}
+	return eventsourcesNewInput
+}
 func (c *InputsImpl) CustomFieldType(source site.CustomFieldType) customfieldtype.Type {
 	var customfieldtypeType customfieldtype.Type
 	switch source {

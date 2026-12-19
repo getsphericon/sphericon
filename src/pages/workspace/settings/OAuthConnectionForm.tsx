@@ -3,25 +3,28 @@ import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
-import { fieldDescription } from '../../../components/sending-setup/providerSetup.ts'
-import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink.tsx'
-import { refusedBy } from '../../../forms/refusals.ts'
+import { placeFieldErrors } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { parseSchema, schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { siteConnectionsStartOAuthMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteStartConnectionOAuthInput } from '../../../generated/site/zod.gen.ts'
+import {
+  zConnectionSettings,
+  zSiteStartConnectionOAuthInput,
+} from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { getProblemFieldErrors } from '../../../utils/apiErrors.ts'
 
 export function OAuthConnectionForm({
-  onBack,
+  onCancel,
   draft,
   onRedirect,
   workspaceId,
   providerId,
   accountSchema,
 }: {
-  onBack?: () => void
+  onCancel?: () => void
   draft?: { name: string; account: string } | undefined
   onRedirect?: (authorizationUrl: string, draft: { name: string; account: string }) => void
   workspaceId: string
@@ -29,12 +32,33 @@ export function OAuthConnectionForm({
   accountSchema: string
 }) {
   const { t } = useTranslation()
+  const schema = parseSchema(accountSchema)
+  const [accountName = ''] = schema.required ?? []
+  const setup = useSchemaParts()
   const form = useAppForm({
-    defaultValues: { name: draft?.name ?? '', account: draft?.account ?? '', providerId },
+    defaultValues: {
+      name: draft?.name ?? '',
+      account: draft ? { [accountName]: draft.account } : schemaDefaults(accountSchema),
+    },
     validators: {
-      onDynamic: zSiteStartConnectionOAuthInput,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, submit(value)),
+      onDynamic: zSiteStartConnectionOAuthInput.pick({ name: true }).extend({
+        account: zConnectionSettings,
+      }),
+      ...setup.validators,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        try {
+          await submit(value.name, value.account[accountName] ?? '')
+          return undefined
+        } catch (error) {
+          const fields = Object.fromEntries(
+            Object.entries(getProblemFieldErrors(error) ?? {}).map(([field, messages]) => [
+              field === 'account' ? `account.${accountName}` : field,
+              messages,
+            ]),
+          )
+          return { form: 'refused', fields: placeFieldErrors(formApi, fields).fields }
+        }
+      },
     },
   })
   const start = useResourceMutation({
@@ -46,15 +70,14 @@ export function OAuthConnectionForm({
       window.location.assign(authorizationUrl)
     },
   })
-  async function submit(body: { name: string; account: string; providerId: string }) {
-    await start.mutateAsync({ path: { workspaceId }, body })
+  async function submit(name: string, account: string) {
+    await start.mutateAsync({ path: { workspaceId }, body: { name, account, providerId } })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   return (
     <>
       <SaveForm form={form} pending={start.isPending}>
         <Stack>
-          <SetupGuideLink workspaceId={workspaceId} providerId={providerId} />
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -65,19 +88,12 @@ export function OAuthConnectionForm({
             )}
           </form.AppField>
           <form.AppField name="account">
-            {(field) => (
-              <field.TextField
-                required
-                label={t(($) => $.settings.connectionOAuth.account)}
-                description={fieldDescription(accountSchema, 'shop')}
-                placeholder="example.myshopify.com"
-              />
-            )}
+            {(field) => <field.SchemaField schema={accountSchema} parts={setup.parts} />}
           </form.AppField>
           <Group justify="end">
-            {onBack && (
-              <Button type="button" variant="default" disabled={start.isPending} onClick={onBack}>
-                {t(($) => $.settings.connections.back)}
+            {onCancel && (
+              <Button type="button" variant="default" disabled={start.isPending} onClick={onCancel}>
+                {t(($) => $.actions.cancel)}
               </Button>
             )}
             <Button type="submit" loading={start.isPending}>

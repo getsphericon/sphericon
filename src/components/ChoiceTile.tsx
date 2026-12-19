@@ -9,15 +9,19 @@ interface Choice {
   logo: ReactNode
   name: string
   description: string
+  badge?: ReactNode
 }
 
-function ChoiceBody({ logo, name, description }: Choice) {
+function ChoiceBody({ logo, name, description, badge }: Choice) {
   return (
     <Paper withBorder p="sm" h="100%">
       <Group gap="sm" wrap="nowrap" align="start">
         {logo}
         <Stack gap={4}>
-          <Text fw={500}>{name}</Text>
+          <Group gap="xs">
+            <Text fw={500}>{name}</Text>
+            {badge}
+          </Group>
           {description && (
             <Text size="sm" c="dimmed" lineClamp={3}>
               {description}
@@ -35,12 +39,12 @@ function ChoiceBody({ logo, name, description }: Choice) {
 type ChoiceAnchorProps = Choice & ElementProps<'a', keyof Choice>
 
 export const ChoiceAnchor = forwardRef<HTMLAnchorElement, ChoiceAnchorProps>(function ChoiceAnchor(
-  { logo, name, description, ...props },
+  { logo, name, description, badge, ...props },
   ref,
 ) {
   return (
     <UnstyledButton ref={ref} component="a" {...props}>
-      <ChoiceBody logo={logo} name={name} description={description} />
+      <ChoiceBody logo={logo} name={name} description={description} badge={badge} />
     </UnstyledButton>
   )
 })
