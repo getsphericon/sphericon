@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -141,7 +142,7 @@ func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 
 func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	h := auth.NewCollectSecurityHandler(env.DB)
+	h := auth.NewCollectSecurityHandler(testhelper.Module[*workspaces.Module](env))
 
 	for key, ws := range map[string]int64{fixtures.AcmeCollectKey: fixtures.AcmeID, fixtures.GlobexCollectKey: fixtures.GlobexID} {
 		ctx, err := h.HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: key})
@@ -155,7 +156,7 @@ func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
 		assert.Zero(t, collectWorkspaceID(ctx), name)
 	}
 
-	_, err := auth.NewCollectSecurityHandler(testhelper.ClosedClient(t)).HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: fixtures.AcmeCollectKey})
+	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: fixtures.AcmeCollectKey})
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
