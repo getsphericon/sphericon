@@ -606,6 +606,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     .getByRole('dialog', { name: 'Default' })
     .getByRole('button', { name: 'Close' })
     .click()
+  await screen.getByRole('switch', { name: 'Archived inputs' }).click()
   await screen.getByRole('button', { name: 'Archived backend' }).click()
   await expect.element(screen.getByRole('button', { name: 'Restore input' })).toBeVisible()
   await expect
@@ -615,6 +616,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     .getByRole('dialog', { name: 'Archived backend' })
     .getByRole('button', { name: 'Close' })
     .click()
+  await screen.getByRole('switch', { name: 'Archived inputs' }).click()
   await screen.getByRole('button', { name: 'Default' }).click()
   await expect.element(screen.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
   await expect
@@ -748,8 +750,11 @@ test('archives and restores the same input and then issues a fresh Key', async (
     .click()
 
   await expect.element(row).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Default' }).click()
-  await expect.element(screen.getByText('Archived', { exact: true })).toBeVisible()
+  await screen.getByRole('switch', { name: 'Archived inputs' }).click()
+  await row.getByRole('button', { name: 'Default' }).click()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Default' }).getByText('Archived', { exact: true }))
+    .toBeVisible()
   await expect
     .element(screen.getByRole('dialog', { name: 'Default' }).getByText(/^Last delivered/))
     .toBeVisible()

@@ -2,15 +2,15 @@ package connections
 
 import (
 	"context"
-	"slices"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 type StoreActivity struct {
@@ -26,8 +26,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	storeProviders := make(map[providers.ID]providercatalog.Entry)
 	ids := make([]providers.ID, 0)
 	for _, entry := range catalog {
-		if slices.Contains(entry.Capabilities, providercatalog.CapabilityCommerceSync) ||
-			slices.Contains(entry.Capabilities, providercatalog.CapabilityBusinessEvents) {
+		if entry.StoreProvider {
 			storeProviders[entry.ProviderID] = entry
 			ids = append(ids, entry.ProviderID)
 		}
@@ -38,7 +37,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(ids...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
-			connection.FieldOrderSubscriptionState, connection.FieldLastStoreSyncAt).All(ctx)
+			connection.FieldOrderSubscriptionState, connection.FieldLastStoreSyncAt, connection.FieldLastOrderConflictAt).All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
@@ -51,6 +50,19 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		return nil, err
 	}
 
+	var failed []int64
+	err = s.StoreOrderEvent().Query().Where(
+		storeorderevent.ConnectionIDIn(connectionIDs...),
+		storeorderevent.ProcessingStateIn(storeorderprocessing.Failed, storeorderprocessing.Conflict),
+	).GroupBy(storeorderevent.FieldConnectionID).Scan(ctx, &failed)
+	if err != nil {
+		return nil, err
+	}
+	failedIDs := make(map[int64]bool, len(failed))
+	for _, id := range failed {
+		failedIDs[id] = true
+	}
+
 	result := make([]StoreActivity, 0, len(rows))
 	for _, row := range rows {
 		entry := storeProviders[row.ProviderID]
@@ -58,10 +70,9 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 			ConnectionID: row.ID,
 			ProviderID:   row.ProviderID,
 			Enabled:      !row.Paused,
-			NeedsAttention: entry.Setup != providercatalog.SetupOAuth || row.AuthorizationEncrypted == "" ||
-				row.OrderSubscriptionState == ordersubscription.Registering ||
-				row.OrderSubscriptionState == ordersubscription.Releasing,
-			LastActivityAt: latestStoreActivity(row.LastStoreSyncAt, deliveries[row.ID]),
+			NeedsAttention: datasourcehealth.StoreNeedsAttention(entry.Setup == providercatalog.SetupOAuth && row.AuthorizationEncrypted != "",
+				row.OrderSubscriptionState, row.LastOrderConflictAt != nil, failedIDs[row.ID]),
+			LastActivityAt: datasourcehealth.LastActivity(row.LastStoreSyncAt, deliveries[row.ID]),
 		})
 	}
 	return result, nil
@@ -80,13 +91,6 @@ func lastStoreDeliveries(ctx context.Context, s *ent.Scoped, ids []int64) (map[i
 		latest[row.ConnectionID] = &row.Latest
 	}
 	return latest, err
-}
-
-func latestStoreActivity(sync, delivery *time.Time) *time.Time {
-	if delivery == nil || (sync != nil && sync.After(*delivery)) {
-		return sync
-	}
-	return delivery
 }
 
 // NoteCustomerSync records that a page of a store's customers was synchronized.

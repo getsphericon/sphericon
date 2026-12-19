@@ -102,7 +102,7 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
 		},
 		Oauth:             &integrationv1.OAuthSetup{},
-		AccountSchemaJson: `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["tenant"],"properties":{"tenant":{"type":"string","title":"Tenant name","pattern":"^[a-z]+$"}}}`,
+		AccountSchemaJson: `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["tenant"],"properties":{"tenant":{"type":"string","title":"Tenant name","pattern":"^[A-Za-z]+$"}}}`,
 		SetupSections:     []*integrationv1.SetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}},
 	}
 	incompatible := proto.CloneOf(multi)
@@ -128,21 +128,24 @@ func TestSiteDataProviderCatalogDescribesSetupPerCapability(t *testing.T) {
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, offered.SetupSections)
 	assert.Equal(t, siteapi.ProviderSetupOAuth, offered.Setup)
 	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), offered.EventSourceSetup)
+	assert.True(t, offered.StoreProvider.Or(false))
 	assert.True(t, offered.CanAuthorizeAccount.Or(false))
 	assert.True(t, offered.CanAddEventSourceInput.Or(false))
+	assert.False(t, instruction.StoreProvider.Or(false))
 	assert.Equal(t, siteapi.ProviderSetupGuideOnly, instruction.Setup)
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}}, instruction.SetupSections)
 	assert.False(t, instruction.CanAuthorizeAccount.Or(false))
 	assert.False(t, instruction.CanAddEventSourceInput.Or(false))
 	assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupUpgradeRequired), refused.EventSourceSetup)
+	assert.True(t, refused.StoreProvider.Or(false))
 	assert.False(t, refused.CanAddEventSourceInput.Or(false))
 
 	// test writes: start OAuth for a remotely discovered account and reject an incompatible setup.
-	request := &siteapi.SiteStartConnectionOAuthInput{ProviderId: offered.ProviderId, Name: "Main", Account: "main"}
+	request := &siteapi.SiteStartConnectionOAuthInput{ProviderId: offered.ProviderId, Name: "Main", Account: "MainTenant"}
 	oauthParams := siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme()}
 	redirect, err := owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
 	require.NoError(t, err)
-	assert.Equal(t, "https://example.com/authorize?account=main", redirect.AuthorizationUrl)
+	assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationUrl)
 	request.Account = "not a tenant"
 	_, err = owner.SiteConnectionsStartOAuth(t.Context(), request, oauthParams)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)

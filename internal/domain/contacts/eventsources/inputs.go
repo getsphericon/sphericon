@@ -32,10 +32,12 @@ func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, change NewInput) (
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
-			source, err := ts.EventSource().Query().Where(eventsource.Platform(change.Platform)).Only(ctx)
-			if ent.IsNotFound(err) {
-				source, err = ts.EventSource().Create().SetPlatform(change.Platform).Save(ctx)
+			_, err := db.Inserted(ts.EventSource().Create().SetPlatform(change.Platform).
+				OnConflictColumns(eventsource.FieldWorkspaceID, eventsource.FieldPlatform).DoNothing().Exec(ctx))
+			if err != nil {
+				return err
 			}
+			source, err := ts.EventSource().Query().Where(eventsource.Platform(change.Platform)).Only(ctx)
 			if err != nil {
 				return err
 			}

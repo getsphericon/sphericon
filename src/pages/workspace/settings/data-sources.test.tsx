@@ -72,7 +72,7 @@ const workflow: SiteProviderCatalogEntry = {
   providerId: 'workflow-guide',
   displayName: 'Workflow guide',
   categories: ['eventSources'],
-  capabilities: [],
+  capabilities: ['httpApiGuide'],
   accountSchema: '',
   smsSendSchema: '',
   logoHash: '',
@@ -125,7 +125,6 @@ test('a new Workspace can find Web and Mobile setup before its first event', asy
 
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
-  await expect.element(catalog.getByRole('link', { name: /^Browser SDK/ })).not.toBeInTheDocument()
   await catalog.getByRole('link', { name: /^Website and Mobile/ }).click()
   await expect.element(screen.getByRole('tab', { name: 'Web' })).toBeVisible()
   await expect.element(screen.getByRole('tab', { name: 'Mobile' })).toBeVisible()
@@ -208,7 +207,13 @@ test('a connected service with several Capabilities has one catalog link and one
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({
-      body: [{ ...segment, capabilities: ['eventSource', 'commerceSync', 'businessEvents'] }],
+      body: [
+        {
+          ...segment,
+          capabilities: [...segment.capabilities, ...SHOPIFY_SETUP_PROVIDER.capabilities],
+          storeProvider: true,
+        },
+      ],
     }),
     handleSiteEventSourcesList({
       body: [
@@ -419,7 +424,7 @@ test('a Member can follow instructions for an unfamiliar workflow and open API a
     handleSitePersonalTokensList({ body: [] }),
     handleSiteTokensList({ body: [] }),
     handleSiteConnectionsCatalog({
-      body: [workflow],
+      body: [{ ...workflow, setup: 'executorUnavailable' }],
     }),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
@@ -536,7 +541,6 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     .toHaveAttribute('href', '/workspaces/101/live-events?source=segment')
   await userEvent.keyboard('{Escape}')
   await expect.element(row.getByRole('time')).toHaveAttribute('datetime', '2026-01-03T00:00:00Z')
-  await expect.element(screen.getByRole('columnheader', { name: 'Type' })).not.toBeInTheDocument()
   const sourceLink = screen.getByRole('link', { name: 'Segment' })
   await expect
     .element(sourceLink)

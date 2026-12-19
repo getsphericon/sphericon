@@ -3,6 +3,7 @@ package connections
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -248,8 +249,12 @@ func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) e
 	if !SyncsOrders(row) {
 		return nil
 	}
-	if _, err := m.OrderCallbackSetup(ctx, row); err != nil {
+	setup, err := m.OrderCallbackSetup(ctx, row)
+	if err != nil {
 		return err
+	}
+	if !slices.Contains(setup.Manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC) {
+		return nil
 	}
 	saved := reconciliationWindowOf(row)
 	from := saved.from

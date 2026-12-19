@@ -5,11 +5,11 @@ import (
 	"context"
 	"maps"
 	"slices"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -25,12 +25,8 @@ func New(catalog *providercatalog.Module, inputs *eventsources.Module, stores *c
 }
 
 type Summary struct {
+	datasourcehealth.Totals
 	ProviderID        providers.ID
-	ConnectionCount   int32
-	EnabledCount      int32
-	AttentionCount    int32
-	Disabled          bool
-	LastActivityAt    *time.Time
 	CanViewLiveEvents bool
 	StoreActivity     []connections.StoreActivity
 }
@@ -44,13 +40,13 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	if err != nil {
 		return nil, err
 	}
-	quiet, err := u.inputs.Quiet(ctx, s)
+	stalled, err := u.inputs.Stalled(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	quietIDs := make(map[int64]bool, len(quiet))
-	for _, input := range quiet {
-		quietIDs[input.InputID] = true
+	stalledIDs := make(map[int64]bool, len(stalled))
+	for _, input := range stalled {
+		stalledIDs[input.InputID] = true
 	}
 
 	available := make(map[providers.ID]bool, len(catalog))
@@ -66,7 +62,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		summary := grouped[id]
 		summary.ProviderID = id
 		summary.CanViewLiveEvents = true
-		summary.add(input.Enabled, !available[id] || input.KeyPrefix == nil || quietIDs[input.InputID], input.LastDeliveredAt)
+		summary.Add(input.Enabled, !available[id] || input.KeyPrefix == nil || stalledIDs[input.InputID], input.LastDeliveredAt)
 		grouped[id] = summary
 	}
 
@@ -78,29 +74,14 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		summary := grouped[store.ProviderID]
 		summary.ProviderID = store.ProviderID
 		summary.StoreActivity = append(summary.StoreActivity, store)
-		summary.add(store.Enabled, store.NeedsAttention, store.LastActivityAt)
+		summary.Add(store.Enabled, store.NeedsAttention, store.LastActivityAt)
 		grouped[store.ProviderID] = summary
 	}
 
 	sorted := slices.Sorted(maps.Keys(grouped))
 	result := make([]Summary, 0, len(sorted))
 	for _, id := range sorted {
-		summary := grouped[id]
-		summary.Disabled = summary.EnabledCount == 0
-		result = append(result, summary)
+		result = append(result, grouped[id])
 	}
 	return result, nil
-}
-
-func (s *Summary) add(enabled, needsAttention bool, activity *time.Time) {
-	s.ConnectionCount++
-	if enabled {
-		s.EnabledCount++
-		if needsAttention {
-			s.AttentionCount++
-		}
-	}
-	if activity != nil && (s.LastActivityAt == nil || activity.After(*s.LastActivityAt)) {
-		s.LastActivityAt = activity
-	}
 }

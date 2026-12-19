@@ -27,7 +27,7 @@ import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
 import { StoreOrderStatus } from './StoreOrderStatus.tsx'
 
-export function AddStoreConnection({
+function AddStoreConnection({
   workspaceId,
   provider,
   label,
@@ -63,6 +63,7 @@ export function AddStoreConnection({
 interface StoreConnectionsProps {
   workspace: SiteWorkspaceResource
   provider: SiteProviderCatalogEntry
+  addLabel: string
   connectionId?: string | undefined
   onSelect: (connectionId?: string) => void
 }
@@ -82,6 +83,7 @@ export function StoreConnections(props: StoreConnectionsProps) {
 function StoreConnectionTable({
   workspace,
   provider,
+  addLabel,
   connectionId,
   onSelect,
 }: StoreConnectionsProps) {
@@ -102,6 +104,9 @@ function StoreConnectionTable({
   const tracksOrders = provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS)
   const openStore = (store: ConnectionResource) => onSelect(store.id)
   const close = () => onSelect()
+  const addButton = provider.canAuthorizeAccount && (
+    <AddStoreConnection workspaceId={workspace.id} provider={provider} label={addLabel} />
+  )
 
   return (
     <Stack>
@@ -114,7 +119,12 @@ function StoreConnectionTable({
         search={false}
         refreshQueryKey={options.queryKey}
         refreshAlsoQueryKeys={[activityOptions.queryKey]}
-        emptyState={<EmptyState title={t(($) => $.settings.eventSources.noConnections)} />}
+        tableActions={stores.length > 0 && addButton}
+        emptyState={
+          <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
+            {addButton && <EmptyState.Actions>{addButton}</EmptyState.Actions>}
+          </EmptyState>
+        }
         columns={[
           {
             accessorKey: 'name',

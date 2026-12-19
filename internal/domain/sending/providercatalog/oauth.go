@@ -17,6 +17,10 @@ type OAuthApp struct {
 	RedirectURI  string
 }
 
+func (a OAuthApp) ready() bool {
+	return a.ClientID != "" && a.ClientSecret != "" && a.RedirectURI != ""
+}
+
 func (m *Module) ConfigureOAuth(apps map[providers.ID]OAuthApp) {
 	m.oauthApps = apps
 }
@@ -42,8 +46,7 @@ func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSe
 			return OAuthSettings{}, errCatalogUnavailable
 		}
 		reading := readManifest(manifest)
-		if reading.status == SetupOAuth &&
-			app.ClientID != "" && app.ClientSecret != "" && app.RedirectURI != "" {
+		if reading.status == SetupOAuth && app.ready() {
 			return OAuthSettings{Manifest: manifest, App: app, account: reading.settings.Account}, nil
 		}
 	}

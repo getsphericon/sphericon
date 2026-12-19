@@ -87233,6 +87233,8 @@ type SiteProviderCatalogEntry struct {
 	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
 	// The Event source setup status, independently of other Capabilities.
 	EventSourceSetup OptProviderSetup `json:"eventSourceSetup"`
+	// Whether this service supports store accounts, regardless of current setup availability.
+	StoreProvider OptBool `json:"storeProvider"`
 	// Whether this Member can add an Event source input now.
 	CanAddEventSourceInput OptBool `json:"canAddEventSourceInput"`
 	// Whether this Member can start account authorization now.
@@ -87328,6 +87330,11 @@ func (s *SiteProviderCatalogEntry) GetEventSourcePaths() OptSiteEventSourcePaths
 // GetEventSourceSetup returns the value of EventSourceSetup.
 func (s *SiteProviderCatalogEntry) GetEventSourceSetup() OptProviderSetup {
 	return s.EventSourceSetup
+}
+
+// GetStoreProvider returns the value of StoreProvider.
+func (s *SiteProviderCatalogEntry) GetStoreProvider() OptBool {
+	return s.StoreProvider
 }
 
 // GetCanAddEventSourceInput returns the value of CanAddEventSourceInput.
@@ -87433,6 +87440,11 @@ func (s *SiteProviderCatalogEntry) SetEventSourcePaths(val OptSiteEventSourcePat
 // SetEventSourceSetup sets the value of EventSourceSetup.
 func (s *SiteProviderCatalogEntry) SetEventSourceSetup(val OptProviderSetup) {
 	s.EventSourceSetup = val
+}
+
+// SetStoreProvider sets the value of StoreProvider.
+func (s *SiteProviderCatalogEntry) SetStoreProvider(val OptBool) {
+	s.StoreProvider = val
 }
 
 // SetCanAddEventSourceInput sets the value of CanAddEventSourceInput.

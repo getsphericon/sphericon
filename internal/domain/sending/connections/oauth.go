@@ -234,7 +234,7 @@ func oauthRequest(provider providers.ID, version uint32, account string, app pro
 }
 
 func normalizeAccount(account string) string {
-	return strings.ToLower(strings.TrimSpace(account))
+	return strings.TrimSpace(account)
 }
 
 func stateHash(state string) string {

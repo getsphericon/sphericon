@@ -24,6 +24,12 @@ export function ProviderSetupNotice({
   if (setup === 'unsupportedProvider') {
     return <Alert>{unsupported(entry?.unsupported, 'long')}</Alert>
   }
+  if (setup === 'oauthNotConfigured') {
+    return <Alert>{t(($) => $.settings.store.oauthNotConfigured)}</Alert>
+  }
+  if (setup === 'executorUnavailable' && !eventSource) {
+    return <Alert>{t(($) => $.settings.store.executorUnavailable)}</Alert>
+  }
   if (setup === 'upgradeRequired') {
     return <Alert>{t(($) => $.settings.providerCatalog.upgradeRequired)}</Alert>
   }
