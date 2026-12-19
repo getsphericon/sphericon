@@ -13,7 +13,6 @@ import (
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/shopify"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -320,20 +319,42 @@ func (m *Module) oauthMetadata(row *ent.Connection) (*OAuthMetadata, error) {
 	return metadata, nil
 }
 
-// AuthorizeShopify returns the current offline access for one active Connection.
-func (m *Module) AuthorizeShopify(ctx context.Context, s *ent.Scoped, id int64) (map[string]string, error) {
-	row, authorization, err := m.currentOAuth(ctx, s, id, true)
+func (m *Module) storeSetup(ctx context.Context, row *ent.Connection, capability v1.Capability) (providercatalog.OAuthSettings, error) {
+	setup, err := m.catalog.OAuthSetup(ctx, row.ProviderID)
 	if err != nil {
-		return nil, err
+		return providercatalog.OAuthSettings{}, err
 	}
-	if row.ProviderID != shopify.ID {
-		return nil, ErrNotFound
+	if setup.Manifest.GetSettingsVersion() != narrow.Uint32(int64(row.SettingsVersion)) {
+		return providercatalog.OAuthSettings{}, errSettingsChanged
 	}
-	return shopifyCredentials(row, authorization), nil
+	if !slices.Contains(setup.Manifest.GetCapabilities(), capability) {
+		return providercatalog.OAuthSettings{}, ErrNotFound
+	}
+	return setup, nil
 }
 
-func shopifyCredentials(row *ent.Connection, auth oauthAuthorization) map[string]string {
-	return map[string]string{"shop": *row.ExternalAccount, "accessToken": auth.AccessToken}
+// StoreAccess binds offline credentials to one active store and adapter version.
+type StoreAccess struct {
+	ProviderID  providers.ID
+	Version     uint32
+	Account     string
+	AccessToken string
+}
+
+// AuthorizeStoreSync checks an active store's grant for historical imports.
+func (m *Module) AuthorizeStoreSync(ctx context.Context, s *ent.Scoped, id int64) (StoreAccess, error) {
+	row, auth, err := m.currentOAuth(ctx, s, id, true)
+	if err != nil {
+		return StoreAccess{}, err
+	}
+	setup, err := m.storeSetup(ctx, row, v1.Capability_CAPABILITY_COMMERCE_SYNC)
+	if err != nil {
+		return StoreAccess{}, err
+	}
+	return StoreAccess{
+		ProviderID: row.ProviderID, Version: setup.Manifest.GetSettingsVersion(),
+		Account: *row.ExternalAccount, AccessToken: auth.AccessToken,
+	}, nil
 }
 
 func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {

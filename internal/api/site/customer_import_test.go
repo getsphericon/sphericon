@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,12 +18,20 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) {
+	for _, provider := range []string{shopify.ID, "examplecommerce"} {
+		t.Run(provider, func(t *testing.T) { exerciseCustomerImport(t, provider) })
+	}
+}
+
+func exerciseCustomerImport(t *testing.T, provider string) {
+	t.Helper()
 	var reads atomic.Int32
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+	require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		assert.Equal(t, shopifyFixtureShop, req.URL.Host)
 		response := httptest.NewRecorder()
 		if req.URL.Path == "/admin/oauth/access_token" {
@@ -45,9 +54,9 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			`{"data":{"customers":{"nodes":[{"id":"gid://shopify/Customer/42","firstName":%q,"defaultEmailAddress":{"emailAddress":%q},"metafields":{"nodes":[{"namespace":"custom","key":"loyalty","value":%q,"type":"single_line_text_field"}%s,{"namespace":"custom","key":"refresh_token","value":"fixture-never-import","type":"single_line_text_field"}]}}]}}}`,
 			firstName, fixtures.ContactBouncedEmail, loyalty, newProperty)
 		return response.Result(), nil
-	})})))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+	})})}))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)), testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 	}))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -57,7 +66,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 	bounced := testhelper.EID[siteapi.EntityId](fixtures.ContactBouncedID)
 
 	start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderId: shopify.ID, Name: "Customer store", Account: shopifyFixtureShop,
+		ProviderId: provider, Name: "Customer store", Account: shopifyFixtureShop,
 	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	redirect, err := url.Parse(start.AuthorizationUrl)
@@ -77,14 +86,14 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 	preview, err := owner.SiteConnectionsPreviewCustomerImport(ctx, pageInput, previewParams)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CustomerImportModeDisabled, preview.Settings.Mode)
-	assert.Contains(t, preview.Fields, siteapi.CustomerImportField{Key: "shopify.custom.loyalty", Example: "gold"})
+	assert.Contains(t, preview.Fields, siteapi.CustomerImportField{Key: provider + ".custom.loyalty", Example: "gold"})
 	assert.NotContains(t, fmt.Sprint(preview.Fields), "fixture-never-import")
 
 	runParams := siteapi.SiteConnectionsRunCustomerImportParams{WorkspaceId: acme, ID: account.ID}
 	_, err = owner.SiteConnectionsRunCustomerImport(ctx, pageInput, runParams)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	settings := &siteapi.SetCustomerImportInput{
-		Mode: siteapi.CustomerImportModeManual, Fields: []string{"email", "firstName", "shopify.custom.loyalty"},
+		Mode: siteapi.CustomerImportModeManual, Fields: []string{"email", "firstName", provider + ".custom.loyalty"},
 	}
 	setParams := siteapi.SiteConnectionsSetCustomerImportParams{WorkspaceId: acme, ID: account.ID}
 	require.NoError(t, owner.SiteConnectionsSetCustomerImport(ctx, settings, setParams))
@@ -96,13 +105,13 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 	first, err := owner.SiteContactsGet(ctx, contactParams)
 	require.NoError(t, err)
 	assert.Equal(t, "Ada", first.FirstName)
-	assert.JSONEq(t, `"gold"`, string(first.CustomFields.Value["shopify.custom.loyalty"]))
-	assert.NotContains(t, first.CustomFields.Value, "shopify.custom.region")
+	assert.JSONEq(t, `"gold"`, string(first.CustomFields.Value[provider+".custom.loyalty"]))
+	assert.NotContains(t, first.CustomFields.Value, provider+".custom.region")
 
 	preview, err = owner.SiteConnectionsPreviewCustomerImport(ctx, pageInput, previewParams)
 	require.NoError(t, err)
 	assert.Equal(t, settings.Mode, preview.Settings.Mode)
-	assert.Equal(t, settings.Fields, preview.Settings.Fields)
+	assert.ElementsMatch(t, settings.Fields, preview.Settings.Fields)
 	require.NoError(t, owner.SiteConnectionsSetCustomerImport(ctx, &siteapi.SetCustomerImportInput{
 		Mode: siteapi.CustomerImportModeAll, Fields: []string{},
 	}, setParams))
@@ -113,8 +122,8 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 	updated, err := owner.SiteContactsGet(ctx, contactParams)
 	require.NoError(t, err)
 	assert.Equal(t, "Augusta", updated.FirstName)
-	assert.JSONEq(t, `"platinum"`, string(updated.CustomFields.Value["shopify.custom.loyalty"]))
-	assert.JSONEq(t, `"europe"`, string(updated.CustomFields.Value["shopify.custom.region"]))
+	assert.JSONEq(t, `"platinum"`, string(updated.CustomFields.Value[provider+".custom.loyalty"]))
+	assert.JSONEq(t, `"europe"`, string(updated.CustomFields.Value[provider+".custom.region"]))
 
 	email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceId: acme, ContactId: bounced}, siteapi.ChannelStateChannelEmail)
 	assert.Equal(t, siteapi.ChannelStateSuppressed, email.State)

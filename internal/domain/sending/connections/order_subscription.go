@@ -7,7 +7,6 @@ import (
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/shopify"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -41,11 +40,7 @@ func (m *Module) SetOrderSubscription(ctx context.Context, s *ent.Scoped, id int
 	}
 
 	// Refresh through the shared offline authorization flow before taking the Workspace lock.
-	if input.Active {
-		if _, err := m.AuthorizeShopify(ctx, s, id); err != nil {
-			return nil, err
-		}
-	} else if _, _, err := m.currentOAuth(ctx, s, id, false); err != nil {
+	if _, _, err := m.currentOAuth(ctx, s, id, input.Active); err != nil {
 		return nil, err
 	}
 	var providerFailure bool
@@ -105,9 +100,6 @@ func (m *Module) SetOrderSubscription(ctx context.Context, s *ent.Scoped, id int
 }
 
 func checkOrderSubscription(row *ent.Connection, active bool) error {
-	if row.ProviderID != shopify.ID {
-		return ErrNotFound
-	}
 	if !row.CanSetPause {
 		return errManagedAction
 	}
@@ -117,17 +109,9 @@ func checkOrderSubscription(row *ent.Connection, active bool) error {
 	return nil
 }
 
-// ShopifyCallbackSetup reads the operator credentials without refreshing the Connection's access token.
-func (m *Module) ShopifyCallbackSetup(ctx context.Context, store *ent.Connection) (providercatalog.OAuthApp, error) {
-	config, err := m.catalog.OAuthSetup(ctx, store.ProviderID)
-	manifest, app := config.Manifest, config.App
-	if err != nil {
-		return providercatalog.OAuthApp{}, err
-	}
-	if narrow.Uint32(int64(store.SettingsVersion)) != manifest.GetSettingsVersion() {
-		return providercatalog.OAuthApp{}, errSettingsChanged
-	}
-	return app, nil
+// OrderCallbackSetup checks the selected adapter before changing a subscription or verifying a delivery.
+func (m *Module) OrderCallbackSetup(ctx context.Context, store *ent.Connection) (providercatalog.OAuthSettings, error) {
+	return m.storeSetup(ctx, store, v1.Capability_CAPABILITY_BUSINESS_EVENTS)
 }
 
 func (m *Module) prepareSubscription(
@@ -135,7 +119,7 @@ func (m *Module) prepareSubscription(
 	pending, complete ordersubscription.State,
 ) (*ent.Connection, error) {
 	var row *ent.Connection
-	// Commit the intended change and exact URL before calling Shopify. A retry can then
+	// Commit the intended change and exact URL before calling the adapter. A retry can then
 	// find and finish a registration or release whose response was lost.
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
@@ -148,6 +132,9 @@ func (m *Module) prepareSubscription(
 			return err
 		}
 		if err := checkOrderSubscription(row, input.Active); err != nil {
+			return err
+		}
+		if _, err := m.OrderCallbackSetup(ctx, row); err != nil {
 			return err
 		}
 		if row.OrderSubscriptionState == pending || row.OrderSubscriptionState == complete {

@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/shopify"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -36,9 +35,6 @@ var (
 	errCustomerImportDisabled = validation.Conflict("connections: customer import disabled", i18n.ErrorsCustomerImportDisabled)
 	storeProperty             = regexp.MustCompile(`^custom\.[a-zA-Z0-9_-]{1,40}$`)
 )
-
-// CustomerImportPropertyPrefix starts the key of a store property in the selected fields.
-const CustomerImportPropertyPrefix = "shopify."
 
 const maxSelectedFields = 500
 
@@ -69,7 +65,7 @@ type CustomerImportSettings struct {
 }
 
 func (m *Module) CustomerImportSettings(ctx context.Context, s *ent.Scoped, id int64) (CustomerImportSettings, error) {
-	row, err := s.Connection().Query().Where(connection.ID(id), connection.ProviderID(shopify.ID)).
+	row, err := s.Connection().Query().Where(connection.ID(id), connection.ExternalAccountNotNil()).
 		Select(connection.FieldCustomerImportMode, connection.FieldCustomerImportFields).Only(ctx)
 	if ent.IsNotFound(err) {
 		return CustomerImportSettings{}, ErrNotFound
@@ -101,9 +97,18 @@ func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, 
 	if settings.Mode != customerimportmode.Manual {
 		settings.Fields = []string{}
 	}
+	row, err := readOAuthAccount(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	if settings.Mode != customerimportmode.Disabled {
+		if _, err := m.storeSetup(ctx, row, v1.Capability_CAPABILITY_COMMERCE_SYNC); err != nil {
+			return err
+		}
+	}
 	for _, key := range settings.Fields {
 		if !slices.ContainsFunc(CustomerImportFields, func(f CustomerField) bool { return f.Key == key }) {
-			raw, ok := strings.CutPrefix(key, CustomerImportPropertyPrefix)
+			raw, ok := strings.CutPrefix(key, string(row.ProviderID)+".")
 			if !ok || !storeProperty.MatchString(raw) {
 				return ErrCustomerImportSettings
 			}
@@ -112,8 +117,8 @@ func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, 
 	settings.Fields = slices.Clone(settings.Fields)
 	slices.Sort(settings.Fields)
 	settings.Fields = slices.Compact(settings.Fields)
-	_, err := s.Connection().UpdateOneID(id).
-		Where(connection.ProviderID(shopify.ID), connection.DiscardedAtIsNil()).
+	_, err = s.Connection().UpdateOneID(id).
+		Where(connection.ProviderID(row.ProviderID), connection.DiscardedAtIsNil()).
 		SetCustomerImportMode(settings.Mode).SetCustomerImportFields(settings.Fields).Save(ctx)
 	if ent.IsNotFound(err) {
 		return ErrNotFound

@@ -11,6 +11,8 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,7 +23,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
+
+// The same store protocol is available under an operator-supplied Provider ID.
+type remoteStore struct {
+	*shopify.Adapter
+	id string
+}
+
+func (store remoteStore) Manifest() *v1.ProviderManifest {
+	manifest := store.Adapter.Manifest()
+	manifest.ProviderId = store.id
+	manifest.DisplayName = "Example Commerce"
+	return manifest
+}
 
 type orderImportFixture struct {
 	importedAt  time.Time
@@ -81,12 +97,12 @@ func (f *orderImportFixture) replyOrders(t *testing.T, shop string, variables ma
 		f.importedAt.Format(time.RFC3339), fixtures.ContactCappedDanEmail, next)
 }
 
-func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityId, shop string, id siteapi.OptEntityId) *siteapi.ConnectionResource {
+func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityId, provider, shop string, id siteapi.OptEntityId) *siteapi.ConnectionResource {
 	t.Helper()
 	ctx := t.Context()
 	// test writes: start the OAuth authorization whose completed Connection owns the import.
 	start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderId: shopify.ID, Name: shop, Account: shop, ConnectionId: id,
+		ProviderId: provider, Name: shop, Account: shop, ConnectionId: id,
 	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	redirect, err := url.Parse(start.AuthorizationUrl)
@@ -100,16 +116,23 @@ func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi
 }
 
 func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
+	for _, provider := range []string{shopify.ID, "example-commerce"} {
+		t.Run(provider, func(t *testing.T) { exerciseStoreImport(t, provider) })
+	}
+}
+
+func exerciseStoreImport(t *testing.T, provider string) {
+	t.Helper()
 	fixture := &orderImportFixture{}
 	clock := testhelper.NewClock(time.Now())
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+	require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		return fixture.reply(t, req)
-	})})))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now),
+	})})}))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)), testhelper.WithClock(clock.Now),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
-			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
 	fixture.importedAt = clock.Now().Add(-24 * time.Hour)
 	ctx := t.Context()
@@ -117,7 +140,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.CappedID)
 
 	// test writes: import checkpoints span interruption and reauthorization, and order IDs span stores.
-	account := connectShopifyImport(t, owner, workspace, shopifyFixtureShop, siteapi.OptEntityId{})
+	account := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.OptEntityId{})
 	// test writes: the live subscription shares this store with the historical import.
 	active, err := owner.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true},
 		siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ID: account.ID})
@@ -144,7 +167,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 	progress, err := owner.SiteConnectionsGetOrderImport(ctx, read)
 	require.NoError(t, err)
 	assert.Equal(t, first, progress)
-	reconnected := connectShopifyImport(t, owner, workspace, shopifyFixtureShop, siteapi.NewOptEntityId(account.ID))
+	reconnected := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.NewOptEntityId(account.ID))
 	assert.Equal(t, account.ID, reconnected.ID)
 	clock.Advance(time.Minute)
 	liveAt := clock.Now().UTC().Format(time.RFC3339)
@@ -155,7 +178,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 	completed, err := owner.SiteConnectionsRunOrderImport(ctx, run)
 	require.NoError(t, err)
 	assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Complete: true, Processed: 2}, completed)
-	second := connectShopifyImport(t, owner, workspace, "another-store.myshopify.com", siteapi.OptEntityId{})
+	second := connectShopifyImport(t, owner, workspace, provider, "another-store.myshopify.com", siteapi.OptEntityId{})
 	_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: second.ID})
 	require.NoError(t, err)
 	// test writes: duplicate delivery is accepted and produces the live effects only once.

@@ -8,16 +8,15 @@ import (
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedses "github.com/getsphericon/integrations/providers/ses"
-	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/getsphericon/integrations/providers/smtp"
 	"github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // CheckState is whether an account check found the account, a permission or a feature available.
@@ -78,23 +77,25 @@ type AccountBalance struct {
 
 // Check inspects authorization without sending or changing activation state.
 func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
-	metadata, err := m.Get(ctx, s, id)
+	metadata, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount})
 	if err != nil {
 		return CheckReport{}, err
 	}
-	report, err := m.checkProvider(ctx, s, id, metadata.ProviderID)
+	report, err := m.checkProvider(ctx, s, id, metadata)
 	if err != nil || report.Issue == "" && report.Access == CheckAvailable {
 		return report, err
 	}
 	return report, m.recordConnectionSetupIssue(ctx, s, id, "check", report.Issue)
 }
 
-func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID) (CheckReport, error) {
+func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, metadata *ent.Connection) (CheckReport, error) {
 	var settings map[string]string
 	var err error
-	switch provider {
-	case shopify.ID:
+	if metadata.ExternalAccount != nil {
 		return m.checkOAuth(ctx, s, id)
+	}
+	provider := metadata.ProviderID
+	switch provider {
 	case smtp.ID, smtp.MailgunID, smtp.PostmarkID:
 		var account SMTPAccount
 		account, err = m.AuthorizeSMTP(ctx, s, id, false)
@@ -231,7 +232,8 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 	}
 	manifest := config.Manifest
 	report := m.catalog.CheckOAuth(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Credentials: shopifyCredentials(row, auth),
+		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
+		Credentials: map[string]string{config.AccountField(): *row.ExternalAccount, "accessToken": auth.AccessToken},
 	})
 	result := CheckReport{Access: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue())}
 	if result.Access != CheckAvailable {

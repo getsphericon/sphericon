@@ -2,18 +2,17 @@
 package customerimport
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"math"
-	"regexp"
+	"net/url"
 	"slices"
 	"strings"
 
-	"google.golang.org/protobuf/types/known/structpb"
-
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/shopify"
+	"google.golang.org/protobuf/types/known/structpb"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -28,7 +27,6 @@ import (
 var (
 	errUnavailable = validation.Unavailable("customer import: provider unavailable", i18n.ErrorsConnectionVerificationUnavailable)
 	errAccess      = validation.Conflict("customer import: customer access refused", i18n.ErrorsConnectionOauthRequired)
-	customerID     = regexp.MustCompile(`^gid://shopify/Customer/(\d+)$`)
 )
 
 type UseCase struct {
@@ -62,7 +60,7 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 	if err != nil {
 		return Preview{}, err
 	}
-	page, _, err := u.read(ctx, s, id, cursor)
+	page, store, err := u.read(ctx, s, id, cursor)
 	if err != nil {
 		return Preview{}, err
 	}
@@ -71,7 +69,7 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 		examples[field.Key] = ""
 	}
 	for _, customer := range page.GetCustomers() {
-		for key, value := range fields(customer) {
+		for key, value := range fields(customer, store.prefix()) {
 			if examples[key] == "" {
 				examples[key] = fmt.Sprint(value)
 			}
@@ -94,22 +92,19 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 	if err != nil {
 		return Page{}, err
 	}
-	page, shop, err := u.read(ctx, s, id, cursor)
+	page, store, err := u.read(ctx, s, id, cursor)
 	if err != nil {
 		return Page{}, err
 	}
 	summary := Page{NextPageToken: page.GetNextPageToken()}
 	rows := make([]contacts.IntakeInput, 0, len(page.GetCustomers()))
 	for _, customer := range page.GetCustomers() {
-		match := customerID.FindStringSubmatch(customer.GetExternalId())
-		if len(match) != 2 {
+		if customer.GetExternalId() == "" {
 			summary.Skipped++
 			continue
 		}
-		// The store, independent of the Connection, is in the account-qualified
-		// subject key. Identical Shopify IDs in two stores must stay distinct.
-		subject := "shopify:" + strings.TrimSuffix(shop, ".myshopify.com") + ":" + match[1]
-		rows = append(rows, intake(subject, customer, settings))
+		subject := store.subject(customer.GetExternalId())
+		rows = append(rows, store.intake(subject, customer, settings))
 	}
 	if len(rows) == 0 {
 		return summary, nil
@@ -134,36 +129,47 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor strin
 	return summary, nil
 }
 
-func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor string) (*v1.ListCustomersResponse, string, error) {
+// The Provider and stable account qualify each customer independently of the Connection.
+type storeIdentity struct {
+	provider, account string
+}
+
+func (s storeIdentity) prefix() string { return s.provider + "." }
+
+func (s storeIdentity) subject(id string) string {
+	return url.QueryEscape(s.provider) + ":" + url.QueryEscape(s.account) + ":" + url.QueryEscape(id)
+}
+
+func (u *UseCase) read(ctx context.Context, s *ent.Scoped, id int64, cursor string) (*v1.ListCustomersResponse, storeIdentity, error) {
 	if err := connections.CheckCustomerCursor(cursor); err != nil {
-		return nil, "", err
+		return nil, storeIdentity{}, err
 	}
 	reader, ok := u.executor.(providerexec.CustomerReader)
 	if !ok {
-		return nil, "", errUnavailable
+		return nil, storeIdentity{}, errUnavailable
 	}
-	authorization, err := u.connections.AuthorizeShopify(ctx, s, id)
+	authorization, err := u.connections.AuthorizeStoreSync(ctx, s, id)
 	if err != nil {
-		return nil, "", err
+		return nil, storeIdentity{}, err
 	}
 	page, err := reader.ListCustomers(ctx, &v1.ListCustomersRequest{
-		ProviderId: shopify.ID, SettingsVersion: shopify.SettingsVersion, Account: authorization["shop"],
-		AccessToken: authorization["accessToken"], PageToken: cursor,
+		ProviderId: string(authorization.ProviderID), SettingsVersion: authorization.Version, Account: authorization.Account,
+		AccessToken: authorization.AccessToken, PageToken: cursor,
 	})
 	if err != nil || page == nil || (cursor != "" && page.GetNextPageToken() == cursor) {
-		return nil, "", errUnavailable
+		return nil, storeIdentity{}, errUnavailable
 	}
 	switch page.GetIssue() {
 	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
-		return page, authorization["shop"], nil
+		return page, storeIdentity{provider: string(authorization.ProviderID), account: cmp.Or(page.GetAccountKey(), authorization.Account)}, nil
 	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
-		return nil, "", errAccess
+		return nil, storeIdentity{}, errAccess
 	default:
-		return nil, "", errUnavailable
+		return nil, storeIdentity{}, errUnavailable
 	}
 }
 
-func fields(customer *v1.Customer) map[string]any {
+func fields(customer *v1.Customer, prefix string) map[string]any {
 	values := make(map[string]any, len(customer.GetProperties())+len(connections.CustomerImportFields))
 	for _, field := range connections.CustomerImportFields {
 		if value := field.Value(customer); value != "" {
@@ -176,20 +182,20 @@ func fields(customer *v1.Customer) map[string]any {
 		}
 		switch v := value.GetKind().(type) {
 		case *structpb.Value_StringValue:
-			values[connections.CustomerImportPropertyPrefix+key] = v.StringValue
+			values[prefix+key] = v.StringValue
 		case *structpb.Value_NumberValue:
 			if !math.IsNaN(v.NumberValue) && !math.IsInf(v.NumberValue, 0) {
-				values[connections.CustomerImportPropertyPrefix+key] = v.NumberValue
+				values[prefix+key] = v.NumberValue
 			}
 		case *structpb.Value_BoolValue:
-			values[connections.CustomerImportPropertyPrefix+key] = v.BoolValue
+			values[prefix+key] = v.BoolValue
 		}
 	}
 	return values
 }
 
-func intake(subject string, customer *v1.Customer, settings connections.CustomerImportSettings) contacts.IntakeInput {
-	values := fields(customer)
+func (store storeIdentity) intake(subject string, customer *v1.Customer, settings connections.CustomerImportSettings) contacts.IntakeInput {
+	values := fields(customer, store.prefix())
 	if settings.Mode == customerimportmode.Manual {
 		for key := range values {
 			if _, selected := slices.BinarySearch(settings.Fields, key); !selected {
@@ -214,7 +220,7 @@ func intake(subject string, customer *v1.Customer, settings connections.Customer
 		in.Locale = patch.Set(locale)
 	}
 	for key := range values {
-		if !strings.HasPrefix(key, connections.CustomerImportPropertyPrefix) {
+		if !strings.HasPrefix(key, store.prefix()) {
 			delete(values, key)
 		}
 	}

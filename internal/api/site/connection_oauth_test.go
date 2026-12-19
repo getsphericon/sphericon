@@ -17,6 +17,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
@@ -26,6 +27,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 const (
@@ -34,10 +36,17 @@ const (
 )
 
 func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
+	for _, provider := range []string{shopify.ID, "example-commerce"} {
+		t.Run(provider, func(t *testing.T) { exerciseStoreOAuth(t, provider) })
+	}
+}
+
+func exerciseStoreOAuth(t *testing.T, provider string) {
+	t.Helper()
 	clock := testhelper.NewClock(time.Now())
 	var exchanges, refreshes, revocations atomic.Int32
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+	require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		assert.Equal(t, shopifyFixtureShop, req.URL.Host)
 		response := httptest.NewRecorder()
 		switch req.URL.Path {
@@ -76,10 +85,10 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			response.WriteHeader(http.StatusNotFound)
 		}
 		return response.Result(), nil
-	})})))
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(registry),
+	})})}))
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(integrationstest.Remote(t, registry)),
 		testhelper.WithConfig(func(cfg *config.Config) {
-			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
@@ -88,7 +97,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	ctx := t.Context()
 
 	start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderId: "shopify", Name: "Store account", Account: shopifyFixtureShop,
+		ProviderId: provider, Name: "Store account", Account: shopifyFixtureShop,
 	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	authorization, err := url.Parse(start.AuthorizationUrl)
@@ -109,18 +118,18 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	// test writes: this store obtains its own OAuth credentials from the provider fixture.
 	row, err := owner.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
 	require.NoError(t, err)
-	require.Equal(t, "shopify", row.ProviderId)
+	require.Equal(t, provider, row.ProviderId)
 	_, err = owner.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	require.EqualValues(t, 1, exchanges.Load())
 
 	_, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderId: "shopify", Account: "different.myshopify.com", ConnectionId: siteapi.NewOptEntityId(row.ID),
+		ProviderId: provider, Account: "different.myshopify.com", ConnectionId: siteapi.NewOptEntityId(row.ID),
 	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	start, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderId: "shopify", ConnectionId: siteapi.NewOptEntityId(row.ID),
+		ProviderId: provider, ConnectionId: siteapi.NewOptEntityId(row.ID),
 	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	authorization, err = url.Parse(start.AuthorizationUrl)
@@ -174,7 +183,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	assert.Empty(t, metadata.GrantedScopes)
 
 	start, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderId: "shopify", ConnectionId: siteapi.NewOptEntityId(row.ID),
+		ProviderId: provider, ConnectionId: siteapi.NewOptEntityId(row.ID),
 	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	authorization, err = url.Parse(start.AuthorizationUrl)

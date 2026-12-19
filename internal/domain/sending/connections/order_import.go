@@ -7,7 +7,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/shopify"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -44,9 +43,6 @@ func (m *Module) OrderImport(ctx context.Context, s *ent.Scoped, id int64) (Orde
 	row, err := readOAuthAccount(ctx, s, id)
 	if err != nil {
 		return OrderImportConnection{}, err
-	}
-	if row.ProviderID != shopify.ID {
-		return OrderImportConnection{}, ErrNotFound
 	}
 	version := row.SettingsVersion
 	if version <= 0 {
@@ -108,9 +104,12 @@ func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (O
 	if err != nil || checkpoint.Complete() {
 		return orderImportProgress(checkpoint), err
 	}
-	authorization, err := m.AuthorizeShopify(ctx, s, id)
+	authorization, err := m.AuthorizeStoreSync(ctx, s, id)
 	if err != nil {
 		return OrderImportProgress{}, err
+	}
+	if authorization.Version != account.SettingsVersion {
+		return OrderImportProgress{}, errSettingsChanged
 	}
 	before := checkpoint.Before
 	if before.IsZero() {
@@ -118,7 +117,7 @@ func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (O
 	}
 	page, err := m.readOrderPage(ctx, &v1.ListOrdersRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion,
-		Account: authorization["shop"], AccessToken: authorization["accessToken"],
+		Account: authorization.Account, AccessToken: authorization.AccessToken,
 		PageToken: checkpoint.Cursor, Before: before.Format(time.RFC3339Nano),
 	})
 	if err != nil {
@@ -146,7 +145,7 @@ func (m *Module) RunOrderImport(ctx context.Context, s *ent.Scoped, id int64) (O
 			return nil
 		}
 		if checkpoint.Before.IsZero() && current.OrderSubscriptionSince != nil && before.After(*current.OrderSubscriptionSince) {
-			// The subscription started while Shopify was reading the first history page.
+			// The subscription started while the adapter was reading the first history page.
 			// Read again with the new boundary so the import cannot claim a live order.
 			return errOrderImportUnavailable
 		}
@@ -248,6 +247,9 @@ func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) e
 	if !SyncsOrders(row) {
 		return nil
 	}
+	if _, err := m.OrderCallbackSetup(ctx, row); err != nil {
+		return err
+	}
 	saved := reconciliationWindowOf(row)
 	from := saved.from
 	if from.IsZero() {
@@ -260,13 +262,13 @@ func (m *Module) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64) e
 	if !from.Before(until) {
 		return nil
 	}
-	authorization, err := m.AuthorizeShopify(ctx, s, id)
+	_, authorization, err := m.currentOAuth(ctx, s, id, true)
 	if err != nil {
 		return err
 	}
 	page, err := m.readOrderPage(ctx, &v1.ListOrdersRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion, Account: authorization["shop"],
-		AccessToken: authorization["accessToken"], PageToken: saved.cursor,
+		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion, Account: *row.ExternalAccount,
+		AccessToken: authorization.AccessToken, PageToken: saved.cursor,
 		UpdatedAfter: from.Format(time.RFC3339Nano), UpdatedBefore: until.Format(time.RFC3339Nano),
 	})
 	if err != nil {

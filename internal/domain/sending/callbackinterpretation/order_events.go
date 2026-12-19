@@ -58,7 +58,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 	if err != nil {
 		return inboundfacts.ErrUnreadable
 	}
-	// The header is not covered by Shopify's body signature. Without it the normalized
+	// The delivery ID may be unsigned. Without it the normalized
 	// fact identifies a redelivery, and with it a changed fact still reaches conflict detection.
 	digest := sha256.New()
 	_, _ = digest.Write([]byte(eventID))
