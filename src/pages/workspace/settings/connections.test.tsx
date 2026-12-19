@@ -28,7 +28,7 @@ import type {
   SiteConnectionDependencies,
 } from '../../../generated/site/types.gen.ts'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -44,7 +44,7 @@ import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
 import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
 import { ConnectStorePage } from './connect-store.tsx'
-import { SendingProvidersPage } from './sending-providers.tsx'
+import { SendingProviderPage } from './sending-provider.tsx'
 
 const vonage: SiteProviderCatalogEntry = siteProvider({
   providerId: 'vonage',
@@ -268,9 +268,10 @@ test('keeps blank credentials on edit and requires new credentials on creation',
     }),
     handleSiteWorkspacesList({ body: [workspace] }),
   )
-  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
+  const { screen } = await renderApp(
+    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  )
   await expect.element(screen.getByText('Test account')).toBeVisible()
-  await expect.element(screen.getByText('Vonage', { exact: true })).toBeVisible()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Edit connection' }).click()
@@ -285,9 +286,7 @@ test('keeps blank credentials on edit and requires new credentials on creation',
   await expect.poll(() => updated).toEqual([{ name: 'Renamed account', authorization: {} }])
   await expect.element(screen.getByText('Renamed account')).toBeVisible()
 
-  await screen.getByRole('button', { name: 'Add integration' }).click()
-  await screen.getByRole('tab', { name: 'SMS' }).click()
-  await screen.getByRole('link', { name: 'Vonage' }).click()
+  await screen.getByRole('link', { name: 'Add account' }).first().click()
   await screen.getByRole('button', { name: 'Connect a new account' }).click()
   await expect.element(screen.getByLabelText(/^API key/)).toHaveValue('')
   await screen.getByRole('button', { name: 'Connect', exact: true }).click()
@@ -435,8 +434,8 @@ test('pauses an account and shows senders that block deletion', async () => {
     }),
   )
   const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
   const actions = screen.getByRole('button', { name: 'More actions' })
   await actions.click()
@@ -483,7 +482,9 @@ test('refreshes affected uses when deletion is refused after a sender was attach
     handleSiteConnectionsDependencies(() => HttpResponse.json(uses)),
     handleSiteConnectionsDelete(() => problem(409)),
   )
-  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
+  const { screen } = await renderApp(
+    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  )
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
@@ -510,7 +511,9 @@ test('shows a failed dependency read without offering removal', async () => {
     handleSiteConnectionsList({ body: [reviewedAccount] }),
     handleSiteConnectionsDependencies(() => problem(500)),
   )
-  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
+  const { screen } = await renderApp(
+    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  )
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
@@ -530,7 +533,9 @@ test('lets a read-only Member review a clear account without offering removal', 
       body: { orderSubscription: false, deleteBlockedBy: null, senders: [] },
     }),
   )
-  const { screen } = await renderApp(`/workspaces/${workspace.id}/settings/sending-providers`)
+  const { screen } = await renderApp(
+    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  )
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
@@ -578,8 +583,8 @@ test('shows account access separately from a feature that needs setup', async ()
     }),
   )
   const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()
@@ -621,8 +626,8 @@ test('opens credential replacement when account access has been revoked', async 
     }),
   )
   const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()
@@ -656,8 +661,8 @@ test('shows operator management and only permits the controls granted to the wor
     }),
   )
   const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
 
   await expect.element(screen.getByText('Operator-managed')).toBeVisible()

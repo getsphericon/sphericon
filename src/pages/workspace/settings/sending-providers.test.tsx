@@ -5,14 +5,10 @@ import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsCheck,
-  handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
   handleSiteConnectionsGet,
   handleSiteIntegrationsGet,
-  handleSiteIntegrationsUpdate,
-  handleSiteIntegrationsTestSend,
   handleSiteIntegrationsList,
-  handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
   handleSiteSendingSetupRepair,
   handleSiteSendingSetupRepairStatus,
@@ -20,9 +16,10 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
-  SendingDomainResource,
   SiteIntegrationResource,
+  SiteProviderCatalogEntry,
   SiteSetupSenderStatus,
+  SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
@@ -32,15 +29,21 @@ import { Route as noticesRoute } from '../../../routes/workspaces/$workspaceId/s
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
-  page,
   testId,
-  TIMESTAMPS,
   workspace as workspacePayload,
   siteProvider,
+  SHOPIFY_SETUP_PROVIDER,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount, withSearch } from '../../../test/routeMount.ts'
+import {
+  connection,
+  genericSender,
+  madeUpBotProvider,
+  madeUpBuiltInProvider,
+  madeUpProvider,
+} from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { DeliveryNotificationsPage } from './delivery-notifications.tsx'
 import { RepairSendingAccountSenderPage } from './new-sending-account-sender.tsx'
@@ -60,7 +63,6 @@ const account: ConnectionResource = {
   canDelete: true,
   orderSubscriptionState: 'inactive',
 }
-const unused = { ...account, id: testId(11), name: 'Backup relay', paused: true }
 
 function sender(id: number, name: string, from: string) {
   return emailIntegration(testId(id), name, {
@@ -89,26 +91,6 @@ const catalog = handleSiteConnectionsCatalog({
   ],
 })
 
-const dns: SendingDomainResource = {
-  ...TIMESTAMPS,
-  id: testId(40),
-  domain: 'example.com',
-  dkimSelector: 'dk1',
-  dkimRecord: { type: 'TXT', host: 'dk1._domainkey.example.com', value: 'v=DKIM1; p=KEY' },
-  dmarcRecord: { type: 'TXT', host: '_dmarc.example.com', value: 'v=DMARC1; p=none' },
-  defaultReplyTo: null,
-  verified: false,
-  verifiedAt: null,
-  verificationLostAt: null,
-  lastCheckedAt: null,
-  dmarcCheckedAt: null,
-  dmarcFoundAt: null,
-  discardedAt: null,
-  envelopes: [],
-}
-
-const verifiedDns = { ...dns, verified: true, verifiedAt: TIMESTAMPS.updatedAt }
-
 function checklist(
   senders: SiteIntegrationResource[],
   status: Exclude<SiteSetupSenderStatus, 'unavailable'>,
@@ -130,337 +112,142 @@ function checklist(
   }
 }
 
-function checklistFromDNS(
-  senders: SiteIntegrationResource[],
-  domain: SendingDomainResource | undefined,
+const manager = workspacePayload({ permissions: ['integrations:manage'] })
+const reader = workspacePayload({ permissions: [] })
+
+function serve(
+  workspace: SiteWorkspaceResource,
+  data: {
+    catalog?: SiteProviderCatalogEntry[]
+    connections?: ConnectionResource[]
+    senders?: SiteIntegrationResource[]
+  },
 ) {
-  return checklist(senders, domain?.verified ? 'ready' : 'pendingDns')
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsCatalog({ body: data.catalog ?? [] }),
+    handleSiteConnectionsList({ body: data.connections ?? [] }),
+    handleSiteIntegrationsList({ body: data.senders ?? [] }),
+  )
 }
 
-test('groups senders and shows an unused sending account', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [account, unused] }),
-    handleSiteIntegrationsList({
-      body: [
-        { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true },
-        sender(2, 'Announcements', 'updates@example.com'),
-      ],
-    }),
-    handleSiteSetupChecklistGet({ body: checklist([], 'ready') }),
-    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-
+async function renderList(workspace: SiteWorkspaceResource, search?: Record<string, string>) {
+  const mount = routeMount(Route, { workspaceId: workspace.id })
   const { screen } = await renderWithRouter(
     <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+    search ? withSearch(mount, search) : mount,
   )
-  const marketing = screen.getByRole('region', { name: 'Marketing relay' })
-  const newsletter = marketing.getByRole('row', { name: /Newsletter/ })
-  await expect.element(newsletter.getByText('news@example.com')).toBeVisible()
-  const senderLink = newsletter.getByRole('link', { name: 'Newsletter' })
-  await expect
-    .poll(() => linkTarget(senderLink.element()))
-    .toEqual({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/senders/${testId(1)}`,
-      search: {},
-    })
-  await expect.element(newsletter.getByText('Email')).toBeVisible()
-  await expect.element(newsletter.getByText('Default')).toBeVisible()
-  await expect
-    .element(newsletter.getByRole('button', { name: 'Bounces and complaints are not configured' }))
-    .toBeVisible()
-  await expect.element(marketing.getByRole('row', { name: /Announcements/ })).toBeVisible()
-  const backup = screen.getByRole('region', { name: 'Backup relay' })
-  await expect.element(backup.getByText('No senders use this connection.')).toBeVisible()
-  await expect.element(backup.getByText('Paused')).toBeVisible()
-  expect(
-    linkTarget(marketing.getByRole('link', { name: 'Marketing relay' }).element()),
-  ).toMatchObject({
-    path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${account.id}`,
+  return screen
+}
+
+test('lists one row per Provider, a made-up one and a Built-in one', async () => {
+  const relay = connection(10, 'fixture-sender', { name: 'Main relay' })
+  const backup = connection(11, 'fixture-sender', { name: 'Backup relay', paused: true })
+  serve(manager, {
+    catalog: [madeUpProvider, madeUpBuiltInProvider, SHOPIFY_SETUP_PROVIDER],
+    connections: [relay, backup, connection(12, 'shopify', { name: 'Store' })],
+    senders: [
+      genericSender(
+        1,
+        { providerId: 'fixture-sender', connectionId: relay.id, address: 'news@example.com' },
+        { authorizationRefused: true },
+      ),
+      genericSender(2, {
+        providerId: 'fixture-sender',
+        connectionId: relay.id,
+        address: '+15550100',
+        channel: 'sms',
+      }),
+      genericSender(3, { providerId: 'fixture-inbox', address: '' }),
+    ],
   })
-  await expectAccessible()
-})
+  const screen = await renderList(manager)
 
-test('adds a sender on its own page, resumes DNS on the account page and repairs feedback from the sender', async () => {
-  const workspace = workspacePayload({
-    permissions: ['integrations:manage', 'sending_domains:manage'],
-  })
-  const backup = { ...unused, paused: false }
-  const first = { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true }
-  const added = emailIntegration(testId(2), 'sales@example.com', {
-    config: {
-      kind: 'connectedSmtp',
-      connectionId: backup.id,
-      from: 'sales@example.com',
-      fromName: '',
-    },
-  })
-  const records = [first, added]
-  let stored = added
-  const domains = [dns]
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [account, backup] }),
-    handleSiteIntegrationsList(() => HttpResponse.json(records)),
-    handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
-    handleSiteIntegrationsUpdate(async ({ request }) => {
-      expect(await request.json()).toMatchObject({
-        inbound: { adapter: 'postmark', user: 'notices', secret: 'provider-password' },
-      })
-      stored = {
-        ...added,
-        inbound: {
-          adapter: 'postmark',
-          user: 'notices',
-          secret: '',
-          secretsSet: ['secret'],
-          secretsRetiring: [],
-        },
-      }
-      records[1] = stored
-      return HttpResponse.json(stored)
-    }),
-    handleSiteIntegrationsTestSend(({ params }) => {
-      expect(params).toMatchObject({ workspaceId: workspace.id, id: added.id })
-      return HttpResponse.json({
-        from: 'sales@example.com',
-        sender: 'integration',
-        captured: false,
-      })
-    }),
-    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS(records, domains[0]))),
-    handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-
-  const { screen, router } = await renderWithRouter(<SendingProvidersPage />, {
-    ...routeMount(Route, { workspaceId: workspace.id }),
-    destinations: [{ route: noticesRoute, ui: <DeliveryNotificationsPage /> }],
-  })
-  const group = screen.getByRole('region', { name: 'Backup relay' })
-  await expect
-    .poll(() => linkTarget(group.getByRole('link', { name: 'Add sender' }).element()))
-    .toMatchObject({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${backup.id}/senders/new`,
-      search: {},
-    })
-  await expectAccessible()
-
-  const row = group.getByRole('row', { name: /sales@example.com/ })
-  await expect
-    .poll(() => linkTarget(row.getByRole('link', { name: 'Continue setup' }).element()))
-    .toMatchObject({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${backup.id}`,
-    })
-  await expect.element(row.getByText('Bounces and complaints are not configured')).toBeVisible()
-
-  const repair = row.getByRole('link', { name: 'Set up delivery notifications' })
-  await repair.click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(
-      `/workspaces/${workspace.id}/settings/sending-providers/senders/${added.id}/delivery-notifications`,
-    )
-  router.history.back()
-  await expect.element(repair).toBeVisible()
-  await repair.click()
-  await screen.getByRole('link', { name: 'Close', exact: true }).click()
-  await expect.element(repair).toBeVisible()
-  await repair.click()
-  await expect.element(screen.getByRole('heading', { name: /Inbound callbacks/ })).toBeVisible()
-  const feedback = screen
-  await feedback.getByRole('combobox', { name: 'Inbound adapter' }).click()
-  await screen.getByRole('option', { name: 'Postmark' }).click()
-  await expect.element(feedback.getByText(/message stream’s webhook/)).toBeVisible()
-  await feedback.getByLabelText(/^Basic auth user name/).fill('notices')
-  await feedback.getByLabelText(/^Basic auth password/).fill('provider-password')
-  await feedback.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect.element(row).toBeVisible()
-  await expect.element(repair).not.toBeInTheDocument()
-})
-
-test('a sender whose domain lost its verification has Continue setup to its account page', async () => {
-  const workspace = workspacePayload({
-    permissions: ['integrations:manage', 'sending_domains:manage'],
-  })
-  const announcements = emailIntegration(testId(2), 'Announcements', {
-    ...sender(2, 'Announcements', 'updates@example.com'),
-  })
-  const record = { ...verifiedDns, verified: false, verificationLostAt: TIMESTAMPS.updatedAt }
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [account] }),
-    handleSiteIntegrationsList({
-      body: [sender(1, 'Newsletter', 'news@example.com'), announcements],
-    }),
-    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS([announcements], record))),
-    handleSiteSendingDomainsList(() => HttpResponse.json(page([record]))),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
-  const row = screen.getByRole('row', { name: /Announcements/ })
-  await expect
-    .poll(() => linkTarget(row.getByRole('link', { name: 'Continue setup' }).element()))
-    .toMatchObject({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${account.id}`,
-    })
-})
-
-test('a read-only Member can see an empty account list', async () => {
-  const workspace = workspacePayload({ permissions: [] })
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
-    catalog,
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
-  await expect.element(screen.getByText('No providers connected yet')).toBeVisible()
-  await expect
-    .element(screen.getByRole('button', { name: 'Add integration' }))
-    .not.toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('reviews dependencies before removing an account with senders', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const newsletter = { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true }
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [account] }),
-    handleSiteConnectionsDependencies({
-      body: {
-        senders: [{ id: newsletter.id, name: newsletter.name }],
-        orderSubscription: false,
-        deleteBlockedBy: 'senders',
-      },
-    }),
-    handleSiteIntegrationsList({ body: [newsletter] }),
-    handleSiteSetupChecklistGet({ body: checklist([], 'ready') }),
-    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
-  const group = screen.getByRole('region', { name: 'Marketing relay' })
-  await group.getByRole('button', { name: 'More actions' }).first().click()
-  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Review uses' })
-  await expect.element(dialog.getByText('Newsletter')).toBeVisible()
-  await expect
-    .element(dialog.getByRole('button', { name: 'Delete connection' }))
-    .not.toBeInTheDocument()
-})
-
-test('the picker only picks: a Provider is a link to its page, and one Channel shows alone', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
-  await screen.getByRole('button', { name: 'Add integration' }).click()
-  const dialog = screen.getByRole('dialog')
-  const smtp = dialog.getByRole('link', { name: /^SMTP/ })
-  await expect.element(smtp).toBeVisible()
-  expect(linkTarget(smtp.element())).toEqual({
-    path: `/workspaces/${workspace.id}/settings/sending-providers/connect/smtp`,
+  const row = screen.getByRole('row', { name: /Fixture Sender/ })
+  await expect.element(row.getByText('Email, SMS')).toBeVisible()
+  await expect.element(row.getByText('1 paused')).toBeVisible()
+  await expect.element(row.getByText('1 needs attention')).toBeVisible()
+  expect(linkTarget(row.getByRole('link', { name: 'Fixture Sender' }).element())).toEqual({
+    path: `/workspaces/${manager.id}/settings/sending-providers/fixture-sender`,
     search: {},
   })
-  await expect.element(dialog.getByRole('link', { name: /^Test inbox/ })).toBeVisible()
+  const builtIn = screen.getByRole('row', { name: /Fixture Inbox/ })
+  await expect.element(builtIn.getByText('Built-in')).toBeVisible()
+  await expect.element(builtIn.getByText('On')).toBeVisible()
+  // A Provider that sends nothing, such as a store, is no sending provider.
+  await expect.element(screen.getByRole('row', { name: /Shopify/ })).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
-test('opened for one Channel, the picker shows that Channel alone', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    withSearch(routeMount(Route, { workspaceId: workspace.id }), { setup: 'email' }),
-  )
-  const dialog = screen.getByRole('dialog')
+test('searches the providers by name', async () => {
+  serve(manager, {
+    catalog: [madeUpProvider, madeUpBotProvider],
+    connections: [
+      connection(10, 'fixture-sender', { name: 'Main relay' }),
+      connection(11, 'fixture-bot', { name: 'News bot' }),
+    ],
+  })
+  const screen = await renderList(manager)
+
+  await screen.getByRole('textbox', { name: 'Search', exact: true }).fill('bot')
+  await expect.element(screen.getByRole('row', { name: /Fixture Bot/ })).toBeVisible()
+  await expect.element(screen.getByRole('row', { name: /Fixture Sender/ })).not.toBeInTheDocument()
+})
+
+test('an empty Workspace shows an empty state that adds a provider', async () => {
+  serve(manager, { catalog: [madeUpProvider] })
+  const screen = await renderList(manager)
+
+  await expect.element(screen.getByText('No sending providers')).toBeVisible()
+  await screen.getByRole('button', { name: 'Add provider' }).last().click()
+  await expect.element(screen.getByRole('dialog', { name: 'Add provider' })).toBeVisible()
+  await expectAccessible()
+})
+
+test('a Member who cannot manage integrations reads the list and adds nothing', async () => {
+  serve(reader, { catalog: [madeUpProvider] })
+  const screen = await renderList(reader)
+
+  await expect.element(screen.getByText('No sending providers')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Add provider' })).not.toBeInTheDocument()
+})
+
+test('the catalog groups providers by Channel and marks the ones in use', async () => {
+  serve(manager, {
+    catalog: [madeUpProvider, madeUpBotProvider, madeUpBuiltInProvider],
+    connections: [connection(10, 'fixture-sender', { name: 'Main relay' })],
+  })
+  const screen = await renderList(manager)
+  await screen.getByRole('button', { name: 'Add provider' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Add provider' })
   await expect.element(dialog.getByRole('heading', { name: 'Email' })).toBeVisible()
-  await expect.element(dialog.getByRole('tab')).not.toBeInTheDocument()
-  await expect.element(dialog.getByRole('link', { name: /^Test inbox/ })).not.toBeInTheDocument()
+  await expect.element(dialog.getByRole('heading', { name: 'SMS' })).toBeVisible()
+  await expect.element(dialog.getByRole('heading', { name: 'Messengers' })).toBeVisible()
+  const email = dialog.getByRole('link', { name: /^Fixture Sender/ }).first()
+  await expect.element(email.getByText('Connected')).toBeVisible()
+  expect(linkTarget(email.element()).path).toBe(
+    `/workspaces/${manager.id}/settings/sending-providers/fixture-sender`,
+  )
+  const bot = dialog.getByRole('link', { name: /^Fixture Bot/ })
+  await expect.element(bot.getByText('Connected')).not.toBeInTheDocument()
+  expect(linkTarget(bot.element()).path).toBe(
+    `/workspaces/${manager.id}/settings/sending-providers/connect/fixture-bot`,
+  )
+  // A Built-in provider has no account to add: it opens its page.
+  expect(linkTarget(dialog.getByRole('link', { name: /^Fixture Inbox/ }).element()).path).toBe(
+    `/workspaces/${manager.id}/settings/sending-providers/fixture-inbox`,
+  )
+  await expectAccessible()
 })
 
-test('offers a test send only on the email account when a bot is ready too', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const connection = { ...account, name: 'Amazon SES account', providerId: 'ses' }
-  const configured = emailIntegration(testId(1), 'Amazon SES sender', {
-    provider: 'ses',
-    config: {
-      kind: 'connectedSes',
-      connectionId: connection.id,
-      from: 'news@example.com',
-      fromName: '',
-      configurationSet: 'missing-configuration-set',
-      compatible: false,
-    },
-  })
-  const bot = { ...account, id: testId(12), name: 'Study club', providerId: 'telegram' }
-  const telegram = emailIntegration(testId(7), 'News bot', {
-    channel: 'telegram',
-    provider: 'telegram',
-    config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'news_bot' },
-  })
-  const senders = [configured, telegram]
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [connection, bot] }),
-    handleSiteIntegrationsList({ body: senders }),
-    handleSiteSetupChecklistGet({ body: checklist(senders, 'ready') }),
-    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
+test('opened for one Channel, the catalog shows that Channel alone', async () => {
+  serve(manager, { catalog: [madeUpProvider, madeUpBotProvider] })
+  const screen = await renderList(manager, { setup: 'telegram' })
 
-  const row = screen.getByRole('row', { name: /Amazon SES sender/ })
-  await expect
-    .poll(() => linkTarget(row.getByRole('link', { name: 'Test sender' }).element()))
-    .toMatchObject({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${connection.id}`,
-    })
-  const botRow = screen.getByRole('row', { name: /News bot/ })
-  const botLink = botRow.getByRole('link', { name: 'News bot' })
-  await expect
-    .poll(() => linkTarget(botLink.element()))
-    .toMatchObject({
-      path: `/workspaces/${workspace.id}/settings/sending-providers/senders/${telegram.id}`,
-    })
-  await expect.element(botRow.getByRole('link', { name: 'Test sender' })).not.toBeInTheDocument()
+  const dialog = screen.getByRole('dialog', { name: 'Add provider' })
+  await expect.element(dialog.getByRole('heading', { name: 'Messengers' })).toBeVisible()
+  await expect.element(dialog.getByRole('heading', { name: 'Email' })).not.toBeInTheDocument()
 })
 
 test('opens settings for a bot that has no account yet', async () => {
@@ -509,7 +296,7 @@ test('opens and submits a Telegram repair from the affected account', async () =
       body: { access: 'available', permissions: [], features: [], warnings: [] },
     }),
     handleSiteIntegrationsList({ body: [] }),
-    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS([], undefined))),
+    handleSiteSetupChecklistGet(() => HttpResponse.json(checklist([], 'pendingDns'))),
     handleSiteSendingSetupRepairStatus(({ params }) => {
       expect(params).toMatchObject({ workspaceId: workspace.id, id: bot.id })
       return HttpResponse.json({ required: true })

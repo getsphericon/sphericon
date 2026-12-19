@@ -28,7 +28,6 @@ export const auditFilterSchema = z.object({
 export type AuditFilter = z.infer<typeof auditFilterSchema>
 
 // The Audit entry target types a Change history link can point at.
-export const AUDIT_TARGET_INTEGRATION = 'integration'
 export const AUDIT_TARGET_WEBHOOK_ENDPOINT = 'webhook_endpoint'
 
 // auditQuery maps the filter to the API's query: the period's days become an inclusive

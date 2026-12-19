@@ -1,49 +1,44 @@
+import { Badge, Button, EmptyState, Group, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { IconEye, IconPlug, IconPlus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../../components/DataTable.tsx'
 import { AddButton } from '../../../components/PageHeader.tsx'
+import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { ButtonLink } from '../../../components/RouterLink.tsx'
-import { ProviderPickerModal } from '../../../components/sending-setup/ProviderPickerModal.tsx'
-import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
+import { MenuItemLink } from '../../../components/RouterLink.tsx'
+import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
+import { ProviderCatalogModal } from '../../../components/sending-setup/ProviderCatalogModal.tsx'
+import { providerGroups } from '../../../components/sending-setup/providerGroups.ts'
+import type { ProviderGroup } from '../../../components/sending-setup/providerGroups.ts'
+import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
+  siteIntegrationsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  ConnectionResource,
-  ProviderCapability,
-  SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId_/senders/new.tsx'
+import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
+import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { IntegrationsSection } from '../IntegrationsSection.tsx'
-import { ConnectionActions } from './ConnectionActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { useChannelLabels } from './useChannelLabels.ts'
 
-// Whether a capability sends messages, which makes the account's Provider a sending one.
-const SENDS: Record<ProviderCapability, boolean> = {
-  emailSend: true,
-  smsSend: true,
-  telegramBot: true,
-  eventSource: false,
-  httpApiGuide: false,
-  commerceSync: false,
-  businessEvents: false,
-  deliveryCallbacks: false,
-  smsCallbackSetup: false,
-}
-
+// Settings → Sending providers: one row per Provider the Workspace sends through (ADR 0319), and the
+// catalog Add provider opens.
 export function SendingProvidersPage() {
   const { workspaceId } = Route.useParams()
   const { setup } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure()
-  function closeSetup() {
+  function closeCatalog() {
     close()
     if (setup) {
       void navigate({ search: (previous) => ({ ...previous, setup: undefined }), replace: true })
@@ -55,7 +50,7 @@ export function SendingProvidersPage() {
       title={t(($) => $.settings.sendingProviders.title)}
       renderAdd={(workspace) =>
         can(workspace, 'integrations:manage') && (
-          <AddButton label={t(($) => $.settings.integrations.add)} onClick={open} />
+          <AddButton label={t(($) => $.settings.sendingProviders.addProvider)} onClick={open} />
         )
       }
     >
@@ -64,12 +59,12 @@ export function SendingProvidersPage() {
           fallback={<TableSkeleton />}
           errorTitle={t(($) => $.settings.integrations.loadError)}
         >
-          <SendingAccounts workspace={workspace} />
+          <ProvidersTable workspace={workspace} onAdd={open} />
           {(opened || setup) && can(workspace, 'integrations:manage') && (
-            <ProviderPickerModal
+            <ProviderCatalogModal
               workspaceId={workspace.id}
-              {...(setup ? { channel: setup } : { includeInbox: true })}
-              onClose={closeSetup}
+              {...(setup && { channel: setup })}
+              onClose={closeCatalog}
             />
           )}
         </QueryBoundary>
@@ -78,52 +73,178 @@ export function SendingProvidersPage() {
   )
 }
 
-function SendingAccounts({ workspace }: { workspace: SiteWorkspaceResource }) {
-  const path = { workspaceId: workspace.id }
-  const [{ data: connections }, { data: catalog }] = useSuspenseQueries({
-    queries: [siteConnectionsListOptions({ path }), siteConnectionsCatalogOptions({ path })],
-  })
-  const canManage = can(workspace, 'integrations:manage')
-  const sendingAccounts = connections.map((connection) => {
-    const provider = catalog.find((entry) => entry.providerId === connection.providerId)
-    const tile = provider && sendingProviderTile(provider)
-    return {
-      connection,
-      actions: (
-        <>
-          {canManage && tile && tile !== 'connectedTelegram' && !connection.paused && (
-            <AddAccountSender workspaceId={workspace.id} connection={connection} />
-          )}
-          <ConnectionActions
-            workspaceId={workspace.id}
-            connection={connection}
-            canManage={canManage}
-          />
-        </>
-      ),
-      providerName: provider?.displayName ?? connection.providerId,
-      supportsSending: provider?.capabilities.some((capability) => SENDS[capability]) ?? false,
-    }
-  })
-  return <IntegrationsSection workspace={workspace} sendingAccounts={sendingAccounts} />
-}
+// The height of a row's text, so a logo does not make the row taller.
+const ROW_LOGO = 20
 
-function AddAccountSender({
-  workspaceId,
-  connection,
+function ProvidersTable({
+  workspace,
+  onAdd,
 }: {
-  workspaceId: string
-  connection: ConnectionResource
+  workspace: SiteWorkspaceResource
+  onAdd: () => void
 }) {
   const { t } = useTranslation()
+  const channelLabels = useChannelLabels()
+  const workspaceId = workspace.id
+  const path = { workspaceId }
+  const sendersOptions = siteIntegrationsListOptions({ path })
+  const [{ data: connections }, { data: catalog }, { data: senders }] = useSuspenseQueries({
+    queries: [
+      siteConnectionsListOptions({ path }),
+      siteConnectionsCatalogOptions({ path }),
+      sendersOptions,
+    ],
+  })
+  const canManage = can(workspace, 'integrations:manage')
+  const groups = providerGroups(connections, catalog, senders)
+  const link = (group: ProviderGroup) =>
+    linkOptions({ to: providerRoute.to, params: { workspaceId, providerId: group.providerId } })
   return (
-    <ButtonLink
-      size="compact-sm"
-      variant="default"
-      to={newSenderRoute.to}
-      params={{ workspaceId, connectionId: connection.id }}
-    >
-      {t(($) => $.settings.sendingProviders.addSender)}
-    </ButtonLink>
+    <DataTable
+      striped
+      data={groups}
+      getRowId={(group) => group.providerId}
+      rowClick={{ link }}
+      refreshQueryKey={sendersOptions.queryKey}
+      refreshAlsoQueryKeys={[
+        siteConnectionsListOptions({ path }).queryKey,
+        siteConnectionsCatalogOptions({ path }).queryKey,
+      ]}
+      emptyState={
+        <EmptyState title={t(($) => $.settings.sendingProviders.empty)}>
+          {canManage && (
+            <EmptyState.Actions>
+              <Button variant="default" onClick={onAdd}>
+                {t(($) => $.settings.sendingProviders.addProvider)}
+              </Button>
+            </EmptyState.Actions>
+          )}
+        </EmptyState>
+      }
+      columns={[
+        {
+          id: 'name',
+          header: t(($) => $.settings.sendingProviders.columns.provider),
+          accessorFn: (group) => group.name,
+          cell: ({ row: { original: group } }) => (
+            <Group gap="xs" wrap="nowrap">
+              <ProviderMark workspaceId={workspaceId} group={group} />
+              <Group gap="xs">
+                <RowLink link={link(group)}>{group.name}</RowLink>
+                {group.builtIn && (
+                  <Badge variant="light" color="gray" size="xs">
+                    {t(($) => $.settings.sendingProviders.builtIn)}
+                  </Badge>
+                )}
+              </Group>
+            </Group>
+          ),
+        },
+        {
+          id: 'channels',
+          header: t(($) => $.settings.sendingProviders.channels),
+          accessorFn: (group) => group.channels.map((channel) => channelLabels[channel]).join(', '),
+        },
+        {
+          id: 'accounts',
+          header: t(($) => $.settings.sendingProviders.accounts),
+          cell: ({ row: { original: group } }) =>
+            group.builtIn ? (
+              '–'
+            ) : (
+              <>
+                <Text size="sm">{group.accounts.length}</Text>
+                {group.paused > 0 && (
+                  <Text size="xs" c="dimmed">
+                    {t(($) => $.settings.sendingProviders.pausedCount, { count: group.paused })}
+                  </Text>
+                )}
+              </>
+            ),
+        },
+        {
+          id: 'senders',
+          header: t(($) => $.settings.sendingProviders.senders),
+          accessorFn: (group) => group.senders.length,
+        },
+        {
+          id: 'status',
+          header: t(($) => $.settings.sendingProviders.columns.status),
+          cell: ({ row: { original: group } }) => <GroupStatus group={group} />,
+        },
+        {
+          id: 'actions',
+          header: t(($) => $.table.actions),
+          meta: { type: 'actions' },
+          cell: ({ row: { original: group } }) => (
+            <RowActionsMenu>
+              <MenuItemLink {...link(group)} leftSection={<IconEye size={16} />}>
+                {t(($) => $.settings.sendingProviders.open)}
+              </MenuItemLink>
+              {canManage && !group.builtIn && (
+                <MenuItemLink
+                  leftSection={<IconPlus size={16} />}
+                  to={connectRoute.to}
+                  params={{ workspaceId, providerId: group.providerId }}
+                >
+                  {t(($) => $.settings.sendingProviders.addNoun, {
+                    noun: group.provider?.accountNoun ?? 'account',
+                  })}
+                </MenuItemLink>
+              )}
+            </RowActionsMenu>
+          ),
+        },
+      ]}
+    />
+  )
+}
+
+function ProviderMark({ workspaceId, group }: { workspaceId: string; group: ProviderGroup }) {
+  return group.provider ? (
+    <SendingProviderLogo provider={group.provider} workspaceId={workspaceId} size={ROW_LOGO} />
+  ) : (
+    <ProviderLogo
+      entry={undefined}
+      workspaceId={workspaceId}
+      fallbackIcon={IconPlug}
+      size={ROW_LOGO}
+    />
+  )
+}
+
+// The row's one status: paused when every account is, how many need attention when some do, as the
+// server reports them (ADR 0305), and otherwise fine. A Built-in provider is on once it has a sender.
+function GroupStatus({ group }: { group: ProviderGroup }) {
+  const { t } = useTranslation()
+  if (group.builtIn) {
+    return group.senders.length > 0 ? (
+      <Badge variant="light" color="green">
+        {t(($) => $.settings.sendingProviders.status.on)}
+      </Badge>
+    ) : (
+      <Badge variant="light" color="gray">
+        {t(($) => $.settings.sendingProviders.status.off)}
+      </Badge>
+    )
+  }
+  if (group.accounts.length > 0 && group.paused === group.accounts.length) {
+    return (
+      <Badge variant="light" color="yellow">
+        {t(($) => $.settings.connections.paused)}
+      </Badge>
+    )
+  }
+  if (group.attention > 0) {
+    return (
+      <Badge variant="light" color="orange" w="max-content">
+        {t(($) => $.settings.sendingProviders.status.attention, { count: group.attention })}
+      </Badge>
+    )
+  }
+  return (
+    <Badge variant="light" color="green">
+      {t(($) => $.settings.sendingProviders.status.ok)}
+    </Badge>
   )
 }
