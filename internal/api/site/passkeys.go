@@ -80,15 +80,20 @@ func (h *Handlers) SitePasskeysBeginCheck(ctx context.Context) (*siteapi.SitePas
 // with the time of the check, which stands in for the password for a few minutes
 // (users.IdentityProof.FreshAt).
 func (h *Handlers) SitePasskeysFinishCheck(ctx context.Context, req *siteapi.SitePasskeyCheckInput, params siteapi.SitePasskeysFinishCheckParams) (*siteapi.SitePasskeysFinishCheckNoContent, error) {
-	u := auth.GetSiteAuth(ctx).User
+	siteAuth := auth.GetSiteAuth(ctx)
+	u := siteAuth.User
 	response, err := req.Credential.MarshalJSON()
 	if err != nil {
 		return nil, err
 	}
-	if err := h.Passkeys.Check(ctx, u, login.PasskeyAssertion{Ceremony: params.PASSKEY.Or(""), Response: response}); err != nil {
+	ceremony := params.PASSKEY.Or("")
+	assertion := login.PasskeyAssertion{Ceremony: ceremony, Response: response}
+	if err := h.Passkeys.Check(ctx, u, assertion); err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(u, auth.GetSiteAuth(ctx).Session.WithPasskeyCheck(h.Clock()))
+	checkedAt := h.Clock()
+	checked := siteAuth.Session.WithPasskeyCheck(checkedAt)
+	cookie, err := h.Sessions.Issue(u, checked)
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +136,9 @@ func (h *Handlers) SitePasskeysRemove(ctx context.Context, req *siteapi.SitePass
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(removal.User, removal.Session(auth.GetSiteAuth(ctx).Session))
+	siteAuth := auth.GetSiteAuth(ctx)
+	reissued := removal.Session(siteAuth.Session)
+	cookie, err := h.Sessions.Issue(removal.User, reissued)
 	if err != nil {
 		return nil, err
 	}
