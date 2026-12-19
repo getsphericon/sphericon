@@ -171,6 +171,10 @@ export default defineConfig({
         // too) refuses @vitejs/plugin-react 6.3's /@react-refresh on the first load. The one
         // directory allowed is the Devtools' fonts (devtoolsAssets).
         fs: { allow: [devtoolsAssets] },
+        // The browser's unhandled errors and rejections and its console.error/warn go to this
+        // server's log, where the dev stack's errors pane reads them. Vite turns this on by
+        // default only when an AI agent runs it, so a `mise run dev` of a person would show none.
+        forwardConsole: true,
         // Worktrees are full repo copies and `test:cover` rewrites coverage/ (HTML files
         // Vite treats as pages): watching either triggers spurious full reloads. The patterns are
         // matched against absolute paths, so they start at this checkout's root: a bare
