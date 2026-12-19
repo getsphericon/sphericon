@@ -15,7 +15,7 @@
   updated_at: '{{daysAgo 1}}'
 # Accepted Test sends of Acme's live SES Integration whose receipts the SNS hook tests read: the
 # receiver's first id (<test-1@sphericon.test>) for preview@example.com, which has no Contact, and
-# for Alice. Only those tests post callbacks to this Integration.
+# for Alice. Only the SNS and soft bounce hook tests post callbacks to this Integration.
 - id: 3
   integration_id: 946601
   workspace_id: 1

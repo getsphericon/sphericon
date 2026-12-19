@@ -14974,7 +14974,7 @@ const (
 	// RuleFiringDoneID is from fixtures/rule_firings.
 	RuleFiringDoneID = 100
 	// RuleFiringEnrollArchivedPendingAction is from fixtures/rule_firings.
-	RuleFiringEnrollArchivedPendingAction = "rule_enroll_single"
+	RuleFiringEnrollArchivedPendingAction = "rule_enroll_archived"
 	// RuleFiringEnrollArchivedPendingID is from fixtures/rule_firings.
 	RuleFiringEnrollArchivedPendingID = 7505
 	// RuleFiringEnrollDraftPendingAction is from fixtures/rule_firings.

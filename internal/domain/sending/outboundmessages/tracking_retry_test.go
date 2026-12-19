@@ -35,9 +35,11 @@ func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 	s := env.DB.Scoped(fixtures.JcNoTrackID)
 
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
+	// test writes: the first attempt is the one whose untracked render its retry is asserted to keep
 	_, err := mod.Send(t.Context(), s, req)
 	require.Error(t, err, "the provider failed: the send is retried")
 	env.CustomerMail.SetErr(nil)
+	// test writes: the default turned back to track is what the retry is asserted to ignore
 	setDefault(t, env, fixtures.JcNoTrackID, workspace.EngagementTrackingDefaultTrack)
 	res, err := mod.Send(t.Context(), s, req)
 

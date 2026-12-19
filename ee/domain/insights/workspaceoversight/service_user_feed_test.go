@@ -106,7 +106,7 @@ func TestReplayingAUserFeedCursorReturnsTheSamePage(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
 	first := userPage(t, c, "", 2)
-	// No fixture User has changed yet, so the feed starts with the lowest ids.
+	// The fixture Users that never changed come first, lowest ids first.
 	require.Equal(t, []int64{fixtures.OwnerJohnID, fixtures.OwnerJaneID}, userIDs(first.Items))
 	require.True(t, first.HasMore)
 
@@ -267,8 +267,8 @@ func TestADeletedUserIsATombstone(t *testing.T) {
 	assert.Empty(t, later)
 }
 
-// pageOf is the page of one entry, the User's or their tombstone's, read as a caller that saved the
-// cursor before it would: the feed is paged from the beginning up to it.
+// pageOf is the one-entry page that holds the User's entry or their tombstone, reached by paging the
+// feed from the beginning, as a caller whose saved cursor stands just before it would read it.
 func pageOf(t *testing.T, c *serviceapi.Client, userID int64) *serviceapi.ServiceUserFeedPage {
 	t.Helper()
 	cursor := ""
@@ -282,6 +282,7 @@ func pageOf(t *testing.T, c *serviceapi.Client, userID int64) *serviceapi.Servic
 	}
 	for {
 		page := userPage(t, c, cursor, 1)
+		require.NotEmpty(t, page.Items, "no entry of User %d in the feed", userID)
 		if userIDs(page.Items)[0] == userID {
 			return page
 		}

@@ -83,7 +83,7 @@
   rule_id: 108
   version_id: 108
   contact_id: 2
-  action: rule_enroll_single
+  action: rule_enroll_archived
   source_id: 'fixture:rule-firing-7505'
   results: '[]'
   workspace_id: 1
