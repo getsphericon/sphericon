@@ -77,14 +77,6 @@ public class SesCompatibleConfig implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("configurationSet");
     }
     /**
-     * Gets the configurationSetMissing property value. True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getConfigurationSetMissing() {
-        return this.backingStore.get("configurationSetMissing");
-    }
-    /**
      * Gets the endpoint property value. The service&apos;s API endpoint
      * @return a {@link String}
      */
@@ -98,10 +90,9 @@ public class SesCompatibleConfig implements AdditionalDataHolder, BackedModel, P
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("accessKeyIdLast4", (n) -> { this.setAccessKeyIdLast4(n.getObjectValue(SesCompatibleConfigAccessKeyIdLast4::createFromDiscriminatorValue)); });
         deserializerMap.put("configurationSet", (n) -> { this.setConfigurationSet(n.getObjectValue(SesConfigurationSetName::createFromDiscriminatorValue)); });
-        deserializerMap.put("configurationSetMissing", (n) -> { this.setConfigurationSetMissing(n.getBooleanValue()); });
         deserializerMap.put("endpoint", (n) -> { this.setEndpoint(n.getStringValue()); });
         deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
         deserializerMap.put("fromName", (n) -> { this.setFromName(n.getObjectValue(SesCompatibleConfigFromName::createFromDiscriminatorValue)); });
@@ -149,7 +140,6 @@ public class SesCompatibleConfig implements AdditionalDataHolder, BackedModel, P
         Objects.requireNonNull(writer);
         writer.writeObjectValue("accessKeyIdLast4", this.getAccessKeyIdLast4());
         writer.writeObjectValue("configurationSet", this.getConfigurationSet());
-        writer.writeBooleanValue("configurationSetMissing", this.getConfigurationSetMissing());
         writer.writeStringValue("endpoint", this.getEndpoint());
         writer.writeStringValue("from", this.getFrom());
         writer.writeObjectValue("fromName", this.getFromName());
@@ -185,13 +175,6 @@ public class SesCompatibleConfig implements AdditionalDataHolder, BackedModel, P
      */
     public void setConfigurationSet(@jakarta.annotation.Nullable final SesConfigurationSetName value) {
         this.backingStore.set("configurationSet", value);
-    }
-    /**
-     * Sets the configurationSetMissing property value. True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-     * @param value Value to set for the configurationSetMissing property.
-     */
-    public void setConfigurationSetMissing(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("configurationSetMissing", value);
     }
     /**
      * Sets the endpoint property value. The service&apos;s API endpoint

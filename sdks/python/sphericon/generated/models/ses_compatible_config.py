@@ -25,8 +25,6 @@ class SesCompatibleConfig(AdditionalDataHolder, BackedModel, Parsable):
     access_key_id_last4: Optional[SesCompatibleConfig_accessKeyIdLast4] = None
     # The SES configuration set every send names; empty when sends go through the account's default pool
     configuration_set: Optional[SesConfigurationSetName] = None
-    # True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
-    configuration_set_missing: Optional[bool] = None
     # The service's API endpoint
     endpoint: Optional[str] = None
     # The from property
@@ -67,7 +65,6 @@ class SesCompatibleConfig(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "accessKeyIdLast4": lambda n : setattr(self, 'access_key_id_last4', n.get_object_value(SesCompatibleConfig_accessKeyIdLast4)),
             "configurationSet": lambda n : setattr(self, 'configuration_set', n.get_object_value(SesConfigurationSetName)),
-            "configurationSetMissing": lambda n : setattr(self, 'configuration_set_missing', n.get_bool_value()),
             "endpoint": lambda n : setattr(self, 'endpoint', n.get_str_value()),
             "from": lambda n : setattr(self, 'from_', n.get_str_value()),
             "fromName": lambda n : setattr(self, 'from_name', n.get_object_value(SesCompatibleConfig_fromName)),
@@ -86,7 +83,6 @@ class SesCompatibleConfig(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("accessKeyIdLast4", self.access_key_id_last4)
         writer.write_object_value("configurationSet", self.configuration_set)
-        writer.write_bool_value("configurationSetMissing", self.configuration_set_missing)
         writer.write_str_value("endpoint", self.endpoint)
         writer.write_str_value("from", self.from_)
         writer.write_object_value("fromName", self.from_name)

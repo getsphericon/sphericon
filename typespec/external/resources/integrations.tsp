@@ -48,6 +48,9 @@ model IntegrationResource {
   /** Provider config (secrets redacted) */
   config: IntegrationConfig;
 
+  /** What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is. */
+  warnings: SenderWarning[];
+
   /** The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none */
   inbound: InboundResource | null;
 
@@ -135,6 +138,7 @@ const integrationExample: IntegrationResource = #{
     from: "hello@example.com",
     fromName: "Example",
   },
+  warnings: #[],
   inbound: null,
   inboundAdapters: #[
     InboundAdapterName.ses,

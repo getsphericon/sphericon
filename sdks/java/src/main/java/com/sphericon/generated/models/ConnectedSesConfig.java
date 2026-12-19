@@ -72,14 +72,6 @@ public class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("configurationSet");
     }
     /**
-     * Gets the configurationSetMissing property value. The configurationSetMissing property
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getConfigurationSetMissing() {
-        return this.backingStore.get("configurationSetMissing");
-    }
-    /**
      * Gets the connectionId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
      * @return a {@link String}
      */
@@ -93,10 +85,9 @@ public class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("compatible", (n) -> { this.setCompatible(n.getBooleanValue()); });
         deserializerMap.put("configurationSet", (n) -> { this.setConfigurationSet(n.getObjectValue(SesConfigurationSetName::createFromDiscriminatorValue)); });
-        deserializerMap.put("configurationSetMissing", (n) -> { this.setConfigurationSetMissing(n.getBooleanValue()); });
         deserializerMap.put("connectionId", (n) -> { this.setConnectionId(n.getStringValue()); });
         deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
         deserializerMap.put("fromName", (n) -> { this.setFromName(n.getStringValue()); });
@@ -135,7 +126,6 @@ public class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Pa
         Objects.requireNonNull(writer);
         writer.writeBooleanValue("compatible", this.getCompatible());
         writer.writeObjectValue("configurationSet", this.getConfigurationSet());
-        writer.writeBooleanValue("configurationSetMissing", this.getConfigurationSetMissing());
         writer.writeStringValue("connectionId", this.getConnectionId());
         writer.writeStringValue("from", this.getFrom());
         writer.writeStringValue("fromName", this.getFromName());
@@ -170,13 +160,6 @@ public class ConnectedSesConfig implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setConfigurationSet(@jakarta.annotation.Nullable final SesConfigurationSetName value) {
         this.backingStore.set("configurationSet", value);
-    }
-    /**
-     * Sets the configurationSetMissing property value. The configurationSetMissing property
-     * @param value Value to set for the configurationSetMissing property.
-     */
-    public void setConfigurationSetMissing(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("configurationSetMissing", value);
     }
     /**
      * Sets the connectionId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.

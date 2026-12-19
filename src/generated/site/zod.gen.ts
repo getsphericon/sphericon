@@ -4017,17 +4017,6 @@ export const zConnectionFeatureCheck = z.object({
 });
 
 /**
- * Account checks are independent of stored activation state.
- */
-export const zConnectionCheck = z.object({
-  access: zConnectionCheckState,
-  issue: zConnectionCheckIssue.exactOptional(),
-  permissions: z.array(zConnectionPermissionCheck),
-  features: z.array(zConnectionFeatureCheck),
-  accountBalance: zConnectionAccountBalance.exactOptional()
-});
-
-/**
  * What a Provider serves, as the catalog groups it.
  */
 export const zProviderCategory = z.enum([
@@ -4456,6 +4445,31 @@ export const zSendScope = z.enum([
 export const zSenderSetupMode = z.enum(['known', 'afterAccount']);
 
 /**
+ * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ */
+export const zSenderWarningCode = z.enum(['settingNotFound']);
+
+/**
+ * A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns.
+ */
+export const zSenderWarning = z.object({
+  code: zSenderWarningCode,
+  property: z.string()
+});
+
+/**
+ * Account checks are independent of stored activation state.
+ */
+export const zConnectionCheck = z.object({
+  access: zConnectionCheckState,
+  issue: zConnectionCheckIssue.exactOptional(),
+  permissions: z.array(zConnectionPermissionCheck),
+  features: z.array(zConnectionFeatureCheck),
+  warnings: z.array(zSenderWarning),
+  accountBalance: zConnectionAccountBalance.exactOptional()
+});
+
+/**
  * Where an email Integration's envelope domain (MAIL FROM, Return-Path) is set for a Sending
  * domain, and so where SPF is checked for its mail (ADR 0184).
  */
@@ -4723,7 +4737,6 @@ export const zConnectedSesConfig = z.object({
   from: zEmailAddress,
   fromName: z.string(),
   configurationSet: zSesConfigurationSetName.nullable(),
-  configurationSetMissing: z.boolean(),
   compatible: z.boolean()
 });
 
@@ -4748,8 +4761,7 @@ export const zSesCompatibleConfig = z.object({
   from: zEmailAddress,
   fromName: z.string().nullable(),
   accessKeyIdLast4: z.string().nullable(),
-  configurationSet: zSesConfigurationSetName.nullable(),
-  configurationSetMissing: z.boolean()
+  configurationSet: zSesConfigurationSetName.nullable()
 });
 
 /**
@@ -4761,8 +4773,7 @@ export const zSesConfig = z.object({
   from: zEmailAddress,
   fromName: z.string().nullable(),
   accessKeyIdLast4: z.string().nullable(),
-  configurationSet: zSesConfigurationSetName.nullable(),
-  configurationSetMissing: z.boolean()
+  configurationSet: zSesConfigurationSetName.nullable()
 });
 
 /**
@@ -7098,7 +7109,6 @@ export const zSiteConnectedSesConfig = z.object({
   from: zEmailAddress,
   fromName: z.string(),
   configurationSet: zSiteSesConfigurationSet,
-  configurationSetMissing: z.boolean(),
   compatible: z.boolean()
 });
 
@@ -7125,8 +7135,7 @@ export const zSiteSesCompatibleConfig = z.object({
   accessKeyIdLast4: z.string(),
   from: zEmailAddress,
   fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet,
-  configurationSetMissing: z.boolean()
+  configurationSet: zSiteSesConfigurationSet
 });
 
 /**
@@ -7140,8 +7149,7 @@ export const zSiteSesConfig = z.object({
   accessKeyIdLast4: z.string(),
   from: zEmailAddress,
   fromName: z.string(),
-  configurationSet: zSiteSesConfigurationSet,
-  configurationSetMissing: z.boolean()
+  configurationSet: zSiteSesConfigurationSet
 });
 
 /**
@@ -8320,6 +8328,7 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   providerLimit: z.unknown().exactOptional(),
   authorizationRefused: z.unknown().exactOptional(),
   config: z.unknown().exactOptional(),
+  warnings: z.unknown().exactOptional(),
   editableSettings: z.unknown().exactOptional(),
   attachmentSettings: z.unknown().exactOptional(),
   inboundAdapters: z.unknown().exactOptional(),
@@ -11009,6 +11018,7 @@ export const zSiteIntegrationResource = z.object({
   providerLimit: zProviderLimitStatus,
   authorizationRefused: z.boolean().exactOptional(),
   config: zSiteIntegrationConfig,
+  warnings: z.array(zSenderWarning),
   editableSettings: zEditableSenderSettings.exactOptional(),
   attachmentSettings: zSenderAttachmentSettings.exactOptional(),
   inbound: zSiteInbound.nullable(),

@@ -244,6 +244,7 @@ test('offers to reauthorize the same store when the connection check reports a m
       body: {
         access: 'available',
         features: [],
+        warnings: [],
         permissions: [
           { permission: 'read_customers', availability: 'available' },
           { permission: 'read_orders', availability: 'unavailable' },

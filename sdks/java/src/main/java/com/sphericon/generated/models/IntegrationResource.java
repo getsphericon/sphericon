@@ -107,7 +107,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(17);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(18);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
         deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(IntegrationConfig::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -125,6 +125,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         deserializerMap.put("providerLimit", (n) -> { this.setProviderLimit(n.getObjectValue(ProviderLimitStatus::createFromDiscriminatorValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("warnings", (n) -> { this.setWarnings(n.getCollectionOfObjectValues(SenderWarning::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -224,6 +225,14 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("updatedAt");
     }
     /**
+     * Gets the warnings property value. What is wrong with this sender&apos;s settings, by code and property; the caller words it. Empty when nothing is.
+     * @return a {@link java.util.List<SenderWarning>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<SenderWarning> getWarnings() {
+        return this.backingStore.get("warnings");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -246,6 +255,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         writer.writeObjectValue("providerLimit", this.getProviderLimit());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
+        writer.writeCollectionOfObjectValues("warnings", this.getWarnings());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -381,6 +391,13 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      */
     public void setUpdatedAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("updatedAt", value);
+    }
+    /**
+     * Sets the warnings property value. What is wrong with this sender&apos;s settings, by code and property; the caller words it. Empty when nothing is.
+     * @param value Value to set for the warnings property.
+     */
+    public void setWarnings(@jakarta.annotation.Nullable final java.util.List<SenderWarning> value) {
+        this.backingStore.set("warnings", value);
     }
     /**
      * Composed type wrapper for classes {@link Integer}, {@link IntegrationResourceMaxPerDayMember1}

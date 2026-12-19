@@ -109,6 +109,7 @@ const available: ConnectionCheck = {
   access: 'available',
   permissions: [],
   features: [],
+  warnings: [],
 }
 
 interface MountOptions {
@@ -195,6 +196,7 @@ const studyBot = emailIntegration(testId(7), 'Study club', {
   provider: 'telegram',
   config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'study_bot' },
   inbound: { adapter: 'telegram' },
+  warnings: [],
   inboundAdapters: [],
 })
 
@@ -615,6 +617,7 @@ test('a finished section is one line, a verified domain is shared, and a part th
   // Its Provider takes no Inbound adapter and it sends SMS: no domain, but its Callback setup is shown.
   const texts = emailIntegration(testId(3), 'Alerts', {
     channel: 'sms',
+    warnings: [],
     inboundAdapters: [],
     config: {
       kind: 'connectedSms',
@@ -677,6 +680,7 @@ function smsTexter(setup: CallbackSetup) {
   return emailIntegration(testId(3), 'Texter', {
     channel: 'sms',
     provider: 'vonage',
+    warnings: [],
     inboundAdapters: [],
     config: {
       kind: 'connectedSms',
@@ -782,6 +786,7 @@ test('a domain whose verification was lost is to do again, and leaving delivery 
 test('the postal address and the Consent statement are asked for marketing email only', async () => {
   const alerts = emailIntegration(testId(3), 'Alerts', {
     channel: 'sms',
+    warnings: [],
     inboundAdapters: [],
     config: {
       kind: 'connectedSms',

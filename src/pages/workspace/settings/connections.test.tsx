@@ -563,6 +563,7 @@ test('shows account access separately from a feature that needs setup', async ()
     handleSiteConnectionsCheck({
       body: {
         access: 'available',
+        warnings: [],
         permissions: [{ permission: 'accountBalanceRead', availability: 'available' }],
         features: [
           {
@@ -615,6 +616,7 @@ test('opens credential replacement when account access has been revoked', async 
         issue: 'invalidCredentials',
         permissions: [],
         features: [],
+        warnings: [],
       },
     }),
   )

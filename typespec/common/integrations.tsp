@@ -43,7 +43,6 @@ model ConnectedSesConfigInput {
 model ConnectedSesConfig {
   ...OmitProperties<ConnectedSesConfigInput, "configurationSet">;
   configurationSet: SesConfigurationSetName | null;
-  configurationSetMissing: boolean;
   compatible: boolean;
 }
 
@@ -247,9 +246,6 @@ model SesConfig {
 
   /** The SES configuration set every send names; empty when sends go through the account's default pool */
   configurationSet: SesConfigurationSetName | null;
-
-  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
-  configurationSetMissing: boolean;
 }
 
 /** An SES-compatible service's config without the secret access key */
@@ -268,9 +264,6 @@ model SesCompatibleConfig {
 
   /** The SES configuration set every send names; empty when sends go through the account's default pool */
   configurationSet: SesConfigurationSetName | null;
-
-  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
-  configurationSetMissing: boolean;
 }
 
 /** The Test inbox has no settings */

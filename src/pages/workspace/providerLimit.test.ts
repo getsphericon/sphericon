@@ -12,7 +12,6 @@ const amazon: SiteIntegrationConfig = {
   from: 'news@acme.test',
   fromName: '',
   configurationSet: '',
-  configurationSetMissing: false,
 }
 
 test('an SES-compatible service requires the Provider limit', () => {

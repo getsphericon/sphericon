@@ -335,7 +335,6 @@ const amazonConfig = {
   from: 'hi@acme.com',
   fromName: '',
   configurationSet: '',
-  configurationSetMissing: false,
 } as const
 
 const compatibleConfig = {
@@ -353,8 +352,8 @@ test('a stopped provider leads with the hold and explains its other issues in th
     config: {
       ...amazonConfig,
       configurationSet: 'marketing',
-      configurationSetMissing: true,
     },
+    warnings: [{ code: 'settingNotFound', property: 'configurationSet' }],
     providerLimit: {
       ...limited.providerLimit,
       warnings: ['providerQuotaUnavailable', 'providerStopped'],
@@ -368,7 +367,9 @@ test('a stopped provider leads with the hold and explains its other issues in th
     .click()
   const dialog = screen.getByRole('dialog', { name: 'Provider issues: Amazon SES' })
   await expect.element(dialog.getByText(/the provider has paused sending/i)).toBeVisible()
-  await expect.element(dialog.getByText(/configuration set “marketing”/)).toBeVisible()
+  await expect
+    .element(dialog.getByText(/nothing that matches the “configurationSet” setting/))
+    .toBeVisible()
   await expect.element(dialog.getByText(/without the provider quota/i)).toBeVisible()
 })
 
@@ -1051,6 +1052,7 @@ const telegramBot: SiteIntegrationResource = {
   config: telegramConfig,
   inbound: { adapter: 'telegram' },
   lastDeliveryNoticeAt: null,
+  warnings: [],
   inboundAdapters: [],
 }
 
@@ -1102,6 +1104,7 @@ const twilioAccount: SiteIntegrationResource = {
   },
   inbound: null,
   lastDeliveryNoticeAt: null,
+  warnings: [],
   inboundAdapters: [],
   hookUrl: 'https://app.test/hooks/omik_sms',
 }

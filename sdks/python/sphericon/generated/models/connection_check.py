@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .connection_check_state import ConnectionCheckState
     from .connection_feature_check import ConnectionFeatureCheck
     from .connection_permission_check import ConnectionPermissionCheck
+    from .sender_warning import SenderWarning
 
 @dataclass
 class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
@@ -32,6 +33,8 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
     issue: Optional[ConnectionCheckIssue] = None
     # The permissions property
     permissions: Optional[list[ConnectionPermissionCheck]] = None
+    # What the check found wrong with a setting, by code and property.
+    warnings: Optional[list[SenderWarning]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConnectionCheck:
@@ -54,12 +57,14 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_check_state import ConnectionCheckState
         from .connection_feature_check import ConnectionFeatureCheck
         from .connection_permission_check import ConnectionPermissionCheck
+        from .sender_warning import SenderWarning
 
         from .connection_account_balance import ConnectionAccountBalance
         from .connection_check_issue import ConnectionCheckIssue
         from .connection_check_state import ConnectionCheckState
         from .connection_feature_check import ConnectionFeatureCheck
         from .connection_permission_check import ConnectionPermissionCheck
+        from .sender_warning import SenderWarning
 
         fields: dict[str, Callable[[Any], None]] = {
             "access": lambda n : setattr(self, 'access', n.get_enum_value(ConnectionCheckState)),
@@ -67,6 +72,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
             "features": lambda n : setattr(self, 'features', n.get_collection_of_object_values(ConnectionFeatureCheck)),
             "issue": lambda n : setattr(self, 'issue', n.get_enum_value(ConnectionCheckIssue)),
             "permissions": lambda n : setattr(self, 'permissions', n.get_collection_of_object_values(ConnectionPermissionCheck)),
+            "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(SenderWarning)),
         }
         return fields
     
@@ -83,6 +89,7 @@ class ConnectionCheck(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("features", self.features)
         writer.write_enum_value("issue", self.issue)
         writer.write_collection_of_object_values("permissions", self.permissions)
+        writer.write_collection_of_object_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     
 

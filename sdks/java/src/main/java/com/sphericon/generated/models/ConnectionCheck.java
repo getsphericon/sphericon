@@ -88,12 +88,13 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("access", (n) -> { this.setAccess(n.getEnumValue(ConnectionCheckState::forValue)); });
         deserializerMap.put("accountBalance", (n) -> { this.setAccountBalance(n.getObjectValue(ConnectionAccountBalance::createFromDiscriminatorValue)); });
         deserializerMap.put("features", (n) -> { this.setFeatures(n.getCollectionOfObjectValues(ConnectionFeatureCheck::createFromDiscriminatorValue)); });
         deserializerMap.put("issue", (n) -> { this.setIssue(n.getEnumValue(ConnectionCheckIssue::forValue)); });
         deserializerMap.put("permissions", (n) -> { this.setPermissions(n.getCollectionOfObjectValues(ConnectionPermissionCheck::createFromDiscriminatorValue)); });
+        deserializerMap.put("warnings", (n) -> { this.setWarnings(n.getCollectionOfObjectValues(SenderWarning::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -113,6 +114,14 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("permissions");
     }
     /**
+     * Gets the warnings property value. What the check found wrong with a setting, by code and property.
+     * @return a {@link java.util.List<SenderWarning>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<SenderWarning> getWarnings() {
+        return this.backingStore.get("warnings");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -123,6 +132,7 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeCollectionOfObjectValues("features", this.getFeatures());
         writer.writeEnumValue("issue", this.getIssue());
         writer.writeCollectionOfObjectValues("permissions", this.getPermissions());
+        writer.writeCollectionOfObjectValues("warnings", this.getWarnings());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -174,5 +184,12 @@ public class ConnectionCheck implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setPermissions(@jakarta.annotation.Nullable final java.util.List<ConnectionPermissionCheck> value) {
         this.backingStore.set("permissions", value);
+    }
+    /**
+     * Sets the warnings property value. What the check found wrong with a setting, by code and property.
+     * @param value Value to set for the warnings property.
+     */
+    public void setWarnings(@jakarta.annotation.Nullable final java.util.List<SenderWarning> value) {
+        this.backingStore.set("warnings", value);
     }
 }

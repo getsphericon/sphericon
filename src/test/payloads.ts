@@ -446,6 +446,7 @@ export function emailIntegration(
     },
     inbound: null,
     lastDeliveryNoticeAt: null,
+    warnings: [],
     inboundAdapters: [
       InboundAdapterName.SES,
       InboundAdapterName.POSTMARK,

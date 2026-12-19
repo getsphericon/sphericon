@@ -16428,13 +16428,12 @@ func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
 
 // Ref: #/components/schemas/ConnectedSesConfig
 type ConnectedSesConfig struct {
-	Kind                    ConnectedSesConfigKind     `json:"kind"`
-	ConnectionId            EntityId                   `json:"connectionId"`
-	From                    EmailAddress               `json:"from"`
-	FromName                string                     `json:"fromName"`
-	ConfigurationSet        NilSesConfigurationSetName `json:"configurationSet"`
-	ConfigurationSetMissing bool                       `json:"configurationSetMissing"`
-	Compatible              bool                       `json:"compatible"`
+	Kind             ConnectedSesConfigKind     `json:"kind"`
+	ConnectionId     EntityId                   `json:"connectionId"`
+	From             EmailAddress               `json:"from"`
+	FromName         string                     `json:"fromName"`
+	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
+	Compatible       bool                       `json:"compatible"`
 }
 
 // GetKind returns the value of Kind.
@@ -16460,11 +16459,6 @@ func (s *ConnectedSesConfig) GetFromName() string {
 // GetConfigurationSet returns the value of ConfigurationSet.
 func (s *ConnectedSesConfig) GetConfigurationSet() NilSesConfigurationSetName {
 	return s.ConfigurationSet
-}
-
-// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
-func (s *ConnectedSesConfig) GetConfigurationSetMissing() bool {
-	return s.ConfigurationSetMissing
 }
 
 // GetCompatible returns the value of Compatible.
@@ -16495,11 +16489,6 @@ func (s *ConnectedSesConfig) SetFromName(val string) {
 // SetConfigurationSet sets the value of ConfigurationSet.
 func (s *ConnectedSesConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
 	s.ConfigurationSet = val
-}
-
-// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
-func (s *ConnectedSesConfig) SetConfigurationSetMissing(val bool) {
-	s.ConfigurationSetMissing = val
 }
 
 // SetCompatible sets the value of Compatible.
@@ -17131,9 +17120,11 @@ func (s *ConnectionAccountBalance) SetCurrency(val string) {
 type ConnectionCheck struct {
 	Access ConnectionCheckState `json:"access"`
 	// Absent when the check found nothing in the account's way.
-	Issue          OptConnectionCheckIssue     `json:"issue"`
-	Permissions    []ConnectionPermissionCheck `json:"permissions"`
-	Features       []ConnectionFeatureCheck    `json:"features"`
+	Issue       OptConnectionCheckIssue     `json:"issue"`
+	Permissions []ConnectionPermissionCheck `json:"permissions"`
+	Features    []ConnectionFeatureCheck    `json:"features"`
+	// What the check found wrong with a setting, by code and property.
+	Warnings       []SenderWarning             `json:"warnings"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`
 }
 
@@ -17155,6 +17146,11 @@ func (s *ConnectionCheck) GetPermissions() []ConnectionPermissionCheck {
 // GetFeatures returns the value of Features.
 func (s *ConnectionCheck) GetFeatures() []ConnectionFeatureCheck {
 	return s.Features
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *ConnectionCheck) GetWarnings() []SenderWarning {
+	return s.Warnings
 }
 
 // GetAccountBalance returns the value of AccountBalance.
@@ -17180,6 +17176,11 @@ func (s *ConnectionCheck) SetPermissions(val []ConnectionPermissionCheck) {
 // SetFeatures sets the value of Features.
 func (s *ConnectionCheck) SetFeatures(val []ConnectionFeatureCheck) {
 	s.Features = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *ConnectionCheck) SetWarnings(val []SenderWarning) {
+	s.Warnings = val
 }
 
 // SetAccountBalance sets the value of AccountBalance.
@@ -33620,6 +33621,9 @@ type IntegrationResource struct {
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
 	// Provider config (secrets redacted).
 	Config IntegrationConfig `json:"config"`
+	// What is wrong with this sender's settings, by code and property; the caller words it. Empty when
+	// nothing is.
+	Warnings []SenderWarning `json:"warnings"`
 	// The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets
 	// are never returned); null when it names none.
 	Inbound NilInboundResource `json:"inbound"`
@@ -33692,6 +33696,11 @@ func (s *IntegrationResource) GetProviderLimit() ProviderLimitStatus {
 // GetConfig returns the value of Config.
 func (s *IntegrationResource) GetConfig() IntegrationConfig {
 	return s.Config
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *IntegrationResource) GetWarnings() []SenderWarning {
+	return s.Warnings
 }
 
 // GetInbound returns the value of Inbound.
@@ -33777,6 +33786,11 @@ func (s *IntegrationResource) SetProviderLimit(val ProviderLimitStatus) {
 // SetConfig sets the value of Config.
 func (s *IntegrationResource) SetConfig(val IntegrationConfig) {
 	s.Config = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *IntegrationResource) SetWarnings(val []SenderWarning) {
+	s.Warnings = val
 }
 
 // SetInbound sets the value of Inbound.
@@ -59286,6 +59300,72 @@ func (s *SendTransactionalEmailInput) SetTrack(val OptBool) {
 	s.Track = val
 }
 
+// A warning about one setting: a code from a closed set and the property of the Provider's schema it
+// concerns.
+// Ref: #/components/schemas/SenderWarning
+type SenderWarning struct {
+	Code SenderWarningCode `json:"code"`
+	// The property of the Provider's use schema (or account schema) the warning concerns.
+	Property string `json:"property"`
+}
+
+// GetCode returns the value of Code.
+func (s *SenderWarning) GetCode() SenderWarningCode {
+	return s.Code
+}
+
+// GetProperty returns the value of Property.
+func (s *SenderWarning) GetProperty() string {
+	return s.Property
+}
+
+// SetCode sets the value of Code.
+func (s *SenderWarning) SetCode(val SenderWarningCode) {
+	s.Code = val
+}
+
+// SetProperty sets the value of Property.
+func (s *SenderWarning) SetProperty(val string) {
+	s.Property = val
+}
+
+// What a check or a sender's setting found wrong, from a closed set the console words itself from the
+// code and the title of the property.
+// Ref: #/components/schemas/SenderWarningCode
+type SenderWarningCode string
+
+const (
+	SenderWarningCodeSettingNotFound SenderWarningCode = "settingNotFound"
+)
+
+// AllValues returns all SenderWarningCode values.
+func (SenderWarningCode) AllValues() []SenderWarningCode {
+	return []SenderWarningCode{
+		SenderWarningCodeSettingNotFound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SenderWarningCode) MarshalText() ([]byte, error) {
+	switch s {
+	case SenderWarningCodeSettingNotFound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SenderWarningCode) UnmarshalText(data []byte) error {
+	switch SenderWarningCode(data) {
+	case SenderWarningCodeSettingNotFound:
+		*s = SenderWarningCodeSettingNotFound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The envelope one email Integration of the Workspace sends the Sending domain's mail with (ADR 0184),
 // read with the domain's checks. The app reads it; a custom MAIL FROM is set at SES by the person,
 // never by the app.
@@ -60327,10 +60407,6 @@ type SesCompatibleConfig struct {
 	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
 	// The SES configuration set every send names; empty when sends go through the account's default pool.
 	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
-	// True when SES said, at the last save, that it has no configuration set of that name: SES refuses
-	// every message that names it, and a refused message is not sent again, until the set exists. False
-	// when no set is named or SES did not answer.
-	ConfigurationSetMissing bool `json:"configurationSetMissing"`
 }
 
 // GetKind returns the value of Kind.
@@ -60368,11 +60444,6 @@ func (s *SesCompatibleConfig) GetConfigurationSet() NilSesConfigurationSetName {
 	return s.ConfigurationSet
 }
 
-// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
-func (s *SesCompatibleConfig) GetConfigurationSetMissing() bool {
-	return s.ConfigurationSetMissing
-}
-
 // SetKind sets the value of Kind.
 func (s *SesCompatibleConfig) SetKind(val SesCompatibleConfigKind) {
 	s.Kind = val
@@ -60406,11 +60477,6 @@ func (s *SesCompatibleConfig) SetAccessKeyIdLast4(val NilString) {
 // SetConfigurationSet sets the value of ConfigurationSet.
 func (s *SesCompatibleConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
 	s.ConfigurationSet = val
-}
-
-// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
-func (s *SesCompatibleConfig) SetConfigurationSetMissing(val bool) {
-	s.ConfigurationSetMissing = val
 }
 
 type SesCompatibleConfigKind string
@@ -60458,10 +60524,6 @@ type SesConfig struct {
 	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
 	// The SES configuration set every send names; empty when sends go through the account's default pool.
 	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
-	// True when SES said, at the last save, that it has no configuration set of that name: SES refuses
-	// every message that names it, and a refused message is not sent again, until the set exists. False
-	// when no set is named or SES did not answer.
-	ConfigurationSetMissing bool `json:"configurationSetMissing"`
 }
 
 // GetKind returns the value of Kind.
@@ -60494,11 +60556,6 @@ func (s *SesConfig) GetConfigurationSet() NilSesConfigurationSetName {
 	return s.ConfigurationSet
 }
 
-// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
-func (s *SesConfig) GetConfigurationSetMissing() bool {
-	return s.ConfigurationSetMissing
-}
-
 // SetKind sets the value of Kind.
 func (s *SesConfig) SetKind(val SesConfigKind) {
 	s.Kind = val
@@ -60527,11 +60584,6 @@ func (s *SesConfig) SetAccessKeyIdLast4(val NilString) {
 // SetConfigurationSet sets the value of ConfigurationSet.
 func (s *SesConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
 	s.ConfigurationSet = val
-}
-
-// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
-func (s *SesConfig) SetConfigurationSetMissing(val bool) {
-	s.ConfigurationSetMissing = val
 }
 
 type SesConfigKind string

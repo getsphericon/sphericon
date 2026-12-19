@@ -1932,7 +1932,6 @@ func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.Redacte
 	siteapiSiteConnectedSesConfig.From = site.EmailAddress(source.From)
 	siteapiSiteConnectedSesConfig.FromName = source.FromName
 	siteapiSiteConnectedSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	siteapiSiteConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	siteapiSiteConnectedSesConfig.Compatible = source.Compatible()
 	return siteapiSiteConnectedSesConfig
 }
@@ -1984,6 +1983,12 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 		siteapiConnectionCheck.Features = make([]site.ConnectionFeatureCheck, len(source.Features))
 		for j := 0; j < len(source.Features); j++ {
 			siteapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
+		}
+	}
+	if source.Warnings != nil {
+		siteapiConnectionCheck.Warnings = make([]site.SenderWarning, len(source.Warnings))
+		for k := 0; k < len(source.Warnings); k++ {
+			siteapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 		}
 	}
 	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
@@ -4170,13 +4175,19 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 		return siteapiSiteIntegrationResource, err
 	}
 	siteapiSiteIntegrationResource.Config = siteapiSiteIntegrationConfig
+	if source.Warnings != nil {
+		siteapiSiteIntegrationResource.Warnings = make([]site.SenderWarning, len(source.Warnings))
+		for i := 0; i < len(source.Warnings); i++ {
+			siteapiSiteIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
+		}
+	}
 	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(source, context)
 	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(source, context)
 	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	if source.InboundAdapters != nil {
 		siteapiSiteIntegrationResource.InboundAdapters = make([]site.InboundAdapterName, len(source.InboundAdapters))
-		for i := 0; i < len(source.InboundAdapters); i++ {
-			siteapiSiteIntegrationResource.InboundAdapters[i] = c.InboundAdapterNameToResource(source.InboundAdapters[i])
+		for j := 0; j < len(source.InboundAdapters); j++ {
+			siteapiSiteIntegrationResource.InboundAdapters[j] = c.InboundAdapterNameToResource(source.InboundAdapters[j])
 		}
 	}
 	siteapiSiteIntegrationResource.HookUrl = source.HookURL
@@ -6601,6 +6612,22 @@ func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) si
 	siteapiSendCap.SentLast24h = count(source.Sent24h)
 	return siteapiSendCap
 }
+func (c *ConverterImpl) SenderWarningCodeToResource(source connections.WarningCode) site.SenderWarningCode {
+	var siteapiSenderWarningCode site.SenderWarningCode
+	switch source {
+	case connections.WarningSettingNotFound:
+		siteapiSenderWarningCode = site.SenderWarningCodeSettingNotFound
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSenderWarningCode
+}
+func (c *ConverterImpl) SenderWarningToResource(source connections.CheckWarning) site.SenderWarning {
+	var siteapiSenderWarning site.SenderWarning
+	siteapiSenderWarning.Code = c.SenderWarningCodeToResource(source.Code)
+	siteapiSenderWarning.Property = source.Property
+	return siteapiSenderWarning
+}
 func (c *ConverterImpl) SendingDomainEnvelopeStateToResource(source sendingdomains.EnvelopeState) site.SendingDomainEnvelopeState {
 	var siteapiSendingDomainEnvelopeState site.SendingDomainEnvelopeState
 	switch source {
@@ -6872,7 +6899,6 @@ func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.Redact
 	siteapiSiteSesCompatibleConfig.From = site.EmailAddress(source.From)
 	siteapiSiteSesCompatibleConfig.FromName = source.FromName
 	siteapiSiteSesCompatibleConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	siteapiSiteSesCompatibleConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	return siteapiSiteSesCompatibleConfig
 }
 func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SiteSesConfig {
@@ -6885,7 +6911,6 @@ func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) sit
 	siteapiSiteSesConfig.From = site.EmailAddress(source.From)
 	siteapiSiteSesConfig.FromName = source.FromName
 	siteapiSiteSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
-	siteapiSiteSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	return siteapiSiteSesConfig
 }
 func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist) site.SiteSetupProgress {
