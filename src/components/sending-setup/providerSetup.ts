@@ -63,6 +63,30 @@ export function advancedConfigFields(tile: ConnectTile) {
     .map((name) => `config.${name}`)
 }
 
+const SENDER_CHANNELS: IntegrationChannel[] = ['email', 'sms', 'telegram']
+
+const CAPABILITY_OF_CHANNEL: Record<IntegrationChannel, ProviderCapability> = {
+  email: 'emailSend',
+  sms: 'smsSend',
+  telegram: 'telegramBot',
+}
+
+// The use schema of the Provider's sender on the Channel, '' when it publishes none (ADR 0319).
+export function senderUseSchema(provider: SiteProviderCatalogEntry, channel: IntegrationChannel) {
+  return provider.useSchemas[CAPABILITY_OF_CHANNEL[channel]] ?? ''
+}
+
+// The Channels whose senders are drawn from the Provider's use schema: the ones it publishes a
+// schema for that no typed kind serves for it. The typed kinds keep their own Channel until a later
+// ticket moves it onto the generic sender (ADR 0319, expand).
+export function genericSenderChannels(provider: SiteProviderCatalogEntry) {
+  const tile = sendingProviderTile(provider)
+  const typed = tile && CONNECTED_SENDER_CHANNEL[tile]
+  return SENDER_CHANNELS.filter(
+    (channel) => channel !== typed && senderUseSchema(provider, channel) !== '',
+  )
+}
+
 export function usesConnectionSettings(setup: ProviderSetup) {
   return senderSetups.has(setup)
 }

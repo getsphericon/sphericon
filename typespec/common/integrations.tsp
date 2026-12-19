@@ -172,6 +172,9 @@ enum IntegrationProvider {
 
   /** An SMS route through a Connection, whichever provider the Connection is of. */
   sms,
+
+  /** A sender of any Provider, checked by the Provider's use schema (ADR 0319). */
+  generic,
 }
 
 /** Where an effective Provider limit comes from */

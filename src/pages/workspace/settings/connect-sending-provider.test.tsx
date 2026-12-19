@@ -60,6 +60,13 @@ const smtp: SiteProviderCatalogEntry = {
     },
   }),
   smsSendSchema: '',
+  setupKind: 'accountSchema',
+  useSchemas: {},
+  sendersPerAccount: 'many',
+  accountNoun: 'account',
+  accountNounPlural: 'accounts',
+  builtIn: false,
+  inboundAdapters: [],
   logoHash: '',
 }
 

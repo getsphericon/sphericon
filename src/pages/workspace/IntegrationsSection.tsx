@@ -201,6 +201,8 @@ function IntegrationsList({
                         return config.from
                       case 'connectedSms':
                         return config.settings.from
+                      case 'generic':
+                        return config.address
                       case 'telegram':
                       case 'connectedTelegram':
                         return `@${config.username}`

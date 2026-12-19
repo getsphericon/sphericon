@@ -386,6 +386,13 @@ export const SMTP_SETUP_PROVIDER: SiteProviderCatalogEntry = {
     properties: { host: { type: 'string', title: 'Server host' } },
   }),
   smsSendSchema: '',
+  setupKind: 'accountSchema',
+  useSchemas: {},
+  sendersPerAccount: 'many',
+  accountNoun: 'account',
+  accountNounPlural: 'accounts',
+  builtIn: false,
+  inboundAdapters: [],
   logoHash: '',
 }
 
@@ -893,6 +900,13 @@ export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
   documentationUrl: '',
   accountSchema: '',
   smsSendSchema: '',
+  setupKind: 'oauth',
+  useSchemas: {},
+  sendersPerAccount: 'many',
+  accountNoun: 'account',
+  accountNounPlural: 'accounts',
+  builtIn: false,
+  inboundAdapters: [],
   logoHash: '',
   maturity: 'stable',
 }

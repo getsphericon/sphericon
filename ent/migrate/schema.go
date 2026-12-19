@@ -2938,7 +2938,7 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
-		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "inbox", "telegram", "sms"}},
+		{Name: "provider", Type: field.TypeEnum, Enums: []string{"smtp", "ses", "inbox", "telegram", "sms", "generic"}},
 		{Name: "config_encrypted", Type: field.TypeString},
 		{Name: "inbound_adapter", Type: field.TypeEnum, Nullable: true, Enums: []string{"ses", "postmark", "mailgun", "telegram"}},
 		{Name: "inbound_form", Type: field.TypeEnum, Nullable: true, Enums: []string{"sns", "eventPublishing"}},

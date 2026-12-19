@@ -35777,7 +35777,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "sms"],
+        "enum": ["smtp", "ses", "inbox", "telegram", "sms", "generic"],
         "description": "Concrete sending provider"
       },
       "IntegrationResource": {

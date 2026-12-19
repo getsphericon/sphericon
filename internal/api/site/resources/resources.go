@@ -3471,6 +3471,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindSMS:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
+	case integrations.KindGeneric:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteGenericConfigSiteIntegrationConfigSum(genericConfigResource(*cfg.Generic))}, nil
 	}
 	return siteapi.SiteIntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }

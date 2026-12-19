@@ -13202,6 +13202,67 @@ func (s *DryRunRuleInput) Validate() error {
 	return nil
 }
 
+func (s *EditableGenericSenderSettings) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EditableGenericSenderSettingsKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *EditableSenderConfig) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13227,6 +13288,11 @@ func (s *EditableSenderConfig) Validate() error {
 
 func (s EditableSenderConfigSum) Validate() error {
 	switch s.Type {
+	case EditableGenericSenderSettingsEditableSenderConfigSum:
+		if err := s.EditableGenericSenderSettings.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case EditableSmtpSenderSettingsEditableSenderConfigSum:
 		if err := s.EditableSmtpSenderSettings.Validate(); err != nil {
 			return err
@@ -18268,6 +18334,8 @@ func (s IntegrationProvider) Validate() error {
 	case "telegram":
 		return nil
 	case "sms":
+		return nil
+	case "generic":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -32665,6 +32733,11 @@ func (s SiteCreateIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SiteGenericConfigInputSiteCreateIntegrationConfigInputSum:
+		if err := s.SiteGenericConfigInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -35106,6 +35179,128 @@ func (s *SiteForgotPasswordInput) Validate() error {
 	return nil
 }
 
+func (s *SiteGenericConfig) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteGenericConfigInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConnectionId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteGenericConfigInputKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SiteGenericConfigKind) Validate() error {
+	switch s {
+	case "generic":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteHeldOptOut) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -35479,6 +35674,11 @@ func (s SiteIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SiteGenericConfigInputSiteIntegrationConfigInputSum:
+		if err := s.SiteGenericConfigInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -35528,6 +35728,11 @@ func (s SiteIntegrationConfigSum) Validate() error {
 		return nil
 	case SiteConnectedSesConfigSiteIntegrationConfigSum:
 		if err := s.SiteConnectedSesConfig.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteGenericConfigSiteIntegrationConfigSum:
+		if err := s.SiteGenericConfig.Validate(); err != nil {
 			return err
 		}
 		return nil

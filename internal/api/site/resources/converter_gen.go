@@ -4092,6 +4092,8 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) si
 func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider) site.IntegrationProvider {
 	var siteapiIntegrationProvider site.IntegrationProvider
 	switch source {
+	case providers.Generic:
+		siteapiIntegrationProvider = site.IntegrationProviderGeneric
 	case providers.Inbox:
 		siteapiIntegrationProvider = site.IntegrationProviderInbox
 	case providers.SES:

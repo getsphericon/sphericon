@@ -119,6 +119,8 @@ func kindOf(p providers.Provider) (providerKind, error) {
 		}, nil
 	case providers.SMS:
 		return providerKind{redact: redactSMS, repoint: (*Module).repointSMSCallback}, nil
+	case providers.Generic:
+		return providerKind{redact: redactGeneric}, nil
 	}
 	return providerKind{}, errUnknownProvider
 }
@@ -169,6 +171,7 @@ const (
 	KindInbox         ConfigKind = "inbox"
 	KindTelegram      ConfigKind = "telegram"
 	KindSMS           ConfigKind = "connectedSms"
+	KindGeneric       ConfigKind = "generic"
 )
 
 // Kind is the kind of the config a read returns; empty when it holds none.
@@ -184,6 +187,8 @@ func (c RedactedConfig) Kind() ConfigKind {
 		return KindTelegram
 	case c.SMS != nil:
 		return KindSMS
+	case c.Generic != nil:
+		return KindGeneric
 	}
 	return ""
 }

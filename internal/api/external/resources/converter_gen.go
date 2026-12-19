@@ -2754,6 +2754,8 @@ func (c *ConverterImpl) IntegrationList(source pagination.NewestPage[integration
 func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider) external.IntegrationProvider {
 	var externalapiIntegrationProvider external.IntegrationProvider
 	switch source {
+	case providers.Generic:
+		externalapiIntegrationProvider = external.IntegrationProviderGeneric
 	case providers.Inbox:
 		externalapiIntegrationProvider = external.IntegrationProviderInbox
 	case providers.SES:

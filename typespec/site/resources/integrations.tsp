@@ -135,6 +135,36 @@ model SiteTelegramConfig {
   username: string;
 }
 
+/** The values of a sender's fields, by the property names of the Provider's use schema. */
+@openMap
+model SiteSenderValues is Record<string>;
+
+/** A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319). */
+@takesTheRead(SiteGenericConfig)
+model SiteGenericConfigInput {
+  kind: "generic";
+
+  /** The Provider's id, as the provider catalog names it. */
+  providerId: string;
+
+  /** The Connection the sender sends through; omitted for a Built-in provider. */
+  connectionId?: EntityId;
+
+  /** The Channel the sender sends on. */
+  channel: IntegrationChannel;
+
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  values: SiteSenderValues;
+}
+
+/** A sender of any Provider as the console reads it. */
+model SiteGenericConfig {
+  ...SiteGenericConfigInput;
+
+  /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
+  address: string;
+}
+
 /** An Integration's config as the console reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfig {
@@ -147,6 +177,7 @@ union SiteIntegrationConfig {
   connectedTelegram: ConnectedTelegramConfig,
   connectedSms: ConnectedSmsConfig,
   connectedSes: SiteConnectedSesConfig,
+  generic: SiteGenericConfig,
 }
 
 /** An Integration's config as the console writes it, discriminated by `kind` */
@@ -156,6 +187,7 @@ union SiteIntegrationConfigInput {
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
   connectedSes: SiteConnectedSesConfigInput,
+  generic: SiteGenericConfigInput,
 }
 
 /** The Connection and sender settings used to create an Integration */
@@ -166,6 +198,7 @@ union SiteCreateIntegrationConfigInput {
   connectedTelegram: ConnectedTelegramConfigInput,
   connectedSms: ConnectedSmsConfigInput,
   connectedSes: SiteConnectedSesConfigInput,
+  generic: SiteGenericConfigInput,
 }
 
 // The console reads an Integration's Inbound adapter in the shape it writes it, as it does its
@@ -402,8 +435,13 @@ model EditableTelegramSenderSettings {
   ...ConnectedTelegramConfigInput;
 }
 
+model EditableGenericSenderSettings {
+  ...SiteGenericConfigInput;
+}
+
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union EditableSenderConfig {
+  generic: EditableGenericSenderSettings,
   connectedSmtp: EditableSmtpSenderSettings,
   connectedSes: EditableSesSenderSettings,
   connectedSms: EditableSmsSenderSettings,

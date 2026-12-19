@@ -25128,6 +25128,104 @@ func (s *DryRunRuleInput) SetEventId(val EntityId) {
 	s.EventId = val
 }
 
+// Ref: #/components/schemas/EditableGenericSenderSettings
+type EditableGenericSenderSettings struct {
+	Kind EditableGenericSenderSettingsKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Connection the sender sends through; omitted for a Built-in provider.
+	ConnectionId OptEntityId `json:"connectionId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
+	Values SiteSenderValues `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *EditableGenericSenderSettings) GetKind() EditableGenericSenderSettingsKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *EditableGenericSenderSettings) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *EditableGenericSenderSettings) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// GetChannel returns the value of Channel.
+func (s *EditableGenericSenderSettings) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *EditableGenericSenderSettings) GetValues() SiteSenderValues {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *EditableGenericSenderSettings) SetKind(val EditableGenericSenderSettingsKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *EditableGenericSenderSettings) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *EditableGenericSenderSettings) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EditableGenericSenderSettings) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *EditableGenericSenderSettings) SetValues(val SiteSenderValues) {
+	s.Values = val
+}
+
+type EditableGenericSenderSettingsKind string
+
+const (
+	EditableGenericSenderSettingsKindGeneric EditableGenericSenderSettingsKind = "generic"
+)
+
+// AllValues returns all EditableGenericSenderSettingsKind values.
+func (EditableGenericSenderSettingsKind) AllValues() []EditableGenericSenderSettingsKind {
+	return []EditableGenericSenderSettingsKind{
+		EditableGenericSenderSettingsKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EditableGenericSenderSettingsKind) MarshalText() ([]byte, error) {
+	switch s {
+	case EditableGenericSenderSettingsKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EditableGenericSenderSettingsKind) UnmarshalText(data []byte) error {
+	switch EditableGenericSenderSettingsKind(data) {
+	case EditableGenericSenderSettingsKindGeneric:
+		*s = EditableGenericSenderSettingsKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/EditableSenderConfig
 type EditableSenderConfig struct {
 	OneOf EditableSenderConfigSum
@@ -25147,6 +25245,7 @@ func (s *EditableSenderConfig) SetOneOf(val EditableSenderConfigSum) {
 type EditableSenderConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                           EditableSenderConfigSumType
+	EditableGenericSenderSettings  EditableGenericSenderSettings
 	EditableSmtpSenderSettings     EditableSmtpSenderSettings
 	EditableSesSenderSettings      EditableSesSenderSettings
 	EditableSmsSenderSettings      EditableSmsSenderSettings
@@ -25158,11 +25257,17 @@ type EditableSenderConfigSumType string
 
 // Possible values for EditableSenderConfigSumType.
 const (
+	EditableGenericSenderSettingsEditableSenderConfigSum  EditableSenderConfigSumType = "generic"
 	EditableSmtpSenderSettingsEditableSenderConfigSum     EditableSenderConfigSumType = "connectedSmtp"
 	EditableSesSenderSettingsEditableSenderConfigSum      EditableSenderConfigSumType = "connectedSes"
 	EditableSmsSenderSettingsEditableSenderConfigSum      EditableSenderConfigSumType = "connectedSms"
 	EditableTelegramSenderSettingsEditableSenderConfigSum EditableSenderConfigSumType = "connectedTelegram"
 )
+
+// IsEditableGenericSenderSettings reports whether EditableSenderConfigSum is EditableGenericSenderSettings.
+func (s EditableSenderConfigSum) IsEditableGenericSenderSettings() bool {
+	return s.Type == EditableGenericSenderSettingsEditableSenderConfigSum
+}
 
 // IsEditableSmtpSenderSettings reports whether EditableSenderConfigSum is EditableSmtpSenderSettings.
 func (s EditableSenderConfigSum) IsEditableSmtpSenderSettings() bool {
@@ -25182,6 +25287,27 @@ func (s EditableSenderConfigSum) IsEditableSmsSenderSettings() bool {
 // IsEditableTelegramSenderSettings reports whether EditableSenderConfigSum is EditableTelegramSenderSettings.
 func (s EditableSenderConfigSum) IsEditableTelegramSenderSettings() bool {
 	return s.Type == EditableTelegramSenderSettingsEditableSenderConfigSum
+}
+
+// SetEditableGenericSenderSettings sets EditableSenderConfigSum to EditableGenericSenderSettings.
+func (s *EditableSenderConfigSum) SetEditableGenericSenderSettings(v EditableGenericSenderSettings) {
+	s.Type = EditableGenericSenderSettingsEditableSenderConfigSum
+	s.EditableGenericSenderSettings = v
+}
+
+// GetEditableGenericSenderSettings returns EditableGenericSenderSettings and true boolean if EditableSenderConfigSum is EditableGenericSenderSettings.
+func (s EditableSenderConfigSum) GetEditableGenericSenderSettings() (v EditableGenericSenderSettings, ok bool) {
+	if !s.IsEditableGenericSenderSettings() {
+		return v, false
+	}
+	return s.EditableGenericSenderSettings, true
+}
+
+// NewEditableGenericSenderSettingsEditableSenderConfigSum returns new EditableSenderConfigSum from EditableGenericSenderSettings.
+func NewEditableGenericSenderSettingsEditableSenderConfigSum(v EditableGenericSenderSettings) EditableSenderConfigSum {
+	var s EditableSenderConfigSum
+	s.SetEditableGenericSenderSettings(v)
+	return s
 }
 
 // SetEditableSmtpSenderSettings sets EditableSenderConfigSum to EditableSmtpSenderSettings.
@@ -34351,6 +34477,7 @@ const (
 	IntegrationProviderInbox    IntegrationProvider = "inbox"
 	IntegrationProviderTelegram IntegrationProvider = "telegram"
 	IntegrationProviderSMS      IntegrationProvider = "sms"
+	IntegrationProviderGeneric  IntegrationProvider = "generic"
 )
 
 // AllValues returns all IntegrationProvider values.
@@ -34361,6 +34488,7 @@ func (IntegrationProvider) AllValues() []IntegrationProvider {
 		IntegrationProviderInbox,
 		IntegrationProviderTelegram,
 		IntegrationProviderSMS,
+		IntegrationProviderGeneric,
 	}
 }
 
@@ -34376,6 +34504,8 @@ func (s IntegrationProvider) MarshalText() ([]byte, error) {
 	case IntegrationProviderTelegram:
 		return []byte(s), nil
 	case IntegrationProviderSMS:
+		return []byte(s), nil
+	case IntegrationProviderGeneric:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -34399,6 +34529,9 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 		return nil
 	case IntegrationProviderSMS:
 		*s = IntegrationProviderSMS
+		return nil
+	case IntegrationProviderGeneric:
+		*s = IntegrationProviderGeneric
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -76616,6 +76749,7 @@ type SiteCreateIntegrationConfigInputSum struct {
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 	SiteConnectedSesConfigInput  SiteConnectedSesConfigInput
+	SiteGenericConfigInput       SiteGenericConfigInput
 }
 
 // SiteCreateIntegrationConfigInputSumType is oneOf type of SiteCreateIntegrationConfigInputSum.
@@ -76628,6 +76762,7 @@ const (
 	ConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum      SiteCreateIntegrationConfigInputSumType = "connectedSms"
 	SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum  SiteCreateIntegrationConfigInputSumType = "connectedSes"
+	SiteGenericConfigInputSiteCreateIntegrationConfigInputSum       SiteCreateIntegrationConfigInputSumType = "generic"
 )
 
 // IsSiteConnectedSmtpConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
@@ -76653,6 +76788,11 @@ func (s SiteCreateIntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 // IsSiteConnectedSesConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteConnectedSesConfigInput.
 func (s SiteCreateIntegrationConfigInputSum) IsSiteConnectedSesConfigInput() bool {
 	return s.Type == SiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// IsSiteGenericConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteGenericConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteGenericConfigInput() bool {
+	return s.Type == SiteGenericConfigInputSiteCreateIntegrationConfigInputSum
 }
 
 // SetSiteConnectedSmtpConfigInput sets SiteCreateIntegrationConfigInputSum to SiteConnectedSmtpConfigInput.
@@ -76757,6 +76897,27 @@ func (s SiteCreateIntegrationConfigInputSum) GetSiteConnectedSesConfigInput() (v
 func NewSiteConnectedSesConfigInputSiteCreateIntegrationConfigInputSum(v SiteConnectedSesConfigInput) SiteCreateIntegrationConfigInputSum {
 	var s SiteCreateIntegrationConfigInputSum
 	s.SetSiteConnectedSesConfigInput(v)
+	return s
+}
+
+// SetSiteGenericConfigInput sets SiteCreateIntegrationConfigInputSum to SiteGenericConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteGenericConfigInput(v SiteGenericConfigInput) {
+	s.Type = SiteGenericConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteGenericConfigInput = v
+}
+
+// GetSiteGenericConfigInput returns SiteGenericConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteGenericConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteGenericConfigInput() (v SiteGenericConfigInput, ok bool) {
+	if !s.IsSiteGenericConfigInput() {
+		return v, false
+	}
+	return s.SiteGenericConfigInput, true
+}
+
+// NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteGenericConfigInput.
+func NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(v SiteGenericConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetSiteGenericConfigInput(v)
 	return s
 }
 
@@ -80188,6 +80349,218 @@ func (s *SiteForgotPasswordInput) SetTurnstileToken(val OptString) {
 	s.TurnstileToken = val
 }
 
+// A sender of any Provider as the console reads it.
+// Ref: #/components/schemas/SiteGenericConfig
+type SiteGenericConfig struct {
+	Kind SiteGenericConfigKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Connection the sender sends through; omitted for a Built-in provider.
+	ConnectionId OptEntityId `json:"connectionId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
+	Values SiteSenderValues `json:"values"`
+	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
+	Address string `json:"address"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteGenericConfig) GetKind() SiteGenericConfigKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *SiteGenericConfig) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SiteGenericConfig) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteGenericConfig) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *SiteGenericConfig) GetValues() SiteSenderValues {
+	return s.Values
+}
+
+// GetAddress returns the value of Address.
+func (s *SiteGenericConfig) GetAddress() string {
+	return s.Address
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteGenericConfig) SetKind(val SiteGenericConfigKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *SiteGenericConfig) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SiteGenericConfig) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteGenericConfig) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *SiteGenericConfig) SetValues(val SiteSenderValues) {
+	s.Values = val
+}
+
+// SetAddress sets the value of Address.
+func (s *SiteGenericConfig) SetAddress(val string) {
+	s.Address = val
+}
+
+// A sender of any Provider as the console writes it: the Channel, the Connection (absent for a
+// Built-in provider) and string values checked against the Provider's use schema for the Channel's
+// Capability (ADR 0319).
+// Ref: #/components/schemas/SiteGenericConfigInput
+type SiteGenericConfigInput struct {
+	Kind SiteGenericConfigInputKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Connection the sender sends through; omitted for a Built-in provider.
+	ConnectionId OptEntityId `json:"connectionId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
+	Values SiteSenderValues `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteGenericConfigInput) GetKind() SiteGenericConfigInputKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *SiteGenericConfigInput) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetConnectionId returns the value of ConnectionId.
+func (s *SiteGenericConfigInput) GetConnectionId() OptEntityId {
+	return s.ConnectionId
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteGenericConfigInput) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *SiteGenericConfigInput) GetValues() SiteSenderValues {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteGenericConfigInput) SetKind(val SiteGenericConfigInputKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *SiteGenericConfigInput) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetConnectionId sets the value of ConnectionId.
+func (s *SiteGenericConfigInput) SetConnectionId(val OptEntityId) {
+	s.ConnectionId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteGenericConfigInput) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *SiteGenericConfigInput) SetValues(val SiteSenderValues) {
+	s.Values = val
+}
+
+type SiteGenericConfigInputKind string
+
+const (
+	SiteGenericConfigInputKindGeneric SiteGenericConfigInputKind = "generic"
+)
+
+// AllValues returns all SiteGenericConfigInputKind values.
+func (SiteGenericConfigInputKind) AllValues() []SiteGenericConfigInputKind {
+	return []SiteGenericConfigInputKind{
+		SiteGenericConfigInputKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteGenericConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteGenericConfigInputKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteGenericConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteGenericConfigInputKind(data) {
+	case SiteGenericConfigInputKindGeneric:
+		*s = SiteGenericConfigInputKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SiteGenericConfigKind string
+
+const (
+	SiteGenericConfigKindGeneric SiteGenericConfigKind = "generic"
+)
+
+// AllValues returns all SiteGenericConfigKind values.
+func (SiteGenericConfigKind) AllValues() []SiteGenericConfigKind {
+	return []SiteGenericConfigKind{
+		SiteGenericConfigKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteGenericConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteGenericConfigKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteGenericConfigKind) UnmarshalText(data []byte) error {
+	switch SiteGenericConfigKind(data) {
+	case SiteGenericConfigKindGeneric:
+		*s = SiteGenericConfigKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // An opt-out that stands for a looked-up address or number: what it is of, how and when the person
 // stopped.
 // Ref: #/components/schemas/SiteHeldOptOut
@@ -80971,6 +81344,7 @@ type SiteIntegrationConfigInputSum struct {
 	ConnectedTelegramConfigInput ConnectedTelegramConfigInput
 	ConnectedSmsConfigInput      ConnectedSmsConfigInput
 	SiteConnectedSesConfigInput  SiteConnectedSesConfigInput
+	SiteGenericConfigInput       SiteGenericConfigInput
 }
 
 // SiteIntegrationConfigInputSumType is oneOf type of SiteIntegrationConfigInputSum.
@@ -80982,6 +81356,7 @@ const (
 	ConnectedTelegramConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "connectedTelegram"
 	ConnectedSmsConfigInputSiteIntegrationConfigInputSum      SiteIntegrationConfigInputSumType = "connectedSms"
 	SiteConnectedSesConfigInputSiteIntegrationConfigInputSum  SiteIntegrationConfigInputSumType = "connectedSes"
+	SiteGenericConfigInputSiteIntegrationConfigInputSum       SiteIntegrationConfigInputSumType = "generic"
 )
 
 // IsSiteConnectedSmtpConfigInput reports whether SiteIntegrationConfigInputSum is SiteConnectedSmtpConfigInput.
@@ -81002,6 +81377,11 @@ func (s SiteIntegrationConfigInputSum) IsConnectedSmsConfigInput() bool {
 // IsSiteConnectedSesConfigInput reports whether SiteIntegrationConfigInputSum is SiteConnectedSesConfigInput.
 func (s SiteIntegrationConfigInputSum) IsSiteConnectedSesConfigInput() bool {
 	return s.Type == SiteConnectedSesConfigInputSiteIntegrationConfigInputSum
+}
+
+// IsSiteGenericConfigInput reports whether SiteIntegrationConfigInputSum is SiteGenericConfigInput.
+func (s SiteIntegrationConfigInputSum) IsSiteGenericConfigInput() bool {
+	return s.Type == SiteGenericConfigInputSiteIntegrationConfigInputSum
 }
 
 // SetSiteConnectedSmtpConfigInput sets SiteIntegrationConfigInputSum to SiteConnectedSmtpConfigInput.
@@ -81088,6 +81468,27 @@ func NewSiteConnectedSesConfigInputSiteIntegrationConfigInputSum(v SiteConnected
 	return s
 }
 
+// SetSiteGenericConfigInput sets SiteIntegrationConfigInputSum to SiteGenericConfigInput.
+func (s *SiteIntegrationConfigInputSum) SetSiteGenericConfigInput(v SiteGenericConfigInput) {
+	s.Type = SiteGenericConfigInputSiteIntegrationConfigInputSum
+	s.SiteGenericConfigInput = v
+}
+
+// GetSiteGenericConfigInput returns SiteGenericConfigInput and true boolean if SiteIntegrationConfigInputSum is SiteGenericConfigInput.
+func (s SiteIntegrationConfigInputSum) GetSiteGenericConfigInput() (v SiteGenericConfigInput, ok bool) {
+	if !s.IsSiteGenericConfigInput() {
+		return v, false
+	}
+	return s.SiteGenericConfigInput, true
+}
+
+// NewSiteGenericConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from SiteGenericConfigInput.
+func NewSiteGenericConfigInputSiteIntegrationConfigInputSum(v SiteGenericConfigInput) SiteIntegrationConfigInputSum {
+	var s SiteIntegrationConfigInputSum
+	s.SetSiteGenericConfigInput(v)
+	return s
+}
+
 // SiteIntegrationConfigSum represents sum type.
 type SiteIntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -81101,6 +81502,7 @@ type SiteIntegrationConfigSum struct {
 	ConnectedTelegramConfig ConnectedTelegramConfig
 	ConnectedSmsConfig      ConnectedSmsConfig
 	SiteConnectedSesConfig  SiteConnectedSesConfig
+	SiteGenericConfig       SiteGenericConfig
 }
 
 // SiteIntegrationConfigSumType is oneOf type of SiteIntegrationConfigSum.
@@ -81117,6 +81519,7 @@ const (
 	ConnectedTelegramConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "connectedTelegram"
 	ConnectedSmsConfigSiteIntegrationConfigSum      SiteIntegrationConfigSumType = "connectedSms"
 	SiteConnectedSesConfigSiteIntegrationConfigSum  SiteIntegrationConfigSumType = "connectedSes"
+	SiteGenericConfigSiteIntegrationConfigSum       SiteIntegrationConfigSumType = "generic"
 )
 
 // IsSiteConnectedSmtpConfig reports whether SiteIntegrationConfigSum is SiteConnectedSmtpConfig.
@@ -81162,6 +81565,11 @@ func (s SiteIntegrationConfigSum) IsConnectedSmsConfig() bool {
 // IsSiteConnectedSesConfig reports whether SiteIntegrationConfigSum is SiteConnectedSesConfig.
 func (s SiteIntegrationConfigSum) IsSiteConnectedSesConfig() bool {
 	return s.Type == SiteConnectedSesConfigSiteIntegrationConfigSum
+}
+
+// IsSiteGenericConfig reports whether SiteIntegrationConfigSum is SiteGenericConfig.
+func (s SiteIntegrationConfigSum) IsSiteGenericConfig() bool {
+	return s.Type == SiteGenericConfigSiteIntegrationConfigSum
 }
 
 // SetSiteConnectedSmtpConfig sets SiteIntegrationConfigSum to SiteConnectedSmtpConfig.
@@ -81350,6 +81758,27 @@ func (s SiteIntegrationConfigSum) GetSiteConnectedSesConfig() (v SiteConnectedSe
 func NewSiteConnectedSesConfigSiteIntegrationConfigSum(v SiteConnectedSesConfig) SiteIntegrationConfigSum {
 	var s SiteIntegrationConfigSum
 	s.SetSiteConnectedSesConfig(v)
+	return s
+}
+
+// SetSiteGenericConfig sets SiteIntegrationConfigSum to SiteGenericConfig.
+func (s *SiteIntegrationConfigSum) SetSiteGenericConfig(v SiteGenericConfig) {
+	s.Type = SiteGenericConfigSiteIntegrationConfigSum
+	s.SiteGenericConfig = v
+}
+
+// GetSiteGenericConfig returns SiteGenericConfig and true boolean if SiteIntegrationConfigSum is SiteGenericConfig.
+func (s SiteIntegrationConfigSum) GetSiteGenericConfig() (v SiteGenericConfig, ok bool) {
+	if !s.IsSiteGenericConfig() {
+		return v, false
+	}
+	return s.SiteGenericConfig, true
+}
+
+// NewSiteGenericConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteGenericConfig.
+func NewSiteGenericConfigSiteIntegrationConfigSum(v SiteGenericConfig) SiteIntegrationConfigSum {
+	var s SiteIntegrationConfigSum
+	s.SetSiteGenericConfig(v)
 	return s
 }
 
@@ -90862,6 +91291,19 @@ func (s *SiteSegmentsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteSegmentsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// The values of a sender's fields, by the property names of the Provider's use schema.
+// Ref: #/components/schemas/SiteSenderValues
+type SiteSenderValues map[string]string
+
+func (s *SiteSenderValues) init() SiteSenderValues {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
 }
 
 // A Sending domain and guidance based on its recent email traffic.
