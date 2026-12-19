@@ -202,10 +202,12 @@ PGDATABASE = "{% set n = config_root | basename | lower | slugify | replace(from
 SPHERICON_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ env.PGPORT }}/{{ env.PGDATABASE }}?sslmode=disable"
 # Every database of this checkout; db:up creates them, worktrees:gc keeps them.
 SPHERICON_DB_NAMES = "{{ env.PGDATABASE }} {{ env.PGDATABASE }}_test {{ env.PGDATABASE }}_e2e {{ env.PGDATABASE }}_diff"
-# Set SPHERICON_TEST_DATABASE_URL / SPHERICON_E2E_DATABASE_URL / SPHERICON_DIFF_DATABASE_URL in the environment to use other databases.
-SPHERICON_TEST_DATABASE_URL = "{{ get_env(name='SPHERICON_TEST_DATABASE_URL', default='postgres://' ~ env.PGUSER ~ '@' ~ env.PGHOST ~ ':' ~ env.PGPORT ~ '/' ~ env.PGDATABASE ~ '_test?sslmode=disable') }}"
-SPHERICON_E2E_DATABASE_URL = "{{ get_env(name='SPHERICON_E2E_DATABASE_URL', default='postgres://' ~ env.PGUSER ~ '@' ~ env.PGHOST ~ ':' ~ env.PGPORT ~ '/' ~ env.PGDATABASE ~ '_e2e?sslmode=disable') }}"
-SPHERICON_DIFF_DATABASE_URL = "{{ get_env(name='SPHERICON_DIFF_DATABASE_URL', default='postgres://' ~ env.PGUSER ~ '@' ~ env.PGHOST ~ ':' ~ env.PGPORT ~ '/' ~ env.PGDATABASE ~ '_diff?sslmode=disable') }}"
+# Derived like SPHERICON_DATABASE_URL, never read from the environment: an inherited value names
+# another checkout's database (a shell or the shared pitchfork supervisor started in another
+# worktree passes its own on).
+SPHERICON_TEST_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ env.PGPORT }}/{{ env.PGDATABASE }}_test?sslmode=disable"
+SPHERICON_E2E_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ env.PGPORT }}/{{ env.PGDATABASE }}_e2e?sslmode=disable"
+SPHERICON_DIFF_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ env.PGPORT }}/{{ env.PGDATABASE }}_diff?sslmode=disable"
 
 # --- dev stack (replaces docker compose) -----------------------------------------
 # `mise run dev` runs db:up, then `mise daemons start caddy`, which brings up everything below
