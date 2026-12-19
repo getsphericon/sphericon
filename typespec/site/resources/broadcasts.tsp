@@ -247,6 +247,18 @@ model SiteBroadcastStateOf<Figures> {
   stats: Figures;
 }
 
+/** The segment a broadcast goes to as its list names it (ADR 0316): the segment's own current name, read live, so a rename shows at once; no broadcast keeps a copy of it */
+model SiteBroadcastSegment {
+  /** Unique identifier of the segment */
+  id: EntityId;
+
+  /** The segment's current name */
+  name: Name;
+
+  /** When the segment was archived; null while it is not */
+  archivedAt: Timestamp | null;
+}
+
 /**
  * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
  * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
@@ -267,7 +279,7 @@ model SiteBroadcastSummary {
   channel: BroadcastChannel;
 
   /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0202) */
-  segmentId: EntityId | null;
+  segment: SiteBroadcastSegment | null;
 
   /** The topic the broadcast belongs to (ADR 0276); null for none */
   topicId: EntityId | null;

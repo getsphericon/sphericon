@@ -5,8 +5,11 @@ package segments
 import (
 	"context"
 	"errors"
+	"fmt"
 	"iter"
 	"time"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -115,6 +118,20 @@ func refused(err error) error {
 func (s *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
 	seg, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).WithAuthors(ent.SegmentAuthorsEarliestFirst).Only(ctx)
 	return seg, db.NotFoundAs(err, ErrNotFound)
+}
+
+// ByIDs returns the Workspace's Segments of the ids, archived or not, keyed by id, each with its id,
+// name and archive time only, in one read: an id the Workspace has no Segment of is not a key.
+func (s *Module) ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[int64]*ent.Segment, error) {
+	if len(ids) == 0 {
+		return map[int64]*ent.Segment{}, nil
+	}
+	found, err := ws.Segment().QueryWithArchived().Where(segment.IDIn(ids...)).
+		Select(segment.FieldID, segment.FieldName, segment.FieldArchivedAt).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("look up segments: %w", err)
+	}
+	return lo.KeyBy(found, func(seg *ent.Segment) int64 { return seg.ID }), nil
 }
 
 // RefuseArchived is ErrArchived for an archived Segment, which is read-only until it is unarchived:

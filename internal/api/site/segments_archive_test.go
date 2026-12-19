@@ -95,7 +95,7 @@ func TestSiteSegmentOfAScheduledBroadcastIsArchived(t *testing.T) {
 	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastScheduledRenewalID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, b.SendState)
-	assert.Equal(t, idStr(fixtures.SegmentRenewalAudienceID), b.SegmentId.Value)
+	assert.Equal(t, idStr(fixtures.SegmentRenewalAudienceID), b.Segment.Value.ID)
 }
 
 // A Segment that only a failed or sent Broadcast used is archived; the Broadcast keeps its
@@ -140,11 +140,11 @@ func TestSiteSentBroadcastStillNamesItsArchivedSegment(t *testing.T) {
 
 	broadcast, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastArchivedID)})
 	require.NoError(t, err)
-	segmentID, ok := broadcast.SegmentId.Get()
+	segment, ok := broadcast.Segment.Get()
 	require.True(t, ok)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.SegmentArchivedID), segmentID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.SegmentArchivedID), segment.ID)
 
-	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: segmentID})
+	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: segment.ID})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.SegmentArchivedName, seg.Name)
 }

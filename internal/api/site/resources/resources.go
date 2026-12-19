@@ -624,7 +624,10 @@ type Converter interface {
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
+	// goverter:map Segment | nilBroadcastSegment
 	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
+	// The Segment a Broadcast goes to as its summary names it (ADR 0316).
+	BroadcastSegmentToResource(source broadcasts.SegmentRef) siteapi.SiteBroadcastSegment
 	// The email content of an email Broadcast, which its resource carries: its document of Email
 	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
@@ -1958,6 +1961,11 @@ func heldTopicName(t *ent.Topic) siteapi.NilString {
 // nilEventReference is null on an Event that names no such record.
 func nilEventReference(c Converter, v *eventlog.Reference) siteapi.NilSiteEventReference {
 	return convert.NilVia[siteapi.NilSiteEventReference](v, c.EventReferenceToResource)
+}
+
+// nilBroadcastSegment is null for a Broadcast whose audience is not chosen.
+func nilBroadcastSegment(c Converter, v *broadcasts.SegmentRef) siteapi.NilSiteBroadcastSegment {
+	return convert.NilVia[siteapi.NilSiteBroadcastSegment](v, c.BroadcastSegmentToResource)
 }
 
 // nilEventBroadcastReference is null on an Event that names no Broadcast the Workspace has.

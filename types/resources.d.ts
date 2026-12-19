@@ -1155,6 +1155,7 @@ export default interface Resources {
         "lookupFailed": "Could not load selected segment",
         "more": "Load more segments",
         "noChoices": "No segments found",
+        "none": "—",
         "placeholder": "Choose a segment",
         "retryLookup": "Retry loading selected segment",
         "search": "Search segments",

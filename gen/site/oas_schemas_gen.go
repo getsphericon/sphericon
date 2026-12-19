@@ -42332,6 +42332,72 @@ func (o NilSiteBroadcastProgress) Ptr() *SiteBroadcastProgress {
 	return &v
 }
 
+// NewNilSiteBroadcastSegment returns new NilSiteBroadcastSegment with value set to v.
+func NewNilSiteBroadcastSegment(v SiteBroadcastSegment) NilSiteBroadcastSegment {
+	return NilSiteBroadcastSegment{
+		Value: v,
+	}
+}
+
+// NilSiteBroadcastSegment is nullable SiteBroadcastSegment.
+type NilSiteBroadcastSegment struct {
+	Value SiteBroadcastSegment
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteBroadcastSegment) SetTo(v SiteBroadcastSegment) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteBroadcastSegment) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteBroadcastSegment) SetToNull() {
+	o.Null = true
+	var v SiteBroadcastSegment
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteBroadcastSegment) Get() (v SiteBroadcastSegment, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteBroadcastSegment) Or(d SiteBroadcastSegment) SiteBroadcastSegment {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteBroadcastSegmentFromPtr returns new NilSiteBroadcastSegment with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteBroadcastSegmentFromPtr(v *SiteBroadcastSegment) NilSiteBroadcastSegment {
+	if v == nil {
+		return NilSiteBroadcastSegment{
+			Null: true,
+		}
+	}
+	return NewNilSiteBroadcastSegment(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteBroadcastSegment) Ptr() *SiteBroadcastSegment {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteConsentStatement returns new NilSiteConsentStatement with value set to v.
 func NewNilSiteConsentStatement(v SiteConsentStatement) NilSiteConsentStatement {
 	return NilSiteConsentStatement{
@@ -73255,6 +73321,48 @@ func NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(v LocalTimeScheduleI
 	return s
 }
 
+// The segment a broadcast goes to as its list names it (ADR 0316): the segment's own current name,
+// read live, so a rename shows at once; no broadcast keeps a copy of it.
+// Ref: #/components/schemas/SiteBroadcastSegment
+type SiteBroadcastSegment struct {
+	// Unique identifier of the segment.
+	ID EntityId `json:"id"`
+	// The segment's current name.
+	Name Name `json:"name"`
+	// When the segment was archived; null while it is not.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteBroadcastSegment) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteBroadcastSegment) GetName() Name {
+	return s.Name
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteBroadcastSegment) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteBroadcastSegment) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteBroadcastSegment) SetName(val Name) {
+	s.Name = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteBroadcastSegment) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
 // content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
@@ -73268,7 +73376,7 @@ type SiteBroadcastSummary struct {
 	// Channel's.
 	Channel BroadcastChannel `json:"channel"`
 	// The segment the broadcast goes to; null while its audience is not chosen (ADR 0202).
-	SegmentId NilEntityId `json:"segmentId"`
+	Segment NilSiteBroadcastSegment `json:"segment"`
 	// The topic the broadcast belongs to (ADR 0276); null for none.
 	TopicId NilEntityId `json:"topicId"`
 	// Where the broadcast is in its sending.
@@ -73318,9 +73426,9 @@ func (s *SiteBroadcastSummary) GetChannel() BroadcastChannel {
 	return s.Channel
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteBroadcastSummary) GetSegmentId() NilEntityId {
-	return s.SegmentId
+// GetSegment returns the value of Segment.
+func (s *SiteBroadcastSummary) GetSegment() NilSiteBroadcastSegment {
+	return s.Segment
 }
 
 // GetTopicId returns the value of TopicId.
@@ -73403,9 +73511,9 @@ func (s *SiteBroadcastSummary) SetChannel(val BroadcastChannel) {
 	s.Channel = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteBroadcastSummary) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
+// SetSegment sets the value of Segment.
+func (s *SiteBroadcastSummary) SetSegment(val NilSiteBroadcastSegment) {
+	s.Segment = val
 }
 
 // SetTopicId sets the value of TopicId.

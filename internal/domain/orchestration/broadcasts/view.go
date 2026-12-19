@@ -2,6 +2,7 @@ package broadcasts
 
 import (
 	"context"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -36,6 +37,17 @@ type View struct {
 	Warnings         []emailrender.Finding
 	Recipients       *int
 	Unsent           *int
+	// Segment is the Segment the Broadcast goes to as it is now, read live (ADR 0316): nil while the
+	// audience is not chosen.
+	Segment *SegmentRef
+}
+
+// SegmentRef is a Segment named by a Broadcast's summary: its id, its current name and when it was
+// archived (ADR 0316). The Broadcast keeps no copy of the name.
+type SegmentRef struct {
+	ID         int64
+	Name       string
+	ArchivedAt *time.Time
 }
 
 // DetailFigures are the figures of a Broadcast's own read: its Figures, and beside them the machine
@@ -140,7 +152,11 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 // and its lint is read.
 func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
 	view := View{Broadcast: b, Stats: Stats{Channel: b.Channel}}
-	var err error
+	named, err := v.m.segmentRefs(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	view.Segment = named[lo.FromPtr(b.SegmentID)]
 	view.Earned, err = v.m.earnedNothing(ctx, s, b.ID)
 	if err != nil {
 		return View{}, err
@@ -163,8 +179,12 @@ func (v *Views) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f 
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}
+	named, err := v.m.segmentRefs(ctx, s, page.Items...)
+	if err != nil {
+		return pagination.Page[View]{}, err
+	}
 	return page.Map(func(b *ent.Broadcast) View {
-		return View{Broadcast: b, Stats: figures[b.ID]}
+		return View{Broadcast: b, Stats: figures[b.ID], Segment: named[lo.FromPtr(b.SegmentID)]}
 	}), nil
 }
 
@@ -179,8 +199,12 @@ func (v *Views) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestPara
 	if err != nil {
 		return pagination.NewestPage[View]{}, err
 	}
+	named, err := v.m.segmentRefs(ctx, s, page.Items...)
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
 	return page.Map(func(b *ent.Broadcast) View {
-		return View{Broadcast: b, Stats: figures[b.ID]}
+		return View{Broadcast: b, Stats: figures[b.ID], Segment: named[lo.FromPtr(b.SegmentID)]}
 	}), nil
 }
 
@@ -296,7 +320,11 @@ func (v *Views) figured(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (V
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: figures[b.ID]}, nil
+	named, err := v.m.segmentRefs(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	return View{Broadcast: b, Stats: figures[b.ID], Segment: named[lo.FromPtr(b.SegmentID)]}, nil
 }
 
 // detailed builds the view of the one Broadcast b with its figures and, while it is sending, its
@@ -306,7 +334,11 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due}, nil
+	named, err := v.m.segmentRefs(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due, Segment: named[lo.FromPtr(b.SegmentID)]}, nil
 }
 
 // linted adds to a Broadcast's view the lint warnings of its content as it goes out (Outbound
@@ -324,4 +356,19 @@ func (v *Views) linted(ctx context.Context, s *ent.Scoped, view View) (View, err
 	case channels.SMS, channels.Telegram: // Only email content has lint warnings.
 	}
 	return view, nil
+}
+
+// segmentRefs names the Segments the Broadcasts bs go to, keyed by Segment id, in one read for all of
+// them (ADR 0316): a Broadcast without an audience adds no key.
+func (m *Module) segmentRefs(ctx context.Context, s *ent.Scoped, bs ...*ent.Broadcast) (map[int64]*SegmentRef, error) {
+	ids := lo.Uniq(lo.FilterMap(bs, func(b *ent.Broadcast, _ int) (int64, bool) {
+		return lo.FromPtr(b.SegmentID), b.SegmentID != nil
+	}))
+	found, err := m.segments.ByIDs(ctx, s, ids)
+	if err != nil {
+		return nil, err
+	}
+	return lo.MapValues(found, func(seg *ent.Segment, _ int64) *SegmentRef {
+		return &SegmentRef{ID: seg.ID, Name: seg.Name, ArchivedAt: seg.ArchivedAt}
+	}), nil
 }

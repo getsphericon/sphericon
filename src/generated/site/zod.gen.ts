@@ -10637,6 +10637,15 @@ export const zSiteBroadcastRevenue = z.object({
 });
 
 /**
+ * The segment a broadcast goes to as its list names it (ADR 0316): the segment's own current name, read live, so a rename shows at once; no broadcast keeps a copy of it
+ */
+export const zSiteBroadcastSegment = z.object({
+  id: zEntityId,
+  name: zName,
+  archivedAt: zTimestamp.nullable()
+});
+
+/**
  * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
  */
 export const zSiteBroadcastState = z.object({
@@ -10662,7 +10671,7 @@ export const zSiteBroadcastSummary = z.object({
   id: zEntityId,
   name: zName,
   channel: zBroadcastChannel,
-  segmentId: zEntityId.nullable(),
+  segment: zSiteBroadcastSegment.nullable(),
   topicId: zEntityId.nullable(),
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),

@@ -648,7 +648,7 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     id: testId(7),
     name: 'Launch',
     channel: 'email',
-    segmentId: null,
+    segment: null,
     topicId: null,
     sendState: 'draft',
     holdReason: null,

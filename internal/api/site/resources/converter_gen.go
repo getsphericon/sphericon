@@ -1518,6 +1518,13 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	}
 	return siteapiBroadcastReview
 }
+func (c *ConverterImpl) BroadcastSegmentToResource(source broadcasts.SegmentRef) site.SiteBroadcastSegment {
+	var siteapiSiteBroadcastSegment site.SiteBroadcastSegment
+	siteapiSiteBroadcastSegment.ID = EntityID(source.ID)
+	siteapiSiteBroadcastSegment.Name = site.Name(source.Name)
+	siteapiSiteBroadcastSegment.ArchivedAt = nilTimestamp(source.ArchivedAt)
+	return siteapiSiteBroadcastSegment
+}
 func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState) site.BroadcastSendState {
 	var siteapiBroadcastSendState site.BroadcastSendState
 	switch source {
@@ -1561,16 +1568,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 	if pChannelsChannel != nil {
 		siteapiSiteBroadcastSummary.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
 	}
+	siteapiSiteBroadcastSummary.Segment = nilBroadcastSegment(c, source.Segment)
 	var pInt642 *int64
 	if source.Broadcast != nil {
-		pInt642 = source.Broadcast.SegmentID
+		pInt642 = source.Broadcast.TopicID
 	}
-	siteapiSiteBroadcastSummary.SegmentId = nilEntityID(pInt642)
-	var pInt643 *int64
-	if source.Broadcast != nil {
-		pInt643 = source.Broadcast.TopicID
-	}
-	siteapiSiteBroadcastSummary.TopicId = nilEntityID(pInt643)
+	siteapiSiteBroadcastSummary.TopicId = nilEntityID(pInt642)
 	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
 		pBroadcastSendState = &source.Broadcast.SendState
@@ -1599,12 +1602,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
 	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
-	var pInt644 *int64
+	var pInt643 *int64
 	if source.Broadcast != nil {
-		pInt644 = &source.Broadcast.Revision
+		pInt643 = &source.Broadcast.Revision
 	}
-	if pInt644 != nil {
-		siteapiSiteBroadcastSummary.Revision = revision(*pInt644)
+	if pInt643 != nil {
+		siteapiSiteBroadcastSummary.Revision = revision(*pInt643)
 	}
 	var pTimeTime4 *time.Time
 	if source.Broadcast != nil {

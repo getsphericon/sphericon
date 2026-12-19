@@ -47734,6 +47734,32 @@
         },
         "description": "What the console schedules a Broadcast by, by `kind` (ADR 0157)"
       },
+      "SiteBroadcastSegment": {
+        "type": "object",
+        "required": ["id", "name", "archivedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier of the segment"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The segment's current name"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the segment was archived; null while it is not"
+          }
+        },
+        "description": "The segment a broadcast goes to as its list names it (ADR 0316): the segment's own current name, read live, so a rename shows at once; no broadcast keeps a copy of it"
+      },
       "SiteBroadcastState": {
         "type": "object",
         "required": [
@@ -47845,7 +47871,7 @@
           "id",
           "name",
           "channel",
-          "segmentId",
+          "segment",
           "topicId",
           "sendState",
           "holdReason",
@@ -47871,10 +47897,10 @@
             "$ref": "#/components/schemas/BroadcastChannel",
             "description": "The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's"
           },
-          "segmentId": {
+          "segment": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/EntityId"
+                "$ref": "#/components/schemas/SiteBroadcastSegment"
               },
               {
                 "type": "null"

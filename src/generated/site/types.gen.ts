@@ -14521,6 +14521,24 @@ export type SiteBroadcastScheduleInput = ({
 } & LocalTimeScheduleInput);
 
 /**
+ * The segment a broadcast goes to as its list names it (ADR 0316): the segment's own current name, read live, so a rename shows at once; no broadcast keeps a copy of it
+ */
+export type SiteBroadcastSegment = {
+  /**
+   * Unique identifier of the segment
+   */
+  id: EntityId;
+  /**
+   * The segment's current name
+   */
+  name: Name;
+  /**
+   * When the segment was archived; null while it is not
+   */
+  archivedAt: Timestamp | null;
+};
+
+/**
  * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
  */
 export type SiteBroadcastState = {
@@ -14591,7 +14609,7 @@ export type SiteBroadcastSummary = {
   /**
    * The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)
    */
-  segmentId: EntityId | null;
+  segment: SiteBroadcastSegment | null;
   /**
    * The topic the broadcast belongs to (ADR 0276); null for none
    */
