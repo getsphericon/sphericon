@@ -642,7 +642,7 @@
   # Connection-backed SMS routes use the same storage provider (see IntegrationJcSmsKey).
   provider: sms
   connection_id: 22001
-  config_encrypted: '{{ encrypt "{\"from\":\"+13125550100\",\"dependencies\":{\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+13125550100\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -2461,7 +2461,7 @@
   # Connection-backed SMS sender is stored with.
   provider: sms
   connection_id: 928022
-  config_encrypted: '{{ encrypt "{\"from\":\"+12025550192\",\"dependencies\":{\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
+  config_encrypted: '{{ encrypt "{\"settings\":{\"from\":\"+12025550192\",\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020

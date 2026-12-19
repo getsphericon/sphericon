@@ -140,11 +140,16 @@ func (e *FieldsError) add(name string, label i18n.ID, code Code, messages []stri
 
 // Under is the refusal with every field reported under the request field parent (Nested), each
 // keeping its label, its failures and its place: a form a part of a write refused, placed where the
-// write holds that part. e is left as it is.
+// write holds that part. A field with no name is a refusal of the part as a whole and is reported
+// at parent itself. e is left as it is.
 func (e *FieldsError) Under(parent string) *FieldsError {
 	nested := &FieldsError{Fields: make([]FieldRefusal, len(e.Fields)), Summary: e.Summary}
 	for i, f := range e.Fields {
-		f.Name = Nested(parent, f.Name)
+		if f.Name == "" {
+			f.Name = parent
+		} else {
+			f.Name = Nested(parent, f.Name)
+		}
 		nested.Fields[i] = f
 	}
 	return nested

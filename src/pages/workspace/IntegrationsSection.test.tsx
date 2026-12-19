@@ -1116,7 +1116,14 @@ function regionCatalog() {
   const smsSendSchema = JSON.stringify({
     type: 'object',
     properties: {
-      region: { type: 'string', title: 'Region', enum: ['East', 'West'] },
+      region: {
+        type: 'string',
+        title: 'Region',
+        oneOf: [
+          { const: 'East', title: 'East' },
+          { const: 'West', title: 'West' },
+        ],
+      },
       from: {
         type: 'string',
         title: 'Approved sender',
@@ -1155,8 +1162,7 @@ test('moving an SMS sender to another Connection clears its sender and region', 
         config: {
           kind: 'connectedSms',
           connectionId: account.id,
-          from: 'EastShop',
-          dependencies: { region: 'East' },
+          settings: { from: 'EastShop', region: 'East' },
           callbacksSet: true,
         },
       },
@@ -1169,7 +1175,7 @@ test('moving an SMS sender to another Connection clears its sender and region', 
   )
   const screen = await render()
   const dialog = await openCredentials(screen)
-  const region = dialog.getByLabelText(/^Region/)
+  const region = dialog.getByRole('combobox', { name: /^Region/ })
   const sender = dialog.getByLabelText(/^Approved sender/)
   await expect.element(region).toHaveValue('East')
   await expect.element(sender).toHaveValue('EastShop')
@@ -1200,7 +1206,7 @@ test.each([
       config: {
         kind: 'connectedSms' as const,
         connectionId: twilioConnection.id,
-        from: '+15017250604',
+        settings: { from: '+15017250604' },
         callbacksSet: true,
       },
     },
@@ -1231,7 +1237,7 @@ test('a Twilio sender whose callbacks sphericon could not set shows the address 
     config: {
       kind: 'connectedSms',
       connectionId: twilioConnection.id,
-      from: 'Acme',
+      settings: { from: 'Acme' },
       callbacksSet: false,
     },
   }
@@ -1265,7 +1271,12 @@ test('disables one Vonage sender without changing the other sender on its connec
     name: 'Primary sender',
     provider: 'sms',
     channel: 'sms',
-    config: { kind: 'connectedSms', callbacksSet: false, connectionId: testId(31), from: 'Shop' },
+    config: {
+      kind: 'connectedSms',
+      callbacksSet: false,
+      connectionId: testId(31),
+      settings: { from: 'Shop' },
+    },
   }
   const secondary: SiteIntegrationResource = {
     ...primary,
@@ -1279,7 +1290,7 @@ test('disables one Vonage sender without changing the other sender on its connec
       kind: 'connectedSms',
       callbacksSet: false,
       connectionId: testId(31),
-      from: 'ShopSupport',
+      settings: { from: 'ShopSupport' },
     },
   }
   const bodies: unknown[] = []

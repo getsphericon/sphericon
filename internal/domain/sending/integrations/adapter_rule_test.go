@@ -51,7 +51,7 @@ func TestAStoredTwilioIntegrationTakesNoNewConfig(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := edit(t, env, fixtures.IntegrationAcmeSmsID, integrations.UpdateInput{Config: patch.Set(integrations.ConfigInput{
-		SMS: &integrations.SMSConfig{ConnectionID: fixtures.ConnectionAcmeVonageID, From: "Acme"},
+		SMS: &integrations.SMSConfig{ConnectionID: fixtures.ConnectionAcmeVonageID, Settings: map[string]string{"from": "Acme"}},
 	})})
 
 	field, text := refusal(t, err)

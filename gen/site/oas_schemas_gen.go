@@ -14092,11 +14092,10 @@ func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
 // The settings and callback setup outcome for a Connection-backed SMS sender.
 // Ref: #/components/schemas/ConnectedSmsConfig
 type ConnectedSmsConfig struct {
-	Kind         ConnectedSmsConfigKind           `json:"kind"`
-	ConnectionId EntityId                         `json:"connectionId"`
-	From         SmsSender                        `json:"from"`
-	Dependencies OptIntegrationOptionDependencies `json:"dependencies"`
-	CallbacksSet bool                             `json:"callbacksSet"`
+	Kind         ConnectedSmsConfigKind `json:"kind"`
+	ConnectionId EntityId               `json:"connectionId"`
+	Settings     SmsSenderSettings      `json:"settings"`
+	CallbacksSet bool                   `json:"callbacksSet"`
 }
 
 // GetKind returns the value of Kind.
@@ -14109,14 +14108,9 @@ func (s *ConnectedSmsConfig) GetConnectionId() EntityId {
 	return s.ConnectionId
 }
 
-// GetFrom returns the value of From.
-func (s *ConnectedSmsConfig) GetFrom() SmsSender {
-	return s.From
-}
-
-// GetDependencies returns the value of Dependencies.
-func (s *ConnectedSmsConfig) GetDependencies() OptIntegrationOptionDependencies {
-	return s.Dependencies
+// GetSettings returns the value of Settings.
+func (s *ConnectedSmsConfig) GetSettings() SmsSenderSettings {
+	return s.Settings
 }
 
 // GetCallbacksSet returns the value of CallbacksSet.
@@ -14134,14 +14128,9 @@ func (s *ConnectedSmsConfig) SetConnectionId(val EntityId) {
 	s.ConnectionId = val
 }
 
-// SetFrom sets the value of From.
-func (s *ConnectedSmsConfig) SetFrom(val SmsSender) {
-	s.From = val
-}
-
-// SetDependencies sets the value of Dependencies.
-func (s *ConnectedSmsConfig) SetDependencies(val OptIntegrationOptionDependencies) {
-	s.Dependencies = val
+// SetSettings sets the value of Settings.
+func (s *ConnectedSmsConfig) SetSettings(val SmsSenderSettings) {
+	s.Settings = val
 }
 
 // SetCallbacksSet sets the value of CallbacksSet.
@@ -14152,10 +14141,9 @@ func (s *ConnectedSmsConfig) SetCallbacksSet(val bool) {
 // The Connection and sender selected for an SMS integration.
 // Ref: #/components/schemas/ConnectedSmsConfigInput
 type ConnectedSmsConfigInput struct {
-	Kind         ConnectedSmsConfigInputKind      `json:"kind"`
-	ConnectionId EntityId                         `json:"connectionId"`
-	From         SmsSender                        `json:"from"`
-	Dependencies OptIntegrationOptionDependencies `json:"dependencies"`
+	Kind         ConnectedSmsConfigInputKind `json:"kind"`
+	ConnectionId EntityId                    `json:"connectionId"`
+	Settings     SmsSenderSettings           `json:"settings"`
 }
 
 // GetKind returns the value of Kind.
@@ -14168,14 +14156,9 @@ func (s *ConnectedSmsConfigInput) GetConnectionId() EntityId {
 	return s.ConnectionId
 }
 
-// GetFrom returns the value of From.
-func (s *ConnectedSmsConfigInput) GetFrom() SmsSender {
-	return s.From
-}
-
-// GetDependencies returns the value of Dependencies.
-func (s *ConnectedSmsConfigInput) GetDependencies() OptIntegrationOptionDependencies {
-	return s.Dependencies
+// GetSettings returns the value of Settings.
+func (s *ConnectedSmsConfigInput) GetSettings() SmsSenderSettings {
+	return s.Settings
 }
 
 // SetKind sets the value of Kind.
@@ -14188,14 +14171,9 @@ func (s *ConnectedSmsConfigInput) SetConnectionId(val EntityId) {
 	s.ConnectionId = val
 }
 
-// SetFrom sets the value of From.
-func (s *ConnectedSmsConfigInput) SetFrom(val SmsSender) {
-	s.From = val
-}
-
-// SetDependencies sets the value of Dependencies.
-func (s *ConnectedSmsConfigInput) SetDependencies(val OptIntegrationOptionDependencies) {
-	s.Dependencies = val
+// SetSettings sets the value of Settings.
+func (s *ConnectedSmsConfigInput) SetSettings(val SmsSenderSettings) {
+	s.Settings = val
 }
 
 type ConnectedSmsConfigInputKind string
@@ -100704,7 +100682,19 @@ func (s *SmsReceivedHistoryEventChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-type SmsSender string
+// An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields
+// it depends on).
+// Ref: #/components/schemas/SmsSenderSettings
+type SmsSenderSettings map[string]string
+
+func (s *SmsSenderSettings) init() SmsSenderSettings {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
 
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep

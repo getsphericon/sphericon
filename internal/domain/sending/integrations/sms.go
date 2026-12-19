@@ -20,8 +20,8 @@ import (
 // SMSConfig identifies the authorized Connection and the sender chosen for one SMS route.
 type SMSConfig struct {
 	ConnectionID int64
-	From         string
-	Dependencies map[string]string
+	// Settings is the sender as the Provider's SMS use schema describes it: `from` and the fields it depends on.
+	Settings     map[string]string
 	CallbacksSet bool
 }
 
@@ -30,7 +30,7 @@ func redactSMS(plaintext []byte) (RedactedConfig, error) {
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return RedactedConfig{}, err
 	}
-	return RedactedConfig{SMS: &SMSConfig{From: cfg.From, Dependencies: cfg.Dependencies, CallbacksSet: cfg.CallbacksSet}}, nil
+	return RedactedConfig{SMS: &SMSConfig{Settings: cfg.Settings, CallbacksSet: cfg.CallbacksSet}}, nil
 }
 
 type CallbackSetup struct {
@@ -62,7 +62,7 @@ func (m *Module) SMSCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.I
 	if err != nil {
 		return CallbackSetup{}, err
 	}
-	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings(), Headers: account.Setup.Account.CallbackHeaders}, nil
+	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings, Headers: account.Setup.Account.CallbackHeaders}, nil
 }
 
 func (m *Module) twilioCallbackSetup(row *ent.Integration) (CallbackSetup, error) {
@@ -116,9 +116,9 @@ func (m *Module) configureConnectedTwilio(ctx context.Context, account connectio
 	if len(account.CallbackCredentials()) == 0 {
 		return false, nil
 	}
-	registered, err := m.configureTwilioCallback(ctx, account.Version, account.SendCredentials(), cfg.Settings(), key)
+	registered, err := m.configureTwilioCallback(ctx, account.Version, account.SendCredentials(), cfg.Settings, key)
 	if err != nil {
-		return false, twilioRefusal(err, cfg.From)
+		return false, twilioRefusal(err, cfg.From())
 	}
 	return registered, nil
 }
@@ -128,7 +128,7 @@ func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, err
 }
 
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
-	options := account.Setup.SMS.Properties["from"].Options
+	options := account.Setup.SMS.Properties[providers.SMSSenderSetting].Options
 	if options == nil || !options.Exclusive {
 		return plaintext, nil
 	}
@@ -136,7 +136,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return nil, err
 	}
-	if err := m.claimSMS(ctx, s, id, account.Provider, cfg.From); err != nil {
+	if err := m.claimSMS(ctx, s, id, account.Provider, cfg.From()); err != nil {
 		return nil, err
 	}
 	cfg.ClaimProvider = account.Provider
@@ -176,7 +176,7 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 		if row.Provider == providers.Twilio {
 			owner = row.Provider.ID()
 		}
-		if owner == provider && other.From == from {
+		if owner == provider && other.From() == from {
 			return validation.Conflict("sender resource is already connected", i18n.ErrorsProviderSettingsInvalid)
 		}
 	}

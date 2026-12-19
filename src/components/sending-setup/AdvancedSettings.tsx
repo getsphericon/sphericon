@@ -13,17 +13,22 @@ import { useTranslation } from 'react-i18next'
 export function AdvancedSettings({
   form,
   fields,
+  refused: alsoRefused = false,
   children,
 }: {
   form: AnyFormApi
   fields: readonly string[]
+  // A refusal the named fields do not carry: one of a part of an object field's value (an account
+  // field drawn by the schema's form), which the form places on the object's field.
+  refused?: boolean
   children: ReactNode
 }) {
   const { t } = useTranslation()
   const [opened, setOpened] = useState(false)
-  const refused = useSelector(form.store, (state) =>
+  const fieldRefused = useSelector(form.store, (state) =>
     fields.some((name) => (state.fieldMeta[name]?.errors.length ?? 0) > 0),
   )
+  const refused = fieldRefused || alsoRefused
   // Opened by a refusal during the render that sees it, not by an effect (React's way to derive
   // state from what a render reads). It is state, not `opened || refused`, so the section stays
   // open under the person who is correcting the refused field once its error clears.

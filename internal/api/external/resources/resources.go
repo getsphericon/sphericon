@@ -1117,7 +1117,6 @@ type Converter interface {
 	SmsFromKindToResource(source messaging.SMSFromKind) externalapi.SmsFromKind
 	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
-	// goverter:map Dependencies Dependencies | smsDependencies
 	SMSConfigToResource(source integrations.SMSConfig) externalapi.ConnectedSmsConfig
 
 	// goverter:map . Kind | twilioApiKeyConfigKind
@@ -2203,13 +2202,6 @@ func sesConfigKind(integrations.RedactedSES) externalapi.SesConfigKind {
 
 func sesCompatibleConfigKind(integrations.RedactedSES) externalapi.SesCompatibleConfigKind {
 	return externalapi.SesCompatibleConfigKindSesCompatible
-}
-
-func smsDependencies(values map[string]string) externalapi.OptIntegrationOptionDependencies {
-	if len(values) == 0 {
-		return externalapi.OptIntegrationOptionDependencies{}
-	}
-	return externalapi.NewOptIntegrationOptionDependencies(externalapi.IntegrationOptionDependencies(values))
 }
 
 func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {

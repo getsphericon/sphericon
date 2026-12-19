@@ -7,7 +7,7 @@ import { siteConnectionsListOptions } from '../../generated/site/@tanstack/react
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { AnchorLink } from '../RouterLink.tsx'
 import { CONNECTED_SENDER_CHANNEL } from './providerSetup.ts'
-import type { ConnectTile, SetupField } from './providerSetup.ts'
+import type { ConnectTile } from './providerSetup.ts'
 
 // The Providers whose Connections a sender of each kind takes. An SMS sender takes the Connection of
 // any Provider that describes its senders, a paused one too; the other kinds leave paused ones out.
@@ -22,12 +22,12 @@ const PROVIDERS: Record<ConnectTile, readonly string[] | null> = {
 export function SenderConnections({
   workspaceId,
   kind,
-  smsFieldsFor,
+  smsSchemaFor,
   children,
 }: {
   workspaceId: string
   kind: ConnectTile
-  smsFieldsFor: ((connectionId: string) => Record<string, SetupField> | undefined) | undefined
+  smsSchemaFor: ((connectionId: string) => string | undefined) | undefined
   children: (options: { value: string; label: string }[]) => ReactNode
 }): ReactNode {
   const { t } = useTranslation()
@@ -37,7 +37,7 @@ export function SenderConnections({
     .filter((connection) =>
       providers
         ? providers.includes(connection.providerId) && !connection.paused
-        : smsFieldsFor?.(connection.id),
+        : smsSchemaFor?.(connection.id),
     )
     .map((connection) => ({ value: connection.id, label: connection.name }))
   const connectLabels: Record<ConnectTile, string> = {

@@ -610,10 +610,9 @@ union InboundResource {
   telegram: TelegramInboundResource,
 }
 
-/** The sender identifier declared by the SMS Provider. */
-@minLength(1)
-@maxLength(256)
-scalar SmsSender extends string;
+/** An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on). */
+@openMap
+model SmsSenderSettings is Record<string>;
 
 /** The upstream settings that determine the available resources. */
 @openMap
@@ -623,8 +622,7 @@ model IntegrationOptionDependencies is Record<string>;
 model ConnectedSmsConfigInput {
   kind: "connectedSms";
   connectionId: EntityId;
-  from: SmsSender;
-  dependencies?: IntegrationOptionDependencies;
+  settings: SmsSenderSettings;
 }
 
 /** The settings and callback setup outcome for a Connection-backed SMS sender. */

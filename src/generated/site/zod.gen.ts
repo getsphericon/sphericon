@@ -7814,9 +7814,9 @@ export const zSmsReceivedHistoryEvent = z.object({
 });
 
 /**
- * The sender identifier declared by the SMS Provider.
+ * An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
  */
-export const zSmsSender = z.string().min(1).max(256);
+export const zSmsSenderSettings = z.record(z.string(), z.string());
 
 /**
  * The settings and callback setup outcome for a Connection-backed SMS sender.
@@ -7824,8 +7824,7 @@ export const zSmsSender = z.string().min(1).max(256);
 export const zConnectedSmsConfig = z.object({
   kind: z.enum(['connectedSms']),
   connectionId: zEntityId,
-  from: zSmsSender,
-  dependencies: zIntegrationOptionDependencies.exactOptional(),
+  settings: zSmsSenderSettings,
   callbacksSet: z.boolean()
 });
 
@@ -7835,8 +7834,7 @@ export const zConnectedSmsConfig = z.object({
 export const zConnectedSmsConfigInput = z.strictObject({
   kind: z.enum(['connectedSms']),
   connectionId: zEntityId,
-  from: zSmsSender,
-  dependencies: zIntegrationOptionDependencies.exactOptional()
+  settings: zSmsSenderSettings
 });
 
 /**

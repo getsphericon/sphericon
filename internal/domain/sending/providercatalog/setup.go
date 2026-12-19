@@ -2,61 +2,47 @@ package providercatalog
 
 import (
 	"encoding/json"
-	"io"
+	"errors"
+	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
-	"unicode/utf8"
 
+	"github.com/samber/lo"
+	"github.com/santhosh-tekuri/jsonschema/v6"
+	"github.com/santhosh-tekuri/jsonschema/v6/kind"
+
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// Schema is the supported subset of JSON Schema used by account and use setup.
-// Field names are simple identifiers so they can safely identify form controls.
+// Schema is a manifest's setup schema: standard JSON Schema 2020-12, compiled for the values it
+// checks, and the vendor annotations the server acts on, read from the same document. What the
+// console draws from it is the schema itself (ADR 0066), which the catalog entry carries as JSON.
 type Schema struct {
-	CallbackHeaders      []string             `json:"x-callback-headers"`
-	Identity             []string             `json:"x-identity"`
-	Type                 string               `json:"type"`
-	Title                string               `json:"title"`
-	Description          string               `json:"description"`
-	AdditionalProperties bool                 `json:"additionalProperties"`
-	Properties           map[string]Field     `json:"properties"`
-	Required             []string             `json:"required"`
-	Translations         map[string]FieldText `json:"x-i18n"`
+	CallbackHeaders []string         `json:"x-callback-headers"`
+	Identity        []string         `json:"x-identity"`
+	Properties      map[string]Field `json:"properties"`
+	Required        []string         `json:"required"`
+	compiled        *jsonschema.Schema
 }
 
+// Field is the part of a property the server acts on beyond its validation.
 type Field struct {
-	Callback     bool     `json:"x-callback"`
-	CallbackOnly bool     `json:"x-callback-only"`
-	Type         string   `json:"type"`
-	Title        string   `json:"title"`
-	Description  string   `json:"description"`
-	WriteOnly    bool     `json:"writeOnly"`
-	MinLength    int      `json:"minLength"`
-	MaxLength    int      `json:"maxLength"`
-	Pattern      string   `json:"pattern"`
-	Default      string   `json:"default"`
-	Enum         []string `json:"enum"`
-	// Examples are known values of a field that takes any other too.
-	Examples []string `json:"examples"`
-	// Labels names the values of Enum and Examples for a person.
-	Labels       map[string]string    `json:"x-labels"`
-	Translations map[string]FieldText `json:"x-i18n"`
-	Options      *OptionSource        `json:"x-options"`
-	pattern      *regexp.Regexp
+	Title        string        `json:"title"`
+	Callback     bool          `json:"x-callback"`
+	CallbackOnly bool          `json:"x-callback-only"`
+	WriteOnly    bool          `json:"writeOnly"`
+	Options      *OptionSource `json:"x-options"`
 }
 
 type OptionSource struct {
 	Exclusive bool     `json:"exclusive"`
 	Source    string   `json:"source"`
 	DependsOn []string `json:"dependsOn"`
-}
-
-type FieldText struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
 }
 
 type Setup struct {
@@ -77,8 +63,8 @@ func (s Setup) compatibleSMS() bool {
 			return false
 		}
 	}
-	from, ok := s.SMS.Properties["from"]
-	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, "from") && s.compatibleSenderOptions(from)
+	from, ok := s.SMS.Properties[providers.SMSSenderSetting]
+	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, providers.SMSSenderSetting) && s.compatibleSenderOptions(from)
 }
 
 // The sender can depend on static, non-secret settings. Only those fields
@@ -101,82 +87,199 @@ func (s Setup) compatibleSenderOptions(from Field) bool {
 	return true
 }
 
+// ValidateAccount checks a Connection's authorization; a refusal names its fields under
+// `authorization`, where the request holds them.
 func (s Setup) ValidateAccount(values map[string]string) error {
 	if values["signatureSecret"] != "" && !s.DeliveryCallbacks {
 		return errSetupUnsupported
 	}
-	return s.Account.Validate(values)
+	err := s.Account.Validate(values)
+	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return form.Under(fieldname.Authorization)
+	}
+	return err
 }
 
 var fieldIdentifier = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9]{0,63}$`)
 
-func parseSchema(raw string) *Schema {
+const schemaResource = "schema.json"
+
+// noLoader refuses every reference outside the schema's own document: a manifest comes from an
+// operator's adapter and never makes the server read a file or a URL.
+type noLoader struct{}
+
+func (noLoader) Load(url string) (any, error) {
+	return nil, fmt.Errorf("reference %q is outside the schema", url)
+}
+
+// parseSchema compiles raw as JSON Schema 2020-12 and holds it to the app's own rules, which are
+// narrower than JSON Schema where storage and the executors need it: the root is an object that
+// takes no property it does not declare, and every property is a string, since settings travel as
+// strings. An empty raw is no schema (nil, nil).
+func parseSchema(raw string) (*Schema, error) {
+	if raw == "" {
+		return nil, nil
+	}
 	if len(raw) > 32<<10 {
-		return nil
+		return nil, errors.New("schema too large")
 	}
-	reader := json.NewDecoder(strings.NewReader(raw))
-	reader.DisallowUnknownFields()
-	var schema Schema
-	if reader.Decode(&schema) != nil || reader.Decode(new(any)) != io.EOF ||
-		schema.Type != "object" || schema.AdditionalProperties || len(schema.Properties) == 0 {
-		return nil
+	doc, err := jsonschema.UnmarshalJSON(strings.NewReader(raw))
+	if err != nil {
+		return nil, err
 	}
-	for _, name := range schema.Required {
-		if _, exists := schema.Properties[name]; !exists {
-			return nil
-		}
+	compiler := jsonschema.NewCompiler()
+	compiler.DefaultDraft(jsonschema.Draft2020)
+	compiler.UseLoader(noLoader{})
+	// The console's validator asserts `format`, and the server answers the same (ADR 0307).
+	compiler.AssertFormat()
+	if err := compiler.AddResource(schemaResource, doc); err != nil {
+		return nil, err
 	}
-	for name := range schema.Properties {
-		field := schema.Properties[name]
-		if !fieldIdentifier.MatchString(name) || name == "constructor" || name == "prototype" ||
-			field.Type != "string" ||
-			field.MinLength < 0 || field.MaxLength < 0 || (field.MaxLength != 0 && field.MinLength > field.MaxLength) ||
-			(field.WriteOnly && len(field.Enum) != 0) {
-			return nil
-		}
-		if field.Options != nil && (!fieldIdentifier.MatchString(field.Options.Source) || field.WriteOnly || len(field.Enum) != 0) {
-			return nil
-		}
-		pattern, err := regexp.Compile(field.Pattern)
-		if err != nil {
-			return nil
-		}
-		field.pattern = pattern
-		schema.Properties[name] = field
+	compiled, err := compiler.Compile(schemaResource)
+	if err != nil {
+		return nil, err
 	}
-	return &schema
+	if err := checkAppRules(compiled); err != nil {
+		return nil, err
+	}
+	schema := Schema{compiled: compiled}
+	if err := json.Unmarshal([]byte(raw), &schema); err != nil {
+		return nil, err
+	}
+	return &schema, nil
 }
 
-// Validate checks a complete set of settings without exposing values in errors.
-func (s *Schema) Validate(values map[string]string) error {
-	return s.validate(values, "")
-}
-
-// ValidateDependencies checks just the settings required for a lookup.
-func (s *Schema) ValidateDependencies(values map[string]string, selectedField string) error {
-	if _, exists := values[selectedField]; exists {
-		return invalidSetup()
+func checkAppRules(root *jsonschema.Schema) error {
+	if root.Types == nil || !slices.Equal(root.Types.ToStrings(), []string{"object"}) || len(root.Properties) == 0 {
+		return errors.New("the root is not an object with properties")
 	}
-	return s.validate(values, selectedField)
-}
-
-func (s *Schema) validate(values map[string]string, ignoredRequired string) error {
-	for name, value := range values {
-		field, exists := s.Properties[name]
-		length := utf8.RuneCountInString(value)
-		if !exists || length < field.MinLength || (field.MaxLength != 0 && length > field.MaxLength) ||
-			!field.pattern.MatchString(value) || (len(field.Enum) != 0 && !slices.Contains(field.Enum, value)) {
-			return invalidSetup()
+	if open, _ := root.AdditionalProperties.(bool); open {
+		return errors.New("the root takes undeclared properties")
+	}
+	for name, property := range root.Properties {
+		if !fieldIdentifier.MatchString(name) || name == "constructor" || name == "prototype" {
+			return fmt.Errorf("property %q is not a plain identifier", name)
+		}
+		if property.Types == nil || !slices.Equal(property.Types.ToStrings(), []string{"string"}) {
+			return fmt.Errorf("property %q is not a string", name)
 		}
 	}
-	for _, name := range s.Required {
-		if name != ignoredRequired && strings.TrimSpace(values[name]) == "" {
-			return invalidSetup()
+	for _, name := range root.Required {
+		if _, exists := root.Properties[name]; !exists {
+			return fmt.Errorf("required %q is not a property", name)
 		}
 	}
 	return nil
 }
 
+// Validate checks a complete set of settings. A refusal is a *validation.FieldsError naming each
+// field it concerns; it never carries a value.
+func (s *Schema) Validate(values map[string]string) error {
+	return s.validate(values, "")
+}
+
+// ValidateDependencies checks just the settings required for a lookup: selectedField, the one
+// looked up, is left out of what is required and must not be given.
+func (s *Schema) ValidateDependencies(values map[string]string, selectedField string) error {
+	if _, exists := values[selectedField]; exists {
+		return s.Refuse(selectedField, i18n.ErrorsProviderSettingLookedUp)
+	}
+	return s.validate(values, selectedField)
+}
+
+func (s *Schema) validate(values map[string]string, ignoredRequired string) error {
+	refused := map[string][]string{}
+	instance := make(map[string]any, len(values))
+	for name, value := range values {
+		if _, exists := s.Properties[name]; !exists {
+			refused[name] = append(refused[name], i18n.T(i18n.ErrorsProviderSettingNotOffered, s.field(name)))
+			continue
+		}
+		// A blank value is a value not given, as the console's form leaves it out.
+		if strings.TrimSpace(value) != "" {
+			instance[name] = value
+		}
+	}
+	err := s.compiled.Validate(instance)
+	if invalid, ok := errors.AsType[*jsonschema.ValidationError](err); ok {
+		s.collectRefusals(invalid, refused, ignoredRequired)
+	} else if err != nil {
+		return invalidSetup()
+	}
+	if len(refused) == 0 {
+		return nil
+	}
+	// A refusal of the whole is reported under the empty name, which Under places at its parent.
+	form := &validation.FieldsError{}
+	for _, name := range slices.Sorted(maps.Keys(refused)) {
+		form.Add(name, i18n.ID{}, lo.Uniq(refused[name])...)
+	}
+	return form
+}
+
+// Refuse refuses the setting name with the message id, worded with the setting's title: a refusal
+// at that field, for a rule the schema cannot state.
+func (s *Schema) Refuse(name string, id i18n.ID) *validation.FieldsError {
+	form := &validation.FieldsError{}
+	form.Add(name, i18n.ID{}, i18n.T(id, s.field(name)))
+	return form
+}
+
+// field is the arguments a message about the property name is worded with: its title, or its key
+// where the manifest gives none.
+func (s *Schema) field(name string) map[string]any {
+	label := s.Properties[name].Title
+	if label == "" {
+		label = name
+	}
+	return map[string]any{"Field": label}
+}
+
+// collectRefusals words each leaf of the validator's errors for the field it is at, from its kind
+// alone: the validator's own text names the value, which an error never carries. A leaf at no field
+// refuses the settings as a whole, whatever its kind.
+func (s *Schema) collectRefusals(err *jsonschema.ValidationError, refused map[string][]string, ignoredRequired string) {
+	if len(err.Causes) > 0 {
+		for _, cause := range err.Causes {
+			s.collectRefusals(cause, refused, ignoredRequired)
+		}
+		return
+	}
+	if missing, ok := err.ErrorKind.(*kind.Required); ok {
+		for _, name := range missing.Missing {
+			if name != ignoredRequired {
+				refused[name] = append(refused[name], i18n.T(i18n.ErrorsIntegrationFieldRequired, nil))
+			}
+		}
+		return
+	}
+	if len(err.InstanceLocation) == 0 {
+		refused[""] = append(refused[""], i18n.T(i18n.ErrorsProviderSettingsDoNotFit, nil))
+		return
+	}
+	name := err.InstanceLocation[0]
+	args := s.field(name)
+	var message string
+	switch k := err.ErrorKind.(type) {
+	case *kind.MinLength:
+		args["Min"] = k.Want
+		message = i18n.T(i18n.ErrorsTooShort, args)
+	case *kind.MaxLength:
+		args["Max"] = k.Want
+		message = i18n.T(i18n.ErrorsTooLong, args)
+	case *kind.Pattern:
+		message = i18n.T(i18n.ErrorsPatternMismatch, args)
+	case *kind.Format:
+		args["Format"] = k.Want
+		message = i18n.T(i18n.ErrorsProviderSettingFormat, args)
+	case *kind.Const, *kind.Enum:
+		message = i18n.T(i18n.ErrorsProviderSettingNotOffered, args)
+	default:
+		message = i18n.T(i18n.ErrorsProviderSettingInvalid, args)
+	}
+	refused[name] = append(refused[name], message)
+}
+
 func invalidSetup() error {
-	return validation.Unprocessable("invalid provider settings", i18n.ErrorsProviderSettingsInvalid)
+	return validation.Refuse("invalid provider settings", i18n.ErrorsProviderSettingsInvalid)
 }

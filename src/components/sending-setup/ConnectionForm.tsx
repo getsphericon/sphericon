@@ -5,15 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteConnectionsUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource, UpdateConnectionInput } from '../../generated/site/types.gen.ts'
 import { zUpdateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
-import { AccountFieldInput } from './AccountFieldInput.tsx'
 import { ProviderHeader } from './ProviderHeader.tsx'
-import { readSetup, setupText, validSetupValue } from './providerSetup.ts'
 
 // ConnectionForm changes an account's name and credentials. An account is made on its Provider's
 // page (ADR 0299), by ConnectProviderForm.
@@ -32,11 +31,9 @@ export function ConnectionForm({
   onCancel?: () => void
   credentialsOnly?: boolean
 }) {
-  const { i18n, t } = useTranslation()
+  const { t } = useTranslation()
   const bot = record.providerId === 'telegram'
-  const schema = readSetup(accountSchema)
-  const language = i18n.resolvedLanguage ?? i18n.language
-  const fields = Object.entries(schema?.properties ?? {})
+  const setup = useSchemaParts()
   const defaultValues: UpdateConnectionInput = {
     name: record.name,
     authorization: {},
@@ -44,17 +41,7 @@ export function ConnectionForm({
   const form = useAppForm({
     defaultValues,
     validators: {
-      onDynamic: zUpdateConnectionInput.superRefine((value, ctx) => {
-        for (const [name, field] of fields) {
-          if (!validSetupValue(field, value.authorization?.[name] ?? '', false)) {
-            ctx.addIssue({
-              code: 'custom',
-              path: ['authorization', name],
-              message: t(($) => $.settings.connections.invalidSetting),
-            })
-          }
-        }
-      }),
+      onDynamic: zUpdateConnectionInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -69,11 +56,7 @@ export function ConnectionForm({
   const pending = update.isPending
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(body: UpdateConnectionInput) {
-    const authorization = Object.fromEntries(
-      Object.entries(body.authorization ?? {}).filter(([, value]) => value !== ''),
-    )
-    const settings = { ...body, authorization }
-    await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })
+    await update.mutateAsync({ path: { workspaceId, id: record.id }, body })
   }
 
   return (
@@ -82,7 +65,6 @@ export function ConnectionForm({
         <Stack>
           <ProviderHeader workspaceId={workspaceId} providerId={record.providerId} />
           <Stack>
-            <ConnectionIntro schema={schema} language={language} />
             {!credentialsOnly && (
               <form.AppField name="name">
                 {(field) => (
@@ -94,30 +76,25 @@ export function ConnectionForm({
                 )}
               </form.AppField>
             )}
-            {!bot && fields.length > 0 && (
+            {!bot && accountSchema && (
               <Text variant="description" size="sm" c="dimmed">
                 {t(($) => $.settings.connections.rotationHelp)}
               </Text>
             )}
-            {fields.map(([name, definition]) => {
-              const text = setupText(definition, language)
-              const props = {
-                label: text.title ?? name,
-                description: definition.writeOnly
-                  ? [
-                      bot ? t(($) => $.settings.connections.rotateBot) : text.description,
-                      t(($) => $.settings.integrations.fields.secretKeep),
-                    ]
-                      .filter(Boolean)
-                      .join(' ')
-                  : text.description,
-              }
-              return (
-                <form.AppField key={name} name={`authorization.${name}`}>
-                  {() => <AccountFieldInput definition={definition} {...props} />}
-                </form.AppField>
-              )
-            })}
+            {accountSchema && (
+              <form.AppField name="authorization" validators={setup.validators}>
+                {(field) => (
+                  <field.SchemaField
+                    schema={accountSchema}
+                    parts={setup.parts}
+                    editing={{
+                      secretNote: t(($) => $.settings.integrations.fields.secretKeep),
+                      ...(bot && { secretDescription: t(($) => $.settings.connections.rotateBot) }),
+                    }}
+                  />
+                )}
+              </form.AppField>
+            )}
           </Stack>
           <Group justify="end">
             {onCancel && (
@@ -132,26 +109,6 @@ export function ConnectionForm({
         </Stack>
       </SaveForm>
       <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
-    </>
-  )
-}
-
-function ConnectionIntro({
-  schema,
-  language,
-}: {
-  schema: ReturnType<typeof readSetup>
-  language: string
-}) {
-  const intro = schema ? setupText(schema, language) : undefined
-  return (
-    <>
-      {intro?.title && <Text fw={500}>{intro.title}</Text>}
-      {intro?.description && (
-        <Text size="sm" c="dimmed">
-          {intro.description}
-        </Text>
-      )}
     </>
   )
 }

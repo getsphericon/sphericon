@@ -9,7 +9,11 @@ import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { ProviderPicker } from './ProviderPicker.tsx'
-import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
+import {
+  CONNECTED_SENDER_CHANNEL,
+  sendingProviderTile,
+  unsupportedSenderChannel,
+} from './providerSetup.ts'
 
 // The dialog that only picks a Provider (ADR 0299): a choice opens the Provider's page, where the
 // setup is made. Opened for one Channel it shows that Channel alone; `includeInbox` adds the Test
@@ -58,7 +62,12 @@ function Choices({
   const [tab, setTab] = useState<string | null>(null)
   const providers = catalog.flatMap((provider) => {
     const tile = sendingProviderTile(provider)
-    return tile ? [{ provider, channel: CONNECTED_SENDER_CHANNEL[tile] }] : []
+    const unsupported = unsupportedSenderChannel(provider)
+    if (tile) {
+      return [{ provider, channel: CONNECTED_SENDER_CHANNEL[tile] }]
+    }
+    // Shown with the reason, so that a Provider the Member knows is not missing without a word.
+    return unsupported ? [{ provider, channel: unsupported }] : []
   })
   return (
     <ProviderPicker

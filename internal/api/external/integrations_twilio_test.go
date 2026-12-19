@@ -35,8 +35,8 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	row, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name: "SMS", Config: externalapi.CreateIntegrationConfigInput{
 			OneOf: externalapi.NewConnectedSmsConfigInputCreateIntegrationConfigInputSum(externalapi.ConnectedSmsConfigInput{
-				ConnectionId: connection.Response.ID, From: externalapi.SmsSender(twilioNumber),
-				Dependencies: externalapi.NewOptIntegrationOptionDependencies(externalapi.IntegrationOptionDependencies{"senderKind": "number"}),
+				ConnectionId: connection.Response.ID,
+				Settings:     externalapi.SmsSenderSettings{"from": twilioNumber, "senderKind": "number"},
 			}),
 		},
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),

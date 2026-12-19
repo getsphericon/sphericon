@@ -95,7 +95,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 			Account: connections.ManagedVonageInput{
 				Name:          "Approved SMS account",
 				Authorization: map[string]string{"apiKey": "managed-key", "apiSecret": "fixture-secret"},
-				Sender:        connections.SMSSenderOptions{From: "Lacuna"},
+				Sender:        connections.SMSSenderOptions{Settings: map[string]string{"from": "Lacuna"}},
 			},
 		})
 	require.NoError(t, err)
@@ -113,7 +113,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 	// test writes: enable the explicit route contrasted with the managed default.
 	override, err = actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, From: "LacunaOps"},
+			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": "LacunaOps"}},
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)

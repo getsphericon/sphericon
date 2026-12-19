@@ -3725,7 +3725,6 @@ export default interface Resources {
         "deleteDescription": "The connection and its saved credentials will be removed.",
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
-        "invalidSetting": "Check this setting",
         "lastOrderConflict": "An incoming order conflicted with a saved purchase",
         "liveOrdersError": "Could not update live order delivery",
         "loadError": "Failed to load connections",
@@ -4067,8 +4066,7 @@ export default interface Resources {
           "fromHint": "The address people see as the sender. Use one on a domain your provider has verified.",
           "fromName": "From name",
           "fromNameHint": "The name shown beside the address, such as your company or product.",
-          "secretKeep": "Leave blank to keep the stored one.",
-          "smsFrom": "Send from"
+          "secretKeep": "Leave blank to keep the stored one."
         },
         "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
         "inbound": {
@@ -4365,9 +4363,19 @@ export default interface Resources {
         "beta": "Beta",
         "deliveryCallbacks": "Delivery reports",
         "emailSend": "Send email",
+        "errors": {
+          "format": "{{field}} must be a valid {{format}}. Check it for typos.",
+          "invalid": "{{field}} is not a value this provider takes. Check it against the provider's instructions.",
+          "maxLength": "{{field}} must be at most {{count}} character. Shorten it." | "{{field}} must be at most {{count}} characters. Shorten it.",
+          "minLength": "{{field}} must be at least {{count}} character." | "{{field}} must be at least {{count}} characters.",
+          "offered": "{{field}} must be one of the offered values. Choose one from the list.",
+          "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
+          "required": "{{field}} is required. Fill it in."
+        },
         "loadError": "Could not load installed providers",
+        "setupFailed": "The setup form of this provider could not be shown. Reload the page, and if it fails again, ask your administrator to check the provider's setup.",
         "smsSend": "Send SMS",
-        "upgradeRequired": "This provider requires a newer version of Sphericon."
+        "unsupported": "This provider cannot be set up from the console: its setup form is not one this version of Sphericon can draw. Pick another provider, or ask your administrator to update Sphericon or the provider's adapter."
       },
       "revenue": {
         "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",

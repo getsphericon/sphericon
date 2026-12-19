@@ -7,6 +7,9 @@ settings:
 overrides:
   '@blocknote/mantine>@mantine/core:peer': ^10.0.0-0
   '@blocknote/mantine>@mantine/hooks:peer': ^10.0.0-0
+  '@rjsf/mantine>@mantine/core:peer': ^10.0.0-0
+  '@rjsf/mantine>@mantine/hooks:peer': ^10.0.0-0
+  '@rjsf/mantine>@mantine/dates:peer': ^10.0.0-0
   typedoc>typescript:peer: '-'
   undici: '>=7.29.1'
   js-yaml: '>=5.4.1'
@@ -65,6 +68,18 @@ importers:
       '@react-querybuilder/mantine':
         specifier: ^8.29.3
         version: 8.29.3(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/dates@10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-querybuilder@8.29.3(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
+      '@rjsf/core':
+        specifier: 7.0.0-beta.5
+        version: 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
+      '@rjsf/mantine':
+        specifier: 7.0.0-beta.5
+        version: 7.0.0-beta.5(8cc6d155edf674614872803950696665)
+      '@rjsf/utils':
+        specifier: 7.0.0-beta.5
+        version: 7.0.0-beta.5(react@19.3.1)
+      '@rjsf/validator-ajv8':
+        specifier: 7.0.0-beta.5
+        version: 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))
       '@sentry/react':
         specifier: ^11.28.0
         version: 11.28.0(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -2068,6 +2083,44 @@ packages:
   '@remix-run/route-pattern@0.22.1':
     resolution: {integrity: sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==}
 
+  '@rjsf/core@7.0.0-beta.5':
+    resolution: {integrity: sha512-dxSFplLV69H73xwwujCMempsnk46OCI1OK9rxJ7bOttbCPPDh7k9mdZ9QmiI1NL/GwXN+ckibvy1nFtljXopMw==}
+    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
+    peerDependencies:
+      '@rjsf/utils': ^7.0.0-beta.5
+      '@rjsf/validator-ajv8': ^7.0.0-beta.5
+      markdown-to-jsx: ^9.10.3
+      react: '>=19.2'
+      react-dom: '>=19.2'
+    peerDependenciesMeta:
+      '@rjsf/validator-ajv8':
+        optional: true
+      markdown-to-jsx:
+        optional: true
+
+  '@rjsf/mantine@7.0.0-beta.5':
+    resolution: {integrity: sha512-Jm6MnV/EeggCSZfa5DGLKzS/VsIpatG9sEHvsT4fl9XHBYpFN5Qv7sl58ZcBC15lqV2KPrQoOC0WpbkuS8nfDg==}
+    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
+    peerDependencies:
+      '@mantine/core': ^10.0.0-0
+      '@mantine/dates': ^10.0.0-0
+      '@mantine/hooks': ^10.0.0-0
+      '@rjsf/core': ^7.0.0-beta.5
+      '@rjsf/utils': ^7.0.0-beta.5
+      react: '>=19.2'
+
+  '@rjsf/utils@7.0.0-beta.5':
+    resolution: {integrity: sha512-hE5yr2GKKXjCc9VRBjSpb0p+5ods8nrezA4pfujBVDlv7O8DnV7vLNLGQEZHUjCbob4Qn9TQzEGkIljDYh3nEA==}
+    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
+    peerDependencies:
+      react: '>=19'
+
+  '@rjsf/validator-ajv8@7.0.0-beta.5':
+    resolution: {integrity: sha512-KHxU34gJyqqj/NusUfxv3BJ8rN0AkSZJ9gdHznH2e1Yggd+Mb8lPe+NlbCMXUl+28jfMfD7aGytffxfMTgTkgA==}
+    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
+    peerDependencies:
+      '@rjsf/utils': ^7.0.0-beta.5
+
   '@rolldown/binding-android-arm-eabi@1.5.0':
     resolution: {integrity: sha512-mVGBvtgeA4lVt+S5Cpd9fz+E/bzJTCSZkI+LX+SEayvqIR9LtN8Ue2WccYM2AOx7t4ggsEUmMi/OQt+xmqmlew==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -3277,6 +3330,9 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
+  '@x0k/json-schema-merge@1.3.1':
+    resolution: {integrity: sha512-7nMubixEszR5jSJDh+isDBt8dFEeMMmwCJSV+Jeq05dcHHyTUUrhVz6Ses+cPiE82dBB3rR30l5NSoVRMFjI7w==}
+
   '@xyflow/react@13.1.0':
     resolution: {integrity: sha512-oghKYdtrt8SksOILgBuyxUJTG/0GRMnDvL6w/2gRk+V2MtPd598YqB3m+tP2BtLP7WpshSnfSutbuApfKigjLQ==}
     engines: {node: '>=20'}
@@ -3840,6 +3896,10 @@ packages:
 
   fast-equals@5.4.8:
     resolution: {integrity: sha512-aQ2OHUgvlAydFy2mKLcUMWZNcFo4zUTBv2s+76hzCGfcYH0s+ZKEDUWTe21eEYBLlxbJBm8QOP77LV0YqZdNsg==}
+    engines: {node: '>=6.0.0'}
+
+  fast-equals@6.4.4:
+    resolution: {integrity: sha512-/vnng5tjhhCKynETvbDGPQi8hYr1owoZLZZTjQ9+xnTKC55Fhz1MQBo79O4vyaFI3kR8AfkN1BpLpGq8LGPkkQ==}
     engines: {node: '>=6.0.0'}
 
   fast-json-stable-stringify@2.1.0:
@@ -7070,6 +7130,37 @@ snapshots:
 
   '@remix-run/route-pattern@0.22.1': {}
 
+  '@rjsf/core@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@rjsf/utils': 7.0.0-beta.5(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1)
+    optionalDependencies:
+      '@rjsf/validator-ajv8': 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))
+
+  '@rjsf/mantine@7.0.0-beta.5(8cc6d155edf674614872803950696665)':
+    dependencies:
+      '@mantine/core': 10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
+      '@mantine/dates': 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
+      '@mantine/hooks': 10.0.0-alpha.0(react@19.3.1)
+      '@rjsf/core': 7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))(@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1)))(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
+      '@rjsf/utils': 7.0.0-beta.5(react@19.3.1)
+      dayjs: 1.11.23
+      react: 19.3.1
+
+  '@rjsf/utils@7.0.0-beta.5(react@19.3.1)':
+    dependencies:
+      '@types/json-schema': 7.0.15
+      '@x0k/json-schema-merge': 1.3.1
+      fast-equals: 6.4.4
+      react: 19.3.1
+
+  '@rjsf/validator-ajv8@7.0.0-beta.5(@rjsf/utils@7.0.0-beta.5(react@19.3.1))':
+    dependencies:
+      '@rjsf/utils': 7.0.0-beta.5(react@19.3.1)
+      ajv: 8.20.0
+      ajv-formats: 3.0.1
+
   '@rolldown/binding-android-arm-eabi@1.5.0':
     optional: true
 
@@ -8254,6 +8345,10 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
+  '@x0k/json-schema-merge@1.3.1':
+    dependencies:
+      '@types/json-schema': 7.0.15
+
   '@xyflow/react@13.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(immer@11.2.14)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
       '@xyflow/system': 1.0.2
@@ -8738,6 +8833,8 @@ snapshots:
   fast-equals@5.2.2: {}
 
   fast-equals@5.4.8: {}
+
+  fast-equals@6.4.4: {}
 
   fast-json-stable-stringify@2.1.0: {}
 

@@ -243,10 +243,11 @@ function IntegrationsList({
                       case 'ses':
                       case 'sesCompatible':
                       case 'connectedSes':
-                      case 'connectedSms':
                       case 'twilioApiKey':
                       case 'twilioAuthToken':
                         return config.from
+                      case 'connectedSms':
+                        return config.settings.from
                       case 'telegram':
                       case 'connectedTelegram':
                         return `@${config.username}`

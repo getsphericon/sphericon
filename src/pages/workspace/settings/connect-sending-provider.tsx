@@ -13,7 +13,10 @@ import {
   ProviderAbout,
   SendingProviderLogo,
 } from '../../../components/sending-setup/ProviderHeader.tsx'
-import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
+import {
+  sendingProviderTile,
+  unsupportedSenderChannel,
+} from '../../../components/sending-setup/providerSetup.ts'
 import type { ConnectTile } from '../../../components/sending-setup/providerSetup.ts'
 import { RecoverSetupSave } from '../../../components/sending-setup/RecoverSetupSave.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -57,7 +60,8 @@ function ConnectSendingProvider() {
   })
   const provider = catalog.find((entry) => entry.providerId === providerId)
   const tile = provider && sendingProviderTile(provider)
-  if (!provider || !tile) {
+  const unsupported = provider !== undefined && unsupportedSenderChannel(provider) !== undefined
+  if (!provider || (!tile && !unsupported)) {
     return <NotFoundPage />
   }
   return (
@@ -74,11 +78,13 @@ function ConnectSendingProvider() {
       {(workspace) => (
         <Stack>
           <ProviderAbout workspaceId={workspaceId} provider={provider} />
-          {can(workspace, 'integrations:manage') ? (
+          {tile && can(workspace, 'integrations:manage') && (
             <ProviderSetup workspaceId={workspaceId} provider={provider} tile={tile} />
-          ) : (
+          )}
+          {tile && !can(workspace, 'integrations:manage') && (
             <Alert>{t(($) => $.settings.sendingProviders.connect.forbidden)}</Alert>
           )}
+          {!tile && <Alert>{t(($) => $.settings.providerCatalog.unsupported)}</Alert>}
         </Stack>
       )}
     </SettingsFrame>

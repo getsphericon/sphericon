@@ -7,7 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .connected_sms_config_input_kind import ConnectedSmsConfigInput_kind
-    from .integration_option_dependencies import IntegrationOptionDependencies
+    from .sms_sender_settings import SmsSenderSettings
 
 @dataclass
 class ConnectedSmsConfigInput(BackedModel, Parsable):
@@ -19,12 +19,10 @@ class ConnectedSmsConfigInput(BackedModel, Parsable):
 
     # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
     connection_id: Optional[str] = None
-    # The upstream settings that determine the available resources.
-    dependencies: Optional[IntegrationOptionDependencies] = None
-    # The sender identifier declared by the SMS Provider.
-    from_: Optional[str] = None
     # The kind property
     kind: Optional[ConnectedSmsConfigInput_kind] = None
+    # An SMS sender's settings: the object the Provider's SMS use schema describes (`from` and the fields it depends on).
+    settings: Optional[SmsSenderSettings] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ConnectedSmsConfigInput:
@@ -43,16 +41,15 @@ class ConnectedSmsConfigInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .connected_sms_config_input_kind import ConnectedSmsConfigInput_kind
-        from .integration_option_dependencies import IntegrationOptionDependencies
+        from .sms_sender_settings import SmsSenderSettings
 
         from .connected_sms_config_input_kind import ConnectedSmsConfigInput_kind
-        from .integration_option_dependencies import IntegrationOptionDependencies
+        from .sms_sender_settings import SmsSenderSettings
 
         fields: dict[str, Callable[[Any], None]] = {
             "connectionId": lambda n : setattr(self, 'connection_id', n.get_str_value()),
-            "dependencies": lambda n : setattr(self, 'dependencies', n.get_object_value(IntegrationOptionDependencies)),
-            "from": lambda n : setattr(self, 'from_', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(ConnectedSmsConfigInput_kind)),
+            "settings": lambda n : setattr(self, 'settings', n.get_object_value(SmsSenderSettings)),
         }
         return fields
     
@@ -65,8 +62,7 @@ class ConnectedSmsConfigInput(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("connectionId", self.connection_id)
-        writer.write_object_value("dependencies", self.dependencies)
-        writer.write_str_value("from", self.from_)
         writer.write_enum_value("kind", self.kind)
+        writer.write_object_value("settings", self.settings)
     
 

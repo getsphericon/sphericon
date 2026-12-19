@@ -52,17 +52,17 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	accountParams := siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: account.ID}
-	senderIDs := make(map[siteapi.SmsSender]siteapi.EntityId)
-	for _, from := range []siteapi.SmsSender{"First", "Second"} {
+	senderIDs := make(map[string]siteapi.EntityId)
+	for _, from := range []string{"First", "Second"} {
 		sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, From: from},
+				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": from}},
 			)},
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 		require.NoError(t, err)
 		senderIDs[from] = sender.ID
 	}
-	assertAccount := func(version int32, sources map[siteapi.SmsSender]siteapi.SmsSender) {
+	assertAccount := func(version int32, sources map[string]string) {
 		t.Helper()
 		read, err := owner.SiteConnectionsGet(ctx, accountParams)
 		require.NoError(t, err)
@@ -72,7 +72,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 			require.NoError(t, err)
 			cfg, isVonage := sender.Config.OneOf.GetConnectedSmsConfig()
 			require.True(t, isVonage)
-			assert.Equal(t, from, cfg.From)
+			assert.Equal(t, from, cfg.Settings["from"])
 		}
 	}
 
@@ -92,8 +92,8 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		return router.Availability("vonage")
 	}
 
-	originalSources := map[siteapi.SmsSender]siteapi.SmsSender{"First": "First", "Second": "Second"}
-	migratedSources := map[siteapi.SmsSender]siteapi.SmsSender{"First": "Updated", "Second": "Updated"}
+	originalSources := map[string]string{"First": "First", "Second": "Second"}
+	migratedSources := map[string]string{"First": "Updated", "Second": "Updated"}
 	require.Empty(t, activate(adapter), "compatible v1 executor may activate")
 	newManifest := adapter.Manifest()
 	newManifest.SettingsVersion = 2

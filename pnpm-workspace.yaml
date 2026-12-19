@@ -128,6 +128,13 @@ overrides:
   # in 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.
   '@blocknote/mantine>@mantine/core:peer': '^10.0.0-0'
   '@blocknote/mantine>@mantine/hooks:peer': '^10.0.0-0'
+  # @rjsf/mantine 7.0.0-beta.5 declares Mantine >=9.6.3 as its peer (core, hooks and dates), which
+  # excludes Mantine 10's pre-release, and the app is on 10: the Provider setup form takes the
+  # theme on 10 all the same. Drop these once Mantine 10 is stable, or once
+  # https://github.com/rjsf-team/react-jsonschema-form/pull/6243 (Mantine 10 support) is released.
+  '@rjsf/mantine>@mantine/core:peer': '^10.0.0-0'
+  '@rjsf/mantine>@mantine/hooks:peer': '^10.0.0-0'
+  '@rjsf/mantine>@mantine/dates:peer': '^10.0.0-0'
   # TypeDoc uses the legacy compiler API internally. Project type checks run on TypeScript 7.
   'typedoc>typescript:peer': '-'
   undici: '>=7.29.1'

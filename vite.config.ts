@@ -107,6 +107,8 @@ export default defineConfig({
       '@mantine/notifications',
       '@mantine/tiptap',
       '@react-querybuilder/mantine',
+      '@rjsf/mantine',
+      '@rjsf/validator-ajv8/2020',
       '@sphericon/analytics > altcha-lib/v1',
       '@sphericon/analytics > js-cookie',
       '@sphericon/analytics > ky',

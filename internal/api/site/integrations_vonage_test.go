@@ -26,13 +26,13 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 
-	sender := func(from siteapi.SmsSender) siteapi.SiteCreateIntegrationConfigInput {
+	sender := func(from string) siteapi.SiteCreateIntegrationConfigInput {
 		return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
-			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, From: from},
+			siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, Settings: siteapi.SmsSenderSettings{"from": from}},
 		)}
 	}
-	create := func(from siteapi.SmsSender, enabled bool, limit siteapi.MaxPerSecond) testhelper.Writer {
-		return testhelper.Writer{Name: string(from), Run: func() error {
+	create := func(from string, enabled bool, limit siteapi.MaxPerSecond) testhelper.Writer {
+		return testhelper.Writer{Name: from, Run: func() error {
 			_, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 				Config: sender(from), Enabled: siteapi.NewOptBool(enabled), MaxPerSecond: siteapi.NewOptNilMaxPerSecond(limit),
 			}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
@@ -47,12 +47,12 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	rows, err := actor.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	vonage := lo.Filter(rows, func(row siteapi.SiteIntegrationResource, _ int) bool { return row.Config.OneOf.IsConnectedSmsConfig() })
-	senders := lo.KeyBy(vonage, func(row siteapi.SiteIntegrationResource) siteapi.SmsSender {
+	senders := lo.KeyBy(vonage, func(row siteapi.SiteIntegrationResource) string {
 		assert.Equal(t, account.ID, row.Config.OneOf.ConnectedSmsConfig.ConnectionId)
-		return row.Config.OneOf.ConnectedSmsConfig.From
+		return row.Config.OneOf.ConnectedSmsConfig.Settings["from"]
 	})
-	require.Contains(t, senders, siteapi.SmsSender("Globex"))
-	require.Contains(t, senders, siteapi.SmsSender("GlobexOps"))
+	require.Contains(t, senders, "Globex")
+	require.Contains(t, senders, "GlobexOps")
 	assert.True(t, senders["Globex"].IsDefault)
 	assert.True(t, senders["Globex"].Enabled)
 	assert.EqualValues(t, 3, senders["Globex"].MaxPerSecond.Value)

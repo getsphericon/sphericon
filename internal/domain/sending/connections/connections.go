@@ -102,7 +102,7 @@ func (m *Module) sealSettings(provider providers.ID, setup providercatalog.Setup
 		return "", err
 	}
 	if provider == sharedses.ID && !sharedses.ValidEndpoint(authorization["endpoint"]) {
-		return "", validation.Unprocessable("invalid provider endpoint", i18n.ErrorsProviderSettingsInvalid)
+		return "", setup.Account.Refuse("endpoint", i18n.ErrorsProviderSettingInvalid).Under(fieldname.Authorization)
 	}
 	return secrets.SealJSON(m.cipher, authorization)
 }

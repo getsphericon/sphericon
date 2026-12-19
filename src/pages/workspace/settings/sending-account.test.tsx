@@ -584,7 +584,7 @@ test('a finished section is one line, a verified domain is shared, and a part th
     config: {
       kind: 'connectedSms',
       connectionId: account.id,
-      from: '+15550100',
+      settings: { from: '+15550100' },
       callbacksSet: false,
     },
   })
@@ -670,7 +670,7 @@ test('the postal address and the Consent statement are asked for marketing email
     config: {
       kind: 'connectedSms',
       connectionId: account.id,
-      from: '+15550100',
+      settings: { from: '+15550100' },
       callbacksSet: true,
     },
   })

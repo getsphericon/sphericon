@@ -29,14 +29,14 @@ func siteTwilioAccount(t *testing.T, c *siteapi.Client, workspace siteapi.Entity
 	return row.ID
 }
 
-func createTwilio(t *testing.T, c *siteapi.Client, workspace, connection siteapi.EntityId, kind string, from siteapi.SmsSender) (*siteapi.SiteIntegrationResource, error) {
+func createTwilio(t *testing.T, c *siteapi.Client, workspace, connection siteapi.EntityId, kind, from string) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
 	// test writes: assert callback registration or provider refusal when the sender is linked to the Connection.
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
 			siteapi.ConnectedSmsConfigInput{
-				ConnectionId: connection, From: from,
-				Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"senderKind": kind}),
+				ConnectionId: connection,
+				Settings:     siteapi.SmsSenderSettings{"from": from, "senderKind": kind},
 			},
 		)},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
@@ -81,17 +81,17 @@ func TestSiteTwilioRegistersCallbacksThroughTheConnection(t *testing.T) {
 			key := env.Twilio.AddAPIKey(account)
 			from, sid := sender(env.Twilio, account)
 			id := siteTwilioAccount(t, c, workspace, account, key)
-			row, err := createTwilio(t, c, workspace, id, kind, siteapi.SmsSender(from))
+			row, err := createTwilio(t, c, workspace, id, kind, from)
 			require.NoError(t, err)
 			cfg, ok := row.Config.OneOf.GetConnectedSmsConfig()
 			require.True(t, ok)
 			assert.Equal(t, "twilio", row.Provider)
 			assert.Equal(t, id, cfg.ConnectionId)
-			assert.Equal(t, siteapi.SmsSender(from), cfg.From)
+			assert.Equal(t, from, cfg.Settings["from"])
 			assert.True(t, cfg.CallbacksSet)
 			assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(sid).Inbound)
 
-			_, err = createTwilio(t, c, workspace, id, kind, siteapi.SmsSender(from))
+			_, err = createTwilio(t, c, workspace, id, kind, from)
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(sid).Inbound)
 		})
@@ -122,7 +122,8 @@ func TestSiteTwilioRefusesASenderTheConnectionDoesNotOwn(t *testing.T) {
 	account := env.Twilio.AddAccount()
 	id := siteTwilioAccount(t, c, workspace, account, twiliotest.APIKey{})
 	_, err := createTwilio(t, c, workspace, id, "number", "+14155552671")
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/config/settings/from"}, webhookRefusalFields(refusal.Errors))
 }
 
 func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T) {

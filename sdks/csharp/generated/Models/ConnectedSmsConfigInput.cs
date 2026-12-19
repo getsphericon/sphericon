@@ -32,44 +32,28 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("connectionId", value); }
         }
 #endif
-        /// <summary>The upstream settings that determine the available resources.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.IntegrationOptionDependencies? Dependencies
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationOptionDependencies?>("dependencies"); }
-            set { BackingStore?.Set("dependencies", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.IntegrationOptionDependencies Dependencies
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationOptionDependencies>("dependencies"); }
-            set { BackingStore?.Set("dependencies", value); }
-        }
-#endif
-        /// <summary>The sender identifier declared by the SMS Provider.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? From
-        {
-            get { return BackingStore?.Get<string?>("from"); }
-            set { BackingStore?.Set("from", value); }
-        }
-#nullable restore
-#else
-        public string From
-        {
-            get { return BackingStore?.Get<string>("from"); }
-            set { BackingStore?.Set("from", value); }
-        }
-#endif
         /// <summary>The kind property</summary>
         public global::Sphericon.Generated.Models.ConnectedSmsConfigInput_kind? Kind
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfigInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
+        /// <summary>An SMS sender&apos;s settings: the object the Provider&apos;s SMS use schema describes (`from` and the fields it depends on).</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SmsSenderSettings? Settings
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmsSenderSettings?>("settings"); }
+            set { BackingStore?.Set("settings", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SmsSenderSettings Settings
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmsSenderSettings>("settings"); }
+            set { BackingStore?.Set("settings", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfigInput"/> and sets the default values.
         /// </summary>
@@ -96,9 +80,8 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "connectionId", n => { ConnectionId = n.GetStringValue(); } },
-                { "dependencies", n => { Dependencies = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationOptionDependencies>(global::Sphericon.Generated.Models.IntegrationOptionDependencies.CreateFromDiscriminatorValue); } },
-                { "from", n => { From = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectedSmsConfigInput_kind>(); } },
+                { "settings", n => { Settings = n.GetObjectValue<global::Sphericon.Generated.Models.SmsSenderSettings>(global::Sphericon.Generated.Models.SmsSenderSettings.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -109,9 +92,8 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("connectionId", ConnectionId);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationOptionDependencies>("dependencies", Dependencies);
-            writer.WriteStringValue("from", From);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectedSmsConfigInput_kind>("kind", Kind);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SmsSenderSettings>("settings", Settings);
         }
     }
 }
