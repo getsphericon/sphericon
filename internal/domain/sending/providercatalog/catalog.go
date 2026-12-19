@@ -142,9 +142,9 @@ func inboundAdapters(manifest *integrationv1.ProviderManifest) []InboundAdapter 
 }
 
 // accountNouns are the Provider's words for an account, "account" and "accounts" when it names none.
-func accountNouns(manifest *integrationv1.ProviderManifest) (string, string) {
-	singular := cmp.Or(manifest.GetAccountNoun(), "account")
-	plural := manifest.GetAccountNounPlural()
+func accountNouns(manifest *integrationv1.ProviderManifest) (singular, plural string) {
+	singular = cmp.Or(manifest.GetAccountNoun(), "account")
+	plural = manifest.GetAccountNounPlural()
 	if plural == "" {
 		plural = singular + "s"
 		if manifest.GetAccountNoun() == "" {
@@ -203,95 +203,15 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	seen := make(map[providers.ID]struct{}, len(observations))
 	logos := make(map[string][]byte)
 	for _, observation := range observations {
-		manifest := observation.Manifest
-		isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
-		id := ManifestID(manifest)
-		if id == "" || manifest.GetDisplayName() == "" {
+		id := ManifestID(observation.Manifest)
+		if id == "" || observation.Manifest.GetDisplayName() == "" {
 			return nil, errCatalogUnavailable
 		}
 		if _, duplicate := seen[id]; duplicate {
 			return nil, errCatalogUnavailable
 		}
 		seen[id] = struct{}{}
-		accountJSON := manifest.GetAccountSchemaJson()
-		smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
-		reading := readManifest(manifest)
-		settings, status := reading.settings, reading.status
-		var unsupported *Unsupported
-		if status == SetupUnsupportedProvider {
-			if cause, ok := errors.AsType[*schemaError](reading.problem); ok {
-				unsupported = &cause.reason
-			}
-		}
-		if reading.problem != nil && refresh {
-			// The contract carries the reason; the log keeps the validator's own text for the operator.
-			slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
-		}
-		if status == SetupOAuth {
-			if !m.oauthApps[id].ready() {
-				status = SetupOAuthNotConfigured
-			}
-		} else if !UsesAccountSettings(status) {
-			accountJSON, smsJSON = "", ""
-		}
-		uses := useSchemas(manifest)
-		if status != SetupOAuth && !UsesAccountSettings(status) {
-			uses = map[Capability]string{}
-		}
-		sendersPerAccount := SendersMany
-		if manifest.GetSendersPerAccount() == integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE {
-			sendersPerAccount = SendersOne
-		}
-		noun, nounPlural := accountNouns(manifest)
-		var eventSetup *SetupStatus
-		if isEventSource {
-			eventStatus := eventSourceSetup(manifest)
-			if observation.Status != "" {
-				eventStatus = setupOf(observation.Status)
-			}
-			eventSetup = &eventStatus
-		}
-		if observation.Status != "" {
-			status = setupOf(observation.Status)
-		}
-		var hash string
-		if refresh {
-			hash = logoHash(manifest.GetLogoPng())
-			if hash != "" {
-				logos[hash] = manifest.GetLogoPng()
-			}
-		}
-		categories := knownNames(manifest.GetCategories(), categoryNames)
-		if isEventSource {
-			categories = append(categories, CategoryEventSources)
-		}
-		entries = append(entries, Entry{
-			LogoHash:             hash,
-			ProviderID:           id,
-			DisplayName:          manifest.GetDisplayName(),
-			Description:          manifest.GetDescription(),
-			DocumentationURL:     documentationURL(manifest.GetDocumentationUrl()),
-			Maturity:             maturityOf(manifest.GetMaturity()),
-			Categories:           categories,
-			IconURL:              documentationURL(manifest.GetIconUrl()),
-			SetupInstructions:    manifest.GetSetupInstructions(),
-			EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
-			EventSourceSetup:     eventSetup,
-			StoreProvider:        providerfeatures.StoreAccount(manifest.GetCapabilities()),
-			SetupSections:        setupSections(manifest),
-			Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
-			Setup:                status,
-			Unsupported:          unsupported,
-			AccountSchema:        accountJSON,
-			SmsSendSchema:        smsJSON,
-			UseSchemas:           uses,
-			SendersPerAccount:    sendersPerAccount,
-			AccountNoun:          noun,
-			AccountNounPlural:    nounPlural,
-			BuiltIn:              manifest.GetBuiltIn(),
-			InboundAdapters:      inboundAdapters(manifest),
-			settings:             settings,
-		})
+		entries = append(entries, m.entry(ctx, observation, refresh, logos))
 	}
 	slices.SortFunc(entries, func(a, b Entry) int {
 		return cmp.Compare(a.ProviderID, b.ProviderID)
@@ -300,6 +220,92 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		m.logos.Store(&logos)
 	}
 	return entries, nil
+}
+
+// entry describes one observed Provider; the caller has already checked its identity.
+func (m *Module) entry(ctx context.Context, observation providerexecutor.Observation, refresh bool, logos map[string][]byte) Entry {
+	manifest := observation.Manifest
+	isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
+	id := ManifestID(manifest)
+	accountJSON := manifest.GetAccountSchemaJson()
+	smsJSON := manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]
+	reading := readManifest(manifest)
+	settings, status := reading.settings, reading.status
+	var unsupported *Unsupported
+	if status == SetupUnsupportedProvider {
+		if cause, ok := errors.AsType[*schemaError](reading.problem); ok {
+			unsupported = &cause.reason
+		}
+	}
+	if reading.problem != nil && refresh {
+		// The contract carries the reason; the log keeps the validator's own text for the operator.
+		slog.WarnContext(ctx, "provider setup schema is unsupported", "provider", id, "error", reading.problem)
+	}
+	if status == SetupOAuth {
+		if !m.oauthApps[id].ready() {
+			status = SetupOAuthNotConfigured
+		}
+	} else if !UsesAccountSettings(status) {
+		accountJSON, smsJSON = "", ""
+	}
+	uses := useSchemas(manifest)
+	if status != SetupOAuth && !UsesAccountSettings(status) {
+		uses = map[Capability]string{}
+	}
+	sendersPerAccount := SendersMany
+	if manifest.GetSendersPerAccount() == integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE {
+		sendersPerAccount = SendersOne
+	}
+	noun, nounPlural := accountNouns(manifest)
+	var eventSetup *SetupStatus
+	if isEventSource {
+		eventStatus := eventSourceSetup(manifest)
+		if observation.Status != "" {
+			eventStatus = setupOf(observation.Status)
+		}
+		eventSetup = &eventStatus
+	}
+	if observation.Status != "" {
+		status = setupOf(observation.Status)
+	}
+	var hash string
+	if refresh {
+		hash = logoHash(manifest.GetLogoPng())
+		if hash != "" {
+			logos[hash] = manifest.GetLogoPng()
+		}
+	}
+	categories := knownNames(manifest.GetCategories(), categoryNames)
+	if isEventSource {
+		categories = append(categories, CategoryEventSources)
+	}
+	return Entry{
+		LogoHash:             hash,
+		ProviderID:           id,
+		DisplayName:          manifest.GetDisplayName(),
+		Description:          manifest.GetDescription(),
+		DocumentationURL:     documentationURL(manifest.GetDocumentationUrl()),
+		Maturity:             maturityOf(manifest.GetMaturity()),
+		Categories:           categories,
+		IconURL:              documentationURL(manifest.GetIconUrl()),
+		SetupInstructions:    manifest.GetSetupInstructions(),
+		EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
+		EventSourceSetup:     eventSetup,
+		StoreProvider:        providerfeatures.StoreAccount(manifest.GetCapabilities()),
+		SetupSections:        setupSections(manifest),
+		Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
+		Setup:                status,
+		Unsupported:          unsupported,
+		AccountSchema:        accountJSON,
+		SmsSendSchema:        smsJSON,
+		UseSchemas:           uses,
+		SendersPerAccount:    sendersPerAccount,
+		AccountNoun:          noun,
+		AccountNounPlural:    nounPlural,
+		BuiltIn:              manifest.GetBuiltIn(),
+		InboundAdapters:      inboundAdapters(manifest),
+		settings:             settings,
+	}
 }
 
 func setupSections(manifest *integrationv1.ProviderManifest) []SetupSection {
