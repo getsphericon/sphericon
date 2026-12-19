@@ -512,7 +512,7 @@ type Inputs interface {
 	ContactCsvExportFollow(source siteapi.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
-	// goverter:ignore AuthorizeSuppressions
+	// goverter:ignore AuthorizeSuppressions Guard
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
 	// The sample of a webhook test. The caller's authority over Suppression events is the request's,
 	// which the handler assigns.
@@ -520,7 +520,7 @@ type Inputs interface {
 	// goverter:ignore AuthorizeSuppressions
 	WebhookTest(source *siteapi.TestWebhookInput) webhookendpoints.TestSendInput
 	// goverter:map EventTypes | webhookEventTypesPatch
-	// goverter:ignore AuthorizeSuppressions
+	// goverter:ignore AuthorizeSuppressions Guard
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector

@@ -278,7 +278,7 @@ type Inputs interface {
 	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
-	// goverter:ignore AuthorizeSuppressions
+	// goverter:ignore AuthorizeSuppressions Guard
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
 	// The sample of a webhook test. The caller's authority over Suppression events is the request's,
 	// which the handler assigns.
@@ -288,7 +288,7 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	// goverter:map EventTypes | webhookEventTypesPatch
-	// goverter:ignore AuthorizeSuppressions
+	// goverter:ignore AuthorizeSuppressions Guard
 	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector
