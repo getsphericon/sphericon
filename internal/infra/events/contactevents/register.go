@@ -21,7 +21,6 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.ContactCreated, func() events.DomainEvent { return &ContactCreated{} })
 	r.Register(systemevent.ContactErased, func() events.DomainEvent { return &ContactErased{} })
 	r.Register(systemevent.EmailConfirmed, func() events.DomainEvent { return &EmailConfirmed{} })
-	r.Alias("marketing.confirmed", systemevent.EmailConfirmed)
 	r.Register(systemevent.SmsConfirmed, func() events.DomainEvent { return &SmsConfirmed{} })
 	r.Register(systemevent.ContactTagged, func() events.DomainEvent { return &ContactTagChange{} })
 	r.Register(systemevent.ContactUntagged, func() events.DomainEvent { return &ContactTagChange{} })
