@@ -22,7 +22,7 @@ export default defineConfig({
     // Worktrees are full repo copies; watching them triggers spurious reloads.
     watch: { ignored: ['**/.worktrees/**', '**/.claude/worktrees/**'] },
     allowedHosts: ['.localhost'],
-    hmr: {
+    ws: {
       protocol: 'wss',
       host: requiredEnv('SPHERICON_DEMO_HOST'),
       clientPort: Number(requiredEnv('CADDY_PORT')),
