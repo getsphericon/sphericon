@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -50,21 +51,29 @@ func TestALinkIsRefusedOnAnotherWorkspacesHostAndServedOnItsOwn(t *testing.T) {
 		require.NoError(t, u.OpenPreference(prefToken, host))
 		require.NoError(t, u.OpenConfirmation(confirmToken, host))
 	}
-	require.ErrorIs(t, u.OpenPreference(prefToken, foreign), unsubscriberecording.ErrLinkNotFound)
-	require.ErrorIs(t, u.OpenConfirmation(confirmToken, foreign), unsubscriberecording.ErrLinkNotFound)
-	require.ErrorIs(t, u.OpenPreference("garbage", foreign), unsubscriberecording.ErrLinkInvalid)
-	require.ErrorIs(t, u.OpenConfirmation("garbage", foreign), unsubscriberecording.ErrLinkInvalid)
+	foreignPreference := u.OpenPreference(prefToken, foreign)
+	foreignConfirmation := u.OpenConfirmation(confirmToken, foreign)
+	garbagePreference := u.OpenPreference("garbage", foreign)
+	garbageConfirmation := u.OpenConfirmation("garbage", foreign)
+	assert.ErrorIs(t, foreignPreference, unsubscriberecording.ErrLinkNotFound)
+	assert.ErrorIs(t, foreignConfirmation, unsubscriberecording.ErrLinkNotFound)
+	assert.ErrorIs(t, garbagePreference, unsubscriberecording.ErrLinkInvalid)
+	assert.ErrorIs(t, garbageConfirmation, unsubscriberecording.ErrLinkInvalid)
 
 	s := env.DB.Scoped(fixtures.InitechID)
-	optOuts := func() int {
-		return s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source)).CountX(t.Context())
-	}
-	before := optOuts()
-	require.ErrorIs(t, u.UnsubscribeOneClick(t.Context(), unsubToken, foreign), unsubscriberecording.ErrLinkNotFound)
-	require.ErrorIs(t, u.UnsubscribeOneClick(t.Context(), "garbage", 0), unsubscriberecording.ErrLinkInvalid)
-	assert.Equal(t, before, optOuts(), "a refused one-click records nothing")
-	require.NoError(t, u.UnsubscribeOneClick(t.Context(), unsubToken, fixtures.InitechID))
-	assert.Equal(t, before+1, optOuts())
+	foreignOneClick := u.UnsubscribeOneClick(t.Context(), unsubToken, foreign)
+	garbageOneClick := u.UnsubscribeOneClick(t.Context(), "garbage", 0)
+	assert.ErrorIs(t, foreignOneClick, unsubscriberecording.ErrLinkNotFound)
+	assert.ErrorIs(t, garbageOneClick, unsubscriberecording.ErrLinkInvalid)
+	refused, err := s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source), unsubscribe.Destination(fixtures.ContactErasableEmail)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, refused, "a refused one-click records nothing")
+
+	own := u.UnsubscribeOneClick(t.Context(), unsubToken, fixtures.InitechID)
+	require.NoError(t, own)
+	recorded, err := s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source), unsubscribe.Destination(fixtures.ContactErasableEmail)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.ContactErasableEmail, recorded.Destination)
 }
 
 // An expired preference link still names its Workspace: on another host it is not found, on its own
@@ -78,6 +87,9 @@ func TestAnExpiredPreferenceLinkOnAForeignHostIsNotFound(t *testing.T) {
 	token := tokenAfter(t, url, "/e/u/")
 	now = now.Add(30 * 24 * time.Hour)
 
-	require.ErrorIs(t, u.OpenPreference(token, fixtures.InitechID+1), unsubscriberecording.ErrLinkNotFound)
-	require.ErrorIs(t, u.OpenPreference(token, 0), messagetoken.ErrLinkExpired)
+	foreign := u.OpenPreference(token, fixtures.InitechID+1)
+	own := u.OpenPreference(token, 0)
+
+	assert.ErrorIs(t, foreign, unsubscriberecording.ErrLinkNotFound)
+	assert.ErrorIs(t, own, messagetoken.ErrLinkExpired)
 }
