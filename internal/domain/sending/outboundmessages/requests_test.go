@@ -34,7 +34,7 @@ func broadcastRequest(b *ent.Broadcast, rec *ent.BroadcastRecipient, c *ent.Cont
 func recipientFailure(b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error) outboundmessages.Failure {
 	return outboundmessages.Failure{
 		Key: fmt.Sprintf("broadcast:%d", rec.ID), BroadcastID: rec.BroadcastID, RecipientID: rec.ID, ContactID: rec.ContactID,
-		Waited: outboundmessages.Waited{Since: lo.FromPtr(rec.DeferredSince), Cause: lo.FromPtr(rec.DeferralCause)},
+		Waited:  outboundmessages.Waited{Since: lo.FromPtr(rec.DeferredSince), Cause: lo.FromPtr(rec.DeferralCause)},
 		Channel: b.Channel, TopicID: lo.FromPtr(b.TopicID), Cause: cause,
 	}
 }
