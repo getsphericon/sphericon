@@ -47,7 +47,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 		return response.Result(), nil
 	})})))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", shopifyFixtureSecret
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 	}))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

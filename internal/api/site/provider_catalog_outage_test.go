@@ -24,6 +24,7 @@ import (
 func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *testing.T) {
 	manifest := vonage.New(nil, "").Manifest()
 	manifest.DisplayName = "Remote Vonage"
+	manifest.SetupSections = []*integrationv1.SetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
 	policy := providerexecutor.Policy{
 		Routes:    map[string]string{"vonage": "messaging"},
@@ -48,6 +49,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	assert.Equal(t, siteapi.ProviderSetupExecutorUnavailable, catalog[0].Setup)
 	assert.NotEmpty(t, catalog[0].AccountSchema)
 	assert.NotEmpty(t, catalog[0].SmsSendSchema)
+	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}, catalog[0].SetupSections)
 
 	connection, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
 		WorkspaceId: workspaceID,

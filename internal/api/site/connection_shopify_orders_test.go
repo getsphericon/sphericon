@@ -97,7 +97,7 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
-			cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", shopifyFixtureSecret
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
 	owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.CappedID)

@@ -1,0 +1,54 @@
+import { Anchor, Stack, Tabs, Text, Title } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
+
+import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+
+export function ProviderGuide({
+  entry,
+  fallback,
+  linkLabel,
+}: {
+  entry: SiteProviderCatalogEntry | undefined
+  fallback?: string
+  linkLabel?: string
+}) {
+  const { t } = useTranslation()
+  const sections = entry?.setupSections ?? []
+  const intro = entry?.setupInstructions || (sections.length === 0 ? fallback : undefined)
+
+  return (
+    <Stack gap="xs">
+      {intro && <Text variant="description">{intro}</Text>}
+      {sections.length === 1 && sections[0] && (
+        <Stack gap="xs">
+          <Title order={2} size="h4">
+            {sections[0].title}
+          </Title>
+          <Text variant="description">{sections[0].body}</Text>
+        </Stack>
+      )}
+      {sections.length > 1 && (
+        <Tabs defaultValue="0" key={entry?.providerId}>
+          <Tabs.List aria-label={t(($) => $.settings.eventSources.setupGuides)}>
+            {sections.map(({ title, body }, index) => (
+              <Tabs.Tab key={JSON.stringify([title, body])} value={String(index)}>
+                {title}
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+          {sections.map(({ title, body }, index) => (
+            <Tabs.Panel key={JSON.stringify([title, body])} value={String(index)} pt="sm">
+              <Text variant="description">{body}</Text>
+            </Tabs.Panel>
+          ))}
+        </Tabs>
+      )}
+      {entry?.documentationUrl && (
+        <Anchor href={entry.documentationUrl} target="_blank" rel="noreferrer" size="sm">
+          {linkLabel ??
+            t(($) => $.settings.connections.setupGuide, { provider: entry.displayName })}
+        </Anchor>
+      )}
+    </Stack>
+  )
+}

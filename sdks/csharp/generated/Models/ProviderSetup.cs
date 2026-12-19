@@ -35,6 +35,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         EventSource,
         #pragma warning restore CS1591
+        [EnumMember(Value = "guideOnly")]
+        #pragma warning disable CS1591
+        GuideOnly,
+        #pragma warning restore CS1591
         [EnumMember(Value = "unsupportedProvider")]
         #pragma warning disable CS1591
         UnsupportedProvider,

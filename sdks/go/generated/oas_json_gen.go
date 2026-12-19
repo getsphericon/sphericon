@@ -82735,6 +82735,8 @@ func (s *ProviderCapability) Decode(d *jx.Decoder) error {
 		*s = ProviderCapabilityTelegramBot
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+	case ProviderCapabilityHttpApiGuide:
+		*s = ProviderCapabilityHttpApiGuide
 	default:
 		*s = ProviderCapability(v)
 	}
@@ -83717,6 +83719,8 @@ func (s *ProviderSetup) Decode(d *jx.Decoder) error {
 		*s = ProviderSetupSMS
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
+	case ProviderSetupGuideOnly:
+		*s = ProviderSetupGuideOnly
 	case ProviderSetupUnsupportedProvider:
 		*s = ProviderSetupUnsupportedProvider
 	case ProviderSetupUnavailable:

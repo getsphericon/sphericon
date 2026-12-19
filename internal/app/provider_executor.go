@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/integrations/providers/smtp"
 	"github.com/getsphericon/integrations/providers/twilio"
 	"github.com/getsphericon/integrations/providers/vonage"
+	"github.com/getsphericon/integrations/providers/workflows"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/otel/propagation"
 	"google.golang.org/grpc"
@@ -96,6 +97,11 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 	}
 	if err := embedded.Register(rudderstack.New()); err != nil {
 		return nil, err
+	}
+	for _, provider := range workflows.Providers() {
+		if err := embedded.Register(provider); err != nil {
+			return nil, err
+		}
 	}
 	var policy providerExecutionConfig
 	if cfg.ProviderExecution != "" {

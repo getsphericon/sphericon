@@ -12,6 +12,7 @@ class ProviderSetup extends Enum {
     public const SES = "ses";
     public const SMS = "sms";
     public const EVENT_SOURCE = "eventSource";
+    public const GUIDE_ONLY = "guideOnly";
     public const UNSUPPORTED_PROVIDER = "unsupportedProvider";
     public const UNAVAILABLE = "unavailable";
     public const UPGRADE_REQUIRED = "upgradeRequired";

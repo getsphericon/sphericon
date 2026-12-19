@@ -23588,6 +23588,8 @@ func (s ProviderCapability) Validate() error {
 		return nil
 	case "emailSend":
 		return nil
+	case "httpApiGuide":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -23783,6 +23785,8 @@ func (s ProviderSetup) Validate() error {
 	case "sms":
 		return nil
 	case "eventSource":
+		return nil
+	case "guideOnly":
 		return nil
 	case "unsupportedProvider":
 		return nil
@@ -39352,6 +39356,24 @@ func (s *SiteProviderCatalogEntry) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "senderSetupMode",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.EventSourceSetup.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "eventSourceSetup",
 			Error: err,
 		})
 	}

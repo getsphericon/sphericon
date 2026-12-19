@@ -1,4 +1,5 @@
 import { Button, Menu } from '@mantine/core'
+import { IconArchive, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -38,7 +39,7 @@ export function EventSourceLifecycleActions({
   path,
   source,
   onArchive,
-}: LifecycleProps & { onArchive: () => void }) {
+}: LifecycleProps & { onArchive?: () => void }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const disable = useResourceMutation({
@@ -52,7 +53,7 @@ export function EventSourceLifecycleActions({
   const archive = useResourceMutation({
     mutation: siteEventSourcesArchiveMutation(),
     errorTitle: t(($) => $.settings.eventSources.archiveError),
-    onDone: onArchive,
+    onDone: () => onArchive?.(),
   })
   const pending = disable.isPending || enable.isPending || archive.isPending
 
@@ -60,6 +61,7 @@ export function EventSourceLifecycleActions({
     <>
       {source.enabled ? (
         <Menu.Item
+          leftSection={<IconPlayerPause size={16} />}
           disabled={pending}
           onClick={() =>
             confirm({
@@ -73,11 +75,17 @@ export function EventSourceLifecycleActions({
           {t(($) => $.settings.eventSources.disable)}
         </Menu.Item>
       ) : (
-        <Menu.Item disabled={pending} onClick={() => enable.mutate({ path })}>
+        <Menu.Item
+          leftSection={<IconPlayerPlay size={16} />}
+          disabled={pending}
+          onClick={() => enable.mutate({ path })}
+        >
           {t(($) => $.settings.eventSources.enable)}
         </Menu.Item>
       )}
+      <Menu.Divider />
       <Menu.Item
+        leftSection={<IconArchive size={16} />}
         disabled={pending}
         onClick={() =>
           confirm({

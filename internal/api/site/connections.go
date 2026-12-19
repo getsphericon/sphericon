@@ -7,6 +7,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 )
 
 func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteConnectionsCatalogParams) ([]siteapi.SiteProviderCatalogEntry, error) {
@@ -14,7 +15,19 @@ func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteCon
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ProviderCatalogToResources(entries), nil
+	catalog := mapper.ProviderCatalogToResources(entries)
+	role := callerOf(ctx).Role()
+	canAddInput := memberships.Require(role, memberships.PermEventSourcesManage) == nil
+	canAuthorize := canManageIntegrations(ctx)
+	for i := range catalog {
+		if canAddInput && catalog[i].EventSourceAvailable.Or(false) {
+			catalog[i].CanAddEventSourceInput = siteapi.NewOptBool(true)
+		}
+		if canAuthorize && catalog[i].Setup == siteapi.ProviderSetupOAuth {
+			catalog[i].CanAuthorizeAccount = siteapi.NewOptBool(true)
+		}
+	}
+	return catalog, nil
 }
 
 func (h *Handlers) SiteConnectionsLogo(ctx context.Context, params siteapi.SiteConnectionsLogoParams) (siteapi.SiteConnectionsLogoRes, error) {

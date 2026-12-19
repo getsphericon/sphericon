@@ -959,6 +959,8 @@ type Converter interface {
 	// goverter:map IconURL IconUrl | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
 	// goverter:map . SenderSetupMode | senderSetupMode
+	// goverter:map EventSourceSetup | optEventSourceSetup
+	// goverter:ignore CanAddEventSourceInput CanAuthorizeAccount
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
@@ -3831,4 +3833,11 @@ func automationPublicationDecision(c Converter, row *ent.Automation) siteapi.Sit
 
 func rulePublicationDecision(c Converter, row *ent.Rule) siteapi.SitePublicationDecision {
 	return c.PublicationDecisionToResource(rules.PublicationDecision(row))
+}
+
+func optEventSourceSetup(c Converter, status *providercatalog.SetupStatus) siteapi.OptProviderSetup {
+	if status == nil {
+		return siteapi.OptProviderSetup{}
+	}
+	return siteapi.NewOptProviderSetup(c.ProviderSetupToResource(*status))
 }

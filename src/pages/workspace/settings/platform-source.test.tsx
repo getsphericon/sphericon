@@ -52,6 +52,7 @@ function sourceEntry(
     setup: 'eventSource',
     eventSourceAvailable: true,
     canAddEventSourceInput: true,
+    eventSourceSetup: 'eventSource',
     eventSourcePaths: {
       delivery: `/sources/${providerId}`,
       testAuth: `/sources/${providerId}/test-auth`,
@@ -315,7 +316,17 @@ test('a Member can inspect Default and activity without access to controls', asy
     handleSiteEventSourcesList({ body: [segment] }),
   )
 
-  const { screen } = await renderPlatform('segment', segment.inputId)
+  const { screen } = await renderPlatform('segment')
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Edit' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Disable intake' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('menuitem', { name: 'Rotate Key' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Archive input' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Connection settings' }).click()
 
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
   await expect.element(screen.getByRole('dialog', { name: 'Default' })).toBeVisible()
@@ -365,15 +376,20 @@ test('a Member opening a manual-only platform directly can read how to authorize
   await expectAccessible()
 })
 
-test('changing the guide keeps the open platform, Key and activity', async () => {
+test('changing the guide keeps the open platform and activity', async () => {
   worker.use(
     handleSiteEventSourcesList({ body: [{ ...segment, lastDeliveredAt: TIMESTAMPS.createdAt }] }),
     handleSiteConnectionsCatalog({
       body: [
         {
           ...sourceEntry('segment', 'Segment', ''),
-          setupInstructions:
-            'Create a webhook with the URL above.\n\nCatalog destination: Select the compatible destination and provide the same URL and Key.',
+          setupSections: [
+            { title: 'Manual webhook', body: 'Create a webhook with the URL above.' },
+            {
+              title: 'Catalog destination',
+              body: 'Select the compatible destination and provide the same URL and Key.',
+            },
+          ],
         },
       ],
     }),
@@ -393,13 +409,6 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
     .toBeVisible()
   await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
   await expect
-    .element(
-      screen.getByText(
-        'If the destination lets you set a URL for its test action, use the test delivery URL there.',
-      ),
-    )
-    .toBeVisible()
-  await expect
     .element(screen.getByRole('textbox', { name: 'Test delivery URL' }))
     .toHaveValue(`${window.location.origin}/sources/segment/test`)
   await expect
@@ -413,6 +422,30 @@ test('changing the guide keeps the open platform, Key and activity', async () =>
   await expectAccessible()
 })
 
+test('a platform that requires an upgrade still shows its setup guide', async () => {
+  worker.use(
+    handleSiteEventSourcesList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...sourceEntry('new-platform', 'New Platform', ''),
+          setup: 'upgradeRequired',
+          eventSourceSetup: 'upgradeRequired',
+          eventSourceAvailable: false,
+          canAddEventSourceInput: false,
+          setupInstructions: 'Add an event forwarding destination.',
+        },
+      ],
+    }),
+  )
+
+  const { screen } = await renderPlatform('new-platform')
+  await expect
+    .element(screen.getByText('This provider requires a newer version of Sphericon.'))
+    .toBeVisible()
+  await expect.element(screen.getByText('Add an event forwarding destination.')).toBeVisible()
+})
+
 test('an unavailable executor preserves a connected Event source and its controls', async () => {
   worker.use(
     handleSiteEventSourcesList({
@@ -423,6 +456,7 @@ test('an unavailable executor preserves a connected Event source and its control
         {
           ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
           setup: 'executorUnavailable',
+          eventSourceSetup: 'executorUnavailable',
           eventSourceAvailable: false,
           canAddEventSourceInput: false,
         },
@@ -550,12 +584,22 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     }),
   )
 
-  const { screen, router } = await renderPlatform('segment', segment.inputId)
-  await screen.getByRole('button', { name: 'Source actions' }).click()
+  const { screen, router } = await renderPlatform('segment')
+  const actions = screen
+    .getByRole('row', { name: /Default/ })
+    .getByRole('button', { name: 'More actions' })
+  await actions.click()
   await screen.getByRole('menuitem', { name: 'Rotate Key' }).click()
+  const secret = screen.getByRole('dialog', { name: 'Default' })
   await expect
-    .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
+    .element(secret.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_fresh')
+  await expectAccessible()
+  await secret.getByRole('button', { name: 'Close' }).click()
+  await actions.click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Rotate Key' })).not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Edit' }).click()
+  await expect.element(screen.getByText('Previous Key starting omes_abcdefghij12')).toBeVisible()
 
   await expect.element(screen.getByText('Archived inputs', { exact: true })).toBeVisible()
   await screen
@@ -616,53 +660,55 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).toBeVisible()
 })
 
-test('warns about lost deliveries, allows cancellation and preserves the Key during a pause', async () => {
-  let listed = segment
+test('disables and enables one connection from its row and preserves its Key', async () => {
+  const backend = { ...segment, inputId: testId(71), inputName: 'Backend' }
+  let listed = backend
   let disabledInput: string | undefined
   worker.use(
-    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
+    handleSiteEventSourcesList(() => HttpResponse.json([segment, listed])),
     handleSiteEventSourcesDisable(({ params }) => {
       disabledInput = params.inputId
       listed = { ...listed, enabled: false }
       return new HttpResponse(null, { status: 204 })
     }),
-    handleSiteEventSourcesEnable(() => {
+    handleSiteEventSourcesEnable(({ params }) => {
+      expect(params.inputId).toBe(backend.inputId)
       listed = { ...listed, enabled: true }
       return new HttpResponse(null, { status: 204 })
     }),
   )
 
-  const { screen } = await renderPlatform('segment', segment.inputId)
-  const actions = screen.getByRole('button', { name: 'Source actions' })
+  const { screen } = await renderPlatform('segment')
+  const row = screen.getByRole('row', { name: /Backend/ })
+  const sibling = screen.getByRole('row', { name: /Default/ })
+  const actions = row.getByRole('button', { name: 'More actions' })
   const dialog = screen.getByRole('dialog', { name: 'Disable intake for this input?' })
-  await actions.click()
+
+  await expect.element(actions).toBeVisible()
+  actions.element().focus()
+  await userEvent.keyboard('{Enter}')
   await screen.getByRole('menuitem', { name: 'Disable intake' }).click()
   await expect.element(dialog.getByText(/the platform may discard them/)).toBeVisible()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect
-    .element(
-      screen.getByRole('dialog', { name: 'Default' }).getByText('Connected', { exact: true }),
-    )
-    .toBeVisible()
+  await expect.element(row.getByText('Connected', { exact: true })).toBeVisible()
   expect(disabledInput).toBeUndefined()
 
   await actions.click()
   await screen.getByRole('menuitem', { name: 'Disable intake' }).click()
   await dialog.getByRole('button', { name: 'Disable intake' }).click()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Default' }).getByText('Disabled', { exact: true }))
-    .toBeVisible()
-  await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeVisible()
-  expect(disabledInput).toBe(segment.inputId)
+  await expect.element(row.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect.element(sibling.getByText('Connected', { exact: true })).toBeVisible()
+  expect(disabledInput).toBe(backend.inputId)
 
   await actions.click()
+  await screen.getByRole('menuitem', { name: 'Edit' }).click()
+  const settings = screen.getByRole('dialog', { name: 'Backend' })
+  await expect.element(settings.getByText('Key starting omes_abcdefghij12')).toBeVisible()
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await actions.click()
   await screen.getByRole('menuitem', { name: 'Enable intake' }).click()
-  await expect
-    .element(
-      screen.getByRole('dialog', { name: 'Default' }).getByText('Connected', { exact: true }),
-    )
-    .toBeVisible()
+  await expect.element(row.getByText('Connected', { exact: true })).toBeVisible()
   await expectAccessible()
 })
 
@@ -687,8 +733,9 @@ test('archives and restores the same input and then issues a fresh Key', async (
     }),
   )
 
-  const { screen } = await renderPlatform('segment', segment.inputId)
-  await screen.getByRole('button', { name: 'Source actions' }).click()
+  const { screen } = await renderPlatform('segment')
+  const row = screen.getByRole('row', { name: /Default/ })
+  await row.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive input' }).click()
   await screen
     .getByRole('dialog', { name: 'Archive this input?' })
@@ -700,6 +747,8 @@ test('archives and restores the same input and then issues a fresh Key', async (
     .getByRole('button', { name: 'Archive input' })
     .click()
 
+  await expect.element(row).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Default' }).click()
   await expect.element(screen.getByText('Archived', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('dialog', { name: 'Default' }).getByText(/^Last delivered/))
@@ -747,6 +796,33 @@ test('opens table rows with keyboard and pointer and keeps the setup guide in pl
   await secondDialog.getByRole('button', { name: 'Close' }).click()
   await expect.element(secondDialog).not.toBeInTheDocument()
   await expect.element(guide).toBeVisible()
+})
+
+test('shows the selected connection’s authentication and sample delivery endpoints', async () => {
+  const backend = {
+    ...segment,
+    inputId: testId(71),
+    inputName: 'Backend',
+    keyPrefix: 'klmnopqrst34',
+  }
+  worker.use(handleSiteEventSourcesList({ body: [segment, backend] }))
+  const { screen } = await renderPlatform('segment')
+  await screen.getByRole('button', { name: 'Backend' }).click()
+
+  const settings = screen.getByRole('dialog', { name: 'Backend' })
+  await expect
+    .element(settings.getByText('Use a Key issued for Backend in the Authorization header.'))
+    .toBeVisible()
+  await expect
+    .element(settings.getByRole('textbox', { name: 'Test authentication URL' }))
+    .toHaveValue(`${window.location.origin}/sources/segment/test-auth`)
+  await expect
+    .element(settings.getByRole('textbox', { name: 'Test delivery URL' }))
+    .toHaveValue(`${window.location.origin}/sources/segment/test`)
+  await expect.element(settings.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
+  await expect
+    .element(settings.getByRole('textbox', { name: /^Copy this Key now/ }))
+    .not.toBeInTheDocument()
 })
 
 test.each([testId(99), testId(71)])(

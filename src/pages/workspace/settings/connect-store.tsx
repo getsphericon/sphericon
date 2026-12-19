@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, Text } from '@mantine/core'
+import { Button, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,11 +13,12 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
-import { can } from '../../../utils/permissions.ts'
 import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
+import { ProviderGuide } from './ProviderGuide.tsx'
+import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function ConnectStorePage() {
@@ -46,7 +47,7 @@ function ConnectStore() {
     (entry) => entry.providerId === providerId && isStoreProvider(entry),
   )
   const attempt = readStoreOAuth(workspaceId)
-  function setup(canManage: boolean) {
+  function setup() {
     if (provider && accounts.length > 0 && !authorizing) {
       return (
         <Stack align="start">
@@ -60,7 +61,7 @@ function ConnectStore() {
               {connection.name}
             </AnchorLink>
           ))}
-          {provider.setup === 'oauth' && canManage && (
+          {provider.canAuthorizeAccount && (
             <Button onClick={() => setAuthorizing(true)}>
               {t(($) => $.settings.sendingProviders.connectAccount)}
             </Button>
@@ -68,7 +69,7 @@ function ConnectStore() {
         </Stack>
       )
     }
-    if (provider?.setup === 'oauth' && canManage) {
+    if (provider?.canAuthorizeAccount) {
       return (
         <OAuthConnectionForm
           key={providerId}
@@ -81,9 +82,7 @@ function ConnectStore() {
         />
       )
     }
-    return (
-      <Alert>{provider?.setupInstructions ?? t(($) => $.settings.store.setupUnavailable)}</Alert>
-    )
+    return null
   }
 
   return (
@@ -93,7 +92,13 @@ function ConnectStore() {
       logo={<DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" />}
       title={provider?.displayName ?? t(($) => $.settings.store.connect)}
     >
-      {(workspace) => <Stack>{setup(can(workspace, 'integrations:manage'))}</Stack>}
+      {() => (
+        <Stack>
+          {!provider?.canAuthorizeAccount && <ProviderSetupNotice entry={provider} />}
+          {setup()}
+          <ProviderGuide entry={provider} />
+        </Stack>
+      )}
     </SettingsFrame>
   )
 }

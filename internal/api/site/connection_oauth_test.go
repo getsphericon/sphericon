@@ -79,7 +79,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	})})))
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(registry),
 		testhelper.WithConfig(func(cfg *config.Config) {
-			cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", shopifyFixtureSecret
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)

@@ -39,5 +39,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         EmailSend,
         #pragma warning restore CS1591
+        [EnumMember(Value = "httpApiGuide")]
+        #pragma warning disable CS1591
+        HttpApiGuide,
+        #pragma warning restore CS1591
     }
 }

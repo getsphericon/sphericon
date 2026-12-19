@@ -100,17 +100,6 @@ export function accountFieldSections(raw: string) {
   }
 }
 
-// A field's description from the manifest, for a form that asks for the value by a field of its
-// own (a store's address is the `account` of the write, not a key of an `authorization`).
-export function fieldDescription(raw: string, name: string) {
-  try {
-    const field = parseSchema(raw).properties?.[name]
-    return typeof field === 'object' ? field.description : undefined
-  } catch {
-    return undefined
-  }
-}
-
 const setupGuides = new Map([
   ['mailgun', docsLink('integration-mailgun')],
   ['plivo', docsLink('integration-plivo')],

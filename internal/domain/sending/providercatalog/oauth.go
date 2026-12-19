@@ -2,10 +2,12 @@ package providercatalog
 
 import (
 	"context"
+	"errors"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -22,6 +24,7 @@ func (m *Module) ConfigureOAuth(apps map[providers.ID]OAuthApp) {
 type OAuthSettings struct {
 	Manifest *v1.ProviderManifest
 	App      OAuthApp
+	account  *Schema
 }
 
 func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSettings, error) {
@@ -38,12 +41,24 @@ func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSe
 		if observation.Status != "" {
 			return OAuthSettings{}, errCatalogUnavailable
 		}
-		if manifest.GetOauth() != nil && setupStatus(manifest) == SetupOAuth &&
+		reading := readManifest(manifest)
+		if reading.status == SetupOAuth &&
 			app.ClientID != "" && app.ClientSecret != "" && app.RedirectURI != "" {
-			return OAuthSettings{Manifest: manifest, App: app}, nil
+			return OAuthSettings{Manifest: manifest, App: app, account: reading.settings.Account}, nil
 		}
 	}
 	return OAuthSettings{}, errSetupUnsupported
+}
+
+// ValidateAccount applies the manifest to the single account identifier the OAuth operation takes.
+func (s OAuthSettings) ValidateAccount(account string) error {
+	err := s.account.Validate(map[string]string{s.account.Required[0]: account})
+	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+		for i := range fields.Fields {
+			fields.Fields[i].Name = "account"
+		}
+	}
+	return err
 }
 
 func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuthResponse, error) {

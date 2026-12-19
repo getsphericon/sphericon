@@ -3412,6 +3412,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		externalapiProviderCapability = external.ProviderCapabilityEmailSend
 	case providercatalog.CapabilityEventSource:
 		externalapiProviderCapability = external.ProviderCapabilityEventSource
+	case providercatalog.CapabilityHTTPAPIGuide:
+		externalapiProviderCapability = external.ProviderCapabilityHttpApiGuide
 	case providercatalog.CapabilitySMSCallbackSetup:
 		externalapiProviderCapability = external.ProviderCapabilitySmsCallbackSetup
 	case providercatalog.CapabilitySMSSend:
@@ -3573,6 +3575,8 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		externalapiProviderSetup = external.ProviderSetupExecutorUnavailable
 	case providercatalog.SetupExecutorUnconfigured:
 		externalapiProviderSetup = external.ProviderSetupExecutorUnconfigured
+	case providercatalog.SetupGuideOnly:
+		externalapiProviderSetup = external.ProviderSetupGuideOnly
 	case providercatalog.SetupOAuth:
 		externalapiProviderSetup = external.ProviderSetupOAuth
 	case providercatalog.SetupOAuthNotConfigured:

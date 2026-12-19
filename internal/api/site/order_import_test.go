@@ -109,7 +109,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
-			cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", shopifyFixtureSecret
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
 	fixture.importedAt = clock.Now().Add(-24 * time.Hour)
 	ctx := t.Context()
