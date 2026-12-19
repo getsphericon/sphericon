@@ -305,16 +305,25 @@ func CheckRegistration(authMethod string, grantTypes []string) error {
 	return nil
 }
 
+// AuthorizeRequest is the parameters of an authorization request that CheckAuthorize reads, as the
+// client sent them.
+type AuthorizeRequest struct {
+	ResponseType        string
+	CodeChallengeMethod string
+	CodeChallenge       string
+	Resource            string
+}
+
 // CheckAuthorize refuses an authorization request that is not a code request with PKCE's S256, or
 // whose resource indicator (RFC 8707), when sent, is not the protected resource; an absent one is
 // accepted (ErrResponseTypeInvalid, ErrPKCERequired, ErrResourceUnknown).
-func CheckAuthorize(responseType, challengeMethod, challenge, resource, protected string) error {
+func CheckAuthorize(req AuthorizeRequest, protected string) error {
 	switch {
-	case responseType != ResponseTypeCode:
+	case req.ResponseType != ResponseTypeCode:
 		return ErrResponseTypeInvalid
-	case challengeMethod != PKCEMethodS256 || !ValidPKCE(challenge):
+	case req.CodeChallengeMethod != PKCEMethodS256 || !ValidPKCE(req.CodeChallenge):
 		return ErrPKCERequired
-	case resource != "" && resource != protected:
+	case req.Resource != "" && req.Resource != protected:
 		return ErrResourceUnknown
 	}
 	return nil
